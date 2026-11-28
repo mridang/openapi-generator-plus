@@ -3841,13 +3841,6 @@ void main() {
     );
 
     test(
-      'bhv serialization 037 a decimal number is written with every significant digit',
-      () {
-        expect(serialize(12345678.125), equals('12345678.125'));
-      },
-    );
-
-    test(
       'bhv serialization 038 a date-time with digits finer than a millisecond is truncated, never rounded up',
       () {
         final json = serialize(DateTime.utc(2024, 1, 1, 0, 0, 0, 999, 999));
@@ -4408,6 +4401,16 @@ void main() {
       );
 
       test(
+        'bhv misc 087 a decimal in a loosely built body is written as a bare json number',
+        () {
+          expect(
+            serialize({'amount': Decimal.parse('12.5')}),
+            equals('{"amount":12.5}'),
+          );
+        },
+      );
+
+      test(
         'bhv serializationobject 405 an ipv4 field is the address text and is kept unchanged',
         () {
           expect(
@@ -4496,6 +4499,34 @@ void main() {
 
           expect(
             values.amount,
+            equals(Decimal.parse('12.345678901234567890123')),
+          );
+          expect(serialize(values), equals(json));
+        },
+      );
+
+      test(
+        'bhv serialization 037 a decimal number is written with every significant digit',
+        () {
+          const json = '{"amount":0.1000000000000000055511151231}';
+          final values = decode(json);
+
+          expect(
+            values.amount,
+            equals(Decimal.parse('0.1000000000000000055511151231')),
+          );
+          expect(serialize(values), equals(json));
+        },
+      );
+
+      test(
+        'bhv serialization 114 numeric values in a list keep every digit when serialized',
+        () {
+          const json = '{"amounts":[12.345678901234567890123,0.1]}';
+          final values = decode(json);
+
+          expect(
+            values.amounts!.first,
             equals(Decimal.parse('12.345678901234567890123')),
           );
           expect(serialize(values), equals(json));
@@ -4951,17 +4982,6 @@ void main() {
       'bhv serialization 113 a string value passes through unchanged without normalising its form',
       () {
         expect(stringify('é'), equals('é'));
-      },
-    );
-
-    test(
-      'bhv serialization 114 a decoded number keeps its full magnitude and fractional part',
-      () {
-        final food = deserialize<DryFood>(
-          '{"foodType":"dry","weightKg":12345678901234567890.5}',
-          DryFood.fromJson,
-        );
-        expect(food?.weightKg, equals(12345678901234567890.5));
       },
     );
 

@@ -14,7 +14,7 @@ The policy behind the floor is the oldest Python release that still receives sec
 |---|---|---|
 | `integer`, `int32`, `int64` | `StrictInt` | Python integers have arbitrary precision, so 64-bit values are exact. Strict mode rejects strings and floats. |
 | `number` with `format: float` or `double` | `LaxFloat` | A strict float that also accepts an integral JSON number such as `5`. NaN and infinity are rejected. |
-| `number` with no format | `JsonNumber` (`decimal.Decimal`) | The digits are kept exactly on decode. On encode the value is written as a bare JSON number, never a quoted string. A quoted number is rejected on decode. |
+| `number` with no format, `format: decimal` | `JsonNumber` (`decimal.Decimal`) | The digits are kept exactly on decode. On encode the value is written as a bare JSON number, never a quoted string. A quoted number is rejected on decode. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `StrictBool` | |
 | `string` | `StrictStr` | |
 | `string` with `format: date` | `datetime.date` | |

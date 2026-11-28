@@ -656,6 +656,14 @@ A query parameter that is required and nullable is kept the same way: when its v
 
 **Consequences.** Every language page says so under its idioms. The Ruby client now builds its Faraday connection under its lock, so threads that start on a new client at the same moment no longer each build a connection pool and leak all but one. Issue #145. Test: `transport800` (50 calls at once on one client against the mock server, each sending its own `X-Call-Id` and expecting it back in the echo; PHP runs the 50 calls in sequence on one client).
 
+## D204: A decimal is exact in every SDK, wherever it is written
+
+**Context.** D135 made `format: decimal` an exact decimal type in all twelve SDKs, but the Dart, Go and Rust test suites still listed three promises as impossible because their bare `type: number` is a binary float, and the twelve suites tested those promises with different values, some through a float.
+
+**Decision.** The decimal type has the same shape and meaning in all twelve SDKs: it keeps every digit it was read with, never passes through a float, and is written as a bare JSON number in plain notation, whether it sits in a model, in a list or in a body the caller builds from maps and lists. Dart uses `Decimal` from `package:decimal`, Go `decimal.Decimal` from `github.com/shopspring/decimal` and Rust `rust_decimal::Decimal`, which is pure Rust, so the SDK still builds for `wasm32`. Go and Python now write a decimal inside a body built from maps and lists as a bare JSON number with every digit; before, Go wrote shopspring's quoted string and Python a float. The decimal library is a dependency of every SDK, because the serializer itself uses the type (owner decision of 2026-11-29).
+
+**Consequences.** Every SDK runs the same three tests on the `format: decimal` fields: `serialization037` reads `0.1000000000000000055511151231` and writes it back unchanged, `serialization114` does the same for a list of decimals, and `misc087` writes a map holding the decimal `12.5` as `{"amount":12.5}`. Rust has no body built from untyped maps, so its `misc087` writes a model holding the decimal. A bare `type: number` with no format is unchanged and stays a binary float in PHP, Dart, Go, Rust, Swift and Elixir (D83), so `serializationobject002` still lists Dart and Go as exceptions.
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.

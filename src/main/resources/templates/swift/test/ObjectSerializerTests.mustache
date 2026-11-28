@@ -484,6 +484,22 @@ import Testing
         #expect(try ObjectSerializer.serialize(value) == json)
     }
 
+    /* A decimal number is written with every significant digit. */
+    @Test func testBhvSerialization037ADecimalIsWrittenWithEverySignificantDigit() throws {
+        let json = "{\"amount\":0.1000000000000000055511151231}"
+        let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
+        #expect(value.amount == Decimal(string: "0.1000000000000000055511151231"))
+        #expect(try ObjectSerializer.serialize(value) == json)
+    }
+
+    /* Numeric values in a list keep every digit when serialized. */
+    @Test func testBhvSerialization114NumbersInAListKeepEveryDigit() throws {
+        let json = "{\"amounts\":[12.345678901234567890123,0.1]}"
+        let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
+        #expect(value.amounts?.first == Decimal(string: "12.345678901234567890123"))
+        #expect(try ObjectSerializer.serialize(value) == json)
+    }
+
     /* A string-typed decimal is read from a quoted number, written back as a JSON string, and refuses a bare number. */
     @Test func testBhvSerializationobject411AStringDecimalIsReadAndWrittenAsAJsonString() throws {
         let value = try #require(try ObjectSerializer.deserialize("{\"ledger\":\"12.50\"}", as: NativeValues.self))
@@ -2724,6 +2740,7 @@ import Testing
         let decoded = try ObjectSerializer.deserialize("[1,null,3]", as: [Int?].self)
         #expect(decoded == [1, nil, 3])
     }
+
     // MARK: - Behaviour catalogue: numbers, durations and typed leaves
 
     /* A typed leaf nested inside a model decodes to its own typed value, including an enum member and a model. */
@@ -2741,10 +2758,6 @@ import Testing
         #expect(ObjectSerializer.stringify(2.0) == "2.0")
     }
 
-    /* A decimal number is written with every significant digit, not rounded to a shorter precision. */
-    @Test func testBhvSerialization037DecimalDigitsAreNotRounded() {
-        #expect(ObjectSerializer.stringify(1.23456789012) == "1.23456789012")
-    }
 
     /* A duration's fractional seconds are written in the shortest group of three, six or nine digits. */
     @Test func testBhvSerialization046DurationFractionUsesTheShortestGroup() throws {
@@ -3362,12 +3375,6 @@ import Testing
         #expect(throws: Error.self) {
             _ = try ObjectSerializer.deserialize(Data(json.utf8), as: Swatch.self)
         }
-    }
-
-    /* Numeric values keep every digit when serialized, including full 64-bit integers. */
-    @Test func testBhvSerialization114NumericValuesKeepEveryDigit() throws {
-        #expect(try ObjectSerializer.serialize(Int64.max) == "9223372036854775807")
-        #expect(try ObjectSerializer.serialize(Defaults(ceiling: 9_000_000_000)).contains("9000000000"))
     }
 
     /* An integral JSON number decoded into a floating-point field becomes a float. */

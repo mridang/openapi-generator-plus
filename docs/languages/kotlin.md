@@ -32,7 +32,7 @@ The build does not pin a JVM toolchain: it uses whichever JDK is on the `PATH`, 
 | `integer`, no format | `Long` | 64 bits, the same as `int64` |
 | `number`, `format: float` | `Float` | |
 | `number`, `format: double` | `Double` | binary floating point, so not for money |
-| `number`, no format, or `format: decimal` | `java.math.BigDecimal` | exact; serialized through a precision-preserving serializer |
+| `number`, no format, or `format: decimal` | `java.math.BigDecimal` | exact; serialized through a precision-preserving serializer Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `Boolean` | |
 | `array` | `List` | |
 | `array` with `uniqueItems` | `Set` | built as a `LinkedHashSet`; the order on the wire is the set's iteration order and should not be relied on |

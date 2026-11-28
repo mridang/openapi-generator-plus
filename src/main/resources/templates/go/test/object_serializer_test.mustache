@@ -4158,14 +4158,6 @@ func TestBhvSerialization033_ObjectSerializer_Deserialize_IntegerLeavesMustBePla
 }
 
 // A float is written with every significant digit, not rounded to a fixed precision.
-func TestBhvSerialization037_ObjectSerializer_Stringify_FloatKeepsEverySignificantDigit(t *testing.T) {
-	t.Parallel()
-	first, second := 0.1, 0.2
-	if got := stringify(first + second); got != "0.30000000000000004" {
-		t.Errorf("expected 0.30000000000000004, got %q", got)
-	}
-}
-
 // A form value writes each date-time, duration, number, integer and boolean in its canonical text.
 func TestBhvSerialization040_ObjectSerializer_ToFormValue_CanonicalWireText(t *testing.T) {
 	t.Parallel()
@@ -4634,27 +4626,6 @@ func TestBhvSerialization112_ObjectSerializer_APasswordIsMaskedOnlyInPrintedForm
 	}
 }
 
-// Numeric values keep every digit when serialized, including long decimals and full 64-bit integers.
-func TestBhvSerialization114_ObjectSerializer_NumbersKeepEveryDigit(t *testing.T) {
-	t.Parallel()
-	id := int64(9223372036854775807)
-	ratio := 0.1234567890123
-	data, err := serialize(models.Order{Id: &id})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if !strings.Contains(string(data), `"id":9223372036854775807`) {
-		t.Errorf("expected the full 64-bit integer, got %s", data)
-	}
-	data, err = serialize(models.Defaults{Ratio: &ratio})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if !strings.Contains(string(data), `"ratio":0.1234567890123`) {
-		t.Errorf("expected every decimal digit kept, got %s", data)
-	}
-}
-
 // An integral JSON number decoded into a floating-point field becomes a float.
 func TestBhvSerialization115_ObjectSerializer_AnIntegralNumberBecomesAFloat(t *testing.T) {
 	t.Parallel()
@@ -4882,6 +4853,50 @@ func TestBhvSerializationobject410_ObjectSerializer_Deserialize_DecimalNumberKee
 	}
 	if got := encodeNativeValues(t, values); got != body {
 		t.Errorf("expected %s, got %s", body, got)
+	}
+}
+
+// A decimal number is written with every significant digit and is not rounded to floating-point precision.
+func TestBhvSerialization037_ObjectSerializer_Serialize_DecimalKeepsEverySignificantDigit(t *testing.T) {
+	t.Parallel()
+	body := `{"amount":0.1000000000000000055511151231}`
+	values, err := decodeNativeValues(t, body)
+	if err != nil {
+		t.Fatalf("deserialize failed: %v", err)
+	}
+	if want := decimal.RequireFromString("0.1000000000000000055511151231"); !values.Amount.Equal(want) {
+		t.Errorf("expected %s, got %s", want, values.Amount)
+	}
+	if got := encodeNativeValues(t, values); got != body {
+		t.Errorf("expected %s, got %s", body, got)
+	}
+}
+
+// Numeric values in a list keep every digit when serialized.
+func TestBhvSerialization114_ObjectSerializer_Serialize_NumbersInAListKeepEveryDigit(t *testing.T) {
+	t.Parallel()
+	body := `{"amounts":[12.345678901234567890123,0.1]}`
+	values, err := decodeNativeValues(t, body)
+	if err != nil {
+		t.Fatalf("deserialize failed: %v", err)
+	}
+	if want := decimal.RequireFromString("12.345678901234567890123"); !(*values.Amounts)[0].Equal(want) {
+		t.Errorf("expected %s, got %s", want, (*values.Amounts)[0])
+	}
+	if got := encodeNativeValues(t, values); got != body {
+		t.Errorf("expected %s, got %s", body, got)
+	}
+}
+
+// A decimal in a loosely built body is written as a bare JSON number.
+func TestBhvMisc087_ObjectSerializer_Serialize_DecimalInALooseBodyIsABareJsonNumber(t *testing.T) {
+	t.Parallel()
+	data, err := serialize(map[string]any{"amount": decimal.RequireFromString("12.5")})
+	if err != nil {
+		t.Fatalf("serialize failed: %v", err)
+	}
+	if got := string(data); got != `{"amount":12.5}` {
+		t.Errorf("expected {\"amount\":12.5}, got %s", got)
 	}
 }
 

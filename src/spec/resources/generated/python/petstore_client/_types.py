@@ -192,6 +192,13 @@ _EXACT_NUMBER_PATTERN = re.compile(
 )
 
 
+def exact_number_marker(value: Decimal) -> str:
+    """Mark a finite ``Decimal`` so :func:`resolve_exact_numbers` writes it as a bare number."""
+    if not value.is_finite():
+        raise ValueError(f"{value} is not representable as a finite JSON number")
+    return _EXACT_NUMBER_PREFIX + format(value, "f")
+
+
 def resolve_exact_numbers(text: str) -> str:
     """Replace every exact-number marker in serialized JSON by its bare number."""
     return _EXACT_NUMBER_PATTERN.sub(r"\1", text)
@@ -233,7 +240,7 @@ def _decimal_to_json_number(value: Decimal, info: SerializationInfo) -> Any:
         raise ValueError(f"{value} is not representable as a finite JSON number")
     context = info.context
     if isinstance(context, dict) and context.get("exact_numbers") is True:
-        return _EXACT_NUMBER_PREFIX + format(value, "f")
+        return exact_number_marker(value)
     number = float(value)
     if not math.isfinite(number):
         raise ValueError(f"{value} is not representable as a finite JSON number")

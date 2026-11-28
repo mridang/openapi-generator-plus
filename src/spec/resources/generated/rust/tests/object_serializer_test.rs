@@ -1428,6 +1428,33 @@ fn test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with() {
     assert_eq!(values.ledger.map(|ledger| ledger.scale()), Some(2));
 }
 
+#[test]
+fn test_bhv_serialization_037_a_decimal_number_is_written_with_every_significant_digit() {
+    let json = r#"{"amount":0.1000000000000000055511151231}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(
+        values.amount,
+        Some(
+            rust_decimal::Decimal::from_str_exact("0.1000000000000000055511151231").expect("exact")
+        )
+    );
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+}
+
+#[test]
+fn test_bhv_serialization_114_numeric_values_in_a_list_keep_every_digit_when_serialized() {
+    let json = r#"{"amounts":[12.345678901234567890123,0.1]}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(
+        values
+            .amounts
+            .as_ref()
+            .and_then(|amounts| amounts.first().copied()),
+        Some(rust_decimal::Decimal::from_str_exact("12.345678901234567890123").expect("exact"))
+    );
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+}
+
 fn enum_model_source(name: &str) -> String {
     std::fs::read_to_string(format!(
         "{}/src/models/{}.rs",
@@ -1556,14 +1583,13 @@ fn test_bhv_enums_011_a_hostile_description_stays_a_comment() {
 }
 
 #[test]
-fn test_bhv_misc_087_a_decimal_field_in_a_loose_body_is_a_bare_json_number() {
-    use petstore::models::Pet;
-
-    let mut pet = Pet::new("doggie".to_string(), std::collections::HashSet::new());
-    pet.weight_kg = Some(1.5);
-    let json = serde_json::to_string(&pet).expect("serialize");
-    assert!(json.contains(r#""weightKg":1.5"#), "got: {}", json);
-    assert!(!json.contains(r#""weightKg":"1.5""#), "got: {}", json);
+fn test_bhv_misc_087_a_decimal_in_a_body_is_written_as_a_bare_json_number() {
+    let amount = rust_decimal::Decimal::from_str_exact("12.5").expect("exact");
+    let values = petstore::models::NativeValues::new().with_amount(amount);
+    assert_eq!(
+        serde_json::to_string(&values).expect("encode"),
+        r#"{"amount":12.5}"#
+    );
 }
 
 #[test]

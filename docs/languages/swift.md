@@ -28,7 +28,7 @@ On Linux the package uses `FoundationNetworking`.
 | `integer` with no format | `Int64` | The same as `int64`. |
 | `number` / `float` | `Float` | |
 | `number` / `double`, `number` with no format | `Double` | |
-| `number` / `decimal` | `Double` | Lossy for exact decimal values such as money. |
+| `number` / `decimal` | `Foundation.Decimal` | Exact up to 38 digits (D135); a decoded value does not keep its trailing zeros. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `Bool` | |
 | `array` | `[T]` | |
 | `array` with `uniqueItems` | `Set<T>` | The order on the wire is unspecified. |
@@ -184,7 +184,7 @@ A comparison with swift-openapi-generator is tracked in issue [#153](https://git
 These are ideas from a type review in November 2026. None of them is decided, and none changes the generated SDK today.
 
 - SDK-owned `LocalDate` and `LocalTime` types for `date` and `time`, so those values are validated. This needs no dependency and no floor change.
-- `Foundation.Decimal` for `decimal`, only after a test proves an exact JSON round trip.
+- `Foundation.Decimal` for `decimal` is in place (D135); keeping the trailing zeros of a decoded value is still open.
 - `URL` for `uri`. The review recommends keeping `String`, because `URL` parsing differs between Apple platforms and Linux and rejects link templates.
 - Renaming `ISO8601Duration.swift`, since the wire form it handles is protobuf-JSON and not ISO 8601.
 - An unknown-case fallback on enums for forward compatibility.

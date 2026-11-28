@@ -32,7 +32,7 @@ Java 21 is a long-term-support release, and it is the floor because the generate
 | `integer`, no format | `Long` | 64 bits, the same as `int64` |
 | `number`, `format: float` | `Float` | |
 | `number`, `format: double` | `Double` | binary floating point, so not for money |
-| `number`, no format, or `format: decimal` | `java.math.BigDecimal` | exact; the serializer round-trips the JSON number so no precision is lost |
+| `number`, no format, or `format: decimal` | `java.math.BigDecimal` | exact; the serializer round-trips the JSON number so no precision is lost Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `Boolean` | |
 | `array` | `java.util.List` | built as an `ArrayList`, copied into an unmodifiable list when the model is built |
 | `array` with `uniqueItems` | `java.util.Set` | built as a `LinkedHashSet`, so it keeps insertion order; the SDK does not sort it |
