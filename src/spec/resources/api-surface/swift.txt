@@ -248,7 +248,6 @@ PetstoreClient.Availability: case eq
 PetstoreClient.Availability: case oclock
 PetstoreClient.Availability: case onHold
 PetstoreClient.Availability: case sold
-PetstoreClient.Availability: case unknownDefaultOpenApi
 PetstoreClient.Availability: case x
 PetstoreClient.Availability: conforms to Swift.CaseIterable
 PetstoreClient.Availability: conforms to Swift.CustomStringConvertible
@@ -259,10 +258,7 @@ PetstoreClient.Availability: conforms to Swift.Hashable
 PetstoreClient.Availability: conforms to Swift.RawRepresentable
 PetstoreClient.Availability: conforms to Swift.Sendable
 PetstoreClient.Availability: conforms to Swift.SendableMetatype
-PetstoreClient.Availability: func encode(to: any Encoder) throws
-PetstoreClient.Availability: init(from: any Decoder) throws
 PetstoreClient.Availability: init?(rawValue: String)
-PetstoreClient.Availability: static var allCases: [Availability] { get }
 PetstoreClient.Availability: var description: String { get }
 PetstoreClient.BadGatewayError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.BadGatewayError: conforms to PetstoreClient.OpenAPIError
@@ -480,7 +476,6 @@ PetstoreClient.ClientProtocol: var store: Self.StoreApiType { get }
 PetstoreClient.Color: case blue
 PetstoreClient.Color: case green
 PetstoreClient.Color: case red
-PetstoreClient.Color: case unknownDefaultOpenApi
 PetstoreClient.Color: conforms to Swift.CaseIterable
 PetstoreClient.Color: conforms to Swift.CustomStringConvertible
 PetstoreClient.Color: conforms to Swift.Decodable
@@ -490,10 +485,7 @@ PetstoreClient.Color: conforms to Swift.Hashable
 PetstoreClient.Color: conforms to Swift.RawRepresentable
 PetstoreClient.Color: conforms to Swift.Sendable
 PetstoreClient.Color: conforms to Swift.SendableMetatype
-PetstoreClient.Color: func encode(to: any Encoder) throws
-PetstoreClient.Color: init(from: any Decoder) throws
 PetstoreClient.Color: init?(rawValue: String)
-PetstoreClient.Color: static var allCases: [Color] { get }
 PetstoreClient.Color: var description: String { get }
 PetstoreClient.Configuration: conforms to Swift.Copyable
 PetstoreClient.Configuration: conforms to Swift.CustomDebugStringConvertible
@@ -589,7 +581,6 @@ PetstoreClient.Defaults: let weight: Double?
 PetstoreClient.DefaultsModeEnum: case high
 PetstoreClient.DefaultsModeEnum: case low
 PetstoreClient.DefaultsModeEnum: case medium
-PetstoreClient.DefaultsModeEnum: case unknownDefaultOpenApi
 PetstoreClient.DefaultsModeEnum: conforms to Swift.CaseIterable
 PetstoreClient.DefaultsModeEnum: conforms to Swift.CustomStringConvertible
 PetstoreClient.DefaultsModeEnum: conforms to Swift.Decodable
@@ -599,10 +590,7 @@ PetstoreClient.DefaultsModeEnum: conforms to Swift.Hashable
 PetstoreClient.DefaultsModeEnum: conforms to Swift.RawRepresentable
 PetstoreClient.DefaultsModeEnum: conforms to Swift.Sendable
 PetstoreClient.DefaultsModeEnum: conforms to Swift.SendableMetatype
-PetstoreClient.DefaultsModeEnum: func encode(to: any Encoder) throws
-PetstoreClient.DefaultsModeEnum: init(from: any Decoder) throws
 PetstoreClient.DefaultsModeEnum: init?(rawValue: String)
-PetstoreClient.DefaultsModeEnum: static var allCases: [DefaultsModeEnum] { get }
 PetstoreClient.DefaultsModeEnum: var description: String { get }
 PetstoreClient.DeleteOrderOptions: conforms to Swift.Sendable
 PetstoreClient.DeleteOrderOptions: conforms to Swift.SendableMetatype
@@ -708,7 +696,6 @@ PetstoreClient.EdgeCases: let slug: String?
 PetstoreClient.EdgeCasesPhaseEnum: case inStock
 PetstoreClient.EdgeCasesPhaseEnum: case onHold
 PetstoreClient.EdgeCasesPhaseEnum: case outofstock
-PetstoreClient.EdgeCasesPhaseEnum: case unknownDefaultOpenApi
 PetstoreClient.EdgeCasesPhaseEnum: conforms to Swift.CaseIterable
 PetstoreClient.EdgeCasesPhaseEnum: conforms to Swift.CustomStringConvertible
 PetstoreClient.EdgeCasesPhaseEnum: conforms to Swift.Decodable
@@ -718,10 +705,7 @@ PetstoreClient.EdgeCasesPhaseEnum: conforms to Swift.Hashable
 PetstoreClient.EdgeCasesPhaseEnum: conforms to Swift.RawRepresentable
 PetstoreClient.EdgeCasesPhaseEnum: conforms to Swift.Sendable
 PetstoreClient.EdgeCasesPhaseEnum: conforms to Swift.SendableMetatype
-PetstoreClient.EdgeCasesPhaseEnum: func encode(to: any Encoder) throws
-PetstoreClient.EdgeCasesPhaseEnum: init(from: any Decoder) throws
 PetstoreClient.EdgeCasesPhaseEnum: init?(rawValue: String)
-PetstoreClient.EdgeCasesPhaseEnum: static var allCases: [EdgeCasesPhaseEnum] { get }
 PetstoreClient.EdgeCasesPhaseEnum: var description: String { get }
 PetstoreClient.Employee: @Indirect var department: Department? { get set }
 PetstoreClient.Employee: conforms to Swift.Decodable
@@ -1622,7 +1606,6 @@ PetstoreClient.Order: let trackingId: UUID?
 PetstoreClient.OrderStatusEnum: case approved
 PetstoreClient.OrderStatusEnum: case delivered
 PetstoreClient.OrderStatusEnum: case placed
-PetstoreClient.OrderStatusEnum: case unknownDefaultOpenApi
 PetstoreClient.OrderStatusEnum: conforms to Swift.CaseIterable
 PetstoreClient.OrderStatusEnum: conforms to Swift.CustomStringConvertible
 PetstoreClient.OrderStatusEnum: conforms to Swift.Decodable
@@ -1632,10 +1615,7 @@ PetstoreClient.OrderStatusEnum: conforms to Swift.Hashable
 PetstoreClient.OrderStatusEnum: conforms to Swift.RawRepresentable
 PetstoreClient.OrderStatusEnum: conforms to Swift.Sendable
 PetstoreClient.OrderStatusEnum: conforms to Swift.SendableMetatype
-PetstoreClient.OrderStatusEnum: func encode(to: any Encoder) throws
-PetstoreClient.OrderStatusEnum: init(from: any Decoder) throws
 PetstoreClient.OrderStatusEnum: init?(rawValue: String)
-PetstoreClient.OrderStatusEnum: static var allCases: [OrderStatusEnum] { get }
 PetstoreClient.OrderStatusEnum: var description: String { get }
 PetstoreClient.Packet: conforms to Swift.Decodable
 PetstoreClient.Packet: conforms to Swift.Encodable
@@ -2158,7 +2138,6 @@ PetstoreClient.PetPassport: let thumbnail: Data?
 PetstoreClient.PetStatusEnum: case available
 PetstoreClient.PetStatusEnum: case pending
 PetstoreClient.PetStatusEnum: case sold
-PetstoreClient.PetStatusEnum: case unknownDefaultOpenApi
 PetstoreClient.PetStatusEnum: conforms to Swift.CaseIterable
 PetstoreClient.PetStatusEnum: conforms to Swift.CustomStringConvertible
 PetstoreClient.PetStatusEnum: conforms to Swift.Decodable
@@ -2168,10 +2147,7 @@ PetstoreClient.PetStatusEnum: conforms to Swift.Hashable
 PetstoreClient.PetStatusEnum: conforms to Swift.RawRepresentable
 PetstoreClient.PetStatusEnum: conforms to Swift.Sendable
 PetstoreClient.PetStatusEnum: conforms to Swift.SendableMetatype
-PetstoreClient.PetStatusEnum: func encode(to: any Encoder) throws
-PetstoreClient.PetStatusEnum: init(from: any Decoder) throws
 PetstoreClient.PetStatusEnum: init?(rawValue: String)
-PetstoreClient.PetStatusEnum: static var allCases: [PetStatusEnum] { get }
 PetstoreClient.PetStatusEnum: var description: String { get }
 PetstoreClient.PetStoreBasicAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.PetStoreBasicAuthenticator: conforms to Swift.CustomDebugStringConvertible
@@ -2235,7 +2211,6 @@ PetstoreClient.PetWithOwner: let weightKg: Double?
 PetstoreClient.PetWithOwnerStatusEnum: case available
 PetstoreClient.PetWithOwnerStatusEnum: case pending
 PetstoreClient.PetWithOwnerStatusEnum: case sold
-PetstoreClient.PetWithOwnerStatusEnum: case unknownDefaultOpenApi
 PetstoreClient.PetWithOwnerStatusEnum: conforms to Swift.CaseIterable
 PetstoreClient.PetWithOwnerStatusEnum: conforms to Swift.CustomStringConvertible
 PetstoreClient.PetWithOwnerStatusEnum: conforms to Swift.Decodable
@@ -2245,10 +2220,7 @@ PetstoreClient.PetWithOwnerStatusEnum: conforms to Swift.Hashable
 PetstoreClient.PetWithOwnerStatusEnum: conforms to Swift.RawRepresentable
 PetstoreClient.PetWithOwnerStatusEnum: conforms to Swift.Sendable
 PetstoreClient.PetWithOwnerStatusEnum: conforms to Swift.SendableMetatype
-PetstoreClient.PetWithOwnerStatusEnum: func encode(to: any Encoder) throws
-PetstoreClient.PetWithOwnerStatusEnum: init(from: any Decoder) throws
 PetstoreClient.PetWithOwnerStatusEnum: init?(rawValue: String)
-PetstoreClient.PetWithOwnerStatusEnum: static var allCases: [PetWithOwnerStatusEnum] { get }
 PetstoreClient.PetWithOwnerStatusEnum: var description: String { get }
 PetstoreClient.Photo: conforms to Swift.Decodable
 PetstoreClient.Photo: conforms to Swift.Encodable
@@ -2299,7 +2271,6 @@ PetstoreClient.PlaceOrderOptions: let timeout: Int?
 PetstoreClient.Priority: case number1
 PetstoreClient.Priority: case number2
 PetstoreClient.Priority: case number3
-PetstoreClient.Priority: case unknownDefaultOpenApi
 PetstoreClient.Priority: conforms to Swift.CaseIterable
 PetstoreClient.Priority: conforms to Swift.CustomStringConvertible
 PetstoreClient.Priority: conforms to Swift.Decodable
@@ -2309,10 +2280,7 @@ PetstoreClient.Priority: conforms to Swift.Hashable
 PetstoreClient.Priority: conforms to Swift.RawRepresentable
 PetstoreClient.Priority: conforms to Swift.Sendable
 PetstoreClient.Priority: conforms to Swift.SendableMetatype
-PetstoreClient.Priority: func encode(to: any Encoder) throws
-PetstoreClient.Priority: init(from: any Decoder) throws
 PetstoreClient.Priority: init?(rawValue: Int)
-PetstoreClient.Priority: static var allCases: [Priority] { get }
 PetstoreClient.Priority: var description: String { get }
 PetstoreClient.ProblemsApi: conforms to PetstoreClient.ProblemsApiProtocol
 PetstoreClient.ProblemsApi: conforms to Swift.Sendable
@@ -2381,7 +2349,6 @@ PetstoreClient.ProjectNotFoundError: var typedErrorBody: ProjectNotFound? { get 
 PetstoreClient.Rank: case high
 PetstoreClient.Rank: case low
 PetstoreClient.Rank: case medium
-PetstoreClient.Rank: case unknownDefaultOpenApi
 PetstoreClient.Rank: conforms to Swift.CaseIterable
 PetstoreClient.Rank: conforms to Swift.CustomStringConvertible
 PetstoreClient.Rank: conforms to Swift.Decodable
@@ -2391,10 +2358,7 @@ PetstoreClient.Rank: conforms to Swift.Hashable
 PetstoreClient.Rank: conforms to Swift.RawRepresentable
 PetstoreClient.Rank: conforms to Swift.Sendable
 PetstoreClient.Rank: conforms to Swift.SendableMetatype
-PetstoreClient.Rank: func encode(to: any Encoder) throws
-PetstoreClient.Rank: init(from: any Decoder) throws
 PetstoreClient.Rank: init?(rawValue: Int)
-PetstoreClient.Rank: static var allCases: [Rank] { get }
 PetstoreClient.Rank: var description: String { get }
 PetstoreClient.Reading: conforms to Swift.Decodable
 PetstoreClient.Reading: conforms to Swift.Encodable
@@ -2600,7 +2564,6 @@ PetstoreClient.Sensors: let site: String?
 PetstoreClient.Separator: case ab
 PetstoreClient.Separator: case ab2
 PetstoreClient.Separator: case space1
-PetstoreClient.Separator: case unknownDefaultOpenApi
 PetstoreClient.Separator: case value00400040
 PetstoreClient.Separator: conforms to Swift.CaseIterable
 PetstoreClient.Separator: conforms to Swift.CustomStringConvertible
@@ -2611,10 +2574,7 @@ PetstoreClient.Separator: conforms to Swift.Hashable
 PetstoreClient.Separator: conforms to Swift.RawRepresentable
 PetstoreClient.Separator: conforms to Swift.Sendable
 PetstoreClient.Separator: conforms to Swift.SendableMetatype
-PetstoreClient.Separator: func encode(to: any Encoder) throws
-PetstoreClient.Separator: init(from: any Decoder) throws
 PetstoreClient.Separator: init?(rawValue: String)
-PetstoreClient.Separator: static var allCases: [Separator] { get }
 PetstoreClient.Separator: var description: String { get }
 PetstoreClient.SerializationError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.SerializationError: conforms to PetstoreClient.OpenAPIError
@@ -2845,7 +2805,6 @@ PetstoreClient.SsoAuthAuthenticator: inherits from PetstoreClient.OpenIdConnectA
 PetstoreClient.Stage: case active
 PetstoreClient.Stage: case active2
 PetstoreClient.Stage: case onHold
-PetstoreClient.Stage: case unknownDefaultOpenApi
 PetstoreClient.Stage: conforms to Swift.CaseIterable
 PetstoreClient.Stage: conforms to Swift.CustomStringConvertible
 PetstoreClient.Stage: conforms to Swift.Decodable
@@ -2855,10 +2814,7 @@ PetstoreClient.Stage: conforms to Swift.Hashable
 PetstoreClient.Stage: conforms to Swift.RawRepresentable
 PetstoreClient.Stage: conforms to Swift.Sendable
 PetstoreClient.Stage: conforms to Swift.SendableMetatype
-PetstoreClient.Stage: func encode(to: any Encoder) throws
-PetstoreClient.Stage: init(from: any Decoder) throws
 PetstoreClient.Stage: init?(rawValue: String)
-PetstoreClient.Stage: static var allCases: [Stage] { get }
 PetstoreClient.Stage: var description: String { get }
 PetstoreClient.StateConflict: conforms to Swift.Decodable
 PetstoreClient.StateConflict: conforms to Swift.Encodable
@@ -3131,7 +3087,6 @@ PetstoreClient.Subscription: let rank: Rank
 PetstoreClient.Subscription: let stage: Stage?
 PetstoreClient.Subscription: let tier: Tier?
 PetstoreClient.SubscriptionIntervalEnum: case monthly
-PetstoreClient.SubscriptionIntervalEnum: case unknownDefaultOpenApi
 PetstoreClient.SubscriptionIntervalEnum: case yearly
 PetstoreClient.SubscriptionIntervalEnum: conforms to Swift.CaseIterable
 PetstoreClient.SubscriptionIntervalEnum: conforms to Swift.CustomStringConvertible
@@ -3142,10 +3097,7 @@ PetstoreClient.SubscriptionIntervalEnum: conforms to Swift.Hashable
 PetstoreClient.SubscriptionIntervalEnum: conforms to Swift.RawRepresentable
 PetstoreClient.SubscriptionIntervalEnum: conforms to Swift.Sendable
 PetstoreClient.SubscriptionIntervalEnum: conforms to Swift.SendableMetatype
-PetstoreClient.SubscriptionIntervalEnum: func encode(to: any Encoder) throws
-PetstoreClient.SubscriptionIntervalEnum: init(from: any Decoder) throws
 PetstoreClient.SubscriptionIntervalEnum: init?(rawValue: String)
-PetstoreClient.SubscriptionIntervalEnum: static var allCases: [SubscriptionIntervalEnum] { get }
 PetstoreClient.SubscriptionIntervalEnum: var description: String { get }
 PetstoreClient.Surgery: conforms to Swift.Decodable
 PetstoreClient.Surgery: conforms to Swift.Encodable
@@ -3163,7 +3115,6 @@ PetstoreClient.Surgery: let procedureName: String
 PetstoreClient.Swatch: case blue
 PetstoreClient.Swatch: case green
 PetstoreClient.Swatch: case red
-PetstoreClient.Swatch: case unknownDefaultOpenApi
 PetstoreClient.Swatch: conforms to Swift.CaseIterable
 PetstoreClient.Swatch: conforms to Swift.CustomStringConvertible
 PetstoreClient.Swatch: conforms to Swift.Decodable
@@ -3173,10 +3124,7 @@ PetstoreClient.Swatch: conforms to Swift.Hashable
 PetstoreClient.Swatch: conforms to Swift.RawRepresentable
 PetstoreClient.Swatch: conforms to Swift.Sendable
 PetstoreClient.Swatch: conforms to Swift.SendableMetatype
-PetstoreClient.Swatch: func encode(to: any Encoder) throws
-PetstoreClient.Swatch: init(from: any Decoder) throws
 PetstoreClient.Swatch: init?(rawValue: String)
-PetstoreClient.Swatch: static var allCases: [Swatch] { get }
 PetstoreClient.Swatch: var description: String { get }
 PetstoreClient.Tag: conforms to Swift.Decodable
 PetstoreClient.Tag: conforms to Swift.Encodable
@@ -3199,7 +3147,6 @@ PetstoreClient.TakeLockOptions: let timeout: Int?
 PetstoreClient.Tier: case large
 PetstoreClient.Tier: case medium
 PetstoreClient.Tier: case small
-PetstoreClient.Tier: case unknownDefaultOpenApi
 PetstoreClient.Tier: conforms to Swift.CaseIterable
 PetstoreClient.Tier: conforms to Swift.CustomStringConvertible
 PetstoreClient.Tier: conforms to Swift.Decodable
@@ -3209,10 +3156,7 @@ PetstoreClient.Tier: conforms to Swift.Hashable
 PetstoreClient.Tier: conforms to Swift.RawRepresentable
 PetstoreClient.Tier: conforms to Swift.Sendable
 PetstoreClient.Tier: conforms to Swift.SendableMetatype
-PetstoreClient.Tier: func encode(to: any Encoder) throws
-PetstoreClient.Tier: init(from: any Decoder) throws
 PetstoreClient.Tier: init?(rawValue: String)
-PetstoreClient.Tier: static var allCases: [Tier] { get }
 PetstoreClient.Tier: var description: String { get }
 PetstoreClient.TooManyRequestsError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.TooManyRequestsError: conforms to PetstoreClient.OpenAPIError

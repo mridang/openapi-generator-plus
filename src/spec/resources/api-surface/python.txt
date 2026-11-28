@@ -147,13 +147,13 @@ class petstore_client.models.allowance_tier.AllowanceTier(petstore_client._types
 class petstore_client.models.api_response.ApiResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.attach_pet_files_request.AttachPetFilesRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.audit.Audit(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.availability.Availability(str, petstore_client._types.CatchAllEnum(enum.Enum))
+class petstore_client.models.availability.Availability(str, enum.Enum)
 class petstore_client.models.binary_vault.BinaryVault(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.blobs.Blobs(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.car.Car(petstore_client.models.vehicle.Vehicle)
 class petstore_client.models.category.Category(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.circle.Circle(petstore_client.models.shape.Shape)
-class petstore_client.models.color.Color(str, petstore_client._types.CatchAllEnum(enum.Enum))
+class petstore_client.models.color.Color(str, enum.Enum)
 class petstore_client.models.counters.Counters(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.defaults.Defaults(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.department.Department(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -191,9 +191,9 @@ class petstore_client.models.pet_with_owner.PetWithOwner(petstore_client._types.
 class petstore_client.models.photo.Photo(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.photo_metadata.PhotoMetadata(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.photo_metadata_location.PhotoMetadataLocation(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.priority.Priority(int, petstore_client._types.CatchAllEnum(enum.Enum))
+class petstore_client.models.priority.Priority(int, enum.Enum)
 class petstore_client.models.project_not_found.ProjectNotFound(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.rank.Rank(int, petstore_client._types.CatchAllEnum(enum.Enum))
+class petstore_client.models.rank.Rank(int, enum.Enum)
 class petstore_client.models.reading.Reading(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reading_inline_level.ReadingInlineLevel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reading_level.ReadingLevel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -206,22 +206,22 @@ class petstore_client.models.reserve_stock_response.ReserveStockResponse(petstor
 class petstore_client.models.result.Result(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.roster.Roster(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.sensors.Sensors(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.separator.Separator(str, petstore_client._types.CatchAllEnum(enum.Enum))
+class petstore_client.models.separator.Separator(str, enum.Enum)
 class petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.shape.Shape(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.shipment.Shipment(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.sparse.Sparse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.square.Square(petstore_client.models.shape.Shape)
-class petstore_client.models.stage.Stage(str, petstore_client._types.CatchAllEnum(enum.Enum))
+class petstore_client.models.stage.Stage(str, enum.Enum)
 class petstore_client.models.state_conflict.StateConflict(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.stock_item.StockItem(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.strict_tag.StrictTag(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.subscription.Subscription(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.surgery.Surgery(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.swatch.Swatch(str, petstore_client._types.CatchAllEnum(enum.Enum))
+class petstore_client.models.swatch.Swatch(str, enum.Enum)
 class petstore_client.models.tag.Tag(petstore_client._types.ApiModel(pydantic.main.BaseModel))
-class petstore_client.models.tier.Tier(str, petstore_client._types.CatchAllEnum(enum.Enum))
+class petstore_client.models.tier.Tier(str, enum.Enum)
 class petstore_client.models.treatment_record.TreatmentRecord(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.tree_node.TreeNode(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.truck.Truck(petstore_client.models.vehicle.Vehicle)
@@ -2021,7 +2021,6 @@ petstore_client.models.availability.Availability.EQ = '$eq'
 petstore_client.models.availability.Availability.OCLOCK = "o'clock"
 petstore_client.models.availability.Availability.ON_HOLD = 'on-hold'
 petstore_client.models.availability.Availability.SOLD = 'Sold'
-petstore_client.models.availability.Availability.UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 petstore_client.models.availability.Availability.X = '#{x}'
 petstore_client.models.availability.Availability.__format__(self, format_spec)
 petstore_client.models.availability.Availability.__new__(cls, value)
@@ -2053,7 +2052,6 @@ petstore_client.models.circle.Circle.shape_type: str (alias 'shapeType')
 petstore_client.models.color.Color.BLUE = 'blue'
 petstore_client.models.color.Color.GREEN = 'green'
 petstore_client.models.color.Color.RED = 'red'
-petstore_client.models.color.Color.UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 petstore_client.models.color.Color.__format__(self, format_spec)
 petstore_client.models.color.Color.__new__(cls, value)
 petstore_client.models.color.Color.__repr__(self)
@@ -2305,7 +2303,6 @@ petstore_client.models.photo_metadata_location.PhotoMetadataLocation.model_confi
 petstore_client.models.priority.Priority.NUMBER_1 = 1
 petstore_client.models.priority.Priority.NUMBER_2 = 2
 petstore_client.models.priority.Priority.NUMBER_3 = 3
-petstore_client.models.priority.Priority.UNKNOWN_DEFAULT_OPEN_API = -9223372036854775808
 petstore_client.models.priority.Priority.__format__(self, format_spec)
 petstore_client.models.priority.Priority.__new__(cls, value)
 petstore_client.models.priority.Priority.__repr__(self)
@@ -2317,7 +2314,6 @@ petstore_client.models.project_not_found.ProjectNotFound.model_config: dict
 petstore_client.models.rank.Rank.HIGH = 3
 petstore_client.models.rank.Rank.LOW = 1
 petstore_client.models.rank.Rank.MEDIUM = 2
-petstore_client.models.rank.Rank.UNKNOWN_DEFAULT_OPEN_API = -9223372036854775808
 petstore_client.models.rank.Rank.__format__(self, format_spec)
 petstore_client.models.rank.Rank.__new__(cls, value)
 petstore_client.models.rank.Rank.__repr__(self)
@@ -2397,7 +2393,6 @@ petstore_client.models.sensors.Sensors.site: str | None
 petstore_client.models.separator.Separator.A_B = 'a-b'
 petstore_client.models.separator.Separator.A_B_2 = 'a_b'
 petstore_client.models.separator.Separator.SPACE_1 = ' '
-petstore_client.models.separator.Separator.UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 petstore_client.models.separator.Separator.VALUE_0040_0040 = '@@'
 petstore_client.models.separator.Separator.__format__(self, format_spec)
 petstore_client.models.separator.Separator.__new__(cls, value)
@@ -2439,7 +2434,6 @@ petstore_client.models.square.Square.side: float
 petstore_client.models.stage.Stage.ACTIVE = 'active'
 petstore_client.models.stage.Stage.ACTIVE2 = 'live'
 petstore_client.models.stage.Stage.ON_HOLD = 'paused'
-petstore_client.models.stage.Stage.UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 petstore_client.models.stage.Stage.__format__(self, format_spec)
 petstore_client.models.stage.Stage.__new__(cls, value)
 petstore_client.models.stage.Stage.__repr__(self)
@@ -2471,7 +2465,6 @@ petstore_client.models.surgery.Surgery.procedure_name: str (alias 'procedureName
 petstore_client.models.swatch.Swatch.BLUE = 'blue'
 petstore_client.models.swatch.Swatch.GREEN = 'green'
 petstore_client.models.swatch.Swatch.RED = 'red'
-petstore_client.models.swatch.Swatch.UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 petstore_client.models.swatch.Swatch.__format__(self, format_spec)
 petstore_client.models.swatch.Swatch.__new__(cls, value)
 petstore_client.models.swatch.Swatch.__repr__(self)
@@ -2483,7 +2476,6 @@ petstore_client.models.tag.Tag.name: str | None
 petstore_client.models.tier.Tier.LARGE = 'l'
 petstore_client.models.tier.Tier.MEDIUM = 'm'
 petstore_client.models.tier.Tier.SMALL = 's'
-petstore_client.models.tier.Tier.UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 petstore_client.models.tier.Tier.__format__(self, format_spec)
 petstore_client.models.tier.Tier.__new__(cls, value)
 petstore_client.models.tier.Tier.__repr__(self)

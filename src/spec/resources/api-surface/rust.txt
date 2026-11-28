@@ -3904,24 +3904,19 @@ variant petstore::models::Availability::Eq
 variant petstore::models::Availability::Oclock
 variant petstore::models::Availability::OnHold
 variant petstore::models::Availability::Sold
-variant petstore::models::Availability::UnknownDefaultOpenApi
 variant petstore::models::Availability::X
 variant petstore::models::Color::Blue
 variant petstore::models::Color::Green
 variant petstore::models::Color::Red
-variant petstore::models::Color::UnknownDefaultOpenApi
 variant petstore::models::DefaultsModeEnum::High
 variant petstore::models::DefaultsModeEnum::Low
 variant petstore::models::DefaultsModeEnum::Medium
-variant petstore::models::DefaultsModeEnum::UnknownDefaultOpenApi
 variant petstore::models::EdgeCasesPhaseEnum::InStock
 variant petstore::models::EdgeCasesPhaseEnum::OUTOFSTOCK
 variant petstore::models::EdgeCasesPhaseEnum::OnHold
-variant petstore::models::EdgeCasesPhaseEnum::UnknownDefaultOpenApi
 variant petstore::models::OrderStatusEnum::Approved
 variant petstore::models::OrderStatusEnum::Delivered
 variant petstore::models::OrderStatusEnum::Placed
-variant petstore::models::OrderStatusEnum::UnknownDefaultOpenApi
 variant petstore::models::Parcel::Letter(petstore::models::Letter)
 variant petstore::models::Parcel::Packet(petstore::models::Packet)
 variant petstore::models::PetFood::DryFood(petstore::models::DryFood)
@@ -3929,25 +3924,20 @@ variant petstore::models::PetFood::WetFood(petstore::models::WetFood)
 variant petstore::models::PetStatusEnum::Available
 variant petstore::models::PetStatusEnum::Pending
 variant petstore::models::PetStatusEnum::Sold
-variant petstore::models::PetStatusEnum::UnknownDefaultOpenApi
 variant petstore::models::PetWithOwnerStatusEnum::Available
 variant petstore::models::PetWithOwnerStatusEnum::Pending
 variant petstore::models::PetWithOwnerStatusEnum::Sold
-variant petstore::models::PetWithOwnerStatusEnum::UnknownDefaultOpenApi
 variant petstore::models::Priority::Number1 = 1
 variant petstore::models::Priority::Number2 = 2
 variant petstore::models::Priority::Number3 = 3
-variant petstore::models::Priority::UnknownDefaultOpenApi = -9223372036854775808
 variant petstore::models::Rank::HIGH = 3
 variant petstore::models::Rank::LOW = 1
 variant petstore::models::Rank::MEDIUM = 2
-variant petstore::models::Rank::UnknownDefaultOpenApi = -9223372036854775808
 variant petstore::models::ReserveStockResponse::Reservation(petstore::models::Reservation)
 variant petstore::models::ReserveStockResponse::ReservationReceipt(petstore::models::ReservationReceipt)
 variant petstore::models::Separator::AB
 variant petstore::models::Separator::AB2
 variant petstore::models::Separator::SPACE1
-variant petstore::models::Separator::UnknownDefaultOpenApi
 variant petstore::models::Separator::VALUE00400040
 variant petstore::models::SetPetAvatarThumbnailRequest::VecU8(Vec<u8>)
 variant petstore::models::SetPetAvatarThumbnailRequest::VecVecU8(Vec<Vec<u8>>)
@@ -3956,17 +3946,13 @@ variant petstore::models::Shape::Square(petstore::models::Square)
 variant petstore::models::Stage::Active
 variant petstore::models::Stage::Active2
 variant petstore::models::Stage::OnHold
-variant petstore::models::Stage::UnknownDefaultOpenApi
 variant petstore::models::SubscriptionIntervalEnum::MONTHLY
-variant petstore::models::SubscriptionIntervalEnum::UnknownDefaultOpenApi
 variant petstore::models::SubscriptionIntervalEnum::YEARLY
 variant petstore::models::Swatch::Blue
 variant petstore::models::Swatch::Green
 variant petstore::models::Swatch::Red
-variant petstore::models::Swatch::UnknownDefaultOpenApi
 variant petstore::models::Tier::Large
 variant petstore::models::Tier::Medium
 variant petstore::models::Tier::Small
-variant petstore::models::Tier::UnknownDefaultOpenApi
 variant petstore::models::Vehicle::Car(petstore::models::Car)
 variant petstore::models::Vehicle::Truck(petstore::models::Truck)

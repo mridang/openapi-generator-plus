@@ -1283,7 +1283,6 @@ PetstoreClient.Models.Availability: Eq = 5
 PetstoreClient.Models.Availability: Oclock = 3
 PetstoreClient.Models.Availability: OnHold = 2
 PetstoreClient.Models.Availability: Sold = 1
-PetstoreClient.Models.Availability: UnknownDefaultOpenApi = 7
 PetstoreClient.Models.Availability: X = 6
 PetstoreClient.Models.BinaryVault: protected .ctor(PetstoreClient.Models.BinaryVault original)
 PetstoreClient.Models.BinaryVault: protected virtual System.Type EqualityContract { get; }
@@ -1352,7 +1351,6 @@ PetstoreClient.Models.Circle: public virtual bool Equals(PetstoreClient.Models.C
 PetstoreClient.Models.Color: Blue = 2
 PetstoreClient.Models.Color: Green = 1
 PetstoreClient.Models.Color: Red = 0
-PetstoreClient.Models.Color: UnknownDefaultOpenApi = 3
 PetstoreClient.Models.Counters: protected .ctor(PetstoreClient.Models.Counters original)
 PetstoreClient.Models.Counters: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Counters: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -1369,7 +1367,6 @@ PetstoreClient.Models.Counters: public virtual bool Equals(PetstoreClient.Models
 PetstoreClient.Models.Defaults.ModeEnum: High = 2
 PetstoreClient.Models.Defaults.ModeEnum: Low = 0
 PetstoreClient.Models.Defaults.ModeEnum: Medium = 1
-PetstoreClient.Models.Defaults.ModeEnum: UnknownDefaultOpenApi = 3
 PetstoreClient.Models.Defaults: protected .ctor(PetstoreClient.Models.Defaults original)
 PetstoreClient.Models.Defaults: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Defaults: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -1420,7 +1417,6 @@ PetstoreClient.Models.DryFood: public virtual bool Equals(PetstoreClient.Models.
 PetstoreClient.Models.EdgeCases.PhaseEnum: InStock = 0
 PetstoreClient.Models.EdgeCases.PhaseEnum: OUTOFSTOCK = 2
 PetstoreClient.Models.EdgeCases.PhaseEnum: OnHold = 1
-PetstoreClient.Models.EdgeCases.PhaseEnum: UnknownDefaultOpenApi = 3
 PetstoreClient.Models.EdgeCases: protected .ctor(PetstoreClient.Models.EdgeCases original)
 PetstoreClient.Models.EdgeCases: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.EdgeCases: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -1603,7 +1599,6 @@ PetstoreClient.Models.NativeValues: public virtual bool Equals(PetstoreClient.Mo
 PetstoreClient.Models.Order.StatusEnum: Approved = 1
 PetstoreClient.Models.Order.StatusEnum: Delivered = 2
 PetstoreClient.Models.Order.StatusEnum: Placed = 0
-PetstoreClient.Models.Order.StatusEnum: UnknownDefaultOpenApi = 3
 PetstoreClient.Models.Order: protected .ctor(PetstoreClient.Models.Order original)
 PetstoreClient.Models.Order: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Order: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -1647,7 +1642,6 @@ PetstoreClient.Models.Parcel: public virtual bool Equals(PetstoreClient.Models.P
 PetstoreClient.Models.Pet.StatusEnum: Available = 0
 PetstoreClient.Models.Pet.StatusEnum: Pending = 1
 PetstoreClient.Models.Pet.StatusEnum: Sold = 2
-PetstoreClient.Models.Pet.StatusEnum: UnknownDefaultOpenApi = 3
 PetstoreClient.Models.Pet: protected .ctor(PetstoreClient.Models.Pet original)
 PetstoreClient.Models.Pet: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Pet: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -1833,7 +1827,6 @@ PetstoreClient.Models.PetTreatment: public override int GetHashCode()
 PetstoreClient.Models.PetWithOwner.StatusEnum: Available = 0
 PetstoreClient.Models.PetWithOwner.StatusEnum: Pending = 1
 PetstoreClient.Models.PetWithOwner.StatusEnum: Sold = 2
-PetstoreClient.Models.PetWithOwner.StatusEnum: UnknownDefaultOpenApi = 3
 PetstoreClient.Models.PetWithOwner: protected .ctor(PetstoreClient.Models.PetWithOwner original)
 PetstoreClient.Models.PetWithOwner: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.PetWithOwner: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -1902,7 +1895,6 @@ PetstoreClient.Models.PhotoMetadataLocation: public virtual bool Equals(Petstore
 PetstoreClient.Models.Priority: Number1 = 1
 PetstoreClient.Models.Priority: Number2 = 2
 PetstoreClient.Models.Priority: Number3 = 3
-PetstoreClient.Models.Priority: UnknownDefaultOpenApi = -2147483648
 PetstoreClient.Models.ProjectNotFound: protected .ctor(PetstoreClient.Models.ProjectNotFound original)
 PetstoreClient.Models.ProjectNotFound: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.ProjectNotFound: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -1918,7 +1910,6 @@ PetstoreClient.Models.ProjectNotFound: public virtual bool Equals(PetstoreClient
 PetstoreClient.Models.Rank: HIGH = 3
 PetstoreClient.Models.Rank: LOW = 1
 PetstoreClient.Models.Rank: MEDIUM = 2
-PetstoreClient.Models.Rank: UnknownDefaultOpenApi = -2147483648
 PetstoreClient.Models.Reading: protected .ctor(PetstoreClient.Models.Reading original)
 PetstoreClient.Models.Reading: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Reading: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -2068,7 +2059,6 @@ PetstoreClient.Models.Sensors: public virtual bool Equals(PetstoreClient.Models.
 PetstoreClient.Models.Separator: AB = 2
 PetstoreClient.Models.Separator: AB2 = 3
 PetstoreClient.Models.Separator: SPACE1 = 0
-PetstoreClient.Models.Separator: UnknownDefaultOpenApi = 4
 PetstoreClient.Models.Separator: VALUE00400040 = 1
 PetstoreClient.Models.SetPetAvatarRequest: protected .ctor(PetstoreClient.Models.SetPetAvatarRequest original)
 PetstoreClient.Models.SetPetAvatarRequest: protected virtual System.Type EqualityContract { get; }
@@ -2151,7 +2141,6 @@ PetstoreClient.Models.Square: public virtual bool Equals(PetstoreClient.Models.S
 PetstoreClient.Models.Stage: Active = 1
 PetstoreClient.Models.Stage: Active2 = 2
 PetstoreClient.Models.Stage: OnHold = 0
-PetstoreClient.Models.Stage: UnknownDefaultOpenApi = 3
 PetstoreClient.Models.StateConflict: protected .ctor(PetstoreClient.Models.StateConflict original)
 PetstoreClient.Models.StateConflict: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.StateConflict: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -2191,7 +2180,6 @@ PetstoreClient.Models.StrictTag: public static bool op_Inequality(PetstoreClient
 PetstoreClient.Models.StrictTag: public string? Name { get; init; }
 PetstoreClient.Models.StrictTag: public virtual bool Equals(PetstoreClient.Models.StrictTag? other)
 PetstoreClient.Models.Subscription.IntervalEnum: MONTHLY = 0
-PetstoreClient.Models.Subscription.IntervalEnum: UnknownDefaultOpenApi = 2
 PetstoreClient.Models.Subscription.IntervalEnum: YEARLY = 1
 PetstoreClient.Models.Subscription: protected .ctor(PetstoreClient.Models.Subscription original)
 PetstoreClient.Models.Subscription: protected virtual System.Type EqualityContract { get; }
@@ -2225,7 +2213,6 @@ PetstoreClient.Models.Surgery: public virtual bool Equals(PetstoreClient.Models.
 PetstoreClient.Models.Swatch: Blue = 2
 PetstoreClient.Models.Swatch: Green = 1
 PetstoreClient.Models.Swatch: Red = 0
-PetstoreClient.Models.Swatch: UnknownDefaultOpenApi = 3
 PetstoreClient.Models.Tag: protected .ctor(PetstoreClient.Models.Tag original)
 PetstoreClient.Models.Tag: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Tag: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -2241,7 +2228,6 @@ PetstoreClient.Models.Tag: public virtual bool Equals(PetstoreClient.Models.Tag?
 PetstoreClient.Models.Tier: Large = 2
 PetstoreClient.Models.Tier: Medium = 1
 PetstoreClient.Models.Tier: Small = 0
-PetstoreClient.Models.Tier: UnknownDefaultOpenApi = 3
 PetstoreClient.Models.TreatmentRecord: public .ctor(System.Collections.Generic.IReadOnlyList<object> matchedInstances)
 PetstoreClient.Models.TreatmentRecord: public .ctor(object value)
 PetstoreClient.Models.TreatmentRecord: public PetstoreClient.Models.Medication? AsMedication()

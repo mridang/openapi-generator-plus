@@ -170,7 +170,6 @@ Availability::enum value eq
 Availability::enum value oclock
 Availability::enum value onHold
 Availability::enum value sold
-Availability::enum value unknownDefaultOpenApi
 Availability::enum value x
 Availability::final String value
 Availability::static Availability fromJson(String value)
@@ -292,7 +291,6 @@ Color::String toString()
 Color::enum value blue
 Color::enum value green
 Color::enum value red
-Color::enum value unknownDefaultOpenApi
 Color::final String value
 Color::static Color fromJson(String value)
 Configuration::Configuration.defaultConfiguration()
@@ -351,7 +349,6 @@ DefaultsModeEnum::String toString()
 DefaultsModeEnum::enum value high
 DefaultsModeEnum::enum value low
 DefaultsModeEnum::enum value medium
-DefaultsModeEnum::enum value unknownDefaultOpenApi
 DefaultsModeEnum::final String value
 DefaultsModeEnum::static DefaultsModeEnum fromJson(String value)
 DeleteOrderOptions::DeleteOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries})
@@ -440,7 +437,6 @@ EdgeCasesPhaseEnum::String toString()
 EdgeCasesPhaseEnum::enum value instock
 EdgeCasesPhaseEnum::enum value onhold
 EdgeCasesPhaseEnum::enum value outofstock
-EdgeCasesPhaseEnum::enum value unknownDefaultOpenApi
 EdgeCasesPhaseEnum::final String value
 EdgeCasesPhaseEnum::static EdgeCasesPhaseEnum fromJson(String value)
 Employee::Employee copyWith({String? name, Object? department = copyUnset})
@@ -986,7 +982,6 @@ OrderStatusEnum::String toString()
 OrderStatusEnum::enum value approved
 OrderStatusEnum::enum value delivered
 OrderStatusEnum::enum value placed
-OrderStatusEnum::enum value unknownDefaultOpenApi
 OrderStatusEnum::final String value
 OrderStatusEnum::static OrderStatusEnum fromJson(String value)
 Packet::Map<String, dynamic> toJson()
@@ -1343,7 +1338,6 @@ PetStatusEnum::String toString()
 PetStatusEnum::enum value available
 PetStatusEnum::enum value pending
 PetStatusEnum::enum value sold
-PetStatusEnum::enum value unknownDefaultOpenApi
 PetStatusEnum::final String value
 PetStatusEnum::static PetStatusEnum fromJson(String value)
 PetStoreBasicAuthenticator::PetStoreBasicAuthenticator({required String host, String? username, String? password, (String, String) Function()? credentialsProvider, Map<String, String>? environment})
@@ -1390,7 +1384,6 @@ PetWithOwnerStatusEnum::String toString()
 PetWithOwnerStatusEnum::enum value available
 PetWithOwnerStatusEnum::enum value pending
 PetWithOwnerStatusEnum::enum value sold
-PetWithOwnerStatusEnum::enum value unknownDefaultOpenApi
 PetWithOwnerStatusEnum::final String value
 PetWithOwnerStatusEnum::static PetWithOwnerStatusEnum fromJson(String value)
 Photo::Map<String, dynamic> toJson()
@@ -1433,7 +1426,6 @@ Priority::String toString()
 Priority::enum value number1
 Priority::enum value number2
 Priority::enum value number3
-Priority::enum value unknownDefaultOpenApi
 Priority::final int value
 Priority::int toJson()
 Priority::static Priority fromJson(int value)
@@ -1480,7 +1472,6 @@ Rank::String toString()
 Rank::enum value high
 Rank::enum value low
 Rank::enum value medium
-Rank::enum value unknownDefaultOpenApi
 Rank::final int value
 Rank::int toJson()
 Rank::static Rank fromJson(int value)
@@ -1630,7 +1621,6 @@ Separator::String toString()
 Separator::enum value ab
 Separator::enum value ab2
 Separator::enum value space1
-Separator::enum value unknownDefaultOpenApi
 Separator::enum value value00400040
 Separator::final String value
 Separator::static Separator fromJson(String value)
@@ -1757,7 +1747,6 @@ Stage::String toString()
 Stage::enum value active
 Stage::enum value active2
 Stage::enum value onHold
-Stage::enum value unknownDefaultOpenApi
 Stage::final String value
 Stage::static Stage fromJson(String value)
 StateConflict::Map<String, dynamic> toJson()
@@ -1945,7 +1934,6 @@ SubscriptionIntervalEnum::String toJson()
 SubscriptionIntervalEnum::String toString()
 SubscriptionIntervalEnum::SubscriptionIntervalEnum(String value)
 SubscriptionIntervalEnum::enum value monthly
-SubscriptionIntervalEnum::enum value unknownDefaultOpenApi
 SubscriptionIntervalEnum::enum value yearly
 SubscriptionIntervalEnum::final String value
 SubscriptionIntervalEnum::static SubscriptionIntervalEnum fromJson(String value)
@@ -1965,7 +1953,6 @@ Swatch::Swatch(String value)
 Swatch::enum value blue
 Swatch::enum value green
 Swatch::enum value red
-Swatch::enum value unknownDefaultOpenApi
 Swatch::final String value
 Swatch::static Swatch fromJson(String value)
 Tag::Map<String, dynamic> toJson()
@@ -1987,7 +1974,6 @@ Tier::Tier(String value)
 Tier::enum value large
 Tier::enum value medium
 Tier::enum value small
-Tier::enum value unknownDefaultOpenApi
 Tier::final String value
 Tier::static Tier fromJson(String value)
 TooManyRequestsException::TooManyRequestsException({String message = '', String? responseBody, Map<String, String>? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
