@@ -317,6 +317,20 @@ import Testing
     }
   }
 
+  /* A content decoder name that is not an HTTP token, or is identity, is refused with the canonical message. */
+  @Test func testBhvTransport802AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused() throws {
+    for name in ["", "x reverse", "x,reverse", "identity", "Identity"] {
+      let error = #expect(throws: ConfigurationError.self) {
+        try TransportOptionsBuilder().contentDecoder(name) { encoded in encoded }.build()
+      }
+      #expect(error == ConfigurationError.invalidContentDecoderName(name))
+      #expect(
+        error?.errorDescription
+          == "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"
+      )
+    }
+  }
+
   @Test func testBhvOptions014ProxySchemeIsMatchedCaseInsensitively() throws {
     let opts = try TransportOptionsBuilder().proxy("HTTP://proxy.example.com:8080").build()
     #expect(opts.proxy?.host == "proxy.example.com")

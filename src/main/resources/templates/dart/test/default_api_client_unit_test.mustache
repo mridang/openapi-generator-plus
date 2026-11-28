@@ -6002,6 +6002,101 @@ void main() {
     });
   });
 
+  group('DefaultApiClient content decoders', () {
+    late HttpServer server;
+    late String baseUrl;
+    List<int> reverse(List<int> encoded) => encoded.reversed.toList();
+
+    setUpAll(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      baseUrl = 'http://127.0.0.1:${server.port}';
+      server.listen((request) {
+        final path = request.uri.path;
+        final response = request.response..statusCode = 200;
+        if (path == '/content-encoding-repeat-zstd') {
+          response.headers.set('Content-Encoding', 'zstd');
+          response.headers.set('Content-Type', 'text/plain');
+          response
+            ..add(utf8.encode('a'))
+            ..close();
+          return;
+        }
+        /* A made-up encoding the SDK has no codec for (or br and zstd, which
+         * dart:io cannot decode): the body bytes reversed. */
+        final encoding = path == '/content-encoding-reverse'
+            ? 'x-reverse'
+            : path.substring('/content-encoding-reverse-'.length);
+        response.headers.set('X-Seen-Accept-Encoding',
+            request.headers.value('Accept-Encoding') ?? '');
+        response.headers.set('Content-Encoding', encoding);
+        response.headers.set('Content-Type', 'application/json');
+        response
+          ..add(utf8.encode('{"ok":true}').reversed.toList())
+          ..close();
+      });
+    });
+
+    tearDownAll(() async {
+      await server.close(force: true);
+    });
+
+    test('bhv transport 801 a registered decoder is advertised and decodes its encoding', () async {
+      final client = DefaultApiClient(
+        transportOptions: TransportOptionsBuilder().contentDecoder('X-Reverse', reverse).build(),
+      );
+      try {
+        final response = await client.sendRequest('GET', '$baseUrl/content-encoding-reverse', {}, null);
+        expect(response.statusCode, equals(200));
+        expect(response.body, equals('{"ok":true}'));
+        expect(response.headers['x-seen-accept-encoding'], endsWith(', x-reverse'));
+        expect(response.headers.containsKey('content-encoding'), isFalse);
+      } finally {
+        client.close();
+      }
+    });
+
+    test('bhv transport 004 a br response is decoded through a registered br decoder', () async {
+      final client = DefaultApiClient(
+        transportOptions: TransportOptionsBuilder().contentDecoder('br', reverse).build(),
+      );
+      try {
+        final response = await client.sendRequest('GET', '$baseUrl/content-encoding-reverse-br', {}, null);
+        expect(response.statusCode, equals(200));
+        expect(response.body, equals('{"ok":true}'));
+      } finally {
+        client.close();
+      }
+    });
+
+    test('bhv transport 006 a zstd response is decoded through a registered zstd decoder', () async {
+      final client = DefaultApiClient(
+        transportOptions: TransportOptionsBuilder().contentDecoder('zstd', reverse).build(),
+      );
+      try {
+        final response = await client.sendRequest('GET', '$baseUrl/content-encoding-reverse-zstd', {}, null);
+        expect(response.statusCode, equals(200));
+        expect(response.body, equals('{"ok":true}'));
+      } finally {
+        client.close();
+      }
+    });
+
+    test('bhv transport 075 a registered zstd decoder is not cut off at any expansion ratio', () async {
+      List<int> repeat(List<int> encoded) =>
+          [for (var i = 0; i < 200000; i++) ...encoded];
+      final client = DefaultApiClient(
+        transportOptions: TransportOptionsBuilder().contentDecoder('zstd', repeat).build(),
+      );
+      try {
+        final response = await client.sendRequest('GET', '$baseUrl/content-encoding-repeat-zstd', {}, null);
+        expect(response.statusCode, equals(200));
+        expect(response.body, equals('a' * 200000));
+      } finally {
+        client.close();
+      }
+    });
+  });
+
   group('DefaultApiClient maxResponseBytes', () {
     Future<HttpServer> serving(List<int> body, {String? contentEncoding}) async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

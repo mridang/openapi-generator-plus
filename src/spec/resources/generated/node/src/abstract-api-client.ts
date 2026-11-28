@@ -22,7 +22,7 @@ import { ApiStreamResponse } from "./api-stream-response.js";
 import { BodySource } from "./body-source.js";
 import type { OpenedBody } from "./body-source.js";
 import { ObjectSerializer, isTemporalValue } from "./object-serializer.js";
-import { TransportOptions } from "./transport-options.js";
+import { TransportOptions, type ContentDecoder } from "./transport-options.js";
 import { AllowReservedValue, EncodedPart } from "./value-serializer.js";
 
 /**
@@ -163,14 +163,50 @@ export abstract class AbstractApiClient implements ApiClient {
   protected abstract prepareDispatcher(): Promise<unknown>;
 
   /**
-   * The list of content encodings advertised in `Accept-Encoding`. Overridable
-   * so the Node transport can add `zstd` where `node:zlib` supports it; the
-   * portable default is the set every fetch implementation decodes natively.
+   * The codecs this client decodes without a registered decoder, as advertised
+   * in `Accept-Encoding`. Overridable so the Node transport can add `zstd`
+   * where `node:zlib` supports it; the portable default is the set every fetch
+   * implementation decodes natively.
+   *
+   * @returns a comma-separated `Accept-Encoding` value
+   */
+  protected builtInEncodings(): string {
+    return "gzip, deflate, br";
+  }
+
+  /**
+   * The `Accept-Encoding` value of a buffered call: the built-in codecs, then
+   * each registered content decoder whose name is not already listed, in the
+   * order they were registered (D205).
    *
    * @returns a comma-separated `Accept-Encoding` value
    */
   protected supportedEncodings(): string {
-    return "gzip, deflate, br";
+    const encodings = this.builtInEncodings().split(", ");
+    for (const registered of this.transportOptions.contentDecoders.keys()) {
+      if (!encodings.includes(registered)) {
+        encodings.push(registered);
+      }
+    }
+    return encodings.join(", ");
+  }
+
+  /**
+   * The registered content decoders this client can apply: a codec that
+   * `fetch` decodes itself (the built-in codecs and `x-gzip`) is left out,
+   * because the body reaches the SDK already decoded.
+   *
+   * @returns the usable decoders, by lower-case encoding name
+   */
+  private registeredDecoders(): ReadonlyMap<string, ContentDecoder> {
+    const runtimeDecoded = [...this.builtInEncodings().split(", "), "x-gzip"];
+    const decoders = new Map<string, ContentDecoder>();
+    for (const [encoding, decoder] of this.transportOptions.contentDecoders) {
+      if (!runtimeDecoded.includes(encoding)) {
+        decoders.set(encoding, decoder);
+      }
+    }
+    return decoders;
   }
 
   /**
@@ -673,6 +709,7 @@ export abstract class AbstractApiClient implements ApiClient {
       body,
       options,
       signals,
+      true,
     );
     const responseHeaders = AbstractApiClient.collectHeaders(response);
     const contentEncoding = (responseHeaders["content-encoding"] ?? "")
@@ -1059,6 +1096,7 @@ export abstract class AbstractApiClient implements ApiClient {
       body,
       options,
       deadline != null ? [deadline] : [],
+      false,
     );
 
     /* Wrap the post-headers body read in the SDK's transport error type.
@@ -1112,6 +1150,7 @@ export abstract class AbstractApiClient implements ApiClient {
         maxResponseBytes == null
           ? undefined
           : { limit: maxResponseBytes, tooLarge },
+        this.registeredDecoders(),
       );
     } catch (error) {
       if (AbstractApiClient.isCallerAbort(error, callerSignal)) {
@@ -1183,6 +1222,8 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param body request body
    * @param options optional per-call flags
    * @param extraSignals signals that abort the request besides the caller's own
+   * @param streamed whether the body is handed out as a stream, which advertises
+   *   only the built-in codecs
    * @returns the response of the final hop
    */
   private async fetchHeaderPhase(
@@ -1192,6 +1233,7 @@ export abstract class AbstractApiClient implements ApiClient {
     body: string | Buffer | Record<string, unknown> | BodySource | null,
     options: SendRequestOptions | undefined,
     extraSignals: readonly AbortSignal[],
+    streamed: boolean,
   ): Promise<Response> {
     /* Every opening of a request body source is released when the header
      * phase ends, however it ends; a single-use body never closes the
@@ -1206,6 +1248,7 @@ export abstract class AbstractApiClient implements ApiClient {
         options,
         extraSignals,
         opened,
+        streamed,
       );
     } finally {
       for (const open of opened) {
@@ -1218,6 +1261,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * The body of {@link fetchHeaderPhase}.
    *
    * @param opened collects every opening of a {@link BodySource} body, for the caller to release
+   * @param streamed whether the body is handed out as a stream
    */
   private async fetchHeadersOnce(
     method: string,
@@ -1227,6 +1271,7 @@ export abstract class AbstractApiClient implements ApiClient {
     options: SendRequestOptions | undefined,
     extraSignals: readonly AbortSignal[],
     opened: OpenedBody[],
+    streamed: boolean,
   ): Promise<Response> {
     if (body instanceof Blob) {
       body = Buffer.from(await body.arrayBuffer());
@@ -1272,7 +1317,11 @@ export abstract class AbstractApiClient implements ApiClient {
     }
 
     if (!hasHeader("Accept-Encoding")) {
-      mergedHeaders["Accept-Encoding"] = this.supportedEncodings();
+      /* D205: a registered decoder decodes a whole buffered body, so a streamed
+       * call advertises only the built-in codecs. */
+      mergedHeaders["Accept-Encoding"] = streamed
+        ? this.builtInEncodings()
+        : this.supportedEncodings();
     }
 
     if (typeof body === "string" && !hasHeader("Content-Type")) {
@@ -1726,6 +1775,8 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param responseHeaders the lower-cased response headers, for the error
    * @param cap the `maxResponseBytes` limit on the decoded bytes and the error
    *   raised when they pass it, or undefined for no limit
+   * @param decoders the registered decoders, by lower-case encoding name; one
+   *   registered under the encoding is used before any built-in codec
    * @returns the decoded bytes (or `buf` unchanged when no decode is needed)
    * @throws ApiError carrying `statusCode` when the declared encoding cannot
    *   be decoded
@@ -1743,6 +1794,7 @@ export abstract class AbstractApiClient implements ApiClient {
     statusCode = 0,
     responseHeaders: Record<string, string> | null = null,
     cap?: { readonly limit: number; readonly tooLarge: () => ApiError },
+    decoders: ReadonlyMap<string, ContentDecoder> = new Map(),
   ): Promise<Buffer> {
     /* The decoded bytes are capped like the received ones: decompression is
      * read chunk by chunk and stops as soon as the output passes the limit. */
@@ -1771,6 +1823,36 @@ export abstract class AbstractApiClient implements ApiClient {
     };
     if (contentEncoding === "" || contentEncoding === "identity") {
       return buf;
+    }
+    const registered = decoders.get(contentEncoding);
+    if (registered !== undefined) {
+      if (buf.length === 0) {
+        return buf;
+      }
+      let decoded: Uint8Array;
+      try {
+        decoded = registered(
+          new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength),
+        );
+      } catch (error) {
+        throw new ApiError(
+          statusCode,
+          `Failed to decompress ${contentEncoding} response body: ` +
+            (error instanceof Error ? error.message : String(error)),
+          responseHeaders,
+          null,
+          null,
+          { cause: error },
+        );
+      }
+      if (cap != null && decoded.byteLength > cap.limit) {
+        throw cap.tooLarge();
+      }
+      return Buffer.from(
+        decoded.buffer,
+        decoded.byteOffset,
+        decoded.byteLength,
+      );
     }
     /* Refuse any coding the SDK cannot decode rather than handing the caller
      * bytes still in that encoding. Every token of a comma list must be one of

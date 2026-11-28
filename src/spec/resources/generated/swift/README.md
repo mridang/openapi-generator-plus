@@ -596,10 +596,11 @@ variable names start with `SWAGGER_PETSTORE_OPEN_API_3_0`; the `envVarPrefix` ge
 
 ## Response compression
 
-`URLSession` negotiates `gzip` and `deflate` and decodes the body itself, so the
-body you read is always the decoded one. The SDK never sets `Accept-Encoding`
-(setting it would switch the decoding off), and a body it finds still gzip
-encoded after the transport is decoded by the SDK.
+`URLSession` decodes `gzip` and `deflate` itself, so the body you read is always
+the decoded one. A buffered call asks for `gzip, deflate`, and a body the SDK finds
+still gzip encoded after the transport is decoded by the SDK.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptionsBuilder().contentDecoder("zstd") { encoded in try ZSTD.decompress(encoded) }`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
 ## Logging
 

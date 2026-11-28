@@ -121,6 +121,8 @@ before it reaches you, so `ApiResult.rawBody` is always the decoded text. A body
 `Content-Encoding` does not match its bytes fails with an `ApiError` instead of being passed on
 corrupt.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder('zstd', (encoded) => decompress(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Logging
 
 The SDK writes nothing to the console or to a logger. To log requests, wrap the `fetch` you pass
