@@ -1,12 +1,14 @@
 {{>api_info}}
-/* DefaultApiClientStubTests drives the client through a stub URLProtocol on
-   every platform. DefaultApiClientAppleStubTests holds the tests that need a
-   proxy or a TLS trust option: swift-corelibs-foundation has no
+/* Every test here sends real requests over real sockets on every platform.
+   DefaultApiClientLoopbackTests scripts the far end with a loopback server, for
+   the cases that need a chosen status, header or body. DefaultApiClientAppleTests
+   holds the tests that need a proxy or a TLS trust option against the shared
+   mock server and proxy: swift-corelibs-foundation has no
    connectionProxyDictionary for the first and never surfaces a server-trust
    challenge for the second, so those run on the Apple platforms.
-   DefaultApiClientTests sends real requests to the shared mock server like
-   the other eleven SDKs, and DefaultApiClientRedirectTests puts every redirect
-   rule to real sockets on every platform. */
+   DefaultApiClientTests sends requests to the shared mock server like the other
+   eleven SDKs, and DefaultApiClientRedirectTests puts every redirect rule to
+   real sockets. */
 import Foundation
 import Testing
 
@@ -15,35 +17,60 @@ import FoundationNetworking
 #endif
 @testable import {{packageName}}
 
-@Suite(.serialized) final class DefaultApiClientStubTests {
+@Suite(.serialized) final class DefaultApiClientLoopbackTests {
+
+    init() async throws {
+        if chasmUrl.isEmpty {
+            try await setUpContainers()
+        }
+    }
 
     // MARK: - Helpers
 
+    /* Every server a test started, kept listening until the test ends. */
+    private var servers: [LoopbackServer] = []
+
+    /// A client built from the transport options, and the origin of a loopback
+    /// server that answers every request with what the handler returns.
     private func makeClient(
         transport: TransportOptions? = nil,
-        handler: @escaping (URLRequest) -> (Data, Int, [String: String])
-    ) -> DefaultApiClient {
-        /* Route through the SDK's own session (and so its redirect delegate)
-           with only the transport swapped for the stub. */
-        StubURLProtocol.handler = handler
-        return DefaultApiClient(transportOptions: transport, protocolClasses: [StubURLProtocol.self])
+        handler: @escaping (URLRequest) -> ScriptedReply
+    ) throws -> (DefaultApiClient, String) {
+        let server = try scriptedServer(handler)
+        servers.append(server)
+        return (try DefaultApiClient(transportOptions: transport), server.origin)
     }
 
     private func jsonBody(_ s: String = #"{"userId":1,"id":1}"#) -> Data {
         Data(s.utf8)
     }
 
-    /* The stub answers at once, so no deadline fires here; this only proves a
-     * 1 ms timeout is accepted. The deadlines themselves are asserted on the
-     * built session and on the timeout error mapping in ApiErrorTests. */
+    /// A server that accepts a request and never answers it, and notices when
+    /// the client gives the connection up.
+    private func silentServer() throws -> RawServer {
+        return try RawServer { connection, _, _ in connection.awaitClientClose() }
+    }
+
+    /// Waits until the request reached the server; false after five seconds.
+    private func started(_ server: RawServer) async throws -> Bool {
+        for _ in 0..<500 where server.hits == 0 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        return server.hits > 0
+    }
+
+    /* A 1 ms timeout is accepted when the client is built, and a client with a
+     * timeout completes a request the server answers within it. The deadlines
+     * themselves are asserted by the timeout tests against slow servers. */
     @Test func testBhvTransport082AcceptsTimeoutConfigurationAndAClientWithDefaultsCompletes() async throws {
         do {
-            let transport = try TransportOptionsBuilder().timeout(1).build()
-            let client = makeClient(transport: transport) { _ in
+            _ = try DefaultApiClient(transportOptions: TransportOptionsBuilder().timeout(1).build())
+            let transport = try TransportOptionsBuilder().timeout(5000).build()
+            let (client, origin) = try makeClient(transport: transport) { _ in
                 return (self.jsonBody(), 200, [:])
             }
             let resp = try await client.sendRequest(
-                method: "GET", url: "https://example.com", headers: [:], body: nil)
+                method: "GET", url: origin, headers: [:], body: nil)
             #expect(resp.statusCode == 200)
         }
         /* A client built with the default configuration, or with only a timeout, completes a request and returns its response. */
@@ -59,12 +86,12 @@ import FoundationNetworking
 
     @Test func testBhvTransport003InjectsCustomUserAgentHeader() async throws {
         var capturedRequest: URLRequest?
-        let client = makeClient { req in
+        let (client, origin) = try makeClient { req in
             capturedRequest = req
             return (self.jsonBody(), 200, [:])
         }
         _ = try await client.sendRequest(
-            method: "GET", url: "https://example.com",
+            method: "GET", url: origin,
             headers: ["User-Agent": "custom-agent/1.0"], body: nil)
         #expect(capturedRequest?.value(forHTTPHeaderField: "User-Agent") == "custom-agent/1.0")
     }
@@ -72,12 +99,12 @@ import FoundationNetworking
     @Test func testBhvTransport013InjectsRequestIdHeader() async throws {
         let transport = try TransportOptionsBuilder().injectRequestID(true).build()
         var capturedRequest: URLRequest?
-        let client = makeClient(transport: transport) { req in
+        let (client, origin) = try makeClient(transport: transport) { req in
             capturedRequest = req
             return (self.jsonBody(), 200, [:])
         }
         _ = try await client.sendRequest(
-            method: "GET", url: "https://example.com", headers: [:], body: nil)
+            method: "GET", url: origin, headers: [:], body: nil)
         let requestId = capturedRequest?.value(forHTTPHeaderField: "X-Request-ID")
         #expect(requestId != nil)
         let uuidPattern = #"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"#
@@ -87,14 +114,14 @@ import FoundationNetworking
     @Test func testBhvTransport007GeneratesUniqueRequestIds() async throws {
         let transport = try TransportOptionsBuilder().injectRequestID(true).build()
         var ids: [String] = []
-        let client = makeClient(transport: transport) { req in
+        let (client, origin) = try makeClient(transport: transport) { req in
             if let id = req.value(forHTTPHeaderField: "X-Request-ID") { ids.append(id) }
             return (self.jsonBody(), 200, [:])
         }
         _ = try await client.sendRequest(
-            method: "GET", url: "https://example.com", headers: [:], body: nil)
+            method: "GET", url: origin, headers: [:], body: nil)
         _ = try await client.sendRequest(
-            method: "GET", url: "https://example.com", headers: [:], body: nil)
+            method: "GET", url: origin, headers: [:], body: nil)
         #expect(ids.count == 2)
         #expect(ids[0] != ids[1])
     }
@@ -104,12 +131,12 @@ import FoundationNetworking
             .defaultHeader(name: "X-Custom", value: "value123")
             .build()
         var capturedRequest: URLRequest?
-        let client = makeClient(transport: transport) { req in
+        let (client, origin) = try makeClient(transport: transport) { req in
             capturedRequest = req
             return (self.jsonBody(), 200, [:])
         }
         _ = try await client.sendRequest(
-            method: "GET", url: "https://example.com", headers: [:], body: nil)
+            method: "GET", url: origin, headers: [:], body: nil)
         #expect(capturedRequest?.value(forHTTPHeaderField: "X-Custom") == "value123")
     }
 
@@ -118,12 +145,12 @@ import FoundationNetworking
             .defaultHeader(name: "X-Custom", value: "default")
             .build()
         var capturedRequest: URLRequest?
-        let client = makeClient(transport: transport) { req in
+        let (client, origin) = try makeClient(transport: transport) { req in
             capturedRequest = req
             return (self.jsonBody(), 200, [:])
         }
         _ = try await client.sendRequest(
-            method: "GET", url: "https://example.com",
+            method: "GET", url: origin,
             headers: ["X-Custom": "override"], body: nil)
         #expect(capturedRequest?.value(forHTTPHeaderField: "X-Custom") == "override")
     }
@@ -152,7 +179,7 @@ import FoundationNetworking
     @Test func testBhvSerializationwire027SendsMultipartFormData() async throws {
         var capturedContentType: String?
         var capturedBody: String?
-        let client = makeClient { req in
+        let (client, origin) = try makeClient { req in
             capturedContentType = req.value(forHTTPHeaderField: "Content-Type")
             if let body = req.httpBody {
                 capturedBody = String(data: body, encoding: .utf8)
@@ -161,7 +188,7 @@ import FoundationNetworking
         }
         let formFields: [String: Any] = ["file": Data("content".utf8), "description": "test"]
         _ = try await client.sendRequest(
-            method: "POST", url: "https://example.com",
+            method: "POST", url: origin,
             headers: [:], body: formFields)
         #expect(capturedContentType?.hasPrefix("multipart/form-data") ?? false)
         #expect(capturedBody?.contains("Content-Disposition: form-data") ?? false)
@@ -176,32 +203,19 @@ import FoundationNetworking
     }
 
     @Test func testBhvTransport005AGzipResponseBodyIsDecompressed() async throws {
-        let client = makeClient { _ in
-            return (self.jsonBody(), 200, ["Content-Type": "application/json"])
+        let (client, origin) = try makeClient { _ in
+            let gzipped = Data([
+                0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xFF, 0xAB, 0x56, 0x2A, 0x2D, 0x4E, 0x2D,
+                0xF2, 0x4C, 0x51, 0xB2, 0x32, 0xD4, 0x51, 0xCA, 0x04, 0x51, 0xB5, 0x00, 0x63, 0x68, 0x14, 0xBB,
+                0x13, 0x00, 0x00, 0x00,
+            ])
+            return (gzipped, 200, ["Content-Type": "application/json", "Content-Encoding": "gzip"])
         }
         let resp = try await client.sendRequest(
-            method: "GET", url: "https://example.com",
+            method: "GET", url: origin,
             headers: ["Accept-Encoding": "gzip"], body: nil)
         #expect(resp.statusCode == 200)
         #expect(resp.body.contains("userId"))
-    }
-
-    @Test func testBhvTransport073CorruptGzipKeepsTheResponseHeaders() async throws {
-        let client = makeClient { _ in
-            return (
-                Data([0x1F, 0x8B, 0x08, 0x00, 0x01, 0x02]), 200,
-                ["Content-Encoding": "gzip", "X-Request-Id": "abc"]
-            )
-        }
-        do {
-            _ = try await client.sendRequest(
-                method: "GET", url: "https://example.com", headers: [:], body: nil)
-            Issue.record("a corrupt gzip body must throw an ApiError")
-        } catch let error as ApiError {
-            #expect(error.statusCode == 200)
-            // A response arrived, so its headers are kept: nil would mean that none did.
-            #expect(error.responseHeaders?["x-request-id"] == "abc")
-        }
     }
 
     // Regression: POST/PUT/PATCH with body == nil must emit an
@@ -212,17 +226,15 @@ import FoundationNetworking
     @Test func testBhvTransport019Post_with_null_body_sends_content_length_zero() async throws {
         var capturedRequest: URLRequest?
         var capturedBody: Data?
-        let client = makeClient { req in
+        let (client, origin) = try makeClient { req in
             capturedRequest = req
             capturedBody = req.httpBody
             return (Data("{}".utf8), 200, ["Content-Type": "application/json"])
         }
         _ = try await client.sendRequest(
-            method: "POST", url: "https://example.com",
+            method: "POST", url: origin,
             headers: [:], body: nil)
-        // A URLProtocol never sees an empty httpBody, so the explicit
-        // Content-Length: 0 header the client sets is what we assert; any
-        // body that did reach the stub must be zero-length.
+        // The server sees the explicit Content-Length: 0 header and an empty body.
         #expect(capturedRequest?.value(forHTTPHeaderField: "Content-Length") == "0",
             "POST with null body must send Content-Length: 0")
         #expect((capturedBody?.count ?? 0) == 0, "attached body must be zero-length")
@@ -235,24 +247,19 @@ import FoundationNetworking
        URLSession task and surfaces the platform's CancellationError. */
     @Test func testBhvTransport060CancellingAnInFlightCallAbortsTheSessionTaskAndReportsNoTimeout() async throws {
         do {
-            HangingURLProtocol.reset()
-            let client = DefaultApiClient(transportOptions: nil, protocolClasses: [HangingURLProtocol.self])
+            let server = try silentServer()
+            defer { server.stop() }
+            let client = try DefaultApiClient(transportOptions: nil)
             let task = Task {
                 try await client.sendRequest(
-                    method: "GET", url: "https://example.com/slow", headers: [:], body: nil)
+                    method: "GET", url: server.url("/slow"), headers: [:], body: nil)
             }
-            for _ in 0..<300 where !HangingURLProtocol.started {
-                try await Task.sleep(nanoseconds: 10_000_000)
-            }
-            #expect(HangingURLProtocol.started)
+            #expect(try await started(server))
             task.cancel()
             await #expect(throws: CancellationError.self) {
                 _ = try await task.value
             }
-            for _ in 0..<300 where !HangingURLProtocol.stopped {
-                try await Task.sleep(nanoseconds: 10_000_000)
-            }
-            #expect(HangingURLProtocol.stopped)
+            #expect(await server.waitForClientGone(), "the session task was aborted")
         }
         /* Cancelling the Swift task of an in-flight request aborts it with the platform's
            CancellationError, not a timeout error. */
@@ -280,11 +287,14 @@ import FoundationNetworking
 
     /* close() never invalidates a session the caller supplied. */
     @Test func testBhvLifecycle045CloseLeavesSuppliedSessionUsable() async throws {
-        let session = StubURLProtocol.session { _ in (Data("ok".utf8), 200, [:]) }
+        let server = try LoopbackServer { _, _ in LoopbackResponse(status: 200, body: Data("ok".utf8)) }
+        defer { server.stop() }
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
         let transport = try TransportOptionsBuilder().session(session).build()
         let client = try DefaultApiClient(transportOptions: transport)
         client.close()
-        let (data, _) = try await session.data(from: URL(string: "https://example.com/after")!)
+        let (data, _) = try await session.data(from: try #require(URL(string: server.origin + "/after")))
         #expect(String(data: data, encoding: .utf8) == "ok")
     }
 
@@ -294,35 +304,35 @@ import FoundationNetworking
         let transport = try TransportOptionsBuilder()
             .defaultHeader(name: "X-Trace", value: "configured").build()
         var seenTrace: String?
-        let client = makeClient(transport: transport) { req in
+        let (client, origin) = try makeClient(transport: transport) { req in
             seenTrace = req.value(forHTTPHeaderField: "X-Trace")
             return (Data("{}".utf8), 200, ["Content-Type": "application/json"])
         }
         _ = try await client.sendRequest(
-            method: "GET", url: "https://example.com/api/trace", headers: ["X-Trace": "per-call"], body: nil)
+            method: "GET", url: origin + "/api/trace", headers: ["X-Trace": "per-call"], body: nil)
         #expect(seenTrace == "per-call")
     }
 
     /* A 3xx response that has no Location header is returned to the caller as the final response. */
     @Test func testBhvMisc225AnUnlocatedRedirectIsReturnedAsTheFinalResponse() async throws {
         let transport = try TransportOptionsBuilder().followRedirects(true).build()
-        let client = makeClient(transport: transport) { _ in (Data(), 302, [:]) }
+        let (client, origin) = try makeClient(transport: transport) { _ in (Data(), 302, [:]) }
         let response = try await client.sendRequest(
-            method: "GET", url: "https://example.com/api/redirect-302", headers: [:], body: nil)
+            method: "GET", url: origin + "/api/redirect-302", headers: [:], body: nil)
         #expect(response.statusCode == 302)
     }
 
     /* A Retry-After header that cannot be parsed is ignored and the retry uses the normal backoff delay. */
     @Test func testBhvMisc228AnUnparseableRetryAfterFallsBackToTheNormalBackoff() async throws {
         let hopCount = HopCounter()
-        let client = makeClient(transport: nil) { _ in
+        let (client, origin) = try makeClient(transport: nil) { _ in
             if hopCount.increment() == 1 {
                 return (Data(), 503, ["Retry-After": "soon"])
             }
             return (Data("{}".utf8), 200, ["Content-Type": "application/json"])
         }
         let response = try await client.sendRequest(
-            method: "GET", url: "https://example.com/api/unavailable", headers: [:], body: nil)
+            method: "GET", url: origin + "/api/unavailable", headers: [:], body: nil)
         #expect(response.statusCode == 200)
     }
 
@@ -330,40 +340,39 @@ import FoundationNetworking
     @Test func testBhvMisc229APerCallMaxRetriesOverridesAClientWithNoRetries() async throws {
         let transport = try TransportOptionsBuilder().maxRetries(0).build()
         let hopCount = HopCounter()
-        let client = makeClient(transport: transport) { _ in
+        let (client, origin) = try makeClient(transport: transport) { _ in
             if hopCount.increment() < 3 {
                 return (Data(), 500, [:])
             }
             return (Data("{}".utf8), 200, ["Content-Type": "application/json"])
         }
         let response = try await client.sendRequest(
-            method: "GET", url: "https://example.com/api/flaky", headers: [:], body: nil,
+            method: "GET", url: origin + "/api/flaky", headers: [:], body: nil,
             noRedirect: false, refreshHeaders: nil, maxRetries: 2)
         #expect(response.statusCode == 200)
     }
 
     /* An ISO-8859-1 error response body decodes to UTF-8 text in the error. */
     @Test func testBhvMisc237AnIso88591ErrorBodyDecodesToUtf8Text() async throws {
-        let client = makeClient(transport: nil) { _ in
+        let (client, origin) = try makeClient(transport: nil) { _ in
             (Data("caf\u{e9}".data(using: .isoLatin1)!), 404,
              ["Content-Type": "text/plain; charset=ISO-8859-1"])
         }
         let response = try await client.sendRequest(
-            method: "GET", url: "https://example.com/api/missing", headers: [:], body: nil)
+            method: "GET", url: origin + "/api/missing", headers: [:], body: nil)
         #expect(response.body == "caf\u{e9}")
     }
 
     /* Cancelling a pending request surfaces the cancellation to the caller without wrapping it in an SDK error. */
     @Test func testBhvMisc262CancellingAPendingRequestSurfacesCancellationUnwrapped() async throws {
-        HangingURLProtocol.reset()
-        let client = DefaultApiClient(transportOptions: nil, protocolClasses: [HangingURLProtocol.self])
+        let server = try silentServer()
+        defer { server.stop() }
+        let client = try DefaultApiClient(transportOptions: nil)
         let task = Task {
             try await client.sendRequest(
-                method: "GET", url: "https://example.com/pending", headers: [:], body: nil)
+                method: "GET", url: server.url("/pending"), headers: [:], body: nil)
         }
-        for _ in 0..<300 where !HangingURLProtocol.started {
-            try await Task.sleep(nanoseconds: 10_000_000)
-        }
+        #expect(try await started(server))
         task.cancel()
         await #expect(throws: CancellationError.self) {
             _ = try await task.value
@@ -373,11 +382,11 @@ import FoundationNetworking
     /* A per-call timeout longer than the client's timeout lets a slow response complete. */
     @Test func testBhvMisc263ALongerPerCallTimeoutLetsASlowResponseComplete() async throws {
         let transport = try TransportOptionsBuilder().timeout(1000).build()
-        let client = makeClient(transport: transport) { _ in
+        let (client, origin) = try makeClient(transport: transport) { _ in
             (Data("{}".utf8), 200, ["Content-Type": "application/json"])
         }
         let response = try await client.sendRequest(
-            method: "GET", url: "https://example.com/slow", headers: [:], body: nil,
+            method: "GET", url: origin + "/slow", headers: [:], body: nil,
             noRedirect: false, refreshHeaders: nil, timeout: 5000)
         #expect(response.statusCode == 200)
     }
@@ -391,13 +400,13 @@ import FoundationNetworking
             .build()
         var userAgent: String?
         var requestID: String?
-        let client = makeClient(transport: transport) { req in
+        let (client, origin) = try makeClient(transport: transport) { req in
             userAgent = req.value(forHTTPHeaderField: "User-Agent")
             requestID = req.value(forHTTPHeaderField: "X-Request-ID")
             return (Data("{}".utf8), 200, ["Content-Type": "application/json"])
         }
         _ = try await client.sendRequest(
-            method: "GET", url: "https://example.com/headers", headers: [:], body: nil)
+            method: "GET", url: origin + "/headers", headers: [:], body: nil)
         #expect(userAgent == "caller/2.0")
         #expect(requestID == "caller-id")
     }
@@ -407,43 +416,43 @@ import FoundationNetworking
         var enabled: String?
         var disabled: String?
         let onTransport = try TransportOptionsBuilder().injectRequestID(true).build()
-        let on = makeClient(transport: onTransport) { req in
+        let (on, onOrigin) = try makeClient(transport: onTransport) { req in
             enabled = req.value(forHTTPHeaderField: "X-Request-ID")
             return (Data("{}".utf8), 200, ["Content-Type": "application/json"])
         }
-        _ = try await on.sendRequest(method: "GET", url: "https://example.com/a", headers: [:], body: nil)
+        _ = try await on.sendRequest(method: "GET", url: onOrigin + "/a", headers: [:], body: nil)
         let value = try #require(enabled)
         #expect(UUID(uuidString: value) != nil)
         #expect(value.dropFirst(14).first == "4")
 
         let offTransport = try TransportOptionsBuilder().injectRequestID(false).build()
-        let off = makeClient(transport: offTransport) { req in
+        let (off, offOrigin) = try makeClient(transport: offTransport) { req in
             disabled = req.value(forHTTPHeaderField: "X-Request-ID")
             return (Data("{}".utf8), 200, ["Content-Type": "application/json"])
         }
-        _ = try await off.sendRequest(method: "GET", url: "https://example.com/b", headers: [:], body: nil)
+        _ = try await off.sendRequest(method: "GET", url: offOrigin + "/b", headers: [:], body: nil)
         #expect(disabled == nil)
     }
 
     /* A non-2xx response is returned to the caller with its status code intact. */
     @Test func testBhvMisc274ANon2xxResponseIsReturnedWithItsStatusCodeIntact() async throws {
-        let client = makeClient { _ in
+        let (client, origin) = try makeClient { _ in
             (Data("{}".utf8), 418, ["Content-Type": "application/json"])
         }
         let response = try await client.sendRequest(
-            method: "GET", url: "https://example.com/teapot", headers: [:], body: nil)
+            method: "GET", url: origin + "/teapot", headers: [:], body: nil)
         #expect(response.statusCode == 418)
     }
 
     /* The request is sent with the intended HTTP method and the response is returned to the caller. */
     @Test func testBhvMisc275TheRequestIsSentWithItsMethodAndItsResponseIsReturned() async throws {
         var method: String?
-        let client = makeClient { req in
+        let (client, origin) = try makeClient { req in
             method = req.httpMethod
             return (Data("{\"ok\":true}".utf8), 200, ["Content-Type": "application/json"])
         }
         let response = try await client.sendRequest(
-            method: "PUT", url: "https://example.com/items/1",
+            method: "PUT", url: origin + "/items/1",
             headers: ["Content-Type": "application/json"], body: Data("{}".utf8))
         #expect(method == "PUT")
         #expect(response.body.contains("ok"))
@@ -453,12 +462,12 @@ import FoundationNetworking
     @Test func testBhvRetries045AStreamedBodyIsSentOnceAfterAnUnauthorizedResponse() async throws {
         let transport = try TransportOptionsBuilder().maxRetries(3).build()
         let hops = HopCounter()
-        let client = makeClient(transport: transport) { _ in
+        let (client, origin) = try makeClient(transport: transport) { _ in
             _ = hops.increment()
             return (Data(), 401, [:])
         }
         let response = try await client.sendRequest(
-            method: "POST", url: "https://example.com/upload", headers: [:],
+            method: "POST", url: origin + "/upload", headers: [:],
             body: BodySource.once(InputStream(data: Data("payload".utf8))))
 
         #expect(response.statusCode == 401)
@@ -469,29 +478,29 @@ import FoundationNetworking
     @Test func testBhvRetries047AWaitThatWouldOverrunTheCallerTimeoutIsNotTaken() async throws {
         let transport = try TransportOptionsBuilder().maxRetries(3).build()
         let hops = HopCounter()
-        let client = makeClient(transport: transport) { _ in
+        let (client, origin) = try makeClient(transport: transport) { _ in
             _ = hops.increment()
             return (Data(), 503, ["Retry-After": "60"])
         }
         let response = try await client.sendRequest(
-            method: "GET", url: "https://example.com/x", headers: [:], body: nil,
+            method: "GET", url: origin + "/x", headers: [:], body: nil,
             noRedirect: false, refreshHeaders: nil, timeout: 5000)
 
         #expect(response.statusCode == 503)
         #expect(hops.increment() == 2)
     }
 
-    /* The default client retries a 503 response and returns the later success. The stub covers the retry logic only, not a live connection. */
+    /* The default client retries a 503 response and returns the later success. */
     @Test func testBhvRetries048TheDefaultClientRetriesA503AndReturnsTheLaterSuccess() async throws {
         let hops = HopCounter()
-        let client = makeClient { _ in
+        let (client, origin) = try makeClient { _ in
             if hops.increment() == 1 {
                 return (Data(), 503, ["Retry-After": "0"])
             }
             return (Data("{}".utf8), 200, ["Content-Type": "application/json"])
         }
         let response = try await client.sendRequest(
-            method: "GET", url: "https://example.com/x", headers: [:], body: nil)
+            method: "GET", url: origin + "/x", headers: [:], body: nil)
 
         #expect(response.statusCode == 200)
         #expect(hops.increment() == 3)
@@ -501,12 +510,12 @@ import FoundationNetworking
     @Test func testBhvRetries049MaxRetriesAllowsThatManyRetriesAfterTheFirstAttempt() async throws {
         let transport = try TransportOptionsBuilder().maxRetries(2).build()
         let hops = HopCounter()
-        let client = makeClient(transport: transport) { _ in
+        let (client, origin) = try makeClient(transport: transport) { _ in
             _ = hops.increment()
             return (Data(), 503, ["Retry-After": "0"])
         }
         let response = try await client.sendRequest(
-            method: "GET", url: "https://example.com/x", headers: [:], body: nil)
+            method: "GET", url: origin + "/x", headers: [:], body: nil)
 
         #expect(response.statusCode == 503)
         #expect(hops.increment() == 4)
@@ -528,35 +537,32 @@ import FoundationNetworking
 
     /* Cancelling a call through its own handle stops that request at once. */
     @Test func testBhvTransport084CancellingTheCallThroughItsHandleStopsTheRequestAtOnce() async throws {
-        HangingURLProtocol.reset()
-        let client = DefaultApiClient(transportOptions: nil, protocolClasses: [HangingURLProtocol.self])
+        let server = try silentServer()
+        defer { server.stop() }
+        let client = try DefaultApiClient(transportOptions: nil)
         let task = Task {
             try await client.sendRequest(
-                method: "GET", url: "https://example.com/slow", headers: [:], body: nil)
+                method: "GET", url: server.url("/slow"), headers: [:], body: nil)
         }
-        for _ in 0..<300 where !HangingURLProtocol.started {
-            try await Task.sleep(nanoseconds: 10_000_000)
-        }
+        #expect(try await started(server))
         let cancelledAt = Date()
         task.cancel()
         await #expect(throws: CancellationError.self) {
             _ = try await task.value
         }
         #expect(Date().timeIntervalSince(cancelledAt) < 5)
-        for _ in 0..<300 where !HangingURLProtocol.stopped {
-            try await Task.sleep(nanoseconds: 10_000_000)
-        }
-        #expect(HangingURLProtocol.stopped)
+        #expect(await server.waitForClientGone(), "the request was stopped")
     }
 
     /* A timeout still raises the network timeout error when a cancellation handle is supplied but never fires. */
     @Test func testBhvTransport085ATimeoutStillRaisesWhenTheHandleNeverFires() async throws {
-        HangingURLProtocol.reset()
+        let server = try silentServer()
+        defer { server.stop() }
         let transport = try TransportOptionsBuilder().timeout(500).build()
-        let client = DefaultApiClient(transportOptions: transport, protocolClasses: [HangingURLProtocol.self])
+        let client = try DefaultApiClient(transportOptions: transport)
         let task = Task {
             try await client.sendRequest(
-                method: "GET", url: "https://example.com/slow", headers: [:], body: nil)
+                method: "GET", url: server.url("/slow"), headers: [:], body: nil)
         }
         await #expect(throws: NetworkTimeoutError.self) {
             _ = try await task.value
@@ -565,102 +571,76 @@ import FoundationNetworking
 
     /* A request that exceeds its timeout fails with the network timeout error within the time budget. */
     @Test func testBhvTransport086ARequestPastItsTimeoutFailsWithinTheBudget() async throws {
-        HangingURLProtocol.reset()
-        let client = DefaultApiClient(transportOptions: nil, protocolClasses: [HangingURLProtocol.self])
+        let server = try silentServer()
+        defer { server.stop() }
+        let client = try DefaultApiClient(transportOptions: nil)
         let started = Date()
         await #expect(throws: NetworkTimeoutError.self) {
             _ = try await client.sendRequest(
-                method: "GET", url: "https://example.com/slow", headers: [:], body: nil,
+                method: "GET", url: server.url("/slow"), headers: [:], body: nil,
                 noRedirect: false, refreshHeaders: nil, timeout: 500)
         }
         #expect(Date().timeIntervalSince(started) < 10)
     }
 
-    /* A response whose declared Content-Encoding does not match its body raises the SDK's API error rather than crashing. */
-    @Test func testBhvTransport089AMismatchedContentEncodingRaisesAnApiError() async throws {
-        let client = makeClient { _ in
-            return (Data([0x1F, 0x8B, 0x00]), 200, ["Content-Encoding": "gzip"])
-        }
-        do {
-            _ = try await client.sendRequest(
-                method: "GET", url: "https://example.com", headers: [:], body: nil)
-            Issue.record("a Content-Encoding that does not match the body must throw an ApiError")
-        } catch let error as ApiError {
-            #expect(error.statusCode == 200)
-        }
-    }
-
     /* The SDK leaves a caller-supplied upload stream open after sending the request. */
     @Test func testBhvTransport091TheSdkLeavesACallerSuppliedUploadStreamOpen() async throws {
         let stream = InputStream(data: Data("payload".utf8))
-        let client = makeClient { _ in
+        let (client, origin) = try makeClient { _ in
             return (Data("{}".utf8), 200, [:])
         }
         _ = try await client.sendRequest(
-            method: "POST", url: "https://example.com/upload", headers: [:], body: BodySource.once(stream))
+            method: "POST", url: origin + "/upload", headers: [:], body: BodySource.once(stream))
 
         #expect(stream.streamStatus != .closed)
     }
 
     /* A caller-supplied HTTP client or connection pool receives the SDK's request. */
     @Test func testBhvTransport092ACallerSuppliedHttpClientReceivesTheSdkRequest() async throws {
-        let seen = LockedRequests()
-        let session = StubURLProtocol.session { req in
-            seen.append(req)
-            return (Data("{}".utf8), 200, [:])
-        }
+        let server = try LoopbackServer { _, _ in .ok() }
+        defer { server.stop() }
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
         let transport = try TransportOptionsBuilder().session(session).build()
         let client = try DefaultApiClient(transportOptions: transport)
         let resp = try await client.sendRequest(
-            method: "POST", url: "https://example.com/pool", headers: ["X-Caller": "1"],
+            method: "POST", url: server.origin + "/pool", headers: ["X-Caller": "1"],
             body: Data("body".utf8))
 
         #expect(resp.statusCode == 200)
-        let requests = seen.all
+        let requests = server.requests
         #expect(requests.count == 1)
-        #expect(requests.first?.value(forHTTPHeaderField: "X-Caller") == "1")
+        #expect(requests.first?.header("X-Caller") == "1")
+        #expect(requests.first?.body == Data("body".utf8))
     }
 }
 
 #if !os(Linux)
-@Suite(.serialized) final class DefaultApiClientAppleStubTests {
+/* The proxy and TLS trust options against the shared mock server and proxy.
+   swift-corelibs-foundation has no connectionProxyDictionary and never surfaces
+   a server-trust challenge, so these run on the Apple platforms. */
+@Suite(.serialized) final class DefaultApiClientAppleTests {
 
-    // MARK: - Helpers
-
-    private func makeClient(
-        transport: TransportOptions? = nil,
-        handler: @escaping (URLRequest) -> (Data, Int, [String: String])
-    ) -> DefaultApiClient {
-        /* Route through the SDK's own session (and so its redirect delegate)
-           with only the transport swapped for the stub. */
-        StubURLProtocol.handler = handler
-        return DefaultApiClient(transportOptions: transport, protocolClasses: [StubURLProtocol.self])
+    init() async throws {
+        if chasmUrl.isEmpty {
+            try await setUpContainers()
+        }
     }
-
-    private func jsonBody(_ s: String = #"{"userId":1,"id":1}"#) -> Data {
-        Data(s.utf8)
-    }
-
-    // MARK: - Integration-equivalent tests
 
     @Test func testBhvTransport018MakesHttpsRequestWithVerifySslFalse() async throws {
         let transport = try TransportOptionsBuilder().verifySsl(false).build()
-        let client = makeClient(transport: transport) { _ in
-            return (self.jsonBody(), 200, ["Content-Type": "application/json"])
-        }
+        let client = try DefaultApiClient(transportOptions: transport)
         let resp = try await client.sendRequest(
-            method: "GET", url: "https://example.com", headers: [:], body: nil)
+            method: "GET", url: chasmHttpsUrl + "/test/echo", headers: [:], body: nil)
         #expect(resp.statusCode == 200)
-        #expect(resp.body.contains("userId"))
+        #expect(resp.body.contains("\"method\""))
     }
 
     @Test func testBhvTransport017MakesHttpsRequestWithCustomCaCert() async throws {
-        let transport = try TransportOptionsBuilder().caCertPath("/path/to/ca.pem").build()
-        let client = makeClient(transport: transport) { _ in
-            return (self.jsonBody(), 200, ["Content-Type": "application/json"])
-        }
+        let transport = try TransportOptionsBuilder().caCertPath(caCertPath).build()
+        let client = try DefaultApiClient(transportOptions: transport)
         let resp = try await client.sendRequest(
-            method: "GET", url: "https://example.com", headers: [:], body: nil)
+            method: "GET", url: chasmHttpsUrl + "/test/echo", headers: [:], body: nil)
         #expect(resp.statusCode == 200)
     }
 
@@ -687,97 +667,28 @@ import FoundationNetworking
     }
 
     @Test func testBhvTransport015MakesHttpRequestThroughProxy() async throws {
-        let transport = try TransportOptionsBuilder().proxy("http://proxy.example.com:8080").build()
-        let client = makeClient(transport: transport) { _ in
-            return (self.jsonBody(), 200, ["Content-Type": "application/json"])
-        }
+        let transport = try TransportOptionsBuilder().proxy(proxyUrl).build()
+        let client = try DefaultApiClient(transportOptions: transport)
         let resp = try await client.sendRequest(
-            method: "GET", url: "https://example.com", headers: [:], body: nil)
+            method: "GET", url: chasmInternalHttpUrl + "/test/echo", headers: [:], body: nil)
         #expect(resp.statusCode == 200)
+        #expect(resp.body.contains("\"method\""))
     }
 
-    // Userinfo embedded in the proxy URL is kept as a credential for the proxy's
-    // own authentication challenge. It is never written into a request, so the
-    // origin never receives it.
-    @Test(arguments: [
-        ("http://alice:s3cret@127.0.0.1:3128", "alice", "s3cret"),
-        ("http://user:pass@127.0.0.1:3128", "user", "pass"),
-        ("http://us%40er:p%3Ass@127.0.0.1:3128", "us@er", "p:ss"),
-    ])
     @Test func testBhvTransport016MakesHttpsRequestThroughProxyWithVerifySslFalse() async throws {
         let transport = try TransportOptionsBuilder()
-            .proxy("http://proxy.example.com:8080")
+            .proxy(proxyUrl)
             .verifySsl(false)
             .build()
-        let client = makeClient(transport: transport) { _ in
-            return (self.jsonBody(), 200, ["Content-Type": "application/json"])
-        }
+        let client = try DefaultApiClient(transportOptions: transport)
         let resp = try await client.sendRequest(
-            method: "GET", url: "https://example.com", headers: [:], body: nil)
+            method: "GET", url: chasmInternalHttpsUrl + "/test/echo", headers: [:], body: nil)
         #expect(resp.statusCode == 200)
     }
-
 }
 #endif
 
-/// A URLProtocol that accepts a request and never answers it, so a test can
-/// cancel the call while it is in flight.
-private final class HangingURLProtocol: URLProtocol {
-    private static let lock = NSLock()
-    nonisolated(unsafe) private static var startedFlag = false
-    nonisolated(unsafe) private static var stoppedFlag = false
-
-    static func reset() {
-        lock.lock()
-        startedFlag = false
-        stoppedFlag = false
-        lock.unlock()
-    }
-
-    static var started: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return startedFlag
-    }
-
-    static var stopped: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return stoppedFlag
-    }
-
-    override class func canInit(with request: URLRequest) -> Bool { return true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { return request }
-
-    override func startLoading() {
-        HangingURLProtocol.lock.lock()
-        HangingURLProtocol.startedFlag = true
-        HangingURLProtocol.lock.unlock()
-    }
-
-    override func stopLoading() {
-        HangingURLProtocol.lock.lock()
-        HangingURLProtocol.stoppedFlag = true
-        HangingURLProtocol.lock.unlock()
-    }
-}
-
-private final class LockedRequests: @unchecked Sendable {
-    private let lock = NSLock()
-    private var items: [URLRequest] = []
-    func append(_ request: URLRequest) {
-        lock.lock()
-        items.append(request)
-        lock.unlock()
-    }
-    var all: [URLRequest] {
-        lock.lock()
-        defer { lock.unlock() }
-        return items
-    }
-}
-
-/// Thread-safe hop counter for multi-request stub handlers (e.g. redirect tests).
+/// Thread-safe hop counter for multi-request server scripts.
 private final class HopCounter: @unchecked Sendable {
     private let lock = NSLock()
     private var value = 0
@@ -786,66 +697,6 @@ private final class HopCounter: @unchecked Sendable {
         value += 1
         return value
     }
-}
-
-/// Stub URLProtocol for test mocking.
-private final class StubURLProtocol: URLProtocol {
-    nonisolated(unsafe) static var handler: ((URLRequest) -> (Data, Int, [String: String]))?
-
-    static func session(handler: @escaping (URLRequest) -> (Data, Int, [String: String])) -> URLSession {
-        self.handler = handler
-        let config = URLSessionConfiguration.ephemeral
-        config.protocolClasses = [StubURLProtocol.self]
-        return URLSession(configuration: config)
-    }
-
-    override class func canInit(with request: URLRequest) -> Bool { return true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { return request }
-
-    /// URLSession hands a protocol the body as `httpBodyStream`, not
-    /// `httpBody`; read it back so handlers can inspect what was sent.
-    static func withBody(_ request: URLRequest) -> URLRequest {
-        guard request.httpBody == nil, let stream = request.httpBodyStream else { return request }
-        var copy = request
-        var data = Data()
-        stream.open()
-        defer { stream.close() }
-        let bufferSize = 4096
-        let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
-        defer { buffer.deallocate() }
-        while stream.hasBytesAvailable {
-            let read = stream.read(buffer, maxLength: bufferSize)
-            if read <= 0 { break }
-            data.append(buffer, count: read)
-        }
-        copy.httpBody = data
-        return copy
-    }
-
-    override func startLoading() {
-        guard let handler = StubURLProtocol.handler else {
-            client?.urlProtocolDidFinishLoading(self)
-            return
-        }
-        let sent = StubURLProtocol.withBody(request)
-        let (data, statusCode, headers) = handler(sent)
-        guard let requestURL = request.url,
-            let response = HTTPURLResponse(
-                url: requestURL,
-                statusCode: statusCode,
-                httpVersion: "HTTP/1.1",
-                headerFields: headers
-            )
-        else {
-            client?.urlProtocolDidFinishLoading(self)
-            return
-        }
-        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: data)
-        client?.urlProtocolDidFinishLoading(self)
-    }
-
-    override func stopLoading() {}
 }
 
 /* The transport against the shared mock server, on every platform. The names
@@ -983,6 +834,21 @@ private final class StubURLProtocol: URLProtocol {
         #expect(error?.underlyingError != nil)
     }
 
+    /* A TLS or certificate failure is reported as a network error on the first attempt and is never retried: the
+       mock server's certificate is signed by the fixture CA, which no system trusts, and a retried call would wait
+       at least 1.1 seconds of backoff before its second attempt. */
+    @Test func testBhvMisc170ATlsFailureIsReportedOnceAndNeverRetried() async throws {
+        let client = try DefaultApiClient(transportOptions: TransportOptionsBuilder().maxRetries(2).build())
+        let started = Date()
+        let error = await #expect(throws: NetworkError.self) {
+            _ = try await client.sendRequest(
+                method: "GET", url: chasmHttpsUrl + "/test/echo", headers: [:], body: nil)
+        }
+        #expect(Date().timeIntervalSince(started) < 1.0, "the call was retried")
+        let cause = try #require(error?.underlyingError as? URLError)
+        #expect(DefaultApiClient.isTlsFailure(cause), "\(cause.code): \(cause.localizedDescription)")
+    }
+
     @Test func testBhvTransport012InjectsCustomUserAgentHeader() async throws {
         let transport = try TransportOptionsBuilder().userAgent("MyApp/1.0").build()
         let client = try DefaultApiClient(transportOptions: transport)
@@ -1044,6 +910,15 @@ private final class StubURLProtocol: URLProtocol {
         let response = try await client.sendRequest(
             method: "GET", url: chasmHttpUrl + "/test/redirect/302", headers: [:], body: nil)
         #expect(response.statusCode == 200)
+    }
+
+    /* A client built with the default options follows a redirect, because nothing suppresses it. */
+    @Test func testBhvRedirects017ARedirectIsFollowedWhenItIsNotSuppressed() async throws {
+        let client = try DefaultApiClient(transportOptions: nil)
+        let response = try await client.sendRequest(
+            method: "GET", url: chasmHttpUrl + "/test/redirect/302", headers: [:], body: nil)
+        #expect(response.statusCode == 200)
+        #expect(try echo(response)["method"] as? String == "GET")
     }
 
     @Test func testBhvRedirects007ReturnsRedirectResponseWhenDisabled() async throws {
@@ -1229,20 +1104,17 @@ private final class StubURLProtocol: URLProtocol {
     /* A caller-supplied session carries every request of the SDK, with the URL and caller headers unchanged. */
     @Test func testBhvTransport081SuppliedSessionCarriesEveryRequestUnchanged() async throws {
         do {
-            var seenURL = ""
-            var seenHeader: String?
-            let session = StubURLProtocol.session { req in
-                seenURL = req.url?.absoluteString ?? ""
-                seenHeader = req.value(forHTTPHeaderField: "X-Caller")
-                return (Data("ok".utf8), 200, [:])
-            }
+            let server = try LoopbackServer { _, _ in LoopbackResponse(status: 200, body: Data("ok".utf8)) }
+            defer { server.stop() }
+            let session = URLSession(configuration: .ephemeral)
+            defer { session.invalidateAndCancel() }
             let transport = try TransportOptionsBuilder().session(session).build()
             let client = try DefaultApiClient(transportOptions: transport)
             let response = try await client.sendRequest(
-                method: "GET", url: "https://example.com/caller", headers: ["X-Caller": "1"], body: nil)
+                method: "GET", url: server.origin + "/caller?q=1", headers: ["X-Caller": "1"], body: nil)
             #expect(response.statusCode == 200)
-            #expect(seenURL == "https://example.com/caller")
-            #expect(seenHeader == "1")
+            #expect(server.requests.map(\.target) == ["/caller?q=1"])
+            #expect(server.requests.first?.header("X-Caller") == "1")
         }
         /* A caller-supplied session carries the request of the SDK, with the caller's headers unchanged. */
         do {

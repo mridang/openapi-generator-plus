@@ -2,6 +2,9 @@
 {{#generateTests}}
 import Foundation
 import TestcontainersCore
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 @testable import {{packageName}}
 
 #if canImport(Glibc)
@@ -372,6 +375,14 @@ final class RawConnection: @unchecked Sendable {
     /// Ends a chunked body.
     func end() {
         send("0\r\n\r\n")
+    }
+
+    /// Waits until the client closes its end of the connection, reading and
+    /// dropping whatever it still sends, and then reports it gone to the server.
+    func awaitClientClose() {
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while recv(descriptor, &buffer, buffer.count, 0) > 0 {}
+        server.markClientGone()
     }
 
     /// Makes the close that follows the script reset the connection instead of
@@ -794,5 +805,48 @@ final class LoopbackServer: @unchecked Sendable {
         return LoopbackRequest(
             method: String(first[0]), target: String(first[1]), headers: headers, body: body)
     }
+}
+
+/// What a ``scriptedServer(_:)`` script answers: the body, the status and the
+/// response headers.
+typealias ScriptedReply = (Data, Int, [String: String])
+
+/// Runs a script on the server thread, one request at a time, so a script may
+/// count or record what it saw in plain variables that the test reads once the
+/// call has returned.
+private final class RequestScript: @unchecked Sendable {
+    private let lock = NSLock()
+    private let script: (URLRequest) -> ScriptedReply
+    var origin = ""
+
+    init(_ script: @escaping (URLRequest) -> ScriptedReply) {
+        self.script = script
+    }
+
+    func answer(_ request: LoopbackRequest) -> LoopbackResponse {
+        lock.lock()
+        defer { lock.unlock() }
+        var sent = URLRequest(url: URL(string: origin + request.target) ?? URL(fileURLWithPath: "/"))
+        sent.httpMethod = request.method
+        for (name, value) in request.headers {
+            sent.setValue(value, forHTTPHeaderField: name)
+        }
+        sent.httpBody = request.body
+        let (body, status, headers) = script(sent)
+        /* The server writes the length of the body it sends itself. */
+        let kept = headers.filter { $0.key.caseInsensitiveCompare("Content-Length") != .orderedSame }
+        return LoopbackResponse(status: status, headers: kept, body: body)
+    }
+}
+
+/// A ``LoopbackServer`` whose script sees each request as it arrived on the
+/// wire (the method, the target on this origin, the headers and the body) as a
+/// `URLRequest`, and answers with the body, status and headers it returns. A
+/// status of 0 closes the connection without an answer.
+func scriptedServer(_ script: @escaping (URLRequest) -> ScriptedReply) throws -> LoopbackServer {
+    let runner = RequestScript(script)
+    let server = try LoopbackServer { request, _ in runner.answer(request) }
+    runner.origin = server.origin
+    return server
 }
 {{/generateTests}}
