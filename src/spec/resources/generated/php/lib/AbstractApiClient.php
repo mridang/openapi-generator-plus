@@ -1522,6 +1522,13 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         if (function_exists('zstd_uncompress')) {
             $encodings[] = 'zstd';
         }
+        /* D205: a registered decoder decodes a whole buffered body, so only a buffered call, which
+         * this list is for, advertises it; a streamed call offers STREAMING_ENCODINGS. */
+        foreach (array_keys($this->contentDecoders()) as $registered) {
+            if (!in_array($registered, $encodings, true)) {
+                $encodings[] = $registered;
+            }
+        }
 
         return implode(', ', $encodings);
     }
@@ -1537,6 +1544,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     {
         if ($body === '') {
             return $body;
+        }
+        $registered = $this->decodeRegistered($body, $encoding);
+        if ($registered !== null) {
+            return $registered;
         }
 
         return match (strtolower($encoding)) {
@@ -1578,6 +1589,40 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * The response decoders registered on top of the built-in codecs, by lower-case encoding name
+     * (D205). Only the SDK's own transport applies {@see TransportOptions::$contentDecoders}; a
+     * supplied PSR-18 client is not given them, like {@see maxResponseBytes()}.
+     *
+     * @return array<string, \Closure(string): string>
+     */
+    protected function contentDecoders(): array
+    {
+        return [];
+    }
+
+    /**
+     * Decodes a non-empty body through the decoder registered for its encoding (D205), which is
+     * used before any built-in codec.
+     *
+     * @param string $body     the raw response body
+     * @param string $encoding the Content-Encoding header value
+     * @return string|null the decoded body, or null when no decoder is registered for the encoding
+     * @throws \RuntimeException when the decoder fails
+     */
+    private function decodeRegistered(string $body, string $encoding): ?string
+    {
+        $decoder = $this->contentDecoders()[strtolower(trim($encoding))] ?? null;
+        if ($decoder === null) {
+            return null;
+        }
+        try {
+            return $decoder($body);
+        } catch (\Exception $e) {
+            throw $e instanceof \RuntimeException ? $e : new \RuntimeException($e->getMessage(), 0, $e);
+        }
+    }
+
+    /**
      * The error for a buffered body that passed the limit, with the real status and the
      * lower-cased headers.
      *
@@ -1605,6 +1650,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     protected function decompressWithin(string $body, string $encoding, int $limit): ?string
     {
+        if ($body !== '') {
+            $registered = $this->decodeRegistered($body, $encoding);
+            if ($registered !== null) {
+                return strlen($registered) > $limit ? null : $registered;
+            }
+        }
         $coding = strtolower($encoding);
         $window = match ($coding) {
             'gzip', 'x-gzip' => ZLIB_ENCODING_GZIP,

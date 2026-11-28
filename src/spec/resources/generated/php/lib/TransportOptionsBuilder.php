@@ -23,6 +23,7 @@ namespace PetstoreClient;
  * - timeout: 60000 (60 seconds)
  * - idleTimeout: 60000 (60 seconds)
  * - maxResponseBytes: null (no limit)
+ * - contentDecoders: none
  * - userAgent: a package-specific default string
  * - All other fields: null or empty
  *
@@ -66,6 +67,9 @@ final class TransportOptionsBuilder
 
     /** @var int|null The most bytes read for a buffered response body, or null for no limit. */
     private ?int $maxResponseBytes = null;
+
+    /** @var array<string, \Closure(string): string> Response decoders by lower-case encoding name. */
+    private array $contentDecoders = [];
 
     /**
      * Enable or disable TLS certificate verification.
@@ -247,6 +251,24 @@ final class TransportOptionsBuilder
     }
 
     /**
+     * Register a decoder for responses sent with `Content-Encoding: $encoding`.
+     *
+     * See {@see TransportOptions::$contentDecoders} for how it is used. The name is matched
+     * without regard to case; registering a name again replaces its decoder.
+     *
+     * @param string                   $encoding the encoding name, an HTTP token other than `identity`
+     * @param callable(string): string $decoder  the decoder that turns the encoded body into the decoded one
+     * @return self this builder
+     * @throws \InvalidArgumentException if $encoding is not an HTTP token or is `identity`
+     */
+    public function contentDecoder(string $encoding, callable $decoder): self
+    {
+        $this->contentDecoders[TransportOptions::assertValidContentDecoderName($encoding)] =
+            \Closure::fromCallable($decoder);
+        return $this;
+    }
+
+    /**
      * Build and return an immutable TransportOptions instance.
      *
      * @return TransportOptions the configured transport options
@@ -266,6 +288,7 @@ final class TransportOptionsBuilder
             maxRetries: $this->maxRetries,
             idleTimeout: $this->idleTimeout,
             maxResponseBytes: $this->maxResponseBytes,
+            contentDecoders: $this->contentDecoders,
         );
     }
 }

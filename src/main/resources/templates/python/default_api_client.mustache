@@ -1,6 +1,6 @@
 {{>api_info}}
 
-from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tuple
 import base64
 import contextlib
 import contextvars
@@ -347,20 +347,36 @@ def _lower_headers(headers: Any) -> Dict[str, str]:
     return lowered
 
 
-def _supported_encodings() -> str:
-    """Return a comma-separated string of supported content encodings.
+def _built_in_encodings() -> str:
+    """Return a comma-separated string of the codecs this client decodes without a registered decoder.
 
     Includes gzip and deflate unconditionally. Brotli and zstd are
     included when their respective packages are installed.
 
     Returns:
-        Supported encoding names for the Accept-Encoding header.
+        Built-in encoding names for the Accept-Encoding header.
     """
     encodings = ['gzip', 'deflate']
     if _brotli is not None:
         encodings.append('br')
     if _zstandard is not None:
         encodings.append('zstd')
+    return ', '.join(encodings)
+
+
+def _supported_encodings(decoders: Mapping[str, Callable[[bytes], bytes]]) -> str:
+    """Return the built-in codecs, then each registered decoder name not already listed (D205).
+
+    Args:
+        decoders: The registered decoders, by lower-case encoding name, in registration order.
+
+    Returns:
+        Supported encoding names for the Accept-Encoding header of a buffered call.
+    """
+    encodings = _built_in_encodings().split(', ')
+    for registered in decoders:
+        if registered not in encodings:
+            encodings.append(registered)
     return ', '.join(encodings)
 
 
@@ -908,7 +924,7 @@ class DefaultApiClient:
             opened: Optional[_StreamBody] = None
             response: Any = None
             try:
-                response = self._open(method, url, headers, body, False, deadline)
+                response = self._open(method, url, headers, body, False, deadline, streamed=True)
                 content_encoding = (response.headers.get('content-encoding') or '').lower()
                 self._require_decoder(response, content_encoding)
                 opened = _StreamBody(self, response, handle, idle_seconds)
@@ -984,6 +1000,7 @@ class DefaultApiClient:
         body: Any = None,
         no_redirect: bool = False,
         deadline_at: Optional[float] = None,
+        streamed: bool = False,
     ) -> Any:
         """Run the header phase of one request and return the response with its body unread.
 
@@ -1005,6 +1022,8 @@ class DefaultApiClient:
                 inspects and rejects the 3xx itself.
             deadline_at: Optional ``time.monotonic()`` instant the call must
                 end by, replacing the configured timeout.
+            streamed: ``True`` for a streamed call, which advertises only the
+                built-in codecs in ``Accept-Encoding``.
 
         Returns:
             The urllib3 response: the headers have arrived and the body is not read.
@@ -1039,7 +1058,13 @@ class DefaultApiClient:
             merged_headers['X-Request-ID'] = str(uuid.uuid4())
 
         if not _has_header(merged_headers, 'Accept-Encoding'):
-            merged_headers['Accept-Encoding'] = _supported_encodings()
+            # D205: a registered decoder decodes a whole buffered body, so a streamed call
+            # advertises only the built-in codecs.
+            merged_headers['Accept-Encoding'] = (
+                _built_in_encodings()
+                if streamed
+                else _supported_encodings(self._transport_options.content_decoders)
+            )
 
         encoded_body: Any
         if isinstance(body, dict):
@@ -1281,16 +1306,19 @@ class DefaultApiClient:
             # carrying that response's status -- never a NetworkException and
             # never a raw gzip.BadGzipFile / zlib.error / OSError.
             content_encoding = (response.headers.get('content-encoding') or '').lower()
+            decoders = self._transport_options.content_decoders
             # Refused before any decode, so an empty body with an unknown
             # encoding is not passed through as if it were identity.
-            if content_encoding not in ('', 'identity', 'gzip', 'x-gzip', 'deflate', 'br', 'zstd'):
+            if content_encoding.strip() not in decoders and content_encoding not in (
+                '', 'identity', 'gzip', 'x-gzip', 'deflate', 'br', 'zstd'
+            ):
                 raise ApiException(
                     status_code=response.status,
                     message=f"Unsupported Content-Encoding '{content_encoding}'",
                     response_headers=_lower_headers(response.headers),
                 )
             try:
-                decompressed = self._decompress_body(raw_data, content_encoding, limit)
+                decompressed = self._decompress_body(raw_data, content_encoding, limit, decoders)
             except _BodyTooLarge:
                 assert limit is not None
                 raise _too_large(response, limit) from None
@@ -1865,16 +1893,24 @@ class DefaultApiClient:
             return part.encode('utf-8')
 
     @staticmethod
-    def _decompress_body(data: bytes, encoding: str, limit: Optional[int] = None) -> bytes:
+    def _decompress_body(
+        data: bytes,
+        encoding: str,
+        limit: Optional[int] = None,
+        decoders: Optional[Mapping[str, Callable[[bytes], bytes]]] = None,
+    ) -> bytes:
         """Decompress response body based on Content-Encoding header.
 
         Supports gzip and deflate natively. Brotli and zstd are supported
         when their respective packages (brotli, zstandard) are installed.
+        A decoder registered in ``decoders`` under the encoding is used
+        before any built-in codec.
 
         Args:
             data: Raw response bytes.
             encoding: Content-Encoding header value.
             limit: The most decompressed bytes allowed (``max_response_bytes``), or ``None``.
+            decoders: The registered decoders, by lower-case encoding name.
 
         Returns:
             Decompressed bytes.
@@ -1884,6 +1920,12 @@ class DefaultApiClient:
         """
         if not data:
             return data
+        registered = (decoders or {}).get(encoding.strip().lower())
+        if registered is not None:
+            decoded = registered(data)
+            if limit is not None and len(decoded) > limit:
+                raise _BodyTooLarge()
+            return decoded
         if limit is not None and encoding not in ('', 'identity'):
             return DefaultApiClient._decompress_capped(data, encoding, limit)
         if encoding in ('gzip', 'x-gzip'):
