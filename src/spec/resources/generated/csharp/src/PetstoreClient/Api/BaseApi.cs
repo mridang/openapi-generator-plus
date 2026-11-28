@@ -766,6 +766,7 @@ public abstract class BaseApi
 
         System.Diagnostics.Stopwatch callClock = System.Diagnostics.Stopwatch.StartNew();
         Dictionary<string, string> headers = await BuildHeadersAsync(false).ConfigureAwait(false);
+        callClock.Stop();
 
         /* The call hook starts once per call, on the final header set and before
            anything is encoded or sent. An error it throws propagates unchanged and
@@ -954,10 +955,12 @@ public abstract class BaseApi
                     nameof(path)
                 );
             }
-            if (timeout.HasValue)
+            if (timeout.HasValue && effectiveAuth is not null)
             {
                 /* One end-to-end budget: time spent obtaining credentials counts against it, and a
-                   call that is already past its deadline never reaches the transport. */
+                   call that is already past its deadline never reaches the transport. Only the
+                   credential wait is charged, so a call without credentials hands the transport its
+                   timeout unchanged. */
                 long remaining = timeout.Value - callClock.ElapsedMilliseconds;
                 if (remaining <= 0)
                 {
