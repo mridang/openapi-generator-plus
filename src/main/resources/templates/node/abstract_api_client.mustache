@@ -1972,23 +1972,34 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
-   * The URL with every query value replaced by `***`, for use in messages. A
-   * query-parameter API key must not reach logs or error trackers through an
-   * error message.
+   * The URL as it may appear in a diagnostic: the scheme, host, port and path are
+   * kept, and the query string, fragment and user information are dropped, because
+   * a query string can hold an API key and user information can carry a password.
    *
    * @param url the URL to render
-   * @returns the URL with its query values masked, or the input when it is not parseable
+   * @returns the redacted URL
    */
   static redactUrl(url: string): string {
-    try {
-      const parsed = new URL(url);
-      for (const key of [...parsed.searchParams.keys()]) {
-        parsed.searchParams.set(key, '***');
-      }
-      return parsed.toString();
-    } catch {
-      return url;
+    let text = url;
+    let cut = text.indexOf('#');
+    if (cut >= 0) {
+      text = text.slice(0, cut);
     }
+    cut = text.indexOf('?');
+    if (cut >= 0) {
+      text = text.slice(0, cut);
+    }
+    const authority = text.indexOf('://');
+    if (authority > 0) {
+      const start = authority + 3;
+      const slash = text.indexOf('/', start);
+      const end = slash < 0 ? text.length : slash;
+      const at = text.lastIndexOf('@', end - 1);
+      if (at >= start) {
+        text = text.slice(0, start) + text.slice(at + 1);
+      }
+    }
+    return text;
   }
 
   /**

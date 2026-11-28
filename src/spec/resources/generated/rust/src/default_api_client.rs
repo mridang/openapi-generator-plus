@@ -1319,12 +1319,15 @@ fn replay_refusal_message(
     )
 }
 
-/// Renders `url` for an error message without its query or fragment: an API
-/// key sent as a query parameter must not reach logs through a message.
+/// Renders `url` for a diagnostic: the scheme, host, port and path are kept,
+/// and the query string, fragment and user information are dropped, because a
+/// query string can hold an API key and user information can carry a password.
 pub(crate) fn redacted_url(url: &reqwest::Url) -> String {
     let mut redacted = url.clone();
     redacted.set_query(None);
     redacted.set_fragment(None);
+    let _ = redacted.set_username("");
+    let _ = redacted.set_password(None);
     redacted.to_string()
 }
 
@@ -1840,6 +1843,16 @@ mod tests {
         assert_eq!(root_certificates(&bundle).len(), 2);
     }
 
+    /* F861: a query-parameter API key or a password in the user information must
+     * not reach a redirect refusal message. */
+    #[test]
+    fn test_bhv_errors_077_a_diagnostic_url_drops_query_userinfo_and_fragment() {
+        let url =
+            reqwest::Url::parse("https://user:secret@api.example.com:8443/v1/items?api_key=k#frag")
+                .expect("valid url");
+        assert_eq!("https://api.example.com:8443/v1/items", redacted_url(&url));
+    }
+
     /* D16: the redirect refusal texts, with the query and fragment left out. */
     #[test]
     fn test_bhv_redirects_019_redirect_refusal_messages_are_canonical_and_credential_free() {
@@ -2142,15 +2155,6 @@ mod tests {
             &http,
             true
         ));
-    }
-
-    /* F861: a query-parameter API key must not reach a redirect refusal
-     * message, so the query and fragment are dropped from the URLs it names. */
-    #[test]
-    fn test_bhv_errors_077_redacted_url_drops_the_query_and_fragment() {
-        let url = reqwest::Url::parse("https://api.example.com/items?api_key=SECRET&x=1#frag")
-            .expect("valid url");
-        assert_eq!("https://api.example.com/items", redacted_url(&url));
     }
 
     #[tokio::test]

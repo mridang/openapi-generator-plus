@@ -611,7 +611,15 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect((caught!.cause as Error).name).toBe("TypeError");
   });
 
-  it("bhv errors 077 a URL in diagnostics keeps only the path of the request", async () => {
+  it("bhv errors 077 a URL written into diagnostics keeps scheme, host, port and path and drops query, userinfo and fragment", () => {
+    expect(
+      DefaultApiClient.redactUrl(
+        "https://user:secret@api.example.com:8443/v1/items?api_key=k#frag",
+      ),
+    ).toBe("https://api.example.com:8443/v1/items");
+  });
+
+  it("bhv errors 026 an error from a full request URL keeps only the path of the request", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
@@ -2132,7 +2140,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
 
     expect((error as ApiError).message).toBe(
       "Refusing to replay request body across HTTPS->HTTP redirect: " +
-        "https://secure.example/items?api_key=*** -> http://evil.example/steal?api_key=***",
+        "https://secure.example/items -> http://evil.example/steal",
     );
     expect((error as ApiError).responseHeaders).toHaveProperty("location");
   });

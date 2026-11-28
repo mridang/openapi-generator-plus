@@ -172,10 +172,10 @@ func hasHeader(headers map[string]string, name string) bool {
 	return false
 }
 
-// redactURL renders u with its userinfo and fragment removed and its query
-// replaced by "***": an authenticator's query-parameter API key is part of the
-// query, and error messages reach logs and error trackers. net/http redacts only
-// a userinfo password.
+// redactURL renders u for a diagnostic: the scheme, host, port and path are
+// kept, and the query string, fragment and user information are dropped,
+// because a query string can hold an API key and user information can carry a
+// password. net/http redacts only a userinfo password.
 func redactURL(u *url.URL) string {
 	if u == nil {
 		return ""
@@ -184,9 +184,8 @@ func redactURL(u *url.URL) string {
 	redacted.User = nil
 	redacted.Fragment = ""
 	redacted.RawFragment = ""
-	if redacted.RawQuery != "" {
-		redacted.RawQuery = "***"
-	}
+	redacted.RawQuery = ""
+	redacted.ForceQuery = false
 	return redacted.String()
 }
 
@@ -903,8 +902,8 @@ func lowerCaseHeaders(header http.Header) map[string]string {
 
 // refusedResponseHeaders is lowerCaseHeaders for a refused redirect. The
 // Location of that response is the URL the SDK refused to follow, and it can
-// carry a query-parameter credential, so its query is replaced by "***" as it
-// is in the refusal message. Without it the error text would repeat the secret.
+// carry a query-parameter credential, so it is redacted as it is in the
+// refusal message. Without it the error text would repeat the secret.
 func refusedResponseHeaders(header http.Header) map[string]string {
 	respHeaders := lowerCaseHeaders(header)
 	if location, ok := respHeaders["location"]; ok {
@@ -913,14 +912,13 @@ func refusedResponseHeaders(header http.Header) map[string]string {
 	return respHeaders
 }
 
-// redactLocation renders a Location value with its query replaced by "***". A
-// value that does not parse as a URL has everything after its first "?"
-// replaced, so no query text survives.
+// redactLocation renders a Location value as redactURL does. A value that does
+// not parse as a URL is cut at its first "?" or "#", so no query text survives.
 func redactLocation(location string) string {
 	parsed, err := url.Parse(location)
 	if err != nil {
-		if i := strings.IndexByte(location, '?'); i >= 0 {
-			return location[:i] + "?***"
+		if i := strings.IndexAny(location, "?#"); i >= 0 {
+			return location[:i]
 		}
 		return location
 	}

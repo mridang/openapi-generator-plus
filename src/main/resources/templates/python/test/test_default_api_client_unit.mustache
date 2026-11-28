@@ -1614,7 +1614,7 @@ class TestRedirectMessagesKeepTheQueryOut:
             )
         assert excinfo.value.message == (
             "Refusing to replay request body across HTTPS->HTTP redirect: "
-            "https://example.com/secure?*** -> http://example.com/insecure?***"
+            "https://example.com/secure -> http://example.com/insecure"
         )
 
 
@@ -3097,14 +3097,12 @@ class TestTransportBehaviours:
         assert response.status_code == 200
         assert response.body == ""
 
-    def test_bhv_errors_077_a_url_in_diagnostics_keeps_its_origin_and_path_and_drops_the_query(self) -> None:
-        from {{packageName}}.default_api_client import _redact_query
+    def test_bhv_errors_077_a_diagnostic_url_drops_query_userinfo_and_fragment(self) -> None:
+        from {{packageName}}.default_api_client import _redact_url
 
-        redacted = _redact_query('https://api.example.test:8443/v1/items?token=abc')
-
-        assert redacted.startswith('https://api.example.test:8443/v1/items')
-        assert 'token' not in redacted
-        assert 'abc' not in redacted
+        assert _redact_url('https://user:secret@api.example.com:8443/v1/items?api_key=k#frag') == (
+            'https://api.example.com:8443/v1/items'
+        )
 
     def test_bhv_errors_083_an_unreadable_ca_path_fails_at_construction_naming_the_path(self) -> None:
         with pytest.raises(ValueError) as excinfo:

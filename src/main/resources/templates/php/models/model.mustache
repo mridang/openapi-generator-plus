@@ -546,6 +546,28 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
     ];
 
 {{/hasByteVars}}
+{{#hasInt32Vars}}
+    /**
+     * The wire names of the `int32` properties: the serializer refuses a decoded
+     * value outside the 32-bit range.
+     *
+     * @var list<string>
+     */
+    protected const array INT32_PROPERTIES = [
+{{#vars}}
+{{#isInteger}}
+{{^isContainer}}
+{{^isEnum}}
+{{^isEnumRef}}
+        '{{baseName}}',
+{{/isEnumRef}}
+{{/isEnum}}
+{{/isContainer}}
+{{/isInteger}}
+{{/vars}}
+    ];
+
+{{/hasInt32Vars}}
 {{#vendorExtensions.hasTypedAdditionalProperties}}
     /**
      * The decode type of an additional property value: the serializer decodes each extra

@@ -3567,6 +3567,8 @@ describe 'DefaultApiClientUnit' do
       _(err.message).wont_include 'user:pw'
       _(err.message).wont_include '#frag'
     end
+    _(client.send(:redact_url_text, 'https://user:secret@api.example.com:8443/v1/items?api_key=k#frag'))
+      .must_equal 'https://api.example.com:8443/v1/items'
   end
 
   it 'bhv_errors_078 a transport failure message never shows the query string, even inside a cause' do

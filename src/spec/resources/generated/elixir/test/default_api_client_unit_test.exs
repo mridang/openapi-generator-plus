@@ -2131,9 +2131,8 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
   test "bhv errors 077 redact_url drops the query, userinfo and fragment" do
     assert PetstoreClient.DefaultApiClient.redact_url(
-             "https://u:p@h.example/pet?api_key=SECRET#frag"
-           ) ==
-             "https://h.example/pet"
+             "https://user:secret@api.example.com:8443/v1/items?api_key=k#frag"
+           ) == "https://api.example.com:8443/v1/items"
 
     assert PetstoreClient.DefaultApiClient.redact_url("http://h.example:8080/a/b") ==
              "http://h.example:8080/a/b"

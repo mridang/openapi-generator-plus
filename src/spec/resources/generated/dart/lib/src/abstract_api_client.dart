@@ -148,6 +148,33 @@ abstract class AbstractApiClient
     caseSensitive: false,
   );
 
+  /// The URL as it may appear in a diagnostic: the scheme, host, port and path
+  /// are kept, and the query string, fragment and user information are
+  /// dropped, because a query string can hold an API key and user information
+  /// can carry a password.
+  static String redactUrl(String url) {
+    var text = url;
+    var cut = text.indexOf('#');
+    if (cut >= 0) {
+      text = text.substring(0, cut);
+    }
+    cut = text.indexOf('?');
+    if (cut >= 0) {
+      text = text.substring(0, cut);
+    }
+    final authority = text.indexOf('://');
+    if (authority > 0) {
+      final start = authority + 3;
+      final slash = text.indexOf('/', start);
+      final end = slash < 0 ? text.length : slash;
+      final at = text.lastIndexOf('@', end - 1);
+      if (at >= start) {
+        text = text.substring(0, start) + text.substring(at + 1);
+      }
+    }
+    return text;
+  }
+
   /// Whether [message] describes an expired deadline rather than another
   /// transport failure.
   ///
@@ -769,7 +796,8 @@ abstract class AbstractApiClient
            * surface the offending URL. */
           throw ApiException(
             statusCode: streamedResponse.statusCode,
-            message: 'Refusing to follow redirect to non-HTTP(S) URL: $nextUri',
+            message:
+                'Refusing to follow redirect to non-HTTP(S) URL: ${redactUrl(nextUri.toString())}',
             responseHeaders: _lowerHeaders(streamedResponse.headers),
           );
         }
@@ -822,7 +850,7 @@ abstract class AbstractApiClient
             statusCode: streamedResponse.statusCode,
             message:
                 'Refusing to replay request body across HTTPS->HTTP '
-                'redirect: $currentUri -> $nextUri',
+                'redirect: ${redactUrl(currentUri.toString())} -> ${redactUrl(nextUri.toString())}',
             responseHeaders: _lowerHeaders(streamedResponse.headers),
           );
         }

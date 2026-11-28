@@ -2083,7 +2083,7 @@ public class DefaultApiClientUnitTest
 
         Assert.Equal(
             "Refusing to replay request body across HTTPS->HTTP redirect:"
-                + " https://secure.example.com/start?*** -> http://downgraded.example.com/landed?***",
+                + " https://secure.example.com/start -> http://downgraded.example.com/landed",
             ex.Message);
         Assert.DoesNotContain("SECRET", ex.Message, StringComparison.Ordinal);
     }
@@ -3882,11 +3882,11 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact]
-    public void BhvErrors077RedactQueryKeepsSchemeHostPortAndPathOnly()
+    public void BhvErrors077DiagnosticUrlDropsQueryUserInfoAndFragment()
     {
-        var url = new Uri("https://user:secret@example.com:8443/a/b?token=abc#frag");
-
-        Assert.Equal("https://example.com:8443/a/b?***", DefaultApiClient.RedactQuery(url));
+        Assert.Equal(
+            "https://api.example.com:8443/v1/items",
+            DefaultApiClient.RedactUrl(new Uri("https://user:secret@api.example.com:8443/v1/items?api_key=k#frag")));
     }
 
     [Fact]

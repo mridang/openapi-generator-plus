@@ -3795,7 +3795,7 @@ type petstore::BodyStream = Pin<Box<dyn futures_core::Stream<Item = Result<bytes
 type petstore::ClientTrait::Pet: petstore::api::PetApiTrait
 type petstore::ClientTrait::Problems: petstore::api::ProblemsApiTrait
 type petstore::ClientTrait::Store: petstore::api::StoreApiTrait
-type petstore::auth::TokenProvider = Arc<dyn Fn() -> String + Send + Sync>
+type petstore::auth::TokenProvider = Arc<dyn Fn() -> Result<String, Box<dyn Error + Send + Sync>> + Send + Sync>
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>>
 type petstore::errors::ErrorFactory = fn(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 type petstore::paginator::PageFuture<B> = Pin<Box<dyn Future<Output = Result<petstore::ApiResult<B>, petstore::errors::Error>> + Send>>

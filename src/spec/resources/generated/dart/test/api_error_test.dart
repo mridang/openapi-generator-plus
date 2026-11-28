@@ -1143,7 +1143,19 @@ void main() {
     );
 
     test(
-      'bhv errors 077 a URL written into diagnostics keeps the path and drops the query string and fragment',
+      'bhv errors 077 a URL written into diagnostics keeps scheme, host, port and path and drops query, userinfo and fragment',
+      () {
+        expect(
+          AbstractApiClient.redactUrl(
+            'https://user:secret@api.example.com:8443/v1/items?api_key=k#frag',
+          ),
+          equals('https://api.example.com:8443/v1/items'),
+        );
+      },
+    );
+
+    test(
+      'bhv errors 026 a request path keeps the path and drops the query string and fragment',
       () {
         final err = ApiException.fromResponse(
           500,

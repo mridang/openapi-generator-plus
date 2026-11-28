@@ -1905,6 +1905,27 @@ describe("ObjectSerializer", () => {
       }
     });
 
+    test("bhv serialization 049 a URI-format value must be absolute, and a relative, empty or non-URI string is refused", () => {
+      expect(
+        ObjectSerializer.deserialize(
+          {
+            name: "sample",
+            photoUrls: [],
+            homepageUrl: "https://example.com/a",
+          },
+          Pet,
+        )!.homepageUrl,
+      ).toBe("https://example.com/a");
+      for (const homepageUrl of ["relative/path", "", "not a url"]) {
+        expect(() =>
+          ObjectSerializer.deserialize(
+            { name: "sample", photoUrls: [], homepageUrl },
+            Pet,
+          ),
+        ).toThrow(SerializationError);
+      }
+    });
+
     test("bhv serializationobject 008 rejects a relative or non-URI homepage", () => {
       for (const homepageUrl of ["/relative", "not a uri", ""]) {
         expect(() =>

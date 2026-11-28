@@ -1431,6 +1431,7 @@ class ObjectSerializer
                 self::assertPrimitiveTypes($payload, $class);
                 self::assertNoUnknownProperties($payload, $class);
                 self::assertBase64Fields($payload, $class);
+                self::assertInt32Fields($payload, $class);
                 $payload = self::liftDecimals($payload, $class, $path, 0);
                 /* Canonical #4: pass the JSON format so Symfony widens an
                  * integral JSON value to a `float` property (e.g. {"lat":5}
@@ -1462,6 +1463,7 @@ class ObjectSerializer
                 self::assertPrimitiveTypes($data, $class);
                 self::assertNoUnknownProperties($data, $class);
                 self::assertBase64Fields($data, $class);
+                self::assertInt32Fields($data, $class);
                 $data = self::liftDecimals($data, $class, $path, 0);
             }
             /* Pass the JSON format so Symfony widens an integral JSON value
@@ -1854,6 +1856,41 @@ class ObjectSerializer
                     ));
                 }
             }
+        }
+    }
+
+    /**
+     * Reject a decoded `int32` model property outside the 32-bit range. PHP's int is
+     * 64-bit, so the bound is checked here; the model lists those properties in its
+     * protected INT32_PROPERTIES constant (a subclass adds to its parents').
+     *
+     * @param array<array-key, mixed> $data
+     */
+    private static function assertInt32Fields(array $data, string $class): void
+    {
+        if (!class_exists($class)) {
+            return;
+        }
+        $reflection = new \ReflectionClass($class);
+        while ($reflection !== false) {
+            $constant = $reflection->getReflectionConstant('INT32_PROPERTIES');
+            if ($constant !== false && $constant->getDeclaringClass()->getName() === $reflection->getName()) {
+                $names = $constant->getValue();
+                if (is_array($names)) {
+                    foreach ($names as $wireName) {
+                        if (!is_string($wireName) || !array_key_exists($wireName, $data)) {
+                            continue;
+                        }
+                        $value = $data[$wireName];
+                        if (is_int($value) && ($value < -2147483648 || $value > 2147483647)) {
+                            throw new \InvalidArgumentException(
+                                sprintf("Property '%s' is outside the int32 range", $wireName)
+                            );
+                        }
+                    }
+                }
+            }
+            $reflection = $reflection->getParentClass();
         }
     }
 

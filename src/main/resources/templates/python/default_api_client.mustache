@@ -303,15 +303,23 @@ def _pool_manager_follows_redirects(pool_manager: Any) -> bool:
     return isinstance(retries, urllib3.Retry) and retries.redirect not in (False, 0)
 
 
-def _redact_query(url: str) -> str:
-    """Replace a URL's query string with ``***`` before it goes into a message.
+def _redact_url(url: str) -> str:
+    """The URL as it may appear in a diagnostic.
 
-    A query-parameter API key is appended to the URL before the transport sees
-    it, so any message that quotes the URL would copy the key into logs and
-    error trackers.
+    The scheme, host, port and path are kept, and the query string, fragment
+    and user information are dropped, because a query string can hold an API
+    key and user information can carry a password.
     """
-    path, separator, _ = url.partition('?')
-    return path + separator + '***' if separator else url
+    text = url.split('#', 1)[0].split('?', 1)[0]
+    authority = text.find('://')
+    if authority > 0:
+        start = authority + 3
+        slash = text.find('/', start)
+        end = len(text) if slash < 0 else slash
+        at = text.rfind('@', start, end)
+        if at >= 0:
+            text = text[:start] + text[at + 1:]
+    return text
 
 
 def _remove_header(headers: Dict[str, str], name: str) -> None:
@@ -1434,7 +1442,7 @@ class DefaultApiClient:
                 self._release_response(response, self._transport_options.max_response_bytes)
                 raise ApiException(
                     status_code=response.status,
-                    message=f'Refusing to follow redirect to non-HTTP(S) URL: {_redact_query(next_url)}',
+                    message=f'Refusing to follow redirect to non-HTTP(S) URL: {_redact_url(next_url)}',
                     response_headers=_lower_headers(response.headers),
                 )
 
@@ -1459,7 +1467,7 @@ class DefaultApiClient:
                     status_code=response.status,
                     message=(
                         f'Refusing to replay request body across HTTPS->HTTP '
-                        f'redirect: {_redact_query(current_url)} -> {_redact_query(next_url)}'
+                        f'redirect: {_redact_url(current_url)} -> {_redact_url(next_url)}'
                     ),
                     response_headers=_lower_headers(response.headers),
                 )

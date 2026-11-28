@@ -662,7 +662,7 @@ A query parameter that is required and nullable is kept the same way: when its v
 
 **Decision.** No SDK enforces `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems` or `maxItems` when it decodes a response: all twelve accept what the server sends. The keywords are checked only on a request body, and only when `validateConstraints` is on (D189). The type checks of decoding stay: an `int32` property refuses a value outside the 32-bit range, in Python as in the other eleven.
 
-**Consequences.** Python's models no longer carry pydantic `Field` constraints or a pattern validator; an `int32` property keeps a 32-bit bound of its own, so an overflow still fails the decode. Tests: serializationobject010, serializationobject030, serializationobject032 and misc116 in all twelve (Python included), langpython185 and langpython216.
+**Consequences.** Python's models no longer carry pydantic `Field` constraints or a pattern validator; an `int32` property keeps a 32-bit bound of its own, so an overflow still fails the decode. Tests: serializationobject010, serializationobject030, serializationobject032 and misc116 in all twelve (Python included), langpython185 and langpython216. PHP now refuses a decoded `int32` property outside the 32-bit range too (its int is 64-bit), so serializationobject030 holds in PHP; Node already refused a relative `format: uri` value on decode, so serialization049 is tested there.
 
 ## D211: Four public APIs every SDK has
 
@@ -672,11 +672,11 @@ A query parameter that is required and nullable is kept the same way: when its v
 
 **Consequences.** Rust's `TokenProvider` signature changes, so a provider closure wraps its token in `Ok`. Tests: authscheme008 (Java and PHP), misc156 (Node), mocking007 and mocking008 (Elixir) and misc067 (Rust).
 
-## D212: Java writes a redacted URL into its diagnostics
+## D212: A URL in a diagnostic keeps its scheme, host, port and path
 
-**Decision.** A URL Java writes into a diagnostic (the refusal of a redirect to a non-HTTP scheme, the refusal to replay a body across an HTTPS to HTTP redirect) keeps its scheme, host, port and path and drops its query string, user information and fragment, as the errors077 promise says and as Kotlin and Elixir already do. Java used to cut off only the query string, so a fragment or user information could reach the message. The request path an error carries (`requestPath`, errors026 and errors036) is unchanged: it is the path of the request without the query string, as in every other SDK.
+**Decision.** A URL the SDK writes into a diagnostic (the refusal of a redirect to a non-HTTP scheme, the refusal to replay a body across an HTTPS to HTTP redirect) keeps its scheme, host, port and path, and its query string, user information and fragment are removed entirely, with no `***` marker in their place, in all twelve SDKs: `https://user:secret@api.example.com:8443/v1/items?api_key=k#frag` is written `https://api.example.com:8443/v1/items`. Each SDK has one internal helper for it (`redactUrl`, `RedactUrl`, `redactURL`, `redactedURL`, `redact_url`, `redacted_url`, `_redact_url`, `redact_url_text`). The request path an error carries (`requestPath`, errors026 and errors036) is the path of the request without its query string and fragment, as before.
 
-**Consequences.** A credential in a query parameter or in the user information of a URL never reaches a Java error message. Test: errors077 in Java, with the assertion Kotlin uses. The other SDKs do not all render such a URL the same way yet (some replace the query with `***` instead of dropping it); that alignment is tracked separately.
+**Consequences.** Java, Ruby, Dart and Swift used to write such a URL with only the query cut off or unchanged; C#, Go and Python replaced the query with `?***` and Node masked each query value. All of them now write the same text. A credential in a query parameter or in the user information of a URL never reaches an error message. Test: errors077 in all twelve, with the same input and the same expected string.
 
 ## D213: A Python model has a strict copy
 

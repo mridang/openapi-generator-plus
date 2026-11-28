@@ -11,6 +11,7 @@ AbstractApiClient::bool isNetworkError(Object error)
 AbstractApiClient::int get maxRetries
 AbstractApiClient::int? get timeoutMillis
 AbstractApiClient::static String decodeText(Uint8List bytes, String contentType)
+AbstractApiClient::static String redactUrl(String url)
 AbstractApiClient::static String? buildProxyAuthHeader(Uri? proxy)
 AbstractApiClient::static bool isTextContentType(String contentType)
 AbstractApiClient::static bool isTimeoutMessage(String message)
