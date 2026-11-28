@@ -8,8 +8,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:http/http.dart' show RequestAbortedException;
+
 import '../../api_client.dart';
 import '../../api_http_response.dart';
+import '../../cancellation_token.dart';
 import '../../errors/oauth2_server_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
 import '../../value_serializer.dart';
@@ -93,21 +96,45 @@ class OAuth2TokenManager {
   /// [extraHeaders]), per RFC 6749 sections 6 and 3.2.1. If that refresh
   /// fails, [params] is re-posted to [tokenUrl] (the original grant). When
   /// [params] already is a `refresh_token` grant it is posted exactly once.
+  ///
+  /// [cancellationToken] is the token of the call that needs the access token.
+  /// Cancelling it aborts the token request that call started and raises
+  /// `package:http`'s [RequestAbortedException]; a cancelled refresh grant is
+  /// rethrown and the original grant is not run after it. A caller that joined
+  /// a request another call started stops waiting when its own token is
+  /// cancelled, and starts its own request when only the other call was.
   Future<String> getAccessToken(
     String tokenUrl,
     Map<String, String> params, [
     Map<String, String> extraHeaders = const {},
     String? refreshUrl,
+    CancellationToken? cancellationToken,
   ]) async {
     _throwIfStopped();
-    if (_accessToken.isNotEmpty &&
-        (_tokenExpiry == null || DateTime.now().isBefore(_tokenExpiry!))) {
-      return _accessToken;
-    }
+    final target = Uri.tryParse(refreshUrl ?? tokenUrl);
+    throwIfCancelled([cancellationToken], target);
+    while (true) {
+      if (_accessToken.isNotEmpty &&
+          (_tokenExpiry == null || DateTime.now().isBefore(_tokenExpiry!))) {
+        return _accessToken;
+      }
 
-    final existing = _inflightRefresh;
-    if (existing != null) {
-      return existing;
+      final existing = _inflightRefresh;
+      if (existing == null) {
+        break;
+      }
+      try {
+        return await raceCancellation(existing, [cancellationToken], target);
+      } on RequestAbortedException {
+        if (cancellationToken != null && cancellationToken.isCancelled) {
+          rethrow;
+        }
+        /* Only the call that started the shared request was cancelled: this
+         * one asks again. */
+        if (identical(_inflightRefresh, existing)) {
+          _inflightRefresh = null;
+        }
+      }
     }
 
     final refresh = _doRefresh(
@@ -115,12 +142,15 @@ class OAuth2TokenManager {
       params,
       extraHeaders,
       refreshUrl ?? tokenUrl,
+      cancellationToken,
     );
     _inflightRefresh = refresh;
     try {
       return await refresh;
     } finally {
-      _inflightRefresh = null;
+      if (identical(_inflightRefresh, refresh)) {
+        _inflightRefresh = null;
+      }
     }
   }
 
@@ -129,6 +159,7 @@ class OAuth2TokenManager {
     Map<String, String> params,
     Map<String, String> extraHeaders,
     String refreshUrl,
+    CancellationToken? cancellationToken,
   ) async {
     if (_refreshToken.isNotEmpty && params['grant_type'] != 'refresh_token') {
       final refreshParams = <String, String>{
@@ -144,10 +175,19 @@ class OAuth2TokenManager {
         refreshParams['client_secret'] = clientSecret;
       }
       try {
-        await _fetchToken(refreshUrl, refreshParams, extraHeaders);
+        await _fetchToken(
+          refreshUrl,
+          refreshParams,
+          extraHeaders,
+          cancellationToken,
+        );
         if (_accessToken.isNotEmpty) {
           return _accessToken;
         }
+      } on RequestAbortedException {
+        /* A cancelled refresh is the caller's cancellation: it is rethrown and
+         * the original grant is not run in its place. */
+        rethrow;
       } catch (_) {
         /* Refresh failed (e.g. refresh token revoked or expired). Fall back to
          * re-running the original grant below. */
@@ -159,7 +199,7 @@ class OAuth2TokenManager {
         'No refresh token is held; exchange an authorization code again.',
       );
     }
-    await _fetchToken(tokenUrl, params, extraHeaders);
+    await _fetchToken(tokenUrl, params, extraHeaders, cancellationToken);
     return _accessToken;
   }
 
@@ -247,8 +287,14 @@ class OAuth2TokenManager {
     String tokenUrl,
     Map<String, String> params, [
     Map<String, String> extraHeaders = const {},
+    CancellationToken? cancellationToken,
   ]) async {
-    final response = await _postForm(tokenUrl, params, extraHeaders);
+    final response = await _postForm(
+      tokenUrl,
+      params,
+      extraHeaders,
+      cancellationToken,
+    );
     _applyTokenResponse(response.body);
   }
 
@@ -257,8 +303,9 @@ class OAuth2TokenManager {
   Future<ApiHttpResponse> _postForm(
     String tokenUrl,
     Map<String, String> params,
-    Map<String, String> extraHeaders,
-  ) async {
+    Map<String, String> extraHeaders, [
+    CancellationToken? cancellationToken,
+  ]) async {
     final client = _apiClient;
     if (client == null) {
       throw StateError(
@@ -290,6 +337,7 @@ class OAuth2TokenManager {
       bodyBytes,
       noRedirect: true,
       noDefaultHeaders: true,
+      cancellationToken: cancellationToken,
     );
 
     /* Gap 3.2: refuse ANY 3xx on OAuth2 token POSTs (RFC 6749 §3.2 forbids

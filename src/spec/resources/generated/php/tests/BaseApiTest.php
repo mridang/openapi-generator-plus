@@ -34,6 +34,8 @@ use PetstoreClient\Errors\InternalServerErrorException;
 use PetstoreClient\ApiClient;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\ByteStream;
+use PetstoreClient\CancellationToken;
+use PetstoreClient\CancelledException;
 use PetstoreClient\SseStream;
 use PetstoreClient\StreamingApiClient;
 use PetstoreClient\StreamOptions;
@@ -3062,9 +3064,8 @@ test('bhv misc 176 a required cookie parameter is sent in the Cookie header with
 });
 
 /**
- * A transport that stays in flight until the caller resumes or cancels the fiber that runs the
- * call: PHP's native way to cancel work that is waiting (Fiber::throw), since a call takes no
- * cancellation signal of its own (S7).
+ * A transport that stays in flight until the caller resumes the fiber that runs the call or
+ * throws into it (Fiber::throw), so a test can act while a request is in flight.
  *
  * @param \ArrayObject<int, string>                       $requests    the URL of every request the transport started
  * @param \ArrayObject<int, array<string, string>>|null $headersSeen the headers of every request, when given
@@ -3147,7 +3148,39 @@ test('bhv transport 083 cancelling an in-flight call aborts its request and surf
     expect($requests)->toHaveCount(1);
 });
 
-test('bhv transport 084 an in-flight call that is cancelled or dropped sends nothing more', function (): void {
+/** A raw server that takes every request and never answers it, until the client drops the connection. */
+function cancellationSilentServer(): RawServer
+{
+    return RawServer::serve(<<<'PHP'
+        holdUntilGone($socket);
+        gone();
+        PHP);
+}
+
+/** An API on the default transport with a long timeout and no retries, whose transport has $clientToken. */
+function cancellableApi(RawServer $server, ?CancellationToken $clientToken = null): TestableApi
+{
+    return new TestableApi(
+        new DefaultApiClient(
+            TransportOptions::builder()->timeout(20000)->maxRetries(0)->cancellationToken($clientToken)->build()
+        ),
+        new Configuration($server->url(''))
+    );
+}
+
+/** The error a call raises, or null when it succeeds. */
+function cancellationOutcome(callable $call): ?\Throwable
+{
+    try {
+        $call();
+    } catch (\Throwable $e) {
+        return $e;
+    }
+
+    return null;
+}
+
+test('bhv transport 084 an in-flight call that is cancelled through its token or dropped sends nothing more', function (): void {
     /** @var \ArrayObject<int, string> $requests */
     $requests = new \ArrayObject();
     $api = new TestableApi(inFlightTransport($requests), new Configuration('http://localhost'));
@@ -3158,29 +3191,36 @@ test('bhv transport 084 an in-flight call that is cancelled or dropped sends not
     expect($dropped->isSuspended())->toBeTrue();
     unset($dropped);
     gc_collect_cycles();
+    expect($requests)->toHaveCount(1);
 
-    $cancel = new \RuntimeException('cancelled by the caller');
-    $caught = cancelWhileInFlight(
-        static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object'),
-        $cancel
+    $server = cancellationSilentServer();
+    $token = new CancellationToken();
+    $token->cancelAfter(300);
+    $started = microtime(true);
+
+    $caught = cancellationOutcome(
+        static fn (): mixed => cancellableApi($server)->call('GET', '/items', [], [], null, ['application/json'], null, 'object', cancellationToken: $token)
     );
 
-    expect($caught)->toBe($cancel);
-    expect($requests)->toHaveCount(2);
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect(microtime(true) - $started)->toBeLessThan(10.0);
+    expect($server->awaitClientGone())->toBeTrue();
+    expect($server->hits())->toBe(1);
 });
 
 test('bhv transport 060 cancelling an in-flight call is not reported as a timeout', function (): void {
-    /** @var \ArrayObject<int, string> $requests */
-    $requests = new \ArrayObject();
-    $api = new TestableApi(inFlightTransport($requests), new Configuration('http://localhost'));
+    $server = cancellationSilentServer();
+    $token = new CancellationToken();
+    $token->cancelAfter(300);
 
-    $caught = cancelWhileInFlight(
-        static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object'),
-        new \RuntimeException('cancelled by the caller')
+    $caught = cancellationOutcome(
+        static fn (): mixed => cancellableApi($server)->call('GET', '/items', [], [], null, ['application/json'], null, 'object', cancellationToken: $token)
     );
 
+    expect($caught)->toBeInstanceOf(CancelledException::class);
     expect($caught)->not->toBeInstanceOf(NetworkTimeoutException::class);
     expect($caught)->not->toBeInstanceOf(NetworkException::class);
+    expect($server->awaitClientGone())->toBeTrue();
 });
 
 test('bhv misc 029 a cancellation raised by the caller is never wrapped in the SDK error', function (): void {
@@ -3200,57 +3240,318 @@ test('bhv misc 029 a cancellation raised by the caller is never wrapped in the S
 });
 
 test('bhv misc 262 a cancellation raised by the underlying transport reaches the caller unwrapped', function (): void {
-    $cancel = new \RuntimeException('request cancelled');
+    $cancel = new CancelledException('request cancelled');
     $api = new TestableApi(new ScriptedApiClient([$cancel]), new Configuration('http://localhost'));
-    $caught = null;
 
-    try {
-        $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object');
-    } catch (\Throwable $e) {
-        $caught = $e;
-    }
+    $caught = cancellationOutcome(
+        static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object')
+    );
 
     expect($caught)->toBe($cancel);
 });
 
-test('bhv transport 085 a timeout still raises the network timeout error when no cancellation ever fires', function (): void {
-    /** @var \ArrayObject<int, string> $requests */
-    $requests = new \ArrayObject();
-    $timeout = new NetworkTimeoutException('timed out');
-    $api = new TestableApi(inFlightTransport($requests, $timeout), new Configuration('http://localhost'));
-    $fiber = new \Fiber(
-        static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object')
+test('bhv transport 085 a timeout still raises the network timeout error when a cancellation token is given but never fires', function (): void {
+    $server = cancellationSilentServer();
+    $api = new TestableApi(
+        new DefaultApiClient(
+            TransportOptions::builder()->timeout(300)->maxRetries(0)->cancellationToken(new CancellationToken())->build()
+        ),
+        new Configuration($server->url(''))
     );
-    $fiber->start();
-    $caught = null;
+    $token = new CancellationToken();
 
-    try {
-        $fiber->resume();
-    } catch (\Throwable $e) {
-        $caught = $e;
-    }
+    $caught = cancellationOutcome(
+        static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', cancellationToken: $token)
+    );
 
-    expect($caught)->toBe($timeout);
+    expect($caught)->toBeInstanceOf(NetworkTimeoutException::class);
+    expect($token->isCancelled())->toBeFalse();
 });
 
 test('bhv hooks 015 finish gets the cancellation and the call rethrows it, never as the timeout error', function (): void {
+    $server = cancellationSilentServer();
     $hook = new RecordingCallHook();
-    /** @var \ArrayObject<int, string> $requests */
-    $requests = new \ArrayObject();
-    $config = Configuration::builder()->baseUrl('http://localhost:8080')->callHook($hook)->build();
-    $api = new PetApi(inFlightTransport($requests), $config);
-    $cancel = new \RuntimeException('cancelled by the caller');
+    $config = Configuration::builder()->baseUrl($server->url(''))->callHook($hook)->build();
+    $api = new PetApi(new DefaultApiClient(TransportOptions::builder()->timeout(20000)->maxRetries(0)->build()), $config);
+    $token = new CancellationToken();
+    $token->cancelAfter(300);
 
-    $caught = cancelWhileInFlight(
-        static function () use ($api): void {
-            $api->deletePet(7);
-        },
-        $cancel
+    $caught = cancellationOutcome(static function () use ($api, $token): void {
+        $api->deletePet(7, new DeletePetOptions(cancellationToken: $token));
+    });
+
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect($hook->outcomes[0]->error)->toBe($caught);
+    expect($hook->outcomes[0]->error)->not->toBeInstanceOf(NetworkTimeoutException::class);
+});
+
+test('bhv transport 068 a call made with a cancellation that already happened raises it and sends no request', function (): void {
+    $sent = 0;
+    $mock = new MockHttpClient(function () use (&$sent): MockResponse {
+        $sent++;
+
+        return new MockResponse('{}', ['http_code' => 200]);
+    });
+    /** @var \ArrayObject<int, string> $asked */
+    $asked = new \ArrayObject();
+    $credentials = new class ($asked) implements Authenticator {
+        /** @param \ArrayObject<int, string> $asked */
+        public function __construct(private \ArrayObject $asked)
+        {
+        }
+
+        public function getHost(): string
+        {
+            return '';
+        }
+
+        public function getAuthHeaders(): array
+        {
+            $this->asked->append('token request');
+
+            return ['Authorization' => 'Bearer fetched'];
+        }
+
+        public function getQueryParams(): array
+        {
+            return [];
+        }
+
+        public function getCookieParams(): array
+        {
+            return [];
+        }
+    };
+    $api = new TestableApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'));
+    $token = new CancellationToken();
+    $token->cancel();
+
+    $caught = cancellationOutcome(
+        static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', $credentials, cancellationToken: $token)
     );
 
-    expect($caught)->toBe($cancel);
-    expect($hook->outcomes[0]->error)->toBe($cancel);
-    expect($hook->outcomes[0]->error)->not->toBeInstanceOf(NetworkTimeoutException::class);
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect($sent)->toBe(0);
+    expect($asked)->toHaveCount(0);
+});
+
+test('bhv misc 035 a call whose token is cancelled before it starts is refused with the cancellation, not a timeout', function (): void {
+    $sent = 0;
+    $mock = new MockHttpClient(function () use (&$sent): MockResponse {
+        $sent++;
+
+        return new MockResponse('', ['http_code' => 200]);
+    });
+    $api = new PetApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'));
+    $token = new CancellationToken();
+    $token->cancel();
+
+    $caught = cancellationOutcome(static function () use ($api, $token): void {
+        $api->deletePet(7, new DeletePetOptions(cancellationToken: $token));
+    });
+
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect($caught)->not->toBeInstanceOf(NetworkTimeoutException::class);
+    expect($sent)->toBe(0);
+});
+
+test('bhv misc 152 a call whose client token is already cancelled is refused at once without sending the request', function (): void {
+    $sent = 0;
+    $mock = new MockHttpClient(function () use (&$sent): MockResponse {
+        $sent++;
+
+        return new MockResponse('', ['http_code' => 200]);
+    });
+    $token = new CancellationToken();
+    $transportOptions = TransportOptions::builder()->cancellationToken($token)->build();
+    $client = new \PetstoreClient\Client(
+        new BearerAuthenticator('http://localhost:8080', 'test-token'),
+        $transportOptions,
+        new StubbedDefaultApiClient($mock, $transportOptions)
+    );
+    $token->cancel();
+    $started = microtime(true);
+
+    $caught = cancellationOutcome(static function () use ($client): void {
+        $client->pet->deletePet(7);
+    });
+
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect(microtime(true) - $started)->toBeLessThan(1.0);
+    expect($sent)->toBe(0);
+});
+
+test('bhv misc 153 a token set on the transport or on the call cancels the same in-flight request', function (bool $onClient): void {
+    $server = cancellationSilentServer();
+    $token = new CancellationToken();
+    $api = cancellableApi($server, $onClient ? $token : null);
+    $token->cancelAfter(300);
+
+    $caught = cancellationOutcome(
+        static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', cancellationToken: $onClient ? null : $token)
+    );
+
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect($server->awaitClientGone())->toBeTrue();
+})->with([
+    'the token of the transport' => [true],
+    'the token of the call' => [false],
+]);
+
+/**
+ * A transport that records the cancellation and the context value it sees, stays in flight until
+ * the fiber that runs the call is resumed, and then honours the cancellation of the call.
+ *
+ * @param \ArrayObject<int, CancellationToken|null> $tokens       the cancellation each request saw
+ * @param \ArrayObject<int, mixed>                  $values       the context value each request saw
+ * @param \Closure(): mixed                          $contextValue reads the caller's context value
+ */
+function cancellationAwareTransport(\ArrayObject $tokens, \ArrayObject $values, \Closure $contextValue): ApiClient
+{
+    return new class ($tokens, $values, $contextValue) implements ApiClient {
+        /**
+         * @param \ArrayObject<int, CancellationToken|null> $tokens
+         * @param \ArrayObject<int, mixed>                  $values
+         * @param \Closure(): mixed                          $contextValue
+         */
+        public function __construct(
+            private \ArrayObject $tokens,
+            private \ArrayObject $values,
+            private \Closure $contextValue
+        ) {
+        }
+
+        public function close(): void
+        {
+        }
+
+        /** @param array<string, string> $headers */
+        public function sendRequest(
+            string $method,
+            string $url,
+            array $headers,
+            mixed $body,
+            bool $noRedirect = false,
+            bool $noDefaultHeaders = false,
+        ): ApiHttpResponse {
+            $cancellation = CancellationToken::current();
+            $this->tokens->append($cancellation);
+            $this->values->append(($this->contextValue)());
+            \Fiber::suspend('in flight');
+            $cancellation?->throwIfCancelled();
+
+            return new ApiHttpResponse(200, '{}', ['Content-Type' => 'application/json']);
+        }
+    };
+}
+
+test('bhv transport 069 the cancellation and the context values of a call reach the transport request and cancelling the call cancels it', function (): void {
+    /** @var \ArrayObject<int, CancellationToken|null> $tokens */
+    $tokens = new \ArrayObject();
+    /** @var \ArrayObject<int, mixed> $values */
+    $values = new \ArrayObject();
+    $key = \OpenTelemetry\Context\Context::createKey('caller');
+    $contextValue = static fn (): mixed => \OpenTelemetry\Context\Context::getCurrent()->get($key);
+    $api = new TestableApi(cancellationAwareTransport($tokens, $values, $contextValue), new Configuration('http://localhost'));
+    $token = new CancellationToken();
+    $fiber = new \Fiber(static function () use ($api, $token, $key): mixed {
+        $scope = \OpenTelemetry\Context\Context::getCurrent()->with($key, 'caller-value')->activate();
+        try {
+            return $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', cancellationToken: $token);
+        } finally {
+            $scope->detach();
+        }
+    });
+    $fiber->start();
+    expect($fiber->isSuspended())->toBeTrue();
+    expect($tokens[0] ?? null)->toBe($token);
+    expect($values[0] ?? null)->toBe('caller-value');
+
+    $token->cancel();
+    $caught = cancellationOutcome(static fn (): mixed => $fiber->resume());
+
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect($fiber->isTerminated())->toBeTrue();
+});
+
+test('bhv misc 061 an authenticator asked during a call receives the caller cancellation and context values, and its headers are sent', function (): void {
+    $key = \OpenTelemetry\Context\Context::createKey('caller');
+    $contextValue = static fn (): mixed => \OpenTelemetry\Context\Context::getCurrent()->get($key);
+    /** @var \ArrayObject<int, mixed> $seen */
+    $seen = new \ArrayObject();
+    $credentials = new class ($seen, $contextValue) implements Authenticator {
+        /**
+         * @param \ArrayObject<int, mixed> $seen
+         * @param \Closure(): mixed        $contextValue
+         */
+        public function __construct(
+            private \ArrayObject $seen,
+            private \Closure $contextValue
+        ) {
+        }
+
+        public function getHost(): string
+        {
+            return '';
+        }
+
+        public function getAuthHeaders(): array
+        {
+            $this->seen->append(CancellationToken::current());
+            $this->seen->append(($this->contextValue)());
+
+            return ['X-Context' => 'from-context'];
+        }
+
+        public function getQueryParams(): array
+        {
+            return [];
+        }
+
+        public function getCookieParams(): array
+        {
+            return [];
+        }
+    };
+    $client = new CapturingApiClient();
+    $api = new TestableApi($client, new Configuration('http://localhost'));
+    $token = new CancellationToken();
+    $scope = \OpenTelemetry\Context\Context::getCurrent()->with($key, 'caller-value')->activate();
+    try {
+        $api->call('GET', '/test/echo', [], [], null, ['application/json'], 'application/json', null, $credentials, cancellationToken: $token);
+    } finally {
+        $scope->detach();
+    }
+
+    expect($seen[0] ?? null)->toBe($token);
+    expect($seen[1] ?? null)->toBe('caller-value');
+    expect($client->capturedHeaders['X-Context'] ?? null)->toBe('from-context');
+    expect(CancellationToken::current())->toBeNull();
+});
+
+test('bhv streaming 020 cancelling the call aborts its stream and is never raised as a timeout', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        reply($socket, 200, 'Content-Type: application/octet-stream', 'Transfer-Encoding: chunked');
+        chunk($socket, 'tick');
+        holdUntilGone($socket);
+        gone();
+        PHP);
+    $api = new TestableApi(
+        new DefaultApiClient(TransportOptions::builder()->idleTimeout(20000)->maxRetries(0)->build()),
+        new Configuration($server->url(''))
+    );
+    $token = new CancellationToken();
+    $stream = $api->stream('GET', '/items/blob', cancellationToken: $token)->data;
+    expect($stream->read(4))->toBe('tick');
+    $token->cancelAfter(300);
+    $started = microtime(true);
+
+    $caught = cancellationOutcome(static fn (): string => $stream->read(1));
+
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect($caught)->not->toBeInstanceOf(NetworkTimeoutException::class);
+    expect(microtime(true) - $started)->toBeLessThan(10.0);
+    expect($server->awaitClientGone())->toBeTrue();
 });
 
 test('bhv tracing 014 the traceparent still reaches the request when building the headers waits on the credentials', function (): void {

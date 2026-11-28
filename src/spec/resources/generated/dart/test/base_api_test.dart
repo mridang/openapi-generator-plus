@@ -35,6 +35,7 @@ class _BodyCapturingApiClient implements ApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async {
     capturedBody = body is List<int>
         ? utf8.decode(body, allowMalformed: true)
@@ -64,7 +65,9 @@ class _BaseApiAuth implements Authenticator {
   @override
   Map<String, String> authHeaders() => headers;
   @override
-  Future<Map<String, String>> authHeadersAsync() async => headers;
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async => headers;
   @override
   Map<String, String> queryParams() => query;
   @override
@@ -84,7 +87,9 @@ class _ClientRecordingAuth implements HttpAwareAuthenticator {
   @override
   Map<String, String> authHeaders() => const {};
   @override
-  Future<Map<String, String>> authHeadersAsync() async => const {};
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async => const {};
   @override
   Map<String, String> queryParams() => const {};
   @override
@@ -104,6 +109,7 @@ class _CapturingApiClient implements ApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async {
     capturedUrl = url;
     capturedBody = body is List<int> ? utf8.decode(body) : '';
@@ -140,6 +146,7 @@ class _ScriptedApiClient implements RetryingApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async {
     sentHeaders.add(Map<String, String>.from(headers));
     sentBodies.add(body);
@@ -205,7 +212,9 @@ class _RotatingAuth extends BaseAuthenticator
   Map<String, String> authHeaders() => {'Authorization': 'Bearer t$generation'};
 
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
     if (failAfterInvalidation && invalidations > 0) {
       throw StateError('no token');
     }
@@ -231,7 +240,9 @@ class _CountingAuth extends BaseAuthenticator {
   Map<String, String> authHeaders() => {'Authorization': 'Bearer n$calls'};
 
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
     calls++;
     return authHeaders();
   }
@@ -264,6 +275,7 @@ class _ScriptedStreamingClient
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async => ApiHttpResponse(
     statusCode: 200,
     body: '{}',
@@ -280,6 +292,7 @@ class _ScriptedStreamingClient
     int? timeout,
     bool noDefaultHeaders = false,
     int? idleTimeout,
+    CancellationToken? cancellationToken,
   }) async {
     final index = streamHeaders.length < statuses.length
         ? streamHeaders.length
@@ -317,6 +330,7 @@ class _DigestStreamingClient implements StreamingApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async => throw UnsupportedError('stream calls only');
 
   @override
@@ -329,6 +343,7 @@ class _DigestStreamingClient implements StreamingApiClient {
     int? timeout,
     bool noDefaultHeaders = false,
     int? idleTimeout,
+    CancellationToken? cancellationToken,
   }) async {
     final status = statuses[streamHeaders.length];
     streamHeaders.add(Map<String, String>.from(headers));
@@ -369,6 +384,7 @@ class _BufferedOnlyClient implements ApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async {
     sentUrl = url;
     return ApiHttpResponse(
@@ -408,6 +424,7 @@ class _EventStreamClient implements StreamingApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) => throw UnsupportedError('buffered');
 
   @override
@@ -420,6 +437,7 @@ class _EventStreamClient implements StreamingApiClient {
     int? timeout,
     bool noDefaultHeaders = false,
     int? idleTimeout,
+    CancellationToken? cancellationToken,
   }) async {
     final index = sentHeaders.length < bodies.length
         ? sentHeaders.length
@@ -660,9 +678,56 @@ Future<_PagedServer> _nextUrlServer(int pages) async {
 }
 
 /// An authenticator whose credential lookup suspends before it answers.
+/* An authenticator that fetches its token with a request of its own, passing
+ * on the call's cancellation, and records what the call handed it: the token
+ * and the zone value #callerMarker of the caller. */
+class _FetchingAuth extends BaseAuthenticator {
+  _FetchingAuth(this._client, this._tokenUrl);
+
+  final ApiClient _client;
+  final String _tokenUrl;
+  final List<CancellationToken?> tokens = [];
+  final List<Object?> markers = [];
+
+  @override
+  String host() => '';
+
+  @override
+  Map<String, String> authHeaders() => const {};
+
+  @override
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
+    tokens.add(cancellationToken);
+    markers.add(Zone.current[#callerMarker]);
+    final response = await _client.sendRequest(
+      'POST',
+      _tokenUrl,
+      {},
+      null,
+      cancellationToken: cancellationToken,
+    );
+    return {'X-Fetched': response.body};
+  }
+}
+
+/* A server that accepts every request and never answers it. */
+Future<RawServer> _silentServer() =>
+    RawServer.serve((self, socket, hit, head) => self.awaitRelease());
+
+/* Waits until [server] has accepted [count] connections. */
+Future<void> _connections(RawServer server, int count) async {
+  while (server.hits < count) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+}
+
 class _SlowAuth extends _BaseApiAuth {
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     return headers;
   }
@@ -5776,6 +5841,214 @@ void main() {
     });
   });
 
+  group('BaseApi cancellation', () {
+    BaseApi apiOn(String baseUrl, {TransportOptions? transport}) => BaseApi(
+      apiClient: DefaultApiClient(
+        transportOptions:
+            transport ?? TransportOptionsBuilder().maxRetries(0).build(),
+      ),
+      config: ConfigurationBuilder().baseUrl(baseUrl).build(),
+    );
+
+    Future<Object?> outcomeOf(Future<Object?> call) =>
+        call.then<Object?>((_) => null, onError: (Object e) => e);
+
+    test(
+      'bhv transport 083 a client-level token aborts a request that is already in flight',
+      () async {
+        final server = await _silentServer();
+        final cancellation = CancellationToken();
+        final api = apiOn(
+          server.url(''),
+          transport: TransportOptionsBuilder()
+              .maxRetries(0)
+              .timeout(60000)
+              .cancellationToken(cancellation)
+              .build(),
+        );
+        try {
+          final outcome = outcomeOf(
+            api.invokeApi(method: 'GET', path: '/slow'),
+          );
+          await _connections(server, 1);
+          cancellation.cancel();
+          final error = await outcome;
+          expect(error, isA<http.RequestAbortedException>());
+          expect(error, isNot(isA<NetworkTimeoutException>()));
+          await server.clientGone.timeout(
+            const Duration(seconds: 10),
+            onTimeout: () => fail('cancelling did not drop the connection'),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv misc 152 a call whose token is already cancelled is rejected at once without sending the request',
+      () async {
+        final server = await _silentServer();
+        try {
+          final stopwatch = Stopwatch()..start();
+          final error = await outcomeOf(
+            apiOn(server.url('')).invokeApi(
+              method: 'GET',
+              path: '/slow',
+              cancellationToken: CancellationToken()..cancel(),
+            ),
+          );
+          expect(error, isA<http.RequestAbortedException>());
+          expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          expect(server.hits, equals(0));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv misc 153 a token set on the client or on the call cancels the same in-flight request',
+      () async {
+        final server = await _silentServer();
+        final clientLevel = CancellationToken();
+        final api = apiOn(
+          server.url(''),
+          transport: TransportOptionsBuilder()
+              .maxRetries(0)
+              .timeout(60000)
+              .cancellationToken(clientLevel)
+              .build(),
+        );
+        try {
+          final perCall = CancellationToken();
+          final byCall = outcomeOf(
+            api.invokeApi(
+              method: 'GET',
+              path: '/slow',
+              cancellationToken: perCall,
+            ),
+          );
+          await _connections(server, 1);
+          perCall.cancel();
+          expect(await byCall, isA<http.RequestAbortedException>());
+          expect(clientLevel.isCancelled, isFalse);
+
+          final byClient = outcomeOf(
+            api.invokeApi(
+              method: 'GET',
+              path: '/slow',
+              cancellationToken: CancellationToken(),
+            ),
+          );
+          await _connections(server, 2);
+          clientLevel.cancel();
+          expect(await byClient, isA<http.RequestAbortedException>());
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv auth 013 cancelling a call stops the token request it started and reports the cancellation without waiting for the token endpoint',
+      () async {
+        final tokenEndpoint = await _silentServer();
+        final apiServer = await _silentServer();
+        final transport = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .maxRetries(0)
+              .timeout(60000)
+              .build(),
+        );
+        final auth = OAuth2ClientCredentialsAuthenticator(
+          host: apiServer.url(''),
+          clientId: 'client-013',
+          clientSecret: 'secret-013',
+          tokenUrl: tokenEndpoint.url('/token'),
+        )..setApiClient(transport);
+        final api = BaseApi(
+          apiClient: transport,
+          config: ConfigurationBuilder().baseUrl(apiServer.url('')).build(),
+          authenticator: auth,
+        );
+        final cancellation = CancellationToken();
+        try {
+          final outcome = outcomeOf(
+            api.invokeApi(
+              method: 'GET',
+              path: '/slow',
+              cancellationToken: cancellation,
+            ),
+          );
+          await _connections(tokenEndpoint, 1);
+          final stopwatch = Stopwatch()..start();
+          cancellation.cancel();
+          final error = await outcome;
+          expect(error, isA<http.RequestAbortedException>());
+          expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
+          await tokenEndpoint.clientGone.timeout(
+            const Duration(seconds: 10),
+            onTimeout: () => fail('the token request was not stopped'),
+          );
+          expect(apiServer.hits, equals(0));
+        } finally {
+          transport.close();
+          await tokenEndpoint.close();
+          await apiServer.close();
+        }
+      },
+    );
+
+    test(
+      'bhv misc 061 an authenticator that makes a request gets the caller cancellation and zone values and its headers are sent',
+      () async {
+        final sent = <String, String>{};
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          if (request.uri.path == '/token') {
+            request.response.write('fetched-061');
+          } else {
+            sent['x-fetched'] = request.headers.value('x-fetched') ?? '';
+            request.response.headers.contentType = ContentType.json;
+            request.response.write('{}');
+          }
+          await request.response.close();
+        });
+        final transport = DefaultApiClient();
+        final auth = _FetchingAuth(
+          transport,
+          'http://127.0.0.1:${server.port}/token',
+        );
+        final api = BaseApi(
+          apiClient: transport,
+          config: ConfigurationBuilder()
+              .baseUrl('http://127.0.0.1:${server.port}')
+              .build(),
+          authenticator: auth,
+        );
+        final cancellation = CancellationToken();
+        try {
+          await runZoned(
+            () => api.invokeApi(
+              method: 'GET',
+              path: '/items',
+              cancellationToken: cancellation,
+            ),
+            zoneValues: {#callerMarker: 'caller-061'},
+          );
+          expect(identical(auth.tokens.single, cancellation), isTrue);
+          expect(auth.markers.single, equals('caller-061'));
+          expect(sent['x-fetched'], equals('fetched-061'));
+        } finally {
+          transport.close();
+          await server.close(force: true);
+        }
+      },
+    );
+  });
+
   group('Per-call options', () {
     test(
       'bhv operations 001 the headers replace a default header of the same name in any case',
@@ -8333,6 +8606,46 @@ void main() {
     );
 
     test(
+      'bhv pagination 019 cancelling mid-iteration aborts the in-flight page request and is not reported as a timeout',
+      () async {
+        final server = await _PagedServer.start(
+          (request, number) => request.param('cursor') == null
+              ? _Reply.ok(_catalogBody(0, 1, 2))
+              : _Reply.ok(_catalogBody(1, 1, 2)).after(8000),
+        );
+        final cancellation = CancellationToken();
+        try {
+          final items = StreamIterator(
+            _petApi(server)
+                .listPetCatalogPages(
+                  ListPetCatalogOptions(
+                    timeout: 20000,
+                    cancellationToken: cancellation,
+                  ),
+                )
+                .items(),
+          );
+          expect(await items.moveNext(), isTrue);
+          final next = items.moveNext().then<Object?>(
+            (_) => null,
+            onError: (Object e) => e,
+          );
+          while (server.seen.length < 2) {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
+          final stopwatch = Stopwatch()..start();
+          cancellation.cancel();
+          final failure = await next;
+          expect(failure, isA<http.RequestAbortedException>());
+          expect(failure, isNot(isA<NetworkTimeoutException>()));
+          expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
       'bhv pagination 020 iterating a second time starts again from the starting position',
       () async {
         final server = await _catalogServer(2, 2);
@@ -9208,6 +9521,41 @@ void main() {
 
         expect(thrown, isA<NetworkTimeoutException>());
         expect(identical(hook.outcomes.single.error, thrown), isTrue);
+      },
+    );
+
+    test(
+      'bhv hooks 015 finish gets the cancellation and the call rethrows it, never as the timeout error',
+      () async {
+        final server = await _silentServer();
+        final hook = _RecordingHook();
+        final transport = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .maxRetries(0)
+              .timeout(60000)
+              .build(),
+        );
+        final cancellation = CancellationToken();
+        try {
+          final outcome = _HookedApi(transport, hook, baseUrl: server.url(''))
+              .invokeApi(
+                method: 'GET',
+                path: '/slow',
+                cancellationToken: cancellation,
+              )
+              .then<Object?>((_) => null, onError: (Object e) => e);
+          await _connections(server, 1);
+          cancellation.cancel();
+          final thrown = await outcome;
+          expect(thrown, isA<http.RequestAbortedException>());
+          expect(thrown, isNot(isA<NetworkTimeoutException>()));
+          expect(hook.outcomes, hasLength(1));
+          expect(identical(hook.outcomes.single.error, thrown), isTrue);
+          expect(hook.outcomes.single.statusCode, equals(0));
+        } finally {
+          transport.close();
+          await server.close();
+        }
       },
     );
 

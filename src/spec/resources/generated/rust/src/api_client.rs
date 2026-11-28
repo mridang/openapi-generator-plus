@@ -107,6 +107,12 @@ pub struct RequestOptions {
     /// request only: `Some(Duration::ZERO)` disables the idle timeout and `None`
     /// keeps the transport's. Only a streaming call reads it.
     pub idle_timeout: Option<std::time::Duration>,
+    /// A cancellation for this request only. It is merged with the client-level
+    /// token of `TransportOptions::cancellation_token`: cancelling either one
+    /// drops the request in flight, which closes its connection, and the call
+    /// fails with [`CancelledError`](crate::errors::CancelledError), never a
+    /// timeout. A token already cancelled sends nothing.
+    pub cancellation_token: Option<tokio_util::sync::CancellationToken>,
 }
 
 impl RequestOptions {
@@ -124,6 +130,15 @@ impl RequestOptions {
     /// Sets the idle timeout of a streamed body for this request.
     pub fn idle_timeout(mut self, value: Option<std::time::Duration>) -> Self {
         self.idle_timeout = value;
+        self
+    }
+
+    /// Sets the cancellation token of this request.
+    pub fn cancellation_token(
+        mut self,
+        value: Option<tokio_util::sync::CancellationToken>,
+    ) -> Self {
+        self.cancellation_token = value;
         self
     }
 

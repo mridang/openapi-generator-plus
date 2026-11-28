@@ -445,7 +445,7 @@ function getDefaultsWithinTwoSeconds(Client $client): void
 
 ### Cancellation
 
-The SDK has no per-call cancellation. Bound a call with `TransportOptions::builder()->timeout(5000)`; a call that exceeds it throws `NetworkTimeoutException`.
+Pass a `CancellationToken` in the options of a call (`cancellationToken:`) or to the transport (`TransportOptions::builder()->cancellationToken($token)`); the two are linked and either one cancels the call. `cancel()` makes the call raise `CancelledException`, never `NetworkTimeoutException` and never an `OpenAPIException`; `isCancelled()` reads the state. An already cancelled token refuses the call before any request, a token request included. The bundled Symfony transport aborts a request in flight, a stream or a paged iteration; a PSR-18 client is checked before each request only, and a custom `ApiClient` when the call starts. During a call the token is `CancellationToken::current()`, for an authenticator or transport of your own.
 
 ### Raw responses, timeouts and the request id
 

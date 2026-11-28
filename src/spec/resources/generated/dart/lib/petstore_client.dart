@@ -53,6 +53,7 @@ export 'src/byte_stream.dart';
 export 'src/call_hook.dart';
 export 'src/call_info.dart';
 export 'src/call_outcome.dart';
+export 'src/cancellation_token.dart' show CancellationToken;
 export 'src/client.dart';
 export 'src/configuration.dart';
 export 'src/default_api_client.dart';

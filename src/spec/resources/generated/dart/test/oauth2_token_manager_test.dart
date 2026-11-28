@@ -7,7 +7,9 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:http/http.dart' show RequestAbortedException;
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 
@@ -38,6 +40,7 @@ class _FakeApiClient implements ApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async {
     lastUrl = url;
     urls.add(url);
@@ -122,6 +125,7 @@ class _GatedApiClient implements ApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async {
     requestCount++;
     await gate.future;
@@ -1418,6 +1422,60 @@ void main() {
           manager.getAccessToken(tokenUrl, original),
           throwsA(same(failure)),
         );
+      },
+    );
+
+    test(
+      'bhv auth 027 a cancelled token refresh is rethrown and the original grant is not run as a fallback',
+      () async {
+        final grants = <String>[];
+        final hold = Completer<void>();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          final body = await utf8.decoder.bind(request).join();
+          grants.add(Uri.splitQueryString(body)['grant_type'] ?? '');
+          if (grants.length == 1) {
+            request.response.headers.contentType = ContentType.json;
+            request.response.write(
+              '{"access_token":"first","refresh_token":"r1","expires_in":3600}',
+            );
+            await request.response.close();
+            return;
+          }
+          await hold.future;
+        });
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().maxRetries(0).build(),
+        );
+        final manager = OAuth2TokenManager()..setApiClient(client);
+        final tokenUrl = 'http://127.0.0.1:${server.port}/token';
+        const grant = {
+          'grant_type': 'client_credentials',
+          'client_id': 'id-027',
+          'client_secret': 'secret-027',
+        };
+        try {
+          expect(
+            await manager.getAccessToken(tokenUrl, grant),
+            equals('first'),
+          );
+          manager.invalidateAccessToken();
+          final cancellation = CancellationToken();
+          final outcome = manager
+              .getAccessToken(tokenUrl, grant, const {}, null, cancellation)
+              .then<Object?>((_) => null, onError: (Object e) => e);
+          while (grants.length < 2) {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
+          cancellation.cancel();
+          expect(await outcome, isA<RequestAbortedException>());
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+          expect(grants, equals(['client_credentials', 'refresh_token']));
+        } finally {
+          hold.complete();
+          client.close();
+          await server.close(force: true);
+        }
       },
     );
   });

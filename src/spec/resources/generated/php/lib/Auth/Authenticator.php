@@ -30,6 +30,10 @@ interface Authenticator
     /**
      * Returns the authentication headers to include in every request.
      *
+     * It runs inside the call it authenticates, so the caller's cancellation is
+     * {@see \PetstoreClient\CancellationToken::current()}: a token request made through the
+     * client's transport honours it, and an implementation that waits on something else can check it.
+     *
      * @return array<string, string>
      */
     public function getAuthHeaders(): array;

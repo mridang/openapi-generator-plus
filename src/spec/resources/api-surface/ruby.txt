@@ -754,6 +754,9 @@ Petstore::Client::CallOutcome.[](*)
 Petstore::Client::CallOutcome.inspect()
 Petstore::Client::CallOutcome.members()
 Petstore::Client::CallOutcome.new(*)
+Petstore::Client::CancellationToken#cancel() [doc return: void]
+Petstore::Client::CancellationToken#cancelled?() [doc return: Boolean]
+Petstore::Client::CancellationToken.new() [doc return: CancellationToken]
 Petstore::Client::Configuration#base_url() [doc return: String]
 Petstore::Client::Configuration#call_hook() [doc return: #start, nil]
 Petstore::Client::Configuration#default_headers() [doc return: Hash{String => String}]
@@ -798,6 +801,7 @@ Petstore::Client::Errors::ApiError.new(arg = ?) [doc return: ApiError]
 Petstore::Client::Errors::ApiError.status_fallback(status_code, headers, body, cause, request_method: ?, request_path: ?) [doc param status_code: Integer; param headers: Hash{String => String}, nil; param body: String, nil; param cause: Exception; param request_method: String, nil; param request_path: String, nil; return: ApiError]
 Petstore::Client::Errors::BadGatewayError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: BadGatewayError]
 Petstore::Client::Errors::BadRequestError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: BadRequestError]
+Petstore::Client::Errors::CancelledError.new(message = ?) [doc return: CancelledError]
 Petstore::Client::Errors::ConflictError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: ConflictError]
 Petstore::Client::Errors::ForbiddenError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: ForbiddenError]
 Petstore::Client::Errors::GatewayTimeoutError.new(message: ?, response_body: ?, response_headers: ?, error_body: ?, request_method: ?, request_path: ?) [doc return: GatewayTimeoutError]
@@ -1926,6 +1930,7 @@ Petstore::Client::StreamOptions#to_s() [doc return: String]
 Petstore::Client::StreamOptions.new(idle_timeout: ?, max_reconnects: ?, reconnect_delay: ?, last_event_id: ?, max_event_bytes: ?) [doc param idle_timeout: Integer, nil; param max_reconnects: Integer, nil; param reconnect_delay: Integer, nil; param last_event_id: String, nil; param max_event_bytes: Integer, nil; raise: ArgumentError; return: StreamOptions]
 Petstore::Client::TraceContextUtil.inject_trace_context(headers) [doc param headers: Hash<String, String>]
 Petstore::Client::TransportOptions#ca_cert_path() [doc return: String, nil]
+Petstore::Client::TransportOptions#cancellation_token() [doc return: CancellationToken, nil]
 Petstore::Client::TransportOptions#connection() [doc return: Faraday::Connection, nil]
 Petstore::Client::TransportOptions#default_headers() [doc return: Hash{String => String}]
 Petstore::Client::TransportOptions#follow_redirects() [doc return: Boolean]
@@ -1943,6 +1948,7 @@ Petstore::Client::TransportOptions#verify_ssl() [doc return: Boolean]
 Petstore::Client::TransportOptions.builder() [doc return: Builder]
 Petstore::Client::TransportOptions::Builder#build() [doc return: TransportOptions]
 Petstore::Client::TransportOptions::Builder#ca_cert_path(val) [doc param val: String, nil; return: self]
+Petstore::Client::TransportOptions::Builder#cancellation_token(val) [doc param val: CancellationToken, nil; return: self]
 Petstore::Client::TransportOptions::Builder#connection(val) [doc param val: Faraday::Connection, nil; return: self]
 Petstore::Client::TransportOptions::Builder#default_header(name, value) [doc param name: String; param value: String; return: self]
 Petstore::Client::TransportOptions::Builder#default_headers(headers) [doc param headers: Hash{String => String}; return: self]
@@ -2078,12 +2084,14 @@ class Petstore::Client::BodySource
 class Petstore::Client::ByteStream
 class Petstore::Client::CallInfo < Data
 class Petstore::Client::CallOutcome < Data
+class Petstore::Client::CancellationToken
 class Petstore::Client::Configuration
 class Petstore::Client::Configuration::Builder
 class Petstore::Client::DefaultApiClient < Petstore::Client::ApiClient
 class Petstore::Client::Errors::ApiError < Petstore::Client::Errors::OpenAPIError
 class Petstore::Client::Errors::BadGatewayError < Petstore::Client::Errors::ServerError
 class Petstore::Client::Errors::BadRequestError < Petstore::Client::Errors::ClientError
+class Petstore::Client::Errors::CancelledError < StandardError
 class Petstore::Client::Errors::ClientError < Petstore::Client::Errors::ApiError
 class Petstore::Client::Errors::ConflictError < Petstore::Client::Errors::ClientError
 class Petstore::Client::Errors::ForbiddenError < Petstore::Client::Errors::ClientError

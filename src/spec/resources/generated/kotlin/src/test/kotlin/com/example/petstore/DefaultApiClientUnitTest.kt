@@ -3499,23 +3499,48 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
-        @DisplayName("bhvTransport083 cancelling the scope the client's calls run in aborts a request already in flight")
-        fun bhvTransport083CancellingTheSharedScopeAbortsTheRequest() {
+        @DisplayName("bhvTransport083 cancelling the client-level cancellation token aborts a request already in flight")
+        fun bhvTransport083CancellingTheClientTokenAbortsTheRequest() {
             val engine =
                 MockEngine { _ ->
                     kotlinx.coroutines.delay(60_000L)
                     respond("late", HttpStatusCode.OK, headersOf("Content-Type", "text/plain"))
                 }
-            val apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false })
+            val token = kotlinx.coroutines.Job()
+            val apiClient =
+                DefaultApiClient(
+                    HttpClient(engine) { followRedirects = false },
+                    TransportOptions.builder().cancellationToken(token).build(),
+                )
             val started = System.nanoTime()
-            runBlocking {
-                val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Job())
-                val call = scope.launch { apiClient.sendRequest("GET", "http://localhost/slow", emptyMap(), null) }
-                kotlinx.coroutines.delay(50L)
-                scope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin()
-                assertTrue(call.isCancelled)
-            }
+            val failure =
+                runBlocking {
+                    val call =
+                        async {
+                            runCatching { apiClient.sendRequest("GET", "http://localhost/slow", emptyMap(), null) }
+                        }
+                    kotlinx.coroutines.delay(50L)
+                    token.cancel()
+                    call.await().exceptionOrNull()
+                }
+            assertTrue(failure is kotlinx.coroutines.CancellationException, "got $failure")
+            assertEquals("The call was cancelled", failure?.message)
+            assertFalse(failure is NetworkTimeoutException)
             assertTrue(System.nanoTime() - started < 10_000_000_000L, "the request must stop at once")
+        }
+
+        @Test
+        @DisplayName("bhvMisc135 a client-level cancellation token given to the builder is stored on the options")
+        fun bhvMisc135TheBuilderStoresTheClientLevelToken() {
+            val token = kotlinx.coroutines.Job()
+            assertSame(
+                token,
+                TransportOptions
+                    .builder()
+                    .cancellationToken(token)
+                    .build()
+                    .cancellationToken,
+            )
         }
 
         @Test

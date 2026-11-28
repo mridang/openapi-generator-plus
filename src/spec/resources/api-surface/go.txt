@@ -909,6 +909,7 @@ method (*petstore/pkg.StoreApi).TraceMemoWithHTTPInfo(context.Context, string, .
 method (*petstore/pkg.StoreApi).WatchNoticesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[string], error)
 method (*petstore/pkg.StoreApi).WatchOrdersStream(context.Context, *petstore/pkg/options.WatchOrdersOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.TransportOptions).CACertPath() string
+method (*petstore/pkg.TransportOptions).Context() context.Context
 method (*petstore/pkg.TransportOptions).DefaultHeaders() map[string]string
 method (*petstore/pkg.TransportOptions).FollowRedirects() bool
 method (*petstore/pkg.TransportOptions).IdleTimeout() *int
@@ -922,6 +923,7 @@ method (*petstore/pkg.TransportOptions).UserAgent() *string
 method (*petstore/pkg.TransportOptions).VerifySsl() bool
 method (*petstore/pkg.TransportOptionsBuilder).Build() (*petstore/pkg.TransportOptions, error)
 method (*petstore/pkg.TransportOptionsBuilder).CACertPath(string) *petstore/pkg.TransportOptionsBuilder
+method (*petstore/pkg.TransportOptionsBuilder).Context(context.Context) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).DefaultHeader(string, string) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).DefaultHeaders(map[string]string) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).FollowRedirects(bool) *petstore/pkg.TransportOptionsBuilder

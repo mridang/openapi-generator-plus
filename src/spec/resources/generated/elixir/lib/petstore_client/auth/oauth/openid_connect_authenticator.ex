@@ -227,9 +227,18 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   def host(%__MODULE__{} = self), do: self.host
 
   @impl PetstoreClient.Auth.Authenticator
-  def auth_headers(%__MODULE__{} = self) do
+  def auth_headers(%__MODULE__{} = self), do: auth_headers(self, [])
+
+  # The context of the call (`:cancellation_token`, its cancellation token) reaches the
+  # token request of the delegate.
+  @impl PetstoreClient.Auth.Authenticator
+  def auth_headers(%__MODULE__{} = self, context) do
     self = resolve_delegate(self)
-    PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.auth_headers(self.delegate)
+
+    PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.auth_headers(
+      self.delegate,
+      context
+    )
   end
 
   # A copy of the authenticator that was never handed the ApiClient (the caller's,

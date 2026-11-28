@@ -1,3 +1,5 @@
+import '../../cancellation_token.dart';
+
 /// Options for the findPetsByStatus operation.
 class FindPetsByStatusOptions {
   /// Status values that need to be considered for filter
@@ -38,6 +40,13 @@ class FindPetsByStatusOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `package:http`'s
+  /// `RequestAbortedException`. Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const FindPetsByStatusOptions({
     this.status,
     this.filter,
@@ -47,5 +56,6 @@ class FindPetsByStatusOptions {
     this.timeout,
     this.headers,
     this.maxRetries,
+    this.cancellationToken,
   });
 }

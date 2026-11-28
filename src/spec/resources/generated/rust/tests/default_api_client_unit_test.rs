@@ -5158,34 +5158,89 @@ fn start_observed_silent_server() -> (
     (base_url, rx, accepted)
 }
 
-/// Dropping the future of a call in flight cancels its request: the connection
-/// is closed and the client is still usable afterwards (S7).
+/// Cancelling the client-level cancellation token aborts a request already in
+/// flight: the call fails with `CancelledError`, never a timeout, and the
+/// connection is closed.
 #[tokio::test]
-async fn test_bhv_transport_083_dropping_the_future_aborts_a_request_already_in_flight() {
+async fn test_bhv_transport_083_the_client_level_token_aborts_a_request_already_in_flight() {
     let (base_url, closed, _) = start_observed_silent_server();
-    let client = Arc::new(DefaultApiClient::new(None));
-    let caller = client.clone();
-    let task = tokio::spawn(async move {
-        caller
-            .send_request("GET", &format!("{}/x", base_url), &HashMap::new(), None)
-            .await
+    let token = CancellationToken::new();
+    let transport = TransportOptionsBuilder::new()
+        .cancellation_token(Some(token.clone()))
+        .build()
+        .expect("valid options");
+    let client = DefaultApiClient::new(Some(transport));
+    let canceller = token.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        canceller.cancel();
     });
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-    task.abort();
-    let joined = task.await;
-    assert!(joined.expect_err("the task was aborted").is_cancelled());
+    let started = std::time::Instant::now();
+    let err = client
+        .send_request("GET", &format!("{}/x", base_url), &HashMap::new(), None)
+        .await
+        .expect_err("the call was cancelled");
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(5),
+        "the request must stop at once"
+    );
+    assert!(
+        err.downcast_ref::<CancelledError>().is_some(),
+        "got: {}",
+        err
+    );
+    assert!(err.downcast_ref::<NetworkTimeoutError>().is_none());
+    assert_eq!("The call was cancelled", err.to_string());
     assert!(
         closed
             .recv_timeout(std::time::Duration::from_secs(5))
             .is_ok(),
         "the connection must be closed"
     );
-    let echo = start_echo_server();
-    let response = client
-        .send_request("GET", &format!("{}/y", echo), &HashMap::new(), None)
-        .await
-        .expect("the client stays usable");
-    assert_eq!(200, response.status_code());
+}
+
+/// A cancel signal set on the client or on the call cancels the same in-flight request.
+#[tokio::test]
+async fn test_bhv_misc_153_a_token_on_the_client_or_on_the_call_cancels_the_same_request() {
+    for on_client in [true, false] {
+        let (base_url, closed, accepted) = start_observed_silent_server();
+        let token = CancellationToken::new();
+        let mut builder = TransportOptionsBuilder::new();
+        let mut options = RequestOptions::new();
+        if on_client {
+            builder = builder.cancellation_token(Some(token.clone()));
+        } else {
+            options = options.cancellation_token(Some(token.clone()));
+        }
+        let client = DefaultApiClient::new(Some(builder.build().expect("valid options")));
+        let canceller = token.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            canceller.cancel();
+        });
+        let err = client
+            .send_request_with_options(
+                "GET",
+                &format!("{}/x", base_url),
+                &HashMap::new(),
+                None,
+                &options,
+            )
+            .await
+            .expect_err("the call was cancelled");
+        assert!(
+            err.downcast_ref::<CancelledError>().is_some(),
+            "got: {}",
+            err
+        );
+        assert_eq!(1, accepted.load(std::sync::atomic::Ordering::SeqCst));
+        assert!(
+            closed
+                .recv_timeout(std::time::Duration::from_secs(5))
+                .is_ok(),
+            "the connection must be closed"
+        );
+    }
 }
 
 /// The cancellation reaches the transport request, not only the caller's task.

@@ -506,7 +506,17 @@ end
 
 ### Cancellation
 
-There is no cancellation argument. The SDK uses the platform's own mechanism: stop the process that is making the call, or set `timeout` on `TransportOptions`, which ends the call with `NetworkTimeoutError`.
+Every operation takes a `:cancellation_token` option in its trailing `opts` (a `PetstoreClient.CancellationToken`, next to the per-call options above). A client-level token goes in `TransportOptions.new(cancellation_token: token)` and is merged with the per-call token; either one cancels the call. A cancelled call returns `{:error, %PetstoreClient.Errors.CancelledError{}}` (the bang form raises it), never `NetworkTimeoutError`, and a call whose token is already cancelled sends nothing.
+
+```elixir file
+defmodule Cancelling do
+  def call(client) do
+    token = PetstoreClient.CancellationToken.new()
+    {:ok, _timer} = :timer.apply_after(2_000, PetstoreClient.CancellationToken, :cancel, [token])
+    PetstoreClient.Api.StoreApi.get_defaults(client.store, nil, cancellation_token: token)
+  end
+end
+```
 
 ### Hooks and telemetry
 

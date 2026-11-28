@@ -204,7 +204,7 @@ func TestBhvTelemetry004_OtelHook_ErrorTypeIsATokenForTheTimeoutNetworkDecodeCan
 		"timeout":             {err: apierrors.NewNetworkTimeoutError("timed out", nil)},
 		"network_error":       {err: apierrors.NewNetworkError("refused", nil)},
 		"serialization_error": {status: 200, body: `{"id": [1`},
-		"cancelled":           {err: fmt.Errorf("request cancelled: %w", context.Canceled)},
+		"cancelled":           {err: fmt.Errorf("the call was cancelled: %w", context.Canceled)},
 		"_OTHER":              {err: errors.New("boom")},
 	}
 	for want, reply := range cases {

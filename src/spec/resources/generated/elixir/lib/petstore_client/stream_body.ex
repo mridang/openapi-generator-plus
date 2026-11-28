@@ -36,7 +36,8 @@ defmodule PetstoreClient.StreamBody do
           required(:options) => keyword(),
           required(:method) => atom(),
           required(:idle_timeout) => pos_integer() | nil,
-          required(:owners) => term()
+          required(:owners) => term(),
+          optional(:cancellation_token) => [PetstoreClient.CancellationToken.t()]
         }
 
   # Read one status and header block, then answer reads. The reply to a read
@@ -45,11 +46,13 @@ defmodule PetstoreClient.StreamBody do
   @doc """
   Makes the request and returns once the response headers have arrived, as
   `{:ok, status, headers, body}`. `{:error, exception}` is a failure before
-  any response, and `:timeout` means that the headers did not arrive by
-  `deadline` (a `System.monotonic_time(:millisecond)` instant, or `nil`).
+  any response, `:timeout` means that the headers did not arrive by
+  `deadline` (a `System.monotonic_time(:millisecond)` instant, or `nil`), and
+  `:cancelled` that one of the cancellation tokens of the spec (`:cancellation_token`) was
+  cancelled first. A timeout and a cancellation both abort the request.
   """
   @spec open(spec(), integer() | nil) ::
-          {:ok, integer(), map(), t()} | {:error, Exception.t()} | :timeout
+          {:ok, integer(), map(), t()} | {:error, Exception.t()} | :timeout | :cancelled
   def open(spec, deadline) do
     caller = self()
     ref = make_ref()
@@ -60,6 +63,19 @@ defmodule PetstoreClient.StreamBody do
     {owner, monitor} = :erlang.spawn_opt(fn -> run(caller, ref, spec) end, [:link, :monitor])
     register(spec.owners, owner)
 
+    await_head(
+      %{
+        ref: ref,
+        owner: owner,
+        monitor: monitor,
+        owners: spec.owners,
+        tokens: Map.get(spec, :cancellation_token, [])
+      },
+      deadline
+    )
+  end
+
+  defp await_head(%{ref: ref, owner: owner, monitor: monitor} = wait, deadline) do
     receive do
       {^ref, {:head, status, headers}} ->
         Process.demonitor(monitor, [:flush])
@@ -67,11 +83,11 @@ defmodule PetstoreClient.StreamBody do
 
       {^ref, {:error, exception}} ->
         Process.demonitor(monitor, [:flush])
-        unregister(spec.owners, owner)
+        unregister(wait.owners, owner)
         {:error, exception}
 
       {:DOWN, ^monitor, :process, ^owner, reason} ->
-        unregister(spec.owners, owner)
+        unregister(wait.owners, owner)
 
         {:error,
          PetstoreClient.Errors.NetworkError.exception(
@@ -79,12 +95,34 @@ defmodule PetstoreClient.StreamBody do
            status_code: 0
          )}
     after
-      remaining(deadline) ->
-        Process.demonitor(monitor, [:flush])
-        kill(owner)
-        unregister(spec.owners, owner)
+      head_wait(deadline, wait.tokens) -> head_waited(wait, deadline)
+    end
+  end
+
+  # Without a token the wait ends at the deadline; with one it wakes every
+  # 10 ms to look at the tokens.
+  defp head_wait(deadline, []), do: remaining(deadline)
+  defp head_wait(deadline, _tokens), do: min(10, remaining(deadline))
+
+  defp head_waited(wait, deadline) do
+    cond do
+      PetstoreClient.CancellationToken.any_cancelled?(wait.tokens) ->
+        abandon(wait)
+        :cancelled
+
+      deadline == nil or System.monotonic_time(:millisecond) < deadline ->
+        await_head(wait, deadline)
+
+      true ->
+        abandon(wait)
         :timeout
     end
+  end
+
+  defp abandon(%{owner: owner, monitor: monitor, owners: owners}) do
+    Process.demonitor(monitor, [:flush])
+    kill(owner)
+    unregister(owners, owner)
   end
 
   defp remaining(nil), do: :infinity
@@ -149,7 +187,7 @@ defmodule PetstoreClient.StreamBody do
   def cancel_all(nil), do: :ok
 
   def cancel_all(owners) do
-    for {owner} <- :ets.tab2list(owners), do: send(owner, {:cancel, :client_closed})
+    for {owner} <- :ets.tab2list(owners), do: send(owner, {:cancellation_token, :client_closed})
     :ok
   rescue
     ArgumentError -> :ok
@@ -294,7 +332,7 @@ defmodule PetstoreClient.StreamBody do
     receive do
       {:read, ref, from} -> read_request(state, ref, from)
       {:close, ref, from} -> stop(state, {ref, from})
-      {:cancel, :client_closed} -> serve(finish(state, {:error, closed_error()}))
+      {:cancellation_token, :client_closed} -> serve(finish(state, {:error, closed_error()}))
       {:DOWN, ^monitor, :process, _pid, _reason} -> stop(state, nil)
     end
   end
@@ -323,7 +361,7 @@ defmodule PetstoreClient.StreamBody do
         send(from, {ref, {:error, closed_by_caller()}})
         stop(state, {close_ref, closer})
 
-      {:cancel, :client_closed} ->
+      {:cancellation_token, :client_closed} ->
         state = finish(state, {:error, closed_error()})
         send(from, {ref, state.terminal})
         serve(state)

@@ -122,7 +122,12 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator do
   def host(%__MODULE__{} = self), do: self.host
 
   @impl PetstoreClient.Auth.Authenticator
-  def auth_headers(%__MODULE__{} = self) do
+  def auth_headers(%__MODULE__{} = self), do: auth_headers(self, [])
+
+  # The context of the call (`:cancellation_token`, its cancellation token) reaches the
+  # token request, so cancelling the call stops the token request too.
+  @impl PetstoreClient.Auth.Authenticator
+  def auth_headers(%__MODULE__{} = self, context) do
     {params, extra_headers} =
       case self.client_auth_method do
         :basic ->
@@ -153,7 +158,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator do
         self.token_manager,
         self.token_url,
         params,
-        extra_headers
+        extra_headers,
+        cancellation_token: Keyword.get(context, :cancellation_token)
       )
 
     %{"Authorization" => "Bearer #{token}"}

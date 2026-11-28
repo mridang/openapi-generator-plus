@@ -86,6 +86,11 @@ defmodule PetstoreClient.TransportOptions do
     `:finch` together with `proxy`, `ca_cert_path` or `verify_ssl: false`
     raises `ArgumentError`, because both would configure the same connection
     pool.
+  * `cancellation_token` - A client-level `#{inspect(PetstoreClient.CancellationToken)}`, or
+    `nil` (the default). Cancelling it cancels every call made through the client,
+    the one in flight included, and refuses the calls that start afterwards with
+    `#{inspect(PetstoreClient.Errors.CancelledError)}`. It is merged with the
+    `:cancellation_token` option of a call: either one cancels that call.
   """
   @type t :: %__MODULE__{
           verify_ssl: boolean(),
@@ -100,7 +105,8 @@ defmodule PetstoreClient.TransportOptions do
           max_retries: non_neg_integer(),
           idle_timeout: pos_integer() | nil,
           max_response_bytes: pos_integer() | nil,
-          req_options: keyword()
+          req_options: keyword(),
+          cancellation_token: PetstoreClient.CancellationToken.t() | nil
         }
 
   defstruct verify_ssl: true,
@@ -115,7 +121,8 @@ defmodule PetstoreClient.TransportOptions do
             max_retries: 2,
             idle_timeout: 60_000,
             max_response_bytes: nil,
-            req_options: []
+            req_options: [],
+            cancellation_token: nil
 
   # The proxy URL may carry `user:pass@` credentials, the default headers may
   # carry credentials too, and req_options carry caller hooks (an adapter, a
@@ -207,12 +214,13 @@ defmodule PetstoreClient.TransportOptions do
     * `:idle_timeout` - The longest a streamed response body may stay silent, in milliseconds (`60_000` by default; `0` or `nil` disables it).
     * `:max_response_bytes` - The most bytes read of a buffered response body, raw or decompressed, or `nil` for no limit; a body that passes it raises `ResponseTooLargeError`.
     * `:req_options` - Extra `Req.new/1` options (a custom `:adapter` or `:plug`); the SDK's own settings win. Redirect following is the SDK's job, so `redirect: true` is refused.
+    * `:cancellation_token` - A client-level `CancellationToken` that cancels every call of the client, or `nil`.
 
   ## Raises
 
     `ArgumentError` if `:max_retries` is not a non-negative integer, if `:idle_timeout` is negative or not an integer or `nil`, if the proxy URL is not a valid URL with an http or https scheme and a host,
     if `:timeout` is zero or negative, if `:max_response_bytes` is not a positive integer or `nil`, if `:req_options` is not a keyword list, if it carries `redirect: true`
-    (the SDK manages redirects itself), or if it carries `:connect_options` or `:finch` while `proxy`, `ca_cert_path` or `verify_ssl: false` is set.
+    (the SDK manages redirects itself), or if it carries `:connect_options` or `:finch` while `proxy`, `ca_cert_path` or `verify_ssl: false` is set, or if `:cancellation_token` is not a `CancellationToken` or `nil`.
 
   """
   @spec new(keyword()) :: t()
@@ -270,6 +278,12 @@ defmodule PetstoreClient.TransportOptions do
     end
 
     validate_req_options!(result)
+
+    unless is_nil(result.cancellation_token) or
+             is_struct(result.cancellation_token, PetstoreClient.CancellationToken) do
+      raise ArgumentError,
+            "Invalid cancellation_token: must be a #{inspect(PetstoreClient.CancellationToken)} or nil (got #{inspect(result.cancellation_token)})"
+    end
 
     result
   end

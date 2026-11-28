@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:http/http.dart' show RequestAbortedException;
 import 'package:mime/mime.dart';
 
 import '../api_client.dart';
@@ -24,6 +25,7 @@ import '../byte_stream.dart';
 import '../call_hook.dart';
 import '../call_info.dart';
 import '../call_outcome.dart';
+import '../cancellation_token.dart';
 import '../configuration.dart';
 import '../constraint_validator.dart';
 import '../default_api_client.dart';
@@ -170,6 +172,11 @@ class BaseApi {
   ///     [CallHook] of the configuration
   ///   - [urlTemplate]: the spec path template of the operation, handed to the
   ///     [CallHook] of the configuration
+  ///   - [cancellationToken]: cancels this call, merged with the client-level
+  ///     token of the transport. A cancelled call raises `package:http`'s
+  ///     [RequestAbortedException] unwrapped: before anything is sent when it
+  ///     is already cancelled, else as soon as it is cancelled, wherever the
+  ///     call is (the token request, the request, a retry wait)
   Future<ApiHttpResponse> invokeApi({
     required String method,
     required String path,
@@ -187,6 +194,7 @@ class BaseApi {
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
+    CancellationToken? cancellationToken,
   }) {
     final run = _CallRun(config.callHook, operationId, urlTemplate);
     return run.observe<ApiHttpResponse>(
@@ -206,6 +214,7 @@ class BaseApi {
         callHeaders: callHeaders,
         maxRetries: maxRetries,
         errorSchemas: errorSchemas,
+        cancellationToken: cancellationToken,
       ),
       (response) => (response.statusCode, response.headers),
     );
@@ -229,6 +238,7 @@ class BaseApi {
     Map<String, ErrorFactory>? errorSchemas,
     bool stream = false,
     int? idleTimeout,
+    CancellationToken? cancellationToken,
   }) async {
     /* With validateConstraints on, a body that breaks a validation keyword of
      * its schema is refused before anything is built, hooked or sent. */
@@ -250,6 +260,17 @@ class BaseApi {
     /* The path the errors name: the base path prefix and the operation path,
      * with no scheme, host, query or fragment. */
     final requestPath = _requestPathOf(targetUrl);
+    /* The call is cancelled by its own token or by the client-level one of the
+     * transport. One that already is sends nothing: no token request, no hook,
+     * no request. */
+    final transportClient = apiClient;
+    final tokens = <CancellationToken?>[
+      if (transportClient is AbstractApiClient)
+        transportClient.cancellationToken,
+      cancellationToken,
+    ];
+    final target = Uri.tryParse(targetUrl);
+    throwIfCancelled(tokens, target);
 
     /* Three-state auth resolution (the no-auth sentinel is a distinct
      * third state, so `null` is no longer overloaded):
@@ -332,7 +353,11 @@ class BaseApi {
            credentials, password, authorization-code) perform their token fetch
            and contribute a real Authorization header; non-token schemes fall
            through to the synchronous authHeaders via the default implementation. */
-        final authHeaders = await effectiveAuth.authHeadersAsync();
+        final authHeaders = await raceCancellation(
+          effectiveAuth.authHeadersAsync(cancellationToken: cancellationToken),
+          tokens,
+          target,
+        );
         headers.addAll(authHeaders);
         authNames.addAll(authHeaders.keys.map((name) => name.toLowerCase()));
         /* HTTP Digest (D192): the answer to the remembered challenge, for
@@ -411,6 +436,7 @@ class BaseApi {
           body: serializedBody,
           timeout: timeout,
           idleTimeout: idleTimeout,
+          cancellationToken: cancellationToken,
         );
       }
       final send = first && admitting != null
@@ -422,6 +448,7 @@ class BaseApi {
         headers,
         serializedBody,
         timeout: timeout,
+        cancellationToken: cancellationToken,
       );
     }
 
@@ -443,7 +470,15 @@ class BaseApi {
         ApiHttpResponse? response;
         ApiException? failure;
         try {
-          final pending = sendOnce();
+          /* Cancelling ends the attempt at once even through a transport
+           * that ignores the token; a stream that opens afterwards is closed. */
+          final pending = raceCancellation(
+            sendOnce(),
+            tokens,
+            target,
+            (ApiHttpResponse unread) =>
+                unread is _StreamReply ? unread.stream.close() : null,
+          );
           response = (first || budgetMs == null)
               ? await pending
               : await pending.timeout(
@@ -489,8 +524,17 @@ class BaseApi {
             reauthenticated = true;
             invalidating.invalidateAccessToken();
             try {
-              await effectiveAuth!.authHeadersAsync();
+              await raceCancellation(
+                effectiveAuth!.authHeadersAsync(
+                  cancellationToken: cancellationToken,
+                ),
+                tokens,
+                target,
+              );
               continue;
+            } on RequestAbortedException {
+              /* A cancelled re-authentication is the caller's cancellation. */
+              rethrow;
             } catch (_) {
               /* Fall through to the 401. */
             }
@@ -515,7 +559,7 @@ class BaseApi {
             final delay = _retryDelay(retries, response.headers);
             if (_withinBudget(delay, budgetMs, clock)) {
               retries++;
-              await sleepBeforeRetry(delay);
+              await raceCancellation(sleepBeforeRetry(delay), tokens, target);
               continue;
             }
           }
@@ -549,7 +593,7 @@ class BaseApi {
           final delay = _retryDelay(retries, const {});
           if (_withinBudget(delay, budgetMs, clock)) {
             retries++;
-            await sleepBeforeRetry(delay);
+            await raceCancellation(sleepBeforeRetry(delay), tokens, target);
             continue;
           }
         }
@@ -572,6 +616,7 @@ class BaseApi {
     required Object? body,
     required int? timeout,
     required int? idleTimeout,
+    required CancellationToken? cancellationToken,
   }) async {
     final transport = apiClient;
     if (transport is! StreamingApiClient) {
@@ -592,6 +637,7 @@ class BaseApi {
             body,
             timeout: timeout,
             idleTimeout: idleTimeout,
+            cancellationToken: cancellationToken,
           )
         : await transport.sendStreaming(
             method,
@@ -600,6 +646,7 @@ class BaseApi {
             body,
             timeout: timeout,
             idleTimeout: idleTimeout,
+            cancellationToken: cancellationToken,
           );
     if (reply.statusCode >= 200 && reply.statusCode < 300) {
       return _StreamReply(reply);
@@ -632,10 +679,12 @@ class BaseApi {
   /// read up to 64 KiB and closed, and no stream is returned. Nothing is
   /// retried after the first body byte.
   ///
-  /// Parameters are as for [invokeApi], without the return type. Returns an
-  /// [ApiResult] whose data is the open [ByteStream] and whose raw body is
-  /// empty. Throws an [UnsupportedError] naming the transport when it does not
-  /// implement [StreamingApiClient].
+  /// Parameters are as for [invokeApi], without the return type; cancelling
+  /// [cancellationToken] also aborts the body once it is handed out, and its
+  /// next read raises [RequestAbortedException]. Returns an [ApiResult] whose
+  /// data is the open [ByteStream] and whose raw body is empty. Throws an
+  /// [UnsupportedError] naming the transport when it does not implement
+  /// [StreamingApiClient].
   Future<ApiResult<ByteStream>> invokeApiForStream({
     required String method,
     String operation = '',
@@ -654,6 +703,7 @@ class BaseApi {
     String operationId = '',
     String urlTemplate = '',
     int? idleTimeout,
+    CancellationToken? cancellationToken,
   }) {
     final run = _CallRun(config.callHook, operationId, urlTemplate);
     return run.observe<ApiResult<ByteStream>>(() async {
@@ -674,6 +724,7 @@ class BaseApi {
         errorSchemas: errorSchemas,
         stream: true,
         idleTimeout: idleTimeout,
+        cancellationToken: cancellationToken,
       );
       final opened = (response as _StreamReply).stream;
       return ApiResult<ByteStream>(
@@ -715,6 +766,7 @@ class BaseApi {
     String urlTemplate = '',
     T Function(String line)? decoder,
     StreamOptions? streamOptions,
+    CancellationToken? cancellationToken,
   }) async {
     final options = streamOptions ?? const StreamOptions();
     final result = await invokeApiForStream(
@@ -735,6 +787,7 @@ class BaseApi {
       operationId: operationId,
       urlTemplate: urlTemplate,
       idleTimeout: options.idleTimeout,
+      cancellationToken: cancellationToken,
     );
     return JsonLinesStream<T>(
       result.data!,
@@ -776,6 +829,7 @@ class BaseApi {
     T Function(String data)? decoder,
     String? terminator,
     StreamOptions? streamOptions,
+    CancellationToken? cancellationToken,
   }) {
     final options = streamOptions ?? const StreamOptions();
     final sseHeaders = <String, String>{...?headerParams};
@@ -814,6 +868,7 @@ class BaseApi {
         operationId: operationId,
         urlTemplate: urlTemplate,
         idleTimeout: options.idleTimeout,
+        cancellationToken: cancellationToken,
       );
       return result.data!;
     }
@@ -966,6 +1021,7 @@ class BaseApi {
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
+    CancellationToken? cancellationToken,
   }) {
     final run = _CallRun(config.callHook, operationId, urlTemplate);
     return run.observe<ApiResult<T>>(
@@ -988,6 +1044,7 @@ class BaseApi {
         deserialize: deserialize,
         deserializeByStatus: deserializeByStatus,
         errorSchemas: errorSchemas,
+        cancellationToken: cancellationToken,
       ),
       (result) => (result.statusCode, result.headers),
     );
@@ -1012,6 +1069,7 @@ class BaseApi {
     T Function(String body)? deserialize,
     T Function(String body, int statusCode)? deserializeByStatus,
     Map<String, ErrorFactory>? errorSchemas,
+    CancellationToken? cancellationToken,
   }) async {
     final response = await _send(
       run: run,
@@ -1029,6 +1087,7 @@ class BaseApi {
       callHeaders: callHeaders,
       maxRetries: maxRetries,
       errorSchemas: errorSchemas,
+      cancellationToken: cancellationToken,
     );
 
     final T Function(String body)? decode =
@@ -1695,10 +1754,14 @@ class _AllOfAuthenticator implements Authenticator, HttpAwareAuthenticator {
   };
 
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
     final merged = <String, String>{};
     for (final part in _parts) {
-      merged.addAll(await part.authHeadersAsync());
+      merged.addAll(
+        await part.authHeadersAsync(cancellationToken: cancellationToken),
+      );
     }
     return merged;
   }

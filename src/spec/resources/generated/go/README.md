@@ -95,7 +95,10 @@ The SDK sends no request id by default. Set `NewTransportOptionsBuilder().Inject
 Every operation takes a `ctx context.Context` as its first parameter.
 Cancelling it aborts the request, and the error satisfies
 `errors.Is(err, context.Canceled)`; it is distinct from the
-`NetworkTimeoutError` raised when the transport timeout elapses. `Close()` cancels
+`NetworkTimeoutError` raised when the transport timeout elapses.
+`NewTransportOptionsBuilder().Context(ctx)` sets a client-level context, merged
+with the call context: cancelling it cancels every call of the client in flight
+and refuses the later ones. `Close()` cancels
 only the streams that are still open: it is graceful otherwise, so a request in
 flight finishes.
 

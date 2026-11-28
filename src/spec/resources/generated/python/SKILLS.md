@@ -431,7 +431,7 @@ Responses are decoded for you (`gzip` and `deflate`; `br` and `zstd` with `pip i
 
 ### Cancellation
 
-Cancelling the asyncio task awaiting an operation aborts that request.
+Cancelling the asyncio task awaiting an operation aborts that request. A `CancellationToken` set with `TransportOptions.builder().cancellation_token(token)` cancels every call of the client: `token.cancel()` aborts the calls in flight and refuses the later ones with a `RuntimeError` ("The call was cancelled").
 
 ### Closing the client
 

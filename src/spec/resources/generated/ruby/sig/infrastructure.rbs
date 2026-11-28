@@ -89,7 +89,8 @@ module Petstore::Client
     attr_reader connection: untyped
     attr_reader idle_timeout: (Integer | Float)?
     attr_reader max_response_bytes: Integer?
-    def initialize: (verify_ssl: bool, ca_cert_path: String?, proxy: String?, timeout: Numeric?, follow_redirects: bool, max_redirects: Integer?, user_agent: String?, default_headers: Hash[String, String], inject_request_id: bool, ?max_retries: Integer, ?connection: untyped, ?idle_timeout: (Integer | Float)?, ?max_response_bytes: Integer?) -> void
+    attr_reader cancellation_token: CancellationToken?
+    def initialize: (verify_ssl: bool, ca_cert_path: String?, proxy: String?, timeout: Numeric?, follow_redirects: bool, max_redirects: Integer?, user_agent: String?, default_headers: Hash[String, String], inject_request_id: bool, ?max_retries: Integer, ?connection: untyped, ?idle_timeout: (Integer | Float)?, ?max_response_bytes: Integer?, ?cancellation_token: CancellationToken?) -> void
     def self.builder: () -> TransportOptions::Builder
     def self.follows_redirects?: (untyped) -> bool
     def self.validate_proxy!: (String?) -> void
@@ -120,6 +121,7 @@ module Petstore::Client
       def connection: (untyped) -> Builder
       def idle_timeout: ((Integer | Float)?) -> Builder
       def max_response_bytes: (Integer?) -> Builder
+      def cancellation_token: (CancellationToken?) -> Builder
       def build: () -> TransportOptions
     end
   end
@@ -184,6 +186,16 @@ module Petstore::Client
     def read_up_to: (Integer) -> String
     def text_content_type?: (String) -> bool
     def decode_text: (String, String) -> String
+  end
+
+  class CancellationToken
+    @lock: Thread::Mutex
+    @cancelled: bool
+    @listeners: Array[^() -> void]
+    def initialize: () -> void
+    def cancel: () -> void
+    def cancelled?: () -> bool
+    def on_cancel: () { () -> void } -> ^() -> void
   end
 
   class BodySource
@@ -556,6 +568,10 @@ module Petstore::Client
     class StreamError < NetworkError
     end
 
+    class CancelledError < StandardError
+      def initialize: (?String message) -> void
+    end
+
     class ResponseTooLargeError < ApiError
       attr_reader limit: Integer
       def initialize: (limit: Integer, ?status_code: Integer, ?response_headers: Hash[String, String]?, ?request_method: String?, ?request_path: String?) -> void
@@ -667,6 +683,7 @@ module Petstore::Client
     def register_stream: (StreamBody) -> void
     def abort_hop: (untyped) -> void
     def open_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, StreamSpec) -> StreamBody
+    def with_client_cancellation: [T] () { () -> T } -> T
     def perform_request: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, bool, (Numeric | false)?, Integer?) -> ApiHttpResponse
     def enter_request: () -> void
     def leave_request: () -> void

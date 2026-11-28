@@ -1,3 +1,5 @@
+import '../../cancellation_token.dart';
+
 /// Options for the getPetByNote operation.
 class GetPetByNoteOptions {
   final String? note;
@@ -17,11 +19,19 @@ class GetPetByNoteOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `package:http`'s
+  /// `RequestAbortedException`. Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const GetPetByNoteOptions({
     required this.note,
     required this.rank,
     this.timeout,
     this.headers,
     this.maxRetries,
+    this.cancellationToken,
   });
 }

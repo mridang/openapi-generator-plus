@@ -1,3 +1,5 @@
+import '../../cancellation_token.dart';
+
 /// Options for the watchOrders operation.
 class WatchOrdersOptions {
   final String? status;
@@ -15,10 +17,18 @@ class WatchOrdersOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `package:http`'s
+  /// `RequestAbortedException`. Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const WatchOrdersOptions({
     this.status,
     this.timeout,
     this.headers,
     this.maxRetries,
+    this.cancellationToken,
   });
 }

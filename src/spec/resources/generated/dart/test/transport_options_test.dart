@@ -13,6 +13,19 @@ import 'package:petstore_client/petstore_client.dart';
 void main() {
   group('TransportOptions', () {
     test(
+      'bhv misc 135 the builder stores the client-level cancellation token on the built options',
+      () {
+        final cancellation = CancellationToken();
+
+        final options = TransportOptions.builder()
+            .cancellationToken(cancellation)
+            .build();
+
+        expect(identical(options.cancellationToken, cancellation), isTrue);
+      },
+    );
+
+    test(
       'bhv misc 134 a zero timeout is refused when the builder sets it, with an argument error',
       () {
         expect(

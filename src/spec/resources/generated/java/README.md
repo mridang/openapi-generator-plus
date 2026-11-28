@@ -114,7 +114,10 @@ problem with a call.
 Interrupt the calling thread (`Future.cancel(true)`, an executor shutdown, or
 `Thread.interrupt()`). The call throws `java.util.concurrent.CancellationException`,
 with the `InterruptedException` as its cause and the thread's interrupt flag
-restored. It is never reported as `NetworkTimeoutException`. To bound a call by
+restored. It is never reported as `NetworkTimeoutException`. A `CancellationToken`
+set with `TransportOptions.builder().cancellationToken(token)` cancels every call
+of the client: `token.cancel()` interrupts the calls in flight and refuses the
+later ones with the same exception ("The call was cancelled"). To bound a call by
 time instead, set the timeout above.
 
 ### Streaming

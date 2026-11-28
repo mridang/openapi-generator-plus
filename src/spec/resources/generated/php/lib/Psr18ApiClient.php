@@ -247,8 +247,13 @@ class Psr18ApiClient extends AbstractApiClient
      * Handles multipart/form-data encoding when $body is an array, owning the
      * boundary-bearing `Content-Type` header in that case.
      *
+     * The cancellation of the call ({@see CancellationToken::current()}) is checked before the
+     * request is handed to the PSR-18 client, never after: PSR-18 has no way to abort a request in
+     * flight, so a request already sent runs to its end (bound it with your client's own timeout).
+     *
      * @param array<string, string> $headers
      * @throws NetworkException if the request fails at the transport level
+     * @throws CancelledException if the call is cancelled before the request is sent
      */
     protected function execute(
         string $method,
@@ -256,6 +261,7 @@ class Psr18ApiClient extends AbstractApiClient
         array $headers,
         mixed $body,
     ): RawHttpResponse {
+        CancellationToken::current()?->throwIfCancelled();
         $request = $this->buildRequest($method, $url, $headers, $body);
 
         try {
@@ -293,9 +299,12 @@ class Psr18ApiClient extends AbstractApiClient
      * delivers it all at once, never a hang. PSR-18 carries no timeouts, so the idle timeout
      * is not applied here: configure it on your own client.
      *
+     * The cancellation of the call is checked before the request is sent, as for {@see execute()}.
+     *
      * @param array<string, string> $headers
      * @param float|null            $idleSeconds not applied, see above
      * @throws NetworkException if the request fails at the transport level
+     * @throws CancelledException if the call is cancelled before the request is sent
      */
     protected function executeStreaming(
         string $method,
@@ -304,6 +313,7 @@ class Psr18ApiClient extends AbstractApiClient
         mixed $body,
         ?float $idleSeconds,
     ): RawStreamResponse {
+        CancellationToken::current()?->throwIfCancelled();
         $request = $this->buildRequest($method, $url, $headers, $body);
         try {
             $response = $this->httpClient->sendRequest($request);

@@ -503,6 +503,7 @@ field petstore::api::options::WatchOrdersOptions::headers: HashMap<String, Strin
 field petstore::api::options::WatchOrdersOptions::max_retries: Option<u32>
 field petstore::api::options::WatchOrdersOptions::status: Option<String>
 field petstore::api::options::WatchOrdersOptions::timeout: Option<Duration>
+field petstore::api_client::RequestOptions::cancellation_token: Option<tokio_util::CancellationToken>
 field petstore::api_client::RequestOptions::deadline: Option<Instant>
 field petstore::api_client::RequestOptions::idle_timeout: Option<Duration>
 field petstore::api_client::RequestOptions::no_redirect: bool
@@ -901,6 +902,7 @@ fn petstore::StreamOptions::new() -> Self
 fn petstore::StreamOptions::reconnect_delay(self, Duration) -> Self
 fn petstore::TransportOptions::builder() -> petstore::TransportOptionsBuilder
 fn petstore::TransportOptions::ca_cert_path(&self) -> Option<&str>
+fn petstore::TransportOptions::cancellation_token(&self) -> Option<&tokio_util::CancellationToken>
 fn petstore::TransportOptions::default_headers(&self) -> HashMap<String, String>
 fn petstore::TransportOptions::follow_redirects(&self) -> bool
 fn petstore::TransportOptions::idle_timeout(&self) -> Option<i64>
@@ -914,6 +916,7 @@ fn petstore::TransportOptions::user_agent(&self) -> Option<&str>
 fn petstore::TransportOptions::verify_ssl(&self) -> bool
 fn petstore::TransportOptionsBuilder::build(self) -> Result<petstore::TransportOptions, petstore::errors::ConfigurationError>
 fn petstore::TransportOptionsBuilder::ca_cert_path(self, &str) -> Self
+fn petstore::TransportOptionsBuilder::cancellation_token(self, Option<tokio_util::CancellationToken>) -> Self
 fn petstore::TransportOptionsBuilder::default_header(self, &str, &str) -> Self
 fn petstore::TransportOptionsBuilder::default_headers(self, HashMap<String, String>) -> Self
 fn petstore::TransportOptionsBuilder::follow_redirects(self, bool) -> Self
@@ -1467,6 +1470,7 @@ fn petstore::api::options::WatchOrdersOptions::new() -> Self
 fn petstore::api::options::WatchOrdersOptions::status(self, String) -> Self
 fn petstore::api::options::WatchOrdersOptions::timeout(self, Duration) -> Self
 fn petstore::api_client::MultipartValue::encoded(petstore::api_client::MultipartValue, Option<&str>, &[(&str, &str)]) -> Self
+fn petstore::api_client::RequestOptions::cancellation_token(self, Option<tokio_util::CancellationToken>) -> Self
 fn petstore::api_client::RequestOptions::deadline(self, Option<Instant>) -> Self
 fn petstore::api_client::RequestOptions::idle_timeout(self, Option<Duration>) -> Self
 fn petstore::api_client::RequestOptions::new() -> Self
@@ -1551,6 +1555,7 @@ fn petstore::errors::ApiErrorKind::fields(&self) -> Option<&petstore::errors::Ap
 fn petstore::errors::ApiErrorKind::status_code(&self) -> u16
 fn petstore::errors::BadGatewayError::server_error(&self) -> &petstore::errors::ServerError
 fn petstore::errors::BadRequestError::client_error(&self) -> &petstore::errors::ClientError
+fn petstore::errors::CancelledError::new() -> Self
 fn petstore::errors::ClientError::api_error(&self) -> &petstore::errors::ApiError
 fn petstore::errors::ConflictError::client_error(&self) -> &petstore::errors::ClientError
 fn petstore::errors::Error::api_error(&self) -> Option<&petstore::errors::ApiError>
@@ -2067,6 +2072,7 @@ impl Clone for petstore::errors::ApiError
 impl Clone for petstore::errors::ApiErrorFields
 impl Clone for petstore::errors::BadGatewayError
 impl Clone for petstore::errors::BadRequestError
+impl Clone for petstore::errors::CancelledError
 impl Clone for petstore::errors::ClientError
 impl Clone for petstore::errors::ConfigurationError
 impl Clone for petstore::errors::ConflictError
@@ -2339,6 +2345,7 @@ impl Debug for petstore::errors::ApiErrorFields
 impl Debug for petstore::errors::ApiErrorKind
 impl Debug for petstore::errors::BadGatewayError
 impl Debug for petstore::errors::BadRequestError
+impl Debug for petstore::errors::CancelledError
 impl Debug for petstore::errors::ClientError
 impl Debug for petstore::errors::ConfigurationError
 impl Debug for petstore::errors::ConflictError
@@ -2554,6 +2561,7 @@ impl Default for petstore::api_client::RequestOptions
 impl Default for petstore::auth::oauth::ClientAuthMethod
 impl Default for petstore::auth::oauth::OAuth2TokenManager
 impl Default for petstore::date_time::DateTime
+impl Default for petstore::errors::CancelledError
 impl Default for petstore::models::Account
 impl Default for petstore::models::Allowance
 impl Default for petstore::models::AllowanceTier
@@ -2665,6 +2673,7 @@ impl Display for petstore::errors::ApiError
 impl Display for petstore::errors::ApiErrorKind
 impl Display for petstore::errors::BadGatewayError
 impl Display for petstore::errors::BadRequestError
+impl Display for petstore::errors::CancelledError
 impl Display for petstore::errors::ClientError
 impl Display for petstore::errors::ConfigurationError
 impl Display for petstore::errors::ConflictError
@@ -2721,6 +2730,7 @@ impl Eq for petstore::auth::ApiKeyLocation
 impl Eq for petstore::auth::oauth::ClientAuthMethod
 impl Eq for petstore::auth::oauth::DeviceAuthorization
 impl Eq for petstore::date_time::DateTime
+impl Eq for petstore::errors::CancelledError
 impl Eq for petstore::errors::ConfigurationError
 impl Eq for petstore::errors::OAuth2AuthorizationCodeError
 impl Eq for petstore::errors::PaginationError
@@ -2743,6 +2753,7 @@ impl Error for petstore::errors::ApiError
 impl Error for petstore::errors::ApiErrorKind
 impl Error for petstore::errors::BadGatewayError
 impl Error for petstore::errors::BadRequestError
+impl Error for petstore::errors::CancelledError
 impl Error for petstore::errors::ClientError
 impl Error for petstore::errors::ConfigurationError
 impl Error for petstore::errors::ConflictError
@@ -2847,6 +2858,7 @@ impl PartialEq for petstore::auth::ApiKeyLocation
 impl PartialEq for petstore::auth::oauth::ClientAuthMethod
 impl PartialEq for petstore::auth::oauth::DeviceAuthorization
 impl PartialEq for petstore::date_time::DateTime
+impl PartialEq for petstore::errors::CancelledError
 impl PartialEq for petstore::errors::ConfigurationError
 impl PartialEq for petstore::errors::OAuth2AuthorizationCodeError
 impl PartialEq for petstore::errors::PaginationError
@@ -2959,6 +2971,7 @@ impl StructuralPartialEq for petstore::auth::ApiKeyLocation
 impl StructuralPartialEq for petstore::auth::oauth::ClientAuthMethod
 impl StructuralPartialEq for petstore::auth::oauth::DeviceAuthorization
 impl StructuralPartialEq for petstore::date_time::DateTime
+impl StructuralPartialEq for petstore::errors::CancelledError
 impl StructuralPartialEq for petstore::errors::ConfigurationError
 impl StructuralPartialEq for petstore::errors::OAuth2AuthorizationCodeError
 impl StructuralPartialEq for petstore::errors::PaginationError
@@ -3458,6 +3471,7 @@ mod petstore::bad_request_error
 mod petstore::body_source
 mod petstore::byte_stream
 mod petstore::call_hook
+mod petstore::cancelled_error
 mod petstore::client
 mod petstore::client_error
 mod petstore::configuration
@@ -3663,6 +3677,7 @@ struct petstore::errors::ApiError
 struct petstore::errors::ApiErrorFields
 struct petstore::errors::BadGatewayError
 struct petstore::errors::BadRequestError
+struct petstore::errors::CancelledError
 struct petstore::errors::ClientError
 struct petstore::errors::ConflictError
 struct petstore::errors::ForbiddenError
@@ -3799,6 +3814,7 @@ type petstore::auth::TokenProvider = Arc<dyn Fn() -> String + Send + Sync>
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>>
 type petstore::errors::ErrorFactory = fn(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 type petstore::paginator::PageFuture<B> = Pin<Box<dyn Future<Output = Result<petstore::ApiResult<B>, petstore::errors::Error>> + Send>>
+use petstore::CancellationToken = tokio_util::sync::CancellationToken
 variant petstore::api::GetMultiServerPetInfoServerChannel::AB
 variant petstore::api::GetMultiServerPetInfoServerChannel::ITS
 variant petstore::api::GetMultiServerPetInfoServerMirrorRegion::EU

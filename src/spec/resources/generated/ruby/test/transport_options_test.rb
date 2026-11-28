@@ -391,6 +391,13 @@ describe Petstore::Client::TransportOptions do
     end
   end
 
+  describe 'client-level cancellation' do
+    it 'bhv_misc_135 a client-level cancellation token given to the builder is stored on the options' do
+      token = Petstore::Client::CancellationToken.new
+      _(Petstore::Client::TransportOptions.builder.cancellation_token(token).build.cancellation_token).must_be_same_as token
+    end
+  end
+
   describe 'custom connection' do
     it 'bhv_langruby_087 keeps the supplied connection' do
       conn = Faraday.new('http://localhost')

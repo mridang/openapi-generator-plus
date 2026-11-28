@@ -21,6 +21,7 @@ use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\ApiResult;
 use PetstoreClient\BodySource;
 use PetstoreClient\ByteStream;
+use PetstoreClient\CancellationToken;
 use PetstoreClient\CallInfo;
 use PetstoreClient\CallObserver;
 use PetstoreClient\CallOutcome;
@@ -178,6 +179,8 @@ class BaseApi
      * @param string|null           $operationId  The operation id exactly as written in the OpenAPI
      *                                            document, handed to the call hook
      * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
+     * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
+     *                                            cancels it too (see {@see CancellationToken})
      *
      * @return ApiResult<mixed> Result containing deserialized data, status code, raw body, and headers
      * @throws ApiException
@@ -201,7 +204,8 @@ class BaseApi
         array $securityRequirements = [],
         array $errorSchemas = [],
         ?string $operationId = null,
-        ?string $urlTemplate = null
+        ?string $urlTemplate = null,
+        ?CancellationToken $cancellationToken = null
     ): ApiResult {
         return $this->invokeCall(
             false,
@@ -223,7 +227,8 @@ class BaseApi
             $securityRequirements,
             $errorSchemas,
             $operationId,
-            $urlTemplate
+            $urlTemplate,
+            cancellationToken: $cancellationToken
         );
     }
 
@@ -281,6 +286,8 @@ class BaseApi
      * @param string|null           $operationId  The operation id exactly as written in the OpenAPI
      *                                            document, handed to the call hook
      * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
+     * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
+     *                                            cancels it too (see {@see CancellationToken})
      *
      *
      * @return ApiResult<ByteStream> Result whose data is the open stream
@@ -303,7 +310,8 @@ class BaseApi
         array $securityRequirements = [],
         array $errorSchemas = [],
         ?string $operationId = null,
-        ?string $urlTemplate = null
+        ?string $urlTemplate = null,
+        ?CancellationToken $cancellationToken = null
     ): ApiResult {
         return $this->invokeCall(
             true,
@@ -325,7 +333,8 @@ class BaseApi
             $securityRequirements,
             $errorSchemas,
             $operationId,
-            $urlTemplate
+            $urlTemplate,
+            cancellationToken: $cancellationToken
         );
     }
 
@@ -384,6 +393,8 @@ class BaseApi
      * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
      * @param string|null           $itemType      the type of each line, or null to hand each line over as a string
      * @param StreamOptions|null    $streamOptions the stream settings, or null for the defaults
+     * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
+     *                                            cancels it too (see {@see CancellationToken})
      *
      * @return \Generator<int, mixed> the items, in order
      * @throws ApiException
@@ -408,6 +419,7 @@ class BaseApi
         ?string $urlTemplate = null,
         ?string $itemType = null,
         ?StreamOptions $streamOptions = null,
+        ?CancellationToken $cancellationToken = null,
     ): \Generator {
         $options = $streamOptions ?? new StreamOptions();
         /** @var ApiResult<ByteStream> $result */
@@ -432,7 +444,8 @@ class BaseApi
             $errorSchemas,
             $operationId,
             $urlTemplate,
-            $options->idleTimeout
+            $options->idleTimeout,
+            $cancellationToken
         );
         $source = $result->data;
         assert($source instanceof ByteStream);
@@ -499,6 +512,8 @@ class BaseApi
      * @param string|null           $itemType      the type of the data, or null to hand it over as a string
      * @param string|null           $terminator    a data value that ends the stream, or null
      * @param StreamOptions|null    $streamOptions the stream settings, or null for the defaults
+     * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
+     *                                            cancels it too (see {@see CancellationToken})
      *
      * @return SseStream<mixed> the open stream of events
      * @throws ApiException if the first request fails
@@ -524,6 +539,7 @@ class BaseApi
         ?string $itemType = null,
         ?string $terminator = null,
         ?StreamOptions $streamOptions = null,
+        ?CancellationToken $cancellationToken = null,
     ): SseStream {
         $options = $streamOptions ?? new StreamOptions();
         $sseHeaders = $headerParams;
@@ -558,7 +574,8 @@ class BaseApi
             $errorSchemas,
             $operationId,
             $urlTemplate,
-            $options
+            $options,
+            $cancellationToken
         ): ByteStream {
             $connectionHeaders = $sseHeaders;
             if ($lastEventId !== '') {
@@ -586,7 +603,8 @@ class BaseApi
                 $errorSchemas,
                 $operationId,
                 $urlTemplate,
-                $options->idleTimeout
+                $options->idleTimeout,
+                $cancellationToken
             );
             $stream = $result->data;
             assert($stream instanceof ByteStream);
@@ -610,7 +628,88 @@ class BaseApi
     }
 
     /**
-     * The one call path behind {@see invokeApiForResult()} and {@see invokeApiForStream()}: it builds
+     * The one entry of every call: it refuses a call whose cancellation already fired, before
+     * anything is built or sent (a token request of the authenticator included), and makes the
+     * cancellation of the call, its own token linked with the transport's, the
+     * {@see CancellationToken::current()} one while the call runs, so the transport, the retry
+     * waits and every token request honour it. The work is {@see runCall()}.
+     *
+     * @param array<string, mixed>  $queryParams
+     * @param array<string, string> $headerParams
+     * @param string[]              $accepts
+     * @param array<string, bool>   $allowReservedKeys
+     * @param array<string, string>|null $headers
+     * @param array<int|string, string> $successTypes
+     * @param list<list<string>>    $securityRequirements
+     * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param CancellationToken|null $cancellationToken the token of this call, or null for none
+     *
+     * @return ApiResult<mixed>
+     * @throws ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled
+     */
+    private function invokeCall(
+        bool $stream,
+        string $method,
+        string $path,
+        array $queryParams,
+        array $headerParams,
+        mixed $body,
+        array $accepts,
+        ?string $contentType,
+        ?string $returnType,
+        ?Authenticator $auth = null,
+        array $allowReservedKeys = [],
+        bool $rawBody = false,
+        ?int $timeout = null,
+        ?array $headers = null,
+        ?int $maxRetries = null,
+        array $successTypes = [],
+        array $securityRequirements = [],
+        array $errorSchemas = [],
+        ?string $operationId = null,
+        ?string $urlTemplate = null,
+        ?int $idleTimeoutMs = null,
+        ?CancellationToken $cancellationToken = null
+    ): ApiResult {
+        $cancellation = CancellationToken::any(
+            $cancellationToken,
+            $this->apiClient instanceof AbstractApiClient ? $this->apiClient->cancellationToken() : null,
+            CancellationToken::current()
+        );
+        $cancellation?->throwIfCancelled();
+        $previous = CancellationToken::bind($cancellation);
+        try {
+            return $this->runCall(
+                $stream,
+                $method,
+                $path,
+                $queryParams,
+                $headerParams,
+                $body,
+                $accepts,
+                $contentType,
+                $returnType,
+                $auth,
+                $allowReservedKeys,
+                $rawBody,
+                $timeout,
+                $headers,
+                $maxRetries,
+                $successTypes,
+                $securityRequirements,
+                $errorSchemas,
+                $operationId,
+                $urlTemplate,
+                $idleTimeoutMs
+            );
+        } finally {
+            CancellationToken::bind($previous);
+        }
+    }
+
+    /**
+     * The call path behind {@see invokeCall()}, for {@see invokeApiForResult()} and {@see invokeApiForStream()}: it builds
      * the URL and the headers, runs the call hook and the authentication, and then sends the request
      * either buffered or as a stream.
      *
@@ -675,7 +774,7 @@ class BaseApi
      * @return ApiResult<mixed>
      * @throws ApiException
      */
-    private function invokeCall(
+    private function runCall(
         bool $stream,
         string $method,
         string $path,

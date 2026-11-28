@@ -187,7 +187,10 @@ An operation whose success response declares headers also has a `<Operation>Resp
 
 Cancelling the asyncio task that awaits an operation aborts that request
 itself: its socket is shut down and the connection dropped, instead of the
-call running on in a worker thread. To bound how long a call can take, set the
+call running on in a worker thread. A `CancellationToken` set with
+`TransportOptions.builder().cancellation_token(token)` does the same for every
+call of the client: `token.cancel()` aborts the calls in flight and refuses the
+later ones with a `RuntimeError` ("The call was cancelled"). To bound how long a call can take, set the
 request timeout on `TransportOptions`; a call that exceeds it fails with
 `NetworkTimeoutException`.
 

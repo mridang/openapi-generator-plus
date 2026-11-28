@@ -8,6 +8,7 @@
 import 'dart:convert';
 
 import '../../api_client.dart';
+import '../../cancellation_token.dart';
 import '../../environment.dart';
 import '../../value_serializer.dart';
 import '../base_authenticator.dart';
@@ -86,7 +87,9 @@ class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator
 
   /// Asynchronously retrieves auth headers with a valid access token.
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
     final params = <String, String>{'grant_type': 'client_credentials'};
     final extraHeaders = <String, String>{};
     if (_clientAuthMethod == ClientAuthMethod.basic) {
@@ -119,6 +122,8 @@ class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator
       _tokenUrl,
       params,
       extraHeaders,
+      null,
+      cancellationToken,
     );
     return {'Authorization': 'Bearer $token'};
   }

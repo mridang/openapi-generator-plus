@@ -422,6 +422,13 @@ defmodule PetstoreClient.TransportOptionsTest do
     assert PetstoreClient.TransportOptions.new(req_options: options).req_options == options
   end
 
+  test "bhv misc 135 a client-level cancellation handle given to new/1 is stored on the built options" do
+    token = PetstoreClient.CancellationToken.new()
+
+    assert PetstoreClient.TransportOptions.new(cancellation_token: token).cancellation_token ==
+             token
+  end
+
   test "bhv options 060 the builder entry point carries the values set on it and the defaults of a direct build" do
     built = PetstoreClient.TransportOptions.new(timeout: 5_000, max_retries: 4)
 

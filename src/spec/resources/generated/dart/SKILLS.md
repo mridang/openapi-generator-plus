@@ -346,7 +346,7 @@ Client takes one optional credential for each security scheme of the API, named 
 
 ## Per-call options
 
-Every operation takes an options object as its trailing argument, `null` when nothing is set. Besides any query, header, form or cookie parameters it carries `timeout` (milliseconds, end to end), `headers` (replace a header already set) and `maxRetries` (`0` turns retries off) for that call only.
+Every operation takes an options object as its trailing argument, `null` when nothing is set. Besides any query, header, form or cookie parameters it carries `timeout` (milliseconds, end to end), `headers` (replace a header already set), `maxRetries` (`0` turns retries off) and `cancellationToken` for that call only.
 
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
@@ -500,7 +500,25 @@ TransportOptions newTransport(http.Client myHttpClient) {
 
 ### Cancellation
 
-The SDK has no cancellation handle of its own. Bound a call by time with `TransportOptions.builder().timeout(ms)`: a call that exceeds it fails with `NetworkTimeoutException`. Closing the client (`client.close()`) makes the next call raise `StateError`. Streams that are still open are cancelled.
+Every operation's options take a `cancellationToken` (a `CancellationToken`, with `cancel()` and `isCancelled`). A client-level token goes in `TransportOptions.builder().cancellationToken(token)` and is merged with the per-call token; either one cancels the call. Cancelling aborts the request in flight, the token request it started, the page request of a paged list and the body of a stream, and raises `package:http`'s `RequestAbortedException`, unwrapped, never `NetworkTimeoutException`. A call whose token is already cancelled sends nothing. Closing the client (`client.close()`) makes the next call raise `StateError`. Streams that are still open are cancelled.
+
+```dart file
+import 'package:http/http.dart' show RequestAbortedException;
+import 'package:petstore_client/petstore_client.dart';
+
+Future<void> getDefaultsCancelled(Client client) async {
+  final cancellation = CancellationToken();
+  final pending = client.store.getDefaults(
+    GetDefaultsOptions(cancellationToken: cancellation),
+  );
+  cancellation.cancel();
+  try {
+    await pending;
+  } on RequestAbortedException {
+    /* The call was cancelled: nothing more was sent or read. */
+  }
+}
+```
 
 ### Raw responses, timeouts and the request id
 

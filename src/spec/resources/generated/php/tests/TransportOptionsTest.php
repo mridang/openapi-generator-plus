@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PetstoreClient\CancellationToken;
 use PetstoreClient\TransportOptions;
 
 test('bhv options 060 the static builder entry point carries the values set on it and the same defaults as a direct build', function (): void {
@@ -38,6 +39,16 @@ test('bhv options 066 the printable form of transport options shows a proxy url 
     $options = TransportOptions::builder()->proxy('http://proxy.example.com:8080')->build();
 
     expect(print_r($options, true))->toContain('http://proxy.example.com:8080');
+});
+
+test('bhv misc 135 a client-level cancellation token given to the builder is stored on the built transport options', function (): void {
+    $token = new CancellationToken();
+
+    $options = TransportOptions::builder()->cancellationToken($token)->build();
+
+    expect($options->cancellationToken)->toBe($token);
+    expect(TransportOptions::builder()->build()->cancellationToken)->toBeNull();
+    expect($options->__debugInfo())->not->toHaveKey('cancellationToken');
 });
 
 test('bhv options 043 verify ssl defaults to true', function (): void {

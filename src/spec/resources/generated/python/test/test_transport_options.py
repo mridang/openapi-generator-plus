@@ -565,3 +565,13 @@ class TestCredentialHeaderNames:
         assert _is_sensitive_header("Authorization") is True
         assert _is_sensitive_header("Accept") is False
         assert _is_sensitive_header("X-Request-Id") is False
+
+
+def test_bhv_misc_135_the_builder_stores_the_client_level_cancellation_token() -> None:
+    from petstore_client.cancellation_token import CancellationToken
+
+    token = CancellationToken()
+    assert (
+        TransportOptions.builder().cancellation_token(token).build().cancellation_token
+        is token
+    )

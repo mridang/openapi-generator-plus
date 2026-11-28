@@ -8,6 +8,7 @@
 import 'dart:convert';
 
 import '../../api_client.dart';
+import '../../cancellation_token.dart';
 import '../../environment.dart';
 import '../../errors/oauth2_server_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
@@ -271,7 +272,9 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
 
   /// Asynchronously retrieves auth headers with a valid access token.
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
     if (!_tokenObtained) {
       throw StateError('Must call pollForToken() before making API requests');
     }
@@ -280,7 +283,13 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
       'refresh_token': _tokenManager.refreshToken,
       'client_id': _clientId,
     };
-    final token = await _tokenManager.getAccessToken(_refreshUrl, params);
+    final token = await _tokenManager.getAccessToken(
+      _refreshUrl,
+      params,
+      const {},
+      null,
+      cancellationToken,
+    );
     return {'Authorization': 'Bearer $token'};
   }
 

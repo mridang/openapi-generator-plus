@@ -91,6 +91,9 @@ pub use paginator::{Page, Paginator};
 pub use server_sent_event::ServerSentEvent;
 pub use sse_stream::SseStream;
 pub use stream_options::StreamOptions;
+/// The cancellation token taken by `TransportOptionsBuilder::cancellation_token` and
+/// `RequestOptions::cancellation_token`, re-exported so no direct dependency is needed.
+pub use tokio_util::sync::CancellationToken;
 /* The whole SDK error tree, from the root trait down to the OAuth2 and
  * configuration errors, is declared in `errors` and re-exported here. */
 pub use errors::*;

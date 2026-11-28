@@ -73,6 +73,11 @@ import io.ktor.client.plugins.pluginOrNull
  *   that passes it raises [com.example.petstore.errors.ResponseTooLargeException] as soon as the
  *   limit is crossed, and the connection is dropped. A streamed response is read by the caller
  *   and is not bounded by it. `null` (the default) means no limit.
+ * @property cancellationToken A client-level cancellation: cancelling this [kotlinx.coroutines.Job]
+ *   cancels every call of the client that is in flight, and refuses the calls that start
+ *   afterwards, with a [kotlinx.coroutines.CancellationException], never a timeout. It is merged
+ *   with the cancellation of the coroutine that makes the call: either one cancels the call.
+ *   `null` (the default) sets none.
  */
 class TransportOptions private constructor(
     val verifySsl: Boolean,
@@ -88,6 +93,7 @@ class TransportOptions private constructor(
     val maxRetries: Int,
     val idleTimeout: Long?,
     val maxResponseBytes: Long?,
+    val cancellationToken: kotlinx.coroutines.Job?,
 ) {
     companion object {
         /* The proxy URL with any user-info replaced by `***@`, so an error message or a string
@@ -136,6 +142,18 @@ class TransportOptions private constructor(
         private var maxRetries: Int = 2
         private var idleTimeout: Long? = 60_000L
         private var maxResponseBytes: Long? = null
+        private var cancellationToken: kotlinx.coroutines.Job? = null
+
+        /**
+         * See [TransportOptions.cancellationToken].
+         *
+         * @param cancellationToken the client-level cancellation, or `null` for none
+         * @return this builder
+         */
+        fun cancellationToken(cancellationToken: kotlinx.coroutines.Job?): Builder =
+            apply {
+                this.cancellationToken = cancellationToken
+            }
 
         /**
          * Enable or disable TLS certificate verification.
@@ -367,6 +385,7 @@ class TransportOptions private constructor(
                 maxRetries,
                 idleTimeout,
                 maxResponseBytes,
+                cancellationToken,
             )
         }
     }

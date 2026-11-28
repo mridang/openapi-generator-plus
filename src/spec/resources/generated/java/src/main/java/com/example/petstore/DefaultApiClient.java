@@ -471,6 +471,20 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis) {
+    return withClientCancellation(
+        () ->
+            sendStreamingAdmitted(
+                method, url, headers, body, timeoutMillis, maxRetries, idleTimeoutMillis));
+  }
+
+  private ApiStreamResponse sendStreamingAdmitted(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable Integer idleTimeoutMillis) {
     beginRequest();
     boolean handedOver = false;
     PreparedCall call = null;
@@ -493,7 +507,7 @@ public final class DefaultApiClient implements ApiClient {
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       java.util.concurrent.CancellationException cancelled =
-          new java.util.concurrent.CancellationException("request interrupted");
+          new java.util.concurrent.CancellationException("The call was cancelled");
       cancelled.initCause(e);
       throw cancelled;
     } finally {
@@ -865,7 +879,7 @@ public final class DefaultApiClient implements ApiClient {
           || failure.getCause() instanceof InterruptedException) {
         Thread.currentThread().interrupt();
         java.util.concurrent.CancellationException cancelled =
-            new java.util.concurrent.CancellationException("request interrupted");
+            new java.util.concurrent.CancellationException("The call was cancelled");
         cancelled.initCause(failure);
         return cancelled;
       }
@@ -957,17 +971,61 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer maxRetriesOverride) {
     beginRequest();
     try {
-      return sendRequestInFlight(
-          method,
-          url,
-          headers,
-          body,
-          noRedirect,
-          noDefaultHeaders,
-          timeoutOverride,
-          maxRetriesOverride);
+      return withClientCancellation(
+          () ->
+              sendRequestInFlight(
+                  method,
+                  url,
+                  headers,
+                  body,
+                  noRedirect,
+                  noDefaultHeaders,
+                  timeoutOverride,
+                  maxRetriesOverride));
     } finally {
       endRequest();
+    }
+  }
+
+  /**
+   * Runs one call so that cancelling the client-level {@link
+   * TransportOptions#getCancellationToken() cancellation token} interrupts the thread making it,
+   * which is Java's own cancellation: the call then fails with a {@link
+   * java.util.concurrent.CancellationException}. A token that is already cancelled refuses the call
+   * before anything is sent. An interruption the token caused is cleared again when the call ends,
+   * so the caller's thread is left as it was.
+   */
+  private <T> T withClientCancellation(java.util.function.Supplier<T> call) {
+    final CancellationToken token = transportOptions.getCancellationToken();
+    if (token == null) {
+      return call.get();
+    }
+    if (token.isCancelled()) {
+      throw new java.util.concurrent.CancellationException("The call was cancelled");
+    }
+    final Thread caller = Thread.currentThread();
+    final Object lock = new Object();
+    final boolean[] state = {true, false};
+    final Runnable registration =
+        token.onCancel(
+            () -> {
+              synchronized (lock) {
+                if (state[0]) {
+                  state[1] = true;
+                  caller.interrupt();
+                }
+              }
+            });
+    try {
+      return call.get();
+    } finally {
+      registration.run();
+      synchronized (lock) {
+        state[0] = false;
+        if (state[1]) {
+          Thread.interrupted();
+        }
+      }
     }
   }
 
@@ -1076,7 +1134,7 @@ public final class DefaultApiClient implements ApiClient {
        * kept as its cause), never as an SDK error. */
       Thread.currentThread().interrupt();
       java.util.concurrent.CancellationException cancelled =
-          new java.util.concurrent.CancellationException("request interrupted");
+          new java.util.concurrent.CancellationException("The call was cancelled");
       cancelled.initCause(e);
       throw cancelled;
     } finally {

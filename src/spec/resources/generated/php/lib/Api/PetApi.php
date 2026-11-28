@@ -73,6 +73,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param AddPetOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
     public function addPet(\PetstoreClient\Models\Pet $pet, ?AddPetOptions $options = null): \PetstoreClient\Models\Pet
@@ -102,6 +103,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
     public function addPetWithHttpInfo(\PetstoreClient\Models\Pet $pet, ?AddPetOptions $options = null): ApiResult
@@ -138,6 +140,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['apiKeyHeader'], ['petStoreBearer']],
             operationId: 'addPet',
             urlTemplate: '/pet',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -149,6 +152,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return \Ds\Vector<\PetstoreClient\Models\Photo>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function addPetPhotos(int $petId, AddPetPhotosOptions $options): \Ds\Vector
@@ -177,6 +181,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Photo>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function addPetPhotosWithHttpInfo(int $petId, AddPetPhotosOptions $options): ApiResult
@@ -238,6 +243,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'addPetPhotos',
             urlTemplate: '/pet/{petId}/photos',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }
@@ -247,6 +253,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param AddPetTreatmentOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function addPetTreatment(int $petId, \PetstoreClient\Models\PetTreatment $petTreatment, ?AddPetTreatmentOptions $options = null): \PetstoreClient\Models\PetTreatment
     {
@@ -274,6 +281,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetTreatment>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function addPetTreatmentWithHttpInfo(int $petId, \PetstoreClient\Models\PetTreatment $petTreatment, ?AddPetTreatmentOptions $options = null): ApiResult
     {
@@ -328,6 +336,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petstore_auth']],
             operationId: 'addPetTreatment',
             urlTemplate: '/pet/{petId}/treatment',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -338,6 +347,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param AttachPetFilesOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function attachPetFiles(int $petId, AttachPetFilesOptions $options): \PetstoreClient\Models\ApiResponse
     {
@@ -365,6 +375,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\ApiResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function attachPetFilesWithHttpInfo(int $petId, AttachPetFilesOptions $options): ApiResult
     {
@@ -427,6 +438,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'attachPetFiles',
             urlTemplate: '/pet/{petId}/attachments',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }
@@ -437,6 +449,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param DeletePetOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
     public function deletePet(int $petId, ?DeletePetOptions $options = null): void
@@ -450,6 +463,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
     public function deletePetWithHttpInfo(int $petId, ?DeletePetOptions $options = null): ApiResult
@@ -522,6 +536,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['adminBasic'], ['machineAuth']],
             operationId: 'deletePet',
             urlTemplate: '/pet/{petId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -532,6 +547,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param DownloadPetDocumentOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function downloadPetDocument(int $petId, int $documentId, ?DownloadPetDocumentOptions $options = null): ByteStream
@@ -560,6 +576,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<ByteStream>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function downloadPetDocumentWithHttpInfo(int $petId, int $documentId, ?DownloadPetDocumentOptions $options = null): ApiResult
@@ -633,6 +650,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'downloadPetDocument',
             urlTemplate: '/pet/{petId}/documents/{documentId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -644,6 +662,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return \Ds\Vector<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function findPetsBornOn(\DateTime $bornOn, ?FindPetsBornOnOptions $options = null): \Ds\Vector
     {
@@ -672,6 +691,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function findPetsBornOnWithHttpInfo(\DateTime $bornOn, ?FindPetsBornOnOptions $options = null): ApiResult
     {
@@ -726,6 +746,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'findPetsBornOn',
             urlTemplate: '/pet/born-on/{bornOn}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -736,6 +757,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return \Ds\Vector<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @deprecated This operation is deprecated.
      * @see https://example.com/docs/filtering Find out more about filtering
@@ -766,6 +788,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @deprecated This operation is deprecated.
      */
@@ -848,6 +871,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'findPetsByStatus',
             urlTemplate: '/pet/findByStatus',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -857,6 +881,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetExternalPetInfoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getExternalPetInfo(int $petId, ?GetExternalPetInfoServer $server = null, ?GetExternalPetInfoOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -884,6 +909,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getExternalPetInfoWithHttpInfo(int $petId, ?GetExternalPetInfoServer $server = null, ?GetExternalPetInfoOptions $options = null): ApiResult
     {
@@ -944,6 +970,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getExternalPetInfo',
             urlTemplate: '/pet/{petId}/external',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -953,6 +980,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetMultiServerPetInfoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getMultiServerPetInfo(int $petId, ?GetMultiServerPetInfoServer $server = null, ?GetMultiServerPetInfoOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -980,6 +1008,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getMultiServerPetInfoWithHttpInfo(int $petId, ?GetMultiServerPetInfoServer $server = null, ?GetMultiServerPetInfoOptions $options = null): ApiResult
     {
@@ -1040,6 +1069,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getMultiServerPetInfo',
             urlTemplate: '/pet/{petId}/multi',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1050,6 +1080,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetPetAvatarOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetAvatar(int $petId, ?GetPetAvatarOptions $options = null): ByteStream
@@ -1078,6 +1109,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<ByteStream>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetAvatarWithHttpInfo(int $petId, ?GetPetAvatarOptions $options = null): ApiResult
@@ -1132,6 +1164,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetAvatar',
             urlTemplate: '/pet/{petId}/avatar',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1142,6 +1175,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetPetAvatarThumbnailOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetAvatarThumbnail(int $petId, ?GetPetAvatarThumbnailOptions $options = null): string
@@ -1170,6 +1204,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<string>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetAvatarThumbnailWithHttpInfo(int $petId, ?GetPetAvatarThumbnailOptions $options = null): ApiResult
@@ -1225,6 +1260,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetAvatarThumbnail',
             urlTemplate: '/pet/{petId}/avatar/thumbnail',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1238,6 +1274,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetPetByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      * @deprecated This operation is deprecated.
@@ -1269,6 +1306,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      * @deprecated This operation is deprecated.
@@ -1332,6 +1370,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetById',
             urlTemplate: '/pet/{petId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1341,6 +1380,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetPetByNameOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getPetByName(string $name, GetPetByNameOptions $options): \PetstoreClient\Models\Pet
     {
@@ -1368,6 +1408,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getPetByNameWithHttpInfo(string $name, GetPetByNameOptions $options): ApiResult
     {
@@ -1446,6 +1487,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetByName',
             urlTemplate: '/pet/byName/{name}',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }
@@ -1455,6 +1497,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetPetByNoteOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getPetByNote(GetPetByNoteOptions $options): \PetstoreClient\Models\Pet
     {
@@ -1482,6 +1525,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getPetByNoteWithHttpInfo(GetPetByNoteOptions $options): ApiResult
     {
@@ -1534,6 +1578,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetByNote',
             urlTemplate: '/pet/byNote',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }
@@ -1544,6 +1589,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetPetPassportOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetPassport(int $petId, ?GetPetPassportOptions $options = null): \PetstoreClient\Models\PetPassport
@@ -1572,6 +1618,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetPassport>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetPassportWithHttpInfo(int $petId, ?GetPetPassportOptions $options = null): ApiResult
@@ -1627,6 +1674,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetPassport',
             urlTemplate: '/pet/{petId}/passport',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1637,6 +1685,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetPetPhotoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetPhoto(int $petId, int $photoId, ?GetPetPhotoOptions $options = null): ByteStream
@@ -1665,6 +1714,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<ByteStream>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetPhotoWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoOptions $options = null): ApiResult
@@ -1738,6 +1788,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetPhoto',
             urlTemplate: '/pet/{petId}/photos/{photoId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1752,6 +1803,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetPetSummaryOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetSummary(int $petId, \DateTime $asOf, GetPetSummaryOptions $options): string
@@ -1781,6 +1833,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<string>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function getPetSummaryWithHttpInfo(int $petId, \DateTime $asOf, GetPetSummaryOptions $options): ApiResult
@@ -1884,6 +1937,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetSummary',
             urlTemplate: '/pet/{petId}/summary/{asOf}',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }
@@ -1893,6 +1947,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetPetTagOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getPetTag(int $petId, string $tagName, ?GetPetTagOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -1920,6 +1975,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getPetTagWithHttpInfo(int $petId, string $tagName, ?GetPetTagOptions $options = null): ApiResult
     {
@@ -2099,6 +2155,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getPetTag',
             urlTemplate: '/pet/{petId}/tag/{tagName}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2108,6 +2165,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param GetStagingPetInfoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getStagingPetInfo(int $petId, ?GetStagingPetInfoServer $server = null, ?GetStagingPetInfoOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -2135,6 +2193,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getStagingPetInfoWithHttpInfo(int $petId, ?GetStagingPetInfoServer $server = null, ?GetStagingPetInfoOptions $options = null): ApiResult
     {
@@ -2195,6 +2254,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getStagingPetInfo',
             urlTemplate: '/pet/{petId}/staging',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2204,6 +2264,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param ListPetArchiveOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetArchive(?ListPetArchiveOptions $options = null): \PetstoreClient\Models\PetArchivePage
     {
@@ -2231,6 +2292,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetArchivePage>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetArchiveWithHttpInfo(?ListPetArchiveOptions $options = null): ApiResult
     {
@@ -2277,6 +2339,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetArchive',
             urlTemplate: '/pet/archive',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2286,6 +2349,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param ListPetCatalogOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetCatalog(?ListPetCatalogOptions $options = null): \PetstoreClient\Models\PetCatalogPage
     {
@@ -2313,6 +2377,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetCatalogPage>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetCatalogWithHttpInfo(?ListPetCatalogOptions $options = null): ApiResult
     {
@@ -2370,6 +2435,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetCatalog',
             urlTemplate: '/pet/catalog',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2389,6 +2455,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when a response body cannot be decoded
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
+     * @throws \PetstoreClient\CancelledException when a page request is cancelled
      */
     public function listPetCatalogPages(?ListPetCatalogOptions $options = null): Paginator
     {
@@ -2411,6 +2478,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param ListPetEventsOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetEvents(?ListPetEventsOptions $options = null): \PetstoreClient\Models\PetEventPage
     {
@@ -2438,6 +2506,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetEventPage>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetEventsWithHttpInfo(?ListPetEventsOptions $options = null): ApiResult
     {
@@ -2484,6 +2553,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetEvents',
             urlTemplate: '/pet/events',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2503,6 +2573,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when a response body cannot be decoded
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
+     * @throws \PetstoreClient\CancelledException when a page request is cancelled
      */
     public function listPetEventsPages(?ListPetEventsOptions $options = null): Paginator
     {
@@ -2526,6 +2597,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return \Ds\Vector<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetFeed(?ListPetFeedOptions $options = null): \Ds\Vector
     {
@@ -2553,6 +2625,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetFeedWithHttpInfo(?ListPetFeedOptions $options = null): ApiResult
     {
@@ -2613,6 +2686,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetFeed',
             urlTemplate: '/pet/feed',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2631,6 +2705,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when a response body cannot be decoded
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
+     * @throws \PetstoreClient\CancelledException when a page request is cancelled
      */
     public function listPetFeedPages(?ListPetFeedOptions $options = null): Paginator
     {
@@ -2652,6 +2727,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param ListPetMatchesOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetMatches(?ListPetMatchesOptions $options = null): \PetstoreClient\Models\PetMatchPage
     {
@@ -2679,6 +2755,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetMatchPage>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetMatchesWithHttpInfo(?ListPetMatchesOptions $options = null): ApiResult
     {
@@ -2725,6 +2802,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetMatches',
             urlTemplate: '/pet/matches',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2734,6 +2812,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param ListPetNextUrlOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetNextUrl(?ListPetNextUrlOptions $options = null): \PetstoreClient\Models\PetNextUrlPage
     {
@@ -2761,6 +2840,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetNextUrlPage>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetNextUrlWithHttpInfo(?ListPetNextUrlOptions $options = null): ApiResult
     {
@@ -2821,6 +2901,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetNextUrl',
             urlTemplate: '/pet/next',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2839,6 +2920,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when a response body cannot be decoded
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
+     * @throws \PetstoreClient\CancelledException when a page request is cancelled
      */
     public function listPetNextUrlPages(?ListPetNextUrlOptions $options = null): Paginator
     {
@@ -2861,6 +2943,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param ListPetNotesOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetNotes(?ListPetNotesOptions $options = null): \PetstoreClient\Models\PetNotePage
     {
@@ -2888,6 +2971,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetNotePage>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetNotesWithHttpInfo(?ListPetNotesOptions $options = null): ApiResult
     {
@@ -2934,6 +3018,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetNotes',
             urlTemplate: '/pet/notes',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2953,6 +3038,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when a response body cannot be decoded
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
+     * @throws \PetstoreClient\CancelledException when a page request is cancelled
      */
     public function listPetNotesPages(?ListPetNotesOptions $options = null): Paginator
     {
@@ -2975,6 +3061,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param ListPetOffsetsOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetOffsets(?ListPetOffsetsOptions $options = null): \PetstoreClient\Models\PetOffsetPage
     {
@@ -3002,6 +3089,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetOffsetPage>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetOffsetsWithHttpInfo(?ListPetOffsetsOptions $options = null): ApiResult
     {
@@ -3059,6 +3147,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetOffsets',
             urlTemplate: '/pet/offsets',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -3078,6 +3167,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when a response body cannot be decoded
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
+     * @throws \PetstoreClient\CancelledException when a page request is cancelled
      */
     public function listPetOffsetsPages(?ListPetOffsetsOptions $options = null): Paginator
     {
@@ -3100,6 +3190,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param ListPetPageNumbersOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetPageNumbers(?ListPetPageNumbersOptions $options = null): \PetstoreClient\Models\PetPageNumberPage
     {
@@ -3127,6 +3218,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetPageNumberPage>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetPageNumbersWithHttpInfo(?ListPetPageNumbersOptions $options = null): ApiResult
     {
@@ -3184,6 +3276,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetPageNumbers',
             urlTemplate: '/pet/pages',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -3203,6 +3296,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when a response body cannot be decoded
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
+     * @throws \PetstoreClient\CancelledException when a page request is cancelled
      */
     public function listPetPageNumbersPages(?ListPetPageNumbersOptions $options = null): Paginator
     {
@@ -3225,6 +3319,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param ListPetsAfterOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetsAfter(?ListPetsAfterOptions $options = null): \PetstoreClient\Models\PetAfterPage
     {
@@ -3252,6 +3347,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\PetAfterPage>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listPetsAfterWithHttpInfo(?ListPetsAfterOptions $options = null): ApiResult
     {
@@ -3309,6 +3405,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBearer']],
             operationId: 'listPetsAfter',
             urlTemplate: '/pet/after',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -3328,6 +3425,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when a response body cannot be decoded
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
+     * @throws \PetstoreClient\CancelledException when a page request is cancelled
      */
     public function listPetsAfterPages(?ListPetsAfterOptions $options = null): Paginator
     {
@@ -3352,6 +3450,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (image/jpeg)
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function setPetAvatar(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarOptions $options = null, ?string $requestContentType = null): void
@@ -3365,6 +3464,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function setPetAvatarWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarOptions $options = null, ?string $requestContentType = null): ApiResult
@@ -3431,6 +3531,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'setPetAvatar',
             urlTemplate: '/pet/{petId}/avatar',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -3441,6 +3542,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param SetPetAvatarThumbnailOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function setPetAvatarThumbnail(int $petId, \PetstoreClient\Models\SetPetAvatarThumbnailRequest $setPetAvatarThumbnailRequest, ?SetPetAvatarThumbnailOptions $options = null): void
@@ -3453,6 +3555,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function setPetAvatarThumbnailWithHttpInfo(int $petId, \PetstoreClient\Models\SetPetAvatarThumbnailRequest $setPetAvatarThumbnailRequest, ?SetPetAvatarThumbnailOptions $options = null): ApiResult
@@ -3508,6 +3611,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'setPetAvatarThumbnail',
             urlTemplate: '/pet/{petId}/avatar/thumbnail',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -3518,6 +3622,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param SetPetPreferencesOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function setPetPreferences(int $petId, SetPetPreferencesOptions $options): \PetstoreClient\Models\ApiResponse
@@ -3546,6 +3651,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\ApiResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function setPetPreferencesWithHttpInfo(int $petId, SetPetPreferencesOptions $options): ApiResult
@@ -3644,6 +3750,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'setPetPreferences',
             urlTemplate: '/pet/{petId}/preferences',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }
@@ -3655,6 +3762,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param UpdatePetOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
@@ -3686,6 +3794,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\Pet>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
@@ -3742,6 +3851,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'updatePet',
             urlTemplate: '/pet/{petId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -3752,6 +3862,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param UploadPetCertificateOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function uploadPetCertificate(int $petId, UploadPetCertificateOptions $options): \PetstoreClient\Models\ApiResponse
@@ -3780,6 +3891,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\ApiResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function uploadPetCertificateWithHttpInfo(int $petId, UploadPetCertificateOptions $options): ApiResult
@@ -3836,6 +3948,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'uploadPetCertificate',
             urlTemplate: '/pet/{petId}/certificate',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }
@@ -3847,6 +3960,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (multipart/form-data)
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function uploadPetDocument(int $petId, UploadPetDocumentOptions $options, ?string $requestContentType = null): \PetstoreClient\Models\ApiResponse
@@ -3876,6 +3990,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @return ApiResult<\PetstoreClient\Models\ApiResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function uploadPetDocumentWithHttpInfo(int $petId, UploadPetDocumentOptions $options, ?string $requestContentType = null): ApiResult
@@ -3960,6 +4075,7 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'uploadPetDocument',
             urlTemplate: '/pet/{petId}/documents',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }

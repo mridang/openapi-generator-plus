@@ -168,6 +168,7 @@ from petstore_client.api.store_api import StoreApiProtocol as StoreApiProtocol
 # import ApiClient
 from petstore_client.api_client import ApiClient as ApiClient
 from petstore_client.body_source import BodySource as BodySource
+from petstore_client.cancellation_token import CancellationToken as CancellationToken
 from petstore_client.byte_stream import ByteStream as ByteStream
 from petstore_client.json_lines_stream import JsonLinesStream as JsonLinesStream
 from petstore_client.server_sent_event import ServerSentEvent as ServerSentEvent

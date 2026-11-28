@@ -22,12 +22,14 @@ class ListPetNotesOptions
      * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
      * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name
      * @param int|null $maxRetries Retries after a transient failure for this call; replaces the transport retry count
+     * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
     public function __construct(
         public readonly ?string $pos = null,
         public readonly ?int $timeout = null,
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,
+        public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(
@@ -43,7 +45,7 @@ class ListPetNotesOptions
 
     /**
      * Returns a copy of these options with another value for the cursor parameter: the same value for
-     * every other parameter, the same timeout, retry count and headers. A paged list uses it to send each
+     * every other parameter, the same timeout, retry count, headers and cancellation. A paged list uses it to send each
      * page with its own cursor.
      *
      * @param string|null $cursor the cursor of the page to request, or null for the first
@@ -55,6 +57,7 @@ class ListPetNotesOptions
             timeout: $this->timeout,
             headers: $this->headers,
             maxRetries: $this->maxRetries,
+            cancellationToken: $this->cancellationToken,
         );
     }
 }

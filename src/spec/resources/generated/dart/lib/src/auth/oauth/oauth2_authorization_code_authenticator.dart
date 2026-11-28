@@ -10,6 +10,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import '../../api_client.dart';
+import '../../cancellation_token.dart';
 import '../../environment.dart';
 import '../../value_serializer.dart';
 import '../base_authenticator.dart';
@@ -212,7 +213,9 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
 
   /// Asynchronously retrieves auth headers with a valid access token.
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
     if (!_tokenExchanged) {
       throw StateError('Must call exchangeCode() before making API requests');
     }
@@ -226,7 +229,13 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
       'client_secret': _clientSecret,
     };
 
-    final token = await _tokenManager.getAccessToken(_refreshUrl, params);
+    final token = await _tokenManager.getAccessToken(
+      _refreshUrl,
+      params,
+      const {},
+      null,
+      cancellationToken,
+    );
     return {'Authorization': 'Bearer $token'};
   }
 

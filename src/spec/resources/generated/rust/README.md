@@ -108,9 +108,12 @@ a call.
 
 ### Cancellation
 
-The SDK adds no cancellation parameter and no client signal: a call is cancelled
-the way every async Rust call is, by dropping its future, or by wrapping it in
-`tokio::time::timeout` or `tokio::select!`. To bound how long a call can take
+A call is cancelled the way every async Rust call is, by dropping its future, or
+by wrapping it in `tokio::time::timeout` or `tokio::select!`. A
+`CancellationToken` (re-exported from tokio-util) set with
+`TransportOptionsBuilder::cancellation_token` cancels every call of the client:
+a call in flight fails with `CancelledError` ("The call was cancelled") and a
+call that starts after the cancel sends nothing. To bound how long a call can take
 without that, set the request timeout on `TransportOptions`; a call that
 exceeds it fails with `NetworkTimeoutError`. Cancellation is never reported as
 `NetworkTimeoutError`.

@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../../cancellation_token.dart';
+
 import '../../models/swatch.dart';
 
 /// Options for the uploadPetDocument operation.
@@ -31,6 +33,13 @@ class UploadPetDocumentOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `package:http`'s
+  /// `RequestAbortedException`. Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const UploadPetDocumentOptions({
     required this.file,
     this.documentType,
@@ -42,5 +51,6 @@ class UploadPetDocumentOptions {
     this.timeout,
     this.headers,
     this.maxRetries,
+    this.cancellationToken,
   });
 }

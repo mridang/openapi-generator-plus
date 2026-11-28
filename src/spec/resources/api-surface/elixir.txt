@@ -232,6 +232,7 @@
 @callback PetstoreClient.ApiClient.send_request(client :: struct(), method :: atom(), url :: String.t(), headers :: %{optional(String.t()) => String.t()}, body :: term() | nil, opts :: keyword()) :: PetstoreClient.ApiHttpResponse.t()
 @callback PetstoreClient.ApiClient.send_streaming(client :: struct(), method :: atom(), url :: String.t(), headers :: %{optional(String.t()) => String.t()}, body :: term() | nil, opts :: keyword()) :: PetstoreClient.ApiStreamResponse.t()
 @callback PetstoreClient.Auth.Authenticator.auth_headers(term()) :: %{optional(String.t()) => String.t()}
+@callback PetstoreClient.Auth.Authenticator.auth_headers(term(), keyword()) :: %{optional(String.t()) => String.t()}
 @callback PetstoreClient.Auth.Authenticator.cookie_params(term()) :: %{optional(String.t()) => String.t()}
 @callback PetstoreClient.Auth.Authenticator.host(term()) :: String.t()
 @callback PetstoreClient.Auth.Authenticator.query_params(term()) :: %{optional(String.t()) => String.t()}
@@ -352,11 +353,13 @@
 @type PetstoreClient.CallHook.t() :: module() | {module(), term()}
 @type PetstoreClient.CallInfo.t() :: %PetstoreClient.CallInfo{method: String.t(), operation_id: String.t(), server_address: String.t(), url: String.t(), url_template: String.t()}
 @type PetstoreClient.CallOutcome.t() :: %PetstoreClient.CallOutcome{error: Exception.t() | {:exit, term()} | {:throw, term()} | nil, headers: %{optional(String.t()) => String.t()} | nil, status_code: non_neg_integer()}
+@type PetstoreClient.CancellationToken.t() :: %PetstoreClient.CancellationToken{ref: :atomics.atomics_ref()}
 @type PetstoreClient.Client.t() :: %PetstoreClient.Client{api_client: PetstoreClient.DefaultApiClient.t(), authenticator: term() | nil, pet: PetstoreClient.Api.PetApi.t(), problems: PetstoreClient.Api.ProblemsApi.t(), schemes: %{optional(String.t()) => term()}, store: PetstoreClient.Api.StoreApi.t()}
 @type PetstoreClient.Configuration.t() :: %PetstoreClient.Configuration{base_url: String.t(), call_hook: PetstoreClient.CallHook.t() | nil, default_headers: %{optional(String.t()) => String.t()}, validate_constraints: boolean()}
 @type PetstoreClient.Errors.ApiError.t() :: %PetstoreClient.Errors.ApiError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: %{optional(String.t()) => String.t()} | nil, status_code: integer() | nil}
 @type PetstoreClient.Errors.BadGatewayError.t() :: %PetstoreClient.Errors.BadGatewayError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: map() | nil, status_code: integer()}
 @type PetstoreClient.Errors.BadRequestError.t() :: %PetstoreClient.Errors.BadRequestError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: map() | nil, status_code: integer()}
+@type PetstoreClient.Errors.CancelledError.t() :: %PetstoreClient.Errors.CancelledError{__exception__: true, message: String.t()}
 @type PetstoreClient.Errors.ClientError.t() :: %PetstoreClient.Errors.ClientError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: map() | nil, status_code: integer() | nil}
 @type PetstoreClient.Errors.ConflictError.t() :: %PetstoreClient.Errors.ConflictError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: map() | nil, status_code: integer()}
 @type PetstoreClient.Errors.ForbiddenError.t() :: %PetstoreClient.Errors.ForbiddenError{__exception__: true, cause: Exception.t() | nil, error_body: term() | nil, message: String.t(), request_method: String.t() | nil, request_path: String.t() | nil, response_body: String.t() | nil, response_headers: map() | nil, status_code: integer()}
@@ -495,9 +498,9 @@
 @type PetstoreClient.ServerSentEvent.t() :: %PetstoreClient.ServerSentEvent{data: term(), event: String.t(), id: String.t() | nil, raw: String.t(), retry: non_neg_integer() | nil}
 @type PetstoreClient.ServerVariable.t() :: %PetstoreClient.ServerVariable{default_value: String.t(), description: String.t() | nil, enum_values: [String.t()]}
 @type PetstoreClient.SseStream.t() :: %PetstoreClient.SseStream{cell: term(), config: map(), counters: :atomics.atomics_ref(), headers: %{optional(String.t()) => String.t()}, status_code: integer()}
-@type PetstoreClient.StreamBody.spec() :: %{req: term(), options: keyword(), method: atom(), idle_timeout: pos_integer() | nil, owners: term()}
+@type PetstoreClient.StreamBody.spec() :: %{:req => term(), :options => keyword(), :method => atom(), :idle_timeout => pos_integer() | nil, :owners => term(), optional(:cancellation_token) => [PetstoreClient.CancellationToken.t()]}
 @type PetstoreClient.StreamBody.t() :: %PetstoreClient.StreamBody{owner: pid()}
-@type PetstoreClient.TransportOptions.t() :: %PetstoreClient.TransportOptions{ca_cert_path: String.t() | nil, default_headers: %{optional(String.t()) => String.t()}, follow_redirects: boolean(), idle_timeout: pos_integer() | nil, inject_request_id: boolean(), max_redirects: non_neg_integer() | nil, max_response_bytes: pos_integer() | nil, max_retries: non_neg_integer(), proxy: String.t() | nil, req_options: keyword(), timeout: non_neg_integer() | nil, user_agent: String.t() | nil, verify_ssl: boolean()}
+@type PetstoreClient.TransportOptions.t() :: %PetstoreClient.TransportOptions{ca_cert_path: String.t() | nil, cancellation_token: PetstoreClient.CancellationToken.t() | nil, default_headers: %{optional(String.t()) => String.t()}, follow_redirects: boolean(), idle_timeout: pos_integer() | nil, inject_request_id: boolean(), max_redirects: non_neg_integer() | nil, max_response_bytes: pos_integer() | nil, max_retries: non_neg_integer(), proxy: String.t() | nil, req_options: keyword(), timeout: non_neg_integer() | nil, user_agent: String.t() | nil, verify_ssl: boolean()}
 def PetstoreClient.AnyOfComposite.get/2 (t(), atom()) :: term()
 def PetstoreClient.Api.BaseApi.build_collection_param/2 ([term()], atom()) :: String.t() | [String.t()]
 def PetstoreClient.Api.BaseApi.invoke_api/12 (state(), atom(), String.t(), map() | [{String.t(), term()}], map(), term(), [String.t()] | nil, String.t() | nil, return_type(), map() | :"$openapi_generator_plus_no_auth$" | nil, keyword(), %{optional(String.t()) => module()}) :: {:ok, term()} | {:error, Exception.t()}
@@ -824,6 +827,9 @@ def PetstoreClient.ByteStream.new/4 (integer(), %{optional(String.t()) => String
 def PetstoreClient.ByteStream.read_all!/1 (t()) :: binary()
 def PetstoreClient.ByteStream.read_all/1 (t()) :: {:ok, binary()} | {:error, Exception.t()}
 def PetstoreClient.CallHook.chain/1 ([t()]) :: {module(), [t()]}
+def PetstoreClient.CancellationToken.cancel/1 (t()) :: :ok
+def PetstoreClient.CancellationToken.cancelled?/1 (t()) :: boolean()
+def PetstoreClient.CancellationToken.new/0 () :: t()
 def PetstoreClient.Client.close/1 (t()) :: :ok
 def PetstoreClient.Client.new/4 (term() | nil, PetstoreClient.TransportOptions.t() | nil, keyword(), keyword()) :: t()
 def PetstoreClient.Client.with_authenticator/3 (term(), PetstoreClient.TransportOptions.t() | nil, keyword()) :: t()
@@ -1526,7 +1532,7 @@ def PetstoreClient.SseStream.close/1 (t()) :: :ok
 def PetstoreClient.SseStream.open/3 ((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) :: {:ok, t()} | {:error, Exception.t()}
 def PetstoreClient.StreamBody.cancel_all/1 (term()) :: :ok
 def PetstoreClient.StreamBody.close/1 (t()) :: :ok
-def PetstoreClient.StreamBody.open/2 (spec(), integer() | nil) :: {:ok, integer(), map(), t()} | {:error, Exception.t()} | :timeout
+def PetstoreClient.StreamBody.open/2 (spec(), integer() | nil) :: {:ok, integer(), map(), t()} | {:error, Exception.t()} | :timeout | :cancelled
 def PetstoreClient.StreamBody.read/1 (t()) :: {:chunk, binary()} | :done | {:error, Exception.t()}
 def PetstoreClient.TraceContextUtil.inject_trace_context/1 (%{optional(String.t()) => String.t()}) :: %{optional(String.t()) => String.t()}
 def PetstoreClient.TransportOptions.new/1 (keyword()) :: t()
@@ -1689,12 +1695,14 @@ defmodule PetstoreClient.ByteStream
 defmodule PetstoreClient.CallHook
 defmodule PetstoreClient.CallInfo
 defmodule PetstoreClient.CallOutcome
+defmodule PetstoreClient.CancellationToken
 defmodule PetstoreClient.Client
 defmodule PetstoreClient.Configuration
 defmodule PetstoreClient.DefaultApiClient
 defmodule PetstoreClient.Errors.ApiError
 defmodule PetstoreClient.Errors.BadGatewayError
 defmodule PetstoreClient.Errors.BadRequestError
+defmodule PetstoreClient.Errors.CancelledError
 defmodule PetstoreClient.Errors.ClientError
 defmodule PetstoreClient.Errors.ConflictError
 defmodule PetstoreClient.Errors.ForbiddenError
@@ -1878,12 +1886,14 @@ defstruct PetstoreClient.BodySource [:kind, :length, :replayable, :source]
 defstruct PetstoreClient.ByteStream [:closer, :counters, :headers, :source, :status_code]
 defstruct PetstoreClient.CallInfo [:method, :operation_id, :server_address, :url, :url_template]
 defstruct PetstoreClient.CallOutcome [:error, :headers, :status_code]
+defstruct PetstoreClient.CancellationToken [:ref]
 defstruct PetstoreClient.Client [:api_client, :authenticator, :pet, :problems, :schemes, :store]
 defstruct PetstoreClient.Configuration [:base_url, :call_hook, :default_headers, :validate_constraints]
 defstruct PetstoreClient.DefaultApiClient [:base_req, :closed, :owners, :proxy_auth_header, :transport_options]
 defstruct PetstoreClient.Errors.ApiError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.Errors.BadGatewayError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.Errors.BadRequestError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
+defstruct PetstoreClient.Errors.CancelledError [:__exception__, :message]
 defstruct PetstoreClient.Errors.ClientError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.Errors.ConflictError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.Errors.ForbiddenError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
@@ -1948,4 +1958,4 @@ defstruct PetstoreClient.ServerSentEvent [:data, :event, :id, :raw, :retry]
 defstruct PetstoreClient.ServerVariable [:default_value, :description, :enum_values]
 defstruct PetstoreClient.SseStream [:cell, :config, :counters, :headers, :status_code]
 defstruct PetstoreClient.StreamBody [:owner]
-defstruct PetstoreClient.TransportOptions [:ca_cert_path, :default_headers, :follow_redirects, :idle_timeout, :inject_request_id, :max_redirects, :max_response_bytes, :max_retries, :proxy, :req_options, :timeout, :user_agent, :verify_ssl]
+defstruct PetstoreClient.TransportOptions [:ca_cert_path, :cancellation_token, :default_headers, :follow_redirects, :idle_timeout, :inject_request_id, :max_redirects, :max_response_bytes, :max_retries, :proxy, :req_options, :timeout, :user_agent, :verify_ssl]

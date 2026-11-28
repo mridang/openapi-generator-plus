@@ -6,6 +6,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   alias __MODULE__.CapturingApiClient
   alias __MODULE__.CapturingBodyApiClient
   alias __MODULE__.CapturingHeadersApiClient
+  alias __MODULE__.ContextAuthenticator
   alias __MODULE__.CountingAuthenticator
   alias __MODULE__.EmptyBinaryApiClient
   alias __MODULE__.EmptyJsonApiClient
@@ -41,6 +42,30 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     @impl true
     def cookie_params(%__MODULE__{} = self), do: self.cookies || %{}
+  end
+
+  # Takes the call context (`auth_headers/2`) and reports the cancellation token
+  # it got and a value of the caller's process to `pid`.
+  defmodule ContextAuthenticator do
+    use PetstoreClient.Auth.BaseAuthenticator
+
+    defstruct [:pid]
+
+    @impl true
+    def host(_self), do: "https://api.example.com"
+
+    @impl true
+    def auth_headers(%__MODULE__{} = self), do: auth_headers(self, [])
+
+    @impl true
+    def auth_headers(%__MODULE__{pid: pid}, context) do
+      send(
+        pid,
+        {:auth_context, Keyword.get(context, :cancellation_token), Process.get(:caller_marker)}
+      )
+
+      %{"X-Context" => "from-context"}
+    end
   end
 
   # Answers every request itself and records `{url, headers}` of each, so a test
@@ -7141,6 +7166,49 @@ defmodule PetstoreClient.Api.BaseApiTest do
            "the cancelled iteration stopped without a result or an error"
 
     assert_receive :client_gone, 5_000
+  end
+
+  test "bhv misc 035 a call whose cancellation already happened before it starts is refused with the cancellation error, not a timeout" do
+    server = paged_server(fn _request, _hit -> ok(pet_json("never")) end)
+    token = PetstoreClient.CancellationToken.new()
+    :ok = PetstoreClient.CancellationToken.cancel(token)
+
+    assert {:error, %PetstoreClient.Errors.CancelledError{}} =
+             server
+             |> pet_api()
+             |> PetstoreClient.Api.PetApi.get_pet_by_id(1, nil, cancellation_token: token)
+  end
+
+  test "bhv misc 152 a call on a client whose cancellation already happened is refused at once and sends no request" do
+    server = paged_server(fn _request, _hit -> ok(pet_json("never")) end)
+    token = PetstoreClient.CancellationToken.new()
+    :ok = PetstoreClient.CancellationToken.cancel(token)
+    api = pet_api(server, max_retries: 0, cancellation_token: token)
+
+    assert {:error, %PetstoreClient.Errors.CancelledError{}} =
+             PetstoreClient.Api.PetApi.get_pet_by_id(api, 1)
+
+    assert RawServer.hits(server) == 0
+  end
+
+  test "bhv misc 061 an authenticator asked during a call gets the call's cancellation and the caller's context, and its headers are sent" do
+    client = answering(200)
+    authenticator = %ContextAuthenticator{pid: self()}
+
+    state = %{
+      config: PetstoreClient.Configuration.new(base_url: "https://api.example.com"),
+      api_client: client,
+      authenticator: authenticator
+    }
+
+    token = PetstoreClient.CancellationToken.new()
+    Process.put(:caller_marker, "caller-marker")
+
+    assert {:ok, _} = get_thing_with(state, cancellation_token: token)
+
+    assert_received {:auth_context, ^token, "caller-marker"}
+    assert [{_url, headers}] = ScriptedApiClient.requests(client)
+    assert headers["X-Context"] == "from-context"
   end
 
   test "bhv pagination 020 iterating a second time starts again from the starting position" do

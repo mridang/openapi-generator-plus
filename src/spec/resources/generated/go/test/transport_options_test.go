@@ -10,6 +10,7 @@
 package petstore_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -1108,5 +1109,17 @@ func TestBhvMisc134_TransportOptions_AZeroTimeoutIsRefusedAtBuildAsAnArgumentErr
 	_, err := petstore.NewTransportOptionsBuilder().Timeout(&zero).Build()
 	if !errors.Is(err, petstore.ErrInvalidTimeout) {
 		t.Fatalf("expected ErrInvalidTimeout for a zero timeout, got %v", err)
+	}
+}
+
+func TestBhvMisc135_TransportOptions_TheBuilderStoresTheClientLevelContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	opts, err := petstore.NewTransportOptionsBuilder().Context(ctx).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if opts.Context() != ctx {
+		t.Errorf("expected the builder to store the client-level context")
 	}
 }

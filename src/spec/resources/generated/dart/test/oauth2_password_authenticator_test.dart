@@ -33,6 +33,7 @@ class _FakeApiClient implements ApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async {
     lastUrl = url;
     urls.add(url);

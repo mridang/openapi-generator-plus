@@ -31,6 +31,9 @@ namespace PetstoreClient;
  */
 final class TransportOptionsBuilder
 {
+    /** @var CancellationToken|null Cancels every call sent through the built transport. */
+    private ?CancellationToken $cancellationToken = null;
+
     /** @var bool Whether TLS certificate verification is enabled. */
     private bool $verifySsl = true;
 
@@ -247,6 +250,20 @@ final class TransportOptionsBuilder
     }
 
     /**
+     * Set the client-level cancellation: cancelling the token cancels every call sent through the
+     * built transport, the one in flight and every later one. A call that also has a token of its
+     * own is cancelled by either. By default there is none.
+     *
+     * @param CancellationToken|null $cancellationToken the token, or null for none
+     * @return self this builder
+     */
+    public function cancellationToken(?CancellationToken $cancellationToken): self
+    {
+        $this->cancellationToken = $cancellationToken;
+        return $this;
+    }
+
+    /**
      * Build and return an immutable TransportOptions instance.
      *
      * @return TransportOptions the configured transport options
@@ -266,6 +283,7 @@ final class TransportOptionsBuilder
             maxRetries: $this->maxRetries,
             idleTimeout: $this->idleTimeout,
             maxResponseBytes: $this->maxResponseBytes,
+            cancellationToken: $this->cancellationToken,
         );
     }
 }

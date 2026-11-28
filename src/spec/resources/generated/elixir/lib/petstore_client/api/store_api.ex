@@ -761,7 +761,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -831,11 +831,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def create_account_with_http_info(%__MODULE__{} = api, account, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -887,7 +887,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -950,11 +950,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def delete_order_with_http_info(%__MODULE__{} = api, order_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -1011,11 +1011,18 @@ defmodule PetstoreClient.Api.StoreApi do
 
   defp export_orders_open(%__MODULE__{} = api, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :idle_timeout])
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :cancellation_token,
+        :idle_timeout
+      ])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -1062,7 +1069,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
 
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers` and `:max_retries`, and the stream settings `:idle_timeout`, `:max_event_bytes`.
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_event_bytes`.
 
   ## Returns
 
@@ -1078,7 +1085,14 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def export_orders_stream(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     _ =
-      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :idle_timeout, :max_event_bytes])
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :cancellation_token,
+        :idle_timeout,
+        :max_event_bytes
+      ])
 
     PetstoreClient.JsonLinesStream.open(
       fn request_opts -> export_orders_open(api, options, request_opts) end,
@@ -1115,7 +1129,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -1178,11 +1192,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_audit_trail_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -1224,7 +1238,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -1294,11 +1308,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_by_swatch_with_http_info(%__MODULE__{} = api, path_swatch, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -1408,7 +1422,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -1467,11 +1481,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_defaults_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -1514,7 +1528,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -1573,11 +1587,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_department_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -1620,7 +1634,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -1687,11 +1701,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_grouped_categories_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -1734,7 +1748,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -1793,11 +1807,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_inventory_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -1840,7 +1854,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -1899,11 +1913,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_matrix_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -1951,7 +1965,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   Response 200 example: A short memo
 
@@ -2017,11 +2031,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_memo_with_http_info(%__MODULE__{} = api, memo_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :server])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token, :server])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -2108,7 +2122,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -2175,11 +2189,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_native_amount_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -2222,7 +2236,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -2289,11 +2303,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_native_values_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -2425,7 +2439,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -2504,11 +2518,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_order_by_id_with_http_info(%__MODULE__{} = api, order_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -2573,7 +2587,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -2648,11 +2662,11 @@ defmodule PetstoreClient.Api.StoreApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -2722,7 +2736,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -2781,11 +2795,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_stock_item_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -2851,7 +2865,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -2910,11 +2924,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_swatch_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -2957,7 +2971,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -3024,11 +3038,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_swatch_groups_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -3071,7 +3085,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -3138,11 +3152,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_timestamp_groups_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -3185,7 +3199,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -3244,11 +3258,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def get_tree_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -3298,7 +3312,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -3352,11 +3366,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def head_memo_with_http_info(%__MODULE__{} = api, memo_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -3422,7 +3436,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -3489,11 +3503,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def list_native_amounts_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -3543,7 +3557,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -3597,11 +3611,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def options_memo_with_http_info(%__MODULE__{} = api, memo_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -3675,7 +3689,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   Request body example: A short memo
 
@@ -3760,11 +3774,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def patch_memo_with_http_info(%__MODULE__{} = api, memo_id, memo, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -3836,7 +3850,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -3913,11 +3927,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def place_order_with_http_info(%__MODULE__{} = api, order \\ nil, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -3962,7 +3976,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -4028,11 +4042,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def reserve_stock_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -4075,7 +4089,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -4134,11 +4148,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def search_store_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -4246,7 +4260,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -4300,11 +4314,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def submit_allowance_with_http_info(%__MODULE__{} = api, allowance, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -4360,7 +4374,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
 
@@ -4414,11 +4428,11 @@ defmodule PetstoreClient.Api.StoreApi do
   @impl true
   def trace_memo_with_http_info(%__MODULE__{} = api, memo_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -4477,11 +4491,18 @@ defmodule PetstoreClient.Api.StoreApi do
 
   defp watch_notices_open(%__MODULE__{} = api, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :idle_timeout])
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :cancellation_token,
+        :idle_timeout
+      ])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -4528,7 +4549,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
 
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers` and `:max_retries`, and the stream settings `:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`, `:max_event_bytes`.
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`, `:max_event_bytes`.
 
   ## Returns
 
@@ -4548,6 +4569,7 @@ defmodule PetstoreClient.Api.StoreApi do
         :timeout,
         :headers,
         :max_retries,
+        :cancellation_token,
         :idle_timeout,
         :max_event_bytes,
         :max_reconnects,
@@ -4584,11 +4606,18 @@ defmodule PetstoreClient.Api.StoreApi do
 
   defp watch_orders_open(%__MODULE__{} = api, options, opts) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :idle_timeout])
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :cancellation_token,
+        :idle_timeout
+      ])
 
     # The per-call settings: the options struct's `timeout`, `headers` and
     # `max_retries`, overridden by the same keys of `opts`.
@@ -4658,7 +4687,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
 
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers` and `:max_retries`, and the stream settings `:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`, `:max_event_bytes`.
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`, `:max_event_bytes`.
 
   ## Returns
 
@@ -4678,6 +4707,7 @@ defmodule PetstoreClient.Api.StoreApi do
         :timeout,
         :headers,
         :max_retries,
+        :cancellation_token,
         :idle_timeout,
         :max_event_bytes,
         :max_reconnects,

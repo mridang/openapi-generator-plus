@@ -1,3 +1,5 @@
+import '../../cancellation_token.dart';
+
 /// Options for the getNativeAmount operation.
 class GetNativeAmountOptions {
   /// End-to-end timeout in milliseconds for this call only. When non-null it
@@ -13,5 +15,17 @@ class GetNativeAmountOptions {
   /// the transport's value.
   final int? maxRetries;
 
-  const GetNativeAmountOptions({this.timeout, this.headers, this.maxRetries});
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `package:http`'s
+  /// `RequestAbortedException`. Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
+  const GetNativeAmountOptions({
+    this.timeout,
+    this.headers,
+    this.maxRetries,
+    this.cancellationToken,
+  });
 }

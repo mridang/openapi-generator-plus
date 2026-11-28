@@ -3311,7 +3311,7 @@ func TestBhvRetries013_DefaultApiClientUnit_IsRetryableTransportError_IsTheNetwo
 	}{
 		{"network error", pkgerrors.NewNetworkError("request failed", cause), true},
 		{"timeout error", pkgerrors.NewNetworkTimeoutError("request timed out", cause), false},
-		{"cancellation", fmt.Errorf("request cancelled: %w", context.Canceled), false},
+		{"cancellation", fmt.Errorf("the call was cancelled: %w", context.Canceled), false},
 		{"closed client", ErrClientClosed, false},
 		{"invalid request", fmt.Errorf("%w: bad", ErrInvalidRequest), false},
 	}

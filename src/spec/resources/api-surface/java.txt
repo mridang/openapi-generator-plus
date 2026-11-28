@@ -66,6 +66,9 @@ com.example.petstore.CallOutcome: public final java.lang.String toString()
 com.example.petstore.CallOutcome: public int statusCode()
 com.example.petstore.CallOutcome: public java.lang.Throwable error()
 com.example.petstore.CallOutcome: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.CancellationToken: public com.example.petstore.CancellationToken()
+com.example.petstore.CancellationToken: public synchronized boolean isCancelled()
+com.example.petstore.CancellationToken: public void cancel()
 com.example.petstore.Client$Builder: public com.example.petstore.Client build()
 com.example.petstore.Client$Builder: public com.example.petstore.Client$Builder adminBasic(com.example.petstore.auth.AdminBasicAuthenticator)
 com.example.petstore.Client$Builder: public com.example.petstore.Client$Builder apiKeyHeader(com.example.petstore.auth.ApiKeyHeaderAuthenticator)
@@ -250,6 +253,7 @@ com.example.petstore.StreamOptions: public java.lang.String toString()
 com.example.petstore.TraceContextUtil: public static void injectTraceContext(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions build()
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder caCertPath(java.lang.String)
+com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder cancellationToken(com.example.petstore.CancellationToken)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder defaultHeader(java.lang.String, java.lang.String)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder defaultHeaders(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder followRedirects(boolean)
@@ -266,6 +270,7 @@ com.example.petstore.TransportOptions$Builder: public com.example.petstore.Trans
 com.example.petstore.TransportOptions: public boolean isFollowRedirects()
 com.example.petstore.TransportOptions: public boolean isInjectRequestId()
 com.example.petstore.TransportOptions: public boolean isVerifySsl()
+com.example.petstore.TransportOptions: public com.example.petstore.CancellationToken getCancellationToken()
 com.example.petstore.TransportOptions: public int getMaxRetries()
 com.example.petstore.TransportOptions: public java.lang.Integer getIdleTimeout()
 com.example.petstore.TransportOptions: public java.lang.Integer getMaxRedirects()
@@ -3311,6 +3316,7 @@ public final class com.example.petstore.BodySource
 public final class com.example.petstore.ByteStream extends java.io.InputStream
 public final class com.example.petstore.CallInfo extends java.lang.Record
 public final class com.example.petstore.CallOutcome extends java.lang.Record
+public final class com.example.petstore.CancellationToken
 public final class com.example.petstore.Client implements com.example.petstore.ClientInterface
 public final class com.example.petstore.Client$Builder
 public final class com.example.petstore.Configuration

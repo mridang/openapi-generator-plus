@@ -14,6 +14,10 @@ declare(strict_types=1);
 namespace PetstoreClient\Test;
 
 use PetstoreClient\ApiHttpResponse;
+use PetstoreClient\CancellationToken;
+use PetstoreClient\CancelledException;
+use PetstoreClient\DefaultApiClient;
+use PetstoreClient\TransportOptions;
 use PetstoreClient\Errors\OAuth2ServerException;
 use PetstoreClient\Errors\OAuth2TokenException;
 use PetstoreClient\Auth\OAuth\OAuth2TokenManager;
@@ -1140,7 +1144,7 @@ test('bhv misc 286 an OAuth server error message names both its HTTP status and 
 
 /**
  * A token endpoint that answers the scripted responses and then stays in flight until the fiber that
- * runs the call is resumed or cancelled (Fiber::throw), PHP's native way to cancel waiting work.
+ * runs the call is resumed, so another task can run while a token request is in flight.
  *
  * @param \ArrayObject<int, string> $requests the URL of every token request started
  */
@@ -1180,55 +1184,66 @@ function inFlightTokenClient(\ArrayObject $requests, ApiHttpResponse ...$answers
     };
 }
 
-test('bhv auth 013 cancelling a call stops the token request it started', function (): void {
-    /** @var \ArrayObject<int, string> $requests */
-    $requests = new \ArrayObject();
-    $client = inFlightTokenClient($requests);
+/** A token manager on the default transport, with a long timeout and no retries. */
+function cancellableTokenManager(): OAuth2TokenManager
+{
     $manager = new OAuth2TokenManager();
-    $manager->setApiClient($client);
-    $fiber = new \Fiber(
-        static fn (): string => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials'])
-    );
-    $fiber->start();
-    expect($fiber->isSuspended())->toBeTrue();
-    $cancel = new \RuntimeException('cancelled by the caller');
+    $manager->setApiClient(new DefaultApiClient(TransportOptions::builder()->timeout(20000)->maxRetries(0)->build()));
+
+    return $manager;
+}
+
+test('bhv auth 013 cancelling a call stops the token request it started without waiting for the token endpoint', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        holdUntilGone($socket);
+        gone();
+        PHP);
+    $manager = cancellableTokenManager();
+    $token = new CancellationToken();
+    $token->cancelAfter(300);
+    $started = microtime(true);
     $caught = null;
 
     try {
-        $fiber->throw($cancel);
+        $token->run(static fn (): string => $manager->getAccessToken($server->url('/token'), ['grant_type' => 'client_credentials']));
     } catch (\Throwable $e) {
         $caught = $e;
     }
 
-    expect($caught)->toBe($cancel);
-    expect($fiber->isTerminated())->toBeTrue();
-    expect($requests)->toHaveCount(1);
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect(microtime(true) - $started)->toBeLessThan(10.0);
+    expect($server->awaitClientGone())->toBeTrue();
+    expect($server->hits())->toBe(1);
 });
 
 test('bhv auth 027 a cancelled token refresh is rethrown and the original grant is not run as a fallback', function (): void {
-    /** @var \ArrayObject<int, string> $requests */
-    $requests = new \ArrayObject();
-    $client = inFlightTokenClient($requests, makeOAuth2TokenManagerResponse('old_access', 0, 'old_refresh'));
-    $manager = new OAuth2TokenManager();
-    $manager->setApiClient($client);
-    $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'password']);
-    $fiber = new \Fiber(
-        static fn (): string => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'password'])
-    );
-    $fiber->start();
-    expect($fiber->isSuspended())->toBeTrue();
-    $cancel = new \RuntimeException('cancelled by the caller');
+    $server = RawServer::serve(<<<'PHP'
+        if ($hit === 1) {
+            recordBody($socket, $head, $hit);
+            replyJson($socket, 200, '{"access_token":"old_access","expires_in":0,"refresh_token":"old_refresh"}');
+            return;
+        }
+        holdUntilGone($socket);
+        gone();
+        PHP);
+    $manager = cancellableTokenManager();
+    $manager->getAccessToken($server->url('/token'), ['grant_type' => 'password']);
+    $token = new CancellationToken();
+    $token->cancelAfter(300);
     $caught = null;
 
     try {
-        $fiber->throw($cancel);
+        $token->run(static fn (): string => $manager->getAccessToken($server->url('/token'), ['grant_type' => 'password']));
     } catch (\Throwable $e) {
         $caught = $e;
     }
 
-    expect($caught)->toBe($cancel);
-    /* The first grant and the cancelled refresh: no fallback grant was started. */
-    expect($requests)->toHaveCount(2);
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect($server->awaitClientGone())->toBeTrue();
+    /* The first grant and the cancelled refresh: no fallback grant was sent. */
+    expect($server->hits())->toBe(2);
+    expect($server->heads()[1])->toContain('POST /token');
+    expect($manager->getRefreshToken())->toBe('old_refresh');
 });
 
 test('bhv misc 185 stopping a token manager twice is a no-op and a token request after stop fails with a typed error', function (): void {

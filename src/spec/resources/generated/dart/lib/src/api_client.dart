@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'api_http_response.dart';
 import 'api_stream_response.dart';
+import 'cancellation_token.dart';
 
 /// Interface for API HTTP transport.
 ///
@@ -35,6 +36,11 @@ abstract class ApiClient {
   ///     transport are not added. Requests to an identity provider (token and
   ///     discovery) use this so an `Authorization` or API-key default header
   ///     meant for the API never reaches another host.
+  ///   - [cancellationToken]: cancels this request. A token that is already
+  ///     cancelled sends nothing; one cancelled while the request is in
+  ///     flight aborts it. Either way `package:http`'s
+  ///     `RequestAbortedException` is thrown, never wrapped and never a
+  ///     timeout.
   ///
   /// Returns an [ApiHttpResponse] containing status code, body, and headers.
   /// Throws on transport errors.
@@ -46,6 +52,7 @@ abstract class ApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   });
 }
 
@@ -65,7 +72,9 @@ abstract class StreamingApiClient implements ApiClient {
   /// [ApiClient.sendRequest], up to the headers. [timeout] (milliseconds)
   /// stops at the headers; [idleTimeout] bounds the gap between two reads of
   /// the body in milliseconds (0 disables it, null keeps the transport's own
-  /// setting). A non-2xx response is returned like any other, with its body
+  /// setting). [cancellationToken] aborts the request, and once the headers
+  /// arrived the body, whose next read raises `RequestAbortedException`. A
+  /// non-2xx response is returned like any other, with its body
   /// open, and is never thrown. A failure after the headers surfaces from the
   /// body as a `StreamException`.
   ///
@@ -79,6 +88,7 @@ abstract class StreamingApiClient implements ApiClient {
     int? timeout,
     bool noDefaultHeaders = false,
     int? idleTimeout,
+    CancellationToken? cancellationToken,
   });
 }
 
@@ -99,6 +109,7 @@ abstract class AdmittingStreamingApiClient
     int? timeout,
     bool noDefaultHeaders = false,
     int? idleTimeout,
+    CancellationToken? cancellationToken,
   });
 }
 
@@ -121,6 +132,7 @@ abstract class AdmittingApiClient implements ApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   });
 }
 

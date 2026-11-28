@@ -161,6 +161,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      cancellationToken: options?.cancellationToken,
       errorSchemas: const {
         'default': UnexpectedFailureException.fromErrorResponse,
       },
@@ -250,6 +251,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      cancellationToken: options?.cancellationToken,
       errorSchemas: const {'404': MemberNotFoundException.fromErrorResponse},
 
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
@@ -340,6 +342,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      cancellationToken: options?.cancellationToken,
       errorSchemas: const {'404': ProjectNotFoundException.fromErrorResponse},
 
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
@@ -427,6 +430,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      cancellationToken: options?.cancellationToken,
       errorSchemas: const {'4XX': RejectedRequestException.fromErrorResponse},
 
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
@@ -517,6 +521,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      cancellationToken: options?.cancellationToken,
       errorSchemas: const {'5XX': UpstreamFailureException.fromErrorResponse},
 
       deserialize: (body) => deserialize(body, Result.fromJson) as Result,
@@ -606,6 +611,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      cancellationToken: options?.cancellationToken,
       errorSchemas: const {
         '409': StateConflictException.fromErrorResponse,
         '423': StateConflictException.fromErrorResponse,

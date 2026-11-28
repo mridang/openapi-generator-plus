@@ -27,7 +27,9 @@ use crate::api_stream_response::{ApiStreamResponse, BodyStream};
 use crate::body_source::BodySource;
 use crate::errors::api_error::{ApiError, TransportFailure};
 use crate::errors::configuration_error::ConfigurationError;
-use crate::errors::{NetworkError, NetworkTimeoutError, ResponseTooLargeError, StreamError};
+use crate::errors::{
+    CancelledError, NetworkError, NetworkTimeoutError, ResponseTooLargeError, StreamError,
+};
 use crate::transport_options::TransportOptions;
 
 /// Lowercased credential-bearing header names that must be stripped
@@ -535,6 +537,34 @@ impl Drop for DefaultApiClient {
     }
 }
 
+/// Runs one request until it finishes or one of its cancellation tokens (the
+/// per-call one of [`RequestOptions`] and the client-level one of
+/// [`TransportOptions`]) is cancelled. A cancellation drops the request, which
+/// closes its connection, and fails with [`CancelledError`]; a token that is
+/// already cancelled fails before anything is sent.
+async fn cancellable<T>(
+    tokens: [Option<tokio_util::sync::CancellationToken>; 2],
+    call: impl Future<Output = Result<T, Box<dyn std::error::Error + Send + Sync>>>,
+) -> Result<T, Box<dyn std::error::Error + Send + Sync>> {
+    let tokens: Vec<tokio_util::sync::CancellationToken> = tokens.into_iter().flatten().collect();
+    if tokens
+        .iter()
+        .any(tokio_util::sync::CancellationToken::is_cancelled)
+    {
+        return Err(Box::new(CancelledError::new()));
+    }
+    if tokens.is_empty() {
+        return call.await;
+    }
+    let cancelled =
+        futures_util::future::select_all(tokens.iter().map(|token| Box::pin(token.cancelled())));
+    tokio::select! {
+        biased;
+        _ = cancelled => Err(Box::new(CancelledError::new()) as Box<dyn std::error::Error + Send + Sync>),
+        result = call => result,
+    }
+}
+
 impl ApiClient for DefaultApiClient {
     /// Releases the underlying transport. Delegates to the inherent
     /// [`DefaultApiClient::close`], so closing through the trait object and
@@ -603,105 +633,112 @@ impl ApiClient for DefaultApiClient {
         let body = body.cloned();
         let options = options.clone();
 
+        let tokens = [
+            options.cancellation_token.clone(),
+            self.transport_options.cancellation_token().cloned(),
+        ];
         Box::pin(async move {
-            let (mut response, deadline) = self
-                .dispatch(method, url, headers, body, options, false)
-                .await?;
-            let status_code = response.status().as_u16();
-            /* Response header keys are normalised to lowercase so
-             * callers can look them up consistently regardless of the casing
-             * the server used (HTTP header names are case-insensitive per
-             * RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
-             * wire). Repeated header lines (for example multiple Link or
-             * Set-Cookie headers) are joined with ", " to preserve order
-             * per RFC 7230 section 3.2.2. The joined form is not directly
-             * parseable for Set-Cookie; callers needing structured cookie
-             * access should iterate `response.headers().get_all("set-cookie")`
-             * on a reqwest Response themselves. */
-            let mut resp_headers: HashMap<String, String> = collect_headers(response.headers());
+            cancellable(tokens, async move {
+                let (mut response, deadline) = self
+                    .dispatch(method, url, headers, body, options, false)
+                    .await?;
+                let status_code = response.status().as_u16();
+                /* Response header keys are normalised to lowercase so
+                 * callers can look them up consistently regardless of the casing
+                 * the server used (HTTP header names are case-insensitive per
+                 * RFC 7230 section 3.2, and HTTP/2 mandates lowercase on the
+                 * wire). Repeated header lines (for example multiple Link or
+                 * Set-Cookie headers) are joined with ", " to preserve order
+                 * per RFC 7230 section 3.2.2. The joined form is not directly
+                 * parseable for Set-Cookie; callers needing structured cookie
+                 * access should iterate `response.headers().get_all("set-cookie")`
+                 * on a reqwest Response themselves. */
+                let mut resp_headers: HashMap<String, String> = collect_headers(response.headers());
 
-            let content_type = resp_headers
-                .get("content-type")
-                .cloned()
-                .unwrap_or_default();
-            /* A body-read failure that occurs AFTER response headers are
-             * received (connection reset, truncated chunked transfer) goes
-             * through the same classifier as a send-phase failure, so the
-             * deadline that `timeout` arms produces NetworkTimeoutError here
-             * too and everything else produces NetworkError. Both carry
-             * status 0. */
-            /* D138: with `max_response_bytes` set, the body is read chunk by
-             * chunk and the read stops as soon as it passes the limit; a
-             * declared Content-Length past it fails before anything is read.
-             * Returning drops the response, which aborts the connection
-             * instead of draining the rest. */
-            let limit = self.transport_options.max_response_bytes();
-            let raw_bytes: Vec<u8> = match limit {
-                None => response
-                    .bytes()
-                    .await
-                    .map_err(|e| transport_error_before(e, deadline))?
-                    .to_vec(),
-                Some(limit) => {
-                    if response
-                        .content_length()
-                        .is_some_and(|length| length > limit)
-                    {
-                        return Err(too_large(status_code, resp_headers, limit));
-                    }
-                    let mut read = Vec::new();
-                    while let Some(chunk) = response
-                        .chunk()
+                let content_type = resp_headers
+                    .get("content-type")
+                    .cloned()
+                    .unwrap_or_default();
+                /* A body-read failure that occurs AFTER response headers are
+                 * received (connection reset, truncated chunked transfer) goes
+                 * through the same classifier as a send-phase failure, so the
+                 * deadline that `timeout` arms produces NetworkTimeoutError here
+                 * too and everything else produces NetworkError. Both carry
+                 * status 0. */
+                /* D138: with `max_response_bytes` set, the body is read chunk by
+                 * chunk and the read stops as soon as it passes the limit; a
+                 * declared Content-Length past it fails before anything is read.
+                 * Returning drops the response, which aborts the connection
+                 * instead of draining the rest. */
+                let limit = self.transport_options.max_response_bytes();
+                let raw_bytes: Vec<u8> = match limit {
+                    None => response
+                        .bytes()
                         .await
                         .map_err(|e| transport_error_before(e, deadline))?
-                    {
-                        read.extend_from_slice(&chunk);
-                        if exceeds(read.len(), limit) {
+                        .to_vec(),
+                    Some(limit) => {
+                        if response
+                            .content_length()
+                            .is_some_and(|length| length > limit)
+                        {
                             return Err(too_large(status_code, resp_headers, limit));
                         }
+                        let mut read = Vec::new();
+                        while let Some(chunk) = response
+                            .chunk()
+                            .await
+                            .map_err(|e| transport_error_before(e, deadline))?
+                        {
+                            read.extend_from_slice(&chunk);
+                            if exceeds(read.len(), limit) {
+                                return Err(too_large(status_code, resp_headers, limit));
+                            }
+                        }
+                        read
                     }
-                    read
-                }
-            };
-            /* A body that arrived but cannot be decompressed is not a network
-             * failure: the server answered, so it is an ApiError carrying the
-             * real status code. The decoder stops one byte past the limit, so
-             * a small body that inflates hugely is never inflated in full. */
-            let content_encoding = resp_headers
-                .get("content-encoding")
-                .cloned()
-                .unwrap_or_default();
-            let max_output = limit.map(|limit| limit.saturating_add(1));
-            let resp_bytes = match decompress_body(&content_encoding, &raw_bytes, max_output) {
-                Ok(Some(decoded)) => {
-                    if let Some(limit) = limit.filter(|limit| exceeds(decoded.len(), *limit)) {
-                        return Err(too_large(status_code, resp_headers, limit));
+                };
+                /* A body that arrived but cannot be decompressed is not a network
+                 * failure: the server answered, so it is an ApiError carrying the
+                 * real status code. The decoder stops one byte past the limit, so
+                 * a small body that inflates hugely is never inflated in full. */
+                let content_encoding = resp_headers
+                    .get("content-encoding")
+                    .cloned()
+                    .unwrap_or_default();
+                let max_output = limit.map(|limit| limit.saturating_add(1));
+                let resp_bytes = match decompress_body(&content_encoding, &raw_bytes, max_output) {
+                    Ok(Some(decoded)) => {
+                        if let Some(limit) = limit.filter(|limit| exceeds(decoded.len(), *limit)) {
+                            return Err(too_large(status_code, resp_headers, limit));
+                        }
+                        /* D92: the returned headers describe the body the caller
+                         * receives, so the two that described the compressed body
+                         * are dropped. */
+                        resp_headers.remove("content-encoding");
+                        resp_headers.remove("content-length");
+                        decoded
                     }
-                    /* D92: the returned headers describe the body the caller
-                     * receives, so the two that described the compressed body
-                     * are dropped. */
-                    resp_headers.remove("content-encoding");
-                    resp_headers.remove("content-length");
-                    decoded
-                }
-                Ok(None) => raw_bytes,
-                Err(e) => {
-                    return Err(Box::new(ApiError::with_source(
-                        status_code,
-                        format!(
-                            "Failed to decompress {} response body: {}",
-                            content_encoding, e
-                        ),
-                        None,
-                        Some(resp_headers),
-                        Arc::new(e),
-                    ))
-                        as Box<dyn std::error::Error + Send + Sync>);
-                }
-            };
-            let resp_body = body_text(&resp_bytes, &content_type);
+                    Ok(None) => raw_bytes,
+                    Err(e) => {
+                        return Err(Box::new(ApiError::with_source(
+                            status_code,
+                            format!(
+                                "Failed to decompress {} response body: {}",
+                                content_encoding, e
+                            ),
+                            None,
+                            Some(resp_headers),
+                            Arc::new(e),
+                        ))
+                            as Box<dyn std::error::Error + Send + Sync>);
+                    }
+                };
+                let resp_body = body_text(&resp_bytes, &content_type);
 
-            Ok(ApiHttpResponse::new(status_code, resp_body, resp_headers))
+                Ok(ApiHttpResponse::new(status_code, resp_body, resp_headers))
+            })
+            .await
         })
     }
 
@@ -739,39 +776,48 @@ impl ApiClient for DefaultApiClient {
         let options = options.clone();
         let idle_override = options.idle_timeout;
 
+        let tokens = [
+            options.cancellation_token.clone(),
+            self.transport_options.cancellation_token().cloned(),
+        ];
         Box::pin(async move {
-            let (response, _deadline) = self
-                .dispatch(method, url, headers, body, options, true)
-                .await?;
-            let status_code = response.status().as_u16();
-            let resp_headers = collect_headers(response.headers());
-            let idle = match idle_override {
-                Some(gap) => Some(gap).filter(|gap| !gap.is_zero()),
-                None => self
-                    .transport_options
-                    .idle_timeout()
-                    .and_then(|ms| u64::try_from(ms).ok())
-                    .map(Duration::from_millis),
-            };
-            let mut resp_headers = resp_headers;
-            let body = wire_body(response, idle, self.closed.clone(), self.streams.clone());
-            /* A body the server compressed is decoded as it arrives, and the two
-             * headers that described the compressed body are dropped as the
-             * buffered path does. */
-            let encoding = resp_headers
-                .get("content-encoding")
-                .cloned()
-                .unwrap_or_default();
-            let body = match ContentDecoder::for_encoding(&encoding) {
-                Ok(Some(decoder)) => {
-                    resp_headers.remove("content-encoding");
-                    resp_headers.remove("content-length");
-                    decoded_body(body, decoder, encoding, status_code, resp_headers.clone())
-                }
-                Ok(None) => body,
-                Err(unsupported) => failing_body(unsupported, status_code, resp_headers.clone()),
-            };
-            Ok(ApiStreamResponse::new(status_code, resp_headers, body))
+            cancellable(tokens, async move {
+                let (response, _deadline) = self
+                    .dispatch(method, url, headers, body, options, true)
+                    .await?;
+                let status_code = response.status().as_u16();
+                let resp_headers = collect_headers(response.headers());
+                let idle = match idle_override {
+                    Some(gap) => Some(gap).filter(|gap| !gap.is_zero()),
+                    None => self
+                        .transport_options
+                        .idle_timeout()
+                        .and_then(|ms| u64::try_from(ms).ok())
+                        .map(Duration::from_millis),
+                };
+                let mut resp_headers = resp_headers;
+                let body = wire_body(response, idle, self.closed.clone(), self.streams.clone());
+                /* A body the server compressed is decoded as it arrives, and the two
+                 * headers that described the compressed body are dropped as the
+                 * buffered path does. */
+                let encoding = resp_headers
+                    .get("content-encoding")
+                    .cloned()
+                    .unwrap_or_default();
+                let body = match ContentDecoder::for_encoding(&encoding) {
+                    Ok(Some(decoder)) => {
+                        resp_headers.remove("content-encoding");
+                        resp_headers.remove("content-length");
+                        decoded_body(body, decoder, encoding, status_code, resp_headers.clone())
+                    }
+                    Ok(None) => body,
+                    Err(unsupported) => {
+                        failing_body(unsupported, status_code, resp_headers.clone())
+                    }
+                };
+                Ok(ApiStreamResponse::new(status_code, resp_headers, body))
+            })
+            .await
         })
     }
 }

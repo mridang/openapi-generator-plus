@@ -139,9 +139,31 @@ matched case-insensitively). Quote it when you report a problem with a call.
 
 ### Cancellation
 
-The SDK has no cancellation API of its own. To bound how long a call can
-take, set the request timeout on `TransportOptions`; a call that exceeds it
-fails with `NetworkTimeoutException`.
+Every operation's options take a `cancellationToken`. Cancelling the
+`CancellationToken` aborts that call's request in flight (and the token request
+it started) and raises `package:http`'s `RequestAbortedException`, unwrapped,
+which is distinct from the `NetworkTimeoutException` raised when the request
+timeout elapses. A call whose token is already cancelled sends nothing.
+`TransportOptions.builder().cancellationToken(...)` sets a client-level token
+that is merged with every call's token, so either one cancels the request.
+
+```dart file
+import 'package:http/http.dart' show RequestAbortedException;
+import 'package:petstore_client/petstore_client.dart';
+
+Future<void> getDefaultsCancelled(Client client) async {
+  final cancellation = CancellationToken();
+  final pending = client.store.getDefaults(
+    GetDefaultsOptions(cancellationToken: cancellation),
+  );
+  cancellation.cancel();
+  try {
+    await pending;
+  } on RequestAbortedException {
+    /* The call was cancelled: nothing more was sent or read. */
+  }
+}
+```
 
 ### Streaming
 
@@ -267,9 +289,10 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 Every operation takes an options object as its trailing argument (`null` when
 you set nothing), also an operation with no parameters of its own. It carries
-three fields for that call only: `timeout` (end-to-end, in milliseconds,
+four fields for that call only: `timeout` (end-to-end, in milliseconds,
 replacing the transport's), `headers` (a header already set, in any case, is
-replaced) and `maxRetries` (replacing the transport's; `0` turns retries off).
+replaced), `maxRetries` (replacing the transport's; `0` turns retries off) and
+`cancellationToken` (see Cancellation).
 A negative `timeout` or `maxRetries` is refused with an `ArgumentError`.
 
 ```dart file

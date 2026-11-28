@@ -86,8 +86,10 @@ Operations are `suspend` functions, so cancellation is coroutine cancellation:
 cancel the calling coroutine (or use `withTimeout`) and the request is aborted.
 The call then raises `kotlinx.coroutines.CancellationException`, never a
 `NetworkTimeoutException`; that one is only raised when the SDK's own
-`TransportOptions` timeout elapses. The SDK has no cancellation API of its own
-and needs none.
+`TransportOptions` timeout elapses. A `Job` set with
+`TransportOptions.builder().cancellationToken(job)` cancels every call of the
+client: `job.cancel()` aborts the calls in flight and refuses the later ones
+with a `CancellationException` ("The call was cancelled").
 
 ```kotlin file
 import com.example.petstore.Client

@@ -78,6 +78,10 @@ final class TransportOptions
      *                                               a body that passes it fails with
      *                                               `ResponseTooLargeException`. `null` (the default)
      *                                               means no limit. A streamed response is not limited
+     * @param CancellationToken|null $cancellationToken Client-level cancellation: cancelling it cancels every
+     *                                               call sent through this transport, together with the
+     *                                               token a call is given in its options. Not part of the
+     *                                               printable form
      */
     public function __construct(
         public readonly bool $verifySsl = true,
@@ -92,6 +96,7 @@ final class TransportOptions
         public readonly int $maxRetries = 2,
         ?int $idleTimeout = 60000,
         public readonly ?int $maxResponseBytes = null,
+        public readonly ?CancellationToken $cancellationToken = null,
     ) {
         self::assertValidProxy($proxy);
         if ($timeout !== null && $timeout <= 0) {

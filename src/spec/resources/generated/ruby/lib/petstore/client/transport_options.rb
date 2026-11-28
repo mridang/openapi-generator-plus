@@ -99,6 +99,13 @@ module Petstore::Client
     # @return [Integer, nil] the limit in bytes, or +nil+ for no limit (the default)
     attr_reader :max_response_bytes
 
+    # The client-level cancellation: cancelling it aborts every call of the
+    # client that is in flight, and refuses the calls that start afterwards,
+    # with {Errors::CancelledError}, never a timeout. It is merged with the
+    # per-call cancellation: either one cancels the call.
+    # @return [CancellationToken, nil] the token, or +nil+ for none (the default)
+    attr_reader :cancellation_token
+
     # A caller-supplied Faraday connection used instead of a self-built one,
     # or +nil+ when the SDK builds its own. The caller owns its lifecycle: the
     # SDK never closes it. Timeouts, retries, the user agent, the redirect
@@ -110,7 +117,7 @@ module Petstore::Client
     def initialize(verify_ssl:, ca_cert_path:, proxy:, timeout:,
                    follow_redirects:, max_redirects:, user_agent:,
                    default_headers:, inject_request_id:, max_retries: 2, connection: nil, idle_timeout: 60_000,
-                   max_response_bytes: nil)
+                   max_response_bytes: nil, cancellation_token: nil)
       self.class.validate_proxy!(proxy)
       self.class.validate_max_redirects!(max_redirects)
       self.class.validate_connection!(connection, verify_ssl, ca_cert_path, proxy)
@@ -127,6 +134,7 @@ module Petstore::Client
       @connection = connection
       @idle_timeout = self.class.validate_idle_timeout!(idle_timeout)
       @max_response_bytes = self.class.validate_max_response_bytes!(max_response_bytes)
+      @cancellation_token = cancellation_token
       freeze
     end
 
@@ -327,6 +335,7 @@ module Petstore::Client
         @idle_timeout = 60_000
         @max_response_bytes = nil
         @connection = nil
+        @cancellation_token = nil
       end
 
       # Use a caller-supplied Faraday connection as the transport. The SDK keeps
@@ -457,6 +466,14 @@ module Petstore::Client
         self
       end
 
+      # Set the client-level cancellation (see {TransportOptions#cancellation_token}).
+      # @param val [CancellationToken, nil] the token, or +nil+ for none (default)
+      # @return [self]
+      def cancellation_token(val)
+        @cancellation_token = val
+        self
+      end
+
       # Build and return an immutable {TransportOptions} instance.
       # @return [TransportOptions]
       def build
@@ -473,7 +490,8 @@ module Petstore::Client
           max_retries: @max_retries,
           connection: @connection,
           idle_timeout: @idle_timeout,
-          max_response_bytes: @max_response_bytes
+          max_response_bytes: @max_response_bytes,
+          cancellation_token: @cancellation_token
         )
       end
     end

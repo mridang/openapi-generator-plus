@@ -7,6 +7,8 @@
 
 import 'package:http/http.dart' as http;
 
+import 'cancellation_token.dart';
+
 /// Immutable HTTP transport configuration for [DefaultApiClient].
 ///
 /// Controls low-level HTTP behavior such as TLS verification, proxy routing,
@@ -124,6 +126,16 @@ class TransportOptions {
   /// is not counted: the caller reads it piece by piece.
   final int? maxResponseBytes;
 
+  /// The client-level [CancellationToken], or null for none.
+  ///
+  /// Cancelling it cancels every call made through the client, the requests
+  /// in flight and every later one, including the token requests of an
+  /// authenticator. It is merged with the token a call passes in its options:
+  /// either one cancels that call. A cancelled call raises `package:http`'s
+  /// `RequestAbortedException`, never `NetworkTimeoutException`. It is not
+  /// part of [toString].
+  final CancellationToken? cancellationToken;
+
   TransportOptions._({
     required this.verifySsl,
     required this.caCertPath,
@@ -138,6 +150,7 @@ class TransportOptions {
     required this.maxRetries,
     required this.idleTimeout,
     required this.maxResponseBytes,
+    required this.cancellationToken,
   }) : _defaultHeaders = Map.unmodifiable(defaultHeaders);
 
   /// Transport-level default headers included in every request.
@@ -219,6 +232,7 @@ class TransportOptionsBuilder {
   int _maxRetries = 2;
   int? _idleTimeout = 60000;
   int? _maxResponseBytes;
+  CancellationToken? _cancellationToken;
 
   /// Enable or disable TLS certificate verification.
   ///
@@ -371,6 +385,14 @@ class TransportOptionsBuilder {
     return this;
   }
 
+  /// Set the client-level [CancellationToken], merged with the token of each
+  /// call: cancelling either one cancels the call. Pass null to remove it.
+  /// See [TransportOptions.cancellationToken].
+  TransportOptionsBuilder cancellationToken(CancellationToken? val) {
+    _cancellationToken = val;
+    return this;
+  }
+
   /// Build and return an immutable [TransportOptions] instance.
   ///
   /// Throws [ArgumentError] if the proxy URL is invalid, or if a custom
@@ -415,6 +437,7 @@ class TransportOptionsBuilder {
       maxRetries: _maxRetries,
       idleTimeout: _idleTimeout,
       maxResponseBytes: _maxResponseBytes,
+      cancellationToken: _cancellationToken,
     );
   }
 }

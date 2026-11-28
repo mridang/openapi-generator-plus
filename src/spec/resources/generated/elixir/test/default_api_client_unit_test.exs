@@ -2501,6 +2501,120 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     :gen_tcp.close(socket)
   end
 
+  test "bhv transport 068 a call made with a cancellation that has already happened raises the cancellation error and sends no request" do
+    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
+    {:ok, port} = :inet.port(socket)
+
+    client =
+      PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new(max_retries: 0))
+
+    token = PetstoreClient.CancellationToken.new()
+    :ok = PetstoreClient.CancellationToken.cancel(token)
+
+    assert_raise PetstoreClient.Errors.CancelledError, fn ->
+      PetstoreClient.DefaultApiClient.send_request(
+        client,
+        :get,
+        "http://127.0.0.1:#{port}/slow",
+        %{},
+        nil,
+        cancellation_token: token
+      )
+    end
+
+    assert :gen_tcp.accept(socket, 200) == {:error, :timeout}
+    :gen_tcp.close(socket)
+  end
+
+  # The request runs in a task of the calling process: the call's token reaches
+  # it, the caller is in its `$callers` (the caller context a task inherits),
+  # and cancelling the token kills that task.
+  test "bhv transport 069 the call's cancellation and its caller context reach the transport request, and cancelling the call cancels that request" do
+    test_pid = self()
+
+    adapter = fn request ->
+      send(test_pid, {:in_flight, self(), Process.get(:"$callers")})
+      Process.sleep(30_000)
+      {request, Req.Response.new(status: 200)}
+    end
+
+    transport =
+      PetstoreClient.TransportOptions.new(
+        max_retries: 0,
+        timeout: 60_000,
+        req_options: [adapter: adapter]
+      )
+
+    client = PetstoreClient.DefaultApiClient.new(transport)
+    token = PetstoreClient.CancellationToken.new()
+
+    task =
+      Task.async(fn ->
+        try do
+          PetstoreClient.DefaultApiClient.send_request(
+            client,
+            :get,
+            "http://127.0.0.1:1/slow",
+            %{},
+            nil,
+            cancellation_token: token
+          )
+        rescue
+          error -> error
+        end
+      end)
+
+    assert_receive {:in_flight, request_pid, callers}, 5_000
+    assert task.pid in callers
+    ref = Process.monitor(request_pid)
+    :ok = PetstoreClient.CancellationToken.cancel(token)
+
+    assert_receive {:DOWN, ^ref, :process, ^request_pid, :killed}, 1_000
+    assert %PetstoreClient.Errors.CancelledError{} = Task.await(task, 1_000)
+  end
+
+  test "bhv misc 153 a cancellation set on the client or on the call cancels the same in-flight request" do
+    for place <- [:client, :call] do
+      {socket, port} = start_watching_server()
+      token = PetstoreClient.CancellationToken.new()
+
+      {transport, call} =
+        if place == :client,
+          do: {[cancellation_token: token], []},
+          else: {[], [cancellation_token: token]}
+
+      client =
+        PetstoreClient.DefaultApiClient.new(
+          PetstoreClient.TransportOptions.new([timeout: 30_000, max_retries: 0] ++ transport)
+        )
+
+      task =
+        Task.async(fn ->
+          try do
+            PetstoreClient.DefaultApiClient.send_request(
+              client,
+              :get,
+              "http://127.0.0.1:#{port}/slow",
+              %{},
+              nil,
+              call
+            )
+          rescue
+            error -> error
+          end
+        end)
+
+      assert_receive :request_received, 5_000
+      :ok = PetstoreClient.CancellationToken.cancel(token)
+
+      assert %PetstoreClient.Errors.CancelledError{} = Task.await(task, 1_000),
+             "cancelled through the #{place}"
+
+      assert_receive {:peer, {:error, :closed}}, 5_000
+      :gen_tcp.close(socket)
+    end
+  end
+
   test "bhv misc 029 a deadline the caller sets around the call is the caller's own timeout, never an SDK error" do
     {socket, port} = start_watching_server()
 

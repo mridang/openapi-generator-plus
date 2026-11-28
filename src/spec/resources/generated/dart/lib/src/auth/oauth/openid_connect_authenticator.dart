@@ -10,6 +10,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import '../../api_client.dart';
+import '../../cancellation_token.dart';
 import '../../environment.dart';
 import '../../errors/api_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
@@ -227,9 +228,15 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
 
   /// Asynchronously retrieves auth headers with a valid access token.
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
-    final delegate = await _resolveDelegate();
-    return delegate.authHeadersAsync();
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
+    /* The discovery request is shared by every caller, so a cancelled call
+     * stops waiting for it without stopping it for the others. */
+    final delegate = await raceCancellation(_resolveDelegate(), [
+      cancellationToken,
+    ], Uri.tryParse(_openIdConnectUrl));
+    return delegate.authHeadersAsync(cancellationToken: cancellationToken);
   }
 
   /// The discovery request in flight, shared by every caller that finds the

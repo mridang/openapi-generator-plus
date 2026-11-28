@@ -25,6 +25,7 @@ import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -47,6 +48,7 @@ class DefaultApiClient internal constructor(
 ) : ApiClient {
     internal companion object {
         /** What a read of a stream that [close] cancelled, and a new call after it, is told. */
+        internal const val CANCELLED_MESSAGE = "The call was cancelled"
         internal const val CLOSED_MESSAGE = "ApiClient has been closed and can no longer send requests"
 
         /**
@@ -228,7 +230,9 @@ class DefaultApiClient internal constructor(
             throw IllegalStateException("ApiClient has been closed and can no longer send requests")
         }
         try {
-            return sendWithRetries(method, url, headers, body, noRedirect, stream = false).buffered!!
+            return withClientCancellation {
+                sendWithRetries(method, url, headers, body, noRedirect, stream = false).buffered!!
+            }
         } finally {
             finishRequest()
         }
@@ -254,7 +258,10 @@ class DefaultApiClient internal constructor(
         }
         var handedOver = false
         try {
-            val sent = sendWithRetries(method, url, headers, body, noRedirect = false, stream = true)
+            val sent =
+                withClientCancellation {
+                    sendWithRetries(method, url, headers, body, noRedirect = false, stream = true)
+                }
             handedOver = true
             return sent.streamed!!
         } finally {
@@ -263,6 +270,45 @@ class DefaultApiClient internal constructor(
             }
         }
     }
+
+    /**
+     * Runs one call so that the client-level [TransportOptions.cancellationToken] cancels it
+     * like the caller's own coroutine does: either one cancels the call. A token that is
+     * already cancelled refuses the call before anything is sent.
+     */
+    private suspend fun <T> withClientCancellation(block: suspend () -> T): T {
+        val token = transportOptions.cancellationToken ?: return block()
+        if (token.isCancelled) {
+            throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE)
+        }
+        return try {
+            runCancellable(token, block)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            if (!token.isCancelled || !kotlin.coroutines.coroutineContext.isActive) {
+                throw cancelled
+            }
+            throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE, cancelled)
+        }
+    }
+
+    private suspend fun <T> runCancellable(
+        token: kotlinx.coroutines.Job,
+        block: suspend () -> T,
+    ): T =
+        kotlinx.coroutines.coroutineScope {
+            val call = coroutineContext[kotlinx.coroutines.Job]!!
+            val handle =
+                token.invokeOnCompletion {
+                    if (token.isCancelled) {
+                        call.cancel(kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE))
+                    }
+                }
+            try {
+                block()
+            } finally {
+                handle.dispose()
+            }
+        }
 
     /** Ends one admitted request; the last one out after [close] releases the transport. */
     private fun finishRequest() {

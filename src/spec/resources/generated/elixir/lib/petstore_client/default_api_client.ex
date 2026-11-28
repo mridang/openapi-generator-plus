@@ -199,6 +199,11 @@ defmodule PetstoreClient.DefaultApiClient do
       `Api.BaseApi`, so the attempts of one operation share a single budget.
     * `:timeout` -- milliseconds for this call only, replacing
       `TransportOptions.timeout` for its connect, idle and total deadlines.
+    * `:cancellation_token` -- a `#{inspect(PetstoreClient.CancellationToken)}` for this call,
+      merged with `TransportOptions.cancellation_token`: when either is cancelled the request
+      in flight is shut down and `#{inspect(PetstoreClient.Errors.CancelledError)}`
+      is raised, and a call whose token is already cancelled raises it before
+      any request is sent.
   """
   @impl PetstoreClient.ApiClient
   @spec send_request(
@@ -213,6 +218,8 @@ defmodule PetstoreClient.DefaultApiClient do
       when is_list(request_opts) do
     ensure_open!(client)
     validate_url!(url)
+    tokens = cancel_tokens(client, request_opts)
+    :ok = PetstoreClient.CancellationToken.check!(tokens)
 
     opts = client.transport_options
 
@@ -241,7 +248,7 @@ defmodule PetstoreClient.DefaultApiClient do
           serialized_body,
           opts.max_redirects || 20,
           {no_redirect, Keyword.get(request_opts, :deadline), Keyword.get(request_opts, :timeout),
-           :buffered}
+           :buffered, tokens}
         )
       end)
 
@@ -293,7 +300,7 @@ defmodule PetstoreClient.DefaultApiClient do
   with the body not read yet.
 
   Takes the same `opts` as `send_request/6` (`:no_redirect`,
-  `:no_default_headers`, `:deadline` and `:timeout`) and `:idle_timeout`, the
+  `:no_default_headers`, `:deadline`, `:timeout` and `:cancellation_token`) and `:idle_timeout`, the
   longest the body may stay silent in milliseconds (`nil` for none), which
   replaces `TransportOptions.idle_timeout` for this call. Redirects, the header
   rules and the deadline are those of the buffered call, up to the headers: the
@@ -324,6 +331,8 @@ defmodule PetstoreClient.DefaultApiClient do
       when is_list(request_opts) do
     ensure_open!(client)
     validate_url!(url)
+    tokens = cancel_tokens(client, request_opts)
+    :ok = PetstoreClient.CancellationToken.check!(tokens)
 
     opts = client.transport_options
 
@@ -344,7 +353,7 @@ defmodule PetstoreClient.DefaultApiClient do
           serialized_body,
           opts.max_redirects || 20,
           {no_redirect, Keyword.get(request_opts, :deadline), Keyword.get(request_opts, :timeout),
-           {:stream, idle_timeout}}
+           {:stream, idle_timeout}, tokens}
         )
       end)
 
@@ -383,11 +392,13 @@ defmodule PetstoreClient.DefaultApiClient do
   # Raises the SDK's error for a failure that produced no HTTP response: a
   # transport failure keeps its classification and any other failure is a
   # NetworkError. A malformed request (a bad URL, an unsupported method) is a
-  # caller mistake and keeps its ArgumentError.
+  # caller mistake and keeps its ArgumentError, and a cancellation is never
+  # wrapped.
   defp with_transport_errors(fun) do
     fun.()
   rescue
     e in [
+      PetstoreClient.Errors.CancelledError,
       PetstoreClient.Errors.ApiError,
       PetstoreClient.Errors.NetworkError,
       PetstoreClient.Errors.NetworkTimeoutError,
@@ -419,6 +430,18 @@ defmodule PetstoreClient.DefaultApiClient do
     end
 
     :ok
+  end
+
+  # The cancellation tokens of one call: its own `:cancellation_token` option and the
+  # client's `TransportOptions.cancellation_token`, either of which cancels it.
+  defp cancel_tokens(client, request_opts) do
+    Enum.reject(
+      [
+        Keyword.get(request_opts, :cancellation_token),
+        Map.get(client.transport_options, :cancellation_token)
+      ],
+      &is_nil/1
+    )
   end
 
   # A malformed or non-HTTP request URL is a caller mistake, not a network
@@ -1242,7 +1265,7 @@ defmodule PetstoreClient.DefaultApiClient do
   # One request of the redirect loop. A buffered hop reads the whole response
   # (Req's response); a streaming hop returns at the headers, with the body not
   # read, as `%{status: integer, headers: map, stream: StreamBody.t()}`.
-  defp send_hop(client, method, url, headers, body, deadline, call_timeout, :buffered) do
+  defp send_hop(client, method, url, headers, body, {deadline, call_timeout, tokens}, :buffered) do
     {body, headers} = hop_body(body, headers)
     limit = client.transport_options.max_response_bytes
     bounded = if limit, do: [into: bounded_into(limit)], else: []
@@ -1268,7 +1291,7 @@ defmodule PetstoreClient.DefaultApiClient do
     end
 
     deadline
-    |> run_hop(req_fun, client, call_timeout)
+    |> run_hop(req_fun, client, {call_timeout, tokens})
     |> ensure_within_limit!(limit)
   end
 
@@ -1283,8 +1306,7 @@ defmodule PetstoreClient.DefaultApiClient do
          url,
          headers,
          body,
-         deadline,
-         call_timeout,
+         {deadline, call_timeout, tokens},
          {:stream, idle_timeout}
        ) do
     {body, headers} = hop_body(body, headers)
@@ -1303,7 +1325,8 @@ defmodule PetstoreClient.DefaultApiClient do
       options: options,
       method: method,
       idle_timeout: idle_timeout,
-      owners: client.owners
+      owners: client.owners,
+      cancellation_token: tokens
     }
 
     case PetstoreClient.StreamBody.open(spec, deadline) do
@@ -1313,6 +1336,9 @@ defmodule PetstoreClient.DefaultApiClient do
       {:error, exception} ->
         raise exception
 
+      :cancelled ->
+        raise PetstoreClient.Errors.CancelledError
+
       :timeout ->
         raise PetstoreClient.Errors.NetworkTimeoutError,
           message:
@@ -1321,8 +1347,34 @@ defmodule PetstoreClient.DefaultApiClient do
     end
   end
 
-  # Runs one buffered request within what is left of the deadline.
-  defp run_hop(deadline, req_fun, client, call_timeout) do
+  # Runs one buffered request within what is left of the deadline. With a
+  # cancellation token the request runs in a task that the call watches, so a
+  # cancel shuts it down (closing its connection) at once.
+  defp run_hop(deadline, req_fun, client, {call_timeout, tokens}) when tokens != [] do
+    total =
+      if deadline, do: max(deadline - System.monotonic_time(:millisecond), 0), else: :infinity
+
+    task = Task.async(req_fun)
+
+    case PetstoreClient.CancellationToken.await(task, tokens, total) do
+      {:ok, {:ok, result}} ->
+        result
+
+      {:ok, {:raised, exception, stacktrace}} ->
+        reraise(exception, stacktrace)
+
+      :cancelled ->
+        raise PetstoreClient.Errors.CancelledError
+
+      :timeout ->
+        raise PetstoreClient.Errors.NetworkTimeoutError,
+          message:
+            "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
+          status_code: 0
+    end
+  end
+
+  defp run_hop(deadline, req_fun, client, {call_timeout, _tokens}) do
     case deadline do
       nil ->
         case req_fun.() do
@@ -1393,7 +1445,7 @@ defmodule PetstoreClient.DefaultApiClient do
          headers,
          body,
          max_redirects,
-         {no_redirect, given_deadline, call_timeout, mode}
+         {no_redirect, given_deadline, call_timeout, mode, tokens}
        ) do
     # One end-to-end budget for the whole call: the deadline is fixed here and
     # every redirect hop spends what is left of it, never a fresh timeout. A
@@ -1413,7 +1465,7 @@ defmodule PetstoreClient.DefaultApiClient do
       headers,
       body,
       {max_redirects, 0},
-      {no_redirect, deadline, call_timeout, mode}
+      {no_redirect, deadline, call_timeout, mode, tokens}
     )
   end
 
@@ -1425,9 +1477,10 @@ defmodule PetstoreClient.DefaultApiClient do
          headers,
          body,
          {max, hops},
-         {no_redirect, deadline, call_timeout, mode}
+         {no_redirect, deadline, call_timeout, mode, tokens}
        ) do
-    response = send_hop(client, method, url, headers, body, deadline, call_timeout, mode)
+    response =
+      send_hop(client, method, url, headers, body, {deadline, call_timeout, tokens}, mode)
 
     if not no_redirect and client.transport_options.follow_redirects and
          redirect_status?(response.status) do
@@ -1529,7 +1582,7 @@ defmodule PetstoreClient.DefaultApiClient do
                 next_headers,
                 next_body,
                 {max, hops + 1},
-                {no_redirect, deadline, call_timeout, mode}
+                {no_redirect, deadline, call_timeout, mode, tokens}
               )
           end
       end
