@@ -1764,6 +1764,14 @@ test('bhv serializationobject 032 constraint keywords are not enforced: slug, ni
     expect($model->slug)->toBe('abc');
 });
 
+test('bhv serializationobject 030 an out of range integer builds and is rejected when decoded', function (): void {
+    $built = new Order(quantity: 2147483647);
+    expect($built->quantity)->toBe(2147483647);
+
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"quantity":2147483648}', Order::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+});
+
 test('bhv serializationobject 010 values beyond the schema constraints are accepted and round trip', function (): void {
     /** @var Pet $pet */
     $pet = ObjectSerializer::deserialize('{"name":"n","photoUrls":[],"nickname":"ZZZZZZZZZZ"}', Pet::class);

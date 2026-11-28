@@ -17,6 +17,16 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class Audit implements \Ds\Hashable, \Stringable
 {
+    /**
+     * The wire names of the `int32` properties: the serializer refuses a decoded
+     * value outside the 32-bit range.
+     *
+     * @var list<string>
+     */
+    protected const array INT32_PROPERTIES = [
+        'score',
+    ];
+
     /** @var \Ds\Vector<string>|null */
     #[SerializedName('tags')]
     public readonly ?\Ds\Vector $tags;

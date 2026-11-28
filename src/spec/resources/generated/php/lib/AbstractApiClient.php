@@ -467,7 +467,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                          * returning the 3xx, matching the throwing SDKs. */
                         throw new ApiException(
                             $response->statusCode,
-                            'Refusing to follow redirect to non-HTTP(S) URL: ' . self::withoutQuery($nextUrl),
+                            'Refusing to follow redirect to non-HTTP(S) URL: ' . self::redactUrl($nextUrl),
                             self::joinedHeaders($response->headers)
                         );
                     }
@@ -524,7 +524,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                         throw new ApiException(
                             $statusCode,
                             'Refusing to replay request body across HTTPS->HTTP redirect: '
-                            . self::withoutQuery($url) . ' -> ' . self::withoutQuery($nextUrl),
+                            . self::redactUrl($url) . ' -> ' . self::redactUrl($nextUrl),
                             self::joinedHeaders($response->headers)
                         );
                     }
@@ -1332,6 +1332,29 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     protected static function withoutQuery(string $url): string
     {
         return substr($url, 0, strcspn($url, '?#'));
+    }
+
+    /**
+     * The URL as it may appear in a diagnostic: the scheme, host, port and path
+     * are kept, and the query string, fragment and user information are dropped,
+     * because a query string can hold an API key and user information can carry
+     * a password.
+     */
+    protected static function redactUrl(string $url): string
+    {
+        $text = self::withoutQuery($url);
+        $authority = strpos($text, '://');
+        if ($authority !== false && $authority > 0) {
+            $start = $authority + 3;
+            $slash = strpos($text, '/', $start);
+            $end = $slash === false ? strlen($text) : $slash;
+            $at = strrpos(substr($text, $start, $end - $start), '@');
+            if ($at !== false) {
+                $text = substr($text, 0, $start) . substr($text, $start + $at + 1);
+            }
+        }
+
+        return $text;
     }
 
     /**

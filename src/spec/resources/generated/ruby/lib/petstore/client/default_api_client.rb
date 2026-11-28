@@ -552,7 +552,7 @@ module Petstore::Client
             # exfiltration vector. Refuse loudly with an ApiError carrying the
             # 3xx status instead of silently returning the 3xx response,
             # matching the other SDKs.
-            raise unusable_response(response, "Refusing to follow redirect to non-HTTP(S) URL: #{next_url}") if next_uri.nil? || !%w[http https].include?(next_uri.scheme)
+            raise unusable_response(response, "Refusing to follow redirect to non-HTTP(S) URL: #{redact_url_text(next_url)}") if next_uri.nil? || !%w[http https].include?(next_uri.scheme)
 
             cross_origin = !same_origin?(original_url, next_url)
 
@@ -597,7 +597,7 @@ module Petstore::Client
             refuses_body = [301, 302].include?(status_code) ? body_sent : replays_body
             if refuses_body && https_to_http_downgrade?(url, next_url)
               raise unusable_response(response, 'Refusing to replay request body across HTTPS->HTTP ' \
-                                                "redirect: #{url} -> #{next_url}")
+                                                "redirect: #{redact_url_text(url)} -> #{redact_url_text(next_url)}")
             end
 
             redirect_headers = current_headers.dup
