@@ -5070,7 +5070,7 @@ func TestBhvEnums012_ObjectSerializer_Deserialize_AnUnknownValueFailsNamingTheEn
 	err := deserialize([]byte(`{"rank":1,"tier":"xl"}`), &item)
 	var serializationError *SerializationError
 	if !errors.As(err, &serializationError) || !strings.Contains(err.Error(), "xl") ||
-		!strings.Contains(strings.ToLower(err.Error()), "tier") {
+		!strings.Contains(err.Error(), "Tier") {
 		t.Errorf("expected a SerializationError naming the enum and xl, got %v", err)
 	}
 }

@@ -2575,7 +2575,7 @@ describe Petstore::Client::ObjectSerializer do
       error = _ { deserialize.call('{"rank":1,"tier":"xl"}') }
               .must_raise(Petstore::Client::Errors::SerializationError)
       _(error.message).must_include('xl')
-      _(error.message.downcase).must_include('tier')
+      _(error.message).must_include('Tier')
     end
 
     it 'bhv_enums_009 a description is the one-line comment directly above the member' do

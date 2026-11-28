@@ -2892,7 +2892,7 @@ test('bhv enums 012 an unknown enum value fails the decode and the error names t
         throw new \LogicException('an unknown enum value must not decode');
     } catch (\PetstoreClient\Errors\SerializationException $error) {
         expect($error->getMessage())->toContain('xl');
-        expect(strtolower($error->getMessage()))->toContain('tier');
+        expect($error->getMessage())->toContain('Tier');
     }
 });
 

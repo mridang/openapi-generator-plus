@@ -2906,7 +2906,7 @@ import Testing
         } catch let error as SerializationError {
             let message = String(describing: error)
             #expect(message.contains("xl"), "\(message)")
-            #expect(message.lowercased().contains("tier"), "\(message)")
+            #expect(message.contains("Tier"), "\(message)")
         }
     }
 

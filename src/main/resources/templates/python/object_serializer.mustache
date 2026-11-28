@@ -8,7 +8,7 @@ import re
 import uuid
 from datetime import timezone
 from enum import Enum
-from typing import Any, ClassVar, Optional, Type, TypeVar, Union, cast, overload
+from typing import Any, ClassVar, Optional, Type, TypeVar, Union, cast, get_args, get_origin, overload
 
 from dateutil.parser import isoparse, parse
 from pydantic import BaseModel, SecretStr, StrictBool, StrictInt, StrictStr, TypeAdapter, ValidationError
@@ -134,6 +134,53 @@ def _json_max_depth(data: str) -> int:
             if depth > 0:
                 depth -= 1
     return deepest
+
+
+def _enum_at(owner: Any, loc: tuple[Any, ...]) -> Optional[type[Enum]]:
+    """The enum class a validation error location points at, if any.
+
+    Walks the fields of ``owner`` along ``loc`` (wire names or attribute names,
+    list indexes and map keys), unwrapping ``Optional``, lists, sets and maps.
+    """
+    current: Any = owner
+    for segment in loc:
+        while get_origin(current) is not None:
+            args = [a for a in get_args(current) if a is not type(None)]
+            if not args:
+                return None
+            current = args[-1] if get_origin(current) is dict else args[0]
+        if isinstance(segment, str) and isinstance(current, type) and issubclass(current, BaseModel):
+            field = next(
+                (f for name, f in current.model_fields.items() if segment in (name, f.alias)),
+                None,
+            )
+            if field is None:
+                return None
+            current = field.annotation
+    while get_origin(current) is not None:
+        args = [a for a in get_args(current) if a is not type(None)]
+        if len(args) != 1:
+            break
+        current = args[0]
+    if isinstance(current, type) and issubclass(current, Enum):
+        return current
+    return None
+
+
+def _decode_failure_message(error: Exception) -> str:
+    """The message of a decode failure; an enum failure also names the enum."""
+    message = f'Failed to deserialize JSON: {error}'
+    if not isinstance(error, ValidationError):
+        return message
+    owner = getattr({{packageName}}.models, error.title, None)
+    notes: list[str] = []
+    for detail in error.errors():
+        if detail.get('type') != 'enum':
+            continue
+        enum_class = _enum_at(owner, tuple(detail.get('loc', ())))
+        if enum_class is not None:
+            notes.append(f'{json.dumps(detail.get("input"))} is not a value of enum {enum_class.__name__}')
+    return message if not notes else f'{message} ({"; ".join(notes)})'
 
 
 class ObjectSerializer:
@@ -319,7 +366,7 @@ class ObjectSerializer:
         except SerializationException:
             raise
         except Exception as e:
-            raise SerializationException(f'Failed to deserialize JSON: {e}', e)
+            raise SerializationException(_decode_failure_message(e), e)
 
     @classmethod
     def _sanitize_for_serialization(cls, obj: Any, _visited: Optional[set[int]] = None) -> Any:

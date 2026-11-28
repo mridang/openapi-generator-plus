@@ -4715,7 +4715,7 @@ void main() {
               (e) =>
                   e is SerializationException &&
                   e.toString().contains('xl') &&
-                  e.toString().toLowerCase().contains('tier'),
+                  e.toString().contains('Tier'),
             ),
           ),
         );

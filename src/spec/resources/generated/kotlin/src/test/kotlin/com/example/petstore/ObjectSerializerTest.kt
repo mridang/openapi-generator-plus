@@ -3743,7 +3743,7 @@ class ObjectSerializerTest {
                     serializer.deserialize<com.example.petstore.models.Subscription>("{\"rank\":1,\"tier\":\"xl\"}")
                 }
             val message = error.message.orEmpty()
-            assertTrue(message.contains("xl") && message.contains("tier", ignoreCase = true), message)
+            assertTrue(message.contains("xl") && message.contains("Tier"), message)
         }
 
         @Test

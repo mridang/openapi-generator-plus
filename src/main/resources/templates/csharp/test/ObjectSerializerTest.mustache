@@ -3682,7 +3682,7 @@ public static class ObjectSerializerTest
         {
             var ex = Assert.Throws<SerializationException>(() => _serializer.Deserialize<Subscription>("{\"rank\":1,\"tier\":\"xl\"}"));
             Assert.Contains("xl", ex.Message, StringComparison.Ordinal);
-            Assert.Contains("tier", ex.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Tier", ex.Message, StringComparison.Ordinal);
         }
 
         [Fact]

@@ -3109,7 +3109,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
       message = Exception.message(error)
       assert message =~ "xl"
-      assert String.downcase(message) =~ "tier"
+      assert message =~ "Tier"
     end
 
     test "bhv enums 009 a description is the doc directly above the member" do
