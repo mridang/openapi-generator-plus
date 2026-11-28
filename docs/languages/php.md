@@ -83,6 +83,7 @@ Only `invokerPackage` and `packageVersion` are declared as options in the genera
 
 ## Idioms
 
+- **Sharing a client (D193).** Build one `Client` and reuse it for every call of a worker; each call gets the response to its own request and the Symfony client keeps its connections open between calls. PHP has no threads in its standard runtime and a call blocks until its response is read, so one client serves its calls one after another; there are no concurrent calls of one client to share.
 - **Errors.** Failures derive from `OpenAPIException`. `ApiException` carries the status, headers, body, `getRequestMethod()` and `getRequestPath()` (without the query string), and its string form prints a `Request: GET /items/7` line. `NetworkException` and `NetworkTimeoutException` mean no response arrived; `TooManyRequestsException` is HTTP 429. Decoding problems raise `SerializationException`. A malformed request URL (not an absolute http or https URL with a usable host) raises `\InvalidArgumentException` before anything is sent.
 - **Retries.** Two retries by default (`TransportOptions::builder()->maxRetries(n)`, `0` disables them), after a network error before any response and after 408, 409, 429 and 5xx except 501. The wait starts at 0.5 seconds, doubles up to 8 seconds, loses up to 25% to jitter and is replaced by `Retry-After` (at most 60 seconds). The default end-to-end timeout is 10 000 ms and `null` waits indefinitely.
 - **Cancellation.** The SDK has no cancellation API; bound a call with the timeout.

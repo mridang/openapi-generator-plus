@@ -622,6 +622,29 @@ describe('DefaultApiClient', () => {
   });
 
   /*
+   * One client instance is shared by 50 calls in flight at once. Each call
+   * sends its own X-Call-Id, and the mock server echoes the request it
+   * received, so every response must carry the id of the call that got it.
+   */
+  test('bhv transport 800 one client shared by 50 concurrent calls returns each call its own response', async () => {
+    const chasmUrl = process.env['CHASM_HTTP_URL']!;
+    const client = new DefaultApiClient(TransportOptions.builder().build());
+    const calls = Array.from({ length: 50 }, (_, i) => `call-${i}`);
+
+    const responses = await Promise.all(
+      calls.map((callId) =>
+        client.sendRequest('GET', `${chasmUrl}/test/echo`, { 'X-Call-Id': callId }, null)
+      )
+    );
+
+    const echoed = responses.map((response) => {
+      expect(response.statusCode).toBe(200);
+      return JSON.parse(response.body as string).headers['x-call-id'];
+    });
+    expect(echoed).toEqual(calls);
+  });
+
+  /*
    * WAVE E: redirect counting and the "too many redirects" refusal must be
    * scoped to a SINGLE request, never shared across concurrent requests made
    * through one client. The Node transport already satisfies this: the

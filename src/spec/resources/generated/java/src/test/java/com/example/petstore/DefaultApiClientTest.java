@@ -698,6 +698,53 @@ class DefaultApiClientTest {
     }
 
     /**
+     * One client instance is shared by 50 calls running at once on their own threads. Each call
+     * sends its own {@code X-Call-Id}, and the mock server echoes the request it received, so every
+     * response must carry the id of the call that got it: a client that mixed up per-call state
+     * (headers, the response read off a pooled connection) would hand one call another call's echo.
+     */
+    @Test
+    @DisplayName(
+        "bhvTransport800 one client shared by 50 concurrent calls returns each call its own"
+            + " response")
+    void bhvTransport800OneClientSharedByConcurrentCallsReturnsEachCallItsOwnResponse()
+        throws Exception {
+      String chasmUrl = ChasmContainer.getBaseUrl();
+      DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
+      int calls = 50;
+      java.util.concurrent.ExecutorService pool =
+          java.util.concurrent.Executors.newFixedThreadPool(calls);
+      try {
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        java.util.List<java.util.concurrent.Future<String>> futures = new java.util.ArrayList<>();
+        for (int i = 0; i < calls; i++) {
+          String callId = "call-" + i;
+          futures.add(
+              pool.submit(
+                  () -> {
+                    start.await();
+                    Map<String, String> headers = new HashMap<>();
+                    headers.put("X-Call-Id", callId);
+                    ApiHttpResponse response =
+                        client.sendRequest("GET", chasmUrl + "/test/echo", headers, null);
+                    assertEquals(200, response.statusCode());
+                    return new ObjectMapper()
+                        .readTree(response.body())
+                        .get("headers")
+                        .get("x-call-id")
+                        .asText();
+                  }));
+        }
+        start.countDown();
+        for (int i = 0; i < calls; i++) {
+          assertEquals("call-" + i, futures.get(i).get());
+        }
+      } finally {
+        pool.shutdownNow();
+      }
+    }
+
+    /**
      * Wave E — concurrent-redirects parity. Redirect counting (and any "too many redirects"
      * refusal) must be scoped to a single request, never shared across requests that happen to run
      * through the same client. The HttpClient-driven manual redirect loop in {@code sendRequest}

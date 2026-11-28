@@ -63,6 +63,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 
 ## Idiom notes
 
+- **Sharing a client (D193).** One `Client` (and the `DefaultApiClient` under it) is safe to share across threads: build it once and use it from every thread, and each call gets the response to its own request. The Faraday connection is built once, under the client's lock, and `net_http_persistent` gives each thread its own connection from the pool.
 - The entry class is `Client` inside the module, for example `Petstore::Client::Client`.
 - Operations, variables and files use snake_case; enum constants are upper case. Every file opens with the compact form `module A::B`, and each file declares exactly the constant its path names.
 - `Configuration` and `TransportOptions` are built with builders whose setters take a parameter named `val`.

@@ -1976,6 +1976,7 @@ transport093 | A server whose certificate is signed by a CA other than the confi
 transport094 | A per-call timeout bounds the whole call, body included: a body that trickles in past the budget fails with the network timeout error within the budget.
 transport095 | With maxResponseBytes set, a buffered body larger than it fails with the response-too-large error carrying the status and the limit; with no limit the same body is returned.
 transport096 | With maxResponseBytes set, a small compressed body that inflates past it fails with the response-too-large error.
+transport800 | One client instance shared by 50 concurrent calls, each sending its own distinct header, returns every call the response to its own request: no call sees another call's request or response
 unions044 | Each variant of a union has a typed constructor or factory and a typed accessor that identify the variant the value was built from or decoded as.
 unions045 | Two union values built from the same data compare equal, whether decoded from identical JSON or built by a factory versus a constructor.
 unions046 | When a payload matches several variants of an anyOf composite, each matching variant reports itself as matched and keeps its value, while non-matching variants report false or null.

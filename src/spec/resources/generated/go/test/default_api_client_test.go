@@ -1211,6 +1211,48 @@ func TestBhvRedirects039_DefaultApiClient_RedirectDowngradeIgnoresRequestsWithou
 	}
 }
 
+// One client instance is shared by 50 goroutines calling at once. Each call
+// sends its own X-Call-Id, and the mock server echoes the request it received,
+// so every response must carry the id of the call that got it. The suite runs
+// under -race, so a data race on the shared client fails it too.
+func TestBhvTransport800_DefaultApiClient_OneClientSharedByConcurrentCallsReturnsEachCallItsOwnResponse(t *testing.T) {
+	t.Parallel()
+	client := NewDefaultApiClient(nil)
+	const calls = 50
+	echoed := make([]string, calls)
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	for i := 0; i < calls; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			<-start
+			resp, err := client.SendRequest("GET", chasmHTTPURL+"/test/echo", map[string]string{"X-Call-Id": fmt.Sprintf("call-%d", i)}, nil)
+			if err != nil {
+				t.Errorf("call %d: %v", i, err)
+				return
+			}
+			if resp.StatusCode != 200 {
+				t.Errorf("call %d: status %d", i, resp.StatusCode)
+			}
+			var parsed map[string]any
+			if err := json.Unmarshal([]byte(resp.Body), &parsed); err != nil {
+				t.Errorf("call %d: %v", i, err)
+				return
+			}
+			headers, _ := parsed["headers"].(map[string]any)
+			echoed[i], _ = headers["x-call-id"].(string)
+		}(i)
+	}
+	close(start)
+	wg.Wait()
+	for i, got := range echoed {
+		if want := fmt.Sprintf("call-%d", i); got != want {
+			t.Errorf("call %d got the response of %q", i, got)
+		}
+	}
+}
+
 // WAVE E: redirect counting and the "too many redirects" refusal must be
 // scoped to a single in-flight request, never shared across concurrent
 // requests issued through one client. net/http tracks the redirect chain via
