@@ -882,6 +882,27 @@ class DefaultApiClientUnitTest {
     assertTrue(response.body().contains("\"user-agent\":\"\""), response.body());
   }
   @Test
+  void bhvMisc100AMultipartBodyKeepsItsDeclaredSubtypeAndFallsBackWhenUnsafe() throws Exception {
+    String[][] cases = {
+      {null, "multipart/form-data; boundary="},
+      {"multipart/related", "multipart/related; boundary="},
+      {"multipart/bad subtype", "multipart/form-data; boundary="},
+    };
+    for (String[] row : cases) {
+      Map<String, String> headers = new java.util.HashMap<>();
+      if (row[0] != null) {
+        headers.put("Content-Type", row[0]);
+      }
+      Map<String, Object> form = new java.util.LinkedHashMap<>();
+      form.put("field", "value");
+      ApiHttpResponse response =
+          new DefaultApiClient().sendRequest("POST", baseUrl + "/echo-headers", headers, form);
+      assertTrue(
+          response.body().contains("\"content-type\":\"" + row[1]),
+          "declared " + row[0] + " must be sent as " + row[1] + ", got: " + response.body());
+    }
+  }
+  @Test
   void bhvHeaders031HeaderValueWithALineBreakIsRefusedBeforeSending() {
     RecordingHttpClient transport = new RecordingHttpClient();
     DefaultApiClient client =

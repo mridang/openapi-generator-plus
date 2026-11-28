@@ -845,6 +845,15 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             }
         }
 
+        /* A multipart body keeps a declared plain multipart/<subtype> and falls
+           back to multipart/form-data when the declared value is anything else
+           (parameters, a space, an empty subtype), so it never reaches the wire. */
+        if (body is Dictionary<string, object> && contentType != null
+            && contentType.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase))
+        {
+            contentType = MultipartMediaType(contentType);
+        }
+
         /* A malformed Content-Type is a caller mistake: reject it here as an
            ArgumentException instead of letting the content constructors below
            leak a raw FormatException. */
@@ -1678,6 +1687,30 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             }
         }
         return new string(chars);
+    }
+
+    /// <summary>
+    /// The media type a multipart body is sent as: the declared multipart
+    /// type when its subtype is a single RFC 9110 token, otherwise
+    /// <c>multipart/form-data</c>.
+    /// </summary>
+    private static string MultipartMediaType(string declared)
+    {
+        string subtype = declared.Trim()["multipart/".Length..];
+        if (subtype.Length == 0)
+        {
+            return "multipart/form-data";
+        }
+        foreach (char c in subtype)
+        {
+            bool token = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                || "!#$%&'*+.^_`|~-".Contains(c, StringComparison.Ordinal);
+            if (!token)
+            {
+                return "multipart/form-data";
+            }
+        }
+        return "multipart/" + AsciiLower(subtype);
     }
 
     private static MultipartFormDataContent BuildMultipartContent(

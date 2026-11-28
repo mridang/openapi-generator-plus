@@ -713,6 +713,37 @@ public class DefaultApiClientUnitTest
         Assert.False(stream.WasDisposed);
     }
 
+    [Theory]
+    [InlineData(null, "multipart/form-data; boundary=")]
+    [InlineData("multipart/form-data", "multipart/form-data; boundary=")]
+    [InlineData("multipart/mixed", "multipart/mixed; boundary=")]
+    [InlineData("multipart/related", "multipart/related; boundary=")]
+    [InlineData("multipart/mixed; x=y", "multipart/form-data; boundary=")]
+    [InlineData("multipart/a b", "multipart/form-data; boundary=")]
+    [InlineData("multipart/", "multipart/form-data; boundary=")]
+    public async Task BhvMisc100AMultipartBodyKeepsItsDeclaredSubtypeAndFallsBackWhenUnsafe(
+        string? declared, string expectedPrefix)
+    {
+        string? sent = null;
+        var handler = new CapturingHandler(req =>
+        {
+            sent = req.Content!.Headers.ContentType?.ToString();
+            return Task.CompletedTask;
+        });
+        var client = new DefaultApiClient(new HttpClient(handler));
+        var headers = new Dictionary<string, string>();
+        if (declared != null)
+        {
+            headers["Content-Type"] = declared;
+        }
+        await client.SendRequestAsync(
+            "POST", new Uri("http://example.com/upload"), headers,
+            new Dictionary<string, object> { { "field", "value" } });
+
+        Assert.NotNull(sent);
+        Assert.StartsWith(expectedPrefix, sent, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void BhvMisc099ANonAsciiFilenameHasOneFallbackAndAnExtendedForm()
     {
