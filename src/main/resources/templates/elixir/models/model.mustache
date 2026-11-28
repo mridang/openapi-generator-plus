@@ -596,6 +596,17 @@ defmodule {{moduleName}}.Models.{{classname}} do
     ]
   end
 
+  @doc false
+  @spec int32_key?(String.t()) :: boolean()
+{{#allVars}}
+{{#isInteger}}
+{{#dataFormat}}
+  def int32_key?("{{{baseName}}}"), do: true
+{{/dataFormat}}
+{{/isInteger}}
+{{/allVars}}
+  def int32_key?(_key), do: false
+
   @doc """
   JSON keys of the required, non-nullable properties.
 
@@ -715,6 +726,15 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
   @doc "The type of additional property values."
   def additional_properties_type, do: "{{{additionalPropertiesType}}}"
+{{#vendorExtensions.additionalPropertiesValue}}
+{{#isInteger}}
+{{#dataFormat}}
+
+  @doc false
+  def additional_properties_int32?, do: true
+{{/dataFormat}}
+{{/isInteger}}
+{{/vendorExtensions.additionalPropertiesValue}}
 {{#vendorExtensions.additionalPropertiesValue}}
 {{#isNullable}}
 

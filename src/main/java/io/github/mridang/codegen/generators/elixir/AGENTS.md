@@ -198,7 +198,7 @@ Rule: every API group has an interface and the client has one where the language
 
 - Charsets: `shift_jis` and the other `iso-8859-x` labels return the raw bytes, because Erlang's `:unicode` has no multi-charset support (partial).
 - Struct fields are not validated on construction beyond inline enums: untyped fields and wrong-typed scalars pass.
-- Fractional and quoted values are rejected on decode, in containers too (wave 2). An int32 or int64 range check is not possible: the descriptor is the width-less `integer()`.
+- Fractional and quoted values are rejected on decode, in containers too (wave 2). A model field or additional property declared `format: int32` is range checked on decode (`int32_key?/1`, `additional_properties_int32?/0`, misc116); int64 and format-less integers are not, because the descriptor is the width-less `integer()`.
 - `format: time` sub-millisecond truncation and `format: uri` validation are parked or not reached. Object-valued query and header parameters are done (D47, D139).
 - The warnings-fatal docs build is not run by any spec (deferred): `makefile.mustache` runs `mix docs --warnings-as-errors`, but no `ElixirLintingSpec` step does.
 - Spec gates differ from the client `Makefile`: `make build` and `make lint` run plain `mix compile`, while `ElixirLintingSpec` adds `--warnings-as-errors`. The client suite does not use `--warnings-as-errors` because it calls deprecated operations.
@@ -397,7 +397,7 @@ Rule: the generator options `repositoryUrl`, `homepageUrl`, `documentationUrl`, 
 Where: `mix_exs.mustache`, `readme.mustache`, `BetterElixirCodegen`. Test: `GenerateElixirClientTest.manifestOptionsReachTheMixProjectAndTheReadme` (the golden is generated with the five options).
 
 ### Container returns are strict (S1)
-Rule: already satisfied by `convert_element/2`: a map or list of integers is checked element by element with the scalar `integer()` clause, so a fractional, quoted or boolean element raises `SerializationError` (`Expected Integer, got 1.5`). The out-of-range element row does not apply: the descriptor is the format-less `integer()` and Elixir integers have no width, so there is no int32 limit to check (forced).
+Rule: already satisfied by `convert_element/2`: a map or list of integers is checked element by element with the scalar `integer()` clause, so a fractional, quoted or boolean element raises `SerializationError` (`Expected Integer, got 1.5`). The out-of-range element row does not apply to containers: the descriptor is the format-less `integer()` and Elixir integers have no width; only a scalar model field or additional property declared `int32` is range checked (misc116).
 Test: `test/object_serializer_test.mustache` (map and grid rows).
 
 ### Immutable models
