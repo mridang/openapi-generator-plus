@@ -1395,21 +1395,6 @@ public class DefaultApiClientTest
         Assert.Contains("userId", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(Skip = "zstd is not supported by the platform: .NET has no built-in zstd decoder")]
-    public async Task BhvTransport006AZstdResponseBodyIsDecompressed()
-    {
-        var client = new DefaultApiClient();
-        var response = await client.SendRequestAsync(
-            "GET",
-            new Uri(_fixture.BaseUrl + "/test/compressed/zstd"),
-            new Dictionary<string, string> { { "Accept-Encoding", "zstd" } },
-            null
-        );
-
-        Assert.Equal(200, response.StatusCode);
-        Assert.Contains("userId", response.Body, StringComparison.Ordinal);
-    }
-
     /*
      * Regression: POST/PUT/PATCH with body == null must emit an explicit
      * Content-Length: 0. Some servers / WAFs reject body-bearing verbs
