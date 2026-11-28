@@ -2,6 +2,7 @@ PetstoreClient\AbstractApiClient::abstract protected function execute(string $me
 PetstoreClient\AbstractApiClient::protected bool $closed
 PetstoreClient\AbstractApiClient::protected const SENSITIVE_HEADER_NAMES = [ 0 => 'authorization', 1 => 'cookie', 2 => 'proxy-authorization', 3 => 'x-api-key', 4 => 'x-internal-key']
 PetstoreClient\AbstractApiClient::protected function cancelOpenStreams(): void
+PetstoreClient\AbstractApiClient::protected function contentDecoders(): array [doc return array<string,callable>]
 PetstoreClient\AbstractApiClient::protected function decodeTextBody(string $body, string $contentType): string [doc $body: string; $contentType: string; return string]
 PetstoreClient\AbstractApiClient::protected function decompressBody(string $body, string $encoding): string [doc $body: string; $encoding: string; return string]
 PetstoreClient\AbstractApiClient::protected function decompressWithin(string $body, string $encoding, int $limit): ?string [doc $body: string; $encoding: string; $limit: int; return string|null; throws RuntimeException]
@@ -1022,6 +1023,7 @@ PetstoreClient\ConfigurationBuilder::public function defaultHeader(string $name,
 PetstoreClient\ConfigurationBuilder::public function defaultHeaders(array $headers): PetstoreClient\ConfigurationBuilder [doc $headers: array<string,string>; return self]
 PetstoreClient\ConfigurationBuilder::public function server(PetstoreClient\ServerConfiguration $serverConfig, array $variables = [)): PetstoreClient\ConfigurationBuilder [doc $serverConfig: PetstoreClient\ServerConfiguration; $variables: array<string,string>; return self]
 PetstoreClient\ConfigurationBuilder::public function validateConstraints(bool $validateConstraints): PetstoreClient\ConfigurationBuilder [doc $validateConstraints: bool; return self]
+PetstoreClient\DefaultApiClient::protected function contentDecoders(): array [doc return array<string,callable>]
 PetstoreClient\DefaultApiClient::protected function execute(string $method, string $url, array $headers, mixed $body): PetstoreClient\RawHttpResponse [doc $headers: array<string,string>; throws PetstoreClient\Errors\NetworkException]
 PetstoreClient\DefaultApiClient::protected function executeStreaming(string $method, string $url, array $headers, mixed $body, ?float $idleSeconds): PetstoreClient\RawStreamResponse [doc $headers: array<string,string>; $idleSeconds: float|null; throws PetstoreClient\Errors\NetworkException]
 PetstoreClient\DefaultApiClient::protected function maxResponseBytes(): ?int
@@ -2135,7 +2137,7 @@ PetstoreClient\StreamOptions::public readonly ?int $maxReconnects
 PetstoreClient\StreamOptions::public readonly ?int $reconnectDelay
 PetstoreClient\StreamOptions::public readonly ?string $lastEventId
 PetstoreClient\StreamingApiClient::abstract public function sendStreaming(string $method, string $url, array $headers, mixed $body, ?int $timeoutMs = NULL, ?int $maxRetries = NULL, ?int $idleTimeoutMs = NULL): PetstoreClient\ByteStream [doc $method: string; $url: string; $headers: array<string,string>; $body: mixed; $timeoutMs: int|null; $maxRetries: int|null; $idleTimeoutMs: int|null; return PetstoreClient\ByteStream; throws PetstoreClient\Errors\ApiException]
-PetstoreClient\TransportOptions::public function __construct(promoted bool $verifySsl = true, promoted ?string $caCertPath = NULL, promoted ?string $proxy = NULL, promoted ?int $timeout = 60000, promoted bool $followRedirects = true, promoted ?int $maxRedirects = NULL, promoted ?string $userAgent = 'petstoreclient/1.0.0 (php)', promoted array $defaultHeaders = [), promoted bool $injectRequestId = false, promoted int $maxRetries = 2, ?int $idleTimeout = 60000, promoted ?int $maxResponseBytes = NULL) [doc $verifySsl: bool; $caCertPath: string|null; $proxy: string|null; $timeout: int|null; $followRedirects: bool; $maxRedirects: int|null; $userAgent: string|null; $defaultHeaders: array<string,string>; $injectRequestId: bool; $maxRetries: int; $idleTimeout: int|null; $maxResponseBytes: int|null]
+PetstoreClient\TransportOptions::public function __construct(promoted bool $verifySsl = true, promoted ?string $caCertPath = NULL, promoted ?string $proxy = NULL, promoted ?int $timeout = 60000, promoted bool $followRedirects = true, promoted ?int $maxRedirects = NULL, promoted ?string $userAgent = 'petstoreclient/1.0.0 (php)', promoted array $defaultHeaders = [), promoted bool $injectRequestId = false, promoted int $maxRetries = 2, ?int $idleTimeout = 60000, promoted ?int $maxResponseBytes = NULL, array $contentDecoders = [)) [doc $verifySsl: bool; $caCertPath: string|null; $proxy: string|null; $timeout: int|null; $followRedirects: bool; $maxRedirects: int|null; $userAgent: string|null; $defaultHeaders: array<string,string>; $injectRequestId: bool; $maxRetries: int; $idleTimeout: int|null; $maxResponseBytes: int|null; $contentDecoders: array<string,callable>]
 PetstoreClient\TransportOptions::public function __debugInfo(): array [doc return array<string,mixed>]
 PetstoreClient\TransportOptions::public readonly ?int $idleTimeout [doc int|null]
 PetstoreClient\TransportOptions::public readonly ?int $maxRedirects
@@ -2144,6 +2146,7 @@ PetstoreClient\TransportOptions::public readonly ?int $timeout
 PetstoreClient\TransportOptions::public readonly ?string $caCertPath
 PetstoreClient\TransportOptions::public readonly ?string $proxy
 PetstoreClient\TransportOptions::public readonly ?string $userAgent
+PetstoreClient\TransportOptions::public readonly array $contentDecoders [doc array<string,callable>]
 PetstoreClient\TransportOptions::public readonly array $defaultHeaders
 PetstoreClient\TransportOptions::public readonly bool $followRedirects
 PetstoreClient\TransportOptions::public readonly bool $injectRequestId
@@ -2152,6 +2155,7 @@ PetstoreClient\TransportOptions::public readonly int $maxRetries
 PetstoreClient\TransportOptions::public static function builder(): PetstoreClient\TransportOptionsBuilder [doc return PetstoreClient\TransportOptionsBuilder]
 PetstoreClient\TransportOptionsBuilder::public function build(): PetstoreClient\TransportOptions [doc return PetstoreClient\TransportOptions]
 PetstoreClient\TransportOptionsBuilder::public function caCertPath(?string $caCertPath): PetstoreClient\TransportOptionsBuilder [doc $caCertPath: string|null; return self]
+PetstoreClient\TransportOptionsBuilder::public function contentDecoder(string $encoding, callable $decoder): PetstoreClient\TransportOptionsBuilder [doc $encoding: string; $decoder: callable; return self; throws InvalidArgumentException]
 PetstoreClient\TransportOptionsBuilder::public function defaultHeader(string $name, string $value): PetstoreClient\TransportOptionsBuilder [doc $name: string; $value: string; return self]
 PetstoreClient\TransportOptionsBuilder::public function defaultHeaders(array $headers): PetstoreClient\TransportOptionsBuilder [doc $headers: array<string,string>; return self]
 PetstoreClient\TransportOptionsBuilder::public function followRedirects(bool $followRedirects): PetstoreClient\TransportOptionsBuilder [doc $followRedirects: bool; return self]

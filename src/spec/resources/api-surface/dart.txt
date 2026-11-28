@@ -3,6 +3,7 @@ AbstractApiClient::Future<ApiHttpResponse> sendAdmittedRequest(String method, St
 AbstractApiClient::Future<ApiHttpResponse> sendRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false})
 AbstractApiClient::Future<ApiStreamResponse> sendAdmittedStreaming(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, int? idleTimeout})
 AbstractApiClient::Future<ApiStreamResponse> sendStreaming(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, int? idleTimeout})
+AbstractApiClient::Set<String> get runtimeDecodedEncodings
 AbstractApiClient::Stream<List<int>> decompressStream(Stream<List<int>> body, String contentEncoding)
 AbstractApiClient::String? get proxyAuthHeader
 AbstractApiClient::Uint8List decompressBytes(Uint8List bytes, String contentEncoding)
@@ -1987,6 +1988,7 @@ TraceMemoOptions::final int? timeout
 TransportOptions::Map<String, String> get defaultHeaders
 TransportOptions::String toString()
 TransportOptions::final Client? httpClient [uses http:Client]
+TransportOptions::final Map<String, List<int> Function(List<int>)> contentDecoders
 TransportOptions::final String? caCertPath
 TransportOptions::final String? userAgent
 TransportOptions::final Uri? proxy
@@ -2001,6 +2003,7 @@ TransportOptions::final int? timeout
 TransportOptions::static TransportOptionsBuilder builder()
 TransportOptionsBuilder::TransportOptions build()
 TransportOptionsBuilder::TransportOptionsBuilder caCertPath(String? val)
+TransportOptionsBuilder::TransportOptionsBuilder contentDecoder(String encoding, List<int> Function(List<int>) decoder)
 TransportOptionsBuilder::TransportOptionsBuilder defaultHeader(String name, String value)
 TransportOptionsBuilder::TransportOptionsBuilder defaultHeaders(Map<String, String> headers)
 TransportOptionsBuilder::TransportOptionsBuilder followRedirects(bool val)
@@ -2428,6 +2431,7 @@ final class JsonLinesStream<T> extends Stream<T>
 final class Page<T, C>
 final class Paginator<T, C>
 final class SseStream<T> extends Stream<ServerSentEvent<T>>
+typedef ContentDecoder = List<int> Function(List<int>)
 typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, Map<String, String>? responseHeaders, required int statusCode})
 void validateMultipartFieldName(String? name)
 void validateMultipartFilename(String? filename)

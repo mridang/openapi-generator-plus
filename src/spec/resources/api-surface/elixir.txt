@@ -497,7 +497,8 @@
 @type PetstoreClient.SseStream.t() :: %PetstoreClient.SseStream{cell: term(), config: map(), counters: :atomics.atomics_ref(), headers: %{optional(String.t()) => String.t()}, status_code: integer()}
 @type PetstoreClient.StreamBody.spec() :: %{req: term(), options: keyword(), method: atom(), idle_timeout: pos_integer() | nil, owners: term()}
 @type PetstoreClient.StreamBody.t() :: %PetstoreClient.StreamBody{owner: pid()}
-@type PetstoreClient.TransportOptions.t() :: %PetstoreClient.TransportOptions{ca_cert_path: String.t() | nil, default_headers: %{optional(String.t()) => String.t()}, follow_redirects: boolean(), idle_timeout: pos_integer() | nil, inject_request_id: boolean(), max_redirects: non_neg_integer() | nil, max_response_bytes: pos_integer() | nil, max_retries: non_neg_integer(), proxy: String.t() | nil, req_options: keyword(), timeout: non_neg_integer() | nil, user_agent: String.t() | nil, verify_ssl: boolean()}
+@type PetstoreClient.TransportOptions.content_decoder() :: (binary() -> binary())
+@type PetstoreClient.TransportOptions.t() :: %PetstoreClient.TransportOptions{ca_cert_path: String.t() | nil, content_decoders: [{String.t(), content_decoder()}], default_headers: %{optional(String.t()) => String.t()}, follow_redirects: boolean(), idle_timeout: pos_integer() | nil, inject_request_id: boolean(), max_redirects: non_neg_integer() | nil, max_response_bytes: pos_integer() | nil, max_retries: non_neg_integer(), proxy: String.t() | nil, req_options: keyword(), timeout: non_neg_integer() | nil, user_agent: String.t() | nil, verify_ssl: boolean()}
 def PetstoreClient.AnyOfComposite.get/2 (t(), atom()) :: term()
 def PetstoreClient.Api.BaseApi.build_collection_param/2 ([term()], atom()) :: String.t() | [String.t()]
 def PetstoreClient.Api.BaseApi.invoke_api/12 (state(), atom(), String.t(), map() | [{String.t(), term()}], map(), term(), [String.t()] | nil, String.t() | nil, return_type(), map() | :"$openapi_generator_plus_no_auth$" | nil, keyword(), %{optional(String.t()) => module()}) :: {:ok, term()} | {:error, Exception.t()}
@@ -1948,4 +1949,4 @@ defstruct PetstoreClient.ServerSentEvent [:data, :event, :id, :raw, :retry]
 defstruct PetstoreClient.ServerVariable [:default_value, :description, :enum_values]
 defstruct PetstoreClient.SseStream [:cell, :config, :counters, :headers, :status_code]
 defstruct PetstoreClient.StreamBody [:owner]
-defstruct PetstoreClient.TransportOptions [:ca_cert_path, :default_headers, :follow_redirects, :idle_timeout, :inject_request_id, :max_redirects, :max_response_bytes, :max_retries, :proxy, :req_options, :timeout, :user_agent, :verify_ssl]
+defstruct PetstoreClient.TransportOptions [:ca_cert_path, :content_decoders, :default_headers, :follow_redirects, :idle_timeout, :inject_request_id, :max_redirects, :max_response_bytes, :max_retries, :proxy, :req_options, :timeout, :user_agent, :verify_ssl]

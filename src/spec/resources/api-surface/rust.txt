@@ -901,6 +901,7 @@ fn petstore::StreamOptions::new() -> Self
 fn petstore::StreamOptions::reconnect_delay(self, Duration) -> Self
 fn petstore::TransportOptions::builder() -> petstore::TransportOptionsBuilder
 fn petstore::TransportOptions::ca_cert_path(&self) -> Option<&str>
+fn petstore::TransportOptions::content_decoders(&self) -> &[(String, petstore::ContentDecoder)]
 fn petstore::TransportOptions::default_headers(&self) -> HashMap<String, String>
 fn petstore::TransportOptions::follow_redirects(&self) -> bool
 fn petstore::TransportOptions::idle_timeout(&self) -> Option<i64>
@@ -914,6 +915,7 @@ fn petstore::TransportOptions::user_agent(&self) -> Option<&str>
 fn petstore::TransportOptions::verify_ssl(&self) -> bool
 fn petstore::TransportOptionsBuilder::build(self) -> Result<petstore::TransportOptions, petstore::errors::ConfigurationError>
 fn petstore::TransportOptionsBuilder::ca_cert_path(self, &str) -> Self
+fn petstore::TransportOptionsBuilder::content_decoder<F>(self, &str, F) -> Self where F: Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync + 'static
 fn petstore::TransportOptionsBuilder::default_header(self, &str, &str) -> Self
 fn petstore::TransportOptionsBuilder::default_headers(self, HashMap<String, String>) -> Self
 fn petstore::TransportOptionsBuilder::follow_redirects(self, bool) -> Self
@@ -3795,6 +3797,7 @@ type petstore::BodyStream = Pin<Box<dyn futures_core::Stream<Item = Result<bytes
 type petstore::ClientTrait::Pet: petstore::api::PetApiTrait
 type petstore::ClientTrait::Problems: petstore::api::ProblemsApiTrait
 type petstore::ClientTrait::Store: petstore::api::StoreApiTrait
+type petstore::ContentDecoder = Arc<dyn Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync>
 type petstore::auth::TokenProvider = Arc<dyn Fn() -> String + Send + Sync>
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>>
 type petstore::errors::ErrorFactory = fn(u16, &HashMap<String, String>, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
@@ -3849,6 +3852,7 @@ variant petstore::errors::ApiErrorKind::UnprocessableEntity(petstore::errors::Ap
 variant petstore::errors::ApiErrorKind::UnsupportedMediaType(petstore::errors::ApiErrorFields)
 variant petstore::errors::ConfigurationError::InvalidArgument(String)
 variant petstore::errors::ConfigurationError::InvalidCaCertificate(String)
+variant petstore::errors::ConfigurationError::InvalidContentDecoderName(String)
 variant petstore::errors::ConfigurationError::InvalidMaxResponseBytes(u64)
 variant petstore::errors::ConfigurationError::InvalidProxy(String)
 variant petstore::errors::ConfigurationError::InvalidRequestBody(String)

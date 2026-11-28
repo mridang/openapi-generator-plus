@@ -235,6 +235,7 @@ com/example/petstore/TraceContextUtil: public static final field INSTANCE Lcom/e
 com/example/petstore/TraceContextUtil: public static final fun injectTraceContext (Ljava/util/Map;)V
 com/example/petstore/TransportOptions$Builder: public final fun build ()Lcom/example/petstore/TransportOptions;
 com/example/petstore/TransportOptions$Builder: public final fun caCertPath (Ljava/lang/String;)Lcom/example/petstore/TransportOptions$Builder;
+com/example/petstore/TransportOptions$Builder: public final fun contentDecoder (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun defaultHeader (Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun defaultHeaders (Ljava/util/Map;)Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions$Builder: public final fun followRedirects (Z)Lcom/example/petstore/TransportOptions$Builder;
@@ -251,6 +252,7 @@ com/example/petstore/TransportOptions$Builder: public final fun verifySsl (Z)Lco
 com/example/petstore/TransportOptions$Builder: public fun <init> ()V
 com/example/petstore/TransportOptions$Companion: public final fun builder ()Lcom/example/petstore/TransportOptions$Builder;
 com/example/petstore/TransportOptions: public final fun getCaCertPath ()Ljava/lang/String;
+com/example/petstore/TransportOptions: public final fun getContentDecoders ()Ljava/util/Map;
 com/example/petstore/TransportOptions: public final fun getDefaultHeaders ()Ljava/util/Map;
 com/example/petstore/TransportOptions: public final fun getFollowRedirects ()Z
 com/example/petstore/TransportOptions: public final fun getHttpClient ()Lio/ktor/client/HttpClient;
