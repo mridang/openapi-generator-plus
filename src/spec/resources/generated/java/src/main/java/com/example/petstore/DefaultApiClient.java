@@ -475,7 +475,7 @@ public final class DefaultApiClient implements ApiClient {
     boolean handedOver = false;
     PreparedCall call = null;
     try {
-      call = prepare(method, url, headers, body, false, false, timeoutMillis, maxRetries);
+      call = prepare(method, url, headers, body, false, false, timeoutMillis, maxRetries, true);
       HttpResponse<InputStream> response =
           sendHeaderPhase(
               call, HttpResponse.BodyHandlers.ofInputStream(), DefaultApiClient::closeQuietly);
@@ -989,7 +989,8 @@ public final class DefaultApiClient implements ApiClient {
             noRedirect,
             noDefaultHeaders,
             timeoutOverride,
-            maxRetriesOverride);
+            maxRetriesOverride,
+            false);
     try {
       final Long maxResponseBytes = transportOptions.getMaxResponseBytes();
       HttpResponse<byte[]> response =
@@ -1026,6 +1027,7 @@ public final class DefaultApiClient implements ApiClient {
             decompressBody(
                 bodyBytes,
                 contentEncoding,
+                transportOptions.getContentDecoders(),
                 maxResponseBytes == null ? Long.MAX_VALUE : maxResponseBytes);
       } catch (IOException e) {
         if (maxResponseBytes != null && tooLarge(e) != null) {
@@ -1289,7 +1291,8 @@ public final class DefaultApiClient implements ApiClient {
       boolean noRedirect,
       boolean noDefaultHeaders,
       @Nullable Integer timeoutOverride,
-      @Nullable Integer maxRetriesOverride) {
+      @Nullable Integer maxRetriesOverride,
+      boolean streamed) {
 
     /* A no-redirect request is an OAuth2 token request, and a no-default-headers
      * request is OpenID Connect discovery: both go to the identity provider, a
@@ -1390,7 +1393,10 @@ public final class DefaultApiClient implements ApiClient {
     }
 
     if (!hasHeader(mergedHeaders, "Accept-Encoding")) {
-      mergedHeaders.put("Accept-Encoding", getSupportedEncodings());
+      /* D205: a registered decoder decodes a whole buffered body, so a streamed call
+       * advertises only the built-in codecs. */
+      mergedHeaders.put(
+          "Accept-Encoding", streamed ? getBuiltInEncodings() : getSupportedEncodings());
     }
 
     if (proxyAuthHeader != null) {
@@ -2157,17 +2163,39 @@ public final class DefaultApiClient implements ApiClient {
    * BodyTooLarge} as soon as they pass {@code limit} (D138), so a small body that inflates past it
    * is never decoded in full.
    *
+   * <p>A decoder registered in {@link TransportOptions#getContentDecoders()} under the encoding is
+   * used before any built-in codec.
+   *
    * @param data the raw response bytes
    * @param encoding the Content-Encoding header value
+   * @param decoders the registered decoders, by lower-case encoding name
    * @param limit the most decoded bytes to produce; {@link Long#MAX_VALUE} for no limit
    * @return the decompressed body bytes
    */
-  private static byte[] decompressBody(byte[] data, String encoding, long limit)
+  private static byte[] decompressBody(
+      byte[] data,
+      String encoding,
+      Map<String, TransportOptions.ContentDecoder> decoders,
+      long limit)
       throws IOException {
     if (data.length == 0) {
       return new byte[0];
     }
-    return switch (encoding.toLowerCase(Locale.ROOT)) {
+    String token = encoding.trim().toLowerCase(Locale.ROOT);
+    TransportOptions.ContentDecoder registered = decoders.get(token);
+    if (registered != null) {
+      byte[] decoded;
+      try {
+        decoded = registered.decode(data);
+      } catch (RuntimeException e) {
+        throw new IOException(e.getMessage(), e);
+      }
+      if (decoded.length > limit) {
+        throw new BodyTooLarge(limit, 0, Map.of());
+      }
+      return decoded;
+    }
+    return switch (token) {
       case "gzip", "x-gzip" -> {
         try (GZIPInputStream gis = new GZIPInputStream(new ByteArrayInputStream(data))) {
           yield readCapped(gis, limit);
@@ -2277,7 +2305,18 @@ public final class DefaultApiClient implements ApiClient {
     }
   }
 
-  private static String getSupportedEncodings() {
+  private String getSupportedEncodings() {
+    StringBuilder sb = new StringBuilder(getBuiltInEncodings());
+    for (String registered : transportOptions.getContentDecoders().keySet()) {
+      if (!java.util.Arrays.asList(sb.toString().split(", ")).contains(registered)) {
+        sb.append(", ").append(registered);
+      }
+    }
+    return sb.toString();
+  }
+
+  /** The codecs this client decodes without a registered decoder, as advertised. */
+  private static String getBuiltInEncodings() {
     StringBuilder sb = new StringBuilder("gzip, deflate");
     try {
       Class.forName("org.brotli.dec.BrotliInputStream");

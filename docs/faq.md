@@ -38,6 +38,10 @@ Only the request body, and only when you ask. Decision D189: the `validateConstr
 
 Decision D145: a duration is the language's own duration type, `time.Duration` in Go. On the wire it is the protobuf-JSON string, such as `"3600s"`, in all twelve SDKs, and not an ISO 8601 value.
 
+## How do I decode zstd or brotli where the SDK has no codec for it?
+
+Register a content decoder on the transport options: an encoding name and a function from the encoded body bytes to the decoded bytes. The SDK then advertises that name in `Accept-Encoding` on a buffered call and decodes a body sent with it through your function. No codec library is bundled, so you choose the one you trust. See [D205](decisions.md#d205-response-compression-is-pluggable).
+
 ## Under review
 
 These questions are open. Each one links to its issue, and none is decided.

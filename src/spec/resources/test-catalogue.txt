@@ -939,9 +939,9 @@ tracing016 | An operation called with no active span sends no traceparent even w
 transport001 | Proxy URL with embedded basic-auth credentials routes through proxy
 transport002 | The timeout reaches the transport for this call only
 transport003 | A caller header in any letter case suppresses the injected User-Agent and X-Request-ID
-transport004 | Decompresses brotli response
+transport004 | Decodes a br response, with the SDK's own codec where the platform has one and otherwise with a br decoder registered in the transport options
 transport005 | Decompresses gzip response
-transport006 | Decompresses zstd response
+transport006 | Decodes a zstd response, with the SDK's own codec where the platform has one and otherwise with a zstd decoder registered in the transport options
 transport007 | Generates unique request ids
 transport008 | Generates unique X-Request-ID per request
 transport009 | Ignores ambient proxy environment variables when no proxy is configured
@@ -1287,7 +1287,7 @@ transport071 | A single configured timeout applies to every timed phase of a req
 transport072 | A deadline that expires during connection or while sending the body raises the SDK's timeout error, and an unrelated connection failure does not.
 transport073 | A response that claims a compression encoding but holds a corrupt stream raises the SDK's API error rather than returning the raw bytes.
 transport074 | A response compressed with a codec whose library is not installed raises an error rather than returning the still-encoded body.
-transport075 | A zstd-compressed body whose frame does not declare its decoded size is decoded completely, whatever its expansion ratio.
+transport075 | A zstd body is decoded completely whatever its expansion ratio: neither the SDK's own codec (on a frame that does not declare its decoded size) nor a registered zstd decoder is cut off at a multiple of the compressed size.
 transport076 | Percent-escapes in the user information of a proxy URL are decoded before the proxy credentials are sent, and a literal plus sign stays a plus sign.
 transport077 | A CA certificate path that cannot be read, names a directory, or contains no certificate fails when the client is built, and the error names that file.
 transport078 | A caller-supplied HTTP client or connection option is refused at construction when a proxy setting is also configured.
@@ -1977,6 +1977,8 @@ transport094 | A per-call timeout bounds the whole call, body included: a body t
 transport095 | With maxResponseBytes set, a buffered body larger than it fails with the response-too-large error carrying the status and the limit; with no limit the same body is returned.
 transport096 | With maxResponseBytes set, a small compressed body that inflates past it fails with the response-too-large error.
 transport800 | One client instance shared by 50 concurrent calls, each sending its own distinct header, returns every call the response to its own request: no call sees another call's request or response
+transport801 | A decoder registered in the transport options under a Content-Encoding name is advertised in Accept-Encoding after the built-in codecs and decodes a response sent with that encoding
+transport802 | A content decoder registered under a name that is not an HTTP token, or under identity, is refused with an error naming the bad name
 unions044 | Each variant of a union has a typed constructor or factory and a typed accessor that identify the variant the value was built from or decoded as.
 unions045 | Two union values built from the same data compare equal, whether decoded from identical JSON or built by a factory versus a constructor.
 unions046 | When a payload matches several variants of an anyOf composite, each matching variant reports itself as matched and keeps its value, while non-matching variants report false or null.
