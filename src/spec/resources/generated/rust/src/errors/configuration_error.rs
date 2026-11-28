@@ -12,7 +12,8 @@ use std::fmt;
 /// Error returned when the SDK is configured or called with an invalid value,
 /// or called in the wrong order: a proxy URL that does not parse or is not
 /// http(s), a CA certificate file that cannot be read or parsed, a zero or
-/// negative timeout or response size limit, a server variable outside its enum, a malformed argument (bad
+/// negative timeout or response size limit, a content decoder name that is not
+/// an HTTP token, a server variable outside its enum, a malformed argument (bad
 /// credentials, a missing required parameter, a header or cookie value that
 /// would corrupt the HTTP message, a malformed request URL), or a call made in
 /// the wrong state (a closed client, an authenticator used before its API
@@ -32,6 +33,9 @@ pub enum ConfigurationError {
     InvalidTimeout(i64),
     /// The response size limit (`max_response_bytes`) is zero.
     InvalidMaxResponseBytes(u64),
+    /// A content decoder name is not an HTTP token, or is `identity`. Holds the
+    /// name as it was registered.
+    InvalidContentDecoderName(String),
     /// A server variable override is outside the variable's enum.
     InvalidServerVariable(String),
     /// An argument is malformed: bad credentials, a missing required
@@ -61,6 +65,11 @@ impl fmt::Display for ConfigurationError {
                 f,
                 "Invalid maxResponseBytes: must be a positive number of bytes (got {})",
                 bytes
+            ),
+            Self::InvalidContentDecoderName(name) => write!(
+                f,
+                "Invalid content decoder name: must be an HTTP token other than identity (got '{}')",
+                name
             ),
             Self::InvalidServerVariable(reason) => write!(f, "invalid server variable: {}", reason),
             Self::InvalidArgument(reason) => write!(f, "invalid argument: {}", reason),

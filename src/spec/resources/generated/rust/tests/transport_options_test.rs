@@ -1030,6 +1030,24 @@ fn test_bhv_options_069_max_response_bytes_defaults_to_none_round_trips_and_refu
 }
 
 #[test]
+fn test_bhv_transport_802_a_content_decoder_name_that_is_not_a_token_or_is_identity_is_refused() {
+    for name in ["", "x reverse", "x,reverse", "identity", "Identity"] {
+        let err = TransportOptionsBuilder::new()
+            .content_decoder(name, |encoded| Ok(encoded.to_vec()))
+            .build()
+            .expect_err("the name must be refused");
+        assert_eq!(
+            ConfigurationError::InvalidContentDecoderName(name.to_string()),
+            err
+        );
+        assert_eq!(
+            format!("Invalid content decoder name: must be an HTTP token other than identity (got '{}')", name),
+            err.to_string()
+        );
+    }
+}
+
+#[test]
 fn test_bhv_options_068_a_socks_proxy_is_refused_at_construction_with_the_documented_message() {
     let err = TransportOptionsBuilder::new()
         .proxy("socks5://proxy.example.com:1080")

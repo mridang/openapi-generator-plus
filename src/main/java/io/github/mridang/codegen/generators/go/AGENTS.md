@@ -266,7 +266,7 @@ Where: `base_api.mustache`, `value_serializer.mustache`, `api/api.mustache`.
 Test: `test/base_api_test.mustache`, `test/value_serializer_test.mustache`.
 
 ### Compression, empty bodies and decompression
-Rule: an unsupported or chained `Content-Encoding` raises from the manual decompressor and the caller wraps it in an `ApiError` with the real status; an empty body (`len(raw) == 0`) passes through for any declared encoding; `deflate` is zlib-wrapped (`zlib.NewReader`).
+Rule: an unsupported or chained `Content-Encoding` raises from the manual decompressor and the caller wraps it in an `ApiError` with the real status; an empty body (`len(raw) == 0`) passes through for any declared encoding; `deflate` is zlib-wrapped (`zlib.NewReader`). A decoder registered with `NewTransportOptionsBuilder().ContentDecoder(name, decoder)` (D205) is looked up first, by lower-case name, on a buffered call only (`[]byte` in, `[]byte` out), and its name is appended to the `Accept-Encoding` of a buffered call; a streamed call advertises only the built-in codecs.
 Why: still-encoded bytes must never be returned; a 204 may carry a stale header.
 Where: `default_api_client.mustache`.
 Test: `test/default_api_client_unit_test.mustache`.

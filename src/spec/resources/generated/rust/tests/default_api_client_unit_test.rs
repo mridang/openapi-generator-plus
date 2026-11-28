@@ -668,6 +668,73 @@ async fn test_bhv_misc_039_a_gzip_of_an_empty_or_zero_value_is_not_corrupt() {
     }
 }
 
+/// Starts a server that answers one request. On `/content-encoding-reverse` it
+/// sends `{"ok":true}` with its bytes reversed, a made-up encoding the SDK has
+/// no codec for, as `Content-Encoding: x-reverse`, and echoes the request's
+/// `Accept-Encoding` in `X-Seen-Accept-Encoding`; any other path is a 404.
+fn start_content_encoding_reverse_server() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+    let base_url = format!("http://{}", listener.local_addr().unwrap());
+
+    thread::spawn(move || {
+        if let Some(stream) = listener.incoming().next() {
+            let mut stream = stream.unwrap();
+            let mut buf = [0u8; 4096];
+            let n_read = stream.read(&mut buf).unwrap_or(0);
+            let head = String::from_utf8_lossy(&buf[..n_read]).to_string();
+            let response = if head.starts_with("GET /content-encoding-reverse ") {
+                let body: Vec<u8> = br#"{"ok":true}"#.iter().rev().copied().collect();
+                let accept_encoding = head_header(&head, "accept-encoding").unwrap_or_default();
+                let mut response = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Encoding: x-reverse\r\nContent-Type: application/json\r\nX-Seen-Accept-Encoding: {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    accept_encoding,
+                    body.len()
+                )
+                .into_bytes();
+                response.extend_from_slice(&body);
+                response
+            } else {
+                b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()
+            };
+            let _ = std::io::Write::write_all(&mut stream, &response);
+        }
+    });
+
+    thread::sleep(std::time::Duration::from_millis(50));
+    base_url
+}
+
+#[tokio::test]
+async fn test_bhv_transport_801_a_registered_decoder_is_advertised_and_decodes_its_encoding() {
+    let base_url = start_content_encoding_reverse_server();
+    let options = TransportOptions::builder()
+        .content_decoder("X-Reverse", |encoded| {
+            Ok(encoded.iter().rev().copied().collect())
+        })
+        .build()
+        .expect("valid transport options");
+    let client = DefaultApiClient::new(Some(options));
+
+    let resp = client
+        .send_request(
+            "GET",
+            &format!("{}/content-encoding-reverse", base_url),
+            &HashMap::new(),
+            None,
+        )
+        .await
+        .expect("unexpected error");
+    assert_eq!(200, resp.status_code());
+    assert_eq!(r#"{"ok":true}"#, resp.body());
+    let seen = resp
+        .headers()
+        .get("x-seen-accept-encoding")
+        .cloned()
+        .unwrap_or_default();
+    assert!(seen.ends_with(", x-reverse"), "got {:?}", seen);
+    assert!(!resp.headers().contains_key("content-encoding"));
+}
+
 #[tokio::test]
 async fn test_bhv_misc_040_response_header_names_are_returned_in_lower_case() {
     let base_url = start_fixed_response_server(
