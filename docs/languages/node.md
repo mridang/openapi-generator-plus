@@ -162,6 +162,12 @@ try {
 - A security requirement that names several schemes together (for example a bearer token and an API key) sends the credentials of all of them, by decision D116. The client must hold every credential of the requirement; an alternative the client holds only in part is used only when no other alternative is complete. A requirement that names one scheme works as before.
 - The OpenID Connect authenticator sends a nonce and checks the `id_token` claims (nonce, issuer, audience, expiry), but does not verify the `id_token` signature, by decision D140. Signature verification can be added later without changing the public API, because the discovery document already gives the `jwks_uri`.
 
+## Comparison with Orval
+
+Orval generates code for application frameworks: query hooks for React, Vue, Svelte, Solid and Angular, Zod and Valibot schemas, and MSW and faker mocks. This project generates a framework-free client that runs in Node.js and in the browser, with no dependency on a UI framework, a schema library or a mock server.
+
+Most of Orval's framework-specific output has no consumer in a client SDK, so it is declined. The feature-by-feature verdicts are in [the Orval comparison](../comparisons/orval.md).
+
 ## Under review
 
 These are ideas from a review of the type mapping against current Node and TypeScript. None is decided, and none changes what the SDK does today.

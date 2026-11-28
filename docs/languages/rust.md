@@ -205,6 +205,10 @@ if let Err(err) = client.pet.add_pet(pet, None).await {
 - Operations are asynchronous only, as `async fn` futures, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
 
+## Comparison
+
+A comparison with progenitor, the Rust OpenAPI generator, is tracked in issue [#134](https://github.com/mridang/openapi-generator-plus/issues/134). It has not been done yet, so this page records no verdict on progenitor. The result will be added here when the comparison is written.
+
 ## Under review
 
 These are ideas from a type review in November 2026. None of them is decided, and none changes the generated SDK today.
