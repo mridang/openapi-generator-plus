@@ -10,6 +10,18 @@ import (
 	"{{packageName}}/pkg/models"
 )
 
+func TestBhvMisc049_ComposedSchema_AChoiceBetweenBinaryAndAListWritesTheListAsBase64Items(t *testing.T) {
+	t.Parallel()
+	request := models.NewByteSliceSliceSetPetAvatarThumbnailRequest([][]byte{{0x01, 0x02, 0x03, 0x04}, {0x04}})
+	data, err := json.Marshal(request)
+	if err != nil {
+		t.Fatalf("a list of binary values must serialize: %v", err)
+	}
+	if string(data) != `["AQIDBA==","BA=="]` {
+		t.Errorf("expected base64 text items, got %s", data)
+	}
+}
+
 // ── allOf with a discriminator: Vehicle and Shape ──
 
 func TestBhvUnions301_ComposedSchema_Vehicle_ExplicitMappingDecodesTheSubtype(t *testing.T) {
