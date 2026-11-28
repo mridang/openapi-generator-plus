@@ -952,6 +952,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             new SupportingFileSpec("api_result.mustache", packagePath, "api_result.py"),
             new SupportingFileSpec("api_stream_response.mustache", packagePath, "api_stream_response.py"),
             new SupportingFileSpec("body_source.mustache", packagePath, "body_source.py"),
+            new SupportingFileSpec(
+                    "cancellation_token.mustache", packagePath, "cancellation_token.py"),
             new SupportingFileSpec("paginator.mustache", packagePath, "paginator.py"),
             new SupportingFileSpec("page.mustache", packagePath, "page.py"),
             new SupportingFileSpec("link_header.mustache", packagePath, "link_header.py"),

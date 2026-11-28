@@ -455,7 +455,7 @@ A cookie parameter is sent as it is, without percent-encoding, when every charac
 
 ### Cancellation
 
-The SDK has no cancellation API of its own. Ruby's native mechanisms (`Timeout`, killing the thread) apply; the request timeout is the only bound the SDK enforces.
+Ruby's native mechanisms (`Timeout`, raising into or killing the thread) cancel a call. A `CancellationToken` set with `TransportOptions.builder.cancellation_token(token)` cancels every call of the client: `token.cancel` aborts the calls in flight and refuses the later ones with `Errors::CancelledError` ("The call was cancelled").
 
 ### Timeouts
 

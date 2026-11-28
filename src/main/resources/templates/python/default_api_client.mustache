@@ -1,6 +1,6 @@
 {{>api_info}}
 
-from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tuple
 import base64
 import contextlib
 import contextvars
@@ -109,7 +109,7 @@ class RequestHandle:
             self._sock = None
             cancelled = self._cancelled
         if cancelled:
-            raise RuntimeError('The request was cancelled')
+            raise RuntimeError('The call was cancelled')
 
     def attach_socket(self, sock: Any) -> None:
         """Record the socket the connection just opened.
@@ -165,7 +165,7 @@ def _abort_if_cancelled(connection: Any) -> None:
     handle: Optional[RequestHandle] = getattr(_ACTIVE, 'handle', None)
     if handle is not None and handle.cancelled:
         connection.close()
-        raise RuntimeError('The request was cancelled')
+        raise RuntimeError('The call was cancelled')
 
 
 class _CancellableHTTPConnection(urllib3.connection.HTTPConnection):
@@ -846,19 +846,21 @@ class DefaultApiClient:
             with self._lock:
                 self._inflight.add(handle)
             _ACTIVE.handle = handle
+            unbind = self._bind_client_token(handle)
             try:
                 response = self._send(method, url, headers, body, no_redirect, deadline)
             except Exception as error:
                 if handle.cancelled:
-                    raise RuntimeError('The request was cancelled') from error
+                    raise RuntimeError('The call was cancelled') from error
                 raise
             finally:
+                unbind()
                 _ACTIVE.handle = None
                 handle.detach()
                 with self._lock:
                     self._inflight.discard(handle)
             if handle.cancelled:
-                raise RuntimeError('The request was cancelled')
+                raise RuntimeError('The call was cancelled')
             return response
 
     def send_streaming(
@@ -905,6 +907,7 @@ class DefaultApiClient:
             with self._lock:
                 self._inflight.add(handle)
             _ACTIVE.handle = handle
+            unbind = self._bind_client_token(handle)
             opened: Optional[_StreamBody] = None
             response: Any = None
             try:
@@ -917,7 +920,7 @@ class DefaultApiClient:
                         raise RuntimeError(_CLOSED_MESSAGE)
                     self._streams.add(opened)
                 if handle.cancelled:
-                    raise RuntimeError('The request was cancelled')
+                    raise RuntimeError('The call was cancelled')
                 response_headers = _lower_headers(response.headers)
                 if content_encoding not in ('', 'identity'):
                     # The body is decoded as it is read, so the headers describe the body the
@@ -934,14 +937,26 @@ class DefaultApiClient:
                 elif response is not None:
                     self._abort_response(response)
                 if was_cancelled:
-                    raise RuntimeError('The request was cancelled') from error
+                    raise RuntimeError('The call was cancelled') from error
                 raise
             finally:
+                unbind()
                 _ACTIVE.handle = None
                 with self._lock:
                     self._inflight.discard(handle)
                 if opened is None:
                     handle.detach()
+
+    def _bind_client_token(self, handle: RequestHandle) -> Callable[[], None]:
+        """Let the client-level cancellation token cancel ``handle``; returns the unbinding.
+
+        A token that is already cancelled cancels the handle at once, so the
+        request is refused before a connection is used.
+        """
+        token = self._transport_options.cancellation_token
+        if token is None:
+            return lambda: None
+        return token.on_cancel(handle.cancel)
 
     @staticmethod
     def _abort_response(response: Any) -> None:

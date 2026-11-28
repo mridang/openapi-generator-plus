@@ -40,6 +40,7 @@ public final class TransportOptions {
     private final int             maxRetries;
     @Nullable private final Integer         idleTimeout;
     @Nullable private final Long            maxResponseBytes;
+    @Nullable private final CancellationToken cancellationToken;
 
     TransportOptions(
             boolean         verifySsl,
@@ -55,6 +56,26 @@ public final class TransportOptions {
             int             maxRetries,
             @Nullable Integer         idleTimeout,
             @Nullable Long            maxResponseBytes) {
+        this(verifySsl, caCertPath, proxy, timeout, followRedirects, maxRedirects, userAgent,
+                defaultHeaders, injectRequestId, httpClient, maxRetries, idleTimeout,
+                maxResponseBytes, null);
+    }
+
+    TransportOptions(
+            boolean         verifySsl,
+            @Nullable String          caCertPath,
+            @Nullable String          proxy,
+            @Nullable Integer         timeout,
+            boolean         followRedirects,
+            @Nullable Integer         maxRedirects,
+            @Nullable String          userAgent,
+            Map<String, String> defaultHeaders,
+            boolean         injectRequestId,
+            @Nullable java.net.http.HttpClient httpClient,
+            int             maxRetries,
+            @Nullable Integer         idleTimeout,
+            @Nullable Long            maxResponseBytes,
+            @Nullable CancellationToken cancellationToken) {
         Builder.validateProxy(proxy);
         Builder.validateMaxResponseBytes(maxResponseBytes);
         this.verifySsl       = verifySsl;
@@ -70,6 +91,7 @@ public final class TransportOptions {
         this.maxRetries      = maxRetries;
         this.idleTimeout     = idleTimeout == null || idleTimeout == 0 ? null : idleTimeout;
         this.maxResponseBytes = maxResponseBytes;
+        this.cancellationToken = cancellationToken;
     }
 
     /**
@@ -294,6 +316,19 @@ public final class TransportOptions {
     }
 
     /**
+     * The client-level cancellation: cancelling it cancels every call of the client that is in
+     * flight, and refuses the calls that start afterwards, with a
+     * {@link java.util.concurrent.CancellationException}, never a timeout. It is merged with the
+     * interruption of the thread that makes a call: either one cancels the call.
+     *
+     * @return the client-level cancellation token, or {@code null} for none (the default)
+     */
+    @Nullable
+    public CancellationToken getCancellationToken() {
+        return cancellationToken;
+    }
+
+    /**
      * Builder for creating immutable {@link TransportOptions} instances.
      *
      * <p>All fields have sensible defaults:
@@ -324,6 +359,18 @@ public final class TransportOptions {
         private int                    maxRetries      = 2;
         @Nullable private Integer      idleTimeout     = 60000;
         @Nullable private Long         maxResponseBytes = null;
+        @Nullable private CancellationToken cancellationToken = null;
+
+        /**
+         * See {@link TransportOptions#getCancellationToken()}.
+         *
+         * @param cancellationToken the client-level cancellation, or {@code null} for none
+         * @return this builder
+         */
+        public Builder cancellationToken(@Nullable CancellationToken cancellationToken) {
+            this.cancellationToken = cancellationToken;
+            return this;
+        }
 
         Builder() {}
 
@@ -600,7 +647,8 @@ public final class TransportOptions {
                     httpClient,
                     maxRetries,
                     idleTimeout,
-                    maxResponseBytes);
+                    maxResponseBytes,
+                    cancellationToken);
         }
     }
 }

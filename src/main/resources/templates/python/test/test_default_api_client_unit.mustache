@@ -3289,6 +3289,72 @@ class TestCancelSignalAlreadyAborted:
             client.send_request('GET', 'https://example.com/start', {}, None, handle=handle)
 
 
+
+def _silent_server() -> Any:
+    """A server that accepts connections and never answers; it counts them."""
+    import socket as socket_module
+
+    listener = socket_module.socket(socket_module.AF_INET, socket_module.SOCK_STREAM)
+    listener.bind(('127.0.0.1', 0))
+    listener.listen(8)
+    accepted: list[Any] = []
+
+    def accept() -> None:
+        while True:
+            try:
+                conn, _ = listener.accept()
+            except OSError:
+                return
+            accepted.append(conn)
+
+    Thread(target=accept, daemon=True).start()
+    return listener, accepted
+
+
+class TestClientLevelCancellation:
+    def test_bhv_transport_083_the_client_level_token_aborts_a_request_already_in_flight(self) -> None:
+        from {{packageName}}.cancellation_token import CancellationToken
+        from {{packageName}}.errors import NetworkTimeoutException
+
+        listener, accepted = _silent_server()
+        token = CancellationToken()
+        client = DefaultApiClient(TransportOptions.builder().cancellation_token(token).build())
+        threading.Timer(0.3, token.cancel).start()
+        started = time.monotonic()
+        try:
+            with pytest.raises(RuntimeError) as raised:
+                client.send_request('GET', f'http://127.0.0.1:{listener.getsockname()[1]}/x', {}, None)
+        finally:
+            listener.close()
+        assert time.monotonic() - started < 5
+        assert str(raised.value) == 'The call was cancelled'
+        assert not isinstance(raised.value, NetworkTimeoutException)
+        assert len(accepted) == 1
+
+    @pytest.mark.parametrize('place', ['client', 'call'])
+    def test_bhv_misc_153_a_token_on_the_client_or_a_handle_on_the_call_cancels_the_same_request(self, place: str) -> None:
+        from {{packageName}}.cancellation_token import CancellationToken
+        from {{packageName}}.default_api_client import RequestHandle
+
+        listener, accepted = _silent_server()
+        token = CancellationToken()
+        handle = RequestHandle()
+        builder = TransportOptions.builder()
+        if place == 'client':
+            builder.cancellation_token(token)
+            threading.Timer(0.3, token.cancel).start()
+        else:
+            threading.Timer(0.3, handle.cancel).start()
+        client = DefaultApiClient(builder.build())
+        try:
+            with pytest.raises(RuntimeError, match='The call was cancelled'):
+                client.send_request(
+                    'GET', f'http://127.0.0.1:{listener.getsockname()[1]}/x', {}, None, handle=handle
+                )
+        finally:
+            listener.close()
+        assert len(accepted) == 1
+
 def _streaming_client(**options: Any) -> DefaultApiClient:
     builder = TransportOptions.builder()
     if 'timeout' in options:

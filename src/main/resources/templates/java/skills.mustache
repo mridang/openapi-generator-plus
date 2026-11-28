@@ -527,7 +527,7 @@ A cookie parameter is sent exactly as given when every character is a legal RFC 
 
 ### Cancellation
 
-Interrupt the calling thread; the call throws `java.util.concurrent.CancellationException` (the `InterruptedException` is its cause) and is never reported as `NetworkTimeoutException`.
+Interrupt the calling thread; the call throws `java.util.concurrent.CancellationException` (the `InterruptedException` is its cause) and is never reported as `NetworkTimeoutException`. A `CancellationToken` set with `TransportOptions.builder().cancellationToken(token)` cancels every call of the client: `token.cancel()` interrupts the calls in flight and refuses the later ones with the same exception ("The call was cancelled").
 
 {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}```java file
 import {{invokerPackage}}.{{clientClassName}};

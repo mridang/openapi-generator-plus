@@ -2,6 +2,7 @@
 package {{packageName}}_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 	"fmt"
@@ -1102,3 +1103,16 @@ func TestBhvMisc134_TransportOptions_AZeroTimeoutIsRefusedAtBuildAsAnArgumentErr
 		t.Fatalf("expected ErrInvalidTimeout for a zero timeout, got %v", err)
 	}
 }
+
+func TestBhvMisc135_TransportOptions_TheBuilderStoresTheClientLevelContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	opts, err := {{packageName}}.NewTransportOptionsBuilder().Context(ctx).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if opts.Context() != ctx {
+		t.Errorf("expected the builder to store the client-level context")
+	}
+}
+

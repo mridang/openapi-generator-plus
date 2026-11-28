@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+{{> api_info}}
+module {{moduleName}}
+  module Errors
+    # Raised by a call cancelled through the client-level
+    # {CancellationToken}. It is not an {ApiError}: it carries no status, is
+    # never retried and is never a {NetworkTimeoutError}.
+    class CancelledError < StandardError
+      def initialize(message = 'The call was cancelled')
+        super
+      end
+    end
+  end
+end

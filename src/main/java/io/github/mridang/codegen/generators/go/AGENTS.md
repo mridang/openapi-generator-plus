@@ -92,7 +92,7 @@ Where: `models/set.mustache`.
 Test: the `Set` tests in `test/model_test.mustache`.
 
 ### Cancellation (S7)
-Rule: every operation takes `ctx context.Context` as its FIRST parameter, before the path parameters, body, options and server. Cancelling that context cancels the call and returns `request cancelled: context.Canceled`, never `*NetworkTimeoutError`. The client owns no base context any more: `Close()` is graceful and cancels nothing. Landed in batch 4.
+Rule: every operation takes `ctx context.Context` as its FIRST parameter, before the path parameters, body, options and server. Cancelling that context cancels the call and returns `the call was cancelled: context.Canceled`, never `*NetworkTimeoutError`. The client owns no base context any more: `Close()` is graceful and cancels nothing. Landed in batch 4. D202: `NewTransportOptionsBuilder().Context(ctx)` is the client-level cancellation; `DefaultApiClient.withClientContext` merges it into the call context (`context.AfterFunc`), so either one cancels the call.
 Why: `ctx` first is the Go convention and what every go caller already passes; a wrapper handle would be less natural. F228 was open for go before batch 4.
 Where: `api/api.mustache`, `default_api_client.mustache`, `client.mustache`.
 Test: `test/default_api_client_test.mustache`, `test/default_api_client_unit_test.mustache`, `test/api/pet_api_test.mustache`.

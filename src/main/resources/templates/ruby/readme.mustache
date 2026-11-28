@@ -238,7 +238,7 @@ Every operation has a `<operation>_with_http_info` variant returning an `ApiResu
 
 ### Cancellation
 
-The SDK has no cancellation API of its own. Ruby's native mechanisms (`Timeout`, killing the thread) apply; a call that exceeds the request timeout fails with `NetworkTimeoutError`.
+Ruby's native mechanisms (`Timeout`, raising into or killing the thread) cancel a call. A `CancellationToken` set with `TransportOptions.builder.cancellation_token(token)` cancels every call of the client: `token.cancel` aborts the calls in flight and refuses the later ones with `Errors::CancelledError` ("The call was cancelled"); a call that exceeds the request timeout fails with `NetworkTimeoutError`.
 
 ### Response compression
 

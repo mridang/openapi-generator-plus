@@ -115,7 +115,7 @@ Where: `object_serializer.mustache`, `BetterKotlinCodegen.getUniqueItemsSetType`
 Test: generated `ObjectSerializerTest` (`scalarSetKeepsItsInsertionOrderOnTheWire`).
 
 ### Cancellation is coroutine cancellation (S7, 2026-11-16) - implemented
-Rule: no new parameter. Cancelling the calling coroutine aborts the request and raises `CancellationException`, never the timeout error; `NetworkTimeoutException` is only for the SDK's timeout.
+Rule: no new parameter. Cancelling the calling coroutine aborts the request and raises `CancellationException`, never the timeout error; `NetworkTimeoutException` is only for the SDK's timeout. D202: `TransportOptions.builder().cancellationToken(Job)` is the client-level cancellation; `DefaultApiClient.withClientCancellation` runs each call in a child scope the job's cancellation cancels, and raises `CancellationException("The call was cancelled")`.
 Why: structured concurrency is what Kotlin callers already use (`withTimeout`, scope cancellation); a wrapper options object would be less natural. The transport rethrows `kotlinx.coroutines.CancellationException` untouched. The README has a top-level Cancellation section naming coroutine cancellation and `withTimeout`, and SKILLS has the same under Configuration.
 Where: `default_api_client.mustache` (the catch that rethrows cancellation), `readme.mustache`, `skills.mustache`.
 Test: generated `DefaultApiClientTest`.

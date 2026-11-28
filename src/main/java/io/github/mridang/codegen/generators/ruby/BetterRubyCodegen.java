@@ -343,6 +343,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             new SupportingFileSpec("errors/network_error.mustache", errorsPath, "network_error.rb"),
             new SupportingFileSpec("errors/network_timeout_error.mustache", errorsPath, "network_timeout_error.rb"),
             new SupportingFileSpec("errors/stream_error.mustache", errorsPath, "stream_error.rb"),
+            new SupportingFileSpec(
+                    "errors/cancelled_error.mustache", errorsPath, "cancelled_error.rb"),
             new SupportingFileSpec("errors/response_too_large_error.mustache", errorsPath, "response_too_large_error.rb"),
             new SupportingFileSpec("errors/pagination_error.mustache", errorsPath, "pagination_error.rb"),
             new SupportingFileSpec("errors/serialization_error.mustache", errorsPath, "serialization_error.rb"),
@@ -362,6 +364,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             new SupportingFileSpec("api_result.mustache", libPath, "api_result.rb"),
             new SupportingFileSpec("api_stream_response.mustache", libPath, "api_stream_response.rb"),
             new SupportingFileSpec("body_source.mustache", libPath, "body_source.rb"),
+            new SupportingFileSpec("cancellation_token.mustache", libPath, "cancellation_token.rb"),
             new SupportingFileSpec("byte_stream.mustache", libPath, "byte_stream.rb"),
             new SupportingFileSpec("stream_body.mustache", libPath, "stream_body.rb"),
             new SupportingFileSpec("event_stream.mustache", libPath, "event_stream.rb"),

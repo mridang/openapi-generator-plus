@@ -573,7 +573,7 @@ The SDK sends every request through your client (anything with a `Do(*http.Reque
 
 ### Cancellation
 
-Every operation takes a `ctx context.Context` as its first parameter; cancelling it aborts the request and the error satisfies `errors.Is(err, context.Canceled)`. It is never reported as `NetworkTimeoutError`.
+Every operation takes a `ctx context.Context` as its first parameter; cancelling it aborts the request and the error satisfies `errors.Is(err, context.Canceled)`. It is never reported as `NetworkTimeoutError`. `NewTransportOptionsBuilder().Context(ctx)` sets a client-level context, merged with the call context: cancelling it cancels every call of the client in flight and refuses the later ones.
 
 {{#apiInfo}}
 {{#apis}}

@@ -537,7 +537,7 @@ The generator finds a paged operation by its names and shape. The operation must
 
 ### Cancellation
 
-Operations are `suspend` functions: cancel the calling coroutine or wrap the call in `withTimeout`, and the call raises `kotlinx.coroutines.CancellationException`. `NetworkTimeoutException` is only for the SDK's own `TransportOptions` timeout.
+Operations are `suspend` functions: cancel the calling coroutine or wrap the call in `withTimeout`, and the call raises `kotlinx.coroutines.CancellationException`. `NetworkTimeoutException` is only for the SDK's own `TransportOptions` timeout. A `Job` set with `TransportOptions.builder().cancellationToken(job)` cancels every call of the client: `job.cancel()` aborts the calls in flight and refuses the later ones with a `CancellationException` ("The call was cancelled").
 
 ## API Methods
 

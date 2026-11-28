@@ -862,3 +862,14 @@ fn test_bhv_options_068_a_socks_proxy_is_refused_at_construction_with_the_docume
         "Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080"
     );
 }
+
+#[test]
+fn test_bhv_misc_135_the_builder_stores_the_client_level_cancellation_token() {
+    let token = CancellationToken::new();
+    let options = TransportOptionsBuilder::new()
+        .cancellation_token(Some(token.clone()))
+        .build()
+        .expect("valid options");
+    token.cancel();
+    assert!(options.cancellation_token().expect("the token is stored").is_cancelled());
+}

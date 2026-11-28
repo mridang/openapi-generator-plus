@@ -33,7 +33,7 @@ The java generator (`java-plus`) emits a Maven project for Java 21 or newer (the
 | Topic | What java does | Why |
 |---|---|---|
 | Error suffix and caller mistakes | `*Exception`; caller mistakes raise `IllegalArgumentException` or `IllegalStateException` | the JDK's own exception classes |
-| Cancellation | a thread interrupt surfaces as `java.util.concurrent.CancellationException`, never the timeout error (S7) | the platform primitive; the SDK adds no cancellation API |
+| Cancellation | a thread interrupt surfaces as `java.util.concurrent.CancellationException`, never the timeout error (S7) | the platform primitive per call; `TransportOptions.builder().cancellationToken(CancellationToken)` is the client-level cancellation (D202), which interrupts the calling thread |
 | Lifecycle | `AutoCloseable.close()`, graceful and idempotent | try-with-resources |
 | Client credentials per scheme | `Client.builder(host)` with one setter per scheme, `.transportOptions(...)`, `.build()` | java has no named or optional constructor arguments; a builder is how it spells one optional argument per scheme |
 | Optional arguments | `@Nullable` parameters plus overloads; the caller passes `null` | java has no default arguments |
@@ -62,7 +62,7 @@ Where: `client.mustache`, `default_api_client.mustache`, `transport_options.must
 Test: `ClientTest`, `DefaultApiClientUnitTest` (add rows there).
 
 ### Cancellation is the platform's interrupt (S7, 2026-11-16)
-Rule: java has no new parameter; a thread interrupt during a request surfaces as `CancellationException` and is never rewrapped as `NetworkTimeoutException`.
+Rule: java has no new parameter; a thread interrupt during a request surfaces as `CancellationException` ("The call was cancelled") and is never rewrapped as `NetworkTimeoutException`. D202: the SDK-owned `CancellationToken` on `TransportOptions` cancels every call of the client by interrupting the thread making it; `DefaultApiClient.withClientCancellation` registers the thread for the call and clears an interrupt it caused when the call ends.
 Why: the interrupt is what Java callers already use; a shared `RequestOptions` wrapper is less natural than the native handle.
 Where: `default_api_client.mustache` (the `InterruptedException` branch builds the `CancellationException`).
 Test: `DefaultApiClientUnitTest`.

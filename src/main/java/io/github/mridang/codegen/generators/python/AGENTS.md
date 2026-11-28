@@ -64,7 +64,7 @@ Where: `default_api_client.mustache` (constructor, `close`), `client.mustache`.
 Test: `test_default_api_client_unit.mustache`, `test_client.mustache`.
 
 ### Cancellation (S7, 2026-11-16)
-Rule: no new parameter. Cancelling the awaiting asyncio task aborts that call; cancellation raises `asyncio.CancelledError`, never `NetworkTimeoutException`. `close()` no longer cancels anything (see "Decisions taken in round 4").
+Rule: no new parameter. Cancelling the awaiting asyncio task aborts that call; cancellation raises `asyncio.CancelledError`, never `NetworkTimeoutException`. `close()` no longer cancels anything (see "Decisions taken in round 4"). D202: `TransportOptions.builder().cancellation_token(CancellationToken)` (`cancellation_token.py`) is the client-level cancellation; `DefaultApiClient._bind_client_token` makes it cancel the `RequestHandle` of every request in flight, which raises `RuntimeError("The call was cancelled")`.
 Why: a wrapper or options object is less natural than the handle Python callers already use.
 Where: `base_api.mustache`, `default_api_client.mustache`, `readme.mustache` (section "Per-call cancellation").
 Test: `test_base_api.mustache`, `test_default_api_client_unit.mustache`. The README section "Per-call cancellation" now states the behaviour.

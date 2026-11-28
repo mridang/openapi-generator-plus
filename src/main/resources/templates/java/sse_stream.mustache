@@ -385,7 +385,7 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
             Thread.sleep(millis);
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            CancellationException cancelled = new CancellationException("request interrupted");
+            CancellationException cancelled = new CancellationException("The call was cancelled");
             cancelled.initCause(interrupted);
             throw cancelled;
         }

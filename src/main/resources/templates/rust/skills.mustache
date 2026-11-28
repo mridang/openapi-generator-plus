@@ -593,7 +593,7 @@ The SDK sends every request through your `reqwest::Client` and never shuts it do
 
 ### Cancellation
 
-The SDK adds no cancellation parameter: drop the future to cancel a call, or wrap it in `tokio::time::timeout` or `tokio::select!`. `TransportOptions::timeout` bounds a call and fails with `NetworkTimeoutError`; cancellation is never reported as one.
+Drop the future to cancel a call, or wrap it in `tokio::time::timeout` or `tokio::select!`. A `CancellationToken` set with `TransportOptionsBuilder::cancellation_token` cancels every call of the client (`RequestOptions::cancellation_token` sets one for a single transport request): the call fails with `CancelledError` ("The call was cancelled"). `TransportOptions::timeout` bounds a call and fails with `NetworkTimeoutError`; cancellation is never reported as one.
 
 ### Raw responses, timeouts and the request id
 

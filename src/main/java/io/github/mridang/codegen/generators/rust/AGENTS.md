@@ -41,7 +41,7 @@
 | Recursive models | recursive properties become `Box<T>` (`indirectsRecursiveProperties`) | infinite-size struct (E0072) |
 | Identifiers | real keywords become `r#name`; `crate`, `self`, `super`, `Self` keep a leading underscore | raw identifiers are rejected for those four |
 | Numbers | a bare `type: number` is `f64`, documented lossy (D83); `format: decimal` is `rust_decimal::Decimal`, exact (D135); integer enum members are `Number<n>` (`NumberMinus1`) | native binary float; the standard library has no decimal |
-| Cancellation | no SDK API: drop the future; `timeout` bounds a call | native async cancellation; see S7 below |
+| Cancellation | drop the future, or a tokio-util `CancellationToken` on `RequestOptions` / `TransportOptionsBuilder` (D202); `timeout` bounds a call | native async cancellation plus the ecosystem token; see S7 below |
 | Call hook | `CallHook`/`CallObserver` traits over `Arc<dyn CallHook>`; `ConfigurationBuilder::call_hook` and the consuming `Client::with_call_hook` (no client builder exists); `start` returns `Option<Box<dyn CallObserver>>`; a panic in `start` unwinds to the caller, a panic in `finish` is swallowed; a dropped future finishes the observer with `CallCancelled` from `Drop` | no exceptions to throw and no cancellation signal: panics and `Drop` are the native equivalents; the hook state is `CallScope` in `call_hook.mustache` |
 | OpenTelemetry adapter | `OpenTelemetryCallHook::new()` / `with_providers(&tracer_provider, &meter_provider)` in `open_telemetry_call_hook.mustache`, compiled only with the `opentelemetry` feature; writes `traceparent`/`tracestate` itself; tests are in-crate and run with `--all-features` | the core names no OpenTelemetry type; the dependency stays optional (API only, pinned 0.32) |
 | Unique sets | `HashSet`, written sorted by a serde adapter (D69) | hash order is random |
@@ -91,7 +91,7 @@ Where: `models/model.mustache`, `object_serializer.mustache`.
 Test: `sorted_set` tests in `object_serializer.mustache`; the model golden.
 
 ### Cancellation is dropping the future (S7)
-Rule: rust adds no cancellation parameter and no client signal: a caller cancels by dropping the future or wrapping it in `tokio::time::timeout`/`select!`, and `TransportOptions.timeout` bounds a call. Cancellation is never reported as `NetworkTimeoutError`.
+Rule: rust adds no cancellation parameter and no client signal: a caller cancels by dropping the future or wrapping it in `tokio::time::timeout`/`select!`, and `TransportOptions.timeout` bounds a call. Cancellation is never reported as `NetworkTimeoutError`. Superseded in part by D202: a tokio-util `CancellationToken` (re-exported as `CancellationToken`) on `TransportOptionsBuilder::cancellation_token` (client) or `RequestOptions::cancellation_token` (one transport request) cancels the request in flight through `default_api_client::cancellable`, which fails with `CancelledError` ("The call was cancelled"); a token already cancelled sends nothing. Dropping the future still cancels a call.
 Why: this is the native mechanism, and a wrapper handle would be less natural than the one every async Rust caller already uses. The README section "Cancellation" says so.
 Where: `readme.mustache`, `default_api_client.mustache`.
 Test: `test_cancelled_code_exchange_keeps_the_delegate` in `test/openid_connect_authenticator_test.mustache`.

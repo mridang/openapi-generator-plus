@@ -4396,6 +4396,35 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  void bhvTransport083TheClientLevelCancellationTokenAbortsARequestAlreadyInFlight() throws Exception {
+    try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
+      String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
+      CancellationToken token = new CancellationToken();
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().cancellationToken(token).build());
+      java.util.concurrent.atomic.AtomicReference<Throwable> failure =
+          new java.util.concurrent.atomic.AtomicReference<>();
+      Thread caller =
+          new Thread(
+              () -> {
+                try {
+                  client.sendRequest("GET", url, Map.of(), null);
+                } catch (Throwable thrown) {
+                  failure.set(thrown);
+                }
+              });
+      caller.start();
+      Thread.sleep(300);
+      token.cancel();
+      caller.join(5000);
+      assertFalse(caller.isAlive(), "the cancelled call must return promptly");
+      assertTrue(failure.get() instanceof java.util.concurrent.CancellationException, String.valueOf(failure.get()));
+      assertEquals("The call was cancelled", failure.get().getMessage());
+      assertFalse(failure.get() instanceof {{invokerPackage}}.errors.NetworkTimeoutException);
+    }
+  }
+
+  @Test
   void bhvMisc160AnErrorThatIsNotANetworkFailureIsNeverRetried() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(400, "{}"), hits);

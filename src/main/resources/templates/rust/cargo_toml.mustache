@@ -64,6 +64,8 @@ flate2 = "1"
 brotli = "7"
 zstd = "0.13"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "fs", "io-util"] }
+# CancellationToken: the per-call and client-level cancellation (D202).
+tokio-util = { version = "0.7", default-features = false }
 bytes = "1"
 futures-core = "0.3"
 futures-util = "0.3"

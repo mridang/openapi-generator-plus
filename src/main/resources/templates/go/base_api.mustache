@@ -900,7 +900,7 @@ func waitBeforeRetry(ctx context.Context, retries int, headers map[string]string
 		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 			return false, nil
 		}
-		return false, fmt.Errorf("request cancelled: %w", ctx.Err())
+		return false, fmt.Errorf("the call was cancelled: %w", ctx.Err())
 	}
 }
 

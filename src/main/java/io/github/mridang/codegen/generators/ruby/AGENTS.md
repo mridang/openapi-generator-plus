@@ -59,8 +59,8 @@ This generator emits a gem (`ruby-plus`, class `BetterRubyCodegen`) from an Open
 
 Ids D01-D94 are the numbered decisions of the shared file; an Fnnn names an owner decision there or a decision written out next to it; S1-S16 are the 2026-11-16 session decisions; "Forced" and "Resolved" entries come from the shared file. The shared rule is written once in `../AGENTS.md`; each entry here is how ruby realises it.
 
-### Cancellation: no new parameter (S7, 2026-11-16)
-Rule: Ruby has no cancellation API of its own; a deadline is the only bound and it raises `NetworkTimeoutError`.
+### Cancellation: no new parameter (S7, 2026-11-16; D202)
+Rule: a call is cancelled per call by raising into or killing its thread. D202: `TransportOptions.builder.cancellation_token(CancellationToken)` is the client-level cancellation; `DefaultApiClient#with_client_cancellation` raises `Errors::CancelledError` ("The call was cancelled", a `StandardError` outside the `ApiError` tree) into the thread of every call in flight and refuses later calls. A deadline raises `NetworkTimeoutError`.
 Why: Ruby's native mechanisms (`Timeout`, thread kill) are not a per-call handle callers pass, so a wrapper object would be less natural.
 Where: `readme.mustache` ("Per-call cancellation"), `default_api_client.mustache`.
 Test: `default_api_client_test`, `default_api_client_unit_test`.

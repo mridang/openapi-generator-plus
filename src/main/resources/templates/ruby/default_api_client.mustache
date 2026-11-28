@@ -223,7 +223,10 @@ module {{moduleName}}
       validate_header_values!(@transport_options.default_headers) unless no_default_headers
       enter_request
       begin
-        perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries)
+        with_client_cancellation do
+          perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
+                          max_retries)
+        end
       ensure
         leave_request
       end
@@ -263,8 +266,10 @@ module {{moduleName}}
       enter_request
       handed_over = false
       begin
-        response = perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                                  max_retries, idle_ms)
+        response = with_client_cancellation do
+          perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
+                         max_retries, idle_ms)
+        end
         handed_over = true
         response
       ensure
@@ -309,6 +314,29 @@ module {{moduleName}}
 
     # The body of {#send_request}: one call, every redirect hop and retry
     # included, while the request is counted as in flight.
+    # Runs one call so that cancelling the client-level
+    # {TransportOptions#cancellation_token} raises {Errors::CancelledError} into
+    # the thread making it, which is Ruby's own way to cancel a call. A token
+    # that is already cancelled refuses the call before anything is sent.
+    def with_client_cancellation
+      token = @transport_options.cancellation_token
+      return yield if token.nil?
+      raise Errors::CancelledError if token.cancelled?
+
+      caller_thread = Thread.current
+      guard = Mutex.new
+      running = true
+      unregister = token.on_cancel do
+        guard.synchronize { caller_thread.raise(Errors::CancelledError) if running }
+      end
+      begin
+        yield
+      ensure
+        guard.synchronize { running = false }
+        unregister.call
+      end
+    end
+
     def perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries)
       # The timeout is one budget for the whole call: every redirect hop and
       # every retry is sent with what is left of it, measured on the monotonic

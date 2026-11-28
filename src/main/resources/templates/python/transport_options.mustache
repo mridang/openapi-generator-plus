@@ -4,6 +4,8 @@ import re
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Dict, Mapping, Optional
+
+from {{packageName}}.cancellation_token import CancellationToken
 from urllib.parse import urlparse, urlsplit
 
 
@@ -300,6 +302,15 @@ class TransportOptions:
     too, because the limit is applied where this client reads the body.
     """
 
+    cancellation_token: Optional[CancellationToken] = field(default=None, compare=False)
+    """The client-level cancellation, or ``None`` for none (the default).
+
+    Cancelling it aborts every call of the client that is in flight, and
+    refuses the calls that start afterwards, with a :class:`RuntimeError`, never
+    a timeout. It is merged with the per-call cancellation: either one cancels
+    the call.
+    """
+
     def __post_init__(self) -> None:
         """Validate the proxy, the timeout, the retry count, the redirect budget and the body limit, and make default_headers an immutable MappingProxyType."""
         _assert_valid_proxy(self.proxy)
@@ -373,6 +384,7 @@ class TransportOptionsBuilder:
         self._max_retries: int = 2
         self._idle_timeout: Optional[int] = 60000
         self._max_response_bytes: Optional[int] = None
+        self._cancellation_token: Optional[CancellationToken] = None
 
     def verify_ssl(self, verify_ssl: bool) -> 'TransportOptionsBuilder':
         """Enable or disable TLS certificate verification.
@@ -557,6 +569,18 @@ class TransportOptionsBuilder:
         self._max_response_bytes = max_response_bytes
         return self
 
+    def cancellation_token(self, cancellation_token: Optional[CancellationToken]) -> 'TransportOptionsBuilder':
+        """Set the client-level cancellation (see :attr:`TransportOptions.cancellation_token`).
+
+        Args:
+            cancellation_token: The token, or ``None`` for none (the default).
+
+        Returns:
+            This builder.
+        """
+        self._cancellation_token = cancellation_token
+        return self
+
     def build(self) -> TransportOptions:
         """Build and return an immutable :class:`TransportOptions` instance.
 
@@ -576,4 +600,5 @@ class TransportOptionsBuilder:
             max_retries=self._max_retries,
             idle_timeout=self._idle_timeout,
             max_response_bytes=self._max_response_bytes,
+            cancellation_token=self._cancellation_token,
         )
