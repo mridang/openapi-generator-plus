@@ -358,6 +358,7 @@ swift | transport089 | URLSession decodes the body under its Content-Encoding it
 swift | transport074 | URLSession decodes gzip itself on every platform (libcurl on Linux, CFNetwork on Apple), so a gzip body never reaches the SDK still encoded with no codec to decode it
 swift | transport030 | libcurl on Linux decodes the body under its Content-Encoding itself and swift-corelibs-foundation reports the response only with the first decoded bytes, so a body that fails to decode fails the task with no response and the real status cannot be reported; the test runs on the Apple platforms
 swift | misc285 | libcurl on Linux refuses a Content-Encoding it does not know before swift-corelibs-foundation reports the response, so the SDK never sees the header to name the coding in its message; the test runs on the Apple platforms
+swift | transport801 | libcurl on Linux decodes gzip, deflate, br and zstd itself and refuses any other Content-Encoding before swift-corelibs-foundation reports the response, so a registered decoder for a custom encoding is never reached there; the test runs on the Apple platforms
 swift | misc043 | URLSession adds its own User-Agent to every request that carries none (CFNetwork on Apple, swift-corelibs-foundation on Linux), so the SDK cannot send a request without one; an empty User-Agent is sent as an empty header (bhv transport 052)
 
 dart | misc241 | Dart has no time-of-day type: a format: time property is a String passed through unchanged (serializationobject114), so the SDK formats no milliseconds
