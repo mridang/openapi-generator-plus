@@ -328,8 +328,15 @@ module {{moduleName}}
       # a network error or a raw Zlib / decoder exception.
       decoded_body = begin
         limit = @transport_options.max_response_bytes
-        check_decoded_size!(response, limit) if limit
-        decompress_body(response.body, response.headers['content-encoding'])
+        decoders = @transport_options.content_decoders
+        # D205: a registered decoder decodes the whole body, so its output is
+        # counted once it is decoded.
+        registered = decoders.key?(response.headers['content-encoding'].to_s.strip.downcase)
+        check_decoded_size!(response, limit) if limit && !registered
+        decoded = decompress_body(response.body, response.headers['content-encoding'], decoders)
+        raise response_too_large(response.status, response.headers, limit) if limit && decoded.to_s.bytesize > limit
+
+        decoded
       rescue Errors::ResponseTooLargeError
         raise
       rescue StandardError => e
@@ -512,7 +519,9 @@ module {{moduleName}}
 
       # Field names are case-insensitive: a caller's accept-encoding in any casing
       # suppresses the SDK's own, so the two never go out as duplicate headers.
-      merged['Accept-Encoding'] = (stream ? STREAM_ENCODINGS : self.class.supported_encodings) unless header?(merged, 'Accept-Encoding')
+      # D205: a registered decoder decodes a whole buffered body, so a streamed
+      # call advertises only the built-in codecs.
+      merged['Accept-Encoding'] = (stream ? STREAM_ENCODINGS : advertised_encodings) unless header?(merged, 'Accept-Encoding')
 
       begin
         response = run_hop(method.downcase.to_sym, url, serialized_body, merged, deadline, timeout_ms, stream)
@@ -1127,8 +1136,21 @@ module {{moduleName}}
       )
     end
 
-    def decompress_body(body, encoding)
+    # The codecs a buffered call advertises: the built-in ones, then each
+    # registered decoder name not already listed, in registration order.
+    def advertised_encodings
+      encodings = self.class.supported_encodings.split(', ')
+      @transport_options.content_decoders.each_key { |name| encodings << name unless encodings.include?(name) }
+      encodings.join(', ')
+    end
+
+    # Decodes +body+ sent with +encoding+. A decoder registered in +decoders+
+    # under the encoding is used before any built-in codec.
+    def decompress_body(body, encoding, decoders)
       return body if body.nil? || body.empty?
+
+      registered = decoders[encoding.to_s.strip.downcase]
+      return registered.call(body) if registered
 
       case encoding&.downcase
       when 'gzip', 'x-gzip'

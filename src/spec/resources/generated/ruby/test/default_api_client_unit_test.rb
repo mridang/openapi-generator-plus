@@ -3798,6 +3798,46 @@ describe 'DefaultApiClientUnit' do
     stubs.verify_stubbed_calls
   end
 
+  # Serves one request on a loopback port: a made-up encoding the SDK has no
+  # codec for, the body bytes reversed, with the request's Accept-Encoding
+  # echoed back.
+  def serve_content_encoding_reverse
+    server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
+    port = server.addr[1]
+    thread = Thread.new do
+      socket = server.accept
+      accept_encoding = ''
+      loop do
+        line = socket.gets.to_s.strip
+        break if line.empty?
+
+        name, value = line.split(':', 2)
+        accept_encoding = value.to_s.strip if name.to_s.casecmp?('accept-encoding')
+      end
+      body = '{"ok":true}'.reverse
+      socket.print("HTTP/1.1 200 OK\r\nContent-Encoding: x-reverse\r\nContent-Type: application/json\r\n" \
+                   "X-Seen-Accept-Encoding: #{accept_encoding}\r\nContent-Length: #{body.bytesize}\r\n" \
+                   "Connection: close\r\n\r\n#{body}")
+    ensure
+      socket&.close
+      server.close
+    end
+    [port, thread]
+  end
+
+  it 'bhv_transport_801 a registered decoder is advertised and decodes its encoding' do
+    port, thread = serve_content_encoding_reverse
+    options = Petstore::Client::TransportOptions.builder.content_decoder('X-Reverse', :reverse.to_proc).build
+    client = Petstore::Client::DefaultApiClient.new(options)
+    response = client.send_request('GET', "http://127.0.0.1:#{port}/content-encoding-reverse", {}, nil)
+
+    _(response.status_code).must_equal 200
+    _(response.body).must_equal '{"ok":true}'
+    _(response.headers['x-seen-accept-encoding'].end_with?(', x-reverse')).must_equal true
+    _(response.headers.key?('content-encoding')).must_equal false
+    thread.join
+  end
+
   it 'bhv_transport_076 percent-decodes proxy credentials before sending them and keeps a literal plus' do
     client = Petstore::Client::DefaultApiClient.new(
       Petstore::Client::TransportOptions.builder.proxy('http://us%40er:p%2Bss+x@proxy.example.com:8080').build
