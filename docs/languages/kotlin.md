@@ -81,7 +81,7 @@ The generated project also configures ktlint, detekt, Kover and Dokka, and tests
 
 ## Idioms
 
-- **Sharing a client (D193).** One `Client` (and the `DefaultApiClient` under it) is safe to share across threads and coroutines: build it once and use it everywhere, and each call gets the response to its own request. Per-call state lives in the call and the Ktor client pools the connections.
+- **Sharing a client (D201).** One `Client` (and the `DefaultApiClient` under it) is safe to share across threads and coroutines: build it once and use it everywhere, and each call gets the response to its own request. Per-call state lives in the call and the Ktor client pools the connections.
 - **Errors.** Failures derive from the root exception and, for HTTP failures, from `ApiException` with `statusCode`, the headers, the body, `requestMethod` and `requestPath` (without the query string). `NetworkException` and `NetworkTimeoutException` mean no response arrived. Caller mistakes raise `IllegalArgumentException`.
 - **Retries.** Up to two retries by default (`TransportOptions.maxRetries`, `0` turns them off), after a network error before any response and after 408, 409, 429 and 5xx except 501. The wait starts at 0.5 seconds, doubles up to 8 seconds, loses up to 25% to jitter and is replaced by `Retry-After` (at most 60 seconds). Retries share the end-to-end timeout, which defaults to 10 000 ms, and a timeout itself is never retried.
 - **Response size.** `TransportOptions` takes `maxResponseBytes` (off by default): a buffered response whose body, raw or decompressed, passes it fails with `ResponseTooLargeException` (D138).

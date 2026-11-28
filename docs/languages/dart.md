@@ -59,7 +59,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 
 ## Idiom notes
 
-- **Sharing a client (D193).** One `Client` (and the `DefaultApiClient` under it) is meant to be shared: build it once and run as many calls at once as you like (`Future.wait`), and each call gets the response to its own request. An isolate has its own client; clients are not passed between isolates.
+- **Sharing a client (D201).** One `Client` (and the `DefaultApiClient` under it) is meant to be shared: build it once and run as many calls at once as you like (`Future.wait`), and each call gets the response to its own request. An isolate has its own client; clients are not passed between isolates.
 - Models are plain classes with a `fromJson` factory, `toJson`, `==` and `hashCode` through `DeepCollectionEquality`, and a `toString` that lists the fields.
 - An `allOf` schema with a discriminator is inheritance: the base is an `abstract class` whose `fromJson` decodes the subtype its discriminator value names, and each subtype `extends` it and writes its discriminator value. An unknown or missing discriminator value throws `SerializationException`. A base has no `copyWith`, because each subtype's `copyWith` takes more arguments than the base's would.
 - Every operation takes an explicit positional `options` argument with no default, so a call with nothing to set is written `findPetsByStatus(null)`. This holds for an operation with no parameters of its own too, such as `getInventory(null)`: its options class holds only the per-call fields below, and adding a parameter to the operation later does not change the signature.

@@ -68,7 +68,7 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 
 ## Idiom notes
 
-- **Sharing a client (D193).** One client (and the `DefaultApiClient` under it) is safe for concurrent use by many goroutines, like `http.Client`: build it once and share it, and each call gets the response to its own request. The test suite runs under the race detector.
+- **Sharing a client (D201).** One client (and the `DefaultApiClient` under it) is safe for concurrent use by many goroutines, like `http.Client`: build it once and share it, and each call gets the response to its own request. The test suite runs under the race detector.
 - Every operation takes `ctx context.Context` as its first parameter. Cancelling it cancels the call. `Close()` on the client is graceful and idempotent: it marks the client closed and releases the connections the SDK created, a request already in flight finishes, a later request returns `ErrClientClosed`, and a transport you supplied is never closed.
 - Errors are values. Caller mistakes are exported sentinels you match with `errors.Is` (for example `ErrMissingRequiredParameter`, `ErrInvalidTimeout`, `ErrTransportConflict`, `ErrClientClosed`). SDK errors implement `Unwrap` and `As`. Error strings start in lower case, as `staticcheck` requires.
 - An operation whose success response declares headers has an `options.<Operation>ResponseHeaders` struct beside its Options struct, with one getter per declared header in its declared type (a pointer, or a slice for an array, nil when absent) and `options.New<Operation>ResponseHeadersFrom(result.Headers)`, which returns a `*SerializationError` naming a header whose value does not parse (D168).
