@@ -657,3 +657,17 @@ describe("TransportOptions maxResponseBytes", () => {
     }
   });
 });
+
+describe("TransportOptions contentDecoder", () => {
+  test("bhv transport 802 a content decoder name that is not an HTTP token or is identity is refused", () => {
+    for (const name of ["", "x reverse", "x,reverse", "identity", "Identity"]) {
+      expect(() =>
+        TransportOptions.builder().contentDecoder(name, (encoded) => encoded),
+      ).toThrow(
+        new TypeError(
+          `Invalid content decoder name: must be an HTTP token other than identity (got '${name}')`,
+        ),
+      );
+    }
+  });
+});

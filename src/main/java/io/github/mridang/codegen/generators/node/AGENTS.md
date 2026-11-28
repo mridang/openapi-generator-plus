@@ -218,7 +218,7 @@ Where: `readme.mustache`, `models/model.mustache`, `api/apis.mustache`.
 Test: golden.
 
 ### FORCED: unknown Content-Encoding passes through (D-FORCED-1)
-Rule: the fetch layer owns Content-Encoding, so node does not raise on an unrecognised coding; an empty body passes through for any declared coding via the gzip magic-byte gate.
+Rule: the fetch layer owns Content-Encoding, so node does not raise on an unrecognised coding; an empty body passes through for any declared coding via the gzip magic-byte gate. A decoder registered with `TransportOptions.builder().contentDecoder(name, decoder)` (D205) is looked up first in `ensureDecoded`, by lower-case name, on a buffered call only (`Uint8Array` in, `Uint8Array` out), and its name is appended to the `Accept-Encoding` of a buffered call (`supportedEncodings()` over `builtInEncodings()`); a streamed call advertises only the built-in codecs, and a decoder for a codec fetch decodes itself (`builtInEncodings()` and `x-gzip`) is never used.
 Why: the client cannot tell an unknown but already-decoded body from a still-encoded one. Do not make node raise.
 Where: `abstract_api_client.mustache`.
 Test: `test/default-api-client-unit.test.mustache`.

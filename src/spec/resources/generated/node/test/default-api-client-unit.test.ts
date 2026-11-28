@@ -69,6 +69,49 @@ beforeAll(async () => {
       return;
     }
 
+    if (req.url === "/content-encoding-reverse") {
+      // A made-up encoding the SDK has no codec for: the body bytes reversed.
+      res.writeHead(200, {
+        "X-Seen-Accept-Encoding": req.headers["accept-encoding"] ?? "",
+        "Content-Encoding": "x-reverse",
+        "Content-Type": "application/json",
+      });
+      res.end(Buffer.from('{"ok":true}', "utf-8").reverse());
+      return;
+    }
+
+    if (req.url === "/content-encoding-reverse-zstd") {
+      res.writeHead(200, {
+        "Content-Encoding": "zstd",
+        "Content-Type": "application/json",
+      });
+      res.end(Buffer.from('{"ok":true}', "utf-8").reverse());
+      return;
+    }
+
+    if (req.url === "/content-encoding-repeat-zstd") {
+      res.writeHead(200, {
+        "Content-Encoding": "zstd",
+        "Content-Type": "text/plain",
+      });
+      res.end("a");
+      return;
+    }
+
+    if (req.url === "/content-encoding-zstd-unsized") {
+      // A zstd frame that does not declare its decoded size.
+      res.writeHead(200, {
+        "Content-Encoding": "zstd",
+        "Content-Type": "text/plain",
+      });
+      res.end(
+        zlib.zstdCompressSync(Buffer.from("a".repeat(200000), "utf-8"), {
+          params: { [zlib.constants.ZSTD_c_contentSizeFlag]: 0 },
+        }),
+      );
+      return;
+    }
+
     if (req.url === "/echo-headers") {
       const response = JSON.stringify(
         Object.fromEntries(
@@ -106,6 +149,10 @@ beforeAll(async () => {
 afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
+
+const reverse = (encoded: Uint8Array): Uint8Array =>
+  Uint8Array.from(encoded).reverse();
+const zstdAvailable = typeof zlib.zstdDecompress === "function";
 
 describe("DefaultApiClient unit", () => {
   it("bhv transport 082 a client built with default configuration or only a timeout completes its request", async () => {
@@ -335,6 +382,80 @@ describe("DefaultApiClient unit", () => {
     const body = JSON.parse(response.body);
     expect(body["accept-encoding"]).toBe("identity");
   });
+
+  it("bhv transport 801 a registered decoder is advertised and decodes its encoding", async () => {
+    const client = new DefaultApiClient(
+      TransportOptions.builder().contentDecoder("X-Reverse", reverse).build(),
+    );
+    const response = await client.sendRequest(
+      "GET",
+      `${baseUrl}/content-encoding-reverse`,
+      {},
+      null,
+    );
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toBe('{"ok":true}');
+    expect(
+      response.headers["x-seen-accept-encoding"]!.endsWith(", x-reverse"),
+    ).toBe(true);
+    expect(response.headers).not.toHaveProperty("content-encoding");
+  });
+
+  (zstdAvailable ? test.skip : test)(
+    "bhv transport 006 a zstd response is decoded through a registered zstd decoder",
+    async () => {
+      const client = new DefaultApiClient(
+        TransportOptions.builder().contentDecoder("zstd", reverse).build(),
+      );
+      const response = await client.sendRequest(
+        "GET",
+        `${baseUrl}/content-encoding-reverse-zstd`,
+        {},
+        null,
+      );
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toBe('{"ok":true}');
+    },
+  );
+
+  (zstdAvailable ? test : test.skip)(
+    "bhv transport 075 a zstd frame without a declared size is decoded completely",
+    async () => {
+      const client = new DefaultApiClient();
+      const response = await client.sendRequest(
+        "GET",
+        `${baseUrl}/content-encoding-zstd-unsized`,
+        {},
+        null,
+      );
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toBe("a".repeat(200000));
+    },
+  );
+
+  (zstdAvailable ? test.skip : test)(
+    "bhv transport 075 a registered zstd decoder is not cut off at any expansion ratio",
+    async () => {
+      const repeat = (encoded: Uint8Array): Uint8Array => {
+        const out = new Uint8Array(encoded.length * 200000);
+        for (let i = 0; i < 200000; i++) {
+          out.set(encoded, i * encoded.length);
+        }
+        return out;
+      };
+      const client = new DefaultApiClient(
+        TransportOptions.builder().contentDecoder("zstd", repeat).build(),
+      );
+      const response = await client.sendRequest(
+        "GET",
+        `${baseUrl}/content-encoding-repeat-zstd`,
+        {},
+        null,
+      );
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toBe("a".repeat(200000));
+    },
+  );
 
   it("bhv transport 043 injects X-Request-ID when enabled", async () => {
     const transport = TransportOptions.builder().injectRequestId(true).build();
