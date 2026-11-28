@@ -84,7 +84,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     "OAuth2PasswordAuthenticator",
                     "OAuth2AuthorizationCodeAuthenticator",
                     "OAuth2ImplicitAuthenticator",
-                    "OAuth2DeviceAuthorizationAuthenticator");
+                    "OAuth2DeviceAuthorizationAuthenticator",
+                    "OpenIdConnectAuthenticator");
 
     protected String invokerPackage = "OpenAPI\\Client";
 
@@ -1493,8 +1494,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     /**
      * Whether the authenticator of this scheme reads the named constructor argument from the
      * environment when it is left out: a credential the scheme takes, in a basic, bearer, API key
-     * or OAuth 2 scheme. The host is never read from the environment, and OpenID Connect reads
-     * none.
+     * OAuth 2 or OpenID Connect scheme (D211). The host is never read from the environment.
      */
     private static boolean readsEnvironment(SchemeAuthSpec spec, String name) {
         return CREDENTIAL_FALLBACK_BASES.contains(spec.baseClass())
