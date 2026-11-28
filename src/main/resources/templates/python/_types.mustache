@@ -96,6 +96,9 @@ def _keep_as_given(model: BaseModel, data: dict[str, Any]) -> None:
     model.__setstate__(built.__getstate__())
 
 
+_ModelT = TypeVar('_ModelT', bound='ApiModel')
+
+
 class ApiModel(BaseModel):
     """Base of every generated model.
 
@@ -116,6 +119,23 @@ class ApiModel(BaseModel):
             super().__init__(**data)
         except ValueError:
             _keep_as_given(self, data)
+
+    def copy_with(self: _ModelT, /, **changes: Any) -> _ModelT:
+        """A copy of this model with the given attributes replaced.
+
+        Each change is named by its attribute or its wire name. A name the model
+        does not declare raises ``TypeError`` naming it, so a misspelt attribute
+        never reaches the copy. Like the constructor, the copy validates nothing.
+        """
+        fields = type(self).model_fields
+        wire_names = {field.alias: name for name, field in fields.items() if field.alias}
+        update: dict[str, Any] = {}
+        for key, value in changes.items():
+            name = key if key in fields else wire_names.get(key)
+            if name is None:
+                raise TypeError(f"{type(self).__name__} does not declare the attribute '{key}'")
+            update[name] = value
+        return self.model_copy(update=update)
 
 
 def _freeze(value: Any) -> Any:

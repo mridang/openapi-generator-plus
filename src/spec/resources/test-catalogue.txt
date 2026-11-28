@@ -2899,7 +2899,7 @@ langpython181 | Serializing the deprecated field does not warn.
 langpython182 | The whole models package imports with the look around pattern.
 langpython183 | Repr still masks the password.
 langpython184 | Matching value is accepted on construction.
-langpython185 | Non matching value is rejected on decode.
+langpython185 | Non matching value is accepted on decode (D210).
 langpython186 | Non matching value is kept by the constructor.
 langpython187 | A payload nested past the depth limit is refused.
 langpython188 | A loopback http endpoint is accepted.
@@ -2932,7 +2932,7 @@ langpython212 | The README Usage fence and the quickstart hold the same statemen
 langpython213 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
 langpython214 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
 langpython215 | The SDK Makefile has an examples target that builds every file under examples
-langpython216 | Python rejects a value outside the declared constraints at decode (native enforcement, S3).
+langpython216 | Python accepts a value outside the declared constraints at decode (D210).
 langpython217 | A canonical uuid given as a string to a uuid parameter is written in lower case.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
