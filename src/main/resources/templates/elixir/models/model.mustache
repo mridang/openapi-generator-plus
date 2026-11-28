@@ -596,8 +596,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
     ]
   end
 
+  # The JSON keys declared format: int32, range checked on decode. No @spec:
+  # for a model with none the function only returns false.
   @doc false
-  @spec int32_key?(String.t()) :: boolean()
 {{#allVars}}
 {{#isInteger}}
 {{#dataFormat}}
