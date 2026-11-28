@@ -27,7 +27,6 @@ node | errors042 | FORCED D-FORCED-1: the fetch layer owns Content-Encoding and 
 csharp | operations111 | the uuid path parameter is typed System.Guid, so a malformed value cannot be built and the SDK never receives a string to reject
 java | operations111 | The uuid parameter is typed java.util.UUID, so a malformed value cannot reach the method; UUID.fromString rejects it before the call
 kotlin | operations111 | Kotlin types the tracking id as kotlin.uuid.Uuid, so a malformed value cannot be built; Uuid.parse refuses it in the caller before any call is made, and Java (typed UUID) has the same gap
-php | serializationobject030 | schema bounds such as nickname minLength and quantity maximum are not enforced client-side (S3, D55); a typed int32 overflow is bhv serializationobject 089
 php | authoauthtwotokenmgr019 | PHP runs one call at a time in one process, so no caller can race another caller's refetch after an invalidate; the refetch after an invalidate is bhv authoauthtwotokenmgr 018
 php | authoauthtwotokenmgr027 | PHP runs one call at a time in one process, so concurrent callers cannot arrive while a refresh is in flight; a later caller served from the cache is bhv authoauthtwotokenmgr 025
 dart | serializationobject002 | Dart decodes a bare type: number to double, a binary float (D83, FD-11), so it cannot be exact and written in plain notation the way the java, csharp and kotlin BigDecimal decoders are
@@ -107,7 +106,6 @@ node | transport075 | the SDK adds no zstd decoder and the fetch layer owns Cont
 node | errors079 | the method and path of an ApiError are fixed when it is built (ApiErrorOptions) and the SDK never attaches request details to an error afterwards, so there is no later attachment to keep or ignore
 node | models014 | TypeScript readonly is a compile-time check only: a class field can still be assigned at run time, so only tsc refuses a reassignment and no jest test can observe it
 node | misc001 | Node runs JavaScript on one thread, so a synchronous read of the token never interleaves with its replacement and a partial token cannot be observed; the rotating-provider path is covered by the bearer authenticator tests
-node | serialization049 | Schema format constraints are not enforced at run time (settled decision S3), so a relative or empty URI-format string is accepted rather than refused
 node | serialization036 | JavaScript has one number type, so 1.0 and 1 are the same value and JSON.stringify writes a whole number without a decimal point; no float-typed value exists that could carry the point
 php | transport068 | PHP has no per-call cancellation (S7): a call takes no cancellation signal, so there is no already-cancelled call to refuse before a request is sent
 php | transport069 | PHP has no per-call cancellation (S7): a call takes no cancellation signal or context, so no signal can reach the transport request
