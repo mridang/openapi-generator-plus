@@ -186,6 +186,17 @@ defmodule {{moduleName}}.TransportOptionsTest do
     end
   end
 
+  test "bhv transport 802 a content decoder name that is not an HTTP token or is identity is refused" do
+    for name <- ["", "x reverse", "x,reverse", "identity", "Identity"] do
+      err =
+        assert_raise ArgumentError, fn ->
+          {{moduleName}}.TransportOptions.new(content_decoders: [{name, fn encoded -> encoded end}])
+        end
+
+      assert err.message == "Invalid content decoder name: must be an HTTP token other than identity (got '#{name}')"
+    end
+  end
+
   test "bhv options 051 a proxy URL with a scheme other than http or https is rejected" do
     assert_raise ArgumentError,
                  "Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21",

@@ -77,6 +77,15 @@ defmodule PetstoreClient.TransportOptions do
     counted, on every redirect hop that is read: the client stops as soon as
     either count passes the limit, drops the connection and raises
     `ResponseTooLargeError`. A streamed response is not bounded by it.
+  * `content_decoders` - The response decoders registered on top of the
+    built-in codecs, as `{name, decoder}` pairs by lower-case
+    `Content-Encoding` name, in the order they were registered (none by
+    default). A decoder is a function from the encoded body bytes to the
+    decoded bytes, `(binary() -> binary())`. On a buffered call the client
+    advertises each name in `Accept-Encoding` after its built-in codecs and
+    decodes a body sent with that encoding through the decoder, which replaces
+    a built-in codec of the same name. A streamed call advertises only the
+    built-in codecs.
   * `req_options` - Extra options handed to `Req.new/1`, for a custom transport
     such as an `:adapter` function (a test double, an instrumented adapter) or
     a `:plug`. The SDK's own settings (timeouts, redirect policy,
@@ -100,8 +109,16 @@ defmodule PetstoreClient.TransportOptions do
           max_retries: non_neg_integer(),
           idle_timeout: pos_integer() | nil,
           max_response_bytes: pos_integer() | nil,
+          content_decoders: [{String.t(), content_decoder()}],
           req_options: keyword()
         }
+
+  @typedoc """
+  Decodes a response body sent with one `Content-Encoding`: takes the body as it
+  arrived on the wire and returns the decoded body. It may raise when the body
+  is not valid in its encoding.
+  """
+  @type content_decoder :: (binary() -> binary())
 
   defstruct verify_ssl: true,
             ca_cert_path: nil,
@@ -115,6 +132,7 @@ defmodule PetstoreClient.TransportOptions do
             max_retries: 2,
             idle_timeout: 60_000,
             max_response_bytes: nil,
+            content_decoders: [],
             req_options: []
 
   # The proxy URL may carry `user:pass@` credentials, the default headers may
@@ -128,7 +146,8 @@ defmodule PetstoreClient.TransportOptions do
         | proxy: PetstoreClient.TransportOptions.redact_proxy(options.proxy),
           default_headers:
             PetstoreClient.TransportOptions.redact_headers(options.default_headers),
-          req_options: PetstoreClient.TransportOptions.redact_req_options(options.req_options)
+          req_options: PetstoreClient.TransportOptions.redact_req_options(options.req_options),
+          content_decoders: Enum.map(options.content_decoders, fn {name, _decoder} -> name end)
       }
 
       Inspect.Any.inspect(masked, opts)
@@ -189,6 +208,7 @@ defmodule PetstoreClient.TransportOptions do
     * `:max_retries` - `2`
     * `:idle_timeout` - `60_000` (60 seconds)
     * `:max_response_bytes` - `nil` (no limit)
+    * `:content_decoders` - none
     * `:user_agent` - a package-specific default string
     * all other fields - `nil` or empty
 
@@ -206,12 +226,13 @@ defmodule PetstoreClient.TransportOptions do
     * `:max_retries` - How many times a failed call is retried (`2` by default, `0` for none).
     * `:idle_timeout` - The longest a streamed response body may stay silent, in milliseconds (`60_000` by default; `0` or `nil` disables it).
     * `:max_response_bytes` - The most bytes read of a buffered response body, raw or decompressed, or `nil` for no limit; a body that passes it raises `ResponseTooLargeError`.
+    * `:content_decoders` - Response decoders for `Content-Encoding` names the SDK has no codec for, as a list of `{name, decoder}` pairs (or a map) where a decoder takes the encoded body bytes and returns the decoded bytes; a name is matched without regard to case and a later pair replaces an earlier one of the same name.
     * `:req_options` - Extra `Req.new/1` options (a custom `:adapter` or `:plug`); the SDK's own settings win. Redirect following is the SDK's job, so `redirect: true` is refused.
 
   ## Raises
 
     `ArgumentError` if `:max_retries` is not a non-negative integer, if `:idle_timeout` is negative or not an integer or `nil`, if the proxy URL is not a valid URL with an http or https scheme and a host,
-    if `:timeout` is zero or negative, if `:max_response_bytes` is not a positive integer or `nil`, if `:req_options` is not a keyword list, if it carries `redirect: true`
+    if `:timeout` is zero or negative, if `:max_response_bytes` is not a positive integer or `nil`, if a `:content_decoders` name is not an HTTP token or is `identity`, if `:req_options` is not a keyword list, if it carries `redirect: true`
     (the SDK manages redirects itself), or if it carries `:connect_options` or `:finch` while `proxy`, `ca_cert_path` or `verify_ssl: false` is set.
 
   """
@@ -271,7 +292,45 @@ defmodule PetstoreClient.TransportOptions do
 
     validate_req_options!(result)
 
-    result
+    %{result | content_decoders: validate_content_decoders!(result.content_decoders)}
+  end
+
+  # Checks every content decoder name and keys the decoders by lower-case name,
+  # in registration order; a later pair of the same name replaces the earlier
+  # decoder in its place.
+  @spec validate_content_decoders!(term()) :: [{String.t(), content_decoder()}]
+  defp validate_content_decoders!(decoders) when is_list(decoders) or is_map(decoders) do
+    Enum.reduce(decoders, [], fn {name, decoder}, acc ->
+      unless is_function(decoder, 1) do
+        raise ArgumentError,
+              "Invalid content decoder: must be a function of one argument (got #{inspect(decoder)})"
+      end
+
+      key = validate_content_decoder_name!(name)
+
+      if List.keymember?(acc, key, 0),
+        do: List.keyreplace(acc, key, 0, {key, decoder}),
+        else: acc ++ [{key, decoder}]
+    end)
+  end
+
+  defp validate_content_decoders!(decoders) do
+    raise ArgumentError,
+          "Invalid content_decoders (must be a list of {name, decoder} pairs): #{inspect(decoders)}"
+  end
+
+  # A content decoder name is an HTTP token (RFC 9110 tchar) other than
+  # `identity`; it is kept in lower case.
+  defp validate_content_decoder_name!(name) do
+    text = to_string(name)
+
+    if not Regex.match?(~r/\A[A-Za-z0-9!#$%&'*+\-.^_`|~]+\z/, text) or
+         String.downcase(text) == "identity" do
+      raise ArgumentError,
+            "Invalid content decoder name: must be an HTTP token other than identity (got '#{text}')"
+    end
+
+    String.downcase(text)
   end
 
   defp validate_req_options!(%__MODULE__{req_options: req_options} = result) do
