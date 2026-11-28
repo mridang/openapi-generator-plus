@@ -150,6 +150,25 @@ public class PetApiTest
     }
 
     [Fact]
+    public async Task BhvMisc007AMissingPathParameterAndOptionsObjectNamesThePathParameterAndSendsNothing()
+    {
+        var client = new QueryCapturingApiClient();
+        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+
+        var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
+            api.GetPetByNameAsync(null!, null!)
+        );
+
+        Assert.Equal("name", ex.ParamName);
+        Assert.Contains(
+            "Missing the required parameter 'name' when calling PetApi.GetPetByName",
+            ex.Message,
+            StringComparison.Ordinal
+        );
+        Assert.Null(client.CapturedUrl);
+    }
+
+    [Fact]
     public async Task BhvMisc004CallingWithRequiredFieldsAndNoOptionsNamesTheFirstMissingField()
     {
         var ex = await Assert.ThrowsAsync<ArgumentNullException>(() =>

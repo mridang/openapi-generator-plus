@@ -44,6 +44,11 @@ defmodule PetstoreClient.Models.Counters do
     ]
   end
 
+  # The JSON keys declared format: int32, range checked on decode. No @spec:
+  # for a model with none the function only returns false.
+  @doc false
+  def int32_key?(_key), do: false
+
   @doc """
   JSON keys of the required, non-nullable properties.
 
@@ -85,4 +90,7 @@ defmodule PetstoreClient.Models.Counters do
 
   @doc "The type of additional property values."
   def additional_properties_type, do: "integer()"
+
+  @doc false
+  def additional_properties_int32?, do: true
 end

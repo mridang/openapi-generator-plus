@@ -299,6 +299,45 @@ fn test_bhv_lifecycle_004_api_key_authenticator_header_rejects_cr_and_non_ascii(
     }
 }
 
+/* The default authenticator supplies the base URL: the request lands on its host. */
+#[tokio::test]
+async fn test_bhv_lifecycle_030_the_default_authenticator_supplies_the_base_url() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+    let base_url = format!("http://{}", listener.local_addr().expect("local address"));
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        if let Some(stream) = listener.incoming().next() {
+            let mut stream = stream.expect("connection");
+            let mut buf = [0u8; 4096];
+            let read = std::io::Read::read(&mut stream, &mut buf).unwrap_or(0);
+            let _ = tx.send(String::from_utf8_lossy(&buf[..read]).to_string());
+            let _ = std::io::Write::write_all(
+                &mut stream,
+                b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            );
+        }
+    });
+    let transport = TransportOptionsBuilder::new()
+        .max_retries(0)
+        .build()
+        .expect("valid transport options");
+    let client = Client::new(
+        Box::new(BearerAuthenticator::new(&base_url, "test-token").unwrap()),
+        Some(transport),
+    );
+
+    let _ = client.store.delete_order(1, None).await;
+
+    let request = rx
+        .recv()
+        .expect("the request reached the authenticator's host");
+    assert!(
+        request.starts_with("DELETE /store/order/1 "),
+        "unexpected request: {}",
+        request
+    );
+}
+
 /* F824 / S9: a caller-supplied transport stays usable after the client that
  * wraps it is closed, so a request sent through it still reaches the server. */
 #[tokio::test]

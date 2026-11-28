@@ -1471,6 +1471,10 @@ defmodule PetstoreClient.ObjectSerializer do
               convert_to_type(value, to_string(type))
             end
 
+          if function_exported?(module, :int32_key?, 1) and module.int32_key?(json_key) do
+            check_int32!(converted, json_key, module)
+          end
+
           Map.put(acc, attr, converted)
         else
           acc
@@ -1532,6 +1536,10 @@ defmodule PetstoreClient.ObjectSerializer do
                 convert_to_type(value, to_string(value_type))
             end
 
+          if function_exported?(module, :additional_properties_int32?, 0) do
+            check_int32!(converted, key, module)
+          end
+
           {key, converted}
         end)
 
@@ -1540,6 +1548,16 @@ defmodule PetstoreClient.ObjectSerializer do
       transformed
     end
   end
+
+  # A `format: int32` value outside -2^31..2^31-1 is refused rather than kept
+  # as an Elixir integer of any size (misc116).
+  defp check_int32!(value, key, module)
+       when is_integer(value) and (value < -2_147_483_648 or value > 2_147_483_647) do
+    raise PetstoreClient.Errors.SerializationError,
+      message: "Value #{value} of '#{key}' for #{inspect(module)} is out of the int32 range"
+  end
+
+  defp check_int32!(_value, _key, _module), do: :ok
 
   # Raises SerializationError if any required, non-nullable property declared
   # by `module.required_fields/0` is missing from, or explicitly null in, the

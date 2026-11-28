@@ -2656,6 +2656,31 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert decoded.name == "a"
     end
 
+    test "bhv misc 116 an int32 value accepts its bounds and refuses overflow and fractions" do
+      decoded =
+        PetstoreClient.ObjectSerializer.deserialize(
+          ~s({"a":2147483647,"b":-2147483648}),
+          "Counters"
+        )
+
+      assert decoded.additional_properties == %{"a" => 2_147_483_647, "b" => -2_147_483_648}
+
+      for wire <- [~s({"a":2147483648}), ~s({"a":-2147483649}), ~s({"a":1.5})] do
+        assert_raise PetstoreClient.Errors.SerializationError, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(wire, "Counters")
+        end
+      end
+    end
+
+    test "bhv misc 103 rejecting undeclared keys on one strict model leaves other models ignoring them" do
+      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        PetstoreClient.ObjectSerializer.deserialize(~s({"rogue":"x"}), "StrictTag")
+      end
+
+      assert %PetstoreClient.Models.Category{} =
+               PetstoreClient.ObjectSerializer.deserialize(~s({"rogue":"x"}), "Category")
+    end
+
     test "bhv serialization 051 the model exposes no public from_map_strict" do
       refute function_exported?(PetstoreClient.Models.StrictTag, :from_map_strict, 1)
       assert PetstoreClient.Models.StrictTag.strict_properties?()

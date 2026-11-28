@@ -518,6 +518,29 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
   # ── Header injection tests ──────────────────────────────────────────────────
 
+  test "bhv misc 100 a multipart body keeps its declared subtype and falls back to form-data when it is unsafe" do
+    for {declared, expected} <- [
+          {nil, "multipart/form-data; boundary="},
+          {"multipart/related", "multipart/related; boundary="},
+          {"multipart/bad subtype", "multipart/form-data; boundary="}
+        ] do
+      {base_url, _port} = start_header_capture_server()
+      client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
+      headers = if declared, do: %{"Content-Type" => declared}, else: %{}
+
+      PetstoreClient.DefaultApiClient.send_request(
+        client,
+        :post,
+        "#{base_url}/upload",
+        headers,
+        %{"field" => "value"}
+      )
+
+      assert_receive {:captured_headers, captured}, 5000
+      assert String.starts_with?(captured["content-type"], expected)
+    end
+  end
+
   test "bhv transport 041 injects custom User-Agent header" do
     {base_url, _port} = start_header_capture_server()
     transport = PetstoreClient.TransportOptions.new(user_agent: "MyApp/1.0")

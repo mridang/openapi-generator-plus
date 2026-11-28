@@ -149,6 +149,14 @@ defmodule PetstoreClient.Api.StoreApiTest do
              PetstoreClient.Api.StoreApi.reserve_stock(created)
   end
 
+  test "bhv misc 048 a success status that no declared response row names decodes as the union return type" do
+    accepted =
+      new_store_api_for_mock(202, "application/json", ~s({"reservationId":7,"quantity":2}))
+
+    assert {:ok, result} = PetstoreClient.Api.StoreApi.reserve_stock(accepted)
+    refute is_nil(result)
+  end
+
   test "bhv misc 079 a 201 reply from reserve_stock decodes as the receipt declared for 201" do
     created =
       new_store_api_for_mock(

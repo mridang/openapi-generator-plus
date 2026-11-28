@@ -67,6 +67,7 @@ import { TransportOptions } from "../src/transport-options.js";
 import { Paginator } from "../src/paginator.js";
 import type { Page } from "../src/paginator.js";
 import { PaginationError } from "../src/errors/pagination-error.js";
+import { Temporal } from "temporal-polyfill";
 
 class CapturingApiClient implements ApiClient {
   capturedUrl = "";
@@ -1646,6 +1647,33 @@ describe("BaseApi", () => {
     );
     expect(client.capturedBody).toBe("full+name=Ada+Lovelace");
     expect(client.capturedBody).not.toContain("%20");
+  });
+
+  test("bhv serialization 040 a form-encoded body writes each date-time, duration, number, integer and boolean in canonical text", async () => {
+    const client = new CapturingApiClient();
+    const testApi = new TestableApi(
+      client,
+      new Configuration({ baseUrl: "http://localhost" }),
+    );
+    await testApi.call(
+      "POST",
+      "/test/echo",
+      {},
+      {},
+      {
+        at: new Date("2024-01-02T03:04:05Z"),
+        span: Temporal.Duration.from({ seconds: 1, milliseconds: 500 }),
+        ratio: 1.5,
+        count: 7,
+        subscribed: true,
+      },
+      ["application/json"],
+      "application/x-www-form-urlencoded",
+      null,
+    );
+    expect(client.capturedBody).toBe(
+      "at=2024-01-02T03%3A04%3A05.000%2B00%3A00&span=1.500s&ratio=1.5&count=7&subscribed=true",
+    );
   });
 
   test("bhv serialization 007 a literal plus sign is sent as %2B and non-ASCII text as UTF-8 bytes", async () => {

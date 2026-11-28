@@ -58,7 +58,12 @@ pub struct Order {
     /// Example: `7`
     #[serde(rename = "quantity", skip_serializing_if = "Option::is_none")]
     pub quantity: Option<i32>,
-    #[serde(rename = "trackingId", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "trackingId",
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "crate::object_serializer::canonical_uuid::option"
+    )]
     pub tracking_id: Option<uuid::Uuid>,
     #[serde(rename = "shipDate", skip_serializing_if = "Option::is_none")]
     pub ship_date: Option<crate::date_time::DateTime>,

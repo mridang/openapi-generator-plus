@@ -1196,6 +1196,42 @@ pub mod absolute_uri {
     }
 }
 
+/// Decode adapter for `format: uuid` model fields: only the canonical
+/// hyphenated 8-4-4-4-12 text is accepted. The `uuid` crate also reads the
+/// braced, simple and urn spellings, which the other SDKs refuse.
+pub mod canonical_uuid {
+    use serde::{Deserialize, Deserializer};
+
+    /// Returns `true` when `text` is a hyphenated 8-4-4-4-12 hexadecimal UUID.
+    pub fn is_canonical(text: &str) -> bool {
+        text.len() == 36
+            && text.char_indices().all(|(index, c)| match index {
+                8 | 13 | 18 | 23 => c == '-',
+                _ => c.is_ascii_hexdigit(),
+            })
+    }
+
+    fn check<E: serde::de::Error>(text: String) -> Result<uuid::Uuid, E> {
+        if !is_canonical(&text) {
+            return Err(E::custom(format!("'{text}' is not a canonical UUID")));
+        }
+        uuid::Uuid::parse_str(&text).map_err(E::custom)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<uuid::Uuid, D::Error> {
+        check(String::deserialize(deserializer)?)
+    }
+
+    /// The same check for an optional field.
+    pub fn option<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<uuid::Uuid>, D::Error> {
+        Option::<String>::deserialize(deserializer)?
+            .map(check)
+            .transpose()
+    }
+}
+
 /// Decode adapter for a property that is both required and nullable. The key
 /// must be present (an absent key is a decode error, unlike a plain optional
 /// field), and an explicit `null` is a legal value that decodes to `None`.

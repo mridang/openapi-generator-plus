@@ -512,7 +512,6 @@ public class PetApi : BaseApi, IPetApi
             "Missing the required parameter 'metadata' when calling PetApi.AddPetPhotos"
         );
         string path = "/pet/{petId}/photos";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -623,7 +622,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/treatment";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -740,7 +738,6 @@ public class PetApi : BaseApi, IPetApi
             "Missing the required parameter 'file' when calling PetApi.AttachPetFiles"
         );
         string path = "/pet/{petId}/attachments";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -828,7 +825,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -966,7 +962,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/documents/{documentId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -981,7 +976,6 @@ public class PetApi : BaseApi, IPetApi
                 )!,
             StringComparison.Ordinal
         );
-
         path = path.Replace(
             "{" + nameof(documentId) + "}",
             (string)
@@ -1079,7 +1073,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/born-on/{bornOn}";
-
         path = path.Replace(
             "{" + nameof(bornOn) + "}",
             (string)
@@ -1336,7 +1329,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/external";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1451,7 +1443,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/multi";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1556,7 +1547,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/avatar";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1658,7 +1648,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/avatar/thumbnail";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1772,7 +1761,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1877,6 +1865,14 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
+        if (string.IsNullOrEmpty(name))
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'name' when calling PetApi.GetPetByName",
+                nameof(name)
+            );
+        }
+
         if (options is null)
         {
             /* A null Options object reads as its first missing required
@@ -1918,15 +1914,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         string path = "/pet/byName/{name}";
-
-        if (name.Length == 0)
-        {
-            throw new ArgumentException(
-                "Missing the required parameter 'name' when calling PetApi.GetPetByName",
-                nameof(name)
-            );
-        }
-
         path = path.Replace(
             "{" + nameof(name) + "}",
             (string)
@@ -2194,7 +2181,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/passport";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -2293,7 +2279,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/photos/{photoId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -2308,7 +2293,6 @@ public class PetApi : BaseApi, IPetApi
                 )!,
             StringComparison.Ordinal
         );
-
         path = path.Replace(
             "{" + nameof(photoId) + "}",
             (string)
@@ -2448,7 +2432,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         string path = "/pet/{petId}/summary/{asOf}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -2463,7 +2446,6 @@ public class PetApi : BaseApi, IPetApi
                 )!,
             StringComparison.Ordinal
         );
-
         path = path.Replace(
             "{" + nameof(asOf) + "}",
             (string)
@@ -2620,8 +2602,15 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/pet/{petId}/tag/{tagName}";
+        if (string.IsNullOrEmpty(tagName))
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'tagName' when calling PetApi.GetPetTag",
+                nameof(tagName)
+            );
+        }
 
+        string path = "/pet/{petId}/tag/{tagName}";
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -2636,15 +2625,6 @@ public class PetApi : BaseApi, IPetApi
                 )!,
             StringComparison.Ordinal
         );
-
-        if (tagName.Length == 0)
-        {
-            throw new ArgumentException(
-                "Missing the required parameter 'tagName' when calling PetApi.GetPetTag",
-                nameof(tagName)
-            );
-        }
-
         path = path.Replace(
             "{" + nameof(tagName) + "}",
             (string)
@@ -2890,7 +2870,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/staging";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4269,7 +4248,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/avatar";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4372,7 +4350,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/avatar/thumbnail";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4498,7 +4475,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         string path = "/pet/{petId}/preferences";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4659,7 +4635,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4778,7 +4753,6 @@ public class PetApi : BaseApi, IPetApi
             "Missing the required parameter 'file' when calling PetApi.UploadPetCertificate"
         );
         string path = "/pet/{petId}/certificate";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4904,7 +4878,6 @@ public class PetApi : BaseApi, IPetApi
             "Missing the required parameter 'file' when calling PetApi.UploadPetDocument"
         );
         string path = "/pet/{petId}/documents";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)

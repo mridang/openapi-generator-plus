@@ -1017,6 +1017,25 @@ public class BaseApiTest
     }
 
     [Fact]
+    public async Task BhvMisc178ADeclaredMultipartTypeOtherThanFormDataReachesTheTransportUnchanged()
+    {
+        var client = new CapturingApiClient();
+        var api = new TestableApi(client, "http://localhost");
+
+        await api.CallAsync<JsonNode>(
+            "POST",
+            "/test/echo",
+            new Dictionary<string, object?>(),
+            new Dictionary<string, string>(),
+            new Dictionary<string, object> { { "note", "part" } },
+            ["application/json"],
+            "multipart/mixed"
+        );
+
+        Assert.Equal("multipart/mixed", client.CapturedHeaders["Content-Type"]);
+    }
+
+    [Fact]
     public async Task BhvMisc030ACallPastItsDeadlineAfterObtainingCredentialsNeverReachesTheTransport()
     {
         var client = new CapturingApiClient();
