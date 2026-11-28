@@ -4529,7 +4529,6 @@ export const FindPetsByStatusStatusEnum = {
   Available: "available",
   Pending: "pending",
   Sold: "sold",
-  UnknownDefaultOpenApi: "11184809",
 } as const;
 export type FindPetsByStatusStatusEnum =
   (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum];
@@ -4537,7 +4536,6 @@ export const UploadPetDocumentDocumentTypeEnum = {
   HealthCertificate: "health_certificate",
   VaccinationRecord: "vaccination_record",
   MicrochipRecord: "microchip_record",
-  UnknownDefaultOpenApi: "11184809",
 } as const;
 export type UploadPetDocumentDocumentTypeEnum =
   (typeof UploadPetDocumentDocumentTypeEnum)[keyof typeof UploadPetDocumentDocumentTypeEnum];

@@ -925,7 +925,6 @@ Petstore::Client::Models::Availability::EQ = "$eq"
 Petstore::Client::Models::Availability::OCLOCK = "o'clock"
 Petstore::Client::Models::Availability::ON_HOLD = "on-hold"
 Petstore::Client::Models::Availability::SOLD = "Sold"
-Petstore::Client::Models::Availability::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Availability::VALUES = ["Available", "Sold", "on-hold", "o'clock", "a\\b", "$eq", "\#{x}"]
 Petstore::Client::Models::Availability::X = "\#{x}"
 Petstore::Client::Models::BinaryVault#attribute labels?: Hash<String, String>
@@ -989,7 +988,6 @@ Petstore::Client::Models::Color.validate!(value) [doc param value: Object; raise
 Petstore::Client::Models::Color::BLUE = "blue"
 Petstore::Client::Models::Color::GREEN = "green"
 Petstore::Client::Models::Color::RED = "red"
-Petstore::Client::Models::Color::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Color::VALUES = ["red", "green", "blue"]
 Petstore::Client::Models::Counters#attribute additional_properties?: untyped
 Petstore::Client::Models::Counters#attribute label?: String
@@ -1022,7 +1020,6 @@ Petstore::Client::Models::Defaults::ModeEnum.validate!(value) [doc param value: 
 Petstore::Client::Models::Defaults::ModeEnum::HIGH = "high"
 Petstore::Client::Models::Defaults::ModeEnum::LOW = "low"
 Petstore::Client::Models::Defaults::ModeEnum::MEDIUM = "medium"
-Petstore::Client::Models::Defaults::ModeEnum::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Defaults::ModeEnum::VALUES = ["low", "medium", "high"]
 Petstore::Client::Models::Defaults::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Defaults::OPENAPI_TYPES = Hash
@@ -1080,7 +1077,6 @@ Petstore::Client::Models::EdgeCases::PhaseEnum.validate!(value) [doc param value
 Petstore::Client::Models::EdgeCases::PhaseEnum::IN_STOCK = "In-Stock"
 Petstore::Client::Models::EdgeCases::PhaseEnum::ON_HOLD = "on-hold"
 Petstore::Client::Models::EdgeCases::PhaseEnum::OUT_OF_STOCK = "OUT_OF_STOCK"
-Petstore::Client::Models::EdgeCases::PhaseEnum::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::EdgeCases::PhaseEnum::VALUES = ["In-Stock", "on-hold", "OUT_OF_STOCK"]
 Petstore::Client::Models::EdgeCases::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Employee#attribute department?: Department
@@ -1228,7 +1224,6 @@ Petstore::Client::Models::Order::StatusEnum.validate!(value) [doc param value: O
 Petstore::Client::Models::Order::StatusEnum::APPROVED = "approved"
 Petstore::Client::Models::Order::StatusEnum::DELIVERED = "delivered"
 Petstore::Client::Models::Order::StatusEnum::PLACED = "placed"
-Petstore::Client::Models::Order::StatusEnum::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Order::StatusEnum::VALUES = ["placed", "approved", "delivered"]
 Petstore::Client::Models::Packet#attribute kind: String
 Petstore::Client::Models::Packet#attribute weight_kg?: Float
@@ -1277,7 +1272,6 @@ Petstore::Client::Models::Pet::StatusEnum.validate!(value) [doc param value: Obj
 Petstore::Client::Models::Pet::StatusEnum::AVAILABLE = "available"
 Petstore::Client::Models::Pet::StatusEnum::PENDING = "pending"
 Petstore::Client::Models::Pet::StatusEnum::SOLD = "sold"
-Petstore::Client::Models::Pet::StatusEnum::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Pet::StatusEnum::VALUES = ["available", "pending", "sold"]
 Petstore::Client::Models::PetAfterPage#attribute data?: Array<Pet>
 Petstore::Client::Models::PetAfterPage#attribute has_more?: Boolean
@@ -1448,7 +1442,6 @@ Petstore::Client::Models::PetWithOwner::StatusEnum.validate!(value) [doc param v
 Petstore::Client::Models::PetWithOwner::StatusEnum::AVAILABLE = "available"
 Petstore::Client::Models::PetWithOwner::StatusEnum::PENDING = "pending"
 Petstore::Client::Models::PetWithOwner::StatusEnum::SOLD = "sold"
-Petstore::Client::Models::PetWithOwner::StatusEnum::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::PetWithOwner::StatusEnum::VALUES = ["available", "pending", "sold"]
 Petstore::Client::Models::Photo#attribute caption?: String
 Petstore::Client::Models::Photo#attribute id?: Integer
@@ -1489,7 +1482,6 @@ Petstore::Client::Models::Priority.validate!(value) [doc param value: Object; ra
 Petstore::Client::Models::Priority::NUMBER_1 = 1
 Petstore::Client::Models::Priority::NUMBER_2 = 2
 Petstore::Client::Models::Priority::NUMBER_3 = 3
-Petstore::Client::Models::Priority::UNKNOWN_DEFAULT_OPEN_API = -9223372036854775808
 Petstore::Client::Models::Priority::VALUES = [1, 2, 3]
 Petstore::Client::Models::ProjectNotFound#attribute code?: Integer
 Petstore::Client::Models::ProjectNotFound#attribute message?: String
@@ -1506,7 +1498,6 @@ Petstore::Client::Models::Rank.validate!(value) [doc param value: Object; raise:
 Petstore::Client::Models::Rank::HIGH = 3
 Petstore::Client::Models::Rank::LOW = 1
 Petstore::Client::Models::Rank::MEDIUM = 2
-Petstore::Client::Models::Rank::UNKNOWN_DEFAULT_OPEN_API = -9223372036854775808
 Petstore::Client::Models::Rank::VALUES = [1, 2, 3]
 Petstore::Client::Models::Reading#attribute inline_level?: ReadingInlineLevel
 Petstore::Client::Models::Reading#attribute level: ReadingLevel
@@ -1636,7 +1627,6 @@ Petstore::Client::Models::Separator.validate!(value) [doc param value: Object; r
 Petstore::Client::Models::Separator::A_B = "a-b"
 Petstore::Client::Models::Separator::A_B_2 = "a_b"
 Petstore::Client::Models::Separator::SPACE_1 = " "
-Petstore::Client::Models::Separator::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Separator::VALUES = [" ", "@@", "a-b", "a_b"]
 Petstore::Client::Models::Separator::VALUE_0040_0040 = "@@"
 Petstore::Client::Models::SetPetAvatarRequest#attribute data: String
@@ -1705,7 +1695,6 @@ Petstore::Client::Models::Stage.validate!(value) [doc param value: Object; raise
 Petstore::Client::Models::Stage::ACTIVE = "active"
 Petstore::Client::Models::Stage::ACTIVE2 = "live"
 Petstore::Client::Models::Stage::ON_HOLD = "paused"
-Petstore::Client::Models::Stage::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Stage::VALUES = ["paused", "active", "live"]
 Petstore::Client::Models::StateConflict#attribute code?: Integer
 Petstore::Client::Models::StateConflict#attribute message?: String
@@ -1749,7 +1738,6 @@ Petstore::Client::Models::Subscription::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Subscription::IntervalEnum.all_vars()
 Petstore::Client::Models::Subscription::IntervalEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Subscription::IntervalEnum::MONTHLY = "month"
-Petstore::Client::Models::Subscription::IntervalEnum::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Subscription::IntervalEnum::VALUES = ["month", "year"]
 Petstore::Client::Models::Subscription::IntervalEnum::YEARLY = "year"
 Petstore::Client::Models::Subscription::JSON_KEY_MAP = Hash
@@ -1772,7 +1760,6 @@ Petstore::Client::Models::Swatch.validate!(value) [doc param value: Object; rais
 Petstore::Client::Models::Swatch::BLUE = "blue"
 Petstore::Client::Models::Swatch::GREEN = "green"
 Petstore::Client::Models::Swatch::RED = "red"
-Petstore::Client::Models::Swatch::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Swatch::VALUES = ["red", "green", "blue"]
 Petstore::Client::Models::Tag#attribute id?: Integer
 Petstore::Client::Models::Tag#attribute name?: String
@@ -1789,7 +1776,6 @@ Petstore::Client::Models::Tier.validate!(value) [doc param value: Object; raise:
 Petstore::Client::Models::Tier::LARGE = "l"
 Petstore::Client::Models::Tier::MEDIUM = "m"
 Petstore::Client::Models::Tier::SMALL = "s"
-Petstore::Client::Models::Tier::UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 Petstore::Client::Models::Tier::VALUES = ["s", "m", "l"]
 Petstore::Client::Models::TreatmentRecord.actual_instance(value) [doc param value: Object; return: Object, nil]
 Petstore::Client::Models::TreatmentRecord.as_medication(value) [doc param value: Object; return: Medication, nil]

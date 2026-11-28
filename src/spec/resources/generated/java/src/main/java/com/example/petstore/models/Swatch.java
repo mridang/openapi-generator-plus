@@ -15,9 +15,7 @@ public enum Swatch {
   /** The {@code "green"} value. */
   GREEN("green"),
   /** The {@code "blue"} value. */
-  BLUE("blue"),
-  /** Any wire value this SDK does not list; it cannot be written. */
-  UNKNOWN_DEFAULT_OPEN_API("");
+  BLUE("blue");
 
   private final String value;
 
@@ -49,7 +47,8 @@ public enum Swatch {
    * Returns the enum constant for the given wire value.
    *
    * @param value the wire value
-   * @return the matching enum constant, or {@code UNKNOWN_DEFAULT_OPEN_API} when none matches
+   * @return the matching enum constant
+   * @throws IllegalArgumentException if no constant matches
    */
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Swatch fromValue(String value) {
@@ -58,6 +57,6 @@ public enum Swatch {
         return b;
       }
     }
-    return UNKNOWN_DEFAULT_OPEN_API;
+    throw new IllegalArgumentException("Unexpected value '" + value + "' for enum Swatch");
   }
 }

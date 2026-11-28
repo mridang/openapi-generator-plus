@@ -1855,8 +1855,8 @@ mod tests {
     }
 
     /// Every wire-shape failure is a `SerializationError` and part of the
-    /// `{{errorPrefix}}Error` hierarchy: malformed JSON, a wrong primitive type,
-    /// a missing required field, and a malformed
+    /// `{{errorPrefix}}Error` hierarchy: malformed JSON, a wrong primitive type, an
+    /// unknown enum value, a missing required field, and a malformed
     /// date-time or duration.
     #[test]
     fn test_bhv_serializationobject_077_wire_shape_failures_are_serialization_errors() {
@@ -1872,6 +1872,10 @@ mod tests {
         assert_serialization_error::<Pet>("malformed JSON", b"{");
         assert_serialization_error::<Pet>("wrong primitive type", br#"{"name":7,"photoUrls":[]}"#);
         assert_serialization_error::<Pet>("missing required field", br#"{"photoUrls":[]}"#);
+        assert_serialization_error::<crate::models::Order>(
+            "unknown enum",
+            br#"{"status":"lost"}"#,
+        );
         assert_serialization_error::<crate::models::Order>(
             "malformed date-time",
             br#"{"shipDate":"not-a-date"}"#,
@@ -2725,18 +2729,33 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_serializationobject_172_unknown_enum_value_decodes_to_the_catch_all_variant() {
-        assert_eq!(
-            object_serializer::deserialize::<crate::models::Separator>(br#""banana""#).expect("decodes"),
-            Some(crate::models::Separator::UnknownDefaultOpenApi)
+    fn test_bhv_serializationobject_172_unknown_enum_value_raises_serialization_error() {
+        assert!(
+            object_serializer::deserialize::<crate::models::Separator>(br#""banana""#).is_err(),
+            "an enum value outside the schema must be refused"
         );
     }
 
     #[test]
-    fn test_bhv_serializationobject_182_unknown_enum_value_on_deserialize_gives_the_catch_all_variant() {
-        let decoded = object_serializer::deserialize::<crate::models::Separator>(br#""teleported""#)
-            .expect("an enum value outside the schema decodes to the catch-all variant");
-        assert_eq!(decoded, Some(crate::models::Separator::UnknownDefaultOpenApi));
+    fn test_bhv_serializationobject_182_unknown_enum_value_on_deserialize_is_a_serialization_error() {
+        let err: crate::errors::SerializationError =
+            object_serializer::deserialize::<crate::models::Separator>(br#""banana""#)
+                .expect_err("an enum value outside the schema must be refused");
+        assert!(!err.to_string().is_empty());
+    }
+
+    #[test]
+    fn test_bhv_enums_012_an_unknown_value_fails_the_decode_naming_the_enum_and_the_value() {
+        let err: crate::errors::SerializationError =
+            object_serializer::deserialize::<crate::models::Subscription>(br#"{"rank":1,"tier":"xl"}"#)
+                .expect_err("an enum value outside the schema must be refused");
+        let message = err.to_string();
+        assert!(message.contains("xl") && message.contains("Tier"), "{message}");
+        let err: crate::errors::SerializationError =
+            object_serializer::deserialize::<crate::models::Subscription>(br#"{"rank":9}"#)
+                .expect_err("an integer enum value outside the schema must be refused");
+        let message = err.to_string();
+        assert!(message.contains('9') && message.contains("Rank"), "{message}");
     }
 
     #[test]

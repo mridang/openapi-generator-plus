@@ -12,17 +12,15 @@ from pydantic import StrictInt, StrictStr
 from petstore_client._types import ApiModel, hash_model
 from typing import Optional
 from decimal import Decimal
-from petstore_client._types import CatchAllEnum
+from enum import Enum
 
 
-class DefaultsModeEnum(str, CatchAllEnum):
+class DefaultsModeEnum(str, Enum):
     """Defaults - mode"""
 
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
-    #: Any wire value this SDK does not list; it has no wire value and cannot be written.
-    UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""

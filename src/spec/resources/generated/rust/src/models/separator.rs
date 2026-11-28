@@ -8,7 +8,7 @@
  */
 
 /// String enum whose values sanitise to an empty or colliding identifier
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum Separator {
     /// Represents the value " ".
     #[default]
@@ -23,9 +23,6 @@ pub enum Separator {
     /// Represents the value "a_b".
     #[serde(rename = "a_b")]
     AB2,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for Separator {
@@ -36,8 +33,24 @@ impl std::fmt::Display for Separator {
             Separator::VALUE00400040 => "@@",
             Separator::AB => "a-b",
             Separator::AB2 => "a_b",
-            Separator::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Separator {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            " " => Ok(Separator::SPACE1),
+            "@@" => Ok(Separator::VALUE00400040),
+            "a-b" => Ok(Separator::AB),
+            "a_b" => Ok(Separator::AB2),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum Separator"
+            ))),
+        }
     }
 }
 

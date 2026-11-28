@@ -20,7 +20,7 @@ fn default_retries() -> Option<i32> {
 }
 
 /// Typed enum for Defaults.mode.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum DefaultsModeEnum {
     /// Represents the value "low".
     #[default]
@@ -32,9 +32,6 @@ pub enum DefaultsModeEnum {
     /// Represents the value "high".
     #[serde(rename = "high")]
     High,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for DefaultsModeEnum {
@@ -44,8 +41,23 @@ impl std::fmt::Display for DefaultsModeEnum {
             DefaultsModeEnum::Low => "low",
             DefaultsModeEnum::Medium => "medium",
             DefaultsModeEnum::High => "high",
-            DefaultsModeEnum::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for DefaultsModeEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "low" => Ok(DefaultsModeEnum::Low),
+            "medium" => Ok(DefaultsModeEnum::Medium),
+            "high" => Ok(DefaultsModeEnum::High),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum DefaultsModeEnum"
+            ))),
+        }
     }
 }
 

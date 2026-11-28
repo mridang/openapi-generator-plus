@@ -27,8 +27,6 @@ enum {{classname}}: int
     case {{{name}}} = {{{value}}};
 {{/enumVars}}
 {{/allowableValues}}
-    /** Any wire value this SDK does not list; it has no wire value and cannot be written. */
-    case UNKNOWN_DEFAULT_OPEN_API = PHP_INT_MIN;
 }
 {{/isInteger}}
 {{^isInteger}}
@@ -53,8 +51,6 @@ enum {{classname}}: int
     case {{{name}}} = {{{value}}};
 {{/enumVars}}
 {{/allowableValues}}
-    /** Any wire value this SDK does not list; it has no wire value and cannot be written. */
-    case UNKNOWN_DEFAULT_OPEN_API = PHP_INT_MIN;
 }
 {{/isLong}}
 {{^isLong}}
@@ -78,8 +74,6 @@ enum {{classname}}: string
     case {{{name}}} = {{{value}}};
 {{/enumVars}}
 {{/allowableValues}}
-    /** Any wire value this SDK does not list; it has no wire value and cannot be written. */
-    case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__';
 }
 {{/isLong}}
 {{/isInteger}}

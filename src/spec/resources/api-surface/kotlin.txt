@@ -1529,7 +1529,6 @@ com/example/petstore/models/Availability: public static final field EQ Lcom/exam
 com/example/petstore/models/Availability: public static final field OCLOCK Lcom/example/petstore/models/Availability;
 com/example/petstore/models/Availability: public static final field ON_HOLD Lcom/example/petstore/models/Availability;
 com/example/petstore/models/Availability: public static final field SOLD Lcom/example/petstore/models/Availability;
-com/example/petstore/models/Availability: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Availability;
 com/example/petstore/models/Availability: public static final field X Lcom/example/petstore/models/Availability;
 com/example/petstore/models/Availability: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Availability: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Availability;
@@ -1606,7 +1605,6 @@ com/example/petstore/models/Color: public static final field BLUE Lcom/example/p
 com/example/petstore/models/Color: public static final field Companion Lcom/example/petstore/models/Color$Companion;
 com/example/petstore/models/Color: public static final field GREEN Lcom/example/petstore/models/Color;
 com/example/petstore/models/Color: public static final field RED Lcom/example/petstore/models/Color;
-com/example/petstore/models/Color: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Color;
 com/example/petstore/models/Color: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Color: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Color;
 com/example/petstore/models/Color: public static fun values ()[Lcom/example/petstore/models/Color;
@@ -1631,7 +1629,6 @@ com/example/petstore/models/Defaults$ModeEnum: public static final field Compani
 com/example/petstore/models/Defaults$ModeEnum: public static final field HIGH Lcom/example/petstore/models/Defaults$ModeEnum;
 com/example/petstore/models/Defaults$ModeEnum: public static final field LOW Lcom/example/petstore/models/Defaults$ModeEnum;
 com/example/petstore/models/Defaults$ModeEnum: public static final field MEDIUM Lcom/example/petstore/models/Defaults$ModeEnum;
-com/example/petstore/models/Defaults$ModeEnum: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Defaults$ModeEnum;
 com/example/petstore/models/Defaults$ModeEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Defaults$ModeEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Defaults$ModeEnum;
 com/example/petstore/models/Defaults$ModeEnum: public static fun values ()[Lcom/example/petstore/models/Defaults$ModeEnum;
@@ -1693,7 +1690,6 @@ com/example/petstore/models/EdgeCases$PhaseEnum: public static final field Compa
 com/example/petstore/models/EdgeCases$PhaseEnum: public static final field IN_STOCK Lcom/example/petstore/models/EdgeCases$PhaseEnum;
 com/example/petstore/models/EdgeCases$PhaseEnum: public static final field ON_HOLD Lcom/example/petstore/models/EdgeCases$PhaseEnum;
 com/example/petstore/models/EdgeCases$PhaseEnum: public static final field OUT_OF_STOCK Lcom/example/petstore/models/EdgeCases$PhaseEnum;
-com/example/petstore/models/EdgeCases$PhaseEnum: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/EdgeCases$PhaseEnum;
 com/example/petstore/models/EdgeCases$PhaseEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/EdgeCases$PhaseEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/EdgeCases$PhaseEnum;
 com/example/petstore/models/EdgeCases$PhaseEnum: public static fun values ()[Lcom/example/petstore/models/EdgeCases$PhaseEnum;
@@ -1911,7 +1907,6 @@ com/example/petstore/models/Order$StatusEnum: public static final field APPROVED
 com/example/petstore/models/Order$StatusEnum: public static final field Companion Lcom/example/petstore/models/Order$StatusEnum$Companion;
 com/example/petstore/models/Order$StatusEnum: public static final field DELIVERED Lcom/example/petstore/models/Order$StatusEnum;
 com/example/petstore/models/Order$StatusEnum: public static final field PLACED Lcom/example/petstore/models/Order$StatusEnum;
-com/example/petstore/models/Order$StatusEnum: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Order$StatusEnum;
 com/example/petstore/models/Order$StatusEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Order$StatusEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Order$StatusEnum;
 com/example/petstore/models/Order$StatusEnum: public static fun values ()[Lcom/example/petstore/models/Order$StatusEnum;
@@ -1970,7 +1965,6 @@ com/example/petstore/models/Pet$StatusEnum: public static final field AVAILABLE 
 com/example/petstore/models/Pet$StatusEnum: public static final field Companion Lcom/example/petstore/models/Pet$StatusEnum$Companion;
 com/example/petstore/models/Pet$StatusEnum: public static final field PENDING Lcom/example/petstore/models/Pet$StatusEnum;
 com/example/petstore/models/Pet$StatusEnum: public static final field SOLD Lcom/example/petstore/models/Pet$StatusEnum;
-com/example/petstore/models/Pet$StatusEnum: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Pet$StatusEnum;
 com/example/petstore/models/Pet$StatusEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Pet$StatusEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Pet$StatusEnum;
 com/example/petstore/models/Pet$StatusEnum: public static fun values ()[Lcom/example/petstore/models/Pet$StatusEnum;
@@ -2185,7 +2179,6 @@ com/example/petstore/models/PetWithOwner$StatusEnum: public static final field A
 com/example/petstore/models/PetWithOwner$StatusEnum: public static final field Companion Lcom/example/petstore/models/PetWithOwner$StatusEnum$Companion;
 com/example/petstore/models/PetWithOwner$StatusEnum: public static final field PENDING Lcom/example/petstore/models/PetWithOwner$StatusEnum;
 com/example/petstore/models/PetWithOwner$StatusEnum: public static final field SOLD Lcom/example/petstore/models/PetWithOwner$StatusEnum;
-com/example/petstore/models/PetWithOwner$StatusEnum: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/PetWithOwner$StatusEnum;
 com/example/petstore/models/PetWithOwner$StatusEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/PetWithOwner$StatusEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/PetWithOwner$StatusEnum;
 com/example/petstore/models/PetWithOwner$StatusEnum: public static fun values ()[Lcom/example/petstore/models/PetWithOwner$StatusEnum;
@@ -2275,7 +2268,6 @@ com/example/petstore/models/Priority: public static final field Companion Lcom/e
 com/example/petstore/models/Priority: public static final field NUMBER_1 Lcom/example/petstore/models/Priority;
 com/example/petstore/models/Priority: public static final field NUMBER_2 Lcom/example/petstore/models/Priority;
 com/example/petstore/models/Priority: public static final field NUMBER_3 Lcom/example/petstore/models/Priority;
-com/example/petstore/models/Priority: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Priority;
 com/example/petstore/models/Priority: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Priority: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Priority;
 com/example/petstore/models/Priority: public static fun values ()[Lcom/example/petstore/models/Priority;
@@ -2299,7 +2291,6 @@ com/example/petstore/models/Rank: public static final field Companion Lcom/examp
 com/example/petstore/models/Rank: public static final field HIGH Lcom/example/petstore/models/Rank;
 com/example/petstore/models/Rank: public static final field LOW Lcom/example/petstore/models/Rank;
 com/example/petstore/models/Rank: public static final field MEDIUM Lcom/example/petstore/models/Rank;
-com/example/petstore/models/Rank: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Rank;
 com/example/petstore/models/Rank: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Rank: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Rank;
 com/example/petstore/models/Rank: public static fun values ()[Lcom/example/petstore/models/Rank;
@@ -2447,7 +2438,6 @@ com/example/petstore/models/Separator: public static final field A_B Lcom/exampl
 com/example/petstore/models/Separator: public static final field A_B_2 Lcom/example/petstore/models/Separator;
 com/example/petstore/models/Separator: public static final field Companion Lcom/example/petstore/models/Separator$Companion;
 com/example/petstore/models/Separator: public static final field SPACE_1 Lcom/example/petstore/models/Separator;
-com/example/petstore/models/Separator: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Separator;
 com/example/petstore/models/Separator: public static final field VALUE_0040_0040 Lcom/example/petstore/models/Separator;
 com/example/petstore/models/Separator: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Separator: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Separator;
@@ -2529,7 +2519,6 @@ com/example/petstore/models/Stage: public static final field ACTIVE Lcom/example
 com/example/petstore/models/Stage: public static final field ACTIVE2 Lcom/example/petstore/models/Stage;
 com/example/petstore/models/Stage: public static final field Companion Lcom/example/petstore/models/Stage$Companion;
 com/example/petstore/models/Stage: public static final field ON_HOLD Lcom/example/petstore/models/Stage;
-com/example/petstore/models/Stage: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Stage;
 com/example/petstore/models/Stage: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Stage: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Stage;
 com/example/petstore/models/Stage: public static fun values ()[Lcom/example/petstore/models/Stage;
@@ -2577,7 +2566,6 @@ com/example/petstore/models/Subscription$IntervalEnum: public final fun getValue
 com/example/petstore/models/Subscription$IntervalEnum: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Subscription$IntervalEnum: public static final field Companion Lcom/example/petstore/models/Subscription$IntervalEnum$Companion;
 com/example/petstore/models/Subscription$IntervalEnum: public static final field MONTHLY Lcom/example/petstore/models/Subscription$IntervalEnum;
-com/example/petstore/models/Subscription$IntervalEnum: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Subscription$IntervalEnum;
 com/example/petstore/models/Subscription$IntervalEnum: public static final field YEARLY Lcom/example/petstore/models/Subscription$IntervalEnum;
 com/example/petstore/models/Subscription$IntervalEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Subscription$IntervalEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Subscription$IntervalEnum;
@@ -2617,7 +2605,6 @@ com/example/petstore/models/Swatch: public static final field BLUE Lcom/example/
 com/example/petstore/models/Swatch: public static final field Companion Lcom/example/petstore/models/Swatch$Companion;
 com/example/petstore/models/Swatch: public static final field GREEN Lcom/example/petstore/models/Swatch;
 com/example/petstore/models/Swatch: public static final field RED Lcom/example/petstore/models/Swatch;
-com/example/petstore/models/Swatch: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Swatch;
 com/example/petstore/models/Swatch: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Swatch: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Swatch;
 com/example/petstore/models/Swatch: public static fun values ()[Lcom/example/petstore/models/Swatch;
@@ -2641,7 +2628,6 @@ com/example/petstore/models/Tier: public static final field Companion Lcom/examp
 com/example/petstore/models/Tier: public static final field LARGE Lcom/example/petstore/models/Tier;
 com/example/petstore/models/Tier: public static final field MEDIUM Lcom/example/petstore/models/Tier;
 com/example/petstore/models/Tier: public static final field SMALL Lcom/example/petstore/models/Tier;
-com/example/petstore/models/Tier: public static final field UNKNOWN_DEFAULT_OPEN_API Lcom/example/petstore/models/Tier;
 com/example/petstore/models/Tier: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Tier: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Tier;
 com/example/petstore/models/Tier: public static fun values ()[Lcom/example/petstore/models/Tier;

@@ -2002,27 +2002,27 @@ class UpstreamFailureError extends ServerError<UpstreamFailure>
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class Vehicle
 class WetFood
-const Availability: { readonly Available: "Available"; readonly Sold: "Sold"; readonly OnHold: "on-hold"; readonly Oclock: "o'clock"; readonly AB: "a\\b"; readonly Eq: "$eq"; readonly X: "#{x}"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const Color: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const DefaultsModeEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-hold"; readonly OUTOFSTOCK: "OUT_OF_STOCK"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const FindPetsByStatusStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; readonly UnknownDefaultOpenApi: "11184809"; }
+const Availability: { readonly Available: "Available"; readonly Sold: "Sold"; readonly OnHold: "on-hold"; readonly Oclock: "o'clock"; readonly AB: "a\\b"; readonly Eq: "$eq"; readonly X: "#{x}"; }
+const Color: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; }
+const DefaultsModeEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
+const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-hold"; readonly OUTOFSTOCK: "OUT_OF_STOCK"; }
+const FindPetsByStatusStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const GetMultiServerPetInfoServerChannel: { readonly A_B: "a&b"; readonly IT_S: "it's"; }
 const GetMultiServerPetInfoServerMirrorRegion: { readonly US: "us"; readonly EU: "eu"; }
 const GetMultiServerPetInfoServerRegionalRegion: { readonly US: "us"; readonly EU: "eu"; readonly AP: "ap"; }
 const GetStagingPetInfoServerEnvironment: { readonly STAGING: "staging"; readonly SANDBOX: "sandbox"; }
 const GetStagingPetInfoServerVersion: { readonly V2: "v2"; readonly V3: "v3"; }
-const OrderStatusEnum: { readonly Placed: "placed"; readonly Approved: "approved"; readonly Delivered: "delivered"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const Priority: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; readonly UNKNOWN_DEFAULT_OPEN_API: -9007199254740991; }
-const Rank: { readonly LOW: 1; readonly MEDIUM: 2; readonly HIGH: 3; readonly UNKNOWN_DEFAULT_OPEN_API: -9007199254740991; }
-const Separator: { readonly SPACE1: " "; readonly VALUE00400040: "@@"; readonly AB: "a-b"; readonly AB2: "a_b"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const Stage: { readonly OnHold: "paused"; readonly Active: "active"; readonly Active2: "live"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const SubscriptionIntervalEnum: { readonly MONTHLY: "month"; readonly YEARLY: "year"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const Swatch: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const Tier: { readonly Small: "s"; readonly Medium: "m"; readonly Large: "l"; readonly UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__"; }
-const UploadPetDocumentDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; readonly UnknownDefaultOpenApi: "11184809"; }
+const OrderStatusEnum: { readonly Placed: "placed"; readonly Approved: "approved"; readonly Delivered: "delivered"; }
+const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
+const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
+const Priority: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
+const Rank: { readonly LOW: 1; readonly MEDIUM: 2; readonly HIGH: 3; }
+const Separator: { readonly SPACE1: " "; readonly VALUE00400040: "@@"; readonly AB: "a-b"; readonly AB2: "a_b"; }
+const Stage: { readonly OnHold: "paused"; readonly Active: "active"; readonly Active2: "live"; }
+const SubscriptionIntervalEnum: { readonly MONTHLY: "month"; readonly YEARLY: "year"; }
+const Swatch: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; }
+const Tier: { readonly Small: "s"; readonly Medium: "m"; readonly Large: "l"; }
+const UploadPetDocumentDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; }
 enum ApiKeyLocation
 enum ClientAuthMethod
 export Decimal from decimal.js

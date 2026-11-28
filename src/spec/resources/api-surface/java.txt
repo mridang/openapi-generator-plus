@@ -2115,7 +2115,6 @@ com.example.petstore.models.Availability: public static final com.example.petsto
 com.example.petstore.models.Availability: public static final com.example.petstore.models.Availability OCLOCK
 com.example.petstore.models.Availability: public static final com.example.petstore.models.Availability ON_HOLD
 com.example.petstore.models.Availability: public static final com.example.petstore.models.Availability SOLD
-com.example.petstore.models.Availability: public static final com.example.petstore.models.Availability UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.Availability: public static final com.example.petstore.models.Availability X
 com.example.petstore.models.BinaryVault$Builder: public com.example.petstore.models.BinaryVault build()
 com.example.petstore.models.BinaryVault$Builder: public com.example.petstore.models.BinaryVault$Builder labels(java.util.Map<java.lang.String, byte[]>)
@@ -2185,7 +2184,6 @@ com.example.petstore.models.Color: public static com.example.petstore.models.Col
 com.example.petstore.models.Color: public static final com.example.petstore.models.Color BLUE
 com.example.petstore.models.Color: public static final com.example.petstore.models.Color GREEN
 com.example.petstore.models.Color: public static final com.example.petstore.models.Color RED
-com.example.petstore.models.Color: public static final com.example.petstore.models.Color UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.Counters$Builder: public com.example.petstore.models.Counters build()
 com.example.petstore.models.Counters$Builder: public com.example.petstore.models.Counters$Builder additionalProperties(java.util.Map<java.lang.String, java.lang.Integer>)
 com.example.petstore.models.Counters$Builder: public com.example.petstore.models.Counters$Builder label(java.lang.String)
@@ -2218,7 +2216,6 @@ com.example.petstore.models.Defaults$ModeEnum: public static com.example.petstor
 com.example.petstore.models.Defaults$ModeEnum: public static final com.example.petstore.models.Defaults$ModeEnum HIGH
 com.example.petstore.models.Defaults$ModeEnum: public static final com.example.petstore.models.Defaults$ModeEnum LOW
 com.example.petstore.models.Defaults$ModeEnum: public static final com.example.petstore.models.Defaults$ModeEnum MEDIUM
-com.example.petstore.models.Defaults$ModeEnum: public static final com.example.petstore.models.Defaults$ModeEnum UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.Defaults: public boolean equals(java.lang.Object)
 com.example.petstore.models.Defaults: public com.example.petstore.models.Defaults$Builder toBuilder()
 com.example.petstore.models.Defaults: public com.example.petstore.models.Defaults()
@@ -2287,7 +2284,6 @@ com.example.petstore.models.EdgeCases$PhaseEnum: public static com.example.petst
 com.example.petstore.models.EdgeCases$PhaseEnum: public static final com.example.petstore.models.EdgeCases$PhaseEnum IN_STOCK
 com.example.petstore.models.EdgeCases$PhaseEnum: public static final com.example.petstore.models.EdgeCases$PhaseEnum ON_HOLD
 com.example.petstore.models.EdgeCases$PhaseEnum: public static final com.example.petstore.models.EdgeCases$PhaseEnum OUT_OF_STOCK
-com.example.petstore.models.EdgeCases$PhaseEnum: public static final com.example.petstore.models.EdgeCases$PhaseEnum UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.EdgeCases: public boolean equals(java.lang.Object)
 com.example.petstore.models.EdgeCases: public com.example.petstore.models.EdgeCases$Builder toBuilder()
 com.example.petstore.models.EdgeCases: public com.example.petstore.models.EdgeCases()
@@ -2480,7 +2476,6 @@ com.example.petstore.models.Order$StatusEnum: public static com.example.petstore
 com.example.petstore.models.Order$StatusEnum: public static final com.example.petstore.models.Order$StatusEnum APPROVED
 com.example.petstore.models.Order$StatusEnum: public static final com.example.petstore.models.Order$StatusEnum DELIVERED
 com.example.petstore.models.Order$StatusEnum: public static final com.example.petstore.models.Order$StatusEnum PLACED
-com.example.petstore.models.Order$StatusEnum: public static final com.example.petstore.models.Order$StatusEnum UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.Order: public boolean equals(java.lang.Object)
 com.example.petstore.models.Order: public com.example.petstore.models.Order$Builder toBuilder()
 com.example.petstore.models.Order: public com.example.petstore.models.Order()
@@ -2528,7 +2523,6 @@ com.example.petstore.models.Pet$StatusEnum: public static com.example.petstore.m
 com.example.petstore.models.Pet$StatusEnum: public static final com.example.petstore.models.Pet$StatusEnum AVAILABLE
 com.example.petstore.models.Pet$StatusEnum: public static final com.example.petstore.models.Pet$StatusEnum PENDING
 com.example.petstore.models.Pet$StatusEnum: public static final com.example.petstore.models.Pet$StatusEnum SOLD
-com.example.petstore.models.Pet$StatusEnum: public static final com.example.petstore.models.Pet$StatusEnum UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.Pet: public boolean equals(java.lang.Object)
 com.example.petstore.models.Pet: public com.example.petstore.models.Pet$Builder toBuilder()
 com.example.petstore.models.Pet: public com.example.petstore.models.Pet(java.lang.String, java.util.Set<java.lang.String>)
@@ -2715,7 +2709,6 @@ com.example.petstore.models.PetWithOwner$StatusEnum: public static com.example.p
 com.example.petstore.models.PetWithOwner$StatusEnum: public static final com.example.petstore.models.PetWithOwner$StatusEnum AVAILABLE
 com.example.petstore.models.PetWithOwner$StatusEnum: public static final com.example.petstore.models.PetWithOwner$StatusEnum PENDING
 com.example.petstore.models.PetWithOwner$StatusEnum: public static final com.example.petstore.models.PetWithOwner$StatusEnum SOLD
-com.example.petstore.models.PetWithOwner$StatusEnum: public static final com.example.petstore.models.PetWithOwner$StatusEnum UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.PetWithOwner: public boolean equals(java.lang.Object)
 com.example.petstore.models.PetWithOwner: public com.example.petstore.models.PetWithOwner$Builder toBuilder()
 com.example.petstore.models.PetWithOwner: public com.example.petstore.models.PetWithOwner(java.lang.String, java.util.Set<java.lang.String>, java.lang.String)
@@ -2785,7 +2778,6 @@ com.example.petstore.models.Priority: public static com.example.petstore.models.
 com.example.petstore.models.Priority: public static final com.example.petstore.models.Priority NUMBER_1
 com.example.petstore.models.Priority: public static final com.example.petstore.models.Priority NUMBER_2
 com.example.petstore.models.Priority: public static final com.example.petstore.models.Priority NUMBER_3
-com.example.petstore.models.Priority: public static final com.example.petstore.models.Priority UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.ProjectNotFound$Builder: public com.example.petstore.models.ProjectNotFound build()
 com.example.petstore.models.ProjectNotFound$Builder: public com.example.petstore.models.ProjectNotFound$Builder code(java.lang.Integer)
 com.example.petstore.models.ProjectNotFound$Builder: public com.example.petstore.models.ProjectNotFound$Builder message(java.lang.String)
@@ -2805,7 +2797,6 @@ com.example.petstore.models.Rank: public static com.example.petstore.models.Rank
 com.example.petstore.models.Rank: public static final com.example.petstore.models.Rank HIGH
 com.example.petstore.models.Rank: public static final com.example.petstore.models.Rank LOW
 com.example.petstore.models.Rank: public static final com.example.petstore.models.Rank MEDIUM
-com.example.petstore.models.Rank: public static final com.example.petstore.models.Rank UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.Reading$Builder: public com.example.petstore.models.Reading build()
 com.example.petstore.models.Reading$Builder: public com.example.petstore.models.Reading$Builder inlineLevel(com.example.petstore.models.ReadingInlineLevel)
 com.example.petstore.models.Reading$Builder: public com.example.petstore.models.Reading$Builder level(com.example.petstore.models.ReadingLevel)
@@ -2950,7 +2941,6 @@ com.example.petstore.models.Separator: public static com.example.petstore.models
 com.example.petstore.models.Separator: public static final com.example.petstore.models.Separator A_B
 com.example.petstore.models.Separator: public static final com.example.petstore.models.Separator A_B_2
 com.example.petstore.models.Separator: public static final com.example.petstore.models.Separator SPACE_1
-com.example.petstore.models.Separator: public static final com.example.petstore.models.Separator UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.Separator: public static final com.example.petstore.models.Separator VALUE_0040_0040
 com.example.petstore.models.SetPetAvatarRequest$Builder: public com.example.petstore.models.SetPetAvatarRequest build()
 com.example.petstore.models.SetPetAvatarRequest$Builder: public com.example.petstore.models.SetPetAvatarRequest$Builder data(byte[])
@@ -3018,7 +3008,6 @@ com.example.petstore.models.Stage: public static com.example.petstore.models.Sta
 com.example.petstore.models.Stage: public static final com.example.petstore.models.Stage ACTIVE
 com.example.petstore.models.Stage: public static final com.example.petstore.models.Stage ACTIVE2
 com.example.petstore.models.Stage: public static final com.example.petstore.models.Stage ON_HOLD
-com.example.petstore.models.Stage: public static final com.example.petstore.models.Stage UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.StateConflict$Builder: public com.example.petstore.models.StateConflict build()
 com.example.petstore.models.StateConflict$Builder: public com.example.petstore.models.StateConflict$Builder code(java.lang.Integer)
 com.example.petstore.models.StateConflict$Builder: public com.example.petstore.models.StateConflict$Builder message(java.lang.String)
@@ -3065,7 +3054,6 @@ com.example.petstore.models.Subscription$IntervalEnum: public static com.example
 com.example.petstore.models.Subscription$IntervalEnum: public static com.example.petstore.models.Subscription$IntervalEnum valueOf(java.lang.String)
 com.example.petstore.models.Subscription$IntervalEnum: public static com.example.petstore.models.Subscription$IntervalEnum[] values()
 com.example.petstore.models.Subscription$IntervalEnum: public static final com.example.petstore.models.Subscription$IntervalEnum MONTHLY
-com.example.petstore.models.Subscription$IntervalEnum: public static final com.example.petstore.models.Subscription$IntervalEnum UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.Subscription$IntervalEnum: public static final com.example.petstore.models.Subscription$IntervalEnum YEARLY
 com.example.petstore.models.Subscription: public boolean equals(java.lang.Object)
 com.example.petstore.models.Subscription: public com.example.petstore.models.Subscription$Builder toBuilder()
@@ -3098,7 +3086,6 @@ com.example.petstore.models.Swatch: public static com.example.petstore.models.Sw
 com.example.petstore.models.Swatch: public static final com.example.petstore.models.Swatch BLUE
 com.example.petstore.models.Swatch: public static final com.example.petstore.models.Swatch GREEN
 com.example.petstore.models.Swatch: public static final com.example.petstore.models.Swatch RED
-com.example.petstore.models.Swatch: public static final com.example.petstore.models.Swatch UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.Tag$Builder: public com.example.petstore.models.Tag build()
 com.example.petstore.models.Tag$Builder: public com.example.petstore.models.Tag$Builder id(java.lang.Long)
 com.example.petstore.models.Tag$Builder: public com.example.petstore.models.Tag$Builder name(java.lang.String)
@@ -3118,7 +3105,6 @@ com.example.petstore.models.Tier: public static com.example.petstore.models.Tier
 com.example.petstore.models.Tier: public static final com.example.petstore.models.Tier LARGE
 com.example.petstore.models.Tier: public static final com.example.petstore.models.Tier MEDIUM
 com.example.petstore.models.Tier: public static final com.example.petstore.models.Tier SMALL
-com.example.petstore.models.Tier: public static final com.example.petstore.models.Tier UNKNOWN_DEFAULT_OPEN_API
 com.example.petstore.models.TreatmentRecord: public boolean equals(java.lang.Object)
 com.example.petstore.models.TreatmentRecord: public boolean isMedication()
 com.example.petstore.models.TreatmentRecord: public boolean isSurgery()

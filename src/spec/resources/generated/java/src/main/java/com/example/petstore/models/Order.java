@@ -26,9 +26,7 @@ public class Order {
     /** The {@code "approved"} value. */
     APPROVED("approved"),
     /** The {@code "delivered"} value. */
-    DELIVERED("delivered"),
-    /** Any wire value this SDK does not list; it cannot be written. */
-    UNKNOWN_DEFAULT_OPEN_API("");
+    DELIVERED("delivered");
 
     private final String value;
 
@@ -60,7 +58,8 @@ public class Order {
      * Returns the enum constant for the given wire value.
      *
      * @param value the wire value
-     * @return the matching enum constant, or {@code UNKNOWN_DEFAULT_OPEN_API} when none matches
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
      */
     @JsonCreator
     public static StatusEnum fromValue(String value) {
@@ -69,7 +68,7 @@ public class Order {
           return b;
         }
       }
-      return UNKNOWN_DEFAULT_OPEN_API;
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum StatusEnum");
     }
   }
 

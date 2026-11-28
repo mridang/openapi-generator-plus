@@ -713,7 +713,7 @@ void main() {
     // (a pattern, a bound, an empty required string) build fine; the unknown
     // enum string fails loudly, and only when it is decoded.
     test(
-      'bhv serializationobject 029 constructors do not validate and decode gives the catch-all for an unknown enum',
+      'bhv serializationobject 029 constructors do not validate and decode rejects an unknown enum',
       () {
         expect(
           () => const StockItem(priority: Priority.number1),
@@ -724,15 +724,15 @@ void main() {
           returnsNormally,
         );
         expect(
-          Availability.fromJson('no-such-member'),
-          equals(Availability.unknownDefaultOpenApi),
+          () => Availability.fromJson('no-such-member'),
+          throwsA(isA<ArgumentError>()),
         );
         expect(
-          deserialize<StockItem>(
+          () => deserialize<StockItem>(
             '{"priority":1,"availability":"no-such-member"}',
             StockItem.fromJson,
-          )!.availability,
-          equals(Availability.unknownDefaultOpenApi),
+          ),
+          throwsA(anything),
         );
       },
     );
@@ -1419,7 +1419,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 024 an inline enum keeps its mixed-case wire values and gives the catch-all member for an unknown one',
+      'bhv serializationobject 024 an inline enum keeps its mixed-case wire values and refuses an unknown one',
       () {
         for (final wire in ['In-Stock', 'on-hold', 'OUT_OF_STOCK']) {
           final decoded = deserialize<EdgeCases>(
@@ -1433,11 +1433,11 @@ void main() {
           );
         }
         expect(
-          deserialize<EdgeCases>(
+          () => deserialize<EdgeCases>(
             '{"phase":"in-stock"}',
             EdgeCases.fromJson,
-          )!.phase,
-          equals(EdgeCasesPhaseEnum.unknownDefaultOpenApi),
+          ),
+          throwsA(isA<SerializationException>()),
         );
       },
     );
@@ -1445,9 +1445,7 @@ void main() {
     test(
       'bhv serializationobject 022 an inline enum (EdgeCases.phase) round-trips every member through its wire value',
       () {
-        for (final member in EdgeCasesPhaseEnum.values.where(
-          (m) => m != EdgeCasesPhaseEnum.unknownDefaultOpenApi,
-        )) {
+        for (final member in EdgeCasesPhaseEnum.values) {
           final decoded = deserialize<EdgeCases>(
             jsonEncode({'phase': member.value}),
             EdgeCases.fromJson,
@@ -1727,6 +1725,10 @@ void main() {
         '{"id":"abc","name":"doggie","photoUrls":[]}',
         Pet.fromJson,
       ),
+      'unknown enum value': () => deserialize(
+        '{"name":"doggie","photoUrls":[],"status":"banana"}',
+        Pet.fromJson,
+      ),
       'missing required field': () =>
           deserialize('{"photoUrls":[]}', Pet.fromJson),
       'malformed duration': () =>
@@ -1974,14 +1976,14 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 172 an unknown enum value decodes to the catch-all member',
+      'bhv serializationobject 172 an unknown enum value raises SerializationException',
       () {
         expect(
-          deserialize<StockItem>(
+          () => deserialize<StockItem>(
             '{"priority":1,"availability":"NotAStatus"}',
             StockItem.fromJson,
-          )!.availability,
-          equals(Availability.unknownDefaultOpenApi),
+          ),
+          throwsA(isA<SerializationException>()),
         );
       },
     );
@@ -2923,14 +2925,11 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 193 an unknown integer enum value decodes to the catch-all member',
+      'bhv serializationobject 193 an unknown integer enum value is rejected on deserialize',
       () {
         expect(
-          deserialize<StockItem>(
-            '{"priority":99}',
-            StockItem.fromJson,
-          )!.priority,
-          equals(Priority.unknownDefaultOpenApi),
+          () => deserialize<StockItem>('{"priority":99}', StockItem.fromJson),
+          throwsA(isA<SerializationException>()),
         );
       },
     );
@@ -3037,15 +3036,15 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 059 non-lowercase Availability enum gives the catch-all member for an unknown wire value',
+      'bhv serializationobject 059 non-lowercase Availability enum rejects an unknown wire value',
       () {
         expect(
-          Availability.fromJson('available'),
-          equals(Availability.unknownDefaultOpenApi),
+          () => Availability.fromJson('available'),
+          throwsA(isA<ArgumentError>()),
         );
         expect(
-          Availability.fromJson('unknown'),
-          equals(Availability.unknownDefaultOpenApi),
+          () => Availability.fromJson('unknown'),
+          throwsA(isA<ArgumentError>()),
         );
       },
     );
@@ -3171,14 +3170,14 @@ void main() {
     // Availability enum, so an unknown value must surface as an ArgumentError
     // out of StockItem.fromJson.
     test(
-      'bhv serializationobject 119 model field typed as a referenced enum gives the catch-all member for an unknown wire value',
+      'bhv serializationobject 119 model field typed as a referenced enum rejects an unknown wire value',
       () {
         expect(
-          StockItem.fromJson(<String, dynamic>{
+          () => StockItem.fromJson(<String, dynamic>{
             'priority': 1,
             'availability': 'NotAStatus',
-          }).availability,
-          equals(Availability.unknownDefaultOpenApi),
+          }),
+          throwsA(isA<ArgumentError>()),
         );
       },
     );
@@ -3619,14 +3618,20 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 192 an unknown enum string decodes to the catch-all member',
+      'bhv serializationobject 192 an unknown enum string fails at decode',
       () {
         expect(
-          deserialize<StockItem>(
+          () => deserialize<StockItem>(
             '{"priority":1,"availability":"NotAStatus"}',
             StockItem.fromJson,
-          )!.availability,
-          equals(Availability.unknownDefaultOpenApi),
+          ),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              contains('NotAStatus'),
+            ),
+          ),
         );
       },
     );
@@ -4000,19 +4005,13 @@ void main() {
     );
 
     test(
-      'bhv misc 137 a generated enum lists its declared values and gives the catch-all member for any other',
+      'bhv misc 137 a generated enum lists its declared values and refuses any other',
       () {
         expect(
-          Separator.values
-              .where((e) => e != Separator.unknownDefaultOpenApi)
-              .map((e) => e.value)
-              .toList(),
+          Separator.values.map((e) => e.value).toList(),
           equals([' ', '@@', 'a-b', 'a_b']),
         );
-        expect(
-          Separator.fromJson('nope'),
-          equals(Separator.unknownDefaultOpenApi),
-        );
+        expect(() => Separator.fromJson('nope'), throwsArgumentError);
       },
     );
 
@@ -4354,11 +4353,11 @@ void main() {
     );
 
     test(
-      'bhv serialization 004 a generated enum gives the catch-all member for any value outside its declared members',
+      'bhv serialization 004 a generated enum refuses any value outside its declared members',
       () {
         expect(
-          Defaults.fromJson({'swatch': 'purple'}).swatch,
-          equals(Swatch.unknownDefaultOpenApi),
+          () => Defaults.fromJson({'swatch': 'purple'}),
+          throwsA(isA<ArgumentError>()),
         );
       },
     );
@@ -4688,26 +4687,37 @@ void main() {
           equals('m'),
         );
         expect(
-          deserialize<Subscription>(
+          () => deserialize<Subscription>(
             '{"rank":1,"tier":"Medium"}',
             Subscription.fromJson,
-          )!.tier,
-          equals(Tier.unknownDefaultOpenApi),
+          ),
+          throwsA(
+            predicate(
+              (e) =>
+                  e is SerializationException &&
+                  e.toString().contains('Medium'),
+            ),
+          ),
         );
       },
     );
 
     test(
-      'bhv enums 012 the catch-all member of an enum has no wire value and cannot be written',
+      'bhv enums 012 an unknown enum value fails the decode and the error names the enum and the value',
       () {
         expect(
-          () => serialize(
-            const Subscription(
-              rank: Rank.low,
-              tier: Tier.unknownDefaultOpenApi,
+          () => deserialize<Subscription>(
+            '{"rank":1,"tier":"xl"}',
+            Subscription.fromJson,
+          ),
+          throwsA(
+            predicate(
+              (e) =>
+                  e is SerializationException &&
+                  e.toString().contains('xl') &&
+                  e.toString().contains('Tier'),
             ),
           ),
-          throwsA(anything),
         );
       },
     );
@@ -4919,11 +4929,11 @@ void main() {
     );
 
     test(
-      'bhv serialization 105 an enum value with the wrong case gives the catch-all member',
+      'bhv serialization 105 an enum value with the wrong case raises a serialization error',
       () {
         expect(
-          deserialize<Order>('{"status":"PLACED"}', Order.fromJson)!.status,
-          equals(OrderStatusEnum.unknownDefaultOpenApi),
+          () => deserialize<Order>('{"status":"PLACED"}', Order.fromJson),
+          throwsA(isA<SerializationException>()),
         );
       },
     );

@@ -22,7 +22,7 @@ use super::*;
 {{^description}}
 /// {{classname}} is an enumeration of allowed values.
 {{/description}}
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum {{classname}} {
 {{#allowableValues}}
 {{#enumVars}}
@@ -37,9 +37,6 @@ pub enum {{classname}} {
     {{name}},
 {{/enumVars}}
 {{/allowableValues}}
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 {{#isString}}
@@ -52,11 +49,26 @@ impl std::fmt::Display for {{classname}} {
             {{classname}}::{{name}} => {{{value}}},
 {{/enumVars}}
 {{/allowableValues}}
-            {{classname}}::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
     }
 }
 {{/isString}}
+
+impl<'de> serde::Deserialize<'de> for {{classname}} {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+{{#allowableValues}}
+{{#enumVars}}
+            {{{value}}} => Ok({{classname}}::{{name}}),
+{{/enumVars}}
+{{/allowableValues}}
+            _ => Err(serde::de::Error::custom(format!("unknown value {value:?} for enum {{classname}}"))),
+        }
+    }
+}
 
 impl {{classname}} {
     /// Returns all allowed values of {{classname}}.
@@ -90,7 +102,7 @@ impl {{classname}} {
 {{#vars}}
 {{#isEnum}}
 /// Typed enum for {{classname}}.{{name}}.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum {{classname}}{{enumName}} {
 {{#allowableValues}}
 {{#enumVars}}
@@ -105,9 +117,6 @@ pub enum {{classname}}{{enumName}} {
     {{name}},
 {{/enumVars}}
 {{/allowableValues}}
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 {{#isString}}
@@ -120,11 +129,26 @@ impl std::fmt::Display for {{classname}}{{enumName}} {
             {{classname}}{{enumName}}::{{name}} => {{{value}}},
 {{/enumVars}}
 {{/allowableValues}}
-            {{classname}}{{enumName}}::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
     }
 }
 {{/isString}}
+
+impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+{{#allowableValues}}
+{{#enumVars}}
+            {{{value}}} => Ok({{classname}}{{enumName}}::{{name}}),
+{{/enumVars}}
+{{/allowableValues}}
+            _ => Err(serde::de::Error::custom(format!("unknown value {value:?} for enum {{classname}}{{enumName}}"))),
+        }
+    }
+}
 
 {{^isDiscriminator}}
 {{^required}}

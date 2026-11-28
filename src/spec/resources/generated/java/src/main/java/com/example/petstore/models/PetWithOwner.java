@@ -29,9 +29,7 @@ public class PetWithOwner {
     /** The {@code "pending"} value. */
     PENDING("pending"),
     /** The {@code "sold"} value. */
-    SOLD("sold"),
-    /** Any wire value this SDK does not list; it cannot be written. */
-    UNKNOWN_DEFAULT_OPEN_API("");
+    SOLD("sold");
 
     private final String value;
 
@@ -63,7 +61,8 @@ public class PetWithOwner {
      * Returns the enum constant for the given wire value.
      *
      * @param value the wire value
-     * @return the matching enum constant, or {@code UNKNOWN_DEFAULT_OPEN_API} when none matches
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
      */
     @JsonCreator
     public static StatusEnum fromValue(String value) {
@@ -72,7 +71,7 @@ public class PetWithOwner {
           return b;
         }
       }
-      return UNKNOWN_DEFAULT_OPEN_API;
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum StatusEnum");
     }
   }
 

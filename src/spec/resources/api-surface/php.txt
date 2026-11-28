@@ -1173,7 +1173,6 @@ PetstoreClient\Models\Availability::case EQ = '$eq'
 PetstoreClient\Models\Availability::case OCLOCK = 'o\'clock'
 PetstoreClient\Models\Availability::case ON_HOLD = 'on-hold'
 PetstoreClient\Models\Availability::case SOLD = 'Sold'
-PetstoreClient\Models\Availability::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\Availability::case X = '#{x}'
 PetstoreClient\Models\Availability::public readonly string $name
 PetstoreClient\Models\Availability::public readonly string $value
@@ -1231,7 +1230,6 @@ PetstoreClient\Models\Circle::public readonly string $shapeType
 PetstoreClient\Models\Color::case BLUE = 'blue'
 PetstoreClient\Models\Color::case GREEN = 'green'
 PetstoreClient\Models\Color::case RED = 'red'
-PetstoreClient\Models\Color::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\Color::public readonly string $name
 PetstoreClient\Models\Color::public readonly string $value
 PetstoreClient\Models\Color::public static function cases(): array
@@ -1272,7 +1270,6 @@ PetstoreClient\Models\Defaults::public readonly string $greeting
 PetstoreClient\Models\DefaultsModeEnum::case HIGH = 'high'
 PetstoreClient\Models\DefaultsModeEnum::case LOW = 'low'
 PetstoreClient\Models\DefaultsModeEnum::case MEDIUM = 'medium'
-PetstoreClient\Models\DefaultsModeEnum::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\DefaultsModeEnum::public readonly string $name
 PetstoreClient\Models\DefaultsModeEnum::public readonly string $value
 PetstoreClient\Models\DefaultsModeEnum::public static function cases(): array
@@ -1343,7 +1340,6 @@ PetstoreClient\Models\EdgeCases::public readonly mixed $freeFormAny
 PetstoreClient\Models\EdgeCasesPhaseEnum::case IN_STOCK = 'In-Stock'
 PetstoreClient\Models\EdgeCasesPhaseEnum::case ON_HOLD = 'on-hold'
 PetstoreClient\Models\EdgeCasesPhaseEnum::case OUT_OF_STOCK = 'OUT_OF_STOCK'
-PetstoreClient\Models\EdgeCasesPhaseEnum::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\EdgeCasesPhaseEnum::public readonly string $name
 PetstoreClient\Models\EdgeCasesPhaseEnum::public readonly string $value
 PetstoreClient\Models\EdgeCasesPhaseEnum::public static function cases(): array
@@ -1480,7 +1476,6 @@ PetstoreClient\Models\Order::public readonly PetstoreClient\Models\OrderStatusEn
 PetstoreClient\Models\OrderStatusEnum::case APPROVED = 'approved'
 PetstoreClient\Models\OrderStatusEnum::case DELIVERED = 'delivered'
 PetstoreClient\Models\OrderStatusEnum::case PLACED = 'placed'
-PetstoreClient\Models\OrderStatusEnum::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\OrderStatusEnum::public readonly string $name
 PetstoreClient\Models\OrderStatusEnum::public readonly string $value
 PetstoreClient\Models\OrderStatusEnum::public static function cases(): array
@@ -1648,7 +1643,6 @@ PetstoreClient\Models\PetPassport::public readonly ?string $thumbnail
 PetstoreClient\Models\PetStatusEnum::case AVAILABLE = 'available'
 PetstoreClient\Models\PetStatusEnum::case PENDING = 'pending'
 PetstoreClient\Models\PetStatusEnum::case SOLD = 'sold'
-PetstoreClient\Models\PetStatusEnum::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\PetStatusEnum::public readonly string $name
 PetstoreClient\Models\PetStatusEnum::public readonly string $value
 PetstoreClient\Models\PetStatusEnum::public static function cases(): array
@@ -1701,7 +1695,6 @@ PetstoreClient\Models\PetWithOwner::public readonly string $ownerName
 PetstoreClient\Models\PetWithOwnerStatusEnum::case AVAILABLE = 'available'
 PetstoreClient\Models\PetWithOwnerStatusEnum::case PENDING = 'pending'
 PetstoreClient\Models\PetWithOwnerStatusEnum::case SOLD = 'sold'
-PetstoreClient\Models\PetWithOwnerStatusEnum::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\PetWithOwnerStatusEnum::public readonly string $name
 PetstoreClient\Models\PetWithOwnerStatusEnum::public readonly string $value
 PetstoreClient\Models\PetWithOwnerStatusEnum::public static function cases(): array
@@ -1742,7 +1735,6 @@ PetstoreClient\Models\PhotoMetadataLocation::public readonly ?float $lng
 PetstoreClient\Models\Priority::case NUMBER_1 = 1
 PetstoreClient\Models\Priority::case NUMBER_2 = 2
 PetstoreClient\Models\Priority::case NUMBER_3 = 3
-PetstoreClient\Models\Priority::case UNKNOWN_DEFAULT_OPEN_API = -9223372036854775807-1
 PetstoreClient\Models\Priority::public readonly int $value
 PetstoreClient\Models\Priority::public readonly string $name
 PetstoreClient\Models\Priority::public static function cases(): array
@@ -1759,7 +1751,6 @@ PetstoreClient\Models\ProjectNotFound::public readonly ?string $message
 PetstoreClient\Models\Rank::case HIGH = 3
 PetstoreClient\Models\Rank::case LOW = 1
 PetstoreClient\Models\Rank::case MEDIUM = 2
-PetstoreClient\Models\Rank::case UNKNOWN_DEFAULT_OPEN_API = -9223372036854775807-1
 PetstoreClient\Models\Rank::public readonly int $value
 PetstoreClient\Models\Rank::public readonly string $name
 PetstoreClient\Models\Rank::public static function cases(): array
@@ -1877,7 +1868,6 @@ PetstoreClient\Models\Sensors::public readonly Ds\Map $additionalProperties [doc
 PetstoreClient\Models\Separator::case A_B = 'a-b'
 PetstoreClient\Models\Separator::case A_B_2 = 'a_b'
 PetstoreClient\Models\Separator::case SPACE_1 = ' '
-PetstoreClient\Models\Separator::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\Separator::case VALUE_0040_0040 = '@@'
 PetstoreClient\Models\Separator::public readonly string $name
 PetstoreClient\Models\Separator::public readonly string $value
@@ -1944,7 +1934,6 @@ PetstoreClient\Models\Square::public readonly string $shapeType
 PetstoreClient\Models\Stage::case ACTIVE = 'active'
 PetstoreClient\Models\Stage::case ACTIVE2 = 'live'
 PetstoreClient\Models\Stage::case ON_HOLD = 'paused'
-PetstoreClient\Models\Stage::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\Stage::public readonly string $name
 PetstoreClient\Models\Stage::public readonly string $value
 PetstoreClient\Models\Stage::public static function cases(): array
@@ -1990,7 +1979,6 @@ PetstoreClient\Models\Subscription::public readonly ?PetstoreClient\Models\Subsc
 PetstoreClient\Models\Subscription::public readonly ?PetstoreClient\Models\Tier $tier
 PetstoreClient\Models\Subscription::public readonly PetstoreClient\Models\Rank $rank
 PetstoreClient\Models\SubscriptionIntervalEnum::case MONTHLY = 'month'
-PetstoreClient\Models\SubscriptionIntervalEnum::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\SubscriptionIntervalEnum::case YEARLY = 'year'
 PetstoreClient\Models\SubscriptionIntervalEnum::public readonly string $name
 PetstoreClient\Models\SubscriptionIntervalEnum::public readonly string $value
@@ -2010,7 +1998,6 @@ PetstoreClient\Models\Surgery::public readonly string $procedureName
 PetstoreClient\Models\Swatch::case BLUE = 'blue'
 PetstoreClient\Models\Swatch::case GREEN = 'green'
 PetstoreClient\Models\Swatch::case RED = 'red'
-PetstoreClient\Models\Swatch::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\Swatch::public readonly string $name
 PetstoreClient\Models\Swatch::public readonly string $value
 PetstoreClient\Models\Swatch::public static function cases(): array
@@ -2027,7 +2014,6 @@ PetstoreClient\Models\Tag::public readonly ?string $name
 PetstoreClient\Models\Tier::case LARGE = 'l'
 PetstoreClient\Models\Tier::case MEDIUM = 'm'
 PetstoreClient\Models\Tier::case SMALL = 's'
-PetstoreClient\Models\Tier::case UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 PetstoreClient\Models\Tier::public readonly string $name
 PetstoreClient\Models\Tier::public readonly string $value
 PetstoreClient\Models\Tier::public static function cases(): array

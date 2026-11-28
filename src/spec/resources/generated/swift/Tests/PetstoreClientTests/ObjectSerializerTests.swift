@@ -242,30 +242,30 @@ import Testing
     #expect(decoded.status?.rawValue == "approved")
   }
 
-  // unknown-enum-catch-all: deserializing a JSON payload whose enum field holds a
-  // value outside the declared cases gives the catch-all case, never a declared
-  // case or a default. OrderStatusEnum declares placed/approved/delivered;
-  // "teleported" is unknown.
-  @Test func testBhvSerializationobject172UnknownEnumValueOnDeserializeGivesTheCatchAllCase() throws
-  {
+  // unknown-enum-throws: deserializing a JSON payload whose enum field holds a
+  // value outside the declared cases must raise the SDK SerializationError,
+  // not silently fall back to a default/unknown variant. OrderStatusEnum
+  // declares placed/approved/delivered; "teleported" is unknown.
+  @Test func testBhvSerializationobject172UnknownEnumValueOnDeserializeThrows() {
     let json = "{\"id\":1,\"status\":\"teleported\"}"
-    let order = try ObjectSerializer.deserialize(json, as: Order.self)
-    #expect(order?.status == .unknownDefaultOpenApi)
+    #expect(throws: SerializationError.self) {
+      _ = try ObjectSerializer.deserialize(json, as: Order.self)
+    }
   }
 
-  /* An unknown enum string decodes to the catch-all case. */
-  @Test func testBhvSerializationobject192AnUnknownEnumStringDecodesToTheCatchAllCase() throws {
-    let decoded = try ObjectSerializer.deserialize("\"teleported\"", as: OrderStatusEnum.self)
-    #expect(decoded == .unknownDefaultOpenApi)
+  /* An unknown enum string fails when it is decoded, with the decoder failure kept as the cause. */
+  @Test func testBhvSerializationobject192AnUnknownEnumStringFailsWhenDecoded() {
+    let error = #expect(throws: SerializationError.self) {
+      _ = try ObjectSerializer.deserialize("\"teleported\"", as: OrderStatusEnum.self)
+    }
+    #expect(error?.cause is DecodingError)
   }
 
-  /* An unknown enum value on a scalar deserialize gives the catch-all case, never a declared case. */
-  @Test func testBhvSerializationobject182UnknownEnumValueOnScalarDeserializeGivesTheCatchAllCase()
-    throws
-  {
-    let decoded = try ObjectSerializer.deserialize("\"teleported\"", as: OrderStatusEnum.self)
-    #expect(decoded == .unknownDefaultOpenApi)
-    #expect(decoded != .placed)
+  /* An unknown enum value on a scalar deserialize throws, never falling back to a default case. */
+  @Test func testBhvSerializationobject182UnknownEnumValueOnScalarDeserializeThrows() {
+    #expect(throws: SerializationError.self) {
+      _ = try ObjectSerializer.deserialize("\"teleported\"", as: OrderStatusEnum.self)
+    }
   }
 
   /* A payload that carries only the required fields leaves the optional ones unset. */
@@ -1060,11 +1060,10 @@ import Testing
     #expect(try ObjectSerializer.serialize(value) == json)
   }
 
-  @Test func testBhvSerializationobject024EdgeCasesPhaseGivesTheCatchAllCaseForAnUnknownValue()
-    throws
-  {
-    let decoded = try ObjectSerializer.deserialize("{\"phase\":\"in-stock\"}", as: EdgeCases.self)
-    #expect(decoded?.phase == .unknownDefaultOpenApi)
+  @Test func testBhvSerializationobject024EdgeCasesPhaseRejectsAnUnknownValue() {
+    #expect(throws: SerializationError.self) {
+      _ = try ObjectSerializer.deserialize("{\"phase\":\"in-stock\"}", as: EdgeCases.self)
+    }
   }
 
   /* A time of day passes through unchanged. */
@@ -1286,12 +1285,13 @@ import Testing
   // MARK: - Every wire-shape failure is a SerializationError
 
   /* Malformed JSON, a wrong primitive type, a missing required field, an
-     malformed date-time and a malformed duration all surface as
+     unknown enum value and a malformed date-time or duration all surface as
      the SDK's SerializationError, part of the OpenAPIError hierarchy. */
   @Test(arguments: [
     ("{", "Pet"),
     ("{\"name\":7,\"photoUrls\":[]}", "Pet"),
     ("{\"photoUrls\":[]}", "Pet"),
+    ("{\"status\":\"lost\"}", "Order"),
     ("{\"shipDate\":\"not-a-date\"}", "Order"),
     ("{\"retryAfter\":\"PT1H\"}", "EdgeCases"),
     ("{\"quantity\":7.5}", "Order"),
@@ -1986,6 +1986,9 @@ import Testing
         "{\"name\":\"Fido\",\"photoUrls\":[],\"homepageUrl\":\"not an absolute uri\"}", as: Pet.self
       )
     }
+    #expect(throws: SerializationError.self) {
+      _ = try ObjectSerializer.deserialize("{\"status\":\"teleported\"}", as: Order.self)
+    }
   }
 
   @Test func testBhvSerializationobject173UriReferenceStaysAPlainString() throws {
@@ -2115,10 +2118,10 @@ import Testing
       "the JSON number 2 must decode to Priority.number2")
   }
 
-  @Test func testBhvSerializationobject193IntegerEnumGivesTheCatchAllCaseForAnUnknownNumber() throws
-  {
-    let item = try ObjectSerializer.deserialize("{\"priority\":99}", as: StockItem.self)
-    #expect(item?.priority == .unknownDefaultOpenApi)
+  @Test func testBhvSerializationobject193IntegerEnumRejectsAnUnknownNumber() {
+    #expect(throws: SerializationError.self) {
+      _ = try ObjectSerializer.deserialize("{\"priority\":99}", as: StockItem.self)
+    }
   }
 
   @Test func testBhvSerializationobject176IntegerEnumRoundTripPreservesMember() throws {
@@ -2161,14 +2164,13 @@ import Testing
       "'Available' must decode to Availability.available")
   }
 
-  @Test
-  func testBhvSerializationobject059NonLowercaseStringEnumGivesTheCatchAllCaseForAnUnknownValue()
-    throws
-  {
-    // An out-of-vocabulary wire value decodes to the catch-all case, never a declared one.
+  @Test func testBhvSerializationobject059NonLowercaseStringEnumRejectsUnknownValue() {
+    // An out-of-vocabulary wire value must fail loudly rather than be
+    // silently mapped to a default/unknown member.
     let json = "{\"priority\":1,\"availability\":\"Reserved\"}"
-    let item = try ObjectSerializer.deserialize(json, as: StockItem.self)
-    #expect(item?.availability == .unknownDefaultOpenApi)
+    #expect(throws: SerializationError.self) {
+      _ = try ObjectSerializer.deserialize(json, as: StockItem.self)
+    }
   }
 
   /* Hostile enum member wire strings are kept exactly through serialize and decode. */
@@ -3068,14 +3070,23 @@ import Testing
   @Test func testBhvEnums008OnlyTheWireValueIsOnTheWire() throws {
     let json = try ObjectSerializer.serialize(Subscription(rank: .low, tier: .medium))
     #expect(json.contains("\"tier\":\"m\""))
-    let decoded = try ObjectSerializer.deserialize(
-      "{\"rank\":1,\"tier\":\"Medium\"}", as: Subscription.self)
-    #expect(decoded?.tier == .unknownDefaultOpenApi)
+    do {
+      _ = try ObjectSerializer.deserialize(
+        "{\"rank\":1,\"tier\":\"Medium\"}", as: Subscription.self)
+      Issue.record("a supplied name must not decode")
+    } catch let error as SerializationError {
+      #expect(String(describing: error).contains("Medium"))
+    }
   }
 
-  @Test func testBhvEnums012TheCatchAllCaseHasNoWireValueAndCannotBeWritten() {
-    #expect(throws: SerializationError.self) {
-      _ = try ObjectSerializer.serialize(Subscription(rank: .low, tier: .unknownDefaultOpenApi))
+  @Test func testBhvEnums012AnUnknownValueFailsTheDecodeNamingTheEnumAndTheValue() throws {
+    do {
+      _ = try ObjectSerializer.deserialize("{\"rank\":1,\"tier\":\"xl\"}", as: Subscription.self)
+      Issue.record("an unknown enum value must not decode")
+    } catch let error as SerializationError {
+      let message = String(describing: error)
+      #expect(message.contains("xl"), "\(message)")
+      #expect(message.contains("Tier"), "\(message)")
     }
   }
 
@@ -3552,13 +3563,12 @@ import Testing
     #expect(offset == zulu)
   }
 
-  /* An enum value outside the declared members, including a wrong-case match of a declared member, gives the catch-all case. */
+  /* An enum value outside the declared members, including a wrong-case match of a declared member, raises a serialization error. */
   @Test(arguments: ["\"purple\"", "\"RED\""])
-  func testBhvSerialization105AnUndeclaredOrWrongCaseEnumValueGivesTheCatchAllCase(json: String)
-    throws
-  {
-    let decoded = try ObjectSerializer.deserialize(Data(json.utf8), as: Swatch.self)
-    #expect(decoded == .unknownDefaultOpenApi)
+  func testBhvSerialization105AnUndeclaredOrWrongCaseEnumValueRaises(json: String) {
+    #expect(throws: Error.self) {
+      _ = try ObjectSerializer.deserialize(Data(json.utf8), as: Swatch.self)
+    }
   }
 
   /* Numeric values keep every digit when serialized, including full 64-bit integers. */

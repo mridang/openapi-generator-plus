@@ -15,9 +15,7 @@ public enum Rank {
   /** The {@code 2} value. */
   MEDIUM(2),
   /** The highest rank. */
-  HIGH(3),
-  /** Any wire value this SDK does not list; it cannot be written. */
-  UNKNOWN_DEFAULT_OPEN_API(0);
+  HIGH(3);
 
   private final int value;
 
@@ -49,7 +47,8 @@ public enum Rank {
    * Returns the enum constant for the given wire value.
    *
    * @param value the wire value
-   * @return the matching enum constant, or {@code UNKNOWN_DEFAULT_OPEN_API} when none matches
+   * @return the matching enum constant
+   * @throws IllegalArgumentException if no constant matches
    */
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Rank fromValue(int value) {
@@ -58,6 +57,6 @@ public enum Rank {
         return b;
       }
     }
-    return UNKNOWN_DEFAULT_OPEN_API;
+    throw new IllegalArgumentException("Unexpected value '" + value + "' for enum Rank");
   }
 }

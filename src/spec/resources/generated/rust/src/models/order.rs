@@ -9,7 +9,7 @@
 
 /// Order is a model class generated from the OpenAPI schema.
 /// Typed enum for Order.status.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum OrderStatusEnum {
     /// Represents the value "placed".
     #[default]
@@ -21,9 +21,6 @@ pub enum OrderStatusEnum {
     /// Represents the value "delivered".
     #[serde(rename = "delivered")]
     Delivered,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for OrderStatusEnum {
@@ -33,8 +30,23 @@ impl std::fmt::Display for OrderStatusEnum {
             OrderStatusEnum::Placed => "placed",
             OrderStatusEnum::Approved => "approved",
             OrderStatusEnum::Delivered => "delivered",
-            OrderStatusEnum::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for OrderStatusEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "placed" => Ok(OrderStatusEnum::Placed),
+            "approved" => Ok(OrderStatusEnum::Approved),
+            "delivered" => Ok(OrderStatusEnum::Delivered),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum OrderStatusEnum"
+            ))),
+        }
     }
 }
 
