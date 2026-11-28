@@ -550,6 +550,15 @@ describe {{moduleName}}::TransportOptions, 'builder entry point and printable fo
     _(err.message).must_equal 'Invalid maxResponseBytes: must be a positive number of bytes (got 0)'
   end
 
+  it 'bhv_transport_802 a content decoder name that is not an HTTP token or is identity is refused' do
+    ['', 'x reverse', 'x,reverse', 'identity', 'Identity'].each do |name|
+      err = assert_raises(ArgumentError) do
+        {{moduleName}}::TransportOptions.builder.content_decoder(name, ->(encoded) { encoded })
+      end
+      _(err.message).must_equal "Invalid content decoder name: must be an HTTP token other than identity (got '#{name}')"
+    end
+  end
+
   it 'bhv_misc_134 a zero timeout is refused with an argument error when the configuration is built' do
     _(proc {
       {{moduleName}}::TransportOptions.builder.timeout(0).build

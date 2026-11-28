@@ -163,7 +163,7 @@ Test: `test/base_api_test` (bhv hooks 001-019 and 021), `test/api/pet_api_test` 
 
 ### Charset and compression (AGENTS.md rounds 7 and 8)
 
-Rule: `deflate` decodes zlib-wrapped data only, with no raw fallback; an unsupported `Content-Encoding` raises; an empty body passes through for any encoding; `windows-1252` decodes through a C1 table. Replacing an unknown charset with a lossy-valid string and dropping `Content-Encoding` and `Content-Length` from decoded responses are intended. Why: one codec contract. Where: `default_api_client.mustache` (`decode_text_body`, decompress helpers). Test: `test/default_api_client_test.mustache`.
+Rule: `deflate` decodes zlib-wrapped data only, with no raw fallback; an unsupported `Content-Encoding` raises; an empty body passes through for any encoding; `windows-1252` decodes through a C1 table. Replacing an unknown charset with a lossy-valid string and dropping `Content-Encoding` and `Content-Length` from decoded responses are intended. A decoder registered in `TransportOptions.new(content_decoders: [{name, decoder}])` (D205) is looked up first, by lower-case name, on a buffered call only (a binary in, a binary out), and its name is appended to the `Accept-Encoding` of a buffered call; a streamed call advertises only the built-in codecs. Why: one codec contract. Where: `default_api_client.mustache` (`decode_text_body`, decompress helpers). Test: `test/default_api_client_test.mustache`.
 
 ### Redirect downgrade guard anchors on the current hop (AGENTS.md round 6)
 

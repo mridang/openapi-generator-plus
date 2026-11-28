@@ -25,6 +25,10 @@ module Petstore::Client
     def finish: (CallOutcome) -> untyped
   end
 
+  interface _ContentDecoder
+    def call: (String) -> String
+  end
+
   interface _CallHook
     def start: (CallInfo, Hash[String, String]) -> _CallObserver?
   end
@@ -89,7 +93,8 @@ module Petstore::Client
     attr_reader connection: untyped
     attr_reader idle_timeout: (Integer | Float)?
     attr_reader max_response_bytes: Integer?
-    def initialize: (verify_ssl: bool, ca_cert_path: String?, proxy: String?, timeout: Numeric?, follow_redirects: bool, max_redirects: Integer?, user_agent: String?, default_headers: Hash[String, String], inject_request_id: bool, ?max_retries: Integer, ?connection: untyped, ?idle_timeout: (Integer | Float)?, ?max_response_bytes: Integer?) -> void
+    attr_reader content_decoders: Hash[String, _ContentDecoder]
+    def initialize: (verify_ssl: bool, ca_cert_path: String?, proxy: String?, timeout: Numeric?, follow_redirects: bool, max_redirects: Integer?, user_agent: String?, default_headers: Hash[String, String], inject_request_id: bool, ?max_retries: Integer, ?connection: untyped, ?idle_timeout: (Integer | Float)?, ?max_response_bytes: Integer?, ?content_decoders: Hash[String, _ContentDecoder]) -> void
     def self.builder: () -> TransportOptions::Builder
     def self.follows_redirects?: (untyped) -> bool
     def self.validate_proxy!: (String?) -> void
@@ -97,6 +102,8 @@ module Petstore::Client
     def self.validate_max_redirects!: (untyped) -> untyped
     def self.validate_idle_timeout!: (untyped) -> (Integer | Float)?
     def self.validate_max_response_bytes!: (untyped) -> Integer?
+    def self.validate_content_decoder_name!: (String) -> String
+    def self.validate_content_decoders!: (Hash[String, _ContentDecoder]) -> Hash[String, _ContentDecoder]
     def self.validate_connection!: (untyped, bool, String?, String?) -> void
     def self.redact_headers: (Hash[String, String]) -> Hash[String, String]
     def self.redact_url: (String?) -> String?
@@ -120,6 +127,7 @@ module Petstore::Client
       def connection: (untyped) -> Builder
       def idle_timeout: ((Integer | Float)?) -> Builder
       def max_response_bytes: (Integer?) -> Builder
+      def content_decoder: (String, _ContentDecoder) -> Builder
       def build: () -> TransportOptions
     end
   end
@@ -701,7 +709,8 @@ module Petstore::Client
     def detect_encoding: (String?) -> Encoding
     def utf16_bom?: (untyped) -> bool
     def unusable_response: (untyped, String) -> Errors::ApiError
-    def decompress_body: (untyped, untyped) -> untyped
+    def advertised_encodings: () -> String
+    def decompress_body: (untyped, untyped, Hash[String, _ContentDecoder]) -> untyped
     def connection: () -> untyped
     def build_connection: () -> untyped
     def proxy_settings: (String?) -> (String | Hash[Symbol, untyped])?

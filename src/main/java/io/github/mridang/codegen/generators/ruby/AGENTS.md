@@ -212,7 +212,7 @@ Where: `fixEnumDefaultValue`, `fixEnumRefDefault` in the codegen.
 Test: `metadata_test`.
 
 ### Resolved: compressed responses (Resolved cross-language fixes, D92)
-Rule: when `brotli`/`zstd-ruby` is absent and a `br` or `zstd` response arrives, ruby raises rather than returning still-encoded bytes; an unsupported Content-Encoding raises; an empty body passes through for any Content-Encoding; the returned headers drop `Content-Encoding` and `Content-Length` once the body was decoded.
+Rule: when `brotli`/`zstd-ruby` is absent and a `br` or `zstd` response arrives, ruby raises rather than returning still-encoded bytes; an unsupported Content-Encoding raises; an empty body passes through for any Content-Encoding; the returned headers drop `Content-Encoding` and `Content-Length` once the body was decoded. A decoder registered with `TransportOptions.builder.content_decoder(name, decoder)` or the `content_decoders:` keyword (D205) is looked up first, by lower-case name, on a buffered call only (a binary `String` in, a `String` out), and its name is appended to the `Accept-Encoding` of a buffered call; a streamed call advertises only the built-in codecs.
 Why: the "unsupported Content-Encoding raises" contract.
 Where: `default_api_client.mustache`.
 Test: `default_api_client_unit_test`.
