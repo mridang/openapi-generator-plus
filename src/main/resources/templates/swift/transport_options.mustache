@@ -23,6 +23,16 @@ import FoundationNetworking
 ///     .build()
 /// ```
 public final class TransportOptions: Sendable {
+    /// Decodes a response body sent with one `Content-Encoding`: the body as it
+    /// arrived on the wire in, the decoded body out. It throws when the body is
+    /// not valid in its encoding.
+    ///
+    /// Register one with ``TransportOptionsBuilder/contentDecoder(_:_:)`` to
+    /// decode an encoding the SDK has no built-in codec for. The client
+    /// advertises the encoding in `Accept-Encoding` on a buffered call and hands
+    /// every buffered body sent with it to the decoder.
+    public typealias ContentDecoder = @Sendable (Data) throws -> Data
+
     /// Whether TLS certificate verification is enabled.
     ///
     /// True if the client verifies server certificates (default), false to
@@ -128,6 +138,21 @@ public final class TransportOptions: Sendable {
     /// not bounded by it, because the caller reads that body itself.
     public let maxResponseBytes: Int?
 
+    /// The response decoders registered on top of the built-in codecs, by
+    /// lower-case `Content-Encoding` name (empty by default).
+    ///
+    /// On a buffered call the default client advertises each name in
+    /// `Accept-Encoding` after its built-in codecs, in the order they were
+    /// registered, and decodes a body sent with that encoding through the
+    /// decoder, which replaces a built-in codec of the same name. A streamed
+    /// call advertises only the built-in codecs. A codec that URLSession
+    /// decodes itself cannot be replaced, because the body reaches the SDK
+    /// already decoded.
+    public let contentDecoders: [String: ContentDecoder]
+
+    /// The names of ``contentDecoders`` in the order they were registered.
+    let contentDecoderNames: [String]
+
     fileprivate init(
         verifySsl: Bool,
         caCertPath: String?,
@@ -141,7 +166,8 @@ public final class TransportOptions: Sendable {
         session: URLSession?,
         maxRetries: Int,
         idleTimeout: Int?,
-        maxResponseBytes: Int?
+        maxResponseBytes: Int?,
+        contentDecoders: [(name: String, decoder: ContentDecoder)]
     ) {
         self.verifySsl = verifySsl
         self.caCertPath = caCertPath
@@ -156,6 +182,9 @@ public final class TransportOptions: Sendable {
         self.maxRetries = maxRetries
         self.idleTimeout = idleTimeout
         self.maxResponseBytes = maxResponseBytes
+        self.contentDecoders = Dictionary(
+            contentDecoders.map { ($0.name, $0.decoder) }, uniquingKeysWith: { _, last in last })
+        self.contentDecoderNames = contentDecoders.map(\.name)
     }
 
     /// Create a new builder for constructing ``TransportOptions`` instances.
@@ -182,6 +211,7 @@ public final class TransportOptions: Sendable {
 /// - `maxRetries`: `2`
 /// - `idleTimeout`: `60000` (60 seconds)
 /// - `maxResponseBytes`: `nil` (no limit)
+/// - `contentDecoders`: none
 /// - `userAgent`: a package-specific default string
 /// - All other fields: `nil` or empty
 public final class TransportOptionsBuilder {
@@ -198,6 +228,7 @@ public final class TransportOptionsBuilder {
     private var maxRetries: Int = 2
     private var idleTimeout: Int? = 60000
     private var maxResponseBytes: Int? = nil
+    private var contentDecoders: [(name: String, decoder: TransportOptions.ContentDecoder)] = []
 
     public init() {}
 
@@ -322,6 +353,26 @@ public final class TransportOptionsBuilder {
         return self
     }
 
+    /// Register a decoder for responses sent with `Content-Encoding: encoding`.
+    ///
+    /// See ``TransportOptions/contentDecoders`` for how it is used. The name is
+    /// matched without regard to case; registering a name again replaces its
+    /// decoder. A name that is not an HTTP token, or is `identity`, is rejected
+    /// by ``build()``.
+    @discardableResult
+    public func contentDecoder(
+        _ encoding: String, _ decoder: @escaping TransportOptions.ContentDecoder
+    ) -> TransportOptionsBuilder {
+        if let index = contentDecoders.firstIndex(where: {
+            $0.name.lowercased() == encoding.lowercased()
+        }) {
+            contentDecoders[index] = (encoding, decoder)
+        } else {
+            contentDecoders.append((encoding, decoder))
+        }
+        return self
+    }
+
     /// Build and return an immutable ``TransportOptions`` instance.
     ///
     /// - Throws: ``ConfigurationError/invalidProxy(_:)`` if the proxy URL is
@@ -329,6 +380,8 @@ public final class TransportOptionsBuilder {
     ///   ``ConfigurationError/invalidTimeout(_:)`` if the timeout is zero or
     ///   negative, ``ConfigurationError/invalidMaxResponseBytes(_:)`` if
     ///   `maxResponseBytes` is zero or negative,
+    ///   ``ConfigurationError/invalidContentDecoderName(_:)`` if a content
+    ///   decoder name is not an HTTP token or is `identity`,
     ///   ``ConfigurationError/invalidArgument(_:)`` if `maxRetries`
     ///   is negative, and
     ///   ``ConfigurationError/invalidArgument(_:)`` if a supplied session is
@@ -340,6 +393,11 @@ public final class TransportOptionsBuilder {
         }
         if let maxResponseBytes = maxResponseBytes, maxResponseBytes <= 0 {
             throw ConfigurationError.invalidMaxResponseBytes(maxResponseBytes)
+        }
+        let tchar = Set("!#$%&'*+-.^_`|~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
+        for (name, _) in contentDecoders
+        where name.isEmpty || !name.allSatisfy(tchar.contains) || name.lowercased() == "identity" {
+            throw ConfigurationError.invalidContentDecoderName(name)
         }
         if maxRetries < 0 {
             throw ConfigurationError.invalidArgument("maxRetries must not be negative: \(maxRetries)")
@@ -398,7 +456,8 @@ public final class TransportOptionsBuilder {
             session: session,
             maxRetries: maxRetries,
             idleTimeout: idleTimeout == 0 ? nil : idleTimeout,
-            maxResponseBytes: maxResponseBytes
+            maxResponseBytes: maxResponseBytes,
+            contentDecoders: contentDecoders.map { ($0.name.lowercased(), $0.decoder) }
         )
     }
 }
@@ -417,7 +476,7 @@ extension TransportOptions: CustomStringConvertible, CustomDebugStringConvertibl
             shownProxy = parts?.string ?? proxy.absoluteString
         }
         let headers = ApiError.compactJson(ApiError.maskingSecrets(defaultHeaders))
-        return "TransportOptions(proxy: \(shownProxy), defaultHeaders: \(headers), maxRetries: \(maxRetries), idleTimeout: \(idleTimeout.map(String.init) ?? "nil"), maxResponseBytes: \(maxResponseBytes.map(String.init) ?? "nil"))"
+        return "TransportOptions(proxy: \(shownProxy), defaultHeaders: \(headers), maxRetries: \(maxRetries), idleTimeout: \(idleTimeout.map(String.init) ?? "nil"), maxResponseBytes: \(maxResponseBytes.map(String.init) ?? "nil"), contentDecoders: \(contentDecoderNames))"
     }
 
     /// The same text as ``description``, so `String(reflecting:)` never shows a secret either.
