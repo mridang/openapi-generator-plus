@@ -453,3 +453,17 @@ test('bhv options 069 maxResponseBytes defaults to no limit, round trips through
     expect(fn () => TransportOptions::builder()->maxResponseBytes(-5)->build())
         ->toThrow(\InvalidArgumentException::class, 'Invalid maxResponseBytes: must be a positive number of bytes (got -5)');
 });
+
+test('bhv transport 802 a content decoder name that is not an HTTP token or is identity is refused', function (): void {
+    foreach (['', 'x reverse', 'x,reverse', 'identity', 'Identity'] as $name) {
+        try {
+            TransportOptions::builder()->contentDecoder($name, static fn (string $encoded): string => $encoded);
+            test()->fail("Expected the content decoder name '$name' to be refused");
+        } catch (\InvalidArgumentException $e) {
+            expect($e::class)->toBe(\InvalidArgumentException::class);
+            expect($e->getMessage())->toBe(
+                "Invalid content decoder name: must be an HTTP token other than identity (got '$name')"
+            );
+        }
+    }
+});

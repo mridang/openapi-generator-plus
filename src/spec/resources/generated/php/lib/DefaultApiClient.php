@@ -555,6 +555,16 @@ class DefaultApiClient extends AbstractApiClient
     }
 
     /**
+     * The SDK's own transport applies {@see TransportOptions::$contentDecoders}.
+     *
+     * @return array<string, \Closure(string): string>
+     */
+    protected function contentDecoders(): array
+    {
+        return $this->transportOptions->contentDecoders;
+    }
+
+    /**
      * Reads a buffered body chunk by chunk and stops as soon as more than $limit bytes have
      * arrived (D138): a declared Content-Length over the limit fails before anything is read, and
      * a body that passes it cancels the request, which drops the connection instead of draining
