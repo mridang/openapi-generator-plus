@@ -261,31 +261,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             if (transportOptions.VerifySsl)
             {
             handler.ServerCertificateCustomValidationCallback = (_, cert, serverChain, sslPolicyErrors) =>
-            {
-                /* The pinned CA replaces the system roots, but host name
-                 * verification still applies: a certificate issued by the
-                 * pinned CA for another host is rejected. */
-                if (cert == null
-                    || (sslPolicyErrors & System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch) != 0)
-                {
-                    return false;
-                }
-
-                using X509Chain customChain = new();
-                customChain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
-                customChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
-                customChain.ChainPolicy.CustomTrustStore.AddRange(caCerts);
-                /* The intermediates the server sent in its handshake are
-                 * candidates for the path from the leaf to the pinned root. */
-                if (serverChain != null)
-                {
-                    foreach (X509ChainElement element in serverChain.ChainElements)
-                    {
-                        customChain.ChainPolicy.ExtraStore.Add(element.Certificate);
-                    }
-                }
-                return customChain.Build(cert);
-            };
+                IsTrustedByPinnedRoots(cert, serverChain, sslPolicyErrors, caCerts);
             }
         }
         if (!transportOptions.VerifySsl)
@@ -1668,6 +1644,40 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             return false;
         }
         return a.Port == b.Port;
+    }
+
+    /// <summary>
+    /// Whether a server certificate chains to one of the pinned CA certificates.
+    /// The pinned roots replace the system trust store: a certificate the system
+    /// would accept is refused unless it chains to a pinned root. Host name
+    /// verification still applies.
+    /// </summary>
+    internal static bool IsTrustedByPinnedRoots(
+        X509Certificate2? cert,
+        X509Chain? serverChain,
+        System.Net.Security.SslPolicyErrors sslPolicyErrors,
+        X509Certificate2Collection pinnedRoots)
+    {
+        if (cert == null
+            || (sslPolicyErrors & System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch) != 0)
+        {
+            return false;
+        }
+
+        using X509Chain customChain = new();
+        customChain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+        customChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+        customChain.ChainPolicy.CustomTrustStore.AddRange(pinnedRoots);
+        /* The intermediates the server sent in its handshake are
+         * candidates for the path from the leaf to the pinned root. */
+        if (serverChain != null)
+        {
+            foreach (X509ChainElement element in serverChain.ChainElements)
+            {
+                customChain.ChainPolicy.ExtraStore.Add(element.Certificate);
+            }
+        }
+        return customChain.Build(cert);
     }
 
     /// <summary>
