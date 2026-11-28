@@ -4,15 +4,23 @@ This page answers the questions people and agents ask most often about what the 
 
 ## Does the generator produce a server?
 
-No. Decision: this project generates client SDKs only. Server generation and webhook client generation are out of scope, because a client SDK does not need a server to be useful. Callbacks and webhooks are not generated in any of the twelve languages.
+No. Decision D195: this project generates client SDKs only. Server generation and webhook client generation are out of scope, because a client SDK does not need a server to be useful. Callbacks and webhooks are not generated in any of the twelve languages.
 
 ## Can I add struct tags such as `db` or `validate` to Go models?
 
-No. Decision: the project does not add extra struct tags to Go models. Tags such as `db` and `validate` are database and server concerns, and this project generates client SDKs only.
+No. Decision D196: the project does not add extra struct tags to Go models. Tags such as `db` and `validate` are database and server concerns, and this project generates client SDKs only.
 
 ## Can I choose my own Go initialisms, such as `Id` instead of `ID`?
 
-No. Decision: custom initialisms are not a Go option. Initialisms are written in upper case (`URL`, `ID`, `HTTP`) in every generated Go SDK. To get other names, rename the schema or operation through the OpenAPI normaliser: the `RUN_SCRIPT` rule runs your own JavaScript transformation through GraalVM, and you set it with `--openapi-normalizer`.
+No. Decision D197: custom initialisms are not a Go option. Initialisms are written in upper case (`URL`, `ID`, `HTTP`) in every generated Go SDK. To get other names, rename the schema or operation through the OpenAPI normaliser: the `RUN_SCRIPT` rule runs your own JavaScript transformation through GraalVM, and you set it with `--openapi-normalizer`.
+
+## Are Unix timestamps or sized and unsigned integers typed?
+
+No. Decisions D193 and D194: the formats `unix`, `unix-seconds`, `unix-milli`, `unix-micro`, `unix-nano` and `int8` to `uint64` are ogen's own, not standard OpenAPI. Declare a timestamp as an `int64` and convert it yourself, and state a narrower integer range with `minimum` and `maximum`.
+
+## Does the generator produce a command-line client or websocket operations, as progenitor does?
+
+No. Decisions D198 and D199: a command-line program is not a client SDK, and progenitor's websocket upgrade depends on a Dropshot vendor extension that the templates never read. Such an operation is generated as an ordinary HTTP call.
 
 ## Are declared error responses returned as values?
 

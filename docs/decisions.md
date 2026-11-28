@@ -590,6 +590,62 @@ A query parameter that is required and nullable is kept the same way: when its v
 
 **Consequences.** The Negotiate scheme (SPNEGO, RFC 4559) is declined: it needs a Kerberos or GSSAPI library, which is a native system library in every one of the twelve languages (none ships one in its standard library), and the SDKs keep native code optional (D181). A `negotiate` or other unknown http scheme still gets no authenticator and is named in the generator's warning, which now says that basic, bearer and digest get one. Digest needs the method and the request target for every answer, which the plain `Authenticator` contract does not carry, so the SDK's dispatch hands them to the digest authenticator through a small challenge contract of its own; the other authenticators are unchanged. A digest scheme is chosen per scheme like basic; inside a requirement that names several schemes at once it is not answered, since one 401 cannot be replayed for one part of a combined credential. Go's construction messages start lower-case like its other errors (ST1005). Rust adds the pure `md-5` crate only when a spec has a digest scheme; the other eleven use their standard library or plain code. Issue #89. Tests: `authdigest700` to `authdigest706`.
 
+## D193: Unix time formats stay declined
+
+**Context.** ogen reads the formats `unix`, `unix-seconds`, `unix-milli`, `unix-micro` and `unix-nano` on an integer or a string as a Go `time.Time` ([docs/comparisons/ogen-source-review.md](comparisons/ogen-source-review.md), section A5). Our SDKs read such a value as the integer or string it is declared as.
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): these are ogen's own formats, not standard OpenAPI, and no caller has asked for them. Supporting them would mean five new semantics that all twelve SDKs must read and write byte for byte, beside the fixed `date-time` wire form.
+
+**Consequences.** A spec author models a Unix timestamp as an `integer` (`int64`), and the caller converts it with the language's own date library. An unknown `format` is ignored as before.
+
+## D194: Sized, unsigned and string-encoded integer formats stay declined
+
+**Context.** ogen maps `int8` to `int64`, `uint` to `uint64` and string-encoded integers to Go's sized and unsigned types ([docs/comparisons/ogen-source-review.md](comparisons/ogen-source-review.md), section A5). Our SDKs know `int32`, `int64` and the unformatted integer, which is 64-bit (D113).
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): these are ogen's own formats, not standard OpenAPI, and no caller has asked for them. Several of the twelve languages have no unsigned or small integer type, so the type table could not be the same in all of them.
+
+**Consequences.** Such a format gets no type of its own. A spec author declares `int32` or `int64` and states a narrower range with `minimum` and `maximum`, which the server enforces and D189 checks on a request body when it is turned on; a string-encoded integer stays a string.
+
+## D195: The generator produces client SDKs only, never a server
+
+**Context.** ogen generates a server, a router and a `Handler` interface from the same document as its client ([docs/comparisons/ogen.md](comparisons/ogen.md), row "Server generation").
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): this project generates client SDKs only. A server is a second product with its own templates in every language, and even a spike is declined. Webhook clients stay out of scope with it (S11).
+
+**Consequences.** Nothing in the generator, the templates or the tests serves requests. A feature that matters only to a server (routing, request validation on receipt, server middleware) is out of scope.
+
+## D196: Go models get no extra struct tags
+
+**Context.** ogen can add struct tags such as `db` or `validate` to generated Go fields (`x-oapi-codegen-extra-tags`).
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)). The tags serve an ORM or a server, not a client, and a Go-only option would break the rule that the twelve SDKs have the same capabilities. Models are immutable (F868).
+
+**Consequences.** A caller who needs such tags wraps the generated model in a type of its own.
+
+## D197: Go initialisms are fixed, and names change through the normaliser
+
+**Context.** ogen lets the user choose the initialisms of Go identifiers (`Id` or `ID`).
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): there is no Go naming option. A Go-only option would change public identifiers and fork the naming rules from the other eleven (D40 to D46), and no caller has asked for it. The fixed list of upper-case initialisms (`URL`, `ID`, `HTTP`) stays.
+
+**Consequences.** To get other names, rename the schema or operation through the OpenAPI normaliser (the `RUN_SCRIPT` rule, set with `--openapi-normalizer`), which renames it in all twelve SDKs at once.
+
+## D198: No command-line client is generated
+
+**Context.** progenitor can generate a command-line program for an API from its build script (`Generator::cli`) ([docs/comparisons/progenitor.md](comparisons/progenitor.md), row "CLI and httpmock generators").
+
+**Decision.** Declined (owner decision in [#134](https://github.com/mridang/openapi-generator-plus/issues/134)): a command-line program is not a client SDK.
+
+**Consequences.** A caller who wants a command line builds one on top of the SDK. The mock half of the same row is covered by the client and API groups that can be replaced in tests (#122).
+
+## D199: No websocket upgrade operations
+
+**Context.** progenitor turns an operation marked with the Dropshot extension `x-dropshot-websocket` into a method that returns the upgraded connection ([docs/comparisons/progenitor.md](comparisons/progenitor.md), row "WebSocket").
+
+**Decision.** Declined (owner decision in [#134](https://github.com/mridang/openapi-generator-plus/issues/134)): the operation is driven by a vendor extension, which templates never read (root `AGENTS.md`), and a websocket client is not a feature that can be given the same shape in all twelve languages. The Dropshot pagination extension, declined in the same issue, is now only a hint the generator reads for D124.
+
+**Consequences.** Such an operation is generated as an ordinary HTTP call. Streamed responses go through the streaming methods of D118 to D122.
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with a missing required property or a `format: uri` that is not absolute fails when it is decoded; an enum value the SDK does not know decodes to the catch-all member. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.
@@ -620,6 +676,8 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 ### Left out on purpose
 
+* **Server generation, a command-line client and websocket upgrades (D195, D198, D199).** This project generates client SDKs only.
+* **ogen's own formats and Go-only options (D193, D194, D196, D197).** Unix time formats, sized and unsigned integer formats, extra Go struct tags and custom Go initialisms are not standard OpenAPI or would fork one SDK from the other eleven.
 * **Callbacks, webhooks, Link Objects, XML bodies and mutual TLS.** They need a design of their own and no caller has asked for them, so the generators ignore callbacks and links and the READMEs say so. The tracking issues are #53, #70, #78 and #90.
 * **SOCKS proxies.** Only `http://` and `https://` proxy URLs are accepted, and a `socks` URL fails when the client is built. The HTTP libraries underneath do not agree on SOCKS support, and a client that quietly ignored the setting would send traffic outside the proxy.
 * **Proxy settings on Swift for Linux.** `URLSession` in swift-corelibs-foundation does not implement the proxy dictionary, so the Swift client raises a `ConfigurationError` instead of ignoring the setting. Supporting it would mean replacing the transport.
