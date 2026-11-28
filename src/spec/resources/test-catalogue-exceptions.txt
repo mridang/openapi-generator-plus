@@ -53,7 +53,6 @@ dart | options046 | TransportOptions has a private constructor (TransportOptions
 dart | retries032 | Dart has no request body stream type: BaseApi takes an in-memory body (a String or bytes, or a multipart form that is already built), so a send can never consume a one-shot stream it then cannot replay; streamed uploads are open work in #114
 elixir | authbearer026 | BearerAuthenticator.new/2 takes one token argument that is either a string or a zero-arity function, so a token and a token provider cannot be passed together
 elixir | errors052 | Elixir has no exception subclassing: rescue matches a struct's exact module, so a rescue of ApiError does not catch a NotFoundError; the family is checked with ApiError.api_error?/1 instead (bhv errors 033 and 047)
-elixir | errors054 | Elixir raises no unexpected Content-Type error: a body whose Content-Type is not JSON is returned as the raw body (bhv serializationwire 025), so no error exists that could name an operation or an HTTP verb
 go | authbearer026 | Go's bearer constructor takes a token or a token provider through separate constructors (NewXAuthenticator and NewXAuthenticatorWithProvider), so no call can pass both
 go | operations132 | A nil Options struct is one operation-level guard that names no field (FD-15 and D25: go's options are required message is forced), so the field is named only once a non-nil struct reaches the per-field checks; the empty required field is bhv operations 049
 go | options046 | Go builds TransportOptions only through NewTransportOptionsBuilder, its fields are unexported and there is no direct constructor, so the non-http proxy scheme is rejected at Build (bhv options 024 and 051)
@@ -209,7 +208,6 @@ elixir | misc034 | Elixir has no separate caller HTTP client beside a caller tra
 elixir | misc035 | The SDK has no cancellation argument and no abort signal (readme), so no call can carry an already-aborted signal
 elixir | misc036 | A file part is an in-memory {:file, name, content} tuple that the SDK never consumes or closes, so the caller holds no handle that a failed request could leave unreadable
 dart | misc035 | Dart futures have no abort signal, so a call cannot be aborted before it starts
-elixir | misc048 | The fixture has no operation whose declared response is a union, so no undeclared success status can decode as a union return type
 elixir | misc054 | Elixir maps are immutable, so a later change to the caller's variable cannot reach a call and there is no shared map to copy
 elixir | misc056 | Elixir transport options are a keyword list given once to TransportOptions.new/1, so there is no earlier proxy setting for an empty string to remove
 elixir | misc059 | JSON has no NaN or Infinity literal and Jason refuses them, so a non-finite token lifetime cannot reach the token cache
@@ -291,7 +289,6 @@ dart | misc135 | Dart has no client-level cancellation handle: a call is cancell
 dart | misc139 | Dart model constructors are const and store a passed map by reference, so a copy cannot be taken when the model is built without losing const construction
 dart | misc152 | Dart has no cancellation signal on a call: a request is cancelled by cancelling the stream subscription it returns, so there is no already-aborted signal to pass
 dart | misc153 | Dart has no cancellation signal on a call or client: a request is cancelled by cancelling its stream subscription, so no signal can abort an in-flight request
-dart | misc166 | invokeApi treats a null per-call timeout as the transport timeout, so a call has no way to switch its own deadline off
 dart | misc173 | Dart request bodies have no streamed form (text, bytes, a map or absent), so a streamed body cannot be replayed or refused across a redirect
 kotlin | misc098 | Kotlin request bodies are ByteArray values and the MultipartWriter buffers every part into a ByteArrayOutputStream, so no caller-supplied stream reaches the SDK and there is nothing for it to close (transport061 pins the buffering)
 node | misc149 | TypeScript rejects an undeclared property in the typed constructor argument at compile time, so no copy can carry one through the typed API.
