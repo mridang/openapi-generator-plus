@@ -1748,6 +1748,8 @@ module Petstore::Client
         if page_url
           path = page_url
           query_params.clear
+          # The next URL is used as given, so the raw query is not appended again.
+          options = options.copy_with(raw_query: nil) if options&.raw_query
         end
         invoke_api_for_result(
           :GET, path, query_params, header_params, request_body,
@@ -1882,6 +1884,8 @@ module Petstore::Client
         if page_url
           path = page_url
           query_params.clear
+          # The next URL is used as given, so the raw query is not appended again.
+          options = options.copy_with(raw_query: nil) if options&.raw_query
         end
         invoke_api_for_result(
           :GET, path, query_params, header_params, request_body,

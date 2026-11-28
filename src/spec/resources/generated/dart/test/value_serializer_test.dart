@@ -40,13 +40,6 @@ void main() {
     );
 
     test(
-      'bhv misc 083 a query supplied as raw text keeps its repeated keys, values and existing percent-encodings exactly as written',
-      () {
-        expect(encodeQueryAllowingReserved('x%20y'), equals('x%2520y'));
-      },
-    );
-
-    test(
       'bhv misc 107 a scalar form query parameter is sent under its own name with its string value',
       () {
         expect(serializeValue('x', 'query', 'string', ''), equals('x'));

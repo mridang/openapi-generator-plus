@@ -431,7 +431,7 @@ The SDK sends every request through your client and never closes it. Combining a
 
 ### Per-call options
 
-Every operation takes an options object as its last argument, including one with no parameters and no security scheme, and it carries `timeout` (ms), `headers` and `maxRetries` for that call only, replacing the transport settings.
+Every operation takes an options object as its last argument, including one with no parameters and no security scheme, and it carries `timeout` (ms), `headers`, `maxRetries` and `rawQuery` for that call only, replacing the transport settings. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```php file
 use PetstoreClient\Client;

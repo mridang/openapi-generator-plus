@@ -12,22 +12,27 @@ public struct ListPetEventsOptions: Sendable {
   /// Per-call retry limit. Replaces the transport's `maxRetries` for this
   /// call; 0 turns retries off and nil keeps the transport's value.
   public let maxRetries: Int?
+  /// Query text appended after the encoded query parameters exactly as
+  /// written, for a parameter the specification does not declare. It may hold
+  /// only URL query characters and complete percent-encodings.
+  public let rawQuery: String?
 
   public init(
     since: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
-    maxRetries: Int? = nil
+    maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
     self.since = since
     self.timeout = timeout
     self.headers = headers
     self.maxRetries = maxRetries
+    self.rawQuery = rawQuery
   }
 
   /// Returns a copy of these options that continues the list at `cursor`: the
-  /// same value for every other parameter and the same timeout, headers and
-  /// retry count. A paged list uses it to send each page with its own cursor.
+  /// same value for every other parameter and the same timeout, headers,
+  /// retry count and raw query. A paged list uses it to send each page with its own cursor.
   public func withCursor(_ cursor: String) -> ListPetEventsOptions {
     return ListPetEventsOptions(
-      since: cursor, timeout: timeout, headers: headers, maxRetries: maxRetries)
+      since: cursor, timeout: timeout, headers: headers, maxRetries: maxRetries, rawQuery: rawQuery)
   }
 }

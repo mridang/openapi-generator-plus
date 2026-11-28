@@ -557,7 +557,7 @@ Each operation has a `...WithHTTPInfo` variant returning `*ApiResult[T]` (`Statu
 
 ### Per-call options
 
-Every operation, also one with no parameters and no security, takes `RequestOption` values as its last arguments: `WithTimeout(time.Duration)`, `WithHeaders(map[string]string)`, `WithMaxRetries(int)` and, for an operation with several request content types, `WithRequestContentType(string)`. An option left out keeps the client's setting.
+Every operation, also one with no parameters and no security, takes `RequestOption` values as its last arguments: `WithTimeout(time.Duration)`, `WithHeaders(map[string]string)`, `WithMaxRetries(int)`, `WithRawQuery(string)` and, for an operation with several request content types, `WithRequestContentType(string)`. `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An option left out keeps the client's setting.
 
 ### Response compression, logging and versioning
 

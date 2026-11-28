@@ -321,7 +321,7 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 
 ### Per-call options
 
-Every operation takes any number of `RequestOption` values as its last arguments, including an operation with no parameters and no security, which has no options struct of its own: `WithTimeout` (one end-to-end budget of at least one millisecond, retries included), `WithHeaders` (they replace a default header of the same name) and `WithMaxRetries` (at least 0; `0` turns retrying off for the call). An operation that declares several request content types also takes `WithRequestContentType`. An option you leave out keeps the client's setting.
+Every operation takes any number of `RequestOption` values as its last arguments, including an operation with no parameters and no security, which has no options struct of its own: `WithTimeout` (one end-to-end budget of at least one millisecond, retries included), `WithHeaders` (they replace a default header of the same name) and `WithMaxRetries` (at least 0; `0` turns retrying off for the call). `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation that declares several request content types also takes `WithRequestContentType`. An option you leave out keeps the client's setting.
 
 ```go file
 import (
@@ -335,6 +335,7 @@ func newCallOptions() []petstore.RequestOption {
 		petstore.WithTimeout(2 * time.Second),
 		petstore.WithHeaders(map[string]string{"X-Trace": "abc"}),
 		petstore.WithMaxRetries(0),
+		petstore.WithRawQuery("trace=1"),
 	}
 }
 ```

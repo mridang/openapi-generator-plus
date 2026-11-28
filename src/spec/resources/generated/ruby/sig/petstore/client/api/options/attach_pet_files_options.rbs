@@ -8,7 +8,11 @@ module Petstore::Client
       class AttachPetFilesOptions
         attr_reader file: (::IO | ::StringIO)
         attr_reader caption: String?
-        def initialize: (file: (::IO | ::StringIO), ?caption: String?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?) -> void
+        attr_reader timeout: Numeric?
+        attr_reader headers: Hash[String, String]?
+        attr_reader max_retries: Integer?
+        attr_reader raw_query: String?
+        def initialize: (file: (::IO | ::StringIO), ?caption: String?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?) -> void
       end
     end
   end

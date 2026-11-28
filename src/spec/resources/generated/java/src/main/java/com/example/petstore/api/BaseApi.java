@@ -454,7 +454,8 @@ public abstract class BaseApi {
         successDecoder,
         errorSchemas,
         operationId,
-        path);
+        path,
+        null);
   }
 
   /**
@@ -479,6 +480,8 @@ public abstract class BaseApi {
    * @param errorSchemas the operation's error factories by declared status, or {@code null}
    * @param specOperationId the operation id exactly as written in the spec, given to the hook
    * @param urlTemplate the spec path template of the operation, given to the hook
+   * @param rawQuery query text appended after the encoded query exactly as written, or {@code null}
+   *     (or empty) for none
    * @return ApiResult containing deserialized data, status code, raw body, and headers
    * @throws ApiException if the API call fails
    */
@@ -498,7 +501,8 @@ public abstract class BaseApi {
       @Nullable BiFunction<Integer, String, T> successDecoder,
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
-      String urlTemplate) {
+      String urlTemplate,
+      @Nullable String rawQuery) {
     return invokeCall(
         false,
         operationId,
@@ -517,7 +521,8 @@ public abstract class BaseApi {
         successDecoder,
         errorSchemas,
         specOperationId,
-        urlTemplate);
+        urlTemplate,
+        rawQuery);
   }
 
   /**
@@ -540,6 +545,8 @@ public abstract class BaseApi {
    * @param errorSchemas the operation's error factories by declared status, or {@code null}
    * @param specOperationId the operation id exactly as written in the spec, given to the hook
    * @param urlTemplate the spec path template of the operation, given to the hook
+   * @param rawQuery query text appended after the encoded query exactly as written, or {@code null}
+   *     (or empty) for none
    * @return the result whose data is the open {@link ByteStream}; its raw body is empty
    * @throws ApiException if the API call fails
    */
@@ -557,7 +564,8 @@ public abstract class BaseApi {
       @Nullable Integer maxRetries,
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
-      String urlTemplate) {
+      String urlTemplate,
+      @Nullable String rawQuery) {
     return invokeCall(
         true,
         operationId,
@@ -576,7 +584,8 @@ public abstract class BaseApi {
         null,
         errorSchemas,
         specOperationId,
-        urlTemplate);
+        urlTemplate,
+        rawQuery);
   }
 
   /**
@@ -599,6 +608,8 @@ public abstract class BaseApi {
    * @param errorSchemas the operation's error factories by declared status, or {@code null}
    * @param specOperationId the operation id exactly as written in the spec, given to the hook
    * @param urlTemplate the spec path template of the operation, given to the hook
+   * @param rawQuery query text appended after the encoded query exactly as written, or {@code null}
+   *     (or empty) for none
    * @param itemType the type of each line, or {@code null} to hand each line over as a string
    * @param streamOptions the stream settings, or {@code null}
    * @return the open stream of items
@@ -619,6 +630,7 @@ public abstract class BaseApi {
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
       String urlTemplate,
+      @Nullable String rawQuery,
       @Nullable Type itemType,
       @Nullable StreamOptions streamOptions) {
     StreamOptions options = streamOptions == null ? new StreamOptions() : streamOptions;
@@ -642,7 +654,8 @@ public abstract class BaseApi {
                     null,
                     errorSchemas,
                     specOperationId,
-                    urlTemplate)
+                    urlTemplate,
+                    rawQuery)
                 .data());
     Function<String, T> decoder =
         itemType == null
@@ -675,6 +688,8 @@ public abstract class BaseApi {
    * @param errorSchemas the operation's error factories by declared status, or {@code null}
    * @param specOperationId the operation id exactly as written in the spec, given to the hook
    * @param urlTemplate the spec path template of the operation, given to the hook
+   * @param rawQuery query text appended after the encoded query exactly as written, or {@code null}
+   *     (or empty) for none
    * @param itemType the type of the data, or {@code null} to hand it over as a string
    * @param terminator a {@code data} value that ends the stream, or {@code null}
    * @param streamOptions the stream settings, or {@code null}
@@ -696,6 +711,7 @@ public abstract class BaseApi {
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
       String urlTemplate,
+      @Nullable String rawQuery,
       @Nullable Type itemType,
       @Nullable String terminator,
       @Nullable StreamOptions streamOptions) {
@@ -734,7 +750,8 @@ public abstract class BaseApi {
                       null,
                       errorSchemas,
                       specOperationId,
-                      urlTemplate)
+                      urlTemplate,
+                      rawQuery)
                   .data());
         };
     @Nullable
@@ -769,7 +786,8 @@ public abstract class BaseApi {
       @Nullable BiFunction<Integer, String, T> successDecoder,
       @Nullable Map<String, ErrorFactory> errorSchemas,
       String specOperationId,
-      String urlTemplate) {
+      String urlTemplate,
+      @Nullable String rawQuery) {
 
     /* D189: with constraint validation on, a body that breaks a keyword of its schema is
      * refused here, before anything is encoded, the hook starts or a request is sent. */
@@ -809,6 +827,9 @@ public abstract class BaseApi {
     if (!query.isEmpty()) {
       url += (url.contains("?") ? "&" : "?") + query;
     }
+    /* D208: the per-call raw query goes after the whole encoded query, the credential's
+     * query included, exactly as written. */
+    url = appendRawQuery(url, rawQuery);
 
     boolean isMultipart = "multipart/form-data".equals(contentType);
     Map<String, String> headers = headerSelector.selectHeaders(accepts, contentType, isMultipart);
@@ -938,6 +959,21 @@ public abstract class BaseApi {
     }
     finishQuietly(observer, new CallOutcome(result.statusCode(), result.headers(), null));
     return result;
+  }
+
+  /**
+   * Appends a raw query to a URL exactly as written: after {@code &} when the URL already has a
+   * non-empty query, after {@code ?} otherwise; nothing for a {@code null} or empty one.
+   */
+  private static String appendRawQuery(String url, @Nullable String rawQuery) {
+    if (rawQuery == null || rawQuery.isEmpty()) {
+      return url;
+    }
+    int mark = url.indexOf('?');
+    if (mark < 0) {
+      return url + "?" + rawQuery;
+    }
+    return url + (mark == url.length() - 1 ? "" : "&") + rawQuery;
   }
 
   /** The outcome of a call that ended with an error: the response it carries, if any. */

@@ -41,9 +41,16 @@ public sealed class ListPetPageNumbersOptions
     public int? MaxRetries { get; init; }
 
     /// <summary>
+    /// Query text appended after the encoded query parameters exactly as written, for a
+    /// parameter the specification does not declare. It may hold only URL query characters
+    /// and complete percent-encodings.
+    /// </summary>
+    public string? RawQuery { get; init; }
+
+    /// <summary>
     /// Returns a copy of these options that starts at another cursor: the same value for every
-    /// other parameter, the same timeout, retry count and headers. A paged list uses it to send
-    /// each page with its own cursor.
+    /// other parameter, the same timeout, retry count, headers and raw query. A paged list uses it
+    /// to send each page with its own cursor.
     /// </summary>
     /// <param name="cursor">The cursor of the copy.</param>
     internal ListPetPageNumbersOptions WithCursor(int? cursor)
@@ -55,6 +62,7 @@ public sealed class ListPetPageNumbersOptions
             Timeout = this.Timeout,
             Headers = this.Headers,
             MaxRetries = this.MaxRetries,
+            RawQuery = this.RawQuery,
         };
     }
 }

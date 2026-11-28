@@ -1229,6 +1229,40 @@ describe("BaseApi", () => {
       ]);
     });
 
+    test("bhv retries 045 a streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed", async () => {
+      const { seen, stub } = renewingServer(() => 401);
+      const testable = new TestableApi(
+        stub,
+        new Configuration({ baseUrl: "https://api.example.com" }),
+        oauth(stub),
+      );
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("payload"));
+          controller.close();
+        },
+      });
+
+      const error = await testable
+        .call(
+          "POST",
+          "/items",
+          {},
+          {},
+          BodySource.once(stream),
+          ["application/json"],
+          "application/octet-stream",
+          null,
+        )
+        .catch((e: unknown) => e);
+
+      expect((error as Error).constructor).toBe(UnauthorizedError);
+      expect((error as UnauthorizedError).statusCode).toBe(401);
+      expect(seen.filter((request) => request.url !== tokenUrl)).toHaveLength(
+        1,
+      );
+    });
+
     test("bhv authintegration 001 keeps the 401 when the new token cannot be obtained", async () => {
       let tokenCalls = 0;
       const stub: ApiClient = {

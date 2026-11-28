@@ -12,11 +12,15 @@ module Petstore::Client
     module Options
       # Options for the find_pets_by_status operation.
       #
-      # The optional +timeout+ (milliseconds), +headers+ and +max_retries+
-      # members apply to this call alone: a +timeout+ replaces the client's
-      # end-to-end timeout, +headers+ are sent in addition to (and win over) the
-      # client's default headers, and +max_retries+ replaces the client's retry
-      # count. When nil, the client's own value is used.
+      # The optional +timeout+ (milliseconds), +headers+, +max_retries+ and
+      # +raw_query+ members apply to this call alone: a +timeout+ replaces the
+      # client's end-to-end timeout, +headers+ are sent in addition to (and win
+      # over) the client's default headers, and +max_retries+ replaces the
+      # client's retry count. When nil, the client's own value is used.
+      #
+      # +raw_query+: Query text appended after the encoded query parameters
+      # exactly as written, for a parameter the specification does not declare.
+      # It may hold only URL query characters and complete percent-encodings.
       # @param status [String] Status values that need to be considered for filter (deprecated)
       # Example for +status+ — Available only: available
       # Example for +status+ — Sold pets: sold
@@ -26,9 +30,9 @@ module Petstore::Client
       # @param n2nd_page [Integer]
       # @param report_date [Date] Reference date for the report
       class FindPetsByStatusOptions
-        attr_reader :status, :filter, :born_after, :n2nd_page, :report_date, :timeout, :headers, :max_retries
+        attr_reader :status, :filter, :born_after, :n2nd_page, :report_date, :timeout, :headers, :max_retries, :raw_query
 
-        def initialize(status: nil, filter: nil, born_after: nil, n2nd_page: nil, report_date: nil, timeout: nil, headers: nil, max_retries: nil)
+        def initialize(status: nil, filter: nil, born_after: nil, n2nd_page: nil, report_date: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
           @status = status
           @filter = filter
           @born_after = born_after
@@ -37,6 +41,7 @@ module Petstore::Client
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries
+          @raw_query = raw_query
           freeze
         end
       end

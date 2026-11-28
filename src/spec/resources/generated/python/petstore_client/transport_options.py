@@ -149,22 +149,47 @@ def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
         )
 
 
+_RAW_QUERY = re.compile(r"(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*")
+
+
+def _assert_valid_raw_query(raw_query: Optional[str]) -> None:
+    """Reject a per-call raw query holding a character that is not a URL query character.
+
+    Every character must be an RFC 3986 query character or part of a complete
+    percent-encoding. The value is never echoed, because it can hold a secret.
+
+    Raises:
+        ValueError: If the raw query holds any other character or an incomplete
+            percent-encoding.
+    """
+    if raw_query is None:
+        return
+    if not isinstance(raw_query, str) or _RAW_QUERY.fullmatch(raw_query) is None:
+        raise ValueError(
+            "Invalid raw query: must hold only URL query characters and complete percent-encodings"
+        )
+
+
 def _validated_call_headers(
     timeout: Optional[int],
     headers: Optional[Mapping[str, str]],
     max_retries: Optional[int],
+    raw_query: Optional[str] = None,
 ) -> Optional[Mapping[str, str]]:
     """Validate the per-call settings of an Options object and freeze its headers.
 
     The rules are the transport's own: the timeout is ``None`` or at least one
-    millisecond, the retry budget a whole number of at least zero.
+    millisecond, the retry budget a whole number of at least zero. The raw query
+    holds only URL query characters and complete percent-encodings.
 
     Raises:
-        ValueError: If the timeout or the retry budget is out of range.
+        ValueError: If the timeout or the retry budget is out of range, or the
+            raw query holds a character that is not allowed in a URL query.
     """
     _assert_valid_timeout(timeout)
     if max_retries is not None:
         _assert_valid_max_retries(max_retries)
+    _assert_valid_raw_query(raw_query)
     return None if headers is None else MappingProxyType(dict(headers))
 
 

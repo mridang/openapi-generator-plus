@@ -7408,6 +7408,77 @@ void main() {
         }
       },
     );
+
+    test(
+      'bhv misc 173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused',
+      () async {
+        final tlsContext = SecurityContext()
+          ..useCertificateChain('test/fixtures/certs/server.pem')
+          ..usePrivateKey('test/fixtures/certs/server-key.pem');
+        var hits = 0;
+        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        target.listen((request) async {
+          hits++;
+          await request.drain<void>();
+          request.response
+            ..statusCode = 200
+            ..close();
+        });
+        final source = await HttpServer.bindSecure(
+          InternetAddress.loopbackIPv4,
+          0,
+          tlsContext,
+        );
+        source.listen((request) async {
+          hits++;
+          await request.drain<void>();
+          request.response
+            ..statusCode = 307
+            ..headers.set('Location', 'http://127.0.0.1:${target.port}/plain')
+            ..close();
+        });
+        try {
+          final client = DefaultApiClient(
+            transportOptions: TransportOptionsBuilder()
+                .verifySsl(false)
+                .maxRetries(0)
+                .build(),
+          );
+
+          final response = await client.sendRequest(
+            'POST',
+            'https://127.0.0.1:${source.port}/start',
+            const {},
+            '',
+          );
+          expect(response.statusCode, equals(200));
+          expect(hits, equals(2));
+
+          hits = 0;
+          await expectLater(
+            client.sendRequest(
+              'POST',
+              'https://127.0.0.1:${source.port}/start',
+              const {},
+              'payload',
+            ),
+            throwsA(
+              isA<ApiException>().having(
+                (e) => e.message,
+                'message',
+                startsWith(
+                  'Refusing to replay request body across HTTPS->HTTP redirect',
+                ),
+              ),
+            ),
+          );
+          expect(hits, equals(1));
+        } finally {
+          await source.close();
+          await target.close();
+        }
+      },
+    );
   });
 
   group('DefaultApiClient maxResponseBytes', () {

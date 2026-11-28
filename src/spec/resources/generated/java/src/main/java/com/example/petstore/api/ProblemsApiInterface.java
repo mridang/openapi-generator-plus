@@ -31,8 +31,8 @@ public interface ProblemsApiInterface {
    * Read a fallback, declaring a default response
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param fallbackId (required)
    * @return {@code Result}
@@ -48,8 +48,8 @@ public interface ProblemsApiInterface {
    * Read a fallback, declaring a default response
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param fallbackId (required)
    * @return the API result wrapping {@code Result}
@@ -65,7 +65,7 @@ public interface ProblemsApiInterface {
    * Read a fallback, declaring a default response
    *
    * @param fallbackId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
@@ -77,7 +77,7 @@ public interface ProblemsApiInterface {
    * Read a fallback, declaring a default response
    *
    * @param fallbackId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
@@ -90,8 +90,8 @@ public interface ProblemsApiInterface {
    * Read a member, declaring a 404 with a different schema
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param memberId (required)
    * @return {@code Result}
@@ -107,8 +107,8 @@ public interface ProblemsApiInterface {
    * Read a member, declaring a 404 with a different schema
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param memberId (required)
    * @return the API result wrapping {@code Result}
@@ -124,7 +124,7 @@ public interface ProblemsApiInterface {
    * Read a member, declaring a 404 with a different schema
    *
    * @param memberId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
@@ -136,7 +136,7 @@ public interface ProblemsApiInterface {
    * Read a member, declaring a 404 with a different schema
    *
    * @param memberId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
@@ -148,8 +148,8 @@ public interface ProblemsApiInterface {
    * Read a project, declaring a 404 with its own schema
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param projectId (required)
    * @return {@code Result}
@@ -165,8 +165,8 @@ public interface ProblemsApiInterface {
    * Read a project, declaring a 404 with its own schema
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param projectId (required)
    * @return the API result wrapping {@code Result}
@@ -182,7 +182,7 @@ public interface ProblemsApiInterface {
    * Read a project, declaring a 404 with its own schema
    *
    * @param projectId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
@@ -194,7 +194,7 @@ public interface ProblemsApiInterface {
    * Read a project, declaring a 404 with its own schema
    *
    * @param projectId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
@@ -206,8 +206,8 @@ public interface ProblemsApiInterface {
    * Read a range, declaring one schema for every 4XX status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param rangeId (required)
    * @return {@code Result}
@@ -223,8 +223,8 @@ public interface ProblemsApiInterface {
    * Read a range, declaring one schema for every 4XX status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param rangeId (required)
    * @return the API result wrapping {@code Result}
@@ -240,7 +240,7 @@ public interface ProblemsApiInterface {
    * Read a range, declaring one schema for every 4XX status
    *
    * @param rangeId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
@@ -252,7 +252,7 @@ public interface ProblemsApiInterface {
    * Read a range, declaring one schema for every 4XX status
    *
    * @param rangeId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
@@ -264,8 +264,8 @@ public interface ProblemsApiInterface {
    * Read an upstream, declaring one schema for every 5XX status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param upstreamId (required)
    * @return {@code Result}
@@ -281,8 +281,8 @@ public interface ProblemsApiInterface {
    * Read an upstream, declaring one schema for every 5XX status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param upstreamId (required)
    * @return the API result wrapping {@code Result}
@@ -298,7 +298,7 @@ public interface ProblemsApiInterface {
    * Read an upstream, declaring one schema for every 5XX status
    *
    * @param upstreamId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
@@ -310,7 +310,7 @@ public interface ProblemsApiInterface {
    * Read an upstream, declaring one schema for every 5XX status
    *
    * @param upstreamId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
@@ -323,8 +323,8 @@ public interface ProblemsApiInterface {
    * Take a lock, declaring one schema under two statuses
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param lockId (required)
    * @return {@code Result}
@@ -342,8 +342,8 @@ public interface ProblemsApiInterface {
    * Take a lock, declaring one schema under two statuses
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param lockId (required)
    * @return the API result wrapping {@code Result}
@@ -361,7 +361,7 @@ public interface ProblemsApiInterface {
    * Take a lock, declaring one schema under two statuses
    *
    * @param lockId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a {@code
@@ -375,7 +375,7 @@ public interface ProblemsApiInterface {
    * Take a lock, declaring one schema under two statuses
    *
    * @param lockId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Result}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a {@code

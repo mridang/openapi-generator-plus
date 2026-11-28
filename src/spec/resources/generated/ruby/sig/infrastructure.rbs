@@ -1140,6 +1140,9 @@ module Petstore::Client
       def throw_api_error: (ApiHttpResponse, Symbol, String, ?Hash[String, untyped]?) -> void
       def request_path_of: (String) -> String
       def merge_call_headers: (Hash[String, String], untyped) -> void
+      RAW_QUERY_PATTERN: Regexp
+      def validate_raw_query: (untyped) -> void
+      def append_raw_query: (String, String?) -> String
       def transport_call_options: (untyped) -> Hash[Symbol, untyped]
       def remaining_deadline: (Hash[Symbol, untyped], Float) -> Hash[Symbol, untyped]
       def build_query_string: (Hash[String, untyped]) -> String

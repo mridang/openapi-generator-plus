@@ -16,6 +16,10 @@ pub struct DeletePetOptions {
     /// and the operation's header parameters; the authentication headers are
     /// applied after them.
     pub headers: HashMap<String, String>,
+    /// Query text appended after the encoded query parameters exactly as
+    /// written, for a parameter the specification does not declare. It may hold
+    /// only URL query characters and complete percent-encodings.
+    pub raw_query: Option<String>,
 }
 
 impl DeletePetOptions {
@@ -48,12 +52,23 @@ impl DeletePetOptions {
         self
     }
 
+    /// Sets query text appended after the encoded query parameters exactly as
+    /// written, for a parameter the specification does not declare. It may hold
+    /// only URL query characters and complete percent-encodings; anything else is
+    /// refused with `ConfigurationError::InvalidRawQuery` before the request is
+    /// sent. An empty value adds nothing.
+    pub fn raw_query(mut self, raw_query: &str) -> Self {
+        self.raw_query = Some(raw_query.to_string());
+        self
+    }
+
     /// The per-call settings the transport layer applies.
     pub(crate) fn call_options(&self) -> crate::api::base_api::CallOptions {
         crate::api::base_api::CallOptions {
             timeout: self.timeout,
             max_retries: self.max_retries,
             headers: self.headers.clone(),
+            raw_query: self.raw_query.clone(),
             idle_timeout: None,
         }
     }

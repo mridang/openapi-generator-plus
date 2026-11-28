@@ -34,7 +34,7 @@ class TestableApi < Petstore::Client::Api::BaseApi
   end
 end
 
-CallOptions = Struct.new(:timeout, :headers, :max_retries)
+CallOptions = Struct.new(:timeout, :headers, :max_retries, :raw_query)
 
 # A DefaultApiClient that records what BaseApi hands the transport instead of
 # sending it.
@@ -1383,10 +1383,14 @@ describe Petstore::Client::Api::BaseApi do
   it 'bhv_misc_217 a binary upload accepts in-memory bytes and a stream as input without writing a temporary file' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
-    test_api = TestableApi.new(client, config)
-    test_api.call('POST', '/test', {}, {}, "\x01\x02\x03".b,
-                  ['application/json'], 'application/octet-stream', nil)
-    _(client.captured_body).wont_be_nil
+    api = Petstore::Client::Api::PetApi.new(client, config)
+
+    api.set_pet_avatar(1, Petstore::Client::BodySource.of([1, 2, 3].pack('C*')))
+    first = client.captured_body.open.read
+    api.set_pet_avatar(1, Petstore::Client::BodySource.once(StringIO.new([4, 5, 6].pack('C*'))))
+    second = client.captured_body.open.read
+
+    _([first, second]).must_equal [[1, 2, 3].pack('C*'), [4, 5, 6].pack('C*')]
   end
 
   it 'bhv_operations_014 passes binary body as-is' do
@@ -1949,13 +1953,15 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.length).must_equal 2
   end
 
-  it 'bhv_retries_045 a streamed request body is sent once and not replayed after a 401' do
-    client = ReplayApiClient.new([401, 200])
+  it 'bhv_retries_045 a streamed request body is sent only once and not replayed after a 401' do
+    client = ReplayApiClient.new([401])
     api = replay_api(client, client_credentials_auth)
+    body = Petstore::Client::BodySource.once(StringIO.new('payload'))
 
-    assert_raises(Petstore::Client::Errors::UnauthorizedError) do
-      replay_call(api, content_type: 'multipart/form-data', body: { 'a' => 'b' })
+    error = assert_raises(Petstore::Client::Errors::ApiError) do
+      replay_call(api, content_type: 'application/octet-stream', body: body)
     end
+    _(error.status_code).must_equal 401
     _(client.api_requests.length).must_equal 1
   end
 

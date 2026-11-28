@@ -158,6 +158,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["default"] = UnexpectedFailureException.FromErrorResponse,
@@ -270,6 +271,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["404"] = MemberNotFoundException.FromErrorResponse,
@@ -382,6 +384,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["404"] = ProjectNotFoundException.FromErrorResponse,
@@ -494,6 +497,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["4XX"] = RejectedRequestException.FromErrorResponse,
@@ -606,6 +610,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["5XX"] = UpstreamFailureException.FromErrorResponse,
@@ -720,6 +725,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["409"] = StateConflictException.FromErrorResponse,

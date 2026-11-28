@@ -2184,6 +2184,79 @@ async fn test_bhv_operations_057_pet_api_get_pet_summary_sends_the_matrix_date_a
     );
 }
 
+/// The query of a recorded URL, as sent.
+fn query_sent(url: &str) -> &str {
+    url.split_once('?').map(|(_, query)| query).unwrap_or("")
+}
+
+/* misc083: a raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written. */
+#[tokio::test]
+async fn test_bhv_misc_083_pet_api_a_raw_query_is_appended_after_the_encoded_query_parameters_as_written(
+) {
+    let (api, client) = new_pet_api_recording_urls();
+    let opts = FindPetsByStatusOptions::new()
+        .status("sold".to_string())
+        .raw_query("a=1&a=2&b=%20x%2B&c=%7E");
+
+    let _ = api.find_pets_by_status(Some(&opts)).await;
+
+    let urls = client.urls.lock().unwrap();
+    assert_eq!(1, urls.len(), "{:?}", urls);
+    assert_eq!("status=sold&a=1&a=2&b=%20x%2B&c=%7E", query_sent(&urls[0]));
+}
+
+/* options800: a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */
+#[tokio::test]
+async fn test_bhv_options_800_pet_api_a_raw_query_with_a_character_not_allowed_in_a_query_is_refused(
+) {
+    for raw_query in ["a b", "a#b", "%zz", "caf\u{e9}"] {
+        let (api, client) = new_pet_api_recording_urls();
+        let opts = FindPetsByStatusOptions::new().raw_query(raw_query);
+
+        let err = api
+            .find_pets_by_status(Some(&opts))
+            .await
+            .expect_err("the raw query is refused");
+
+        assert_eq!(
+            Some(&ConfigurationError::InvalidRawQuery),
+            err.downcast_ref::<ConfigurationError>(),
+            "{raw_query}"
+        );
+        assert_eq!(
+            "Invalid raw query: must hold only URL query characters and complete percent-encodings",
+            err.to_string()
+        );
+        assert!(
+            client.urls.lock().unwrap().is_empty(),
+            "no request may be sent for {raw_query}"
+        );
+    }
+}
+
+/* options801: a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing. */
+#[tokio::test]
+async fn test_bhv_options_801_pet_api_a_raw_query_starts_an_empty_query_and_an_empty_raw_query_adds_nothing(
+) {
+    let (api, client) = new_pet_api_recording_urls();
+
+    let _ = api
+        .find_pets_by_status(Some(&FindPetsByStatusOptions::new().raw_query("a=1")))
+        .await;
+    let _ = api
+        .find_pets_by_status(Some(
+            &FindPetsByStatusOptions::new()
+                .status("sold".to_string())
+                .raw_query(""),
+        ))
+        .await;
+
+    let urls = client.urls.lock().unwrap();
+    assert_eq!(2, urls.len(), "{:?}", urls);
+    assert_eq!("a=1", query_sent(&urls[0]));
+    assert_eq!("status=sold", query_sent(&urls[1]));
+}
+
 /// Records the URL of every request and answers with an empty JSON object.
 struct UrlRecordingApiClient {
     urls: std::sync::Mutex<Vec<String>>,

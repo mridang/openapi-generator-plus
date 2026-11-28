@@ -379,6 +379,10 @@ pub(crate) struct CallOptions {
     /// operation's own header parameters, so they win over both; the
     /// authentication headers are applied after them.
     pub headers: HashMap<String, String>,
+    /// Query text appended after the encoded query parameters exactly as
+    /// written. Refused with `ConfigurationError::InvalidRawQuery` unless it holds
+    /// only URL query characters and complete percent-encodings.
+    pub raw_query: Option<String>,
     /// Replaces the idle timeout of the stream this call opens; zero disables
     /// it. Set by a stream method from its `StreamOptions`.
     pub idle_timeout: Option<std::time::Duration>,
@@ -566,6 +570,14 @@ impl BaseApi {
                 return Err(Box::new(ConfigurationError::InvalidTimeout(0)));
             }
         }
+        if params
+            .call
+            .raw_query
+            .as_deref()
+            .is_some_and(|raw| !is_raw_query(raw))
+        {
+            return Err(Box::new(ConfigurationError::InvalidRawQuery));
+        }
         /* A header value with a CR or LF would split the request head; refuse it before anything is sent. */
         for (name, value) in params
             .header_params
@@ -615,6 +627,20 @@ impl BaseApi {
              * authentication query parameter is joined to it with `&`. */
             let joiner = if request_url.contains('?') { '&' } else { '?' };
             request_url = format!("{}{}{}", request_url, joiner, query_string);
+        }
+        /* The per-call raw query goes after everything the SDK encoded, as written. */
+        if let Some(raw) = params
+            .call
+            .raw_query
+            .as_deref()
+            .filter(|raw| !raw.is_empty())
+        {
+            let joiner = match request_url.find('?') {
+                None => "?",
+                Some(index) if index + 1 == request_url.len() => "",
+                Some(_) => "&",
+            };
+            request_url = format!("{}{}{}", request_url, joiner, raw);
         }
 
         /* Select headers */
@@ -1485,6 +1511,32 @@ fn is_text_media_type(media_type: &str) -> bool {
         || media_type == "application/xml"
         || media_type == "application/javascript"
         || media_type.ends_with("+xml")
+}
+
+/// Whether every character of `text` is an RFC 3986 query character
+/// (unreserved, sub-delims, `:`, `@`, `/` or `?`) or part of a `%` followed by
+/// exactly two hex digits.
+fn is_raw_query(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    let mut index = 0;
+    while index < bytes.len() {
+        let c = bytes[index];
+        if c == b'%' {
+            if index + 2 >= bytes.len()
+                || !bytes[index + 1].is_ascii_hexdigit()
+                || !bytes[index + 2].is_ascii_hexdigit()
+            {
+                return false;
+            }
+            index += 3;
+            continue;
+        }
+        if !(c.is_ascii_alphanumeric() || b"-._~!$&'()*+,;=:@/?".contains(&c)) {
+            return false;
+        }
+        index += 1;
+    }
+    true
 }
 
 fn build_query_string(query_params: &[(String, String, bool)]) -> String {

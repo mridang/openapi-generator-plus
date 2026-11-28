@@ -920,6 +920,131 @@ defmodule PetstoreClient.Api.PetApiTest do
                  end
   end
 
+  defmodule UploadRecordingApiClient do
+    # A module-style api_client that records the bytes of every request body it
+    # is handed, reading a BodySource to its end, and answers 200 with no body.
+    use Agent
+
+    def start do
+      name = :"#{__MODULE__}-#{System.unique_integer([:positive])}"
+      {:ok, _pid} = Agent.start_link(fn -> [] end, name: name)
+      Process.put(__MODULE__, name)
+      {:ok, name}
+    end
+
+    def bodies(name), do: Agent.get(name, & &1)
+
+    def send_request(_method, _url, _headers, body) do
+      Agent.update(Process.get(__MODULE__), &(&1 ++ [read(body)]))
+      %PetstoreClient.ApiHttpResponse{status_code: 200, body: "", headers: %{}}
+    end
+
+    defp read(%PetstoreClient.BodySource{} = source) do
+      case PetstoreClient.BodySource.open(source) do
+        {bytes, _length} when is_binary(bytes) -> bytes
+        {chunks, _length} -> chunks |> Enum.to_list() |> IO.iodata_to_binary()
+      end
+    end
+
+    defp read(body), do: body
+  end
+
+  test "bhv misc 217 a binary upload accepts in-memory bytes and a stream as input without writing a temporary file" do
+    {:ok, name} = UploadRecordingApiClient.start()
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    api = PetstoreClient.Api.PetApi.new(UploadRecordingApiClient, config)
+
+    assert {:ok, _result} =
+             PetstoreClient.Api.PetApi.set_pet_avatar(
+               api,
+               1,
+               PetstoreClient.BodySource.of(<<1, 2, 3>>)
+             )
+
+    assert {:ok, _result} =
+             PetstoreClient.Api.PetApi.set_pet_avatar(
+               api,
+               1,
+               PetstoreClient.BodySource.once([<<4, 5, 6>>])
+             )
+
+    assert UploadRecordingApiClient.bodies(name) == [<<1, 2, 3>>, <<4, 5, 6>>]
+    Agent.stop(name)
+  end
+
+  # The query a raw-query call sent: the text after `?` of the URL the fake received.
+  defp query_sent(name) do
+    case String.split(PathCapturingApiClient.captured_url(name), "?", parts: 2) do
+      [_path, query] -> query
+      [_path] -> nil
+    end
+  end
+
+  defp raw_query_api do
+    {:ok, name} = PathCapturingApiClient.start()
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    api = PetstoreClient.Api.PetApi.new(PathCapturingApiClient, config)
+    {api, name}
+  end
+
+  test "bhv misc 083 a raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written" do
+    {api, name} = raw_query_api()
+
+    {:ok, _result} =
+      PetstoreClient.Api.PetApi.find_pets_by_status(
+        api,
+        %PetstoreClient.Api.Options.FindPetsByStatusOptions{
+          status: "sold",
+          raw_query: "a=1&a=2&b=%20x%2B&c=%7E"
+        }
+      )
+
+    assert query_sent(name) == "status=sold&a=1&a=2&b=%20x%2B&c=%7E"
+    Agent.stop(name)
+  end
+
+  test "bhv options 800 a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message" do
+    for raw_query <- ["a b", "a#b", "%zz", "caf\u00E9"] do
+      {api, name} = raw_query_api()
+
+      assert_raise ArgumentError,
+                   "Invalid raw query: must hold only URL query characters and complete percent-encodings",
+                   fn ->
+                     PetstoreClient.Api.PetApi.find_pets_by_status(
+                       api,
+                       %PetstoreClient.Api.Options.FindPetsByStatusOptions{
+                         status: "sold",
+                         raw_query: raw_query
+                       }
+                     )
+                   end
+
+      assert PathCapturingApiClient.captured_url(name) == ""
+      Agent.stop(name)
+    end
+  end
+
+  test "bhv options 801 a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing" do
+    {api, name} = raw_query_api()
+
+    {:ok, _result} =
+      PetstoreClient.Api.PetApi.find_pets_by_status(
+        api,
+        %PetstoreClient.Api.Options.FindPetsByStatusOptions{raw_query: "a=1"}
+      )
+
+    assert query_sent(name) == "a=1"
+
+    {:ok, _result} =
+      PetstoreClient.Api.PetApi.find_pets_by_status(
+        api,
+        %PetstoreClient.Api.Options.FindPetsByStatusOptions{status: "sold", raw_query: ""}
+      )
+
+    assert query_sent(name) == "status=sold"
+    Agent.stop(name)
+  end
+
   test "bhv operations 038 error handling 500 server error" do
     api = new_pet_api_for_mock(500, "application/json", ~s({"message":"Internal server error"}))
 

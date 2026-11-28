@@ -41,7 +41,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - account: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func createAccount(account: Account, options: CreateAccountOptions? = nil) async throws
     -> Account
   {
@@ -84,7 +84,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/account",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Account.self)
@@ -94,7 +95,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - orderId: ID of the order to delete
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestError`` on HTTP 400
@@ -140,7 +141,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/order/{orderId}",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -149,7 +151,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Exports every order as JSON Lines
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func exportOrdersStream(
     options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil
@@ -177,7 +179,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/orders/export",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForJsonLines(
@@ -189,7 +192,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// One security requirement that names two schemes, so a request carries both credentials.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getAuditTrail(options: GetAuditTrailOptions? = nil) async throws -> ApiResponse {
     let result = try await getAuditTrailWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -230,7 +233,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/audit",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: ApiResponse.self)
@@ -240,7 +244,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - pathSwatch: The pathSwatch path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getBySwatch(pathSwatch: Swatch, options: GetBySwatchOptions? = nil) async throws
     -> Category
   {
@@ -300,7 +304,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/by-swatch/{pathSwatch}",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Category.self)
@@ -309,7 +314,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a model exercising schema defaults on deserialize.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getDefaults(options: GetDefaultsOptions? = nil) async throws -> Defaults {
     let result = try await getDefaultsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -350,7 +355,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/defaults",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Defaults.self)
@@ -359,7 +365,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a department (mutual-recursion codegen fixture).
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getDepartment(options: GetDepartmentOptions? = nil) async throws -> Department {
     let result = try await getDepartmentWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -400,7 +406,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/department",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Department.self)
@@ -409,7 +416,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns categories grouped into an array of string-keyed maps.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getGroupedCategories(options: GetGroupedCategoriesOptions? = nil) async throws
     -> [[String: Category]]
   {
@@ -452,7 +459,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/grouped-categories",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: [[String: Category]].self)
@@ -461,7 +469,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns pet inventories by status
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getInventory(options: GetInventoryOptions? = nil) async throws -> [String: Int] {
     let result = try await getInventoryWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -502,7 +510,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/inventory",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: [String: Int].self)
@@ -511,7 +520,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a matrix as an array of integer arrays.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getMatrix(options: GetMatrixOptions? = nil) async throws -> [[Int]] {
     let result = try await getMatrixWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -552,7 +561,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/matrix",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: [[Int]].self)
@@ -563,7 +573,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - memoId: The memo to address
   ///   - server: Optional per-operation server override.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// ### `memoId` — Example
   ///
@@ -632,7 +642,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/memos/{memoId}",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Memo.self)
@@ -641,7 +652,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads one exact decimal as the whole response body.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> Decimal {
     let result = try await getNativeAmountWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -682,7 +693,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/native-values/amount",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Decimal.self)
@@ -691,7 +703,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads values of the formats the SDKs type natively.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getNativeValues(options: GetNativeValuesOptions? = nil) async throws -> NativeValues {
     let result = try await getNativeValuesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -756,7 +768,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/native-values",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: NativeValues.self)
@@ -766,7 +779,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - orderId: ID of order to return
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestError`` on HTTP 400
@@ -822,7 +835,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/order/{orderId}",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Order.self)
@@ -832,7 +846,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - trackingId: The trackingId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions? = nil)
     async throws -> Order
   {
@@ -883,7 +897,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/order/by-tracking/{trackingId}",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Order.self)
@@ -892,7 +907,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getStockItem(options: GetStockItemOptions? = nil) async throws -> StockItem {
     let result = try await getStockItemWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -939,7 +954,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/stock-item",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: StockItem.self)
@@ -948,7 +964,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a bare enum (value-type response codegen fixture).
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getSwatch(options: GetSwatchOptions? = nil) async throws -> Swatch {
     let result = try await getSwatchWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -989,7 +1005,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/swatch",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Swatch.self)
@@ -998,7 +1015,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns swatches grouped as an array of string-keyed enum maps.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getSwatchGroups(options: GetSwatchGroupsOptions? = nil) async throws -> [[String:
     Swatch]]
   {
@@ -1041,7 +1058,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/swatch-groups",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: [[String: Swatch]].self)
@@ -1050,7 +1068,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns timestamps grouped as an array of string-keyed maps.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getTimestampGroups(options: GetTimestampGroupsOptions? = nil) async throws
     -> [[String: Date]]
   {
@@ -1093,7 +1111,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/timestamp-groups",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: [[String: Date]].self)
@@ -1102,7 +1121,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Returns a self-referential tree (recursive-type codegen fixture)
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func getTree(options: GetTreeOptions? = nil) async throws -> TreeNode {
     let result = try await getTreeWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1143,7 +1162,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/tree",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: TreeNode.self)
@@ -1154,7 +1174,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - memoId: The memo whose revisions are read or changed
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// ### `memoId` — Example
   ///
@@ -1200,7 +1220,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/memos/{memoId}/revisions",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -1209,7 +1230,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Reads a list of exact decimals as the whole response body.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func listNativeAmounts(options: ListNativeAmountsOptions? = nil) async throws -> [Decimal]
   {
     let result = try await listNativeAmountsWithHTTPInfo(options: options)
@@ -1251,7 +1272,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/native-values/amounts",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: [Decimal].self)
@@ -1262,7 +1284,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - memoId: The memo whose revisions are read or changed
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// ### `memoId` — Example
   ///
@@ -1308,7 +1330,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/memos/{memoId}/revisions",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -1320,7 +1343,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - memoId: The memo whose revisions are read or changed
   ///   - memo: The fields of the memo to change
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// ### `memoId` — Example
   ///
@@ -1389,7 +1412,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/memos/{memoId}/revisions",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Memo.self)
@@ -1399,7 +1423,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - order: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestError`` on HTTP 400
@@ -1448,7 +1472,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/order",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Order.self)
@@ -1458,7 +1483,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestError`` on HTTP 400
@@ -1506,7 +1531,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/reservation",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     /* Several 2xx responses with different schemas: the body is read as the
@@ -1549,7 +1575,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func searchStore(options: SearchStoreOptions? = nil) async throws -> [Order] {
     let result = try await searchStoreWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1612,7 +1638,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/search",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: [Order].self)
@@ -1622,7 +1649,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - allowance: The request body.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   public func submitAllowance(allowance: Allowance, options: SubmitAllowanceOptions? = nil)
     async throws
   {
@@ -1657,7 +1684,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/allowance",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -1668,7 +1696,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - memoId: The memo whose revisions are read or changed
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// ### `memoId` — Example
   ///
@@ -1714,7 +1742,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/memos/{memoId}/revisions",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForEmptyResult(params)
@@ -1723,7 +1752,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Streams plain text notices as server-sent events
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchNoticesStream(
     options: WatchNoticesOptions? = nil, streamOptions: StreamOptions? = nil
@@ -1751,7 +1780,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/notices",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForSse(
@@ -1762,7 +1792,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Streams order changes as server-sent events
   ///
   /// - Parameters:
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
   public func watchOrdersStream(
     options: WatchOrdersOptions? = nil, streamOptions: StreamOptions? = nil
@@ -1796,7 +1826,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       urlTemplate: "/store/orders/events",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForSse(

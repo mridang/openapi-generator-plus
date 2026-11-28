@@ -4382,23 +4382,45 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact]
-    public async Task BhvMisc173AnEmptyBodyIsReplayedAcrossAnHttpsToHttpRedirect()
+    public async Task BhvMisc173ARequestBodyIsReplayedAcrossAnHttpsToHttpRedirectOnlyWhenItIsEmpty()
     {
-        var handler = new RedirectingHandler(
+        var empty = new RedirectingHandler(
             firstStatus: HttpStatusCode.RedirectKeepVerb,
-            location: new Uri("http://example.com/landed")
+            location: new Uri("http://example.com/plain")
         );
-        var client = new DefaultApiClient(new HttpClient(handler));
+        var emptyClient = new DefaultApiClient(new HttpClient(empty));
 
-        var response = await client.SendRequestAsync(
+        var response = await emptyClient.SendRequestAsync(
             "POST",
-            new Uri("https://secure.example.com/start"),
+            new Uri("https://example.com/start"),
             new Dictionary<string, string>(),
-            null
+            ""
         );
 
-        Assert.Equal(2, handler.Requests.Count);
         Assert.Equal(200, response.StatusCode);
+        Assert.Equal(2, empty.Requests.Count);
+
+        var filled = new RedirectingHandler(
+            firstStatus: HttpStatusCode.RedirectKeepVerb,
+            location: new Uri("http://example.com/plain")
+        );
+        var filledClient = new DefaultApiClient(new HttpClient(filled));
+
+        var ex = await Assert.ThrowsAnyAsync<ApiException>(() =>
+            filledClient.SendRequestAsync(
+                "POST",
+                new Uri("https://example.com/start"),
+                new Dictionary<string, string>(),
+                Encoding.UTF8.GetBytes("payload")
+            )
+        );
+
+        Assert.StartsWith(
+            "Refusing to replay request body across HTTPS->HTTP redirect",
+            ex.Message,
+            StringComparison.Ordinal
+        );
+        Assert.Single(filled.Requests);
     }
 
     [Fact]
@@ -5236,35 +5258,6 @@ public class DefaultApiClientUnitTest
             response.Content.Headers.TryAddWithoutValidation("Content-Type", _contentType);
             return Task.FromResult(response);
         }
-    }
-
-    [Fact]
-    public async Task BhvMisc217ABinaryBodyAndAStreamBodyAreSentAsTheirOwnBytes()
-    {
-        var handler = new SequenceHandler(_ => Respond(200, null));
-        var client = new DefaultApiClient(
-            new HttpClient(handler),
-            TransportOptions.Builder().Build()
-        );
-
-        _ = await SendGet(client, body: Encoding.UTF8.GetBytes("hello"), method: "POST");
-        _ = await SendGet(
-            client,
-            body: new MemoryStream(Encoding.UTF8.GetBytes("hello")),
-            method: "POST"
-        );
-        _ = await SendGet(
-            client,
-            body: BodySource.Of(Encoding.UTF8.GetBytes("hello")),
-            method: "POST"
-        );
-        _ = await SendGet(
-            client,
-            body: BodySource.Once(new MemoryStream(Encoding.UTF8.GetBytes("hello"))),
-            method: "POST"
-        );
-
-        Assert.Equal(new[] { "hello", "hello", "hello", "hello" }, handler.Bodies);
     }
 
     [Fact]
@@ -6307,36 +6300,6 @@ public class DefaultApiClientUnitTest
 
         await Assert.ThrowsAsync<PetstoreClient.Errors.NetworkException>(() => SendGet(client));
         Assert.Equal(2, handler.Requests.Count);
-    }
-
-    [Fact]
-    public async Task BhvRetries032AStreamBodyIsNeverRetried()
-    {
-        var handler = new SequenceHandler(_ => Respond(503));
-        var client = new DefaultApiClient(
-            new HttpClient(handler),
-            TransportOptions.Builder().Build()
-        );
-
-        var response = await SendGet(client, new MemoryStream([1, 2, 3]), method: "POST");
-
-        Assert.Equal(503, response.StatusCode);
-        Assert.Single(handler.Requests);
-
-        var once = new SequenceHandler(_ => Respond(503));
-        var onceClient = new DefaultApiClient(
-            new HttpClient(once),
-            TransportOptions.Builder().Build()
-        );
-
-        var onceResponse = await SendGet(
-            onceClient,
-            BodySource.Once(new MemoryStream([1, 2, 3])),
-            method: "POST"
-        );
-
-        Assert.Equal(503, onceResponse.StatusCode);
-        Assert.Single(once.Requests);
     }
 
     [Fact]

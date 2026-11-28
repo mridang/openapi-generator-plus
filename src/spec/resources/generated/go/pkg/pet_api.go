@@ -3957,6 +3957,8 @@ func (a *PetApi) fetchListPetFeedPage(ctx context.Context, options *opts.ListPet
 	if pageURL != nil {
 		path = *pageURL
 		queryParams = make(map[string]any)
+		/* The URL a Link header or a body named already holds the whole query. */
+		settings.rawQuery = ""
 	}
 	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,
@@ -4275,6 +4277,8 @@ func (a *PetApi) fetchListPetNextUrlPage(ctx context.Context, options *opts.List
 	if pageURL != nil {
 		path = *pageURL
 		queryParams = make(map[string]any)
+		/* The URL a Link header or a body named already holds the whole query. */
+		settings.rawQuery = ""
 	}
 	response, err := a.invokeApi(invokeApiParams{
 		ctx:          ctx,

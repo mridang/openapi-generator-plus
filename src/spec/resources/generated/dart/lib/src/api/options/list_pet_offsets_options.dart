@@ -19,22 +19,30 @@ class ListPetOffsetsOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Query text appended after the encoded query parameters exactly as written, for a parameter
+  /// the specification does not declare. It may hold only URL query characters and complete
+  /// percent-encodings.
+  final String? rawQuery;
+
   const ListPetOffsetsOptions({
     this.offset,
     this.limit,
     this.timeout,
     this.headers,
     this.maxRetries,
+    this.rawQuery,
   });
 
   /// Returns a copy of these options that continues the list at [cursor]: the
-  /// same value for every other parameter and the same timeout, headers and
-  /// retry count. A paged list uses it to send each page with its own cursor.
+  /// same value for every other parameter and the same timeout, headers,
+  /// retry count and raw query. A paged list uses it to send each page with
+  /// its own cursor.
   ListPetOffsetsOptions withCursor(int cursor) => ListPetOffsetsOptions(
     offset: cursor,
     limit: limit,
     timeout: timeout,
     headers: headers,
     maxRetries: maxRetries,
+    rawQuery: rawQuery,
   );
 }

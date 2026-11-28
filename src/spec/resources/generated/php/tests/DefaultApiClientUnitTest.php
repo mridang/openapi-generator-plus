@@ -2704,21 +2704,6 @@ test('bhv retries 038 a 503 is sent again until it succeeds', function (): void 
     expect($client->pauses)->toHaveCount(2);
 });
 
-test('bhv retries 032 a stream body is never retried', function (): void {
-    /** @var \ArrayObject<int, string> $log */
-    $log = new \ArrayObject();
-    $client = retryTestClient([503, 200], null, $log);
-    $stream = fopen('php://temp', 'w+');
-    expect($stream)->toBeResource();
-    fwrite($stream, 'payload');
-    rewind($stream);
-
-    $response = $client->sendWithRetries('POST', 'http://example.com/upload', static fn (): array => [], $stream);
-
-    expect($response->statusCode)->toBe(503);
-    expect(count($log))->toBe(1);
-});
-
 test('bhv retries 003 a multipart body is not retried after a 503', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
@@ -3754,21 +3739,6 @@ test('bhv redirects 056 an opted out request sends no default header and the nex
     expect($seen[1])->toContain('x-default: d');
 });
 
-test('bhv retries 045 a streamed body is sent once and not replayed after a 401', function (): void {
-    /** @var \ArrayObject<int, string> $log */
-    $log = new \ArrayObject();
-    $client = retryTestClient([401, 200], null, $log);
-    $stream = fopen('php://temp', 'w+');
-    expect($stream)->toBeResource();
-    fwrite($stream, 'payload');
-    rewind($stream);
-
-    $response = $client->sendWithRetries('POST', 'http://example.com/upload', static fn (): array => [], $stream);
-
-    expect($response->statusCode)->toBe(401);
-    expect(count($log))->toBe(1);
-});
-
 test('bhv retries 046 a request body is resent unchanged on a 307 that keeps the scheme', function (): void {
     /** @var list<string> $bodies */
     $bodies = [];
@@ -4061,16 +4031,42 @@ test('bhv misc 171 a per call maximum retry count larger than the transport limi
     expect(count($log))->toBe(5);
 });
 
-test('bhv misc 173 a request body is refused across an https to http redirect when the body is not empty', function (): void {
-    $downgrade = new MockResponse('', [
-        'http_code' => 307,
-        'response_headers' => ['Location' => 'http://insecure.example.com/items'],
-    ]);
-    $transport = TransportOptions::builder()->followRedirects(true)->build();
-    $client = new StubbedDefaultApiClient(new MockHttpClient([$downgrade]), $transport);
+/**
+ * A transport that answers its first request with a 307 to http://example.com/plain and every
+ * later one with a 200, counting the requests it was sent.
+ *
+ * @param \ArrayObject<int, string> $log
+ */
+function downgradingRedirectClient(\ArrayObject $log): StubbedDefaultApiClient
+{
+    $mock = new MockHttpClient(function (string $method, string $url) use ($log): MockResponse {
+        $log[] = $url;
 
-    expect(fn (): mixed => $client->sendRequest('POST', 'https://api.example.com/items', [], 'sensitive=payload'))
-        ->toThrow(ApiException::class);
+        return count($log) === 1
+            ? new MockResponse('', ['http_code' => 307, 'response_headers' => ['Location' => 'http://example.com/plain']])
+            : new MockResponse('{}', ['http_code' => 200]);
+    });
+
+    return new StubbedDefaultApiClient($mock, TransportOptions::builder()->followRedirects(true)->build());
+}
+
+test('bhv misc 173 a request body is replayed across an https to http redirect only when it is empty', function (): void {
+    /** @var \ArrayObject<int, string> $emptyLog */
+    $emptyLog = new \ArrayObject();
+    $response = downgradingRedirectClient($emptyLog)->sendRequest('POST', 'https://example.com/start', [], '');
+    expect($response->statusCode)->toBe(200);
+    expect(count($emptyLog))->toBe(2);
+
+    /** @var \ArrayObject<int, string> $bodyLog */
+    $bodyLog = new \ArrayObject();
+    $client = downgradingRedirectClient($bodyLog);
+    try {
+        $client->sendRequest('POST', 'https://example.com/start', [], 'payload');
+        test()->fail('Expected the redirect to be refused');
+    } catch (ApiException $refused) {
+        expect($refused->getMessage())->toStartWith('Refusing to replay request body across HTTPS->HTTP redirect');
+    }
+    expect(count($bodyLog))->toBe(1);
 });
 
 test('bhv misc 174 a header value refused for a line break or NUL byte is never repeated in the error', function (): void {

@@ -401,7 +401,7 @@ transport = Petstore::Client::TransportOptions.builder.max_retries(0).build
 
 ### Per-call options
 
-Every operation takes an optional Options object whose `timeout` (milliseconds), `headers` and `max_retries` apply to that call alone; a member left `nil` keeps the client's value. An operation with no query, header, form or cookie parameter and no security still has one, carrying only these three members.
+Every operation takes an optional Options object whose `timeout` (milliseconds), `headers`, `max_retries` and `raw_query` apply to that call alone; a member left `nil` keeps the client's value. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation with no query, header, form or cookie parameter and no security still has one, carrying only these four members.
 
 ```ruby file
 require 'petstore_client'

@@ -16,22 +16,29 @@ from petstore_client.transport_options import _validated_call_headers
 class ExportOrdersOptions:
     """Options for the export_orders operation.
 
-    Besides the operation's own parameters, every Options object carries three
+    Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
     ``timeout`` in milliseconds (one end-to-end budget, at least 1), extra
-    request ``headers`` (they replace a default header of the same name) and
-    ``max_retries`` (at least 0; ``0`` turns retrying off). ``None`` keeps the
-    client's setting. A custom ``ApiClient`` owns its own timeout, so only the
-    headers and the retry budget reach it.
+    request ``headers`` (they replace a default header of the same name),
+    ``max_retries`` (at least 0; ``0`` turns retrying off) and ``raw_query``.
+    ``None`` keeps the client's setting. A custom ``ApiClient`` owns its own
+    timeout, so only the headers, the retry budget and the raw query reach it.
+
+    ``raw_query``: Query text appended after the encoded query parameters
+    exactly as written, for a parameter the specification does not declare. It
+    may hold only URL query characters and complete percent-encodings.
     """
 
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None
+    raw_query: Optional[str] = None
 
     def __post_init__(self) -> None:
         object.__setattr__(
             self,
             "headers",
-            _validated_call_headers(self.timeout, self.headers, self.max_retries),
+            _validated_call_headers(
+                self.timeout, self.headers, self.max_retries, self.raw_query
+            ),
         )

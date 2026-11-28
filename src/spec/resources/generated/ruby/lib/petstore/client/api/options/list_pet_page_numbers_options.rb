@@ -12,28 +12,34 @@ module Petstore::Client
     module Options
       # Options for the list_pet_page_numbers operation.
       #
-      # The optional +timeout+ (milliseconds), +headers+ and +max_retries+
-      # members apply to this call alone: a +timeout+ replaces the client's
-      # end-to-end timeout, +headers+ are sent in addition to (and win over) the
-      # client's default headers, and +max_retries+ replaces the client's retry
-      # count. When nil, the client's own value is used.
+      # The optional +timeout+ (milliseconds), +headers+, +max_retries+ and
+      # +raw_query+ members apply to this call alone: a +timeout+ replaces the
+      # client's end-to-end timeout, +headers+ are sent in addition to (and win
+      # over) the client's default headers, and +max_retries+ replaces the
+      # client's retry count. When nil, the client's own value is used.
+      #
+      # +raw_query+: Query text appended after the encoded query parameters
+      # exactly as written, for a parameter the specification does not declare.
+      # It may hold only URL query characters and complete percent-encodings.
       # @param page [Integer] The number of the page, from 1
       # @param per_page [Integer] The number of pets on a page
       class ListPetPageNumbersOptions
-        attr_reader :page, :per_page, :timeout, :headers, :max_retries
+        attr_reader :page, :per_page, :timeout, :headers, :max_retries, :raw_query
 
-        def initialize(page: nil, per_page: nil, timeout: nil, headers: nil, max_retries: nil)
+        def initialize(page: nil, per_page: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
           @page = page
           @per_page = per_page
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries
+          @raw_query = raw_query
           freeze
         end
 
         # Returns a copy of these options with the given members replaced: the
-        # same value for every other parameter, the same timeout, retry count and
-        # headers. A paged list uses it to send each page with its own cursor.
+        # same value for every other parameter, the same timeout, retry count,
+        # headers and raw query. A paged list uses it to send each page with its
+        # own cursor.
         #
         # @param changes [Hash{Symbol => Object}] the members to replace
         # @return [ListPetPageNumbersOptions] the copy
@@ -41,7 +47,7 @@ module Petstore::Client
           members = {
             page: @page,
             per_page: @per_page,
-            timeout: @timeout, headers: @headers, max_retries: @max_retries
+            timeout: @timeout, headers: @headers, max_retries: @max_retries, raw_query: @raw_query
           }
           self.class.new(**members, **changes)
         end

@@ -122,6 +122,35 @@ class _FakePetApi implements PetApiInterface {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
+/// Records the URL and the body of every request and answers each with an
+/// empty list.
+class _UrlRecordingApiClient implements ApiClient {
+  final List<String> urls = [];
+  final List<Object?> bodies = [];
+
+  @override
+  Future<ApiHttpResponse> sendRequest(
+    String method,
+    String url,
+    Map<String, String> headers,
+    Object? body, {
+    bool noRedirect = false,
+    int? timeout,
+    bool noDefaultHeaders = false,
+  }) async {
+    urls.add(url);
+    bodies.add(body);
+    return ApiHttpResponse(
+      statusCode: 200,
+      body: '[]',
+      headers: {'content-type': 'application/json'},
+    );
+  }
+}
+
+/// The query of [url] as sent: the text after `?`, not decoded.
+String _querySent(String url) => url.substring(url.indexOf('?') + 1);
+
 /// Code under test: it takes the group interface, never the generated class.
 Future<Pet> _lookUp(PetApiInterface group, int petId) =>
     group.getPetById(petId, null, null);
@@ -3258,6 +3287,108 @@ void main() {
             GetMultiServerPetInfoServerChannel.IT_S,
           ).getUrl(),
           equals("https://us.mirror.example.com/it's/v1"),
+        );
+      },
+    );
+  });
+
+  group('per-call raw query', () {
+    PetApi recordingApi(_UrlRecordingApiClient client) => PetApi(
+      apiClient: client,
+      config: ConfigurationBuilder().baseUrl('http://localhost').build(),
+    );
+
+    test(
+      'bhv misc 083 a raw query is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written',
+      () async {
+        final client = _UrlRecordingApiClient();
+
+        await recordingApi(client).findPetsByStatus(
+          const FindPetsByStatusOptions(
+            status: 'sold',
+            rawQuery: 'a=1&a=2&b=%20x%2B&c=%7E',
+          ),
+        );
+
+        expect(
+          _querySent(client.urls.single),
+          equals('status=sold&a=1&a=2&b=%20x%2B&c=%7E'),
+        );
+      },
+    );
+
+    test(
+      'bhv options 800 a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message',
+      () async {
+        for (final rawQuery in ['a b', 'a#b', '%zz', 'caf\u00e9']) {
+          final client = _UrlRecordingApiClient();
+
+          await expectLater(
+            recordingApi(client).findPetsByStatus(
+              FindPetsByStatusOptions(status: 'sold', rawQuery: rawQuery),
+            ),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                'Invalid raw query: must hold only URL query characters and complete percent-encodings',
+              ),
+            ),
+          );
+          expect(client.urls, isEmpty);
+        }
+      },
+    );
+
+    test(
+      'bhv options 801 a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing',
+      () async {
+        final client = _UrlRecordingApiClient();
+        final api = recordingApi(client);
+
+        await api.findPetsByStatus(
+          const FindPetsByStatusOptions(rawQuery: 'a=1'),
+        );
+        await api.findPetsByStatus(
+          const FindPetsByStatusOptions(status: 'sold', rawQuery: ''),
+        );
+
+        expect(_querySent(client.urls[0]), equals('a=1'));
+        expect(_querySent(client.urls[1]), equals('status=sold'));
+      },
+    );
+  });
+
+  group('binary uploads', () {
+    test(
+      'bhv misc 217 a binary upload accepts in-memory bytes and a stream as input without writing a temporary file',
+      () async {
+        final client = _UrlRecordingApiClient();
+        final api = PetApi(
+          apiClient: client,
+          config: ConfigurationBuilder().baseUrl('http://localhost').build(),
+        );
+
+        await api.setPetAvatar(1, BodySource.of([1, 2, 3]), null);
+        await api.setPetAvatar(
+          1,
+          BodySource.once(Stream<List<int>>.value([4, 5, 6])),
+          null,
+        );
+
+        final sent = [
+          for (final body in client.bodies)
+            await (body! as BodySource)
+                .open()
+                .expand((chunk) => chunk)
+                .toList(),
+        ];
+        expect(
+          sent,
+          equals([
+            [1, 2, 3],
+            [4, 5, 6],
+          ]),
         );
       },
     );

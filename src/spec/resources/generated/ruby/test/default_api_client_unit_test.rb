@@ -58,10 +58,6 @@ describe 'DefaultApiClientUnit' do
     end
   end
 
-  it 'bhv_misc_083 a query supplied as raw text keeps its repeated keys, values and existing percent-encodings exactly as written' do
-    _(sent_query('tag=a&tag=b&q=x%20y%2Bz')).must_equal 'tag=a&tag=b&q=x%20y%2Bz'
-  end
-
   it 'bhv_misc_095 a response body with bytes invalid in its charset decodes with each bad byte replaced by U+FFFD' do
     client = Petstore::Client::DefaultApiClient.new
     _(client.send(:decode_text_body, "a\xFFb".b, 'text/plain; charset=utf-8')).must_equal 'a�b'
@@ -2950,24 +2946,43 @@ describe 'DefaultApiClientUnit' do
     _(envs.length).must_equal 5
   end
 
-  it 'bhv_misc_173 a request body is refused across an https to http redirect when the body is not empty' do
+  # Sends a POST with +body+ to https://localhost/start, which answers 307 to
+  # http://localhost/plain, which answers 200; returns the outcome (the
+  # response or the error raised) and the requests sent.
+  def downgrade_redirect_probe(body)
     envs = []
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       10.times do
-        stub.post('/items') do |env|
+        stub.post('/start') do |env|
           envs << env
-          [307, { 'location' => 'http://insecure.example.com/items' }, '']
+          [307, { 'location' => 'http://localhost/plain' }, '']
+        end
+        stub.post('/plain') do |env|
+          envs << env
+          [200, {}, '']
         end
       end
     end
-    transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
-    client = Petstore::Client::DefaultApiClient.new(transport)
+    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.follow_redirects(true).build)
+    outcome = nil
     client.stub(:build_connection, stub_connection(stubs)) do
-      assert_raises(Petstore::Client::Errors::ApiError) do
-        client.send_request(:POST, 'https://localhost/items', {}, 'payload')
+      outcome = begin
+        client.send_request(:POST, 'https://localhost/start', {}, body)
+      rescue Petstore::Client::Errors::ApiError => e
+        e
       end
     end
+    [outcome, envs]
+  end
 
+  it 'bhv_misc_173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty' do
+    outcome, envs = downgrade_redirect_probe(nil)
+    _(outcome.status_code).must_equal 200
+    _(envs.length).must_equal 2
+
+    refused, envs = downgrade_redirect_probe('payload')
+    _(refused).must_be_kind_of Petstore::Client::Errors::ApiError
+    _(refused.message).must_match(/\ARefusing to replay request body across HTTPS->HTTP redirect/)
     _(envs.length).must_equal 1
   end
 
@@ -3390,12 +3405,13 @@ describe 'DefaultApiClientUnit' do
     _(delays.first).must_equal 0.375
   end
 
-  it 'bhv_retries_032 never retries a stream body' do
-    outcome, envs, delays = run_retry_probe(verb: :post, body: Petstore::Client::BodySource.once(StringIO.new('payload'))) { [503, {}, 'busy'] }
+  it 'bhv_retries_032 a stream body is never retried' do
+    options = Petstore::Client::TransportOptions.builder.max_retries(2).build
+    body = Petstore::Client::BodySource.once(StringIO.new('payload'))
+    outcome, envs, = run_retry_probe(options: options, verb: :post, body: body) { [503, {}, 'busy'] }
 
     _(outcome.status_code).must_equal 503
     _(envs.length).must_equal 1
-    _(delays).must_be_empty
   end
 
   it 'bhv_retries_039 sends every retry as a fresh request with the same authentication headers' do

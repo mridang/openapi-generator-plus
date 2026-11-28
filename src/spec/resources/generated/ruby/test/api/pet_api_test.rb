@@ -188,6 +188,40 @@ describe Petstore::Client::Api::PetApi do
     end
   end
 
+  describe '#find_pets_by_status raw query' do
+    def raw_query_api(client)
+      config = Petstore::Client::Configuration.new(base_url: 'http://localhost', default_headers: {})
+      Petstore::Client::Api::PetApi.new(client, config)
+    end
+
+    it 'bhv_misc_083 a raw query is appended after the encoded query parameters exactly as written' do
+      client = RecordingPetClient.new(body: '[]')
+      options = Petstore::Client::Api::Options::FindPetsByStatusOptions.new(status: 'sold', raw_query: 'a=1&a=2&b=%20x%2B&c=%7E')
+      raw_query_api(client).find_pets_by_status(options)
+      _(client.url.partition('?').last).must_equal 'status=sold&a=1&a=2&b=%20x%2B&c=%7E'
+    end
+
+    it 'bhv_options_800 a raw query with a character not allowed in a URL query is refused before any request' do
+      ['a b', 'a#b', '%zz', "caf\u00e9"].each_case do |raw_query|
+        client = RecordingPetClient.new(body: '[]')
+        options = Petstore::Client::Api::Options::FindPetsByStatusOptions.new(raw_query: raw_query)
+        error = assert_raises(ArgumentError) { raw_query_api(client).find_pets_by_status(options) }
+        _(error.message).must_equal 'Invalid raw query: must hold only URL query characters and complete percent-encodings'
+        _(client.calls).must_equal 0
+      end
+    end
+
+    it 'bhv_options_801 a raw query starts the query and an empty raw query adds nothing' do
+      client = RecordingPetClient.new(body: '[]')
+      api = raw_query_api(client)
+      api.find_pets_by_status(Petstore::Client::Api::Options::FindPetsByStatusOptions.new(raw_query: 'a=1'))
+      _(client.url.partition('?').last).must_equal 'a=1'
+
+      api.find_pets_by_status(Petstore::Client::Api::Options::FindPetsByStatusOptions.new(status: 'sold', raw_query: ''))
+      _(client.url.partition('?').last).must_equal 'status=sold'
+    end
+  end
+
   describe '#find_pets_by_status explicit empty status' do
     it 'bhv_operations_040 sends an explicit empty status as a status key in the query' do
       api, server, thread, captured = capture_wire_request('[]')

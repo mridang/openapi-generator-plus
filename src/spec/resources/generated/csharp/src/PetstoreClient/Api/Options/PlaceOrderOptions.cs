@@ -33,4 +33,11 @@ public sealed class PlaceOrderOptions
     /// When null the transport's setting applies.
     /// </summary>
     public int? MaxRetries { get; init; }
+
+    /// <summary>
+    /// Query text appended after the encoded query parameters exactly as written, for a
+    /// parameter the specification does not declare. It may hold only URL query characters
+    /// and complete percent-encodings.
+    /// </summary>
+    public string? RawQuery { get; init; }
 }

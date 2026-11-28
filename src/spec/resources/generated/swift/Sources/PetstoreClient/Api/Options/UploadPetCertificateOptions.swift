@@ -12,13 +12,19 @@ public struct UploadPetCertificateOptions: Sendable {
   /// Per-call retry limit. Replaces the transport's `maxRetries` for this
   /// call; 0 turns retries off and nil keeps the transport's value.
   public let maxRetries: Int?
+  /// Query text appended after the encoded query parameters exactly as
+  /// written, for a parameter the specification does not declare. It may hold
+  /// only URL query characters and complete percent-encodings.
+  public let rawQuery: String?
 
   public init(
-    file: Data, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil
+    file: Data, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil,
+    rawQuery: String? = nil
   ) {
     self.file = file
     self.timeout = timeout
     self.headers = headers
     self.maxRetries = maxRetries
+    self.rawQuery = rawQuery
   }
 }

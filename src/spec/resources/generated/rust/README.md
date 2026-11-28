@@ -308,11 +308,12 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 
 Every operation takes an `options` argument (`Option<&...Options>`), including an
 operation with no parameters and no security. Besides the operation's own
-optional parameters it carries three settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
+optional parameters it carries four settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
 refused with `ConfigurationError::InvalidTimeout`), `max_retries(u32)` replaces
-its retry budget (`0` turns retries off) and `header(name, value)` adds a header
+its retry budget (`0` turns retries off), `header(name, value)` adds a header
 that wins over the client's default headers and the operation's header
-parameters. Authentication headers are applied after it.
+parameters, and `raw_query(&str)` sets query text for the call. Authentication headers are applied after the headers.
+`raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ### Hooks and telemetry
 

@@ -1081,7 +1081,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                        302, 307 and 308 would carry the body to the HTTP target,
                        so a body on any of them is refused. */
                     bool preservesBody = redirectStatus != 303;
-                    if (isDowngrade && preservesBody && currentBody != null)
+                    if (isDowngrade && preservesBody && !IsEmptyBody(currentBody))
                     {
                         /* T-D2: refuse to replay a body that was sent over TLS
                            in cleartext to a downgraded HTTP target. Raise a
@@ -1773,6 +1773,17 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>The response and content headers as a lower-cased map with comma-joined values.</summary>
+    /// <summary>Whether a request body carries nothing: absent, an empty string, an empty byte array or a body source of length zero.</summary>
+    private static bool IsEmptyBody(object? body) =>
+        body switch
+        {
+            null => true,
+            string text => text.Length == 0,
+            byte[] bytes => bytes.Length == 0,
+            BodySource source => source.Length == 0,
+            _ => false,
+        };
+
     private static Dictionary<string, string> CollectHeaders(HttpResponseMessage response)
     {
         Dictionary<string, string> responseHeaders = [];

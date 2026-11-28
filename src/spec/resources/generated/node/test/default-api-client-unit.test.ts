@@ -3287,27 +3287,6 @@ describe("request header and byte body handling", () => {
 
     expect(seenHeaders["Content-Type"]).toBe("application/json");
   });
-  it("bhv misc 217 sends a plain Uint8Array body as raw bytes, not multipart", async () => {
-    let seenBody: unknown;
-    let seenHeaders: Record<string, string> = {};
-    global.fetch = (async (
-      _url: unknown,
-      init: { body: unknown; headers: Record<string, string> },
-    ) => {
-      seenBody = init.body;
-      seenHeaders = init.headers;
-      return new Response("{}", { status: 200 });
-    }) as unknown as typeof fetch;
-    const client = new DefaultApiClient();
-    await client.sendRequest(
-      "PUT",
-      "http://api.example/x",
-      { "Content-Type": "image/png" },
-      new Uint8Array([1, 2, 3]) as unknown as Buffer,
-    );
-    expect(Buffer.from(seenBody as Uint8Array)).toEqual(Buffer.from([1, 2, 3]));
-    expect(seenHeaders["Content-Type"]).toBe("image/png");
-  });
 });
 
 /*
@@ -4325,11 +4304,13 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
   it("bhv retries 032 a stream body is never retried", async () => {
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
-        controller.enqueue(new Uint8Array([1, 2, 3]));
+        controller.enqueue(new TextEncoder().encode("payload"));
         controller.close();
       },
     });
-    const response = await clientPlaying([reply(503), reply(200)]).sendRequest(
+    const response = await clientPlaying([reply(503)], (builder) =>
+      builder.maxRetries(2),
+    ).sendRequest(
       "POST",
       "http://api.example/items",
       {},
@@ -4992,14 +4973,34 @@ describe("automatic retries misc behaviours", () => {
   ): string | undefined =>
     Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1];
 
-  it("bhv misc 173 a streamed body is refused across an https to http redirect when the body is not empty", async () => {
-    const client = playing(
+  it("bhv misc 173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused", async () => {
+    const emptyClient = playing(
       [reply(307, { Location: "http://api.example/plain" }), reply(200)],
       (builder) => builder.followRedirects(true),
     );
-    await expect(
-      client.sendRequest("POST", "https://api.example/items", {}, "payload"),
-    ).rejects.toThrow("Refusing to replay request body");
+    const response = await emptyClient.sendRequest(
+      "POST",
+      "https://api.example/start",
+      {},
+      "",
+    );
+    expect(response.statusCode).toBe(200);
+    expect(calls).toHaveLength(2);
+
+    calls = [];
+    const fullClient = playing(
+      [reply(307, { Location: "http://api.example/plain" }), reply(200)],
+      (builder) => builder.followRedirects(true),
+    );
+    const error = await fullClient
+      .sendRequest("POST", "https://api.example/start", {}, "payload")
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(
+      (error as ApiError).message.startsWith(
+        "Refusing to replay request body across HTTPS->HTTP redirect",
+      ),
+    ).toBe(true);
     expect(calls).toHaveLength(1);
   });
 

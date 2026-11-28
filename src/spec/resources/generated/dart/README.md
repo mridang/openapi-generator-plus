@@ -267,10 +267,14 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 Every operation takes an options object as its trailing argument (`null` when
 you set nothing), also an operation with no parameters of its own. It carries
-three fields for that call only: `timeout` (end-to-end, in milliseconds,
+four fields for that call only: `timeout` (end-to-end, in milliseconds,
 replacing the transport's), `headers` (a header already set, in any case, is
-replaced) and `maxRetries` (replacing the transport's; `0` turns retries off).
-A negative `timeout` or `maxRetries` is refused with an `ArgumentError`.
+replaced), `maxRetries` (replacing the transport's; `0` turns retries off) and
+`rawQuery`. A negative `timeout` or `maxRetries` is refused with an
+`ArgumentError`. `rawQuery` appends query text after the encoded query
+parameters exactly as written, for a parameter the specification does not
+declare; it may hold only URL query characters and complete percent-encodings,
+and anything else is refused before the request is sent.
 
 ```dart file
 import 'package:petstore_client/petstore_client.dart';

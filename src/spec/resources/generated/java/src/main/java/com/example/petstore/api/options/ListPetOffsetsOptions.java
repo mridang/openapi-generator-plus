@@ -10,6 +10,7 @@ public final class ListPetOffsetsOptions {
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
   @Nullable private Map<String, String> headers;
+  @Nullable private String rawQuery;
 
   /** Creates an options instance with the required parameters. */
   public ListPetOffsetsOptions() {}
@@ -66,7 +67,8 @@ public final class ListPetOffsetsOptions {
 
   /**
    * Returns an independent copy of these options: the same value for every parameter, the same
-   * timeout, retry count and headers. A paged list uses it to send each page with its own cursor.
+   * timeout, retry count, headers and raw query. A paged list uses it to send each page with its
+   * own cursor.
    *
    * @return the copy
    */
@@ -77,6 +79,7 @@ public final class ListPetOffsetsOptions {
     copy.timeout = timeout;
     copy.maxRetries = maxRetries;
     copy.headers = headers == null ? null : java.util.Map.copyOf(headers);
+    copy.rawQuery = rawQuery;
     return copy;
   }
 
@@ -155,5 +158,63 @@ public final class ListPetOffsetsOptions {
   @Nullable
   public Map<String, String> headers() {
     return headers;
+  }
+
+  /**
+   * Query text appended after the encoded query parameters exactly as written, for a parameter the
+   * specification does not declare. It may hold only URL query characters and complete
+   * percent-encodings.
+   *
+   * @param rawQuery the query text to append, or {@code null} (or empty) to append nothing
+   * @return this options instance for chaining
+   * @throws IllegalArgumentException if {@code rawQuery} holds a character that is not allowed in a
+   *     URL query or an incomplete percent-encoding
+   */
+  public ListPetOffsetsOptions rawQuery(@Nullable String rawQuery) {
+    if (rawQuery != null && !isRawQuery(rawQuery)) {
+      throw new IllegalArgumentException(
+          "Invalid raw query: must hold only URL query characters and complete percent-encodings");
+    }
+    this.rawQuery = rawQuery;
+    return this;
+  }
+
+  /**
+   * Returns the per-call raw query.
+   *
+   * @return the raw query, or {@code null} when none was set
+   */
+  @Nullable
+  public String rawQuery() {
+    return rawQuery;
+  }
+
+  /* RFC 3986 query characters: ASCII letters, digits, -._~, !$&'()*+,;=, :@/? and a percent
+   * sign followed by exactly two hex digits. */
+  private static boolean isRawQuery(String value) {
+    int i = 0;
+    while (i < value.length()) {
+      char c = value.charAt(i);
+      if (c == '%') {
+        if (i + 2 >= value.length()
+            || !isHexDigit(value.charAt(i + 1))
+            || !isHexDigit(value.charAt(i + 2))) {
+          return false;
+        }
+        i += 3;
+      } else if ((c >= 'a' && c <= 'z')
+          || (c >= 'A' && c <= 'Z')
+          || (c >= '0' && c <= '9')
+          || "-._~!$&'()*+,;=:@/?".indexOf(c) >= 0) {
+        i++;
+      } else {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static boolean isHexDigit(char c) {
+    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
   }
 }

@@ -175,7 +175,8 @@ public class BaseApiTest {
           null,
           null,
           "echo_operation",
-          urlTemplate);
+          urlTemplate,
+          null);
     }
 
     com.example.petstore.ApiResult<JsonNode> timed(
@@ -196,7 +197,8 @@ public class BaseApiTest {
           null,
           null,
           "echo_operation",
-          "/echo");
+          "/echo",
+          null);
     }
 
     SseStream<String> events(
@@ -218,6 +220,7 @@ public class BaseApiTest {
           "/items/events",
           null,
           null,
+          null,
           streamOptions);
     }
 
@@ -236,7 +239,8 @@ public class BaseApiTest {
           null,
           null,
           "download_operation",
-          path);
+          path,
+          null);
     }
 
     <T> com.example.petstore.ApiResult<T> callForResult(
@@ -465,18 +469,24 @@ public class BaseApiTest {
     }
 
     @Test
-    @DisplayName("a stream body is not replayed, but the token is still dropped")
+    @DisplayName(
+        "bhvRetries045 a streamed request body is sent only once: after a 401 that invalidates the"
+            + " token, the request is not replayed")
     void bhvRetries045StreamBodyIsNotReplayed() {
-      var client = new ScriptedApiClient(401, 200);
+      var client = new ScriptedApiClient(401);
       var auth = new RotatingTokenAuthenticator(true);
-      assertThrowsExactly(
-          UnauthorizedException.class,
-          () ->
-              callWith(
-                  client,
-                  auth,
-                  new java.io.ByteArrayInputStream(new byte[] {1, 2}),
-                  "application/octet-stream"));
+      UnauthorizedException refused =
+          assertThrowsExactly(
+              UnauthorizedException.class,
+              () ->
+                  callWith(
+                      client,
+                      auth,
+                      BodySource.once(
+                          new java.io.ByteArrayInputStream(
+                              "payload".getBytes(java.nio.charset.StandardCharsets.UTF_8))),
+                      "application/octet-stream"));
+      assertEquals(401, refused.getStatusCode());
       assertEquals(1, client.sentHeaders.size());
       assertEquals(1, auth.invalidations);
     }
@@ -4350,34 +4360,22 @@ public class BaseApiTest {
   }
 
   @Test
-  @DisplayName("bhvMisc217 a binary upload sends in-memory bytes and a body source as given")
-  void bhvMisc217ABinaryUploadSendsBytesAndABodySourceAsGiven() throws ApiException {
-    byte[] png = new byte[] {(byte) 0x89, 'P', 'N', 'G'};
+  @DisplayName(
+      "bhvMisc217 a binary upload accepts in-memory bytes and a stream as input without writing a"
+          + " temporary file")
+  void bhvMisc217ABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutATemporaryFile()
+      throws Exception {
     var client = new CapturingApiClient();
-    var testApi = new TestableApi(client, "http://localhost");
-    testApi.call(
-        "PUT",
-        "/x",
-        new HashMap<>(),
-        new HashMap<>(),
-        png,
-        new String[] {"application/json"},
-        "image/png",
-        null,
-        null);
-    assertArrayEquals(png, (byte[]) client.capturedBody);
-    BodySource source = BodySource.once(new java.io.ByteArrayInputStream(png));
-    testApi.call(
-        "PUT",
-        "/x",
-        new HashMap<>(),
-        new HashMap<>(),
-        source,
-        new String[] {"application/json"},
-        "image/png",
-        null,
-        null);
-    assertSame(source, client.capturedBody);
+    var petApi = new PetApi(client, new Configuration("http://localhost", Map.of()));
+    petApi.setPetAvatar(1L, BodySource.of(new byte[] {1, 2, 3}));
+    try (java.io.InputStream sent = ((BodySource) client.capturedBody).open()) {
+      assertArrayEquals(new byte[] {1, 2, 3}, sent.readAllBytes());
+    }
+    petApi.setPetAvatar(
+        1L, BodySource.once(new java.io.ByteArrayInputStream(new byte[] {4, 5, 6})));
+    try (java.io.InputStream sent = ((BodySource) client.capturedBody).open()) {
+      assertArrayEquals(new byte[] {4, 5, 6}, sent.readAllBytes());
+    }
   }
 
   @Test

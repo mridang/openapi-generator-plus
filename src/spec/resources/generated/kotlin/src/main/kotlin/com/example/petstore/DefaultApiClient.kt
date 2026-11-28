@@ -480,8 +480,9 @@ class DefaultApiClient internal constructor(
                     // downgrade. 301, 302, 307 and 308 would carry the body to the
                     // plain-HTTP hop (303 drops it), so a TLS-protected payload
                     // (POST/PUT body) must not be silently re-sent in cleartext.
+                    // An empty body carries nothing and follows the redirect.
                     if (hop.response.status.value in setOf(301, 302, 307, 308) &&
-                        currentBody != null &&
+                        !isEmptyBody(currentBody) &&
                         "https".equals(originalUri.scheme, ignoreCase = true) &&
                         "http".equals(redirectUri.scheme, ignoreCase = true)
                     ) {
@@ -820,6 +821,16 @@ class DefaultApiClient internal constructor(
             }
         }
     }
+
+    // A body that sends no bytes: none, an empty string or byte array, or a source of length 0.
+    private fun isEmptyBody(body: Any?): Boolean =
+        when (body) {
+            null -> true
+            is String -> body.isEmpty()
+            is ByteArray -> body.isEmpty()
+            is BodySource -> body.length() == 0L
+            else -> false
+        }
 
     private fun appendFormField(
         parts: MultipartWriter,

@@ -102,12 +102,6 @@ describe("ValueSerializer", () => {
   });
 
   describe("query location", () => {
-    test("bhvMisc083 a query supplied as raw text keeps its repeated keys, values and percent-encodings as written", () => {
-      expect(
-        ValueSerializer.encodeQueryAllowingReserved("a=1&a=2&b=%20x"),
-      ).toBe("a=1&a=2&b=%20x");
-    });
-
     test("bhv langnode 168 a null value returns undefined", () => {
       expect(
         ValueSerializer.serialize(null, "query", "string"),

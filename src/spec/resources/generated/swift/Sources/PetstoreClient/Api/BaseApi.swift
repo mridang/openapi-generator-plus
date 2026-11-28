@@ -159,6 +159,9 @@ public class BaseApi: @unchecked Sendable {
     /// Per-call retry limit, from the operation's options; nil keeps the
     /// transport's own and 0 turns retries off.
     var maxRetries: Int? = nil
+    /// Per-call raw query, from the operation's options: appended verbatim
+    /// after the encoded query; nil or empty adds nothing.
+    var rawQuery: String? = nil
     /// The error factories of the error schemas the operation declares, by
     /// declared status (`404`, `4XX`, `default`); nil for an operation that
     /// declares none, which then gets the plain status error.
@@ -271,13 +274,67 @@ public class BaseApi: @unchecked Sendable {
   }
 
   /// Checks the per-call options before any request is built.
-  private static func validatePerCall(timeout: Int?, maxRetries: Int?) throws {
+  private static func validatePerCall(timeout: Int?, maxRetries: Int?, rawQuery: String?) throws {
     if let timeout = timeout, timeout <= 0 {
       throw ConfigurationError.invalidTimeout(timeout)
     }
     if let maxRetries = maxRetries, maxRetries < 0 {
       throw ConfigurationError.invalidArgument("maxRetries must not be negative: \(maxRetries)")
     }
+    if let rawQuery = rawQuery, !isRawQuery(rawQuery) {
+      throw ConfigurationError.invalidRawQuery
+    }
+  }
+
+  /// The characters RFC 3986 allows in a query besides a percent-encoding:
+  /// unreserved, sub-delims, `:`, `@`, `/` and `?`.
+  private static let rawQueryCharacters: Set<UInt8> = Set(
+    Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$&'()*+,;=:@/?".utf8))
+
+  /// Whether a raw query holds only URL query characters and complete
+  /// percent-encodings (`%` and two hex digits).
+  static func isRawQuery(_ rawQuery: String) -> Bool {
+    let bytes = Array(rawQuery.utf8)
+    var index = 0
+    while index < bytes.count {
+      let byte = bytes[index]
+      if byte == UInt8(ascii: "%") {
+        guard index + 2 < bytes.count, isHexDigit(bytes[index + 1]), isHexDigit(bytes[index + 2])
+        else {
+          return false
+        }
+        index += 3
+        continue
+      }
+      if !rawQueryCharacters.contains(byte) {
+        return false
+      }
+      index += 1
+    }
+    return true
+  }
+
+  private static func isHexDigit(_ byte: UInt8) -> Bool {
+    switch byte {
+    case UInt8(ascii: "0")...UInt8(ascii: "9"), UInt8(ascii: "a")...UInt8(ascii: "f"),
+      UInt8(ascii: "A")...UInt8(ascii: "F"):
+      return true
+    default:
+      return false
+    }
+  }
+
+  /// The URL with the raw query appended verbatim: after `&` when the URL
+  /// already has a non-empty query, after `?` otherwise. Nil or empty adds
+  /// nothing.
+  static func appendRawQuery(_ url: String, _ rawQuery: String?) -> String {
+    guard let rawQuery = rawQuery, !rawQuery.isEmpty else {
+      return url
+    }
+    guard let mark = url.firstIndex(of: "?") else {
+      return url + "?" + rawQuery
+    }
+    return url.index(after: mark) == url.endIndex ? url + rawQuery : url + "&" + rawQuery
   }
 
   /// Invoke an API operation and return the raw response, handling URL
@@ -303,7 +360,8 @@ public class BaseApi: @unchecked Sendable {
   private func invokeAPIWithPath(_ params: InvokeAPIParams, run: CallRun) async throws -> (
     response: ApiHttpResponse, requestPath: String
   ) {
-    try Self.validatePerCall(timeout: params.timeout, maxRetries: params.maxRetries)
+    try Self.validatePerCall(
+      timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
     let call = try await prepareCall(params, run: run)
     var headers = call.headers
     let requestURL = call.url
@@ -490,6 +548,8 @@ public class BaseApi: @unchecked Sendable {
     if !queryString.isEmpty {
       requestURL = requestURL + "?" + queryString
     }
+    /* The per-call raw query goes after everything the SDK encoded, as written. */
+    requestURL = Self.appendRawQuery(requestURL, params.rawQuery)
 
     /* Select headers */
     let isMultipart = params.contentType.lowercased().hasPrefix("multipart/")
@@ -600,7 +660,8 @@ public class BaseApi: @unchecked Sendable {
   private func openStream(_ params: InvokeAPIParams, run: CallRun) async throws -> ApiResult<
     ByteStream
   > {
-    try Self.validatePerCall(timeout: params.timeout, maxRetries: params.maxRetries)
+    try Self.validatePerCall(
+      timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
     let call = try await prepareCall(params, run: run)
     var headers = call.headers
     var response = try await sendStream(call, headers: headers, params: params)

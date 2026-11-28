@@ -255,7 +255,7 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 
 ### Per-call options
 
-Every operation takes an optional `options` argument, an Options object that also carries three settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name) and `max_retries` (at least 0; `0` turns retrying off). `None` keeps the client's setting.
+Every operation takes an optional `options` argument, an Options object that also carries four settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```python file
 from petstore_client.api.options import GetDefaultsOptions
@@ -265,7 +265,7 @@ async def call(client: Client) -> object:
     return await client.store.get_defaults(options=GetDefaultsOptions(timeout=2000, max_retries=0))
 ```
 
-A custom `ApiClient` owns its own timeout, so only the headers and the retry budget reach it.
+A custom `ApiClient` owns its own timeout, so only the headers, the retry budget and the raw query reach it.
 
 ### Errors
 

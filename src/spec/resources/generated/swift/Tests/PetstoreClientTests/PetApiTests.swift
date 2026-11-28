@@ -2107,18 +2107,106 @@ final class PetApiTests {
     #expect(result.rawBody.isEmpty)
   }
 
-  /* A binary upload sends the in-memory bytes it is given. */
-  @Test func testBhvMisc217ABinaryUploadSendsTheInMemoryBytesItIsGiven() async throws {
+  /* A binary upload accepts in-memory bytes and a stream as input without writing a temporary file. */
+  @Test func testBhvMisc217ABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutATemporaryFile()
+    async throws
+  {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
-    mockClient.responseBody = "{}"
-    mockClient.responseHeaders = ["Content-Type": "application/json"]
-    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    mockClient.responseBody = ""
+    let config = ConfigurationBuilder().baseURL("http://localhost").build()
     let api = PetApi(apiClient: mockClient, config: config)
-    _ = try await api.uploadPetDocument(
-      petId: 1, options: UploadPetDocumentOptions(file: Data("document-bytes".utf8)))
-    let sent = mockClient.lastBody ?? Data()
-    #expect(sent.range(of: Data("document-bytes".utf8)) != nil)
+
+    try await api.setPetAvatar(petId: 1, body: BodySource.of(Data([1, 2, 3])))
+    #expect(mockClient.lastBody == Data([1, 2, 3]))
+
+    try await api.setPetAvatar(petId: 1, body: BodySource.once(InputStream(data: Data([4, 5, 6]))))
+    #expect(mockClient.lastBody == Data([4, 5, 6]))
+  }
+
+  /* A stream body is never retried. */
+  @Test func testBhvRetries032StreamBodyIsNeverRetried() async throws {
+    let server = try scriptedServer { _ in (Data(), 503, ["Retry-After": "0"]) }
+    defer { server.stop() }
+    let transport = try TransportOptionsBuilder().maxRetries(2).build()
+    let api = PetApi(
+      apiClient: try DefaultApiClient(transportOptions: transport),
+      config: ConfigurationBuilder().baseURL(server.origin).build())
+    let error = await #expect(throws: ApiError.self) {
+      try await api.setPetAvatar(
+        petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
+    }
+    #expect(error?.statusCode == 503)
+    #expect(server.requests.count == 1)
+  }
+
+  /* A streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed. */
+  @Test func testBhvRetries045AStreamedBodyIsSentOnceAfterAnUnauthorizedResponse() async throws {
+    let server = try scriptedServer { _ in (Data(), 401, [:]) }
+    defer { server.stop() }
+    let transport = try TransportOptionsBuilder().maxRetries(2).build()
+    let api = PetApi(
+      apiClient: try DefaultApiClient(transportOptions: transport),
+      config: ConfigurationBuilder().baseURL(server.origin).build(),
+      authenticator: TokenDroppingAuth())
+    let error = await #expect(throws: ApiError.self) {
+      try await api.setPetAvatar(
+        petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
+    }
+    #expect(error?.statusCode == 401)
+    #expect(server.requests.count == 1)
+  }
+
+  /// The query a raw-query call sent: the text after `?` of the URL the fake received.
+  private func querySent(_ mockClient: MockApiClient) -> String? {
+    guard let mark = mockClient.lastURL.firstIndex(of: "?") else { return nil }
+    return String(mockClient.lastURL[mockClient.lastURL.index(after: mark)...])
+  }
+
+  private func rawQueryApi() -> (PetApi, MockApiClient) {
+    let mockClient = MockApiClient()
+    mockClient.responseStatusCode = 200
+    mockClient.responseBody = "[]"
+    let config = ConfigurationBuilder().baseURL("http://localhost").build()
+    return (PetApi(apiClient: mockClient, config: config), mockClient)
+  }
+
+  /* A raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written. */
+  @Test func testBhvMisc083ARawQueryIsAppendedAfterTheEncodedQueryParametersExactlyAsWritten()
+    async throws
+  {
+    let (api, mockClient) = rawQueryApi()
+    _ = try await api.findPetsByStatus(
+      options: FindPetsByStatusOptions(status: "sold", rawQuery: "a=1&a=2&b=%20x%2B&c=%7E"))
+    #expect(querySent(mockClient) == "status=sold&a=1&a=2&b=%20x%2B&c=%7E")
+  }
+
+  /* A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. */
+  @Test(arguments: ["a b", "a#b", "%zz", "caf\u{00E9}"])
+  func testBhvOptions800ARawQueryWithACharacterNotAllowedInAQueryIsRefusedBeforeAnyRequest(
+    rawQuery: String
+  ) async throws {
+    let (api, mockClient) = rawQueryApi()
+    let error = await #expect(throws: ConfigurationError.self) {
+      _ = try await api.findPetsByStatus(
+        options: FindPetsByStatusOptions(status: "sold", rawQuery: rawQuery))
+    }
+    #expect(
+      error?.localizedDescription
+        == "Invalid raw query: must hold only URL query characters and complete percent-encodings")
+    #expect(mockClient.lastURL.isEmpty)
+  }
+
+  /* A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing. */
+  @Test func testBhvOptions801ARawQueryStartsAnEmptyQueryAndAnEmptyRawQueryAddsNothing()
+    async throws
+  {
+    let (api, mockClient) = rawQueryApi()
+    _ = try await api.findPetsByStatus(options: FindPetsByStatusOptions(rawQuery: "a=1"))
+    #expect(querySent(mockClient) == "a=1")
+    _ = try await api.findPetsByStatus(
+      options: FindPetsByStatusOptions(status: "sold", rawQuery: ""))
+    #expect(querySent(mockClient) == "status=sold")
   }
 
   /* An operation with several servers sends its request to the server chosen for that operation. */
@@ -2245,6 +2333,41 @@ private final class SchemeCredentialAuthenticator: BaseAuthenticator, @unchecked
   }
 }
 
+/// Every byte a body source sends: the bytes of a replayable source, or what a
+/// single-use source's stream yields when read to its end.
+private func sentBytes(_ source: BodySource) throws -> Data? {
+  let opened = try source.open()
+  if let data = opened.data {
+    return data
+  }
+  guard let stream = opened.stream else { return nil }
+  stream.open()
+  defer { stream.close() }
+  var collected = Data()
+  var buffer = [UInt8](repeating: 0, count: 4096)
+  while true {
+    let read = stream.read(&buffer, maxLength: buffer.count)
+    if read <= 0 { break }
+    collected.append(buffer, count: read)
+  }
+  return collected
+}
+
+/// An authenticator that drops its token on a 401 and hands out a new one.
+private final class TokenDroppingAuth: BaseAuthenticator, AccessTokenInvalidating,
+  @unchecked Sendable
+{
+  private var generation = 1
+
+  func invalidateAccessToken() {
+    generation += 1
+  }
+  override func host() -> String { return "" }
+  override func authHeaders() async -> [String: String] {
+    return ["Authorization": "Bearer t\(generation)"]
+  }
+}
+
 private final class MockApiClient: ApiClient, @unchecked Sendable {
   var lastMethod: String = ""
   var lastURL: String = ""
@@ -2270,7 +2393,7 @@ private final class MockApiClient: ApiClient, @unchecked Sendable {
     lastMethod = method
     lastURL = url
     lastHeaders = headers
-    lastBody = body as? Data ?? (body as? BodySource).flatMap { try? $0.open().data }
+    lastBody = body as? Data ?? (body as? BodySource).flatMap { try? sentBytes($0) }
     return ApiHttpResponse(
       statusCode: responseStatusCode,
       body: responseBody,

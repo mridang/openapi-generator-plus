@@ -1865,6 +1865,7 @@ class PetApiTest {
 
   private static final class UrlRecording implements ApiClient {
     @javax.annotation.Nullable String capturedUrl;
+    @javax.annotation.Nullable String sentUrl;
     @javax.annotation.Nullable String capturedBody;
     java.util.Map<String, String> capturedHeaders = new HashMap<>();
     private final String responseBody;
@@ -1879,6 +1880,7 @@ class PetApiTest {
         String url,
         java.util.Map<String, String> headers,
         @javax.annotation.Nullable Object body) {
+      this.sentUrl = url;
       this.capturedUrl = java.net.URLDecoder.decode(url, StandardCharsets.UTF_8);
       this.capturedBody = body == null ? null : String.valueOf(body);
       this.capturedHeaders = headers;
@@ -1909,6 +1911,54 @@ class PetApiTest {
         new FindPetsByStatusOptions().n2ndPage(2).filter(Map.of("owner", "ann")));
 
     assertThat(recording.capturedUrl).contains("2ndPage=2").contains("filter[owner]=ann");
+  }
+
+  private static String querySent(@javax.annotation.Nullable String url) {
+    assertNotNull(url);
+    return url.substring(url.indexOf('?') + 1);
+  }
+
+  @Test
+  void bhvMisc083ARawQueryIsAppendedAfterTheEncodedQueryParametersExactlyAsWritten()
+      throws Exception {
+    UrlRecording recording = new UrlRecording("[]");
+    PetApi petApi =
+        new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
+
+    petApi.findPetsByStatus(
+        new FindPetsByStatusOptions().status("sold").rawQuery("a=1&a=2&b=%20x%2B&c=%7E"));
+
+    assertThat(querySent(recording.sentUrl)).isEqualTo("status=sold&a=1&a=2&b=%20x%2B&c=%7E");
+  }
+
+  @Test
+  void bhvOptions800ARawQueryWithACharacterNotAllowedInAUrlQueryIsRefusedBeforeAnyRequest() {
+    UrlRecording recording = new UrlRecording("[]");
+    PetApi petApi =
+        new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
+
+    for (String invalid : List.of("a b", "a#b", "%zz", "caf\u00e9")) {
+      assertThatThrownBy(
+              () -> petApi.findPetsByStatus(new FindPetsByStatusOptions().rawQuery(invalid)))
+          .isExactlyInstanceOf(IllegalArgumentException.class)
+          .hasMessage(
+              "Invalid raw query: must hold only URL query characters and complete"
+                  + " percent-encodings");
+    }
+    assertThat(recording.sentUrl).isNull();
+  }
+
+  @Test
+  void bhvOptions801ARawQueryStartsTheQueryAndAnEmptyRawQueryAddsNothing() throws Exception {
+    UrlRecording recording = new UrlRecording("[]");
+    PetApi petApi =
+        new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
+
+    petApi.findPetsByStatus(new FindPetsByStatusOptions().rawQuery("a=1"));
+    assertThat(querySent(recording.sentUrl)).isEqualTo("a=1");
+
+    petApi.findPetsByStatus(new FindPetsByStatusOptions().status("sold").rawQuery(""));
+    assertThat(querySent(recording.sentUrl)).isEqualTo("status=sold");
   }
 
   @Test

@@ -4218,16 +4218,21 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvRetries045AStreamBodyIsNotReplayedAfterA401()
+    public async Task BhvRetries045AStreamedRequestBodyIsSentOnlyOnceAndNotReplayedAfterA401()
     {
-        var client = new StatusSequenceApiClient(401, 200);
+        var client = new StatusSequenceApiClient(401);
         var auth = new RefreshableAuthenticator();
 
-        await Assert.ThrowsAsync<UnauthorizedException>(() =>
-            CallWithAuth(client, auth, new MemoryStream([1, 2]), "application/octet-stream")
+        var ex = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            CallWithAuth(
+                client,
+                auth,
+                BodySource.Once(new MemoryStream(Encoding.UTF8.GetBytes("payload"))),
+                "application/octet-stream"
+            )
         );
 
-        Assert.Equal(0, auth.Invalidations);
+        Assert.Equal(401, ex.StatusCode);
         Assert.Single(client.Authorizations);
     }
 

@@ -33,6 +33,10 @@ public enum ConfigurationError: Error, LocalizedError, Equatable {
   case invalidCACertificate(String)
   /// The timeout is not a positive number of milliseconds.
   case invalidTimeout(Int)
+  /// The per-call raw query holds a character that is not allowed in a URL
+  /// query, or an incomplete percent-encoding. The value is never part of the
+  /// message, since it can hold a secret.
+  case invalidRawQuery
   /// The response size limit is not a positive number of bytes.
   case invalidMaxResponseBytes(Int)
   /// An argument is malformed: bad credentials, a missing required
@@ -62,6 +66,8 @@ public enum ConfigurationError: Error, LocalizedError, Equatable {
       return message
     case .invalidTimeout(let value):
       return "Invalid timeout: must be a positive number of milliseconds (got \(value))"
+    case .invalidRawQuery:
+      return "Invalid raw query: must hold only URL query characters and complete percent-encodings"
     case .invalidMaxResponseBytes(let value):
       return "Invalid maxResponseBytes: must be a positive number of bytes (got \(value))"
     case .invalidArgument(let reason):

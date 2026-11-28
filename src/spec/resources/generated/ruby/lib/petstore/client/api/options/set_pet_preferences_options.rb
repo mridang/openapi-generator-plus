@@ -12,11 +12,15 @@ module Petstore::Client
     module Options
       # Options for the set_pet_preferences operation.
       #
-      # The optional +timeout+ (milliseconds), +headers+ and +max_retries+
-      # members apply to this call alone: a +timeout+ replaces the client's
-      # end-to-end timeout, +headers+ are sent in addition to (and win over) the
-      # client's default headers, and +max_retries+ replaces the client's retry
-      # count. When nil, the client's own value is used.
+      # The optional +timeout+ (milliseconds), +headers+, +max_retries+ and
+      # +raw_query+ members apply to this call alone: a +timeout+ replaces the
+      # client's end-to-end timeout, +headers+ are sent in addition to (and win
+      # over) the client's default headers, and +max_retries+ replaces the
+      # client's retry count. When nil, the client's own value is used.
+      #
+      # +raw_query+: Query text appended after the encoded query parameters
+      # exactly as written, for a parameter the specification does not declare.
+      # It may hold only URL query characters and complete percent-encodings.
       # @param nickname [String]
       # @param tags [Array<String>]
       # @param note [String]
@@ -29,9 +33,9 @@ module Petstore::Client
       # @param route [String]
       # @param aliases [Array<String>]
       class SetPetPreferencesOptions
-        attr_reader :nickname, :tags, :note, :renewal_date, :reminder, :interval_days, :ratio, :urgent, :snooze, :route, :aliases, :timeout, :headers, :max_retries
+        attr_reader :nickname, :tags, :note, :renewal_date, :reminder, :interval_days, :ratio, :urgent, :snooze, :route, :aliases, :timeout, :headers, :max_retries, :raw_query
 
-        def initialize(nickname:, tags: nil, note: nil, renewal_date: nil, reminder: nil, interval_days: nil, ratio: nil, urgent: nil, snooze: nil, route: nil, aliases: nil, timeout: nil, headers: nil, max_retries: nil)
+        def initialize(nickname:, tags: nil, note: nil, renewal_date: nil, reminder: nil, interval_days: nil, ratio: nil, urgent: nil, snooze: nil, route: nil, aliases: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
           @nickname = nickname
           @tags = tags
           @note = note
@@ -46,6 +50,7 @@ module Petstore::Client
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries
+          @raw_query = raw_query
           freeze
         end
       end

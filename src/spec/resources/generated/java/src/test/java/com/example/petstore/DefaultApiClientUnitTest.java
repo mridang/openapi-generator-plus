@@ -3502,12 +3502,14 @@ class DefaultApiClientUnitTest {
     HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
     try {
       ApiHttpResponse response =
-          new DefaultApiClient()
+          new DefaultApiClient(TransportOptions.builder().maxRetries(2).build())
               .sendRequest(
                   "PUT",
                   urlOf(scripted),
                   Map.of(),
-                  BodySource.once(new java.io.ByteArrayInputStream(new byte[] {1, 2, 3})));
+                  BodySource.once(
+                      new java.io.ByteArrayInputStream(
+                          "payload".getBytes(StandardCharsets.UTF_8))));
       assertEquals(503, response.statusCode());
       assertEquals(1, hits.get());
     } finally {
@@ -4746,11 +4748,17 @@ class DefaultApiClientUnitTest {
     DefaultApiClient fullClient =
         new DefaultApiClient(
             TransportOptions.builder().httpClient(fullTransport).followRedirects(true).build());
-    assertThrows(
-        com.example.petstore.errors.ApiException.class,
-        () ->
-            fullClient.sendRequest(
-                "POST", "https://api.example.invalid/start", Map.of(), "payload"));
+    com.example.petstore.errors.ApiException refused =
+        assertThrows(
+            com.example.petstore.errors.ApiException.class,
+            () ->
+                fullClient.sendRequest(
+                    "POST", "https://api.example.invalid/start", Map.of(), "payload"));
+    assertTrue(
+        refused
+            .getMessage()
+            .startsWith("Refusing to replay request body across HTTPS->HTTP redirect"),
+        refused.getMessage());
     assertEquals(1, fullTransport.requests.size());
   }
 
