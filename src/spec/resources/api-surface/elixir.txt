@@ -240,6 +240,10 @@
 @callback PetstoreClient.CallHook.finish(term(), PetstoreClient.CallOutcome.t()) :: any()
 @callback PetstoreClient.CallHook.start(PetstoreClient.CallInfo.t(), headers()) :: {headers(), term()} | nil
 @callback PetstoreClient.CallHook.start(PetstoreClient.CallInfo.t(), headers(), term()) :: {headers(), term()} | nil
+@callback PetstoreClient.ClientBehaviour.close(client :: term()) :: :ok
+@callback PetstoreClient.ClientBehaviour.pet(client :: term()) :: term()
+@callback PetstoreClient.ClientBehaviour.problems(client :: term()) :: term()
+@callback PetstoreClient.ClientBehaviour.store(client :: term()) :: term()
 @opaque PetstoreClient.DefaultApiClient.t/0
 @type PetstoreClient.AnyOfComposite.t() :: %PetstoreClient.AnyOfComposite{fields: %{required(atom()) => term()}, instances: [struct()]}
 @type PetstoreClient.Api.BaseApi.return_type() :: String.t() | {String.t(), [{String.t(), String.t()}]} | nil
@@ -826,6 +830,9 @@ def PetstoreClient.ByteStream.read_all/1 (t()) :: {:ok, binary()} | {:error, Exc
 def PetstoreClient.CallHook.chain/1 ([t()]) :: {module(), [t()]}
 def PetstoreClient.Client.close/1 (t()) :: :ok
 def PetstoreClient.Client.new/4 (term() | nil, PetstoreClient.TransportOptions.t() | nil, keyword(), keyword()) :: t()
+def PetstoreClient.Client.pet/1 (t()) :: PetstoreClient.Api.PetApi.t()
+def PetstoreClient.Client.problems/1 (t()) :: PetstoreClient.Api.ProblemsApi.t()
+def PetstoreClient.Client.store/1 (t()) :: PetstoreClient.Api.StoreApi.t()
 def PetstoreClient.Client.with_authenticator/3 (term(), PetstoreClient.TransportOptions.t() | nil, keyword()) :: t()
 def PetstoreClient.Client.with_token/4 (String.t(), String.t(), PetstoreClient.TransportOptions.t() | nil, keyword()) :: t()
 def PetstoreClient.Configuration.default/0 () :: t()
@@ -1690,6 +1697,7 @@ defmodule PetstoreClient.CallHook
 defmodule PetstoreClient.CallInfo
 defmodule PetstoreClient.CallOutcome
 defmodule PetstoreClient.Client
+defmodule PetstoreClient.ClientBehaviour
 defmodule PetstoreClient.Configuration
 defmodule PetstoreClient.DefaultApiClient
 defmodule PetstoreClient.Errors.ApiError

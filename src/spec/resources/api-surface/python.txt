@@ -1982,13 +1982,14 @@ petstore_client.json_lines_stream.JsonLinesStream.close(self) -> None
 petstore_client.json_lines_stream.JsonLinesStream.property headers: collections.abc.Mapping[str, str]
 petstore_client.json_lines_stream.JsonLinesStream.property status_code: int
 petstore_client.models.account.Account.__init__(self, /, **data: Any) -> None
+petstore_client.models.account.Account.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.account.Account.id: int | None
 petstore_client.models.account.Account.model_config: dict
 petstore_client.models.account.Account.password: pydantic.types.SecretStr | None
 petstore_client.models.account.Account.username: str
 petstore_client.models.allowance.Allowance.__init__(self, /, **data: Any) -> None
-petstore_client.models.allowance.Allowance.classmethod label_validate_regular_expression(cls, value: Any) -> Any
 petstore_client.models.allowance.Allowance.codes: list[str] | None
+petstore_client.models.allowance.Allowance.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance.Allowance.count: int | None
 petstore_client.models.allowance.Allowance.label: str | None
 petstore_client.models.allowance.Allowance.limits: dict[str, int] | None
@@ -1998,19 +1999,23 @@ petstore_client.models.allowance.Allowance.ratio: float | None
 petstore_client.models.allowance.Allowance.step: int | None
 petstore_client.models.allowance.Allowance.tier: petstore_client.models.allowance_tier.AllowanceTier | None
 petstore_client.models.allowance_tier.AllowanceTier.__init__(self, /, **data: Any) -> None
+petstore_client.models.allowance_tier.AllowanceTier.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance_tier.AllowanceTier.level: int | None
 petstore_client.models.allowance_tier.AllowanceTier.model_config: dict
 petstore_client.models.allowance_tier.AllowanceTier.name: str | None
 petstore_client.models.api_response.ApiResponse.__init__(self, /, **data: Any) -> None
 petstore_client.models.api_response.ApiResponse.code: int | None
+petstore_client.models.api_response.ApiResponse.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.api_response.ApiResponse.message: str | None
 petstore_client.models.api_response.ApiResponse.model_config: dict
 petstore_client.models.api_response.ApiResponse.type: str | None
 petstore_client.models.attach_pet_files_request.AttachPetFilesRequest.__init__(self, /, **data: Any) -> None
 petstore_client.models.attach_pet_files_request.AttachPetFilesRequest.caption: str | None
+petstore_client.models.attach_pet_files_request.AttachPetFilesRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.attach_pet_files_request.AttachPetFilesRequest.file: bytes
 petstore_client.models.attach_pet_files_request.AttachPetFilesRequest.model_config: dict
 petstore_client.models.audit.Audit.__init__(self, /, **data: Any) -> None
+petstore_client.models.audit.Audit.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.audit.Audit.model_config: dict
 petstore_client.models.audit.Audit.payload: str | None
 petstore_client.models.audit.Audit.score: int | None
@@ -2027,24 +2032,29 @@ petstore_client.models.availability.Availability.__new__(cls, value)
 petstore_client.models.availability.Availability.__repr__(self)
 petstore_client.models.availability.Availability.__str__(self) -> str
 petstore_client.models.binary_vault.BinaryVault.__init__(self, /, **data: Any) -> None
+petstore_client.models.binary_vault.BinaryVault.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.binary_vault.BinaryVault.labels: dict[str, bytes] | None
 petstore_client.models.binary_vault.BinaryVault.model_config: dict
 petstore_client.models.binary_vault.BinaryVault.seal: bytes | None
 petstore_client.models.binary_vault.BinaryVault.shards: list[bytes] | None
 petstore_client.models.blobs.Blobs.__init__(self, /, **data: Any) -> None
 petstore_client.models.blobs.Blobs.additional_properties: dict[str, bytes]
+petstore_client.models.blobs.Blobs.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.blobs.Blobs.label: str | None
 petstore_client.models.blobs.Blobs.model_config: dict
 petstore_client.models.car.Car.__init__(self, /, **data: Any) -> None
+petstore_client.models.car.Car.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.car.Car.door_count: int (alias 'doorCount')
 petstore_client.models.car.Car.model_config: dict
 petstore_client.models.car.Car.plate: str
 petstore_client.models.car.Car.vehicle_type: str (alias 'vehicleType')
 petstore_client.models.category.Category.__init__(self, /, **data: Any) -> None
+petstore_client.models.category.Category.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.category.Category.id: int | None
 petstore_client.models.category.Category.model_config: dict
 petstore_client.models.category.Category.name: str | None
 petstore_client.models.circle.Circle.__init__(self, /, **data: Any) -> None
+petstore_client.models.circle.Circle.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.circle.Circle.label: str | None
 petstore_client.models.circle.Circle.model_config: dict
 petstore_client.models.circle.Circle.radius: float
@@ -2058,10 +2068,12 @@ petstore_client.models.color.Color.__repr__(self)
 petstore_client.models.color.Color.__str__(self) -> str
 petstore_client.models.counters.Counters.__init__(self, /, **data: Any) -> None
 petstore_client.models.counters.Counters.additional_properties: dict[str, int]
+petstore_client.models.counters.Counters.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.counters.Counters.label: str | None
 petstore_client.models.counters.Counters.model_config: dict
 petstore_client.models.defaults.Defaults.__init__(self, /, **data: Any) -> None
 petstore_client.models.defaults.Defaults.ceiling: int | None
+petstore_client.models.defaults.Defaults.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.defaults.Defaults.greeting: str | None
 petstore_client.models.defaults.Defaults.label: str | None
 petstore_client.models.defaults.Defaults.mode: petstore_client.models.defaults.DefaultsModeEnum | None
@@ -2072,10 +2084,12 @@ petstore_client.models.defaults.Defaults.scale: float | None
 petstore_client.models.defaults.Defaults.swatch: petstore_client.models.swatch.Swatch | None
 petstore_client.models.defaults.Defaults.weight: float | None
 petstore_client.models.department.Department.__init__(self, /, **data: Any) -> None
+petstore_client.models.department.Department.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.department.Department.lead: petstore_client.models.employee.Employee | None
 petstore_client.models.department.Department.model_config: dict
 petstore_client.models.department.Department.name: str
 petstore_client.models.dry_food.DryFood.__init__(self, /, **data: Any) -> None
+petstore_client.models.dry_food.DryFood.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.dry_food.DryFood.food_type: str (alias 'foodType')
 petstore_client.models.dry_food.DryFood.model_config: dict
 petstore_client.models.dry_food.DryFood.price_per_kg: decimal.Decimal | None (alias 'pricePerKg')
@@ -2083,7 +2097,7 @@ petstore_client.models.dry_food.DryFood.weight_kg: float (alias 'weightKg')
 petstore_client.models.edge_cases.EdgeCases.__init__(self, /, **data: Any) -> None
 petstore_client.models.edge_cases.EdgeCases.and_: bool | None (alias 'and')
 petstore_client.models.edge_cases.EdgeCases.class_: str | None (alias 'class')
-petstore_client.models.edge_cases.EdgeCases.classmethod slug_validate_regular_expression(cls, value: Any) -> Any
+petstore_client.models.edge_cases.EdgeCases.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.edge_cases.EdgeCases.cutoff: datetime.time | None
 petstore_client.models.edge_cases.EdgeCases.expires_at: pydantic.types.AwareDatetime | None (alias 'expiresAt')
 petstore_client.models.edge_cases.EdgeCases.false_: bool | None (alias 'false')
@@ -2104,44 +2118,54 @@ petstore_client.models.edge_cases.EdgeCases.separator: petstore_client.models.se
 petstore_client.models.edge_cases.EdgeCases.slug: str | None
 petstore_client.models.edge_cases.EdgeCases.true_: bool | None (alias 'true')
 petstore_client.models.employee.Employee.__init__(self, /, **data: Any) -> None
+petstore_client.models.employee.Employee.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.employee.Employee.department: petstore_client.models.department.Department | None
 petstore_client.models.employee.Employee.model_config: dict
 petstore_client.models.employee.Employee.name: str
 petstore_client.models.error.Error.__init__(self, /, **data: Any) -> None
 petstore_client.models.error.Error.code: int | None
+petstore_client.models.error.Error.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.error.Error.message: str | None
 petstore_client.models.error.Error.model_config: dict
 petstore_client.models.freeform.Freeform.__init__(self, /, **data: Any) -> None
 petstore_client.models.freeform.Freeform.additional_properties: dict[str, Any]
+petstore_client.models.freeform.Freeform.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.freeform.Freeform.label: str | None
 petstore_client.models.freeform.Freeform.model_config: dict
 petstore_client.models.ledger.Ledger.__init__(self, /, **data: Any) -> None
+petstore_client.models.ledger.Ledger.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.ledger.Ledger.entry_id: int (alias 'entryId')
 petstore_client.models.ledger.Ledger.entry_ids: list[int] | None (alias 'entryIds')
 petstore_client.models.ledger.Ledger.model_config: dict
 petstore_client.models.letter.Letter.__init__(self, /, **data: Any) -> None
+petstore_client.models.letter.Letter.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.letter.Letter.kind: str
 petstore_client.models.letter.Letter.model_config: dict
 petstore_client.models.letter.Letter.pages: int | None
 petstore_client.models.medication.Medication.__init__(self, /, **data: Any) -> None
+petstore_client.models.medication.Medication.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.medication.Medication.dosage: str | None
 petstore_client.models.medication.Medication.drug_name: str (alias 'drugName')
 petstore_client.models.medication.Medication.model_config: dict
 petstore_client.models.medication.Medication.notes: str | None
 petstore_client.models.member_not_found.MemberNotFound.__init__(self, /, **data: Any) -> None
 petstore_client.models.member_not_found.MemberNotFound.code: int | None
+petstore_client.models.member_not_found.MemberNotFound.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.member_not_found.MemberNotFound.detail: str | None
 petstore_client.models.member_not_found.MemberNotFound.model_config: dict
 petstore_client.models.memo.Memo.__init__(self, /, **data: Any) -> None
+petstore_client.models.memo.Memo.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.memo.Memo.memo_id: str (alias 'memoId')
 petstore_client.models.memo.Memo.model_config: dict
 petstore_client.models.memo.Memo.text: str | None
 petstore_client.models.metadata.Metadata.__init__(self, /, **data: Any) -> None
 petstore_client.models.metadata.Metadata.additional_properties: dict[str, str]
+petstore_client.models.metadata.Metadata.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.metadata.Metadata.created_at: pydantic.types.AwareDatetime | None (alias 'createdAt')
 petstore_client.models.metadata.Metadata.model_config: dict
 petstore_client.models.moments.Moments.__init__(self, /, **data: Any) -> None
 petstore_client.models.moments.Moments.additional_properties: dict[str, pydantic.types.AwareDatetime]
+petstore_client.models.moments.Moments.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.moments.Moments.label: str | None
 petstore_client.models.moments.Moments.model_config: dict
 petstore_client.models.native_values.NativeValues.__init__(self, /, **data: Any) -> None
@@ -2151,6 +2175,7 @@ petstore_client.models.native_values.NativeValues.addresses: list[ipaddress.IPv6
 petstore_client.models.native_values.NativeValues.amount: decimal.Decimal | None
 petstore_client.models.native_values.NativeValues.amounts: list[decimal.Decimal] | None
 petstore_client.models.native_values.NativeValues.contact: str | None
+petstore_client.models.native_values.NativeValues.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.native_values.NativeValues.homepage: str | None
 petstore_client.models.native_values.NativeValues.host: str | None
 petstore_client.models.native_values.NativeValues.ledger: decimal.Decimal | None
@@ -2159,6 +2184,7 @@ petstore_client.models.native_values.NativeValues.since: datetime.date | None
 petstore_client.models.native_values.NativeValues.wait: datetime.timedelta | None
 petstore_client.models.order.Order.__init__(self, /, **data: Any) -> None
 petstore_client.models.order.Order.complete: bool | None
+petstore_client.models.order.Order.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.order.Order.id: int | None
 petstore_client.models.order.Order.model_config: dict
 petstore_client.models.order.Order.pet_id: int | None (alias 'petId')
@@ -2167,6 +2193,7 @@ petstore_client.models.order.Order.ship_date: pydantic.types.AwareDatetime | Non
 petstore_client.models.order.Order.status: petstore_client.models.order.OrderStatusEnum | None
 petstore_client.models.order.Order.tracking_id: uuid.UUID | None (alias 'trackingId')
 petstore_client.models.packet.Packet.__init__(self, /, **data: Any) -> None
+petstore_client.models.packet.Packet.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.packet.Packet.kind: str
 petstore_client.models.packet.Packet.model_config: dict
 petstore_client.models.packet.Packet.weight_kg: float | None (alias 'weightKg')
@@ -2177,13 +2204,14 @@ petstore_client.models.parcel.Parcel.classmethod decode_wire_value(cls, data: An
 petstore_client.models.parcel.Parcel.classmethod get_discriminator_value(cls, obj: dict[str, Any]) -> str
 petstore_client.models.parcel.Parcel.classvar discriminator_value_class_map: dict[str, str]
 petstore_client.models.parcel.Parcel.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.parcel.Parcel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.parcel.Parcel.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.parcel.Parcel.model_config: dict
 petstore_client.models.parcel.Parcel.one_of_0: petstore_client.models.letter.Letter | None
 petstore_client.models.parcel.Parcel.one_of_1: petstore_client.models.packet.Packet | None
 petstore_client.models.pet.Pet.__init__(self, /, **data: Any) -> None
 petstore_client.models.pet.Pet.category: petstore_client.models.category.Category | None
-petstore_client.models.pet.Pet.classmethod nickname_validate_regular_expression(cls, value: Any) -> Any
+petstore_client.models.pet.Pet.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet.Pet.homepage_url: str | None (alias 'homepageUrl')
 petstore_client.models.pet.Pet.id: int | None
 petstore_client.models.pet.Pet.link_template: str | None (alias 'linkTemplate')
@@ -2198,23 +2226,28 @@ petstore_client.models.pet.Pet.tags: list[petstore_client.models.tag.Tag] | None
 petstore_client.models.pet.Pet.thumbnail_ref: str | None (alias 'thumbnailRef')
 petstore_client.models.pet.Pet.weight_kg: decimal.Decimal | None (alias 'weightKg')
 petstore_client.models.pet_after_page.PetAfterPage.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_after_page.PetAfterPage.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_after_page.PetAfterPage.data: list[petstore_client.models.pet.Pet] | None
 petstore_client.models.pet_after_page.PetAfterPage.has_more: bool | None
 petstore_client.models.pet_after_page.PetAfterPage.last_id: str | None
 petstore_client.models.pet_after_page.PetAfterPage.model_config: dict
 petstore_client.models.pet_archive_page.PetArchivePage.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_archive_page.PetArchivePage.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_archive_page.PetArchivePage.items: list[petstore_client.models.pet.Pet] | None
 petstore_client.models.pet_archive_page.PetArchivePage.model_config: dict
 petstore_client.models.pet_archive_page.PetArchivePage.next_cursor: str | None
 petstore_client.models.pet_catalog_page.PetCatalogPage.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_catalog_page.PetCatalogPage.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_catalog_page.PetCatalogPage.items: list[petstore_client.models.pet.Pet] | None
 petstore_client.models.pet_catalog_page.PetCatalogPage.model_config: dict
 petstore_client.models.pet_catalog_page.PetCatalogPage.next_cursor: str | None
 petstore_client.models.pet_criteria.PetCriteria.__init__(self, /, **data: Any) -> None
 petstore_client.models.pet_criteria.PetCriteria.breed: str | None
+petstore_client.models.pet_criteria.PetCriteria.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_criteria.PetCriteria.min_age: int | None
 petstore_client.models.pet_criteria.PetCriteria.model_config: dict
 petstore_client.models.pet_event_page.PetEventPage.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_event_page.PetEventPage.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_event_page.PetEventPage.events: list[str] | None
 petstore_client.models.pet_event_page.PetEventPage.model_config: dict
 petstore_client.models.pet_event_page.PetEventPage.upto: str | None
@@ -2225,33 +2258,40 @@ petstore_client.models.pet_food.PetFood.classmethod decode_wire_value(cls, data:
 petstore_client.models.pet_food.PetFood.classmethod get_discriminator_value(cls, obj: dict[str, Any]) -> str
 petstore_client.models.pet_food.PetFood.classvar discriminator_value_class_map: dict[str, str]
 petstore_client.models.pet_food.PetFood.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.pet_food.PetFood.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_food.PetFood.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.pet_food.PetFood.model_config: dict
 petstore_client.models.pet_food.PetFood.one_of_0: petstore_client.models.dry_food.DryFood | None
 petstore_client.models.pet_food.PetFood.one_of_1: petstore_client.models.wet_food.WetFood | None
 petstore_client.models.pet_match_page.PetMatchPage.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_match_page.PetMatchPage.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_match_page.PetMatchPage.model_config: dict
 petstore_client.models.pet_match_page.PetMatchPage.next_cursor: str | None
 petstore_client.models.pet_match_page.PetMatchPage.owners: list[str] | None
 petstore_client.models.pet_match_page.PetMatchPage.pets: list[petstore_client.models.pet.Pet] | None
 petstore_client.models.pet_next_url_page.PetNextUrlPage.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_next_url_page.PetNextUrlPage.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_next_url_page.PetNextUrlPage.items: list[petstore_client.models.pet.Pet] | None
 petstore_client.models.pet_next_url_page.PetNextUrlPage.model_config: dict
 petstore_client.models.pet_next_url_page.PetNextUrlPage.next_url: str | None
 petstore_client.models.pet_note_page.PetNotePage.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_note_page.PetNotePage.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_note_page.PetNotePage.following: str | None
 petstore_client.models.pet_note_page.PetNotePage.model_config: dict
 petstore_client.models.pet_note_page.PetNotePage.rows: list[str] | None
 petstore_client.models.pet_offset_page.PetOffsetPage.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_offset_page.PetOffsetPage.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_offset_page.PetOffsetPage.has_more: bool | None
 petstore_client.models.pet_offset_page.PetOffsetPage.items: list[petstore_client.models.pet.Pet] | None
 petstore_client.models.pet_offset_page.PetOffsetPage.model_config: dict
 petstore_client.models.pet_page_number_page.PetPageNumberPage.__init__(self, /, **data: Any) -> None
+petstore_client.models.pet_page_number_page.PetPageNumberPage.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_page_number_page.PetPageNumberPage.has_more: bool | None
 petstore_client.models.pet_page_number_page.PetPageNumberPage.items: list[petstore_client.models.pet.Pet] | None
 petstore_client.models.pet_page_number_page.PetPageNumberPage.model_config: dict
 petstore_client.models.pet_passport.PetPassport.__init__(self, /, **data: Any) -> None
 petstore_client.models.pet_passport.PetPassport.biometric_chip: bytes | None (alias 'biometricChip')
+petstore_client.models.pet_passport.PetPassport.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_passport.PetPassport.issued_at: pydantic.types.AwareDatetime | None (alias 'issuedAt')
 petstore_client.models.pet_passport.PetPassport.model_config: dict
 petstore_client.models.pet_passport.PetPassport.pet: petstore_client.models.pet.Pet | None
@@ -2264,12 +2304,13 @@ petstore_client.models.pet_treatment.PetTreatment.anyof_merged_dump(self, exact_
 petstore_client.models.pet_treatment.PetTreatment.classmethod actual_instance_must_validate_anyof(cls, v: Any) -> Any
 petstore_client.models.pet_treatment.PetTreatment.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.pet_treatment.PetTreatment.classvar any_of_schemas: tuple[str, ...]
+petstore_client.models.pet_treatment.PetTreatment.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_treatment.PetTreatment.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.pet_treatment.PetTreatment.matched_instances: list[petstore_client.models.medication.Medication | petstore_client.models.surgery.Surgery]
 petstore_client.models.pet_treatment.PetTreatment.model_config: dict
 petstore_client.models.pet_with_owner.PetWithOwner.__init__(self, /, **data: Any) -> None
 petstore_client.models.pet_with_owner.PetWithOwner.category: petstore_client.models.category.Category | None
-petstore_client.models.pet_with_owner.PetWithOwner.classmethod nickname_validate_regular_expression(cls, value: Any) -> Any
+petstore_client.models.pet_with_owner.PetWithOwner.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_with_owner.PetWithOwner.homepage_url: str | None (alias 'homepageUrl')
 petstore_client.models.pet_with_owner.PetWithOwner.id: int | None
 petstore_client.models.pet_with_owner.PetWithOwner.link_template: str | None (alias 'linkTemplate')
@@ -2286,17 +2327,20 @@ petstore_client.models.pet_with_owner.PetWithOwner.thumbnail_ref: str | None (al
 petstore_client.models.pet_with_owner.PetWithOwner.weight_kg: decimal.Decimal | None (alias 'weightKg')
 petstore_client.models.photo.Photo.__init__(self, /, **data: Any) -> None
 petstore_client.models.photo.Photo.caption: str | None
+petstore_client.models.photo.Photo.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.photo.Photo.id: int | None
 petstore_client.models.photo.Photo.is_primary: bool | None (alias 'isPrimary')
 petstore_client.models.photo.Photo.model_config: dict
 petstore_client.models.photo.Photo.url: str | None
 petstore_client.models.photo_metadata.PhotoMetadata.__init__(self, /, **data: Any) -> None
 petstore_client.models.photo_metadata.PhotoMetadata.caption: str | None
+petstore_client.models.photo_metadata.PhotoMetadata.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.photo_metadata.PhotoMetadata.is_primary: bool | None (alias 'isPrimary')
 petstore_client.models.photo_metadata.PhotoMetadata.location: petstore_client.models.photo_metadata_location.PhotoMetadataLocation | None
 petstore_client.models.photo_metadata.PhotoMetadata.model_config: dict
 petstore_client.models.photo_metadata.PhotoMetadata.taken_at: pydantic.types.AwareDatetime | None (alias 'takenAt')
 petstore_client.models.photo_metadata_location.PhotoMetadataLocation.__init__(self, /, **data: Any) -> None
+petstore_client.models.photo_metadata_location.PhotoMetadataLocation.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.photo_metadata_location.PhotoMetadataLocation.lat: float | None
 petstore_client.models.photo_metadata_location.PhotoMetadataLocation.lng: float | None
 petstore_client.models.photo_metadata_location.PhotoMetadataLocation.model_config: dict
@@ -2309,6 +2353,7 @@ petstore_client.models.priority.Priority.__repr__(self)
 petstore_client.models.priority.Priority.__str__(self) -> str
 petstore_client.models.project_not_found.ProjectNotFound.__init__(self, /, **data: Any) -> None
 petstore_client.models.project_not_found.ProjectNotFound.code: int | None
+petstore_client.models.project_not_found.ProjectNotFound.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.project_not_found.ProjectNotFound.message: str | None
 petstore_client.models.project_not_found.ProjectNotFound.model_config: dict
 petstore_client.models.rank.Rank.HIGH = 3
@@ -2319,6 +2364,7 @@ petstore_client.models.rank.Rank.__new__(cls, value)
 petstore_client.models.rank.Rank.__repr__(self)
 petstore_client.models.rank.Rank.__str__(self) -> str
 petstore_client.models.reading.Reading.__init__(self, /, **data: Any) -> None
+petstore_client.models.reading.Reading.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reading.Reading.inline_level: petstore_client.models.reading_inline_level.ReadingInlineLevel | None (alias 'inlineLevel')
 petstore_client.models.reading.Reading.level: petstore_client.models.reading_level.ReadingLevel
 petstore_client.models.reading.Reading.model_config: dict
@@ -2331,6 +2377,7 @@ petstore_client.models.reading_inline_level.ReadingInlineLevel.anyof_merged_dump
 petstore_client.models.reading_inline_level.ReadingInlineLevel.classmethod actual_instance_must_validate_anyof(cls, v: Any) -> Any
 petstore_client.models.reading_inline_level.ReadingInlineLevel.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.reading_inline_level.ReadingInlineLevel.classvar any_of_schemas: tuple[str, ...]
+petstore_client.models.reading_inline_level.ReadingInlineLevel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reading_inline_level.ReadingInlineLevel.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.reading_inline_level.ReadingInlineLevel.matched_instances: list[str | int]
 petstore_client.models.reading_inline_level.ReadingInlineLevel.model_config: dict
@@ -2341,6 +2388,7 @@ petstore_client.models.reading_level.ReadingLevel.anyof_merged_dump(self, exact_
 petstore_client.models.reading_level.ReadingLevel.classmethod actual_instance_must_validate_anyof(cls, v: Any) -> Any
 petstore_client.models.reading_level.ReadingLevel.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.reading_level.ReadingLevel.classvar any_of_schemas: tuple[str, ...]
+petstore_client.models.reading_level.ReadingLevel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reading_level.ReadingLevel.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.reading_level.ReadingLevel.matched_instances: list[str | int]
 petstore_client.models.reading_level.ReadingLevel.model_config: dict
@@ -2351,21 +2399,26 @@ petstore_client.models.reading_shape.ReadingShape.anyof_merged_dump(self, exact_
 petstore_client.models.reading_shape.ReadingShape.classmethod actual_instance_must_validate_anyof(cls, v: Any) -> Any
 petstore_client.models.reading_shape.ReadingShape.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.reading_shape.ReadingShape.classvar any_of_schemas: tuple[str, ...]
+petstore_client.models.reading_shape.ReadingShape.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reading_shape.ReadingShape.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.reading_shape.ReadingShape.matched_instances: list[list[str] | dict[str, str]]
 petstore_client.models.reading_shape.ReadingShape.model_config: dict
 petstore_client.models.rejected_request.RejectedRequest.__init__(self, /, **data: Any) -> None
 petstore_client.models.rejected_request.RejectedRequest.code: int | None
+petstore_client.models.rejected_request.RejectedRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.rejected_request.RejectedRequest.message: str | None
 petstore_client.models.rejected_request.RejectedRequest.model_config: dict
 petstore_client.models.required_nullable.RequiredNullable.__init__(self, /, **data: Any) -> None
+petstore_client.models.required_nullable.RequiredNullable.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.required_nullable.RequiredNullable.model_config: dict
 petstore_client.models.required_nullable.RequiredNullable.note: str | None
 petstore_client.models.reservation.Reservation.__init__(self, /, **data: Any) -> None
+petstore_client.models.reservation.Reservation.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reservation.Reservation.model_config: dict
 petstore_client.models.reservation.Reservation.quantity: int
 petstore_client.models.reservation.Reservation.reservation_id: int (alias 'reservationId')
 petstore_client.models.reservation_receipt.ReservationReceipt.__init__(self, /, **data: Any) -> None
+petstore_client.models.reservation_receipt.ReservationReceipt.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reservation_receipt.ReservationReceipt.expires_at: pydantic.types.AwareDatetime (alias 'expiresAt')
 petstore_client.models.reservation_receipt.ReservationReceipt.model_config: dict
 petstore_client.models.reservation_receipt.ReservationReceipt.receipt_code: str (alias 'receiptCode')
@@ -2375,19 +2428,23 @@ petstore_client.models.reserve_stock_response.ReserveStockResponse.actual_instan
 petstore_client.models.reserve_stock_response.ReserveStockResponse.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
 petstore_client.models.reserve_stock_response.ReserveStockResponse.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.reserve_stock_response.ReserveStockResponse.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.reserve_stock_response.ReserveStockResponse.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reserve_stock_response.ReserveStockResponse.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.reserve_stock_response.ReserveStockResponse.model_config: dict
 petstore_client.models.reserve_stock_response.ReserveStockResponse.one_of_0: petstore_client.models.reservation.Reservation | None
 petstore_client.models.reserve_stock_response.ReserveStockResponse.one_of_1: petstore_client.models.reservation_receipt.ReservationReceipt | None
 petstore_client.models.result.Result.__init__(self, /, **data: Any) -> None
+petstore_client.models.result.Result.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.result.Result.model_config: dict
 petstore_client.models.result.Result.ok: bool | None
 petstore_client.models.roster.Roster.__init__(self, /, **data: Any) -> None
 petstore_client.models.roster.Roster.additional_properties: dict[str, petstore_client.models.category.Category]
+petstore_client.models.roster.Roster.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.roster.Roster.label: str | None
 petstore_client.models.roster.Roster.model_config: dict
 petstore_client.models.sensors.Sensors.__init__(self, /, **data: Any) -> None
 petstore_client.models.sensors.Sensors.additional_properties: dict[str, int]
+petstore_client.models.sensors.Sensors.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.sensors.Sensors.model_config: dict
 petstore_client.models.sensors.Sensors.site: str | None
 petstore_client.models.separator.Separator.A_B = 'a-b'
@@ -2399,6 +2456,7 @@ petstore_client.models.separator.Separator.__new__(cls, value)
 petstore_client.models.separator.Separator.__repr__(self)
 petstore_client.models.separator.Separator.__str__(self) -> str
 petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest.data: bytes
 petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest.mime_type: str (alias 'mimeType')
 petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest.model_config: dict
@@ -2408,25 +2466,30 @@ petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailReq
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.model_config: dict
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.one_of_0: bytes | None
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.one_of_1: list[bytes] | None
 petstore_client.models.shape.Shape.__init__(self, /, **data: Any) -> None
 petstore_client.models.shape.Shape.classmethod get_discriminator_value(cls, obj: dict[str, Any]) -> str
+petstore_client.models.shape.Shape.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.shape.Shape.label: str | None
 petstore_client.models.shape.Shape.model_config: dict
 petstore_client.models.shape.Shape.shape_type: str (alias 'shapeType')
 petstore_client.models.shipment.Shipment.__init__(self, /, **data: Any) -> None
+petstore_client.models.shipment.Shipment.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.shipment.Shipment.customs_code: str | None (alias 'customsCode')
 petstore_client.models.shipment.Shipment.kind: str
 petstore_client.models.shipment.Shipment.model_config: dict
 petstore_client.models.shipment.Shipment.postcode: str | None
 petstore_client.models.sparse.Sparse.__init__(self, /, **data: Any) -> None
 petstore_client.models.sparse.Sparse.additional_properties: dict[str, str | None]
+petstore_client.models.sparse.Sparse.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.sparse.Sparse.label: str | None
 petstore_client.models.sparse.Sparse.model_config: dict
 petstore_client.models.square.Square.__init__(self, /, **data: Any) -> None
+petstore_client.models.square.Square.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.square.Square.label: str | None
 petstore_client.models.square.Square.model_config: dict
 petstore_client.models.square.Square.shape_type: str (alias 'shapeType')
@@ -2440,24 +2503,29 @@ petstore_client.models.stage.Stage.__repr__(self)
 petstore_client.models.stage.Stage.__str__(self) -> str
 petstore_client.models.state_conflict.StateConflict.__init__(self, /, **data: Any) -> None
 petstore_client.models.state_conflict.StateConflict.code: int | None
+petstore_client.models.state_conflict.StateConflict.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.state_conflict.StateConflict.message: str | None
 petstore_client.models.state_conflict.StateConflict.model_config: dict
 petstore_client.models.stock_item.StockItem.__init__(self, /, **data: Any) -> None
 petstore_client.models.stock_item.StockItem.availability: petstore_client.models.availability.Availability | None
+petstore_client.models.stock_item.StockItem.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.stock_item.StockItem.matrix: list[list[int]] | None
 petstore_client.models.stock_item.StockItem.model_config: dict
 petstore_client.models.stock_item.StockItem.priority: petstore_client.models.priority.Priority
 petstore_client.models.strict_tag.StrictTag.__init__(self, /, **data: Any) -> None
+petstore_client.models.strict_tag.StrictTag.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.strict_tag.StrictTag.id: int | None
 petstore_client.models.strict_tag.StrictTag.model_config: dict
 petstore_client.models.strict_tag.StrictTag.name: str | None
 petstore_client.models.subscription.Subscription.__init__(self, /, **data: Any) -> None
+petstore_client.models.subscription.Subscription.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.subscription.Subscription.interval: petstore_client.models.subscription.SubscriptionIntervalEnum | None
 petstore_client.models.subscription.Subscription.model_config: dict
 petstore_client.models.subscription.Subscription.rank: petstore_client.models.rank.Rank
 petstore_client.models.subscription.Subscription.stage: petstore_client.models.stage.Stage | None
 petstore_client.models.subscription.Subscription.tier: petstore_client.models.tier.Tier | None
 petstore_client.models.surgery.Surgery.__init__(self, /, **data: Any) -> None
+petstore_client.models.surgery.Surgery.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.surgery.Surgery.duration_minutes: int | None (alias 'durationMinutes')
 petstore_client.models.surgery.Surgery.model_config: dict
 petstore_client.models.surgery.Surgery.notes: str | None
@@ -2470,6 +2538,7 @@ petstore_client.models.swatch.Swatch.__new__(cls, value)
 petstore_client.models.swatch.Swatch.__repr__(self)
 petstore_client.models.swatch.Swatch.__str__(self) -> str
 petstore_client.models.tag.Tag.__init__(self, /, **data: Any) -> None
+petstore_client.models.tag.Tag.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.tag.Tag.id: int | None
 petstore_client.models.tag.Tag.model_config: dict
 petstore_client.models.tag.Tag.name: str | None
@@ -2487,32 +2556,39 @@ petstore_client.models.treatment_record.TreatmentRecord.anyof_merged_dump(self, 
 petstore_client.models.treatment_record.TreatmentRecord.classmethod actual_instance_must_validate_anyof(cls, v: Any) -> Any
 petstore_client.models.treatment_record.TreatmentRecord.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.treatment_record.TreatmentRecord.classvar any_of_schemas: tuple[str, ...]
+petstore_client.models.treatment_record.TreatmentRecord.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.treatment_record.TreatmentRecord.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.treatment_record.TreatmentRecord.matched_instances: list[petstore_client.models.medication.Medication | petstore_client.models.surgery.Surgery]
 petstore_client.models.treatment_record.TreatmentRecord.model_config: dict
 petstore_client.models.tree_node.TreeNode.__init__(self, /, **data: Any) -> None
 petstore_client.models.tree_node.TreeNode.child: petstore_client.models.tree_node.TreeNode | None
+petstore_client.models.tree_node.TreeNode.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.tree_node.TreeNode.model_config: dict
 petstore_client.models.tree_node.TreeNode.value: str
 petstore_client.models.truck.Truck.__init__(self, /, **data: Any) -> None
+petstore_client.models.truck.Truck.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.truck.Truck.model_config: dict
 petstore_client.models.truck.Truck.payload_kg: int | None (alias 'payloadKg')
 petstore_client.models.truck.Truck.plate: str
 petstore_client.models.truck.Truck.vehicle_type: str (alias 'vehicleType')
 petstore_client.models.unexpected_failure.UnexpectedFailure.__init__(self, /, **data: Any) -> None
 petstore_client.models.unexpected_failure.UnexpectedFailure.code: int | None
+petstore_client.models.unexpected_failure.UnexpectedFailure.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.unexpected_failure.UnexpectedFailure.message: str | None
 petstore_client.models.unexpected_failure.UnexpectedFailure.model_config: dict
 petstore_client.models.upstream_failure.UpstreamFailure.__init__(self, /, **data: Any) -> None
 petstore_client.models.upstream_failure.UpstreamFailure.code: int | None
+petstore_client.models.upstream_failure.UpstreamFailure.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.upstream_failure.UpstreamFailure.message: str | None
 petstore_client.models.upstream_failure.UpstreamFailure.model_config: dict
 petstore_client.models.vehicle.Vehicle.__init__(self, /, **data: Any) -> None
 petstore_client.models.vehicle.Vehicle.classmethod get_discriminator_value(cls, obj: dict[str, Any]) -> str
+petstore_client.models.vehicle.Vehicle.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.vehicle.Vehicle.model_config: dict
 petstore_client.models.vehicle.Vehicle.plate: str
 petstore_client.models.vehicle.Vehicle.vehicle_type: str (alias 'vehicleType')
 petstore_client.models.wet_food.WetFood.__init__(self, /, **data: Any) -> None
+petstore_client.models.wet_food.WetFood.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.wet_food.WetFood.food_type: str (alias 'foodType')
 petstore_client.models.wet_food.WetFood.model_config: dict
 petstore_client.models.wet_food.WetFood.volume_ml: int (alias 'volumeMl')

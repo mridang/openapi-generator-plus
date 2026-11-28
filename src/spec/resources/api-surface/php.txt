@@ -932,7 +932,8 @@ PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function getAuthHea
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function getHost(): string [doc return string]
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function invalidateAccessToken(): void
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
-PetstoreClient\Auth\OAuth\SsoAuthAuthenticator::public function __construct(string $host, string $clientId, string $clientSecret, string $redirectUri)
+PetstoreClient\Auth\OAuth\SsoAuthAuthenticator::protected const ENV_VARS = [ 'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID', 'clientSecret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET', 'redirectUri' => 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI']
+PetstoreClient\Auth\OAuth\SsoAuthAuthenticator::public function __construct(string $host, ?string $clientId = NULL, ?string $clientSecret = NULL, ?string $redirectUri = NULL)
 PetstoreClient\Auth\OAuth\UserAuthAuthorizationCodeAuthenticator::protected const ENV_VARS = [ 'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID', 'clientSecret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET', 'redirectUri' => 'SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI']
 PetstoreClient\Auth\OAuth\UserAuthAuthorizationCodeAuthenticator::public function __construct(string $host, ?string $clientId = NULL, ?string $clientSecret = NULL, ?string $redirectUri = NULL)
 PetstoreClient\Auth\PetStoreBasicAuthenticator::protected const ENV_VARS = [ 'username' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME', 'password' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD']
