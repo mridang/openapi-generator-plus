@@ -1,0 +1,19 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.Errors.CancelledError do
+  @moduledoc """
+  The error of a call that was cancelled through a
+  `#{inspect({{moduleName}}.CancellationToken)}`, given to the call as its
+  `:cancellation_token` option or to the client as `TransportOptions.new(cancellation_token: token)`.
+
+  An operation returns it as `{:error, %CancelledError{}}` and its bang form
+  raises it. It is not an SDK error of the `ApiError` family (no status, no
+  response): a cancellation is the caller's own decision, so it is never a
+  `NetworkTimeoutError` and is never wrapped in another error. A call stopped by
+  ending its process has no error at all: the process exit is the cancellation.
+  """
+
+  defexception message: "The call was cancelled"
+
+  @type t :: %__MODULE__{message: String.t()}
+end

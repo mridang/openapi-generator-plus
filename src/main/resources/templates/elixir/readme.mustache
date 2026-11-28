@@ -300,7 +300,21 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 
 ### Cancellation
 
-There is no cancellation argument. A caller stops a call by terminating the process that made it (a process exit signal, the idiom here), and `timeout` on `TransportOptions` ends a call with `NetworkTimeoutError`.
+Every operation takes a `:cancellation_token` option in its trailing `opts`, next to `:timeout`, `:headers` and `:max_retries`: a `{{moduleName}}.CancellationToken`. Cancelling it with `CancellationToken.cancel/1` shuts down the request in flight, which closes its connection, and the call returns `{:error, %{{moduleName}}.Errors.CancelledError{}}` (the bang form raises it). A call whose token is already cancelled is refused before any request is sent, a token request included, and a token request the call started is stopped with it. `TransportOptions.new(cancellation_token: token)` sets a client-level token; the client-level and the per-call tokens are merged, so either one cancels the call. Cancellation is distinct from the timeout, which still fails with `NetworkTimeoutError`. Ending the process that makes a call stops it as well.
+
+{{#hasExampleOperation}}
+{{#exampleOperation}}
+```elixir file
+defmodule Cancelling do
+  def call(api) do
+    token = {{moduleName}}.CancellationToken.new()
+    {:ok, _timer} = :timer.apply_after(2_000, {{moduleName}}.CancellationToken, :cancel, [token])
+    {{moduleName}}.Api.{{#exampleOperationGroup}}{{classname}}{{/exampleOperationGroup}}.{{operationId}}(api, nil, cancellation_token: token)
+  end
+end
+```
+{{/exampleOperation}}
+{{/hasExampleOperation}}
 
 ### Closing the client
 

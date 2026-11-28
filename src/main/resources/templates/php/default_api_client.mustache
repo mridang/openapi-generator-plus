@@ -495,8 +495,13 @@ class DefaultApiClient extends AbstractApiClient
      * Handles multipart/form-data encoding when $body is an array, owning the
      * boundary-bearing `Content-Type` header in that case.
      *
+     * The cancellation of the call ({@see CancellationToken::current()}) is checked before the
+     * request is sent and, through the client's `on_progress` callback, while it is in flight: a
+     * cancelled token aborts the request and raises {@see CancelledException}.
+     *
      * @param array<string, string> $headers
      * @throws NetworkException if the request fails at the transport level
+     * @throws CancelledException if the call is cancelled
      */
     protected function execute(
         string $method,
@@ -504,7 +509,12 @@ class DefaultApiClient extends AbstractApiClient
         array $headers,
         mixed $body,
     ): RawHttpResponse {
+        $cancellation = CancellationToken::current();
+        $cancellation?->throwIfCancelled();
         $options = $this->buildOptions($method, $headers, $body);
+        if ($cancellation !== null) {
+            $options['on_progress'] = self::abortWhenCancelled($cancellation);
+        }
 
         /* The timeout is one budget for the whole call: each hop gets only
          * what the earlier hops left, never a fresh allowance. */
@@ -530,8 +540,10 @@ class DefaultApiClient extends AbstractApiClient
 
             return new RawHttpResponse($statusCode, $responseBody, $rawHeaders);
         } catch (TimeoutExceptionInterface $e) {
+            self::throwIfCancelledBy($cancellation, $e);
             throw new NetworkTimeoutException("API Request timed out: " . self::redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
         } catch (TransportExceptionInterface $e) {
+            self::throwIfCancelledBy($cancellation, $e);
             /* Only the inactivity timer throws Symfony's timeout type. Blowing
              * the `max_duration` budget set above throws a plain transport
              * exception, so the same expired deadline arrived as
@@ -593,9 +605,14 @@ class DefaultApiClient extends AbstractApiClient
      * buffered and has no maximum duration), and `$idleSeconds` bounds the gap between two chunks
      * of the body.
      *
+     * The cancellation of the call is checked as for {@see execute()}, and it stays bound to the
+     * stream: a token cancelled while the body is read aborts the connection and the next read
+     * raises {@see CancelledException}.
+     *
      * @param array<string, string> $headers
      * @param float|null            $idleSeconds the longest silence in the body, or null when disabled
      * @throws NetworkException if the request fails at the transport level
+     * @throws CancelledException if the call is cancelled
      */
     protected function executeStreaming(
         string $method,
@@ -604,7 +621,12 @@ class DefaultApiClient extends AbstractApiClient
         mixed $body,
         ?float $idleSeconds,
     ): RawStreamResponse {
+        $cancellation = CancellationToken::current();
+        $cancellation?->throwIfCancelled();
         $options = $this->buildOptions($method, $headers, $body);
+        if ($cancellation !== null) {
+            $options['on_progress'] = self::abortWhenCancelled($cancellation);
+        }
         $options['buffer'] = false;
         /* The client-wide max_duration is the call budget of a buffered call and would cut a long
          * body, so a streaming request carries none: the budget stops at the headers. */
@@ -619,8 +641,10 @@ class DefaultApiClient extends AbstractApiClient
             $statusCode = $response->getStatusCode();
             $rawHeaders = $response->getHeaders(false);
         } catch (TimeoutExceptionInterface $e) {
+            self::throwIfCancelledBy($cancellation, $e);
             throw new NetworkTimeoutException("API Request timed out: " . self::redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
         } catch (TransportExceptionInterface $e) {
+            self::throwIfCancelledBy($cancellation, $e);
             if (preg_match('/max duration|timed? ?out/i', $e->getMessage()) === 1) {
                 throw new NetworkTimeoutException("API Request timed out: " . self::redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
             }
@@ -633,9 +657,14 @@ class DefaultApiClient extends AbstractApiClient
         $chunks = null;
         $started = false;
         $finished = false;
-        $pull = function () use ($client, $response, $idleSeconds, $method, $url, $path, &$chunks, &$started, &$finished): ?string {
+        $pull = function () use ($client, $response, $idleSeconds, $method, $url, $path, $cancellation, &$chunks, &$started, &$finished): ?string {
             if ($finished) {
                 return null;
+            }
+            if ($cancellation !== null && $cancellation->isCancelled()) {
+                $finished = true;
+                $response->cancel();
+                throw new CancelledException();
             }
             $chunks ??= $client->stream($response, $idleSeconds ?? \INF);
             try {
@@ -647,15 +676,25 @@ class DefaultApiClient extends AbstractApiClient
                 $started = true;
                 while ($chunks->valid()) {
                     $chunk = $chunks->current();
+                    /* isTimeout() comes first: on a chunk that carries a transport failure (the abort
+                     * of a cancellation among them) it raises that failure, handled below. */
                     if ($chunk->isTimeout()) {
                         $finished = true;
                         $response->cancel();
+                        if ($cancellation !== null && $cancellation->isCancelled()) {
+                            throw new CancelledException();
+                        }
                         throw new NetworkTimeoutException(
                             'The response body was silent for ' . (int) round(($idleSeconds ?? 0.0) * 1000) . ' ms',
                             null,
                             $method,
                             $path
                         );
+                    }
+                    if ($cancellation !== null && $cancellation->isCancelled()) {
+                        $finished = true;
+                        $response->cancel();
+                        throw new CancelledException();
                     }
                     $data = $chunk->getContent();
                     if ($chunk->isLast()) {
@@ -672,6 +711,7 @@ class DefaultApiClient extends AbstractApiClient
             } catch (TransportExceptionInterface $e) {
                 $finished = true;
                 $response->cancel();
+                self::throwIfCancelledBy($cancellation, $e);
                 throw new StreamException(
                     'The response body failed after the headers: ' . self::redactUrlQuery($e->getMessage(), $url),
                     $e,
@@ -692,6 +732,40 @@ class DefaultApiClient extends AbstractApiClient
                 $response->cancel();
             }
         );
+    }
+
+    /**
+     * The `on_progress` callback of a request made for a call with a cancellation. The Symfony
+     * client calls it repeatedly while the request is in flight (while it waits for the response
+     * and while it reads the body, at least about once a second), and an exception thrown from it
+     * aborts the request and closes its connection.
+     */
+    private static function abortWhenCancelled(CancellationToken $cancellation): \Closure
+    {
+        return static function () use ($cancellation): void {
+            $cancellation->throwIfCancelled();
+        };
+    }
+
+    /**
+     * Raises the cancellation instead of a transport failure that the cancellation caused: the
+     * {@see CancelledException} thrown from `on_progress` when the client kept it, else a new one
+     * carrying the failure.
+     *
+     * @throws CancelledException when the call is cancelled
+     */
+    private static function throwIfCancelledBy(?CancellationToken $cancellation, \Throwable $failure): void
+    {
+        if ($cancellation === null || !$cancellation->isCancelled()) {
+            return;
+        }
+        for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof CancelledException) {
+                throw $cause;
+            }
+        }
+
+        throw new CancelledException('The call was cancelled', $failure);
     }
 
     /**

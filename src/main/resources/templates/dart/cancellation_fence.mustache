@@ -1,0 +1,21 @@
+{{#hasExampleOperation}}
+{{#exampleOperation}}
+```dart file
+import 'package:http/http.dart' show RequestAbortedException;
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+Future<void> {{operationId}}Cancelled({{clientClassName}} client) async {
+  final cancellation = CancellationToken();
+  final pending = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^isOptions}}null, {{/isOptions}}{{#isOptions}}
+    {{{dataType}}}(cancellationToken: cancellation),
+  {{/isOptions}}{{/vendorExtensions.op.signatureArgs}});
+  cancellation.cancel();
+  try {
+    await pending;
+  } on RequestAbortedException {
+    /* The call was cancelled: nothing more was sent or read. */
+  }
+}
+```
+{{/exampleOperation}}
+{{/hasExampleOperation}}

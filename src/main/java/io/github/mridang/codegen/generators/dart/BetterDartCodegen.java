@@ -493,6 +493,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             new SupportingFileSpec("event_stream.mustache", srcDir, "event_stream.dart"),
             new SupportingFileSpec("server_sent_event.mustache", srcDir, "server_sent_event.dart"),
             new SupportingFileSpec("stream_options.mustache", srcDir, "stream_options.dart"),
+            new SupportingFileSpec("cancellation_token.mustache", srcDir, "cancellation_token.dart"),
             new SupportingFileSpec("json_lines_stream.mustache", srcDir, "json_lines_stream.dart"),
             new SupportingFileSpec("sse_stream.mustache", srcDir, "sse_stream.dart"),
             new SupportingFileSpec("retry_after.mustache", srcDir, "retry_after.dart"),

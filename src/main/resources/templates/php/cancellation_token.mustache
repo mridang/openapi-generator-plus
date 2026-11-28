@@ -1,0 +1,223 @@
+{{>api_info}}
+namespace {{invokerPackage}};
+
+/**
+ * Cancels a call, or every call of a client, from the caller's side: `cancel()` and
+ * `isCancelled()`.
+ *
+ * Pass a token in the per-call options of an operation (the `cancellationToken` argument of its
+ * options class) or once to `TransportOptions::builder()->cancellationToken($token)` for every call
+ * sent through that transport; when both are given, either one cancels the call. Cancelling makes
+ * the call raise {@see CancelledException}, never a timeout or a network error:
+ *
+ * - a call whose token is already cancelled is refused before any request is sent, a token
+ *   request of its authenticator included;
+ * - with the bundled transport ({@see DefaultApiClient}) a request in flight is aborted: the
+ *   token is checked while the Symfony HTTP client waits for the response and reads its body
+ *   (at least about once a second), which closes its connection and ends a stream or a paged
+ *   iteration that was using it;
+ * - with {@see Psr18ApiClient} the token is checked before each request is sent (every attempt,
+ *   redirect and token request), and with a custom {@see ApiClient} when the call starts; a
+ *   request already handed to such a client is not interrupted.
+ *
+ * PHP runs one call at a time, so a token is cancelled from a signal handler (ext-pcntl) or from
+ * code that runs while the call is waiting (an authenticator, a call hook, a fiber). A cancelled
+ * token stays cancelled; use a new one for the next call.
+ *
+ * While a call runs, its token is the {@see current()} one, so an authenticator or a custom
+ * transport that makes requests of its own can honour the caller's cancellation.
+ *
+ * @category Class
+ * @package  {{invokerPackage}}
+ */
+final class CancellationToken
+{
+    private bool $cancelled = false;
+
+    /** The monotonic instant, in seconds, at which {@see cancelAfter()} cancels the token. */
+    private ?float $deadline = null;
+
+    /** @var list<CancellationToken> the tokens whose cancellation cancels this one */
+    private array $sources = [];
+
+    /** The token of the call running outside any fiber. */
+    private static ?CancellationToken $outside = null;
+
+    /** @var \WeakMap<\Fiber<mixed, mixed, mixed, mixed>, CancellationToken>|null the token of the call running in each fiber */
+    private static ?\WeakMap $inFibers = null;
+
+    /**
+     * Cancels the token. Every call that uses it stops: a call not started yet is refused and a
+     * call in flight on the bundled transport is aborted. Calling it again does nothing.
+     */
+    public function cancel(): void
+    {
+        $this->cancelled = true;
+    }
+
+    /**
+     * Cancels the token once $milliseconds have passed, measured on the monotonic clock from now.
+     * A later call replaces the delay.
+     *
+     * @param int $milliseconds the delay, 0 to cancel at once
+     *
+     * @throws \InvalidArgumentException when the delay is negative
+     *
+     * @internal A seam for the SDK's tests, which have no other way to cancel a request in flight
+     *           from a single thread; not part of the public API.
+     */
+    public function cancelAfter(int $milliseconds): void
+    {
+        if ($milliseconds < 0) {
+            throw new \InvalidArgumentException(
+                "Invalid delay: must not be negative (got $milliseconds)"
+            );
+        }
+        $this->deadline = hrtime(true) / 1e9 + $milliseconds / 1000;
+    }
+
+    /**
+     * Whether the token was cancelled.
+     */
+    public function isCancelled(): bool
+    {
+        if ($this->cancelled) {
+            return true;
+        }
+        if ($this->deadline !== null && hrtime(true) / 1e9 >= $this->deadline) {
+            $this->cancelled = true;
+
+            return true;
+        }
+        foreach ($this->sources as $source) {
+            if ($source->isCancelled()) {
+                $this->cancelled = true;
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Raises the cancellation error when the token is cancelled, and does nothing otherwise.
+     *
+     * @throws CancelledException when the token is cancelled
+     *
+     * @internal Used by the SDK's call path and transports.
+     */
+    public function throwIfCancelled(): void
+    {
+        if ($this->isCancelled()) {
+            throw new CancelledException();
+        }
+    }
+
+    /**
+     * Runs $body with this token as the {@see current()} cancellation, so every request the SDK
+     * sends meanwhile honours it, and restores the previous one afterwards. A token already
+     * current stays in force: the code inside is cancelled by either.
+     *
+     * @template T
+     *
+     * @param callable(): T $body the code to run
+     *
+     * @return T what $body returned
+     *
+     * @internal Used by the SDK's tests to run a transport call as part of a call.
+     */
+    public function run(callable $body): mixed
+    {
+        $previous = self::bind(self::any($this, self::current()));
+        try {
+            return $body();
+        } finally {
+            self::bind($previous);
+        }
+    }
+
+    /**
+     * A token cancelled as soon as any of the given tokens is: null when none is given, the token
+     * itself when one is given, and a new linked token otherwise. Cancelling the linked token
+     * leaves the given ones untouched.
+     *
+     * @param CancellationToken|null ...$tokens the tokens to link; nulls are ignored
+     *
+     * @internal Used by the SDK's call path to merge the call and transport tokens.
+     */
+    public static function any(?CancellationToken ...$tokens): ?CancellationToken
+    {
+        $distinct = [];
+        foreach ($tokens as $token) {
+            if ($token !== null) {
+                $distinct[spl_object_id($token)] = $token;
+            }
+        }
+        if (count($distinct) <= 1) {
+            return array_values($distinct)[0] ?? null;
+        }
+        $linked = new self();
+        $linked->sources = array_values($distinct);
+
+        return $linked;
+    }
+
+    /**
+     * The cancellation of the call that is running in this fiber (or outside any fiber), or null
+     * when no call with a token is running. An authenticator or a custom transport reads it to
+     * honour the caller's cancellation in a request of its own.
+     */
+    public static function current(): ?CancellationToken
+    {
+        $fiber = \Fiber::getCurrent();
+        if ($fiber === null) {
+            return self::$outside;
+        }
+
+        return self::fiberTokens()[$fiber] ?? null;
+    }
+
+    /**
+     * Makes $token the {@see current()} cancellation of this fiber and returns the one it
+     * replaced, which the caller passes back to restore it. The SDK binds the token of every call
+     * around the call.
+     *
+     * @internal
+     */
+    public static function bind(?CancellationToken $token): ?CancellationToken
+    {
+        $previous = self::current();
+        $fiber = \Fiber::getCurrent();
+        if ($fiber === null) {
+            self::$outside = $token;
+
+            return $previous;
+        }
+        $tokens = self::fiberTokens();
+        if ($token === null) {
+            unset($tokens[$fiber]);
+        } else {
+            $tokens[$fiber] = $token;
+        }
+
+        return $previous;
+    }
+
+    /**
+     * The token of the call running in each fiber, created on first use. A fiber that is
+     * collected drops its entry.
+     *
+     * @return \WeakMap<\Fiber<mixed, mixed, mixed, mixed>, CancellationToken>
+     */
+    private static function fiberTokens(): \WeakMap
+    {
+        if (self::$inFibers === null) {
+            /** @var \WeakMap<\Fiber<mixed, mixed, mixed, mixed>, CancellationToken> $created */
+            $created = new \WeakMap();
+            self::$inFibers = $created;
+        }
+
+        return self::$inFibers;
+    }
+}

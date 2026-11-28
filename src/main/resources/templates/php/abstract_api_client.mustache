@@ -107,6 +107,17 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * The client-level cancellation of this transport ({@see TransportOptions::$cancellationToken}),
+     * which {@see \{{invokerPackage}}\Api\BaseApi} links with the token of each call.
+     *
+     * @internal Not part of the public API; read by the SDK's call path.
+     */
+    public function cancellationToken(): ?CancellationToken
+    {
+        return $this->transportOptions->cancellationToken;
+    }
+
+    /**
      * Seconds left of the request timeout for the call in flight, or null when
      * the timeout is disabled. Transports use it to bound each hop so the hops
      * together never outlast the one budget.
@@ -267,8 +278,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
-     * Validates one request and builds the headers it is sent with: the closed-client and URL checks,
-     * the transport default headers, User-Agent and X-Request-ID injection, Accept-Encoding and the
+     * Validates one request and builds the headers it is sent with: the cancellation, closed-client
+     * and URL checks, the transport default headers, User-Agent and X-Request-ID injection, Accept-Encoding and the
      * explicit empty body. The header rules every call shares, buffered or streamed.
      *
      * @param array<string, string> $headers          HTTP headers of the caller
@@ -290,6 +301,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         if ($this->closed && !$this->inCall) {
             throw new \LogicException(ClientLifecycle::CLOSED_MESSAGE);
         }
+
+        /* A cancelled call sends nothing more: every attempt, the 401 replay and a token request
+         * the authenticator makes for the call are refused here, whatever the transport. */
+        CancellationToken::current()?->throwIfCancelled();
 
         /* A malformed request URL is a caller mistake, not a network failure:
          * refuse it before any header is merged or the transport is touched. */
@@ -986,13 +1001,27 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
-     * Waits between two attempts. A seam so tests can run without sleeping.
+     * Waits between two attempts. A seam so tests can run without sleeping. The wait ends early with
+     * {@see CancelledException} when the cancellation of the call fires meanwhile.
      *
      * @param float $seconds how long to wait
+     *
+     * @throws CancelledException when the call is cancelled during the wait
      */
     protected function pause(float $seconds): void
     {
-        usleep((int) round($seconds * 1_000_000));
+        $cancellation = CancellationToken::current();
+        if ($cancellation === null) {
+            usleep((int) round($seconds * 1_000_000));
+
+            return;
+        }
+        $until = hrtime(true) / 1e9 + $seconds;
+        while (($left = $until - hrtime(true) / 1e9) > 0) {
+            $cancellation->throwIfCancelled();
+            usleep((int) ceil(min(0.05, $left) * 1_000_000));
+        }
+        $cancellation->throwIfCancelled();
     }
 
     /**

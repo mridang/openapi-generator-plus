@@ -253,7 +253,10 @@ final class ByteStream implements StreamInterface
 
     /**
      * Reads at most $maxBytes of the body and closes the stream, whatever happens. It is how the
-     * body of an error response is read, bounded, before the typed error is raised.
+     * body of an error response is read, bounded, before the typed error is raised. A failure while
+     * reading is ignored, except a cancellation, which is raised.
+     *
+     * @throws CancelledException when the call is cancelled while the body is read
      *
      * @internal
      */
@@ -268,6 +271,9 @@ final class ByteStream implements StreamInterface
                 }
                 $collected .= $data;
             }
+        } catch (CancelledException $cancelled) {
+            /* A cancelled call is reported as cancelled, never as the error status. */
+            throw $cancelled;
         } catch (\Throwable) {
             /* The error body is best effort: the status and the headers already arrived. */
         } finally {

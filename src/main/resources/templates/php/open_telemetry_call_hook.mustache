@@ -163,6 +163,7 @@ final class OpenTelemetryCallHook implements CallHook
                 }
 
                 return match (true) {
+                    $error instanceof CancelledException => 'cancelled',
                     $error instanceof NetworkTimeoutException => 'timeout',
                     $error instanceof NetworkException => 'network_error',
                     $error instanceof SerializationException => 'serialization_error',

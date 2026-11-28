@@ -251,7 +251,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected Set<String> getInjectedArgumentNames() {
         return Set.of(
-                "options", "server", "requestContentType", "auth", "timeout", "headers", "maxRetries");
+                "options", "server", "requestContentType", "auth", "timeout", "headers", "maxRetries",
+                "cancellationToken");
     }
 
     /**
@@ -481,6 +482,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("api_result.mustache", invokerFolder, "ApiResult.php"),
             new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.php"),
             new SupportingFileSpec("client_lifecycle.mustache", invokerFolder, "ClientLifecycle.php"),
+            new SupportingFileSpec("cancellation_token.mustache", invokerFolder, "CancellationToken.php"),
+            new SupportingFileSpec("cancelled_exception.mustache", invokerFolder, "CancelledException.php"),
             new SupportingFileSpec("raw_http_response.mustache", invokerFolder, "RawHttpResponse.php"),
             new SupportingFileSpec("raw_stream_response.mustache", invokerFolder, "RawStreamResponse.php"),
             new SupportingFileSpec("body_source.mustache", invokerFolder, "BodySource.php"),
