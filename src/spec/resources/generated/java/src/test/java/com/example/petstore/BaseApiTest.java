@@ -2597,6 +2597,28 @@ public class BaseApiTest {
   class HeaderFlowThrough {
 
     @Test
+    @DisplayName(
+        "bhvMisc178 a declared multipart content type other than form-data reaches the transport"
+            + " unchanged")
+    void bhvMisc178DeclaredMultipartTypeReachesTheTransportUnchanged() throws ApiException {
+      var client = new CapturingApiClient();
+      var testApi = new TestableApi(client, "http://localhost");
+      Map<String, Object> parts = new HashMap<>();
+      parts.put("note", "part");
+      testApi.call(
+          "POST",
+          "/test/echo",
+          new HashMap<>(),
+          new HashMap<>(),
+          parts,
+          new String[] {"application/json"},
+          "multipart/mixed",
+          null,
+          null);
+      assertEquals("multipart/mixed", client.capturedHeaders.get("Content-Type"));
+    }
+
+    @Test
     @DisplayName("bhvSerializationWire007 empty content-type defaults to application/json")
     void bhvSerializationWire007EmptyContentTypeDefaultsToJson() throws ApiException {
       var client = new CapturingApiClient();

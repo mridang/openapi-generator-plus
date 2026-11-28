@@ -64,6 +64,26 @@ class ClientTest {
     }
 
     @Test
+    @DisplayName("bhvLifecycle030 the default authenticator supplies the base URL")
+    fun bhvLifecycle030TheDefaultAuthenticatorSuppliesTheBaseUrl() {
+        var host: String? = null
+        val engine =
+            MockEngine { request ->
+                host = request.url.host
+                respond("{}", HttpStatusCode.OK, io.ktor.http.headersOf(HttpHeaders.ContentType, "application/json"))
+            }
+        val client =
+            Client(
+                BearerAuthenticator("http://authenticator.invalid", "tok"),
+                TransportOptions.builder().httpClient(HttpClient(engine) { followRedirects = false }).build(),
+            )
+
+        runBlocking { client.store.getInventory() }
+
+        assertEquals("authenticator.invalid", host)
+    }
+
+    @Test
     @DisplayName("bhvLifecycle015 F857: the scheme constructor takes one optional credential per scheme, named after it")
     fun schemeConstructorTakesOneOptionalCredentialPerScheme() {
         val client =
@@ -455,6 +475,30 @@ class ClientTest {
             runBlocking { client.pet.getPetById(1L) }
         }
         assertEquals("Bearer env-token", authorization)
+    }
+
+    @Test
+    @DisplayName("bhvMisc187 withToken takes a token not passed explicitly from the environment")
+    fun bhvMisc187WithTokenTakesTheTokenFromTheEnvironment() {
+        var authorization: String? = null
+        val engine =
+            MockEngine { request ->
+                authorization = request.headers[HttpHeaders.Authorization]
+                respond("", HttpStatusCode.BadRequest)
+            }
+        val client =
+            withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "from-env")) {
+                Client.withToken(
+                    "https://api.example.com",
+                    null,
+                    TransportOptions.builder().httpClient(HttpClient(engine) { followRedirects = false }).build(),
+                )
+            }
+
+        assertThrows(ApiException::class.java) {
+            runBlocking { client.pet.getPetById(1L) }
+        }
+        assertEquals("Bearer from-env", authorization)
     }
 
     @Test

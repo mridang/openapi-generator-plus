@@ -234,7 +234,6 @@ public class StoreApi : BaseApi, IStoreApi
     )
     {
         string path = "/store/order/{orderId}";
-
         path = path.Replace(
             "{" + nameof(orderId) + "}",
             (string)
@@ -454,7 +453,6 @@ public class StoreApi : BaseApi, IStoreApi
     )
     {
         string path = "/store/by-swatch/{pathSwatch}";
-
         path = path.Replace(
             "{" + nameof(pathSwatch) + "}",
             (string)
@@ -992,9 +990,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.GetMemo",
@@ -1002,6 +998,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)
@@ -1331,7 +1328,6 @@ public class StoreApi : BaseApi, IStoreApi
     )
     {
         string path = "/store/order/{orderId}";
-
         path = path.Replace(
             "{" + nameof(orderId) + "}",
             (string)
@@ -1430,7 +1426,6 @@ public class StoreApi : BaseApi, IStoreApi
     )
     {
         string path = "/store/order/by-tracking/{trackingId}";
-
         path = path.Replace(
             "{" + nameof(trackingId) + "}",
             (string)
@@ -1911,9 +1906,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}/revisions";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.HeadMemo",
@@ -1921,6 +1914,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)
@@ -2077,9 +2071,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}/revisions";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.OptionsMemo",
@@ -2087,6 +2079,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)
@@ -2218,9 +2211,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}/revisions";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.PatchMemo",
@@ -2228,6 +2219,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)
@@ -2686,9 +2678,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}/revisions";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.TraceMemo",
@@ -2696,6 +2686,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)

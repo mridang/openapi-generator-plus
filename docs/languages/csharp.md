@@ -174,6 +174,7 @@ catch (ApiException e)
 
 - Native AOT is not supported, because the serialization layer relies on reflection and custom converters.
 - A request body and a JSON, text or form response body are read and sent whole. A binary response, a JSON Lines response and a server-sent events response are streams, and a raw binary request body is a `BodySource` that is sent as it is read; a multipart body is buffered.
+- A multipart request body keeps the subtype the spec declares (`multipart/mixed`) with a generated boundary; a declared value that is not a plain `multipart/<token>` is sent as `multipart/form-data`.
 - Schema constraints (`pattern`, `minLength`, `maxLength`, `minimum`, `maximum`, `multipleOf`, `minItems`, `maxItems`) are not checked by the SDK by default. `System.Text.Json` enforces required members, integer ranges and wire types, and nothing else. `Configuration.Builder().ValidateConstraints(true)` turns on the opt-in check of request bodies (D189).
 - `dependentRequired` and `dependentSchemas` are not enforced.
 - Webhooks and callbacks, XML bodies, Link Objects and `mutualTLS` security schemes are not generated. For mutual TLS, configure the certificate on your own `HttpClientHandler`.

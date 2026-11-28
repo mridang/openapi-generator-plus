@@ -190,6 +190,25 @@ describe("DefaultApiClient", () => {
     expect(response.body).toContain('"method"');
   });
 
+  test("bhv misc 033 a root-only pinned CA file accepts a server that also sends the intermediate", async () => {
+    const caCertPath = process.env["CA_CERT_PATH"]!;
+    const pem = fs.readFileSync(caCertPath, "utf8");
+    expect(pem.split("BEGIN CERTIFICATE").length - 1).toBe(1);
+
+    const transport = TransportOptions.builder()
+      .verifySsl(true)
+      .caCertPath(caCertPath)
+      .build();
+    const response = await new DefaultApiClient(transport).sendRequest(
+      "GET",
+      `${process.env["CHASM_HTTPS_URL"]!}/test/echo`,
+      {},
+      null,
+    );
+
+    expect(response.statusCode).toBe(200);
+  });
+
   /*
    * Gap AK: userinfo embedded in the proxy URL must be base64-encoded
    * and surfaced as Proxy-Authorization so the proxy can authenticate

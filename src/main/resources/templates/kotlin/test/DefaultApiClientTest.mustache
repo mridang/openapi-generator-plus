@@ -248,6 +248,23 @@ class DefaultApiClientTest {
             val json = ObjectMapper().readTree(response.body)
             assertEquals("GET", json.get("method").asText())
         }
+
+        @Test
+        @DisplayName("bhvMisc033 a root-only pinned CA file accepts a server that also sends the intermediate")
+        fun bhvMisc033ARootOnlyPinnedCaAcceptsAServerThatSendsTheIntermediate() {
+            val pem = java.io.File(caCertPath).readText()
+            assertEquals(1, Regex("BEGIN CERTIFICATE").findAll(pem).count())
+            val transport = TransportOptions.builder()
+                .verifySsl(true)
+                .caCertPath(caCertPath)
+                .build()
+            val response = runBlocking {
+                DefaultApiClient(transport).sendRequest(
+                    "GET", "${ChasmContainer.getHttpsBaseUrl()}/test/echo", emptyMap(), null,
+                )
+            }
+            assertEquals(200, response.statusCode)
+        }
     }
 
     @Nested

@@ -353,7 +353,7 @@ defmodule {{moduleName}}.Api.BaseApi do
             stream_result(response)
 
           response.status_code >= 200 and response.status_code < 300 ->
-            decode_with_context(response, return_type, method, url)
+            decode_with_context(response, return_type, method, url, call)
 
           true ->
             # A stream is never returned for a failure: its body is read up to a
@@ -387,8 +387,9 @@ defmodule {{moduleName}}.Api.BaseApi do
   # names the response it could not decode (status, headers and raw body) and the
   # request (method and path without the query string), so the failure can be
   # diagnosed without repeating the call.
-  defp decode_with_context(response, return_type, method, url) do
-    decode_success_body(response, return_type)
+  defp decode_with_context(response, return_type, method, url, call) do
+    {operation_id, _url_template} = Keyword.get(call, :operation, {"", ""})
+    decode_success_body(response, return_type, operation_id)
   rescue
     error in [{{moduleName}}.Errors.SerializationError] ->
       reraise(
@@ -986,7 +987,7 @@ defmodule {{moduleName}}.Api.BaseApi do
   # raised exception, while transport-level failures remain tagged
   # `{:error, _}` from the send try/rescue above. The success path returns
   # `{:ok, ApiResult}`.
-  defp decode_success_body(response, return_type) do
+  defp decode_success_body(response, return_type, operation_id) do
     return_type = return_type_for_status(return_type, response.status_code)
 
     data =
@@ -1054,10 +1055,13 @@ defmodule {{moduleName}}.Api.BaseApi do
               # A non-JSON success body on an operation that returns a model, a
               # list or any other non-text type cannot be decoded; returning the
               # raw string as that type would be type confusion.
+              # The error names the operation, never the HTTP verb (errors054).
+              operation = if operation_id == "", do: "", else: " for #{operation_id}"
+
               raise {{moduleName}}.Errors.SerializationError,
                 message:
                   "Response Content-Type #{resp_content_type} is not JSON " <>
-                    "and cannot be decoded as #{return_type}"
+                    "and cannot be decoded as #{return_type}#{operation}"
           end
         else
           nil

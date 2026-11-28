@@ -151,6 +151,22 @@ class DefaultApiClientTest {
             JsonNode json = new ObjectMapper().readTree(response.body());
             assertEquals("GET", json.get("method").asText());
         }
+
+        @Test
+        @DisplayName("bhvMisc033 a root-only pinned CA file accepts a server that also sends the intermediate")
+        void bhvMisc033ARootOnlyPinnedCaAcceptsAServerThatSendsTheIntermediate() throws Exception {
+            String pem = java.nio.file.Files.readString(java.nio.file.Path.of(CA_CERT_PATH));
+            assertEquals(1, pem.split("BEGIN CERTIFICATE", -1).length - 1);
+
+            TransportOptions transport = TransportOptions.builder()
+                    .verifySsl(true)
+                    .caCertPath(CA_CERT_PATH)
+                    .build();
+            ApiHttpResponse response = new DefaultApiClient(transport).sendRequest(
+                    "GET", ChasmContainer.getHttpsBaseUrl() + "/test/echo", new HashMap<>(), null);
+
+            assertEquals(200, response.statusCode());
+        }
     }
 
     @Nested

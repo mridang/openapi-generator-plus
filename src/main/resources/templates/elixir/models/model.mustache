@@ -596,6 +596,18 @@ defmodule {{moduleName}}.Models.{{classname}} do
     ]
   end
 
+  # The JSON keys declared format: int32, range checked on decode. No @spec:
+  # for a model with none the function only returns false.
+  @doc false
+{{#allVars}}
+{{#isInteger}}
+{{#dataFormat}}
+  def int32_key?("{{{baseName}}}"), do: true
+{{/dataFormat}}
+{{/isInteger}}
+{{/allVars}}
+  def int32_key?(_key), do: false
+
   @doc """
   JSON keys of the required, non-nullable properties.
 
@@ -715,6 +727,15 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
   @doc "The type of additional property values."
   def additional_properties_type, do: "{{{additionalPropertiesType}}}"
+{{#vendorExtensions.additionalPropertiesValue}}
+{{#isInteger}}
+{{#dataFormat}}
+
+  @doc false
+  def additional_properties_int32?, do: true
+{{/dataFormat}}
+{{/isInteger}}
+{{/vendorExtensions.additionalPropertiesValue}}
 {{#vendorExtensions.additionalPropertiesValue}}
 {{#isNullable}}
 

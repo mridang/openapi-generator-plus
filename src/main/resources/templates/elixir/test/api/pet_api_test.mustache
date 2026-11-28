@@ -727,6 +727,18 @@ defmodule {{moduleName}}.Api.PetApiTest do
     assert result != nil
   end
 
+  test "bhv errors 054 an unexpected content type error names the operation rather than the HTTP verb" do
+    api = new_pet_api_for_mock(200, "text/plain", "hello plain text")
+
+    error =
+      assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+        {{moduleName}}.Api.PetApi.get_pet_by_id(api, 1)
+      end
+
+    assert error.message =~ "getPetById"
+    refute error.message =~ "GET"
+  end
+
   defp new_pet_api_for_mock(status, content_type, body) do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(socket)

@@ -22,7 +22,7 @@ Types are the typespecs that appear in the generated modules.
 | `string` / `byte` | `binary()` | Base64 with `Base`. |
 | `string` / `binary`, file bodies | `BodySource` for a raw binary request body (a multipart file part stays `binary()`); `ByteStream` (an `Enumerable` of binaries) for a response | The response body is read as you consume it, and a raw upload is sent as it is read, see Streaming. |
 | `string` / `uri` | `String.t()` | Checked as an absolute URI on decode. Not `URI.t()`, because `URI.to_string/1` lowercases the scheme and drops a default port, and `URI.new/1` refuses a square bracket in a path, so the text would not round-trip (D146). |
-| `integer` (any format) | `integer()` | BEAM integers are unbounded. `int32` and `int64` are not range checked. |
+| `integer` (any format) | `integer()` | BEAM integers are unbounded. A model field or additional property declared `int32` is range checked on decode; `int64` and an integer with no format are not. |
 | `number` / `float`, `double`, and no format | `float()` | |
 | `number` / `decimal` | `Decimal.t()` | Exact (D135). The digits are read from the JSON text, never through a float, and written back as a bare JSON number in plain notation with every digit. A number with more than 34 significant digits after a decimal point, which the `decimal` package refuses to parse, fails with `SerializationError` instead of being rounded; an integer of any length is exact. |
 | `string` / `decimal` | `Decimal.t()` | The same `Decimal`, read only from a JSON string (a bare JSON number fails with `SerializationError`) and written back as a JSON string that keeps its decimal places (`"12.50"`). |
@@ -152,7 +152,7 @@ result.raw_body
 - `format: date-time` decoding returns UTC. See the table note above.
 - A bare `number` with no format, `float` and `double` are `float()` and lose exactness; `format: decimal` is the exact `Decimal.t()`. An array of `type: string` decimals is read as numbers, like an array of `type: number` decimals.
 - Building a struct never validates anything: a wrong-typed scalar or an atom that is no enum member builds fine. The checks run when a response is decoded (a wrong type and a missing required property raise `SerializationError`, and an unknown enum string decodes to `:unknown_default_open_api`, D117) and when a body is encoded (an inline enum atom outside its members, the catch-all included, raises).
-- Fractional and quoted numbers are rejected when decoding. There is no 32-bit or 64-bit range check, because the typespec is the width-less `integer()`.
+- Fractional and quoted numbers are rejected when decoding. A model field or additional property declared `format: int32` outside -2^31..2^31-1 is refused with `SerializationError`; there is no 64-bit range check, because the typespec is the width-less `integer()`.
 - A body with a charset other than UTF-8 (such as `shift_jis` or the `iso-8859-x` family) is not decoded. Erlang's `:unicode` module does not cover it.
 - An optional nullable property cannot tell an absent key from an explicit `nil`.
 - `allOf` with a discriminator is not implemented yet.

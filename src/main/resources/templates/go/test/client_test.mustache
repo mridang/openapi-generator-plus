@@ -34,6 +34,25 @@ func TestBhvLifecycle012_Client_ConstructWithAuthenticatorOnly(t *testing.T) {
 	}
 }
 
+func TestBhvLifecycle030_Client_TheDefaultAuthenticatorSuppliesTheBaseUrl(t *testing.T) {
+	t.Parallel()
+	var seenPath string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seenPath = r.URL.Path
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
+	}))
+	defer server.Close()
+
+	client := {{packageName}}.New{{clientClassName}}(mustBearer(t, server.URL, "test-token"), nil)
+	defer func() { _ = client.Close() }()
+	_, _ = client.Pet.GetPetById(context.Background(), int64(1), nil)
+
+	if seenPath != "/pet/1" {
+		t.Errorf("expected the request at the authenticator's host, got path %q", seenPath)
+	}
+}
+
 func TestBhvLifecycle010_Client_ConstructWithAuthenticatorAndNilTransportOptions(t *testing.T) {
 	t.Parallel()
 	// A nil transport must fall back to the default builder output, so the

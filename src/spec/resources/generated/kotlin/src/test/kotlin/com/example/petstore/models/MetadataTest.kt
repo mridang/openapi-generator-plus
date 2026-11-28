@@ -636,6 +636,19 @@ class MetadataTest {
     }
 
     @Test
+    @DisplayName("bhvMocking009 Testing your code names the group interface and the client interface and shows a fake")
+    fun bhvMocking009TestingYourCodeNamesTheGroupInterfaceAndTheClientInterface() {
+        val readme = java.io.File("README.md").readText()
+        val start = readme.indexOf("\n## Testing your code\n")
+        assertTrue(start >= 0, "the README must have the heading ## Testing your code")
+        val end = readme.indexOf("\n## ", start + 4)
+        val section = if (end < 0) readme.substring(start) else readme.substring(start, end)
+        assertTrue(section.contains("PetApiInterface"), "the section must name the group interface")
+        assertTrue(section.contains("ClientInterface"), "the section must name the client interface")
+        assertTrue(section.contains("fun <reified T : Any> fake("), "the section must show a fake")
+    }
+
+    @Test
     @DisplayName("bhvLangkotlin056 the quickstart reads the host and the token from the environment variables the README names")
     fun bhvLangkotlin056TheQuickstartReadsTheHostAndTheTokenFromTheEnvironment() {
         val quickstart = quickstart()

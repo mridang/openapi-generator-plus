@@ -361,7 +361,23 @@ public class {{classname}} : BaseApi, I{{classname}}
     In that all-optional case the per-param accesses below are already null-safe
     (`options != null && options.X`), so no guard is needed here. A null Options
     object is reported through its first required field with the canonical
-    "Missing the required parameter" message. }}
+    "Missing the required parameter" message. A missing path parameter is
+    checked first, so a call missing both names the path parameter. }}
+{{#pathParams}}
+{{^isPrimitiveType}}
+{{^isEnum}}
+{{^isEnumRef}}
+        ArgumentNullException.ThrowIfNull({{paramName}}, nameof({{paramName}}));
+{{/isEnumRef}}
+{{/isEnum}}
+{{/isPrimitiveType}}
+{{#isString}}{{^isUuid}}
+        if (string.IsNullOrEmpty({{paramName}}))
+        {
+            throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof({{paramName}}));
+        }
+{{/isUuid}}{{/isString}}
+{{/pathParams}}
 {{#vendorExtensions.op.optionsParamRequired}}
         if (options is null)
         {
@@ -438,19 +454,6 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/cookieParams}}
         string path = "{{{path}}}";
         {{#pathParams}}
-{{^isPrimitiveType}}
-{{^isEnum}}
-{{^isEnumRef}}
-        ArgumentNullException.ThrowIfNull({{paramName}}, nameof({{paramName}}));
-{{/isEnumRef}}
-{{/isEnum}}
-{{/isPrimitiveType}}
-{{#isString}}{{^isUuid}}
-        if ({{paramName}}.Length == 0)
-        {
-            throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof({{paramName}}));
-        }
-{{/isUuid}}{{/isString}}
 {{#vendorExtensions.contentJson}}
         path = path.Replace(
             "{" + nameof({{paramName}}) + "}",

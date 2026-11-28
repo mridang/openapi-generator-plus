@@ -71,7 +71,28 @@ defmodule PetstoreClient.DefaultApiClientTest do
     assert json["method"] == "GET"
   end
 
-  test "bhv transport 062 with verify_ssl false a certificate that fails validation is accepted" do
+  test "bhv misc 033 a root-only pinned CA file accepts a server that also sends the intermediate" do
+    chasm_url = System.fetch_env!("CHASM_HTTPS_URL")
+    ca_cert_path = System.fetch_env!("CA_CERT_PATH")
+    pem = File.read!(ca_cert_path)
+    assert length(:binary.matches(pem, "BEGIN CERTIFICATE")) == 1
+
+    transport = PetstoreClient.TransportOptions.new(verify_ssl: true, ca_cert_path: ca_cert_path)
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    response =
+      PetstoreClient.DefaultApiClient.send_request(
+        client,
+        :get,
+        "#{chasm_url}/test/echo",
+        %{},
+        nil
+      )
+
+    assert response.status_code == 200
+  end
+
+  test "bhv transport 062with verify_ssl false a certificate that fails validation is accepted" do
     chasm_url = System.fetch_env!("CHASM_HTTPS_URL")
 
     transport = PetstoreClient.TransportOptions.new(verify_ssl: false)

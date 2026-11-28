@@ -1747,6 +1747,28 @@ fn test_bhv_serialization_131_an_integer_with_no_format_is_64_bit() {
 }
 
 #[test]
+fn test_bhv_misc_085_a_uuid_not_in_canonical_form_is_refused_when_decoded() {
+    for text in [
+        "{550e8400-e29b-41d4-a716-446655440000}",
+        "urn:uuid:550e8400-e29b-41d4-a716-446655440000",
+        "550e8400e29b41d4a716446655440000",
+    ] {
+        let json = String::from(r#"{"trackingId":""#) + text + r#""}"#;
+        assert!(
+            serde_json::from_str::<petstore::models::Order>(&json).is_err(),
+            "{text} must be refused"
+        );
+    }
+    let order: petstore::models::Order =
+        serde_json::from_str(r#"{"trackingId":"550e8400-e29b-41d4-a716-446655440000"}"#)
+            .expect("the canonical form decodes");
+    assert_eq!(
+        order.tracking_id.map(|id| id.to_string()).as_deref(),
+        Some("550e8400-e29b-41d4-a716-446655440000")
+    );
+}
+
+#[test]
 fn test_bhv_misc_116_an_int32_value_accepts_its_range_and_refuses_overflow_and_fractions() {
     assert!(serde_json::from_str::<Counters>(r#"{"a":2147483647}"#).is_ok());
     assert!(serde_json::from_str::<Counters>(r#"{"a":2147483648}"#).is_err());
