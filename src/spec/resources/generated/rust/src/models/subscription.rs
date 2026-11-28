@@ -20,7 +20,7 @@ fn default_tier() -> Option<Tier> {
 }
 
 /// Typed enum for Subscription.interval.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum SubscriptionIntervalEnum {
     /// Billed every month.
     #[default]
@@ -29,9 +29,6 @@ pub enum SubscriptionIntervalEnum {
     /// Billed every year.
     #[serde(rename = "year")]
     YEARLY,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for SubscriptionIntervalEnum {
@@ -40,8 +37,22 @@ impl std::fmt::Display for SubscriptionIntervalEnum {
         f.write_str(match self {
             SubscriptionIntervalEnum::MONTHLY => "month",
             SubscriptionIntervalEnum::YEARLY => "year",
-            SubscriptionIntervalEnum::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SubscriptionIntervalEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "month" => Ok(SubscriptionIntervalEnum::MONTHLY),
+            "year" => Ok(SubscriptionIntervalEnum::YEARLY),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum SubscriptionIntervalEnum"
+            ))),
+        }
     }
 }
 

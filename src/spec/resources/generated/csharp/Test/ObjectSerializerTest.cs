@@ -40,10 +40,7 @@ public static class ObjectSerializerTest
         [Fact]
         public void BhvMisc137AGeneratedEnumListsItsValuesAndReportsMembership()
         {
-            Assert.Equal(
-                3,
-                Enum.GetValues<Priority>().Count(member => member != Priority.UnknownDefaultOpenApi)
-            );
+            Assert.Equal(3, Enum.GetValues<Priority>().Length);
             Assert.True(Enum.IsDefined(Priority.Number2));
             Assert.False(Enum.IsDefined((Priority)999));
         }
@@ -815,21 +812,25 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject182DecodingAnUnknownEnumStringGivesTheCatchAllMember()
+        public void BhvSerializationobject182DecodingAnUnknownEnumStringFailsLoudly()
         {
-            var pet = _serializer.Deserialize<Pet>(
-                "{\"name\":\"Rex\",\"photoUrls\":[],\"status\":\"nonsense\"}"
+            var ex = Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Pet>(
+                    "{\"name\":\"Rex\",\"photoUrls\":[],\"status\":\"nonsense\"}"
+                )
             );
 
-            Assert.Equal(Pet.StatusEnum.UnknownDefaultOpenApi, pet!.Status);
+            Assert.Contains("nonsense", ex.Message, StringComparison.Ordinal);
         }
 
         [Fact]
-        public void BhvSerializationobject192AnUnknownEnumStringDecodesToTheCatchAllMember()
+        public void BhvSerializationobject192AnUnknownEnumStringFailsAtDecode()
         {
-            var order = _serializer.Deserialize<Order>("{\"id\":1,\"status\":\"nonsense\"}");
+            var ex = Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Order>("{\"id\":1,\"status\":\"nonsense\"}")
+            );
 
-            Assert.Equal(Order.StatusEnum.UnknownDefaultOpenApi, order!.Status);
+            Assert.Contains("nonsense", ex.Message, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -1239,15 +1240,20 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject172UnknownEnumValueDecodesToTheCatchAllMember()
+        public void BhvSerializationobject172UnknownEnumValueThrows()
         {
             // Wire-format parity lock: a string enum value the schema does not
-            // declare ("banana" for Pet.status) decodes to the catch-all member,
-            // which cannot be written back. Canonical across all 12 SDKs.
+            // declare ("banana" for Pet.status) must hard-fail on deserialize
+            // with the SDK-owned SerializationException rather than silently
+            // mapping to a default/unknown member. System.Text.Json's
+            // JsonStringEnumConverter throws a JsonException on an unknown
+            // value, which the serializer wraps. Canonical across all 12 SDKs.
             var json =
                 "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[\"https://example.com/fido.jpg\"],\"status\":\"banana\"}";
-            var pet = _serializer.Deserialize<Pet>(json);
-            Assert.Equal(Pet.StatusEnum.UnknownDefaultOpenApi, pet!.Status);
+            var ex = Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Pet>(json)
+            );
+            Assert.IsAssignableFrom<OpenAPIException>(ex);
         }
 
         [Fact]
@@ -1410,10 +1416,7 @@ public static class ObjectSerializerTest
         public void BhvMisc252AnEnumWireValueWithSeparatorsRoundTripsUnchanged()
         {
             var serializer = new ObjectSerializer();
-            foreach (
-                var member in Enum.GetValues<Separator>()
-                    .Where(m => m != Separator.UnknownDefaultOpenApi)
-            )
+            foreach (var member in Enum.GetValues<Separator>())
             {
                 var wire = serializer.Serialize(member);
                 Assert.Equal(member, serializer.Deserialize<Separator>(wire));
@@ -2195,10 +2198,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject193PriorityDecodesAnUnknownIntegerValueToTheCatchAllMember()
+        public void BhvSerializationobject193PriorityRejectsUnknownIntegerValue()
         {
-            var item = _serializer.Deserialize<StockItem>("{\"priority\":99}");
-            Assert.Equal(Priority.UnknownDefaultOpenApi, item!.Priority);
+            // A number outside the declared members must hard-fail with the
+            // SDK-owned SerializationException (the converter throws a
+            // JsonException, which the serializer wraps).
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<StockItem>("{\"priority\":99}")
+            );
         }
 
         [Fact]
@@ -2307,13 +2314,15 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject059AvailabilityDecodesAnUnknownWireValueToTheCatchAllMember()
+        public void BhvSerializationobject059AvailabilityRejectsUnknownWireValue()
         {
-            // A lowercased "available" is NOT a declared wire value.
-            var item = _serializer.Deserialize<StockItem>(
-                "{\"priority\":1,\"availability\":\"available\"}"
+            // A lowercased "available" is NOT a declared wire value and must
+            // hard-fail rather than silently mapping to a member.
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<StockItem>(
+                    "{\"priority\":1,\"availability\":\"available\"}"
+                )
             );
-            Assert.Equal(Availability.UnknownDefaultOpenApi, item!.Availability);
         }
     }
 
@@ -3175,10 +3184,11 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject024InlineEnumGivesTheCatchAllMemberForAnUnknownWireValue()
+        public void BhvSerializationobject024InlineEnumRejectsAnUnknownWireValue()
         {
-            var decoded = _serializer.Deserialize<EdgeCases>("{\"phase\":\"in-stock\"}");
-            Assert.Equal(EdgeCases.PhaseEnum.UnknownDefaultOpenApi, decoded!.Phase);
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<EdgeCases>("{\"phase\":\"in-stock\"}")
+            );
         }
 
         [Fact]
@@ -3786,10 +3796,11 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization004ValueOutsideTheDeclaredMembersGivesTheCatchAllMember()
+        public void BhvSerialization004ValueOutsideTheDeclaredMembersIsRefused()
         {
-            var order = _serializer.Deserialize<Order>("{\"status\":\"lost\"}");
-            Assert.Equal(Order.StatusEnum.UnknownDefaultOpenApi, order!.Status);
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Order>("{\"status\":\"lost\"}")
+            );
         }
 
         [Fact]
@@ -4096,18 +4107,20 @@ public static class ObjectSerializerTest
                 _serializer.Serialize(new Subscription(Rank.LOW) { Tier = Tier.Medium }),
                 StringComparison.Ordinal
             );
-            var decoded = _serializer.Deserialize<Subscription>("{\"rank\":1,\"tier\":\"Medium\"}");
-            Assert.Equal(Tier.UnknownDefaultOpenApi, decoded!.Tier);
+            var ex = Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Subscription>("{\"rank\":1,\"tier\":\"Medium\"}")
+            );
+            Assert.Contains("Medium", ex.Message, StringComparison.Ordinal);
         }
 
         [Fact]
-        public void BhvEnums012TheCatchAllMemberHasNoWireValueAndCannotBeWritten()
+        public void BhvEnums012AnUnknownValueFailsTheDecodeNamingTheEnumAndTheValue()
         {
-            Assert.Throws<SerializationException>(() =>
-                _serializer.Serialize(
-                    new Subscription(Rank.LOW) { Tier = Tier.UnknownDefaultOpenApi }
-                )
+            var ex = Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Subscription>("{\"rank\":1,\"tier\":\"xl\"}")
             );
+            Assert.Contains("xl", ex.Message, StringComparison.Ordinal);
+            Assert.Contains("tier", ex.Message, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
@@ -4589,10 +4602,11 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization105AnEnumValueWithTheWrongCaseGivesTheCatchAllMember()
+        public void BhvSerialization105AnEnumValueWithTheWrongCaseRaises()
         {
-            var order = _serializer.Deserialize<Order>("{\"status\":\"PLACED\"}");
-            Assert.Equal(Order.StatusEnum.UnknownDefaultOpenApi, order!.Status);
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Order>("{\"status\":\"PLACED\"}")
+            );
         }
 
         [Fact]

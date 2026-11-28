@@ -303,15 +303,10 @@ export class Pet {
     if (this.status != null) {
       const statusValues = Object.values(PetStatusEnum);
       if (!(statusValues as readonly unknown[]).includes(this.status)) {
-        if (
-          typeof this.status !== typeof PetStatusEnum.UNKNOWN_DEFAULT_OPEN_API
-        ) {
-          throw new TypeError(
-            `Unknown enum value for status: ${JSON.stringify(this.status)}.`,
-          );
-        }
-        (this as unknown as Record<string, unknown>)["status"] =
-          PetStatusEnum.UNKNOWN_DEFAULT_OPEN_API;
+        throw new TypeError(
+          `Unknown enum value for status (PetStatusEnum): ${JSON.stringify(this.status)}. ` +
+            `Expected one of [${statusValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
       }
     }
   }
@@ -469,7 +464,5 @@ export const PetStatusEnum = {
   Available: "available",
   Pending: "pending",
   Sold: "sold",
-  /** Any wire value this SDK does not list decodes to this member; it has no wire value and cannot be written. */
-  UNKNOWN_DEFAULT_OPEN_API: "__unknown_default_open_api__",
 } as const;
 export type PetStatusEnum = (typeof PetStatusEnum)[keyof typeof PetStatusEnum];

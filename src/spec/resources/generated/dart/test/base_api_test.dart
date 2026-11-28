@@ -3424,11 +3424,11 @@ void main() {
      * to a default or an `unknown` sentinel — matching the throw-on-unknown
      * behaviour of the other SDKs. */
     test(
-      'bhv serializationobject 182 unknown enum value on deserialize gives the catch-all member',
+      'bhv serializationobject 182 unknown enum value on deserialize throws',
       () {
         expect(
-          PetStatusEnum.fromJson('not-a-real-status'),
-          equals(PetStatusEnum.unknownDefaultOpenApi),
+          () => PetStatusEnum.fromJson('not-a-real-status'),
+          throwsA(isA<ArgumentError>()),
         );
         // A known value still deserializes correctly.
         expect(

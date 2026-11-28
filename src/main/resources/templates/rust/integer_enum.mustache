@@ -1,4 +1,4 @@
-use serde_repr::Deserialize_repr;
+use serde_repr::Serialize_repr;
 
 {{#description}}
 /// {{{description}}}
@@ -8,9 +8,10 @@ use serde_repr::Deserialize_repr;
 {{/description}}
 ///
 /// Integer-backed enums serialize as JSON numbers, which serde's string-only
-/// `rename` cannot express; `serde_repr` derives the numeric decoding from the
-/// explicit discriminants and the numeric encoding is written by hand.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize_repr)]
+/// `rename` cannot express; `serde_repr` derives the numeric representation
+/// from the explicit discriminants instead. Decoding is written out so that
+/// an undeclared number fails with an error naming the enum and the value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize_repr)]
 #[repr(i64)]
 pub enum {{classname}} {
 {{#allowableValues}}
@@ -25,19 +26,21 @@ pub enum {{classname}} {
     {{/-first}}{{name}} = {{{value}}},
 {{/enumVars}}
 {{/allowableValues}}
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other)]
-    UnknownDefaultOpenApi = -9223372036854775808,
 }
 
-impl serde::Serialize for {{classname}} {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        if matches!(self, {{classname}}::UnknownDefaultOpenApi) {
-            return Err(serde::ser::Error::custom(
-                "the catch-all enum variant UnknownDefaultOpenApi has no wire value and cannot be written",
-            ));
+impl<'de> serde::Deserialize<'de> for {{classname}} {
+    /// Reads a declared number; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
+        match value {
+{{#allowableValues}}
+{{#enumVars}}
+            {{{value}}} => Ok({{classname}}::{{name}}),
+{{/enumVars}}
+{{/allowableValues}}
+            _ => Err(serde::de::Error::custom(format!("unknown value {value} for enum {{classname}}"))),
         }
-        serializer.serialize_i64(*self as i64)
     }
 }
 
