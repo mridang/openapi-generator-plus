@@ -489,6 +489,8 @@ Requests send `Accept-Encoding: gzip, deflate, br, zstd` unless you set that
 header, and the response body is decoded from `gzip`, `deflate`, `br` or `zstd`
 before it reaches you; `Content-Encoding: identity` passes through.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions::builder().content_decoder("zstd", |encoded| zstd::stream::decode_all(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Logging and tracing
 
 The crate does not log. With the `opentelemetry` feature each request carries the

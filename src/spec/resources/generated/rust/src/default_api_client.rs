@@ -209,11 +209,15 @@ impl DefaultApiClient {
         }
         if !has_header(&merged, "Accept-Encoding") {
             /* A streamed body is decoded as it arrives, so it is asked for the
-             * same encodings as a buffered one. An event stream asks for none. */
-            merged.insert(
-                "Accept-Encoding".to_string(),
-                "gzip, deflate, br, zstd".to_string(),
-            );
+             * built-in encodings. An event stream asks for none. D205: a
+             * registered decoder decodes a whole buffered body, so a streamed
+             * call advertises only the built-in codecs. */
+            let accept_encoding = if streaming {
+                BUILT_IN_ENCODINGS.to_string()
+            } else {
+                self.supported_encodings()
+            };
+            merged.insert("Accept-Encoding".to_string(), accept_encoding);
         }
         if !has_header(&merged, "X-Request-ID") && self.transport_options.inject_request_id() {
             merged.insert("X-Request-ID".to_string(), Uuid::new_v4().to_string());
@@ -672,7 +676,12 @@ impl ApiClient for DefaultApiClient {
                 .cloned()
                 .unwrap_or_default();
             let max_output = limit.map(|limit| limit.saturating_add(1));
-            let resp_bytes = match decompress_body(&content_encoding, &raw_bytes, max_output) {
+            let resp_bytes = match decompress_body(
+                &content_encoding,
+                &raw_bytes,
+                self.transport_options.content_decoders(),
+                max_output,
+            ) {
                 Ok(Some(decoded)) => {
                     if let Some(limit) = limit.filter(|limit| exceeds(decoded.len(), *limit)) {
                         return Err(too_large(status_code, resp_headers, limit));
@@ -762,7 +771,7 @@ impl ApiClient for DefaultApiClient {
                 .get("content-encoding")
                 .cloned()
                 .unwrap_or_default();
-            let body = match ContentDecoder::for_encoding(&encoding) {
+            let body = match StreamDecoder::for_encoding(&encoding) {
                 Ok(Some(decoder)) => {
                     resp_headers.remove("content-encoding");
                     resp_headers.remove("content-length");
@@ -773,6 +782,23 @@ impl ApiClient for DefaultApiClient {
             };
             Ok(ApiStreamResponse::new(status_code, resp_headers, body))
         })
+    }
+}
+
+/// The codecs this client decodes without a registered decoder, as advertised.
+const BUILT_IN_ENCODINGS: &str = "gzip, deflate, br, zstd";
+
+impl DefaultApiClient {
+    /// The `Accept-Encoding` of a buffered call: the built-in codecs, then each
+    /// registered decoder not already listed, in registration order.
+    fn supported_encodings(&self) -> String {
+        let mut listed: Vec<&str> = BUILT_IN_ENCODINGS.split(", ").collect();
+        for (registered, _) in self.transport_options.content_decoders() {
+            if !listed.contains(&registered.as_str()) {
+                listed.push(registered);
+            }
+        }
+        listed.join(", ")
     }
 }
 
@@ -808,18 +834,25 @@ fn read_decoded(
 /// Decodes a fully read response body according to its `Content-Encoding`.
 /// Returns `Ok(None)` when the body is not encoded, and an error when it is
 /// encoded but corrupt. With `max_output` the decoded bytes stop at that many,
-/// and the caller tells a body that reached it from one that ended there.
+/// and the caller tells a body that reached it from one that ended there. A
+/// decoder registered in `decoders` (by lower-case encoding name) under the
+/// encoding is used before any built-in codec.
 fn decompress_body(
     content_encoding: &str,
     raw: &[u8],
+    decoders: &[(String, crate::transport_options::ContentDecoder)],
     max_output: Option<u64>,
 ) -> std::io::Result<Option<Vec<u8>>> {
     /* A bodiless response (HEAD, 204, 304) may still name an encoding. */
     if raw.is_empty() {
         return Ok(None);
     }
+    let token = content_encoding.trim().to_ascii_lowercase();
+    if let Some((_, registered)) = decoders.iter().find(|(name, _)| *name == token) {
+        return registered(raw).map(Some);
+    }
     let mut decoded = Vec::new();
-    match content_encoding.trim().to_ascii_lowercase().as_str() {
+    match token.as_str() {
         "gzip" | "x-gzip" => {
             read_decoded(
                 flate2::read::MultiGzDecoder::new(raw),
@@ -883,7 +916,7 @@ pub(crate) fn body_text(bytes: &[u8], content_type: &str) -> String {
 /// encoded body dropped as the buffered path does.
 pub(crate) fn error_body_text(raw: &[u8], headers: &mut HashMap<String, String>) -> String {
     let encoding = headers.get("content-encoding").cloned().unwrap_or_default();
-    let bytes = match decompress_body(&encoding, raw, None) {
+    let bytes = match decompress_body(&encoding, raw, &[], None) {
         Ok(Some(decoded)) => {
             headers.remove("content-encoding");
             headers.remove("content-length");
@@ -1014,14 +1047,14 @@ fn wire_body(
 
 /// A decoder that takes the compressed body in pieces and hands out what each
 /// piece decodes to, so a stream is decoded as it arrives.
-enum ContentDecoder {
+enum StreamDecoder {
     Gzip(flate2::write::MultiGzDecoder<Vec<u8>>),
     Deflate(flate2::write::ZlibDecoder<Vec<u8>>),
     Brotli(Box<brotli::DecompressorWriter<Vec<u8>>>),
     Zstd(Box<zstd::stream::write::Decoder<'static, Vec<u8>>>),
 }
 
-impl ContentDecoder {
+impl StreamDecoder {
     /// The decoder for a `Content-Encoding` value: `None` when the body is not
     /// encoded, an error naming an encoding the client cannot decode.
     fn for_encoding(encoding: &str) -> Result<Option<Self>, String> {
@@ -1112,7 +1145,7 @@ fn decode_failure(
 /// `ApiError`.
 fn decoded_body(
     body: BodyStream,
-    decoder: ContentDecoder,
+    decoder: StreamDecoder,
     encoding: String,
     status_code: u16,
     headers: HashMap<String, String>,
