@@ -939,6 +939,28 @@ import FoundationNetworking
     }
     #endif
 
+    /* A decoder registered under a Content-Encoding is advertised after the built-in codecs and decodes a body sent
+       with it. libcurl on Linux refuses an encoding it does not know before the response reaches the SDK, so this runs
+       on the Apple platforms. */
+    #if !os(Linux)
+    @Test func testBhvTransport801ARegisteredDecoderIsAdvertisedAndDecodesItsEncoding() async throws {
+        let transport = try TransportOptionsBuilder()
+            .contentDecoder("X-Reverse") { encoded in Data(encoded.reversed()) }
+            .build()
+        let (client, origin) = try makeClient(transport: transport) { request in
+            (Data(Data("{\"ok\":true}".utf8).reversed()), 200,
+             ["X-Seen-Accept-Encoding": request.value(forHTTPHeaderField: "Accept-Encoding") ?? "",
+              "Content-Encoding": "x-reverse", "Content-Type": "application/json"])
+        }
+        let response = try await client.sendRequest(
+            method: "GET", url: origin + "/content-encoding-reverse", headers: [:], body: nil)
+        #expect(response.statusCode == 200)
+        #expect(response.body == "{\"ok\":true}")
+        #expect(response.headers["x-seen-accept-encoding"]?.hasSuffix(", x-reverse") == true)
+        #expect(response.headers["content-encoding"] == nil)
+    }
+    #endif
+
     // A connection that is reset, or a deadline that passes, AFTER the response
     // headers arrived is still a transport failure: status 0 and the URLError
     // kept as the cause, never an ApiError carrying the 200 that was received.

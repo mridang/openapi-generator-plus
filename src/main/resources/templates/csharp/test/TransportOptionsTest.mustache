@@ -84,7 +84,8 @@ public class TransportOptionsTest
         var fromBuilder = TransportOptions.Builder().MaxRetries(0).Build();
         var fromConstructor = new TransportOptions(
             true, null, null, 10000, true, null, null, new Dictionary<string, string>(),
-            false, null, null, 3, null, null, CancellationToken.None);
+            false, null, null, 3, null, null, new Dictionary<string, Func<byte[], byte[]>>(),
+            CancellationToken.None);
 
         Assert.Equal(0, fromBuilder.MaxRetries);
         Assert.Equal(3, fromConstructor.MaxRetries);
@@ -653,6 +654,21 @@ public class TransportOptionsTest
             "Invalid maxResponseBytes: must be a positive number of bytes (got -5)",
             negative.Message,
             StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BhvTransport802AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused()
+    {
+        string[] names = ["", "x reverse", "x,reverse", "identity", "Identity"];
+        foreach (string name in names)
+        {
+            var ex = Assert.Throws<ArgumentException>(
+                () => TransportOptions.Builder().ContentDecoder(name, encoded => encoded));
+            Assert.StartsWith(
+                "Invalid content decoder name: must be an HTTP token other than identity (got '" + name + "')",
+                ex.Message,
+                StringComparison.Ordinal);
+        }
     }
 
 }

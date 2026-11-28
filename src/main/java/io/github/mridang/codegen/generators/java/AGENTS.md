@@ -214,7 +214,7 @@ Where: `models/model.mustache` (`ONE_OF_SCHEMAS`), `object_serializer.mustache`.
 Test: `ObjectSerializerTest`, `ComposedSchemaTest`.
 
 ### Decompression and response headers (D92, AGENTS Resolved)
-Rule: an unrecognised response `Content-Encoding` raises (`IOException`, wrapped as `ApiException` with the status); an empty body passes through for any declared encoding (`data.length == 0`); `deflate` is zlib-wrapped (`InflaterInputStream`); a missing optional codec (`dec`, `zstd-jni`) raises instead of returning still-encoded bytes; after a successful manual decompress `Content-Encoding` and `Content-Length` are removed from the returned headers.
+Rule: an unrecognised response `Content-Encoding` raises (`IOException`, wrapped as `ApiException` with the status); an empty body passes through for any declared encoding (`data.length == 0`); `deflate` is zlib-wrapped (`InflaterInputStream`); a missing optional codec (`dec`, `zstd-jni`) raises instead of returning still-encoded bytes; after a successful manual decompress `Content-Encoding` and `Content-Length` are removed from the returned headers. A decoder registered with `TransportOptions.builder().contentDecoder(name, decoder)` (D205) is looked up first, by lower-case name, on a buffered call only (`byte[]` in, `byte[]` out), and its name is appended to the `Accept-Encoding` of a buffered call; a streamed call advertises only the built-in codecs.
 Why: never hand the caller bytes that are still encoded; the removed headers describe a body that no longer exists.
 Where: `default_api_client.mustache`.
 Test: `DefaultApiClientUnitTest`, `DefaultApiClientTest`.

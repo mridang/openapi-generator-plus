@@ -954,6 +954,56 @@ func TestBhvTransport033_DefaultApiClientUnit_IdentityContentEncodingIsPassedThr
 	}
 }
 
+// reverseBytes returns a copy of data with its bytes in reverse order: a made-up
+// encoding the SDK has no codec for.
+func reverseBytes(data []byte) []byte {
+	reversed := make([]byte, len(data))
+	for i, b := range data {
+		reversed[len(data)-1-i] = b
+	}
+	return reversed
+}
+
+// A decoder registered under a mixed-case name is advertised in lower case
+// after the built-in codecs and decodes a body sent with its encoding.
+func TestBhvTransport801_DefaultApiClientUnit_ARegisteredDecoderIsAdvertisedAndDecodesItsEncoding(t *testing.T) {
+	t.Parallel()
+	mux := http.NewServeMux()
+	mux.HandleFunc("/content-encoding-reverse", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Seen-Accept-Encoding", r.Header.Get("Accept-Encoding"))
+		w.Header().Set("Content-Encoding", "x-reverse")
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		_, _ = w.Write(reverseBytes([]byte(`{"ok":true}`)))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	options, err := NewTransportOptionsBuilder().
+		ContentDecoder("X-Reverse", func(encoded []byte) ([]byte, error) { return reverseBytes(encoded), nil }).
+		Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := NewDefaultApiClient(options)
+	resp, err := client.SendRequest("GET", server.URL+"/content-encoding-reverse", map[string]string{}, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if resp.StatusCode != 200 {
+		t.Errorf("expected status 200, got %d", resp.StatusCode)
+	}
+	if resp.Body != `{"ok":true}` {
+		t.Errorf("expected the decoded body, got %q", resp.Body)
+	}
+	if got := resp.Headers["x-seen-accept-encoding"]; !strings.HasSuffix(got, ", x-reverse") {
+		t.Errorf("expected Accept-Encoding to end with %q, got %q", ", x-reverse", got)
+	}
+	if _, ok := resp.Headers["content-encoding"]; ok {
+		t.Errorf("expected no content-encoding header, got %q", resp.Headers["content-encoding"])
+	}
+}
+
 func TestBhvSerializationwire044_DefaultApiClientUnit_BuildFilenameDirectiveNonAsciiEmitsRFC5987(t *testing.T) {
 	t.Parallel()
 	directive := buildFilenameDirective("日本.pdf")

@@ -288,6 +288,7 @@ Counters.with(patch: Partial<Counters>): Counters
 DefaultApiClient.close(): Promise<void>
 DefaultApiClient.constructor()
 DefaultApiClient.constructor(transportOptions: TransportOptions)
+DefaultApiClient.protected builtInEncodings(): string
 DefaultApiClient.protected closed: boolean
 DefaultApiClient.protected prepareDispatcher(): Promise<unknown>
 DefaultApiClient.protected readonly transportOptions: TransportOptions
@@ -301,7 +302,7 @@ DefaultApiClient.static buildContentDisposition(name: string, filename: string):
 DefaultApiClient.static buildDispatcher(transportOptions: TransportOptions): ProxyAgent | Agent | undefined [uses undici:Agent, undici:ProxyAgent]
 DefaultApiClient.static collectHeaders(response: Response): Record<string, string>
 DefaultApiClient.static decodeBody(buf: Buffer, contentType?: string): string
-DefaultApiClient.static ensureDecoded(buf: Buffer, contentEncoding: string, statusCode?: number, responseHeaders?: Record<string, string> | null, cap?: { readonly limit: number; readonly tooLarge: () => ApiError; }): Promise<Buffer>
+DefaultApiClient.static ensureDecoded(buf: Buffer, contentEncoding: string, statusCode?: number, responseHeaders?: Record<string, string> | null, cap?: { readonly limit: number; readonly tooLarge: () => ApiError; }, decoders?: ReadonlyMap<string, ContentDecoder>): Promise<Buffer>
 DefaultApiClient.static mimeTypeForFilename(filename: string): string
 DefaultApiClient.static redactUrl(url: string): string
 DefaultApiClient.static retryAfterMillis(value: string | undefined): number | null
@@ -1697,8 +1698,9 @@ Tag.static readonly __uuidFields: ReadonlySet<string>
 Tag.with(patch: Partial<Tag>): Tag
 TooManyRequestsError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 TooManyRequestsError.get retryAfter: number | null
-TransportOptions.constructor(options: { verifySsl: boolean; caCertPath: string | null; proxy: string | null; timeout: number | null; followRedirects: boolean; maxRedirects: number | null; maxRetries?: number; idleTimeout?: number | null; maxResponseBytes?: number | null; userAgent: string | null; defaultHeaders: Record<string, string>; injectRequestId: boolean; fetch?: typeof fetch | null; fetchOptions?: Record<string, unknown> | null; })
+TransportOptions.constructor(options: { verifySsl: boolean; caCertPath: string | null; proxy: string | null; timeout: number | null; followRedirects: boolean; maxRedirects: number | null; maxRetries?: number; idleTimeout?: number | null; maxResponseBytes?: number | null; contentDecoders?: ReadonlyMap<string, ContentDecoder>; userAgent: string | null; defaultHeaders: Record<string, string>; injectRequestId: boolean; fetch?: typeof fetch | null; fetchOptions?: Record<string, unknown> | null; })
 TransportOptions.readonly caCertPath: string | null
+TransportOptions.readonly contentDecoders: ReadonlyMap<string, ContentDecoder>
 TransportOptions.readonly defaultHeaders: Readonly<Record<string, string>>
 TransportOptions.readonly fetch: ((input: string | URL | Request, init?: RequestInit) => Promise<Response>) | null
 TransportOptions.readonly fetchOptions: Readonly<Record<string, unknown>> | null
@@ -1717,6 +1719,7 @@ TransportOptions.toJSON(): Record<string, unknown>
 TransportOptions.toString(): string
 TransportOptionsBuilder.build(): TransportOptions
 TransportOptionsBuilder.caCertPath(caCertPath: string | null): this
+TransportOptionsBuilder.contentDecoder(encoding: string, decoder: ContentDecoder): this
 TransportOptionsBuilder.defaultHeader(name: string, value: string): this
 TransportOptionsBuilder.defaultHeaders(headers: Record<string, string>): this
 TransportOptionsBuilder.fetch(fetchFunction: typeof fetch | null): this
@@ -2089,6 +2092,7 @@ type Availability = (typeof Availability)[keyof typeof Availability]
 type BodyStream = ReadableStream<Uint8Array> | AsyncIterable<Uint8Array | string>
 type BodyStreamFactory = () => BodyStream | Promise<BodyStream>
 type Color = (typeof Color)[keyof typeof Color]
+type ContentDecoder = (encoded: Uint8Array) => Uint8Array
 type CredentialProvider = () => string | Promise<string>
 type DefaultsModeEnum = (typeof DefaultsModeEnum)[keyof typeof DefaultsModeEnum]
 type EdgeCasesPhaseEnum = (typeof EdgeCasesPhaseEnum)[keyof typeof EdgeCasesPhaseEnum]

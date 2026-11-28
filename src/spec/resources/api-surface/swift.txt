@@ -510,6 +510,7 @@ PetstoreClient.ConfigurationBuilder: func build() -> Configuration
 PetstoreClient.ConfigurationBuilder: init()
 PetstoreClient.ConfigurationError: case invalidArgument(String)
 PetstoreClient.ConfigurationError: case invalidCACertificate(String)
+PetstoreClient.ConfigurationError: case invalidContentDecoderName(String)
 PetstoreClient.ConfigurationError: case invalidMaxResponseBytes(Int)
 PetstoreClient.ConfigurationError: case invalidProxy(String)
 PetstoreClient.ConfigurationError: case invalidRequestBody(String)
@@ -3203,6 +3204,7 @@ PetstoreClient.TransportOptions: conforms to Swift.CustomStringConvertible
 PetstoreClient.TransportOptions: conforms to Swift.Sendable
 PetstoreClient.TransportOptions: conforms to Swift.SendableMetatype
 PetstoreClient.TransportOptions: let caCertPath: String?
+PetstoreClient.TransportOptions: let contentDecoders: [String: ContentDecoder]
 PetstoreClient.TransportOptions: let followRedirects: Bool
 PetstoreClient.TransportOptions: let idleTimeout: Int?
 PetstoreClient.TransportOptions: let injectRequestID: Bool
@@ -3215,10 +3217,12 @@ PetstoreClient.TransportOptions: let timeout: Int?
 PetstoreClient.TransportOptions: let userAgent: String?
 PetstoreClient.TransportOptions: let verifySsl: Bool
 PetstoreClient.TransportOptions: static func builder() -> TransportOptionsBuilder
+PetstoreClient.TransportOptions: typealias ContentDecoder = @Sendable (Data) throws -> Data
 PetstoreClient.TransportOptions: var debugDescription: String { get }
 PetstoreClient.TransportOptions: var defaultHeaders: [String: String] { get }
 PetstoreClient.TransportOptions: var description: String { get }
 PetstoreClient.TransportOptionsBuilder: @discardableResult func caCertPath(_: String?) -> TransportOptionsBuilder
+PetstoreClient.TransportOptionsBuilder: @discardableResult func contentDecoder(_: String, _: @escaping TransportOptions.ContentDecoder) -> TransportOptionsBuilder
 PetstoreClient.TransportOptionsBuilder: @discardableResult func defaultHeader(name: String, value: String) -> TransportOptionsBuilder
 PetstoreClient.TransportOptionsBuilder: @discardableResult func defaultHeaders(_: [String: String]) -> TransportOptionsBuilder
 PetstoreClient.TransportOptionsBuilder: @discardableResult func followRedirects(_: Bool) -> TransportOptionsBuilder

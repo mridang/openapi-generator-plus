@@ -232,6 +232,8 @@ The SDK has no cancellation API of its own. Ruby's native mechanisms (`Timeout`,
 
 The SDK asks for `gzip, deflate` and decompresses the body itself; `br` and `zstd` are also advertised when the optional `brotli` and `zstd-ruby` gems are installed (the `optional` group in the `Gemfile`). A body that cannot be decoded raises an `ApiError` carrying the response's status.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder.content_decoder('zstd', ->(encoded) { Zstd.decompress(encoded) })`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Logging
 
 The SDK writes no log. To log requests, supply a `Faraday::Connection` with the logging middleware you want through `TransportOptions.builder.connection(...)`. Authorization headers and other credentials are never part of an error message or of `inspect`.

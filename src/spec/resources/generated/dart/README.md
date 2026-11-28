@@ -366,9 +366,11 @@ as well as `actualInstance`.
 
 ### Response compression
 
-The SDK sends `Accept-Encoding: gzip, deflate` and decodes either; `br` and
-`zstd` are not offered. In the browser `fetch` negotiates and decodes the
+The SDK sends `Accept-Encoding: gzip, deflate` and decodes either; it has no
+built-in `br` or `zstd` codec. In the browser `fetch` negotiates and decodes the
 encoding itself.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder('zstd', (encoded) => zstd.decode(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
 ### Logging
 

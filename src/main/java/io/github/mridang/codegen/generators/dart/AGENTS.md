@@ -204,7 +204,7 @@ Where: `abstract_api_client.mustache` (`_addMultipartField`).
 Test: `default_api_client_unit_test.mustache`.
 
 ### Compressed responses (Resolved cross-language fixes, D92, D13)
-Rule: an unsupported `Content-Encoding` raises in the `dart:io` decompressor and is wrapped by the caller into the SDK exception carrying the response status; an empty body passes through for any encoding (`if (bytes.isEmpty)`); response headers handed to the caller drop `Content-Encoding` and `Content-Length` once the body was decoded; a response that arrived but was unusable (decompress failure, redirect refusal) carries the real, lower-cased response headers. The web transport is forced to pass through: the browser owns Content-Encoding there and the client cannot tell an already-decoded body from an encoded one.
+Rule: an unsupported `Content-Encoding` raises in the `dart:io` decompressor and is wrapped by the caller into the SDK exception carrying the response status; an empty body passes through for any encoding (`if (bytes.isEmpty)`); response headers handed to the caller drop `Content-Encoding` and `Content-Length` once the body was decoded; a response that arrived but was unusable (decompress failure, redirect refusal) carries the real, lower-cased response headers. The web transport is forced to pass through: the browser owns Content-Encoding there and the client cannot tell an already-decoded body from an encoded one. A decoder registered with `TransportOptions.builder().contentDecoder(name, decoder)` (D205) is looked up first in `_send`, by lower-case name, on a buffered call only (`List<int>` in, `List<int>` out), and its name is appended to the `Accept-Encoding` of a buffered call; a streamed call advertises only the built-in codecs, and the web transport never uses a decoder for a codec the browser decodes (`runtimeDecodedEncodings`).
 Why: one contract across the manual decompressors; never return still-encoded bytes.
 Where: `default_api_client_io.mustache`, `default_api_client_web.mustache`, `abstract_api_client.mustache`.
 Test: `default_api_client_unit_test.mustache`.
@@ -522,7 +522,7 @@ Recorded, not implemented here:
 - `dart test | junit` hides failures in the harness; use `set -o pipefail` and check the exit status.
 - No `//` comments under `lib/` or in templates (`DartFormattingSpec`); use `///` doc comments or `/* */`. A Mustache `{{! }}` comment ends at the first `}}`, so never put `{{#items}}` inside one.
 - Set and `uniqueItems` changes need both deserialization (`.toList()` versus Set) and serialization updated. Changing a type mapping (`date` to `DateTime`) needs the generated tests changed together. `Uint8List` is a `List<int>`, so `isNot(isA<List>)` is wrong.
-- Never rely on a Java field default for names (`packageName = "petstore_client"` leaked the fixture name). Dart cannot skip brotli or zstd in pure Dart: skip those tests with a reason.
+- Never rely on a Java field default for names (`packageName = "petstore_client"` leaked the fixture name). Dart has no brotli or zstd in pure Dart: test those codecs through a registered content decoder (D205).
 
 - Trace context from the caller (#136): the hook runs in the operation's own zone, after the credential await, so a hook that reads the zone's context sees the caller's span; the base-api tests prove this with a zone value (D95).
 

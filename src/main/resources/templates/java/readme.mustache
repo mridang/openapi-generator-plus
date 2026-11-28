@@ -540,6 +540,8 @@ optional `org.brotli:dec` and `zstd-jni` dependencies are on the class path. A
 compressed body is decoded for you and the returned headers drop `content-encoding`
 and `content-length`. Set your own `Accept-Encoding` header to change it.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder("zstd", encoded -> Zstd.decompress(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Logging
 
 The SDK writes no log output and has no logging hook. To log requests, wrap the

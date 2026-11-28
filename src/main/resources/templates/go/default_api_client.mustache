@@ -17,6 +17,7 @@ import (
 	"net/textproto"
 	"net/url"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -243,7 +244,8 @@ func removeHeader(headers map[string]string, name string) {
 // reader: the part a buffered call and a streaming call share. It returns the
 // merged headers, the body reader (nil for no body), the BodySource of a streamed
 // body (nil for any other) and an error for a body that cannot be built.
-func (c *DefaultApiClient) prepareRequest(method string, headers map[string]string, body any, opts *RequestOptions) (map[string]string, io.Reader, *BodySource, error) {
+// streamed is true for a call that returns a stream.
+func (c *DefaultApiClient) prepareRequest(method string, headers map[string]string, body any, opts *RequestOptions, streamed bool) (map[string]string, io.Reader, *BodySource, error) {
 	merged := make(map[string]string)
 	if opts == nil || (!opts.NoDefaultHeaders && (opts.Context == nil || opts.Context.Value(authRequestContextKey{}) == nil)) {
 		mergeHeaders(merged, c.transportOptions.DefaultHeaders())
@@ -256,7 +258,13 @@ func (c *DefaultApiClient) prepareRequest(method string, headers map[string]stri
 		merged["X-Request-ID"] = uuid.New().String()
 	}
 	if !hasHeader(merged, "Accept-Encoding") {
-		merged["Accept-Encoding"] = supportedEncodings()
+		/* D205: a registered decoder decodes a whole buffered body, so a
+		 * streamed call advertises only the built-in codecs. */
+		if streamed {
+			merged["Accept-Encoding"] = builtInEncodings()
+		} else {
+			merged["Accept-Encoding"] = c.supportedEncodings()
+		}
 	}
 
 	var bodyReader io.Reader
@@ -376,7 +384,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 	if c.closed.Load() {
 		return nil, ErrClientClosed
 	}
-	merged, bodyReader, source, err := c.prepareRequest(method, headers, body, opts)
+	merged, bodyReader, source, err := c.prepareRequest(method, headers, body, opts, false)
 	if err != nil {
 		return nil, err
 	}
@@ -485,7 +493,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 	// A body that arrived but cannot be decompressed is not a network
 	// failure: the server answered, so it is an *ApiError carrying the
 	// response's real status code.
-	respBody, tooLarge, err := decompressBody(resp.Header.Get("Content-Encoding"), rawBody, limit)
+	respBody, tooLarge, err := decompressBody(resp.Header.Get("Content-Encoding"), rawBody, c.transportOptions.contentDecoders, limit)
 	if tooLarge {
 		return nil, errors_pkg.NewResponseTooLargeError(resp.StatusCode, respHeaders, limit)
 	}
@@ -533,7 +541,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	if c.closed.Load() {
 		return nil, ErrClientClosed
 	}
-	merged, bodyReader, source, err := c.prepareRequest(method, headers, body, opts)
+	merged, bodyReader, source, err := c.prepareRequest(method, headers, body, opts, true)
 	if err != nil {
 		return nil, err
 	}
@@ -1238,7 +1246,24 @@ func effectivePort(u *url.URL) string {
 	return ""
 }
 
-func supportedEncodings() string {
+// supportedEncodings is the Accept-Encoding of a buffered call: the built-in
+// codecs, then each registered decoder not already listed, in registration
+// order.
+func (c *DefaultApiClient) supportedEncodings() string {
+	encodings := builtInEncodings()
+	listed := strings.Split(encodings, ", ")
+	for _, registered := range c.transportOptions.decoderNames {
+		if !slices.Contains(listed, registered) {
+			listed = append(listed, registered)
+			encodings += ", " + registered
+		}
+	}
+	return encodings
+}
+
+// builtInEncodings is the codecs this client decodes without a registered
+// decoder, as advertised.
+func builtInEncodings() string {
 	return "gzip, deflate, br, zstd"
 }
 
@@ -1261,8 +1286,9 @@ func readBounded(r io.Reader, limit int64) (data []byte, tooLarge bool, err erro
 // failure here is always a corrupt body and never a transport failure. With a
 // positive limit the decoder stops as soon as its output passes limit bytes
 // and tooLarge is reported, so a small body that inflates hugely is never
-// inflated in full.
-func decompressBody(contentEncoding string, raw []byte, limit int64) ([]byte, bool, error) {
+// inflated in full. A decoder registered in decoders (by lower-case encoding
+// name) under the encoding is used before any built-in codec.
+func decompressBody(contentEncoding string, raw []byte, decoders map[string]ContentDecoder, limit int64) ([]byte, bool, error) {
 	// An empty body (a legitimate 204/304/HEAD or empty 200) carries nothing to
 	// decompress, so it passes through unchanged for any declared encoding,
 	// matching java/kotlin/python/ruby/php/rust.
@@ -1271,6 +1297,17 @@ func decompressBody(contentEncoding string, raw []byte, limit int64) ([]byte, bo
 	}
 
 	encoding := strings.ToLower(contentEncoding)
+
+	if registered, ok := decoders[strings.TrimSpace(encoding)]; ok {
+		decoded, err := registered(raw)
+		if err != nil {
+			return nil, false, err
+		}
+		if limit > 0 && int64(len(decoded)) > limit {
+			return nil, true, nil
+		}
+		return decoded, false, nil
+	}
 
 	switch encoding {
 	case "gzip", "x-gzip":

@@ -5857,6 +5857,127 @@ public class DefaultApiClientUnitTest
         Assert.Contains(path, ex.Message, StringComparison.Ordinal);
     }
 
+    /* The loopback routes of the registered decoder tests. content-encoding-reverse sends a
+       made-up encoding the SDK has no codec for: the body bytes reversed. */
+    private static RawServer ContentEncodingServer()
+    {
+        return RawServer.Serve(
+            async (_, socket, _, head) =>
+            {
+                string path = head.Split(' ')[1];
+                string acceptEncoding = "";
+                foreach (string line in head.Split("\r\n"))
+                {
+                    if (line.StartsWith("Accept-Encoding:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        acceptEncoding = line["Accept-Encoding:".Length..].Trim();
+                    }
+                }
+                byte[] reversed = [.. Enumerable.Reverse(Encoding.UTF8.GetBytes("{\"ok\":true}"))];
+                (byte[] body, string[] headers) = path switch
+                {
+                    "/content-encoding-reverse" => (
+                        reversed,
+                        new[]
+                        {
+                            "X-Seen-Accept-Encoding: " + acceptEncoding,
+                            "Content-Encoding: x-reverse",
+                            "Content-Type: application/json",
+                        }
+                    ),
+                    "/content-encoding-reverse-zstd" => (
+                        reversed,
+                        new[] { "Content-Encoding: zstd", "Content-Type: application/json" }
+                    ),
+                    _ => (
+                        Encoding.UTF8.GetBytes("a"),
+                        new[] { "Content-Encoding: zstd", "Content-Type: text/plain" }
+                    ),
+                };
+                await RawServer.HeadAsync(
+                    socket,
+                    200,
+                    [.. headers, "Content-Length: " + body.Length]
+                );
+                await RawServer.WriteBytesAsync(socket, body);
+            }
+        );
+    }
+
+    private static byte[] Reverse(byte[] encoded)
+    {
+        return [.. Enumerable.Reverse(encoded)];
+    }
+
+    [Fact]
+    public async Task BhvTransport801ARegisteredDecoderIsAdvertisedAndDecodesItsEncoding()
+    {
+        using RawServer server = ContentEncodingServer();
+        using var client = new DefaultApiClient(
+            TransportOptions.Builder().ContentDecoder("X-Reverse", Reverse).Build()
+        );
+
+        var response = await client.SendRequestAsync(
+            "GET",
+            new Uri(server.Url("/content-encoding-reverse")),
+            new Dictionary<string, string>(),
+            null
+        );
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal("{\"ok\":true}", response.Body);
+        Assert.EndsWith(
+            ", x-reverse",
+            response.Headers["x-seen-accept-encoding"],
+            StringComparison.Ordinal
+        );
+        Assert.False(response.Headers.ContainsKey("content-encoding"));
+    }
+
+    [Fact]
+    public async Task BhvTransport006AZstdResponseIsDecodedWithARegisteredZstdDecoder()
+    {
+        using RawServer server = ContentEncodingServer();
+        using var client = new DefaultApiClient(
+            TransportOptions.Builder().ContentDecoder("zstd", Reverse).Build()
+        );
+
+        var response = await client.SendRequestAsync(
+            "GET",
+            new Uri(server.Url("/content-encoding-reverse-zstd")),
+            new Dictionary<string, string>(),
+            null
+        );
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal("{\"ok\":true}", response.Body);
+    }
+
+    [Fact]
+    public async Task BhvTransport075ARegisteredZstdDecoderIsNotCutOffWhateverItsExpansionRatio()
+    {
+        using RawServer server = ContentEncodingServer();
+        using var client = new DefaultApiClient(
+            TransportOptions
+                .Builder()
+                .ContentDecoder(
+                    "zstd",
+                    encoded => [.. Enumerable.Repeat(encoded, 200_000).SelectMany(b => b)]
+                )
+                .Build()
+        );
+
+        var response = await client.SendRequestAsync(
+            "GET",
+            new Uri(server.Url("/content-encoding-repeat-zstd")),
+            new Dictionary<string, string>(),
+            null
+        );
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal(new string('a', 200_000), response.Body);
+    }
+
     [Fact]
     public async Task BhvMisc285AnUnsupportedContentEncodingIsRefusedWithItsExactMessage()
     {

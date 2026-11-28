@@ -3809,6 +3809,87 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert System.monotonic_time(:millisecond) - started < 3_000
   end
 
+  # Serves one request on a loopback port: a made-up encoding the SDK has no
+  # codec for, the body bytes reversed, with the request's Accept-Encoding
+  # echoed back in X-Seen-Accept-Encoding.
+  defp start_content_encoding_reverse_server do
+    {:ok, listen_socket} =
+      :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
+
+    {:ok, port} = :inet.port(listen_socket)
+
+    spawn(fn ->
+      {:ok, socket} = :gen_tcp.accept(listen_socket, 5000)
+      {:ok, request} = :gen_tcp.recv(socket, 0, 2000)
+
+      accept_encoding =
+        case Regex.run(~r/^accept-encoding:[ \t]*([^\r\n]*)/im, request) do
+          [_line, value] -> String.trim(value)
+          nil -> ""
+        end
+
+      body = "{\"ok\":true}" |> :binary.bin_to_list() |> Enum.reverse() |> :binary.list_to_bin()
+
+      :gen_tcp.send(
+        socket,
+        "HTTP/1.1 200 OK\r\nContent-Encoding: x-reverse\r\nContent-Type: application/json\r\n" <>
+          "X-Seen-Accept-Encoding: #{accept_encoding}\r\nContent-Length: #{byte_size(body)}\r\n" <>
+          "Connection: close\r\n\r\n" <> body
+      )
+
+      :gen_tcp.close(socket)
+      :gen_tcp.close(listen_socket)
+    end)
+
+    "http://127.0.0.1:#{port}"
+  end
+
+  test "bhv transport 801 a registered decoder is advertised and decodes its encoding" do
+    base_url = start_content_encoding_reverse_server()
+
+    reverse = fn encoded ->
+      encoded |> :binary.bin_to_list() |> Enum.reverse() |> :binary.list_to_bin()
+    end
+
+    client =
+      DefaultApiClient.new(
+        PetstoreClient.TransportOptions.new(content_decoders: [{"X-Reverse", reverse}])
+      )
+
+    response =
+      DefaultApiClient.send_request(
+        client,
+        :get,
+        "#{base_url}/content-encoding-reverse",
+        %{},
+        nil
+      )
+
+    assert response.status_code == 200
+    assert response.body == "{\"ok\":true}"
+    assert String.ends_with?(response.headers["x-seen-accept-encoding"], ", x-reverse")
+    refute Map.has_key?(response.headers, "content-encoding")
+  end
+
+  test "bhv transport 075 a zstd body whose frame does not declare its size is decoded whatever the expansion ratio" do
+    # A streaming compressor writes no content size in the frame header.
+    {:ok, compressor} = :zstd.context(:compress)
+    {:continue, head} = :zstd.stream(compressor, String.duplicate("a", 4_000_000))
+    {:done, tail} = :zstd.finish(compressor, <<>>)
+
+    base_url =
+      start_server(200, "text/plain", IO.iodata_to_binary([head, tail]), [
+        {"Content-Encoding", "zstd"}
+      ])
+
+    client = DefaultApiClient.new(PetstoreClient.TransportOptions.new(max_retries: 0))
+
+    response = DefaultApiClient.send_request(client, :get, "#{base_url}/zstd", %{}, nil)
+
+    assert response.status_code == 200
+    assert byte_size(response.body) == 4_000_000
+  end
+
   test "bhv transport 095 a buffered body past max_response_bytes raises ResponseTooLargeError and no limit reads it" do
     body = String.duplicate("a", 4096)
     limited_url = start_server(200, "text/plain", body)

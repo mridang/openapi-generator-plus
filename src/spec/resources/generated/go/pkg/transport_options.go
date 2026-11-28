@@ -32,6 +32,20 @@ var ErrInvalidTimeout = errors.New("invalid timeout")
 // is not a positive number of bytes. Match it with errors.Is.
 var ErrInvalidMaxResponseBytes = errors.New("invalid maxResponseBytes")
 
+// ErrInvalidContentDecoderName is returned by Build when a name registered with
+// ContentDecoder is not an HTTP token or is identity. Match it with errors.Is.
+var ErrInvalidContentDecoderName = errors.New("invalid content decoder name")
+
+// ContentDecoder decodes a response body sent with one Content-Encoding.
+//
+// Register one with TransportOptionsBuilder.ContentDecoder to decode an
+// encoding the SDK has no built-in codec for. The client advertises the
+// encoding in Accept-Encoding on a buffered call and hands every buffered body
+// sent with it to the decoder: encoded is the body as it arrived on the wire,
+// and the result is the decoded body, or an error if the body is not valid in
+// this encoding.
+type ContentDecoder func(encoded []byte) ([]byte, error)
+
 // ErrInvalidMaxRetries is returned by Build when the retry limit is negative.
 // Match it with errors.Is.
 var ErrInvalidMaxRetries = errors.New("invalid max retries")
@@ -108,6 +122,8 @@ type TransportOptions struct {
 	maxRetries       int
 	idleTimeout      *int
 	maxResponseBytes *int64
+	contentDecoders  map[string]ContentDecoder
+	decoderNames     []string // the keys of contentDecoders in registration order
 	httpClient       HttpDoer
 	roundTripper     http.RoundTripper
 }
@@ -145,6 +161,7 @@ func NewTransportOptionsBuilder() *TransportOptionsBuilder {
 		timeout:         &defaultTimeout,
 		maxRetries:      DefaultMaxRetries,
 		idleTimeout:     &defaultIdleTimeout,
+		contentDecoders: make(map[string]ContentDecoder),
 	}
 }
 
@@ -248,6 +265,22 @@ func (t *TransportOptions) IdleTimeout() *int { return t.idleTimeout }
 // positive.
 func (t *TransportOptions) MaxResponseBytes() *int64 { return t.maxResponseBytes }
 
+// ContentDecoders returns the response decoders registered on top of the
+// built-in codecs, by lower-case Content-Encoding name (empty by default).
+//
+// On a buffered call the default client advertises each name in
+// Accept-Encoding after its built-in codecs, in the order they were
+// registered, and decodes a body sent with that encoding through the decoder,
+// which replaces a built-in codec of the same name. A streamed call advertises
+// only the built-in codecs. The map is a copy, so changing it changes nothing.
+func (t *TransportOptions) ContentDecoders() map[string]ContentDecoder {
+	decoders := make(map[string]ContentDecoder, len(t.contentDecoders))
+	for name, decoder := range t.contentDecoders {
+		decoders[name] = decoder
+	}
+	return decoders
+}
+
 // TransportOptionsBuilder builds immutable TransportOptions instances.
 type TransportOptionsBuilder struct {
 	verifySsl        bool
@@ -263,6 +296,9 @@ type TransportOptionsBuilder struct {
 	maxRetries       int
 	idleTimeout      *int
 	maxResponseBytes *int64
+	contentDecoders  map[string]ContentDecoder
+	decoderNames     []string
+	decoderErr       error
 	httpClient       HttpDoer
 	roundTripper     http.RoundTripper
 }
@@ -441,6 +477,43 @@ func (b *TransportOptionsBuilder) MaxResponseBytes(val *int64) *TransportOptions
 	return b
 }
 
+// ContentDecoder registers a decoder for responses sent with
+// Content-Encoding: encoding (see TransportOptions.ContentDecoders for how it
+// is used).
+//
+// The name is matched without regard to case; registering a name again
+// replaces its decoder. Build rejects a name that is not an HTTP token, or is
+// identity, with ErrInvalidContentDecoderName.
+func (b *TransportOptionsBuilder) ContentDecoder(encoding string, decoder ContentDecoder) *TransportOptionsBuilder {
+	if !isContentDecoderName(encoding) {
+		if b.decoderErr == nil {
+			b.decoderErr = fmt.Errorf("%w: must be an HTTP token other than identity (got '%s')", ErrInvalidContentDecoderName, encoding)
+		}
+		return b
+	}
+	name := strings.ToLower(encoding)
+	if _, ok := b.contentDecoders[name]; !ok {
+		b.decoderNames = append(b.decoderNames, name)
+	}
+	b.contentDecoders[name] = decoder
+	return b
+}
+
+// isContentDecoderName reports whether encoding is an RFC 9110 token other
+// than identity.
+func isContentDecoderName(encoding string) bool {
+	if encoding == "" || strings.EqualFold(encoding, "identity") {
+		return false
+	}
+	for _, c := range encoding {
+		alphanumeric := (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+		if !alphanumeric && !strings.ContainsRune("!#$%&'*+-.^_`|~", c) {
+			return false
+		}
+	}
+	return true
+}
+
 // Build builds and returns an immutable TransportOptions instance.
 //
 // It returns ErrInvalidProxyURL when the proxy URL is invalid, and
@@ -456,6 +529,9 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 	}
 	if b.maxResponseBytes != nil && *b.maxResponseBytes <= 0 {
 		return nil, fmt.Errorf("%w: must be a positive number of bytes (got %d)", ErrInvalidMaxResponseBytes, *b.maxResponseBytes)
+	}
+	if b.decoderErr != nil {
+		return nil, b.decoderErr
 	}
 	if b.maxRetries < 0 {
 		return nil, fmt.Errorf("%w: must not be negative (got %d)", ErrInvalidMaxRetries, b.maxRetries)
@@ -508,6 +584,10 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		value := *b.maxResponseBytes
 		maxResponseBytes = &value
 	}
+	decoders := make(map[string]ContentDecoder, len(b.contentDecoders))
+	for name, decoder := range b.contentDecoders {
+		decoders[name] = decoder
+	}
 	return &TransportOptions{
 		verifySsl:        b.verifySsl,
 		caCertPath:       b.caCertPath,
@@ -522,6 +602,8 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		maxRetries:       b.maxRetries,
 		idleTimeout:      idleTimeout,
 		maxResponseBytes: maxResponseBytes,
+		contentDecoders:  decoders,
+		decoderNames:     append([]string(nil), b.decoderNames...),
 		httpClient:       b.httpClient,
 		roundTripper:     b.roundTripper,
 	}, nil
@@ -538,8 +620,8 @@ func defaultTransportOptions() *TransportOptions {
 // secrets held in the default headers, so credentials never leak into logs.
 func (t TransportOptions) String() string {
 	return fmt.Sprintf(
-		"TransportOptions{verifySsl: %t, caCertPath: %q, proxy: %s, followRedirects: %t, defaultHeaders: %s, injectRequestID: %t, maxRetries: %d, maxResponseBytes: %s}",
-		t.verifySsl, t.caCertPath, redactedProxy(t.proxy), t.followRedirects, redactedHeaders(t.defaultHeaders), t.injectRequestID, t.maxRetries, shownMaxResponseBytes(t.maxResponseBytes),
+		"TransportOptions{verifySsl: %t, caCertPath: %q, proxy: %s, followRedirects: %t, defaultHeaders: %s, injectRequestID: %t, maxRetries: %d, maxResponseBytes: %s, contentDecoders: %v}",
+		t.verifySsl, t.caCertPath, redactedProxy(t.proxy), t.followRedirects, redactedHeaders(t.defaultHeaders), t.injectRequestID, t.maxRetries, shownMaxResponseBytes(t.maxResponseBytes), t.decoderNames,
 	)
 }
 

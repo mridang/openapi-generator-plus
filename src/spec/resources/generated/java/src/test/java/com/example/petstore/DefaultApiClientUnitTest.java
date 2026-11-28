@@ -405,6 +405,26 @@ class DefaultApiClientUnitTest {
           }
         });
     server.createContext(
+        "/content-encoding-reverse",
+        exchange -> {
+          // A made-up encoding the SDK has no codec for: the body bytes reversed.
+          byte[] body =
+              new StringBuilder("{\"ok\":true}")
+                  .reverse()
+                  .toString()
+                  .getBytes(StandardCharsets.UTF_8);
+          String acceptEncoding = exchange.getRequestHeaders().getFirst("Accept-Encoding");
+          exchange
+              .getResponseHeaders()
+              .add("X-Seen-Accept-Encoding", acceptEncoding == null ? "" : acceptEncoding);
+          exchange.getResponseHeaders().add("Content-Encoding", "x-reverse");
+          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, body.length);
+          try (OutputStream os = exchange.getResponseBody()) {
+            os.write(body);
+          }
+        });
+    server.createContext(
         "/content-encoding-gzip",
         exchange -> {
           java.io.ByteArrayOutputStream compressed = new java.io.ByteArrayOutputStream();
@@ -2947,6 +2967,27 @@ class DefaultApiClientUnitTest {
         client.sendRequest("GET", baseUrl + "/zstd-streaming", Map.of(), null);
     assertEquals(200, response.statusCode());
     assertEquals("a".repeat(200_000), response.body());
+  }
+
+  @Test
+  void bhvTransport801ARegisteredDecoderIsAdvertisedAndDecodesItsEncoding() throws Exception {
+    TransportOptions options =
+        TransportOptions.builder()
+            .contentDecoder(
+                "X-Reverse",
+                encoded ->
+                    new StringBuilder(new String(encoded, StandardCharsets.UTF_8))
+                        .reverse()
+                        .toString()
+                        .getBytes(StandardCharsets.UTF_8))
+            .build();
+    DefaultApiClient client = new DefaultApiClient(options);
+    ApiHttpResponse response =
+        client.sendRequest("GET", baseUrl + "/content-encoding-reverse", Map.of(), null);
+    assertEquals(200, response.statusCode());
+    assertEquals("{\"ok\":true}", response.body());
+    assertTrue(response.headers().get("x-seen-accept-encoding").endsWith(", x-reverse"));
+    assertFalse(response.headers().containsKey("content-encoding"));
   }
 
   @Test

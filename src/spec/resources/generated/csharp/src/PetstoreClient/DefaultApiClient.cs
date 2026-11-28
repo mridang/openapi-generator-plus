@@ -816,6 +816,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         object? body,
         bool noRedirect,
         HttpCompletionOption completion,
+        bool streamed,
         CancellationTokenSource? timeoutSource,
         AttemptState state,
         CancellationToken timeoutToken
@@ -856,7 +857,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
 
         if (!HasHeader(mergedHeaders, "Accept-Encoding"))
         {
-            mergedHeaders["Accept-Encoding"] = SupportedEncodings();
+            /* D205: a registered decoder decodes a whole buffered body, so a streamed call
+               advertises only the built-in codecs. */
+            mergedHeaders["Accept-Encoding"] = streamed ? BuiltInEncodings() : SupportedEncodings();
         }
 
         /* A CR or LF in a header value would let the value end the header and
@@ -1287,6 +1290,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 maxResponseBytes.HasValue
                     ? HttpCompletionOption.ResponseHeadersRead
                     : HttpCompletionOption.ResponseContentRead,
+                false,
                 timeoutSource,
                 state,
                 timeoutToken
@@ -1366,6 +1370,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 responseBytes = DecodeContentEncoding(
                     responseBytes,
                     response.Content.Headers.ContentEncoding,
+                    _transportOptions.ContentDecoders,
                     maxResponseBytes,
                     out overLimit
                 );
@@ -1655,6 +1660,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 body,
                 false,
                 HttpCompletionOption.ResponseHeadersRead,
+                true,
                 timeoutSource,
                 state,
                 timeoutToken
@@ -1884,7 +1890,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// the ASCII range per RFC 7230 section 3.2.6, so a culture-aware
     /// <c>ToLower</c> is unnecessary and would otherwise trip CA1308).
     /// </summary>
-    private static string AsciiLower(string value)
+    internal static string AsciiLower(string value)
     {
         char[] chars = value.ToCharArray();
         for (int i = 0; i < chars.Length; i++)
@@ -2314,15 +2320,34 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>
-    /// Returns a comma-separated list of supported content encodings for
-    /// the Accept-Encoding header.
+    /// Returns the Accept-Encoding value of a buffered call: the built-in codecs,
+    /// then each registered decoder name not already listed, in registration
+    /// order (D205).
+    /// </summary>
+    /// <returns>Comma-separated encoding names.</returns>
+    private string SupportedEncodings()
+    {
+        List<string> names = [.. BuiltInEncodings().Split(", ")];
+        foreach (string registered in _transportOptions.ContentDecoders.Keys)
+        {
+            if (!names.Contains(registered))
+            {
+                names.Add(registered);
+            }
+        }
+        return string.Join(", ", names);
+    }
+
+    /// <summary>
+    /// Returns the codecs this client decodes without a registered decoder, as
+    /// advertised.
     ///
     /// Always advertises gzip, deflate, and Brotli ("br"); the project targets
     /// a framework where <see cref="System.IO.Compression.BrotliStream"/> is
     /// always present.
     /// </summary>
     /// <returns>Comma-separated encoding names.</returns>
-    private static string SupportedEncodings()
+    private static string BuiltInEncodings()
     {
         return "gzip, deflate, br";
     }
@@ -2342,12 +2367,14 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// </summary>
     /// <param name="data">The raw (still-encoded) body bytes.</param>
     /// <param name="encodings">The Content-Encoding header values, in header order.</param>
+    /// <param name="decoders">The registered decoders, by lower-case encoding name; one is used before any built-in codec (D205).</param>
     /// <param name="limit">The most decoded bytes to produce (D138), or <c>null</c> for no limit.</param>
     /// <param name="overLimit">Set when decoding stopped because the output passed <paramref name="limit"/>.</param>
     /// <returns>The decoded body bytes, or an empty array when <paramref name="overLimit"/> is set.</returns>
     private static byte[] DecodeContentEncoding(
         byte[] data,
         IEnumerable<string> encodings,
+        IReadOnlyDictionary<string, Func<byte[], byte[]>> decoders,
         long? limit,
         out bool overLimit
     )
@@ -2379,6 +2406,35 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             string coding = encoding.Trim().ToUpperInvariant();
             if (coding is "IDENTITY" or "")
             {
+                continue;
+            }
+            if (
+                decoders.TryGetValue(
+                    AsciiLower(encoding.Trim()),
+                    out Func<byte[], byte[]>? registered
+                )
+            )
+            {
+                if (current.Length == 0)
+                {
+                    continue;
+                }
+                byte[] decoded;
+                try
+                {
+                    decoded = registered(current);
+                }
+                catch (Exception ex)
+                    when (ex is not OutOfMemoryException and not StackOverflowException)
+                {
+                    throw new IOException(ex.Message, ex);
+                }
+                if (limit.HasValue && decoded.Length > limit.Value)
+                {
+                    overLimit = true;
+                    return [];
+                }
+                current = decoded;
                 continue;
             }
             /* A non-empty gzip body is at least 18 bytes (a 10-byte header and an

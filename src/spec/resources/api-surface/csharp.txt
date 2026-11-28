@@ -2380,6 +2380,7 @@ PetstoreClient.StreamOptions: public int? ReconnectDelay { get; init; }
 PetstoreClient.StreamOptions: public override string ToString()
 PetstoreClient.StreamOptions: public string? LastEventId { get; init; }
 PetstoreClient.TraceContextUtil: public static void InjectTraceContext(System.Collections.Generic.Dictionary<string, string> headers)
+PetstoreClient.TransportOptions: public System.Collections.Generic.IReadOnlyDictionary<string, System.Func<byte[], byte[]>> ContentDecoders { get; }
 PetstoreClient.TransportOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string> DefaultHeaders { get; }
 PetstoreClient.TransportOptions: public System.Net.Http.HttpClient? HttpClient { get; }
 PetstoreClient.TransportOptions: public System.Net.Http.HttpMessageHandler? HttpMessageHandler { get; }
@@ -2401,6 +2402,7 @@ PetstoreClient.TransportOptionsBuilder: public .ctor()
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptions Build()
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder CaCertPath(string? caCertPath)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder CancellationToken(System.Threading.CancellationToken cancellationToken)
+PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder ContentDecoder(string encoding, System.Func<byte[], byte[]> decoder)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder DefaultHeader(string name, string value)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder DefaultHeaders(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, string>> headers)
 PetstoreClient.TransportOptionsBuilder: public PetstoreClient.TransportOptionsBuilder FollowRedirects(bool followRedirects)

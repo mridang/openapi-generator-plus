@@ -1051,6 +1051,23 @@ func TestBhvOptions069_TransportOptions_MaxResponseBytesDefaultsToNoneRoundTrips
 	}
 }
 
+// A content decoder name that is not an HTTP token, or is identity, is refused with the canonical message.
+func TestBhvTransport802_TransportOptions_AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused(t *testing.T) {
+	t.Parallel()
+	for _, name := range []string{"", "x reverse", "x,reverse", "identity", "Identity"} {
+		_, err := petstore.NewTransportOptionsBuilder().
+			ContentDecoder(name, func(encoded []byte) ([]byte, error) { return encoded, nil }).
+			Build()
+		if !errors.Is(err, petstore.ErrInvalidContentDecoderName) {
+			t.Fatalf("name %q: expected ErrInvalidContentDecoderName, got %v", name, err)
+		}
+		want := fmt.Sprintf("invalid content decoder name: must be an HTTP token other than identity (got '%s')", name)
+		if err.Error() != want {
+			t.Errorf("name %q: expected %q, got %q", name, want, err.Error())
+		}
+	}
+}
+
 // A CA certificate path that does not exist fails with an error that names the certificate and wraps the not-found cause.
 func TestBhvErrors098_TransportOptions_AMissingCaCertificateNamesThePathAndWrapsTheCause(t *testing.T) {
 	t.Parallel()

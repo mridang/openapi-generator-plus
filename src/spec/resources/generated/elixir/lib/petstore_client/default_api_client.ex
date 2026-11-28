@@ -217,7 +217,14 @@ defmodule PetstoreClient.DefaultApiClient do
     opts = client.transport_options
 
     {merged, serialized_body} =
-      prepare_request(client, method, headers, body, request_opts, buffered_accept_encoding())
+      prepare_request(
+        client,
+        method,
+        headers,
+        body,
+        request_opts,
+        buffered_accept_encoding(opts.content_decoders)
+      )
 
     # Req re-sends Authorization / Cookie / Proxy-Authorization
     # across cross-origin 3xx redirects by default, which leaks bearer
@@ -255,7 +262,8 @@ defmodule PetstoreClient.DefaultApiClient do
           response.body || "",
           content_encoding,
           response.status,
-          opts.max_response_bytes
+          opts.max_response_bytes,
+          opts.content_decoders
         )
       rescue
         # The response arrived, so the failure carries its real headers (never nil, which
@@ -492,13 +500,17 @@ defmodule PetstoreClient.DefaultApiClient do
   # may return a body that cannot be decoded, leaving raw bytes the caller
   # can't parse. Every codec is decoded a piece at a time under
   # `max_response_bytes`, so the same set is asked for with or without a limit.
-  defp buffered_accept_encoding do
-    Enum.join(
+  # D205: each registered content decoder name not already listed follows, in
+  # registration order; a streamed call advertises only the built-in codecs.
+  defp buffered_accept_encoding(decoders) do
+    built_in =
       ["gzip", "deflate"] ++
         if(Code.ensure_loaded?(:brotli), do: ["br"], else: []) ++
-        if(Code.ensure_loaded?(:zstd), do: ["zstd"], else: []),
-      ", "
-    )
+        if(Code.ensure_loaded?(:zstd), do: ["zstd"], else: [])
+
+    registered = for {name, _decoder} <- decoders, name not in built_in, do: name
+
+    Enum.join(built_in ++ registered, ", ")
   end
 
   # A stream is decoded as it arrives, and only gzip and deflate decode that
@@ -555,15 +567,58 @@ defmodule PetstoreClient.DefaultApiClient do
   # With a `limit` (`max_response_bytes`), every codec is decoded a piece at a
   # time and stops with ResponseTooLargeError as soon as the output passes the
   # limit, so a small body that expands to a huge one is never decoded in full.
-  @spec decompress_body(binary(), String.t(), integer(), pos_integer() | nil) :: binary()
+  #
+  # A decoder registered in the transport options' `content_decoders` under the
+  # encoding is used before any built-in codec (D205).
+  @spec decompress_body(
+          binary(),
+          String.t(),
+          integer(),
+          pos_integer() | nil,
+          [{String.t(), PetstoreClient.TransportOptions.content_decoder()}]
+        ) :: binary()
   # An empty body (a legitimate 204/304/HEAD or empty 200) carries nothing to
   # decompress, so it passes through unchanged for ANY declared encoding —
   # matching java/kotlin/python/ruby/php/rust, which all short-circuit an empty
   # body before the codec dispatch.
-  defp decompress_body(<<>>, _encoding, _status, _limit), do: <<>>
+  defp decompress_body(<<>>, _encoding, _status, _limit, _decoders), do: <<>>
 
-  defp decompress_body(body, encoding, status, limit) when is_binary(body) do
-    case encoding |> to_string() |> String.trim() |> String.downcase() do
+  defp decompress_body(body, encoding, status, limit, decoders) when is_binary(body) do
+    token = encoding |> to_string() |> String.trim() |> String.downcase()
+
+    case List.keyfind(decoders, token, 0) do
+      {_name, decoder} -> registered_body(decoder, body, token, status, limit)
+      nil -> built_in_body(body, token, status, limit)
+    end
+  end
+
+  # A registered decoder decodes the whole body; its failure is the same
+  # ApiError as a corrupt body, and its output counts against the limit.
+  defp registered_body(decoder, body, label, status, limit) do
+    decoded =
+      try do
+        decoder.(body)
+      rescue
+        e ->
+          reraise PetstoreClient.Errors.ApiError,
+                  [
+                    message:
+                      "Failed to decompress #{label} response body: #{Exception.message(e)}",
+                    status_code: status,
+                    cause: e
+                  ],
+                  __STACKTRACE__
+      end
+
+    if is_integer(limit) and byte_size(decoded) > limit do
+      raise PetstoreClient.Errors.ResponseTooLargeError, status_code: status, limit: limit
+    end
+
+    decoded
+  end
+
+  defp built_in_body(body, token, status, limit) do
+    case token do
       "" ->
         body
 

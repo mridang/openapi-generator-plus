@@ -8,9 +8,13 @@
 
 package com.example.petstore;
 
+import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 
 /**
@@ -33,6 +37,26 @@ import javax.annotation.Nullable;
  */
 public final class TransportOptions {
 
+  /**
+   * Decodes a response body sent with one {@code Content-Encoding}.
+   *
+   * <p>Register one with {@link Builder#contentDecoder(String, ContentDecoder)} to decode an
+   * encoding the SDK has no built-in codec for (for example {@code zstd} without {@code zstd-jni}).
+   * The client advertises the encoding in {@code Accept-Encoding} on a buffered call and hands
+   * every buffered body sent with it to the decoder.
+   */
+  @FunctionalInterface
+  public interface ContentDecoder {
+    /**
+     * Decode a response body.
+     *
+     * @param encoded the body as it arrived on the wire
+     * @return the decoded body
+     * @throws IOException if the body is not valid in this encoding
+     */
+    byte[] decode(byte[] encoded) throws IOException;
+  }
+
   private final boolean verifySsl;
   @Nullable private final String caCertPath;
   @Nullable private final String proxy;
@@ -46,6 +70,7 @@ public final class TransportOptions {
   private final int maxRetries;
   @Nullable private final Integer idleTimeout;
   @Nullable private final Long maxResponseBytes;
+  private final Map<String, ContentDecoder> contentDecoders;
 
   TransportOptions(
       boolean verifySsl,
@@ -60,9 +85,16 @@ public final class TransportOptions {
       @Nullable java.net.http.HttpClient httpClient,
       int maxRetries,
       @Nullable Integer idleTimeout,
-      @Nullable Long maxResponseBytes) {
+      @Nullable Long maxResponseBytes,
+      Map<String, ContentDecoder> contentDecoders) {
     Builder.validateProxy(proxy);
     Builder.validateMaxResponseBytes(maxResponseBytes);
+    Map<String, ContentDecoder> decoders = new LinkedHashMap<>();
+    for (Map.Entry<String, ContentDecoder> decoder : contentDecoders.entrySet()) {
+      decoders.put(
+          Builder.validateContentDecoderName(decoder.getKey()),
+          Objects.requireNonNull(decoder.getValue(), "decoder"));
+    }
     this.verifySsl = verifySsl;
     this.caCertPath = caCertPath;
     this.proxy = proxy;
@@ -76,6 +108,7 @@ public final class TransportOptions {
     this.maxRetries = maxRetries;
     this.idleTimeout = idleTimeout == null || idleTimeout == 0 ? null : idleTimeout;
     this.maxResponseBytes = maxResponseBytes;
+    this.contentDecoders = Collections.unmodifiableMap(decoders);
   }
 
   /**
@@ -114,6 +147,8 @@ public final class TransportOptions {
         + idleTimeout
         + ", maxResponseBytes="
         + maxResponseBytes
+        + ", contentDecoders="
+        + contentDecoders.keySet()
         + "}";
   }
 
@@ -307,6 +342,21 @@ public final class TransportOptions {
   }
 
   /**
+   * The response decoders registered on top of the built-in codecs, by lower-case {@code
+   * Content-Encoding} name, in the order they were registered.
+   *
+   * <p>On a buffered call the default client advertises each name in {@code Accept-Encoding} after
+   * its built-in codecs and decodes a body sent with that encoding through the decoder, which
+   * replaces a built-in codec of the same name. A streamed call advertises only the built-in
+   * codecs.
+   *
+   * @return an unmodifiable map of encoding names to decoders (empty by default)
+   */
+  public Map<String, ContentDecoder> getContentDecoders() {
+    return contentDecoders;
+  }
+
+  /**
    * Builder for creating immutable {@link TransportOptions} instances.
    *
    * <p>All fields have sensible defaults:
@@ -338,8 +388,54 @@ public final class TransportOptions {
     private int maxRetries = 2;
     @Nullable private Integer idleTimeout = 60000;
     @Nullable private Long maxResponseBytes = null;
+    private final Map<String, ContentDecoder> contentDecoders = new LinkedHashMap<>();
 
     Builder() {}
+
+    /**
+     * Register a decoder for responses sent with {@code Content-Encoding: encoding}.
+     *
+     * <p>See {@link TransportOptions#getContentDecoders()} for how it is used. The name is matched
+     * without regard to case; registering a name again replaces its decoder.
+     *
+     * @param encoding the encoding name, an HTTP token other than {@code identity}
+     * @param decoder the decoder that turns the encoded body into the decoded one
+     * @return this builder
+     * @throws IllegalArgumentException if {@code encoding} is not an HTTP token or is {@code
+     *     identity}
+     */
+    public Builder contentDecoder(String encoding, ContentDecoder decoder) {
+      this.contentDecoders.put(
+          validateContentDecoderName(encoding), Objects.requireNonNull(decoder, "decoder"));
+      return this;
+    }
+
+    /**
+     * Check a content decoder name and return it in lower case.
+     *
+     * @param encoding the name as supplied
+     * @return the lower-case name
+     * @throws IllegalArgumentException if the name is not an HTTP token or is {@code identity}
+     */
+    private static String validateContentDecoderName(String encoding) {
+      Objects.requireNonNull(encoding, "encoding");
+      boolean token = !encoding.isEmpty();
+      for (int i = 0; i < encoding.length(); i++) {
+        char c = encoding.charAt(i);
+        boolean alphanumeric =
+            (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+        if (!alphanumeric && "!#$%&'*+-.^_`|~".indexOf(c) < 0) {
+          token = false;
+        }
+      }
+      if (!token || "identity".equalsIgnoreCase(encoding)) {
+        throw new IllegalArgumentException(
+            "Invalid content decoder name: must be an HTTP token other than identity (got '"
+                + encoding
+                + "')");
+      }
+      return encoding.toLowerCase(Locale.ROOT);
+    }
 
     /**
      * Use a caller-supplied {@link java.net.http.HttpClient} as the transport.
@@ -612,7 +708,8 @@ public final class TransportOptions {
           httpClient,
           maxRetries,
           idleTimeout,
-          maxResponseBytes);
+          maxResponseBytes,
+          contentDecoders);
     }
   }
 }

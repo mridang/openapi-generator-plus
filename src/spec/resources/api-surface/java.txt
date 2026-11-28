@@ -250,6 +250,7 @@ com.example.petstore.StreamOptions: public java.lang.String toString()
 com.example.petstore.TraceContextUtil: public static void injectTraceContext(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions build()
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder caCertPath(java.lang.String)
+com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder contentDecoder(java.lang.String, com.example.petstore.TransportOptions$ContentDecoder)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder defaultHeader(java.lang.String, java.lang.String)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder defaultHeaders(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder followRedirects(boolean)
@@ -263,6 +264,7 @@ com.example.petstore.TransportOptions$Builder: public com.example.petstore.Trans
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder timeout(java.lang.Integer)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder userAgent(java.lang.String)
 com.example.petstore.TransportOptions$Builder: public com.example.petstore.TransportOptions$Builder verifySsl(boolean)
+com.example.petstore.TransportOptions$ContentDecoder: public abstract byte[] decode(byte[]) throws java.io.IOException
 com.example.petstore.TransportOptions: public boolean isFollowRedirects()
 com.example.petstore.TransportOptions: public boolean isInjectRequestId()
 com.example.petstore.TransportOptions: public boolean isVerifySsl()
@@ -276,6 +278,7 @@ com.example.petstore.TransportOptions: public java.lang.String getProxy()
 com.example.petstore.TransportOptions: public java.lang.String getUserAgent()
 com.example.petstore.TransportOptions: public java.lang.String toString()
 com.example.petstore.TransportOptions: public java.net.http.HttpClient getHttpClient()
+com.example.petstore.TransportOptions: public java.util.Map<java.lang.String, com.example.petstore.TransportOptions$ContentDecoder> getContentDecoders()
 com.example.petstore.TransportOptions: public java.util.Map<java.lang.String, java.lang.String> getDefaultHeaders()
 com.example.petstore.TransportOptions: public static com.example.petstore.TransportOptions$Builder builder()
 com.example.petstore.api.BaseApi: protected <T> T invokeApi(java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Object>, java.util.Map<java.lang.String, java.lang.String>, java.lang.Object, java.lang.String[], java.lang.String, java.lang.reflect.Type, com.example.petstore.auth.Authenticator)
@@ -3534,6 +3537,7 @@ public interface com.example.petstore.ApiClient extends java.lang.AutoCloseable
 public interface com.example.petstore.CallHook
 public interface com.example.petstore.CallObserver
 public interface com.example.petstore.ClientInterface extends java.lang.AutoCloseable
+public interface com.example.petstore.TransportOptions$ContentDecoder
 public interface com.example.petstore.api.PetApi$GetExternalPetInfoServer
 public interface com.example.petstore.api.PetApi$GetMultiServerPetInfoServer
 public interface com.example.petstore.api.PetApi$GetPetByIdServer

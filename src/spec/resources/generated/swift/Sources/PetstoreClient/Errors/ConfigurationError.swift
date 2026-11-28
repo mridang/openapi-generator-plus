@@ -35,6 +35,8 @@ public enum ConfigurationError: Error, LocalizedError, Equatable {
   case invalidTimeout(Int)
   /// The response size limit is not a positive number of bytes.
   case invalidMaxResponseBytes(Int)
+  /// A content decoder name is not an HTTP token, or is `identity`.
+  case invalidContentDecoderName(String)
   /// An argument is malformed: bad credentials, a missing required
   /// parameter, a malformed URL, or a header, cookie or multipart value
   /// holding characters that would corrupt the HTTP message.
@@ -64,6 +66,9 @@ public enum ConfigurationError: Error, LocalizedError, Equatable {
       return "Invalid timeout: must be a positive number of milliseconds (got \(value))"
     case .invalidMaxResponseBytes(let value):
       return "Invalid maxResponseBytes: must be a positive number of bytes (got \(value))"
+    case .invalidContentDecoderName(let name):
+      return
+        "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"
     case .invalidArgument(let reason):
       return "Invalid argument: \(reason)"
     case .invalidRequestBody(let message):

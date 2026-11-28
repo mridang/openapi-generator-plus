@@ -74,6 +74,7 @@ export {
   TransportOptions,
   TransportOptionsBuilder,
 } from "./transport-options.js";
+export type { ContentDecoder } from "./transport-options.js";
 export { ServerConfiguration, ServerVariable } from "./server-configuration.js";
 export { Servers } from "./servers.js";
 

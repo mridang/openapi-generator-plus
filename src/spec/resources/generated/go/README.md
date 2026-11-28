@@ -409,6 +409,8 @@ The SDK writes no log lines. To log requests, pass your own `http.RoundTripper` 
 
 Requests advertise `Accept-Encoding: gzip, deflate, br, zstd` unless you set your own, and the SDK decodes `gzip`, `deflate`, `br` and `zstd` responses before it reads them, dropping `Content-Encoding` and `Content-Length` from the headers it returns. A response in another encoding is returned as it arrived.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `NewTransportOptionsBuilder().ContentDecoder("zstd", func(encoded []byte) ([]byte, error) { return zstd.Decompress(nil, encoded) })`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Versioning and supported Go
 
 The module version follows semantic versioning; the clients, the `RequestOption` functions, the `opts` option structs, the models and the errors are the public API, and an unexported name is private. Go is supported from the oldest release that has not reached end of life; the floor moves up when a release does.

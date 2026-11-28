@@ -3412,6 +3412,33 @@ test('bhv transport 075 a zstd body with no declared decoded size is decoded com
     expect(strlen($response->body))->toBe(strlen($payload));
 });
 
+test('bhv transport 801 a registered decoder is advertised and decodes its encoding', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        preg_match('/^accept-encoding:[ \t]*([^\r\n]*)/im', $head, $match);
+        $body = strrev('{"ok":true}');
+        reply(
+            $socket,
+            200,
+            'Content-Type: application/json',
+            'Content-Encoding: x-reverse',
+            'X-Seen-Accept-Encoding: ' . trim($match[1] ?? ''),
+            'Content-Length: ' . strlen($body)
+        );
+        @fwrite($socket, $body);
+        PHP);
+    $options = TransportOptions::builder()
+        ->contentDecoder('X-Reverse', static fn (string $encoded): string => strrev($encoded))
+        ->build();
+    $client = new DefaultApiClient($options);
+
+    $response = $client->sendRequest('GET', $server->url('/content-encoding-reverse'), [], null);
+
+    expect($response->statusCode)->toBe(200);
+    expect($response->body)->toBe('{"ok":true}');
+    expect($response->headers['x-seen-accept-encoding'])->toEndWith(', x-reverse');
+    expect($response->headers)->not->toHaveKey('content-encoding');
+});
+
 test('bhv transport 077 a ca certificate path that names a directory or holds no certificate fails at construction naming the path', function (): void {
     $directory = sys_get_temp_dir();
     expect(fn (): mixed => new DefaultApiClient(TransportOptions::builder()->caCertPath($directory)->build()))

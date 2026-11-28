@@ -45,7 +45,7 @@ Generates a Swift package (`swift-plus`, class `BetterSwiftCodegen`): `Sources/<
 | `format: date`, `time`, `uri` | `String` | Foundation has no civil date or time type |
 | Recursive models | `@Indirect` wrapper (`Indirect.swift`) | structs are value types |
 | `object` and any | `AnyCodable` | `Codable` has no `Any` |
-| Content-Encoding | never advertised, never raised on an unknown coding | URLSession negotiates and decodes |
+| Content-Encoding | `gzip, deflate` on a buffered call plus registered decoders (D205), never raised on an unknown coding | URLSession decodes |
 | Injected transport | `TransportOptions.session(_ URLSession?)` | S9 |
 | Forbidden model names | `Error`, `Result` become `ModelError`, `ModelResult` | they shadow `Swift.Error` and `Swift.Result` |
 | Property `type` | stays `type`, not `_type` | the reserved list holds the capital-T metatype member only |
@@ -198,7 +198,7 @@ Where: `default_api_client.mustache` (redirect delegate).
 Test: `DefaultApiClientUnitTests` template.
 
 ### Decompression and Content-Encoding (forced)
-Rule: swift advertises no `Accept-Encoding` and never raises on an unknown `Content-Encoding`; an empty body passes through for any declared coding; a residual gzip header is tolerated because Foundation on Linux leaves it after decoding.
+Rule: swift advertises `gzip, deflate` on a buffered call and never raises on an unknown `Content-Encoding`; an empty body passes through for any declared coding; a residual gzip header is tolerated because Foundation on Linux leaves it after decoding. A decoder registered with `TransportOptionsBuilder().contentDecoder(name, decoder)` (D205) is looked up first in `sendAttempt`, by lower-case name, on a buffered call only (`Data` in, `Data` out), and its name is appended to the `Accept-Encoding` of a buffered call (`supportedEncodings()`); a streamed call advertises only the built-in codecs, a decoder for a codec URLSession decodes (`runtimeDecodedEncodings`) is never used, and on Linux libcurl refuses every encoding it does not know, so `bhvTransport801` runs on the Apple platforms.
 Why: URLSession owns negotiation, so an unknown but already-decoded body cannot be told from an encoded one. Do not make swift raise.
 Where: `default_api_client.mustache` (decompress block).
 Test: `DefaultApiClientUnitTests` template.

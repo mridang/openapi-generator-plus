@@ -353,6 +353,23 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
+      "bhvTransport802 a content decoder name that is not an HTTP token or is identity is refused")
+  void bhvTransport802AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused() {
+    for (String name : new String[] {"", "x reverse", "x,reverse", "identity", "Identity"}) {
+      IllegalArgumentException ex =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () -> TransportOptions.builder().contentDecoder(name, encoded -> encoded));
+      assertEquals(
+          "Invalid content decoder name: must be an HTTP token other than identity (got '"
+              + name
+              + "')",
+          ex.getMessage());
+    }
+  }
+
+  @Test
+  @DisplayName(
       "bhvOptions046 constructing transport options directly with a non-http proxy scheme is"
           + " rejected")
   void bhvOptions046DirectConstructionRejectsANonHttpProxyScheme() {
@@ -373,7 +390,8 @@ class TransportOptionsTest {
                     null,
                     0,
                     null,
-                    null));
+                    null,
+                    Map.of()));
     assertEquals(
         "Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21",
         ex.getMessage());
@@ -504,12 +522,14 @@ class TransportOptionsTest {
     assertEquals(
         0,
         new TransportOptions(
-                true, null, null, null, true, null, null, Map.of(), false, null, 0, null, null)
+                true, null, null, null, true, null, null, Map.of(), false, null, 0, null, null,
+                Map.of())
             .getMaxRetries());
     assertEquals(
         4,
         new TransportOptions(
-                true, null, null, null, true, null, null, Map.of(), false, null, 4, null, null)
+                true, null, null, null, true, null, null, Map.of(), false, null, 4, null, null,
+                Map.of())
             .getMaxRetries());
   }
 

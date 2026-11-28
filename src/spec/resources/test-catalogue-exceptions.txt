@@ -21,8 +21,6 @@ rust | headers005 | selectHeaders takes a slice of accept values, so a null acce
 rust | headers015 | isJsonMime takes a &str, so nil cannot be passed; the empty string is covered by bhv headers 014
 dart | serializationobject164 | Dart has no time-of-day type: a format: time property is a String that the SDK passes through unchanged (serializationobject114), so there is no HH:mm:ss or .SSS formatter to test
 dart | pagination019 | Dart futures cannot be cancelled and the client has no cancellation handle, so cancelling a stream subscription cannot abort the page request that is in flight; it ends the iteration and sends nothing further (pagination018)
-dart | transport004 | Dart has no stdlib brotli decoder; a br response is refused as an unsupported Content-Encoding, not decompressed
-dart | transport006 | Dart has no stdlib zstd decoder; a zstd response is refused as an unsupported Content-Encoding, not decompressed
 node | errors042 | FORCED D-FORCED-1: the fetch layer owns Content-Encoding and node passes an unrecognised coding through untouched rather than raising ApiError (see the node AGENTS.md forced divergences)
 csharp | operations111 | the uuid path parameter is typed System.Guid, so a malformed value cannot be built and the SDK never receives a string to reject
 java | operations111 | The uuid parameter is typed java.util.UUID, so a malformed value cannot reach the method; UUID.fromString rejects it before the call
@@ -66,7 +64,6 @@ elixir | transport061 | Elixir has no caller-supplied stream in a request body: 
 elixir | transport064 | Req buffers each intermediate response in full (raw: true, redirect: false) before the SDK decides on a redirect, so the connection is back in the pool before the refusal is raised and no open response is left for a test to observe
 elixir | transport068 | Elixir has no cancellation handle on a call, so a call is cancelled only by its own process exiting (S7); there is no already-cancelled call to make, and the in-flight case is asserted by bhv transport 060
 elixir | transport069 | Elixir has no cancellation signal or caller context argument: a call is cancelled by its process exiting, which bhv transport 060 asserts reaches the request, and process-local values are never passed to the transport
-elixir | transport075 | The SDK hands the whole body to OTP's :zstd.decompress with no size cap, and the zstd codec exists only on OTP 28 and later; the SDK cannot produce a frame without a declared size to assert the expansion-ratio rule against
 go | serializationobject223 | Go's time.Duration is int64 nanoseconds, about 292 years (9223372036 s), so the protobuf bound of 315576000000 s cannot be stored and every value past about 292 years is refused as out of range
 java | transport064 | java.net.http reads every response body into a byte[] (BodyHandlers.ofByteArray) before the redirect is judged, so an intermediate response holds no connection or stream and there is nothing to release
 kotlin | servers024 | ServerVariable is a data class whose enumValues is the List the caller passed; a frozen copy would turn it into a regular class with hand-written equals, hashCode and copy, a public API change, so kotlin relies on the read-only List type and does not copy the caller's list
@@ -84,10 +81,8 @@ kotlin | config024 | Kotlin keeps no process-wide default configuration by desig
 php | authoidc029 | PHP serves one request per process and has no lock around OIDC rediscovery, so no two callers ever share a cold discovery (php AGENTS, concurrency)
 kotlin | lifecycle026 | kotlin builds a credential-less client by design (a host-only client sends no authentication)
 csharp | transport074 | every coding the SDK decodes (gzip, deflate, br) is a .NET runtime decoder, so no codec library can be missing at run time; a coding it cannot decode is refused as bhv errors 042
-csharp | transport075 | .NET ships no zstd decoder and the SDK does not advertise zstd (SupportedEncodings is gzip, deflate, br), so a zstd frame is refused as an unknown coding and never decoded at any expansion ratio
 dart | transport068 | Dart has no per-call cancellation handle (package:http offers none, README Per-call cancellation, S7), so a call cannot carry an already-cancelled signal; a call on a closed client raises StateError before any request
 dart | transport069 | Dart has no per-call cancellation handle (package:http offers none, README Per-call cancellation, S7), so no cancel signal or context values reach the transport request
-dart | transport075 | Dart advertises only gzip and deflate (Forced divergence, Content-Encoding set) and dart:io has no zstd codec, so no zstd body is decoded
 dart | auth013 | Dart has no per-call cancellation handle (package:http offers none, README Per-call cancellation, S7), so cancelling a call cannot stop the token request it started; the deadline is the bound
 dart | auth015 | Dart's synchronous authHeaders throws StateError on every token-based flow rather than returning headers without an Authorization entry (F290); the refusal is pinned by bhv auth 001
 dart | auth027 | Dart has no per-call cancellation handle (S7), so a cancelled token refresh cannot be raised to the caller; the deadline error is rethrown by the same path
@@ -99,10 +94,8 @@ go | models020 | Go models that hold map or slice fields are not comparable and 
 java | auth001 | The java header accessor is synchronous and performs any token fetch itself, so no asynchronous step exists for a synchronous call to refuse; a failed fetch returns headers without an Authorization entry instead
 java | options059 | The only injectable transport in java is the HttpClient (S9), so there is no separate transport hook that could be left unset or kept on the built options
 kotlin | auth001 | Kotlin has no synchronous header call: getAuthHeaders is a suspend function for every authenticator, so there is no sync path that could return unauthenticated headers
-kotlin | transport075 | zstd bodies are decoded only when the optional zstd-jni library is on the classpath, and the generated build does not ship it, so the expansion-ratio behaviour cannot be reached in the petstore suite
 kotlin | servers026 | ServerVariable keeps the List the caller passed, the same reason as kotlin | servers024: a frozen copy would turn it into a regular class with hand-written equals, hashCode and copy
 node | transport074 | every codec the SDK decodes (gzip, deflate, br) is built into zlib and the fetch layer, so no codec library can be missing at run time, and an unknown coding is passed through untouched (FORCED D-FORCED-1, see errors042)
-node | transport075 | the SDK adds no zstd decoder and the fetch layer owns Content-Encoding (see transport006), so a zstd frame is never decoded by the SDK
 node | errors079 | the method and path of an ApiError are fixed when it is built (ApiErrorOptions) and the SDK never attaches request details to an error afterwards, so there is no later attachment to keep or ignore
 node | models014 | TypeScript readonly is a compile-time check only: a class field can still be assigned at run time, so only tsc refuses a reassignment and no jest test can observe it
 node | misc001 | Node runs JavaScript on one thread, so a synchronous read of the token never interleaves with its replacement and a partial token cannot be observed; the rotating-provider path is covered by the bearer authenticator tests
@@ -350,6 +343,7 @@ swift | transport089 | URLSession decodes the body under its Content-Encoding it
 swift | transport074 | URLSession decodes gzip itself on every platform (libcurl on Linux, CFNetwork on Apple), so a gzip body never reaches the SDK still encoded with no codec to decode it
 swift | transport030 | libcurl on Linux decodes the body under its Content-Encoding itself and swift-corelibs-foundation reports the response only with the first decoded bytes, so a body that fails to decode fails the task with no response and the real status cannot be reported; the test runs on the Apple platforms
 swift | misc285 | libcurl on Linux refuses a Content-Encoding it does not know before swift-corelibs-foundation reports the response, so the SDK never sees the header to name the coding in its message; the test runs on the Apple platforms
+swift | transport801 | libcurl on Linux decodes gzip, deflate, br and zstd itself and refuses any other Content-Encoding before swift-corelibs-foundation reports the response, so a registered decoder for a custom encoding is never reached there; the test runs on the Apple platforms
 swift | misc043 | URLSession adds its own User-Agent to every request that carries none (CFNetwork on Apple, swift-corelibs-foundation on Linux), so the SDK cannot send a request without one; an empty User-Agent is sent as an empty header (bhv transport 052)
 
 dart | misc241 | Dart has no time-of-day type: a format: time property is a String passed through unchanged (serializationobject114), so the SDK formats no milliseconds

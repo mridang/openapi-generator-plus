@@ -909,6 +909,7 @@ method (*petstore/pkg.StoreApi).TraceMemoWithHTTPInfo(context.Context, string, .
 method (*petstore/pkg.StoreApi).WatchNoticesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[string], error)
 method (*petstore/pkg.StoreApi).WatchOrdersStream(context.Context, *petstore/pkg/options.WatchOrdersOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.TransportOptions).CACertPath() string
+method (*petstore/pkg.TransportOptions).ContentDecoders() map[string]petstore/pkg.ContentDecoder
 method (*petstore/pkg.TransportOptions).DefaultHeaders() map[string]string
 method (*petstore/pkg.TransportOptions).FollowRedirects() bool
 method (*petstore/pkg.TransportOptions).IdleTimeout() *int
@@ -922,6 +923,7 @@ method (*petstore/pkg.TransportOptions).UserAgent() *string
 method (*petstore/pkg.TransportOptions).VerifySsl() bool
 method (*petstore/pkg.TransportOptionsBuilder).Build() (*petstore/pkg.TransportOptions, error)
 method (*petstore/pkg.TransportOptionsBuilder).CACertPath(string) *petstore/pkg.TransportOptionsBuilder
+method (*petstore/pkg.TransportOptionsBuilder).ContentDecoder(string, petstore/pkg.ContentDecoder) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).DefaultHeader(string, string) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).DefaultHeaders(map[string]string) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).FollowRedirects(bool) *petstore/pkg.TransportOptionsBuilder
@@ -2269,6 +2271,7 @@ type petstore/pkg.ClientOption func(*petstore/pkg.clientSettings)
 type petstore/pkg.Configuration struct
 type petstore/pkg.ConfigurationBuilder struct
 type petstore/pkg.ConflictError = petstore/pkg/errors.ConflictError
+type petstore/pkg.ContentDecoder func(encoded []byte) ([]byte, error)
 type petstore/pkg.Credentials struct
 type petstore/pkg.DefaultApiClient struct
 type petstore/pkg.ErrorFactory = petstore/pkg/errors.ErrorFactory
@@ -2558,6 +2561,7 @@ var petstore/pkg.AllServers []*petstore/pkg.ServerConfiguration
 var petstore/pkg.ErrBodyConsumed error
 var petstore/pkg.ErrClientClosed error
 var petstore/pkg.ErrInvalidCACertificate error
+var petstore/pkg.ErrInvalidContentDecoderName error
 var petstore/pkg.ErrInvalidCookie error
 var petstore/pkg.ErrInvalidMaxRedirects error
 var petstore/pkg.ErrInvalidMaxResponseBytes error

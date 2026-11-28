@@ -27,6 +27,19 @@ final class TransportOptions
     public readonly ?int $idleTimeout;
 
     /**
+     * The response decoders registered on top of the built-in codecs, by lower-case
+     * `Content-Encoding` name, in the order they were registered (empty by default).
+     *
+     * On a buffered call the default client advertises each name in `Accept-Encoding` after its
+     * built-in codecs and decodes a body sent with that encoding through the decoder, which
+     * replaces a built-in codec of the same name. A streamed call advertises only the built-in
+     * codecs.
+     *
+     * @var array<string, \Closure(string): string>
+     */
+    public readonly array $contentDecoders;
+
+    /**
      * @param bool                  $verifySsl      Whether TLS certificate verification is enabled
      * @param string|null           $caCertPath     Path to a custom CA certificate bundle for TLS verification
      * @param string|null           $proxy          HTTP or HTTPS proxy URL for all outbound requests
@@ -66,6 +79,11 @@ final class TransportOptions
      *                                               a body that passes it fails with
      *                                               `ResponseTooLargeException`. `null` (the default)
      *                                               means no limit. A streamed response is not limited
+     * @param array<string, callable(string): string> $contentDecoders Response decoders by
+     *                                               `Content-Encoding` name: each takes the encoded
+     *                                               body bytes and returns the decoded bytes. A name
+     *                                               must be an HTTP token other than `identity` and is
+     *                                               matched without regard to case
      */
     public function __construct(
         public readonly bool $verifySsl = true,
@@ -80,6 +98,7 @@ final class TransportOptions
         public readonly int $maxRetries = 2,
         ?int $idleTimeout = 60000,
         public readonly ?int $maxResponseBytes = null,
+        array $contentDecoders = [],
     ) {
         self::assertValidProxy($proxy);
         if ($timeout !== null && $timeout <= 0) {
@@ -108,6 +127,31 @@ final class TransportOptions
             );
         }
         $this->idleTimeout = $idleTimeout === 0 ? null : $idleTimeout;
+        $decoders = [];
+        foreach ($contentDecoders as $encoding => $decoder) {
+            $decoders[self::assertValidContentDecoderName((string) $encoding)] = \Closure::fromCallable($decoder);
+        }
+        $this->contentDecoders = $decoders;
+    }
+
+    /**
+     * Check a content decoder name and return it in lower case: it must be an HTTP token
+     * (RFC 9110 tchar) other than `identity`, in any case.
+     *
+     * @internal used by the constructor and the builder
+     * @param string $encoding the name as supplied
+     * @return string the lower-case name
+     * @throws \InvalidArgumentException if the name is not an HTTP token or is `identity`
+     */
+    public static function assertValidContentDecoderName(string $encoding): string
+    {
+        if (preg_match('/^[!#$%&\'*+\-.^_`|~0-9A-Za-z]+$/D', $encoding) !== 1 || strtolower($encoding) === 'identity') {
+            throw new \InvalidArgumentException(
+                "Invalid content decoder name: must be an HTTP token other than identity (got '$encoding')"
+            );
+        }
+
+        return strtolower($encoding);
     }
 
     /**
@@ -191,6 +235,7 @@ final class TransportOptions
             'maxRetries' => $this->maxRetries,
             'idleTimeout' => $this->idleTimeout,
             'maxResponseBytes' => $this->maxResponseBytes,
+            'contentDecoders' => array_keys($this->contentDecoders),
             'defaultHeaders' => $headers,
         ];
     }

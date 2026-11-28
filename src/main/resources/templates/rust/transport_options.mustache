@@ -1,8 +1,19 @@
 {{>api_info}}
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use crate::errors::configuration_error::ConfigurationError;
+
+/// Decodes a response body sent with one `Content-Encoding`.
+///
+/// Register one with [`TransportOptionsBuilder::content_decoder`] to decode an
+/// encoding the SDK has no built-in codec for. The client advertises the
+/// encoding in `Accept-Encoding` on a buffered call and hands every buffered
+/// body sent with it to the decoder: the argument is the body as it arrived on
+/// the wire, and the result is the decoded body, or an error if the body is not
+/// valid in this encoding.
+pub type ContentDecoder = Arc<dyn Fn(&[u8]) -> std::io::Result<Vec<u8>> + Send + Sync>;
 
 /// Immutable HTTP transport configuration for `DefaultApiClient`.
 ///
@@ -113,6 +124,10 @@ pub struct TransportOptions {
     /// it fails too, with `ResponseTooLargeError`. A streamed response is not
     /// affected. `None` (the default) means no limit.
     max_response_bytes: Option<u64>,
+
+    /// The response decoders registered on top of the built-in codecs, by
+    /// lower-case `Content-Encoding` name, in the order they were registered.
+    content_decoders: Vec<(String, ContentDecoder)>,
 }
 
 /// Returns `true` when a header name denotes a credential whose value must
@@ -185,6 +200,10 @@ impl std::fmt::Debug for TransportOptions {
             .field("max_retries", &self.max_retries)
             .field("idle_timeout", &self.idle_timeout)
             .field("max_response_bytes", &self.max_response_bytes)
+            .field(
+                "content_decoders",
+                &self.content_decoders.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(),
+            )
             .finish()
     }
 }
@@ -266,6 +285,18 @@ impl TransportOptions {
     pub fn max_response_bytes(&self) -> Option<u64> {
         self.max_response_bytes
     }
+
+    /// The response decoders registered on top of the built-in codecs, by
+    /// lower-case `Content-Encoding` name, in the order they were registered
+    /// (empty by default).
+    ///
+    /// On a buffered call the default client advertises each name in
+    /// `Accept-Encoding` after its built-in codecs and decodes a body sent with
+    /// that encoding through the decoder, which replaces a built-in codec of the
+    /// same name. A streamed call advertises only the built-in codecs.
+    pub fn content_decoders(&self) -> &[(String, ContentDecoder)] {
+        &self.content_decoders
+    }
 }
 
 /// Builder for creating immutable [`TransportOptions`] instances.
@@ -294,6 +325,8 @@ pub struct TransportOptionsBuilder {
     max_retries: u32,
     idle_timeout: Option<i64>,
     max_response_bytes: Option<u64>,
+    content_decoders: Vec<(String, ContentDecoder)>,
+    content_decoder_error: Option<ConfigurationError>,
 }
 
 impl TransportOptionsBuilder {
@@ -316,6 +349,8 @@ impl TransportOptionsBuilder {
             max_retries: 2,
             idle_timeout: Some(60_000),
             max_response_bytes: None,
+            content_decoders: Vec::new(),
+            content_decoder_error: None,
         }
     }
 
@@ -448,6 +483,31 @@ impl TransportOptionsBuilder {
         self
     }
 
+    /// Registers a decoder for responses sent with `Content-Encoding: encoding`.
+    /// See [`TransportOptions::content_decoders`] for how it is used. The name is
+    /// matched without regard to case; registering a name again replaces its
+    /// decoder. A name that is not an HTTP token, or is `identity`, is reported
+    /// by [`build`](Self::build) as
+    /// [`ConfigurationError::InvalidContentDecoderName`].
+    pub fn content_decoder<F>(mut self, encoding: &str, decoder: F) -> Self
+    where
+        F: Fn(&[u8]) -> std::io::Result<Vec<u8>> + Send + Sync + 'static,
+    {
+        if !is_content_decoder_name(encoding) {
+            if self.content_decoder_error.is_none() {
+                self.content_decoder_error = Some(ConfigurationError::InvalidContentDecoderName(encoding.to_string()));
+            }
+            return self;
+        }
+        let name = encoding.to_ascii_lowercase();
+        let decoder: ContentDecoder = Arc::new(decoder);
+        match self.content_decoders.iter_mut().find(|(registered, _)| *registered == name) {
+            Some(entry) => entry.1 = decoder,
+            None => self.content_decoders.push((name, decoder)),
+        }
+        self
+    }
+
     /// Validates the configuration and builds an immutable [`TransportOptions`]
     /// instance.
     ///
@@ -458,8 +518,9 @@ impl TransportOptionsBuilder {
     /// certificate file cannot be read or parsed, and
     /// [`ConfigurationError::InvalidTimeout`] when the timeout is zero or negative,
     /// [`ConfigurationError::InvalidMaxResponseBytes`] when the response size
-    /// limit is zero, and [`ConfigurationError::InvalidArgument`] when the idle
-    /// timeout is negative.
+    /// limit is zero, [`ConfigurationError::InvalidContentDecoderName`] when a
+    /// content decoder name is not an HTTP token or is `identity`, and
+    /// [`ConfigurationError::InvalidArgument`] when the idle timeout is negative.
     pub fn build(self) -> Result<TransportOptions, ConfigurationError> {
         if let Some(e) = self.proxy_error {
             return Err(e);
@@ -471,6 +532,9 @@ impl TransportOptionsBuilder {
         }
         if self.max_response_bytes == Some(0) {
             return Err(ConfigurationError::InvalidMaxResponseBytes(0));
+        }
+        if let Some(e) = self.content_decoder_error {
+            return Err(e);
         }
         if let Some(ms) = self.idle_timeout {
             if ms < 0 {
@@ -528,8 +592,18 @@ impl TransportOptionsBuilder {
             max_retries: self.max_retries,
             idle_timeout: self.idle_timeout.filter(|ms| *ms > 0),
             max_response_bytes: self.max_response_bytes,
+            content_decoders: self.content_decoders,
         }
     }
+}
+
+/// Whether `encoding` is an RFC 9110 token other than `identity`.
+fn is_content_decoder_name(encoding: &str) -> bool {
+    !encoding.is_empty()
+        && !encoding.eq_ignore_ascii_case("identity")
+        && encoding
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "!#$%&'*+-.^_`|~".contains(c))
 }
 
 const PEM_CERTIFICATE_BEGIN: &str = "-----BEGIN CERTIFICATE-----";

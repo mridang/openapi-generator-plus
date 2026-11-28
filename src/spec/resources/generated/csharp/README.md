@@ -210,6 +210,8 @@ The client asks for `gzip, deflate, br` and decodes the response itself, so the 
 is always the decoded one. A `Content-Encoding` it cannot decode fails with an `ApiException`
 that carries the real status.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.Builder().ContentDecoder("zstd", encoded => new ZstdSharp.Decompressor().Unwrap(encoded).ToArray())`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Logging
 
 The SDK writes no logs. To see requests and responses, wrap the transport: pass a

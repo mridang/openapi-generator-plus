@@ -982,8 +982,23 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     let declaredCodings = (respHeaders["content-encoding"] ?? "")
       .trimmingCharacters(in: .whitespaces)
       .lowercased()
+    /* D205: a decoder registered under the encoding is used before any
+       built-in codec, unless URLSession already decoded the body. */
+    var returnedHeaders = respHeaders
+    let registered =
+      callerManagedEncoding
+        || DefaultApiClient.runtimeDecodedEncodings.contains(declaredCodings)
+      ? nil : transportOptions.contentDecoders[declaredCodings]
+    if let decoder = registered, !data.isEmpty {
+      data = try DefaultApiClient.decodeRegistered(
+        data, with: decoder, encoding: declaredCodings, limit: responseLimit,
+        statusCode: httpResponse.statusCode, headers: respHeaders)
+      /* The returned body is decoded, so these no longer describe it (D92). */
+      returnedHeaders.removeValue(forKey: "content-encoding")
+      returnedHeaders.removeValue(forKey: "content-length")
+    }
     let decodableCodings: Set<String> = ["", "identity", "gzip", "x-gzip", "deflate"]
-    if !callerManagedEncoding,
+    if !callerManagedEncoding, registered == nil,
       declaredCodings.split(separator: ",").contains(where: {
         !decodableCodings.contains($0.trimmingCharacters(in: .whitespaces))
       })
@@ -995,7 +1010,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         underlyingError: nil
       )
     }
-    if !callerManagedEncoding,
+    if !callerManagedEncoding, registered == nil,
       residualEncoding == "gzip" || residualEncoding == "x-gzip",
       DefaultApiClient.hasGzipMagic(data)
     {
@@ -1029,7 +1044,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     return ApiHttpResponse(
       statusCode: httpResponse.statusCode,
       body: responseBody,
-      headers: respHeaders
+      headers: returnedHeaders
     )
   }
 
@@ -1082,7 +1097,9 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
      * decode. Gzip bodies still carrying their magic bytes are inflated
      * with zlib on Apple, and libcurl decodes the rest on Linux. A caller's
      * own Accept-Encoding, in any case, is kept and the caller decodes. */
-    let advertisedEncoding = streaming ? "identity" : "gzip, deflate"
+    /* D205: a registered decoder decodes a whole buffered body, so a
+     * streamed call advertises only the built-in codecs. */
+    let advertisedEncoding = streaming ? "identity" : supportedEncodings()
     let callerManagedEncoding = hasHeader("Accept-Encoding")
     if !callerManagedEncoding && !(streaming && acceptCompression) {
       merged["Accept-Encoding"] = advertisedEncoding
@@ -1431,6 +1448,56 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       || mediaType == "application/javascript"
       || mediaType.hasSuffix("+json")
       || mediaType.hasSuffix("+xml")
+  }
+
+  /// The codecs this client decodes without a registered decoder, as advertised
+  /// in `Accept-Encoding` on a buffered call.
+  static let builtInEncodings = "gzip, deflate"
+
+  /// The codecs URLSession decodes before the SDK sees the body: CFNetwork on
+  /// the Apple platforms decodes gzip, deflate and br, and libcurl on Linux
+  /// also zstd (and refuses any encoding it does not know). A content decoder
+  /// registered under one of them is never used.
+  #if canImport(FoundationNetworking)
+    static let runtimeDecodedEncodings: Set<String> = ["gzip", "x-gzip", "deflate", "br", "zstd"]
+  #else
+    static let runtimeDecodedEncodings: Set<String> = ["gzip", "x-gzip", "deflate", "br"]
+  #endif
+
+  /// The `Accept-Encoding` value of a buffered call: the built-in codecs,
+  /// then each registered content decoder whose name is not already listed,
+  /// in the order they were registered (D205).
+  private func supportedEncodings() -> String {
+    var encodings = DefaultApiClient.builtInEncodings.components(separatedBy: ", ")
+    for registered in transportOptions.contentDecoderNames where !encodings.contains(registered) {
+      encodings.append(registered)
+    }
+    return encodings.joined(separator: ", ")
+  }
+
+  /// Decodes `data` with the `decoder` registered for `encoding`. An empty
+  /// body passes through; a decoder failure is an ``ApiError`` like a corrupt
+  /// body, and decoded bytes past `limit` throw ``ResponseTooLargeError``.
+  private static func decodeRegistered(
+    _ data: Data, with decoder: TransportOptions.ContentDecoder, encoding: String,
+    limit: Int?, statusCode: Int, headers: [String: String]
+  ) throws -> Data {
+    let decoded: Data
+    do {
+      decoded = try decoder(data)
+    } catch {
+      throw ApiError(
+        statusCode: statusCode,
+        message: "Failed to decompress \(encoding) response body: "
+          + "\(error.localizedDescription)",
+        responseHeaders: headers,
+        underlyingError: error
+      )
+    }
+    if let limit = limit, decoded.count > limit {
+      throw ResponseTooLargeError(statusCode: statusCode, limit: limit, responseHeaders: headers)
+    }
+    return decoded
   }
 
   /// Returns true when `data` begins with the two-byte gzip magic number

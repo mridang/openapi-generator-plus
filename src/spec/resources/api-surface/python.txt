@@ -2664,12 +2664,13 @@ petstore_client.stream_options.StreamOptions.max_reconnects: int | None
 petstore_client.stream_options.StreamOptions.reconnect_delay: int | None
 petstore_client.transport_options.TransportOptions.__delattr__(self, name)
 petstore_client.transport_options.TransportOptions.__eq__(self, other)
-petstore_client.transport_options.TransportOptions.__init__(self, verify_ssl: bool = True, ca_cert_path: str | None = None, proxy: str | None = None, timeout: int | None = 60000, follow_redirects: bool = True, max_redirects: int | None = None, user_agent: str | None = 'petstore-client/1.0.0 (python)', default_headers: collections.abc.Mapping[str, str] = <factory>, inject_request_id: bool = False, max_retries: int = 2, idle_timeout: int | None = 60000, max_response_bytes: int | None = None) -> None
+petstore_client.transport_options.TransportOptions.__init__(self, verify_ssl: bool = True, ca_cert_path: str | None = None, proxy: str | None = None, timeout: int | None = 60000, follow_redirects: bool = True, max_redirects: int | None = None, user_agent: str | None = 'petstore-client/1.0.0 (python)', default_headers: collections.abc.Mapping[str, str] = <factory>, inject_request_id: bool = False, max_retries: int = 2, idle_timeout: int | None = 60000, max_response_bytes: int | None = None, content_decoders: collections.abc.Mapping[str, Callable[[bytes], bytes]] = <factory>) -> None
 petstore_client.transport_options.TransportOptions.__post_init__(self) -> None
 petstore_client.transport_options.TransportOptions.__repr__(self) -> str
 petstore_client.transport_options.TransportOptions.__setattr__(self, name, value)
 petstore_client.transport_options.TransportOptions.ca_cert_path: str | None
 petstore_client.transport_options.TransportOptions.classmethod builder(cls) -> petstore_client.transport_options.TransportOptionsBuilder
+petstore_client.transport_options.TransportOptions.content_decoders: collections.abc.Mapping[str, Callable[[bytes], bytes]]
 petstore_client.transport_options.TransportOptions.default_headers: collections.abc.Mapping[str, str]
 petstore_client.transport_options.TransportOptions.follow_redirects: bool
 petstore_client.transport_options.TransportOptions.idle_timeout: int | None
