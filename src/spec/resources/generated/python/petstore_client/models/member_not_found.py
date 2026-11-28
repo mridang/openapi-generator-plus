@@ -18,7 +18,9 @@ class MemberNotFound(ApiModel):
     MemberNotFound
     """
 
-    code: Optional[StrictInt] = Field(default=None, alias="code")
+    code: Optional[StrictInt] = Field(
+        default=None, alias="code", ge=-2147483648, le=2147483647
+    )
     detail: Optional[StrictStr] = Field(default=None, alias="detail")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the

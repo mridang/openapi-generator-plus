@@ -175,7 +175,7 @@ Pass Req options such as an `:adapter` or a `:plug` through `TransportOptions.ne
 
 ### Testing your code
 
-Every API group has an interface (`PetstoreClient.Api.PetApiBehaviour`) and the client is a struct of the group structs, so a test can replace a group with a hand-written fake module: no mocking library, no network.
+Every API group has an interface (`PetstoreClient.Api.PetApiBehaviour`) and the client has one (`PetstoreClient.ClientBehaviour`), so a test can replace the SDK with a hand-written fake module: no mocking library, no network.
 
 ```elixir file
 defmodule FakeGroup do

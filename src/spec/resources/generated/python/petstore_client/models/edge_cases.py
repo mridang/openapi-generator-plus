@@ -7,11 +7,10 @@
 
 from __future__ import annotations
 
-import re
-from pydantic import ConfigDict, Field, field_validator
+from pydantic import ConfigDict, Field
 from pydantic import StrictBool, StrictStr
 from petstore_client._types import ApiModel, hash_model
-from typing import Any, Optional
+from typing import Optional
 from enum import Enum
 
 
@@ -62,15 +61,6 @@ class EdgeCases(ApiModel):
     cutoff: Optional[TimeOfDay] = Field(default=None, alias="cutoff")
     phase: Optional[EdgeCasesPhaseEnum] = Field(default=None, alias="phase")
     slug: Optional[StrictStr] = Field(default=None, alias="slug")
-
-    @field_validator("slug")
-    def slug_validate_regular_expression(cls, value: Any) -> Any:
-        """Validates the regular expression"""
-        if value is None:
-            return value
-        if not re.match("^\\d+/[a-z]+$", value):
-            raise ValueError("must validate the regular expression " + "^\\d+/[a-z]+$")
-        return value
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

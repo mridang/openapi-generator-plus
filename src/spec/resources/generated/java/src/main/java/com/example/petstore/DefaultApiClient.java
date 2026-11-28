@@ -1484,7 +1484,8 @@ public final class DefaultApiClient implements ApiClient {
           discard.accept(response);
           throw new ApiException(
               response.statusCode(),
-              "Refusing to follow redirect to non-HTTP(S) URL: " + withoutQuery(redirectUri),
+              "Refusing to follow redirect to non-HTTP(S) URL: "
+                  + redactUrl(redirectUri.toString()),
               failedHeaders,
               null);
         }
@@ -1508,9 +1509,9 @@ public final class DefaultApiClient implements ApiClient {
           throw new ApiException(
               response.statusCode(),
               "Refusing to replay request body across HTTPS->HTTP redirect: "
-                  + withoutQuery(originalUri)
+                  + redactUrl(originalUri.toString())
                   + " -> "
-                  + withoutQuery(redirectUri),
+                  + redactUrl(redirectUri.toString()),
               failedHeaders,
               null);
         }
@@ -1961,13 +1962,31 @@ public final class DefaultApiClient implements ApiClient {
   }
 
   /**
-   * The URL as it may appear in an error message: everything from the query on is dropped, so a
-   * credential sent as a query parameter never reaches a refusal message.
+   * The URL as it may appear in a diagnostic: the scheme, host, port and path are kept, and the
+   * query string, fragment and user information are dropped, because a query string can hold an API
+   * key and user information can carry a password.
    */
-  private static String withoutQuery(URI uri) {
-    String text = uri.toString();
-    int query = text.indexOf('?');
-    return query < 0 ? text : text.substring(0, query);
+  static String redactUrl(String url) {
+    String text = url;
+    int cut = text.indexOf('#');
+    if (cut >= 0) {
+      text = text.substring(0, cut);
+    }
+    cut = text.indexOf('?');
+    if (cut >= 0) {
+      text = text.substring(0, cut);
+    }
+    int authority = text.indexOf("://");
+    if (authority > 0) {
+      int start = authority + 3;
+      int slash = text.indexOf('/', start);
+      int end = slash < 0 ? text.length() : slash;
+      int at = text.lastIndexOf('@', end - 1);
+      if (at >= start) {
+        text = text.substring(0, start) + text.substring(at + 1);
+      }
+    }
+    return text;
   }
 
   /**

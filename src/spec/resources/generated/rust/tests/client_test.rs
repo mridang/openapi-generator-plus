@@ -274,11 +274,11 @@ fn test_bhv_misc_068_an_empty_variable_is_unset_and_an_explicit_empty_token_is_r
 #[test]
 fn test_bhv_lifecycle_016_client_with_token_provider_needs_a_host_but_no_token_variable() {
     with_environment(Some("/api/v3"), None, || {
-        let provider: TokenProvider = std::sync::Arc::new(|| "provider-token".to_string());
+        let provider: TokenProvider = std::sync::Arc::new(|| Ok("provider-token".to_string()));
         assert!(Client::with_token_provider(None, provider, None).is_ok());
     });
     with_environment(None, None, || {
-        let provider: TokenProvider = std::sync::Arc::new(|| "provider-token".to_string());
+        let provider: TokenProvider = std::sync::Arc::new(|| Ok("provider-token".to_string()));
         let text = invalid_argument_text(Client::with_token_provider(None, provider, None));
         assert!(text.contains("PETSTORE_BASE_URL"), "{}", text);
     });

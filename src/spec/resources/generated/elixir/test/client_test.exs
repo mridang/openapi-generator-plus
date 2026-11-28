@@ -117,6 +117,55 @@ defmodule PetstoreClient.ClientTest do
     assert PetstoreClient.Client.close(client) == :ok
   end
 
+  # A fake of the whole client, built from fake groups: it holds no transport
+  # and tells the test process each time it is closed.
+  defmodule FakeClient do
+    @behaviour PetstoreClient.ClientBehaviour
+
+    defstruct [:notify, :pet, :problems, :store]
+
+    @impl true
+    def pet(%__MODULE__{} = client), do: client.pet
+
+    @impl true
+    def problems(%__MODULE__{} = client), do: client.problems
+
+    @impl true
+    def store(%__MODULE__{} = client), do: client.store
+
+    @impl true
+    def close(%__MODULE__{notify: notify}) do
+      send(notify, :fake_client_closed)
+      :ok
+    end
+  end
+
+  test "bhv mocking 008 a client built from fakes never connects and closes without error" do
+    fake =
+      struct!(FakeClient,
+        notify: self(),
+        pet: :fake_pet,
+        problems: :fake_problems,
+        store: :fake_store
+      )
+
+    assert FakeClient.pet(fake) == :fake_pet
+    assert FakeClient.problems(fake) == :fake_problems
+    assert FakeClient.store(fake) == :fake_store
+
+    assert FakeClient.close(fake) == :ok
+    assert FakeClient.close(fake) == :ok
+
+    assert_received :fake_client_closed
+    assert_received :fake_client_closed
+  end
+
+  test "bhv mocking 007 the real client implements the client behaviour" do
+    behaviours = Keyword.get_values(PetstoreClient.Client.module_info(:attributes), :behaviour)
+
+    assert PetstoreClient.ClientBehaviour in List.flatten(behaviours)
+  end
+
   # An authenticator that tells the test process each time the client releases it.
   defmodule ClosingAuthenticator do
     use PetstoreClient.Auth.BaseAuthenticator

@@ -36,7 +36,9 @@ class Order(ApiModel):
     # Example: 198772
     pet_id: Optional[StrictInt] = Field(default=None, alias="petId")
     # Example: 7
-    quantity: Optional[StrictInt] = Field(default=None, alias="quantity", ge=1, le=100)
+    quantity: Optional[StrictInt] = Field(
+        default=None, alias="quantity", ge=-2147483648, le=2147483647
+    )
     tracking_id: Optional[uuid.UUID] = Field(default=None, alias="trackingId")
     ship_date: Optional[OffsetDateTime] = Field(default=None, alias="shipDate")
     # Example: 'approved'

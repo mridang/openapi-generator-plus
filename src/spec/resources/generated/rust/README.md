@@ -256,8 +256,10 @@ credential never surfaces on the first request.
 
 To renew a token without rebuilding the client, pass a callback instead:
 `Client::with_token_provider(host, provider, transport_options)` takes an
-`Arc<dyn Fn() -> String + Send + Sync>` (`TokenProvider`) that is called for
-every request, and `PETSTORE_ACCESS_TOKEN` is not read.
+`Arc<dyn Fn() -> Result<String, Box<dyn std::error::Error + Send + Sync>> + Send + Sync>`
+(`TokenProvider`) that is called for every request, and `PETSTORE_ACCESS_TOKEN`
+is not read. An error the provider returns fails that request with that same
+error.
 
 The authenticator written for each security scheme in the API does the same for
 its own credentials. Every credential is an `Option<&str>` argument: the value

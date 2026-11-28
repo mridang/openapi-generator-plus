@@ -19,7 +19,9 @@ class PetCriteria(ApiModel):
     """
 
     breed: Optional[StrictStr] = Field(default=None, alias="breed")
-    min_age: Optional[StrictInt] = Field(default=None, alias="min_age")
+    min_age: Optional[StrictInt] = Field(
+        default=None, alias="min_age", ge=-2147483648, le=2147483647
+    )
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

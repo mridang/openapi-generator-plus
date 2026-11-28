@@ -19,7 +19,9 @@ class Audit(ApiModel):
     """
 
     tags: Optional[List[StrictStr]] = Field(default=None, alias="tags")
-    score: Optional[StrictInt] = Field(default=None, alias="score")
+    score: Optional[StrictInt] = Field(
+        default=None, alias="score", ge=-2147483648, le=2147483647
+    )
     payload: Optional[StrictStr] = Field(
         default=None,
         alias="payload",

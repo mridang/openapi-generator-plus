@@ -1140,3 +1140,24 @@ test('bhv authoidc 041 a rejected id_token leaves no session', function (): void
 
     expect(fn () => $authenticator->getAuthHeaders())->toThrow(\LogicException::class);
 });
+
+test('bhv authscheme 008 the sso auth scheme authenticator treats an empty environment variable as unset and names it', function (): void {
+    $variables = [
+        'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID' => '',
+        'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET' => 'secret',
+        'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI' => 'https://app.example.com/callback',
+    ];
+    $saved = [];
+    foreach ($variables as $name => $value) {
+        $saved[$name] = getenv($name);
+        putenv($name . '=' . $value);
+    }
+    try {
+        expect(fn () => new SsoAuthAuthenticator('https://api.example.com'))
+            ->toThrow(\InvalidArgumentException::class, 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID');
+    } finally {
+        foreach ($saved as $name => $value) {
+            putenv($value === false ? $name : $name . '=' . $value);
+        }
+    }
+});

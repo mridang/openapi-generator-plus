@@ -32,7 +32,9 @@ class Defaults(ApiModel):
     Defaults
     """
 
-    retries: Optional[StrictInt] = Field(default=3, alias="retries")
+    retries: Optional[StrictInt] = Field(
+        default=3, alias="retries", ge=-2147483648, le=2147483647
+    )
     mode: Optional[DefaultsModeEnum] = Field(
         default=DefaultsModeEnum.MEDIUM, alias="mode"
     )

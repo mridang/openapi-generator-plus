@@ -19,7 +19,9 @@ class Surgery(ApiModel):
     """
 
     procedure_name: StrictStr = Field(alias="procedureName")
-    duration_minutes: Optional[StrictInt] = Field(default=None, alias="durationMinutes")
+    duration_minutes: Optional[StrictInt] = Field(
+        default=None, alias="durationMinutes", ge=-2147483648, le=2147483647
+    )
     notes: Optional[StrictStr] = Field(default=None, alias="notes")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
