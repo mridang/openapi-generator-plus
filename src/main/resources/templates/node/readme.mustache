@@ -144,12 +144,15 @@ case-insensitively). Quote it when you report a problem with a call.
 ### Per-call options
 
 Every operation takes a trailing `RequestOptions` object. Besides the `signal` below it
-carries three overrides for that one call: `timeout` (milliseconds, a positive number,
+carries four overrides for that one call: `timeout` (milliseconds, a positive number,
 or `null` to wait indefinitely), `maxRetries` (a non-negative integer, `0` disables
-retries) and `headers` (extra request headers). They replace the transport's `timeout`
-and `maxRetries` for the call; `headers` replace a client default or an operation header
-of the same name, whatever its case, but never the authentication headers. A value that
-is not valid throws a `TypeError` before anything is sent.
+retries), `headers` (extra request headers) and `rawQuery` (query text). They replace the
+transport's `timeout` and `maxRetries` for the call; `headers` replace a client default or
+an operation header of the same name, whatever its case, but never the authentication
+headers. `rawQuery` appends query text after the encoded query parameters exactly as
+written, for a parameter the specification does not declare; it may hold only URL query
+characters and complete percent-encodings, and anything else is refused before the
+request is sent. A value that is not valid throws a `TypeError` before anything is sent.
 
 {{#hasExampleOperation}}
 {{#exampleOperation}}

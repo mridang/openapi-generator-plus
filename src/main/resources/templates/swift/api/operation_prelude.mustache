@@ -385,7 +385,8 @@
             rawBody: true{{/isBinary}}{{/bodyParam}}{{#vendorExtensions.op.hasOptionsObject}},
             timeout: {{#vendorExtensions.op.optionsParamRequired}}options.{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{/vendorExtensions.op.optionsParamRequired}}timeout,
             requestHeaders: {{#vendorExtensions.op.optionsParamRequired}}options.{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{/vendorExtensions.op.optionsParamRequired}}headers,
-            maxRetries: {{#vendorExtensions.op.optionsParamRequired}}options.{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{/vendorExtensions.op.optionsParamRequired}}maxRetries{{/vendorExtensions.op.hasOptionsObject}}{{#vendorExtensions.op.hasErrorSchemaResponses}},
+            maxRetries: {{#vendorExtensions.op.optionsParamRequired}}options.{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{/vendorExtensions.op.optionsParamRequired}}maxRetries,
+            rawQuery: {{#vendorExtensions.op.pagination.isUrlPaged}}pageURL != nil ? nil : {{/vendorExtensions.op.pagination.isUrlPaged}}{{#vendorExtensions.op.optionsParamRequired}}options.{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{/vendorExtensions.op.optionsParamRequired}}rawQuery{{/vendorExtensions.op.hasOptionsObject}}{{#vendorExtensions.op.hasErrorSchemaResponses}},
             errorSchemas: [
 {{#vendorExtensions.op.errorSchemaResponses}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{^isLast}},{{/isLast}}

@@ -157,6 +157,9 @@ Why: unique types; the caller's header wins.
 Where: `api/api.mustache`, `BetterSwiftCodegen`/`AbstractBetterCodegen.enrichOperationServers`, `default_api_client.mustache` (`caseInsensitiveCompare`).
 Test: `DefaultApiClientUnitTests` template (the proxy and TLS tests that need Apple's URLSession sit in `DefaultApiClientAppleTests`, `#if !os(Linux)`, against the shared mock server and proxy).
 
+### Per-call raw query (D208)
+D208: `rawQuery: String?` lives on every `<Operation>Options` struct next to `timeout`, `headers` and `maxRetries` (and is kept by `withCursor`); `BaseApi.validatePerCall` refuses it with `ConfigurationError.invalidRawQuery` before any request, and `prepareCall` appends it verbatim after the encoded query (`appendRawQuery`), so buffered, stream and paged calls share it; a `Link` page URL never gets it again.
+
 ### Response media type and typed response headers (D167, D168)
 Rule (D167): a per-call `Accept` header replaces the declared media types through `BaseApi.mergeHeaders` (case-insensitive, per-call layer last), so exactly one `Accept` goes out. Test: `PetApiTests` `operations501`.
 Rule (D168): `BetterSwiftCodegen.writeResponseHeadersFile` renders `api/response_headers.mustache` into `Api/Options/<Operation>ResponseHeaders.swift` after the shared decorator pass, a struct with optional `let` properties and `static func from(_ headers: [String: String]) throws`. Test: `StoreApiTests` `headers501`, `headers502`.

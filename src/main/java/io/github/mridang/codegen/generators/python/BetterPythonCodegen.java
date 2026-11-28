@@ -267,7 +267,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected Set<String> getInjectedArgumentNames() {
         return Set.of(
-                "self", "options", "server", "request_content_type", "timeout", "headers", "max_retries");
+                "self", "options", "server", "request_content_type", "timeout", "headers", "max_retries",
+                "raw_query");
     }
 
     /** A parameter named like an injected argument gets this suffix, snake-cased like the rest. */
@@ -566,9 +567,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /**
      * What the {@code <op>_pages} methods of an api file need: the {@code Paginator}, the item
-     * model (the operation's own imports cover the page model, not the model of its items) and,
-     * for a request that carries a cursor (token, id, offset or page), {@code dataclasses.replace},
-     * which gives each page its own cursor.
+     * model (the operation's own imports cover the page model, not the model of its items) and
+     * {@code dataclasses.replace}, which gives each cursor page its own cursor and drops the raw
+     * query from a page that follows a next URL.
      */
     @SuppressWarnings("unchecked")
     private void addPagedImports(
@@ -588,9 +589,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 continue;
             }
             final Map<String, Object> p = (Map<String, Object>) pagination;
-            if (!Boolean.TRUE.equals(p.get("isUrlPaged"))) {
-                imports.add("from dataclasses import replace as _replace_options");
-            }
+            imports.add("from dataclasses import replace as _replace_options");
             final Object model = p.get("itemModel");
             if (model != null) {
                 imports.add("from " + modelPackage + "." + toModelFilename(model.toString())

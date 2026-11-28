@@ -555,7 +555,7 @@ class Cancellation {
 
 ### Per-call options
 
-Every operation takes an optional trailing `<Operation>Options` object, even one with no parameters of its own and no security. It also takes `timeout(millis)`, `maxRetries(n)` and `headers(map)`, which apply to that call only (it never carries an authenticator); leave it out or pass `null` to use the client's settings.
+Every operation takes an optional trailing `<Operation>Options` object, even one with no parameters of its own and no security. It also takes `timeout(millis)`, `maxRetries(n)`, `headers(map)` and `rawQuery(text)`, which apply to that call only (it never carries an authenticator); leave it out or pass `null` to use the client's settings. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ### Raw responses, timeouts and the request id
 

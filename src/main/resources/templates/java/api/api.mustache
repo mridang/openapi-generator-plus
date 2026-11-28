@@ -220,6 +220,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.op.hasErrorSchemaResponses}}
                 "{{#lambda.javaString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.javaString}}",
                 "{{#lambda.javaString}}{{{path}}}{{/lambda.javaString}}",
+                {{#vendorExtensions.op.optionsArgOptional}}callRawQuery{{/vendorExtensions.op.optionsArgOptional}}{{^vendorExtensions.op.optionsArgOptional}}{{#vendorExtensions.op.optionsParamRequired}}callRawQuery{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}null{{/vendorExtensions.op.optionsParamRequired}}{{/vendorExtensions.op.optionsArgOptional}},
                 {{#vendorExtensions.op.streamTyped}}{{operationId}}ItemType{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}},
 {{#vendorExtensions.op.streamsSse}}
                 {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
@@ -253,7 +254,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
      * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
-     * any optional parameters and the per-call timeout, retry count and headers stay unset, so
+     * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
      * the client's configured settings apply.
      *
 {{>api/operation_doc_args}}
@@ -275,7 +276,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
      * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
-     * any optional parameters and the per-call timeout, retry count and headers stay unset, so
+     * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
      * the client's configured settings apply.
      *
 {{>api/operation_doc_args}}
@@ -423,6 +424,14 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
         if (pageUrl != null) {
             path = pageUrl;
             queryParams.clear();
+{{#vendorExtensions.op.optionsArgOptional}}
+            callRawQuery = null;
+{{/vendorExtensions.op.optionsArgOptional}}
+{{^vendorExtensions.op.optionsArgOptional}}
+{{#vendorExtensions.op.optionsParamRequired}}
+            callRawQuery = null;
+{{/vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.op.optionsArgOptional}}
         }
 {{/vendorExtensions.op.pagination.isUrlPaged}}
 {{#vendorExtensions.op.hasMultiple2xx}}
@@ -479,7 +488,8 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                 null,
 {{/vendorExtensions.op.hasErrorSchemaResponses}}
                 "{{#lambda.javaString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.javaString}}",
-                "{{#lambda.javaString}}{{{path}}}{{/lambda.javaString}}");
+                "{{#lambda.javaString}}{{{path}}}{{/lambda.javaString}}",
+                {{#vendorExtensions.op.optionsArgOptional}}callRawQuery{{/vendorExtensions.op.optionsArgOptional}}{{^vendorExtensions.op.optionsArgOptional}}{{#vendorExtensions.op.optionsParamRequired}}callRawQuery{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}null{{/vendorExtensions.op.optionsParamRequired}}{{/vendorExtensions.op.optionsArgOptional}});
     }
 {{/vendorExtensions.op.streamOnly}}
 {{#vendorExtensions.op.hasPagesMethod}}

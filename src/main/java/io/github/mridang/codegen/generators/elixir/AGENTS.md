@@ -150,6 +150,9 @@ Rule: `readOnly` and `writeOnly` have no wire effect and appear as a `Read-only`
 
 Rule: one module per server variable per operation, named `<Variant><Var>` only where a name repeats across variants; the typed server variants validate enum values in `url/1`; the `:server` option exists only on operations that declare `servers:` and resolves through the variant's own `url/1`. Why: one type per variable, no dead variant modules. Where: `api/api.mustache`, `BetterElixirCodegen.enrichOperationServers`. Test: `test/server_variable_test.mustache`.
 
+### Per-call raw query (D208)
+D208: `raw_query` is a field of every `<Operation>Options` struct and a key of the trailing `opts` keyword list (and of `EventStream.request_options`); `BaseApi.call_settings/2` validates it and raises `ArgumentError` before any request, and `build_request` appends it verbatim after the encoded query (`append_raw_query/2`); a page URL from a `Link` header or the body drops it.
+
 ### Identifiers, enum literals, reserved words
 
 Rule: a digit-leading name gets the letter `n` before casing; model names that collide with SDK module names take the `Model` prefix; enum string literals escape the quote, backslash and the interpolation opener `#{` (written `\#{`); text that lands in an interpolating heredoc goes through `escapeUnsafeCharacters`. Dropping the escape for `and`, `or` and `not` is intended only if they compile as struct keys under `--warnings-as-errors`; that was not verified. Why: generated source must evaluate to exactly the spec's bytes. Where: `BetterElixirCodegen` (`toDefaultValue`, `escapeUnsafeCharacters`, `toHeredocText`, `getEnumStringEscapes`), `models/model.mustache`, `reserved-words/elixir.txt`. Test: `ElixirReservedWordsSpec`, `ElixirFormattingSpec`.

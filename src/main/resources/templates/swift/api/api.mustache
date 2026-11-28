@@ -100,7 +100,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{/allParams}}
 {{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}
-    ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+    ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
 {{/isOptions}}
 {{#isServer}}
     ///   - server: Optional per-operation server override.

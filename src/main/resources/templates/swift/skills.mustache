@@ -416,7 +416,7 @@ Cancel the Swift `Task` that made the call and the call throws `CancellationErro
 
 ### Per-call options
 
-An operation's options struct also takes `timeout` (milliseconds, greater than zero), `maxRetries` (`0` turns retries off) and `headers` for that call alone; a `nil` keeps the transport's setting. Every operation takes an options struct as its last argument, even one with no parameters and no security requirement, so each call can carry them.
+An operation's options struct also takes `timeout` (milliseconds, greater than zero), `maxRetries` (`0` turns retries off), `headers` and `rawQuery` for that call alone; a `nil` keeps the transport's setting. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. Every operation takes an options struct as its last argument, even one with no parameters and no security requirement, so each call can carry them.
 
 {{#hasClientSchemes}}
 ### One credential per security scheme

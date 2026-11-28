@@ -447,6 +447,26 @@ class BaseApiTest {
     }
 
     @Test
+    @DisplayName("bhvRetries045 a streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed")
+    fun bhvRetries045StreamedBodyIsSentOnceAfterAnUnauthorizedResponse() {
+        val client = ScriptedApiClient(listOf(401))
+        val auth = RotatingOAuthAuthenticator()
+        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+            suspend fun call(body: Any?) =
+                invokeApi("POST", "/upload", mutableMapOf(), mutableMapOf(), body, arrayOf("application/json"), "application/octet-stream", auth)
+        }
+
+        val refused =
+            assertThrowsExactly(UnauthorizedException::class.java) {
+                runBlocking { api.call(BodySource.once(java.io.ByteArrayInputStream("payload".toByteArray()))) }
+            }
+
+        assertEquals(401, refused.statusCode)
+        assertEquals(1, client.sentHeaders.size)
+        assertEquals(1, auth.invalidations)
+    }
+
+    @Test
     @DisplayName("bhvAuthintegration001 F855: a failed re-authentication leaves the 401 as the answer")
     fun aFailedReauthenticationLeavesTheUnauthorizedAnswer() {
         val client = ScriptedApiClient(listOf(401, 200))
@@ -670,16 +690,14 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvMisc217 a binary upload accepts in-memory bytes and a body source and hands them to the transport as given")
-    fun bhvMisc217BinaryUploadAcceptsInMemoryBytesAndABodySource() = runBlocking<Unit> {
+    @DisplayName("bhvMisc217 a binary upload accepts in-memory bytes and a stream as input without writing a temporary file")
+    fun bhvMisc217BinaryUploadAcceptsInMemoryBytesAndAStreamWithoutATemporaryFile() = runBlocking<Unit> {
         val client = CapturingApiClient()
-        TestableApiWithClient(client, "http://localhost")
-            .call("POST", "/test/echo", body = "docu".toByteArray(), contentType = "application/octet-stream")
-        assertEquals("docu", (client.capturedBody as ByteArray).toString(Charsets.UTF_8))
-        val source = BodySource.once(java.io.ByteArrayInputStream("docu".toByteArray()))
-        TestableApiWithClient(client, "http://localhost")
-            .call("POST", "/test/echo", body = source, contentType = "application/json")
-        assertSame(source, client.capturedBody)
+        val api = PetApi(client, Configuration.builder().baseUrl("http://localhost").build())
+        api.setPetAvatar(1L, BodySource.of(byteArrayOf(1, 2, 3)))
+        assertArrayEquals(byteArrayOf(1, 2, 3), (client.capturedBody as BodySource).chunks().toList().fold(ByteArray(0)) { all, chunk -> all + chunk })
+        api.setPetAvatar(1L, BodySource.once(java.io.ByteArrayInputStream(byteArrayOf(4, 5, 6))))
+        assertArrayEquals(byteArrayOf(4, 5, 6), (client.capturedBody as BodySource).chunks().toList().fold(ByteArray(0)) { all, chunk -> all + chunk })
     }
 
     @Test

@@ -422,7 +422,7 @@ const transport = TransportOptions.builder()
 
 ### Per-call options
 
-Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. An invalid value throws a `TypeError` before the request is sent.
+Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers?, rawQuery? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An invalid value throws a `TypeError` before the request is sent.
 
 ### Credentials
 

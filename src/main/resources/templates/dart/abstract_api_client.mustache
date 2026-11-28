@@ -763,10 +763,11 @@ abstract class AbstractApiClient
          * above, but a 301/302 from a POST that carried a body is still
          * refused, since the original body was sent on the HTTPS hop and the
          * owner rule forbids replaying it across the downgrade. A 303 is
-         * followed with the body dropped. */
+         * followed with the body dropped. An empty body carries nothing to
+         * leak, so it is replayed. */
         final replaysBody = (statusCode == 301 || statusCode == 302)
-            ? currentBody != null
-            : nextBody != null;
+            ? !_isEmptyBody(currentBody)
+            : !_isEmptyBody(nextBody);
         if (downgrade && replaysBody) {
           throw ApiException(
             statusCode: streamedResponse.statusCode,
@@ -1247,6 +1248,15 @@ abstract class AbstractApiClient
   /// Returns a copy of [headers] with every name lower-cased.
   static Map<String, String> _lowerHeaders(Map<String, String> headers) =>
       {for (final e in headers.entries) e.key.toLowerCase(): e.value};
+
+  /// Whether a request body carries nothing: absent, an empty string, no
+  /// bytes, or a body source of known length zero.
+  static bool _isEmptyBody(Object? body) {
+    if (body == null) return true;
+    if (body is String) return body.isEmpty;
+    if (body is List<int>) return body.isEmpty;
+    return body is BodySource && body.length == 0;
+  }
 
   /// Returns true for HTTP 3xx redirect status codes that carry a Location header.
   static bool _isRedirectStatus(int code) {

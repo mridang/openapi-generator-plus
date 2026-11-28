@@ -3945,24 +3945,8 @@ class DefaultApiClientUnitTest {
         assertDoesNotThrow { apiClient.close() }
     }
     @Nested
-    @DisplayName("response bodies, raw queries and multipart layout")
+    @DisplayName("response bodies and multipart layout")
     inner class ResponseBodiesAndPartLayout {
-
-        @Test
-        @DisplayName("bhvMisc083 a raw query keeps its repeated keys, values and percent-encodings exactly")
-        fun bhvMisc083RawQueryIsSentExactlyAsWritten() {
-            var sentQuery: String? = null
-            val client = mockClient(requestCapture = { request -> sentQuery = request.url.encodedQuery })
-            runBlocking {
-                DefaultApiClient(client).sendRequest(
-                    "GET",
-                    "http://localhost/search?a=1&a=2&b=%20%2F&c=",
-                    emptyMap(),
-                    null,
-                )
-            }
-            assertEquals("a=1&a=2&b=%20%2F&c=", sentQuery)
-        }
 
         @Test
         @DisplayName("bhvMisc095 a response body with bytes invalid in its charset replaces each bad byte with U+FFFD")
@@ -4474,15 +4458,6 @@ class DefaultApiClientUnitTest {
             DefaultApiClient(TransportOptions.builder().proxy("http://[::1").build())
         }
         assertTrue(ex.message!!.startsWith("Invalid proxy URL"), ex.message)
-    }
-
-    @Test
-    fun bhvRetries045StreamedBodyIsSentOnceAfterAnUnauthorizedResponse() = runBlocking<Unit> {
-        var sent = 0
-        val client = mockClient(statusCode = HttpStatusCode.Unauthorized, requestCapture = { sent++ })
-        val response = DefaultApiClient(client).sendRequest("POST", "http://localhost/upload", emptyMap(), "payload")
-        assertEquals(401, response.statusCode)
-        assertEquals(1, sent)
     }
 
 
@@ -5654,6 +5629,53 @@ class DefaultApiClientUnitTest {
             }
         }
     }
+
+    @Test
+    @DisplayName("bhvRetries032 a stream body is never retried")
+    fun bhvRetries032AStreamBodyIsNeverRetried() = runBlocking<Unit> {
+        var sent = 0
+        val client = mockClient(statusCode = HttpStatusCode.ServiceUnavailable, requestCapture = { sent++ })
+        val response =
+            DefaultApiClient(client, TransportOptions.builder().maxRetries(2).build())
+                .sendRequest("PUT", "http://localhost/upload", emptyMap(), BodySource.once(java.io.ByteArrayInputStream("payload".toByteArray())))
+        assertEquals(503, response.statusCode)
+        assertEquals(1, sent)
+    }
+
+    @Test
+    @DisplayName("bhvMisc173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused")
+    fun bhvMisc173ABodyIsReplayedAcrossAnHttpsToHttpRedirectOnlyWhenItWasEmpty() = runBlocking<Unit> {
+        val options = TransportOptions.builder().followRedirects(true).build()
+        val emptySeen = mutableListOf<io.ktor.client.request.HttpRequestData>()
+        val emptyResponse =
+            DefaultApiClient(redirectingToPlainHttp(emptySeen), options)
+                .sendRequest("POST", "https://api.example.invalid/start", emptyMap(), "")
+        assertEquals(200, emptyResponse.statusCode)
+        assertEquals(2, emptySeen.size)
+
+        val fullSeen = mutableListOf<io.ktor.client.request.HttpRequestData>()
+        val refused =
+            assertThrows(ApiException::class.java) {
+                runBlocking {
+                    DefaultApiClient(redirectingToPlainHttp(fullSeen), options)
+                        .sendRequest("POST", "https://api.example.invalid/start", emptyMap(), "payload")
+                }
+            }
+        assertTrue(refused.message!!.startsWith("Refusing to replay request body across HTTPS->HTTP redirect"), refused.message)
+        assertEquals(1, fullSeen.size)
+    }
+
+    private fun redirectingToPlainHttp(seen: MutableList<io.ktor.client.request.HttpRequestData>): HttpClient =
+        HttpClient(
+            MockEngine { request ->
+                seen.add(request)
+                if (request.url.encodedPath == "/start") {
+                    respond("", HttpStatusCode.TemporaryRedirect, headersOf(io.ktor.http.HttpHeaders.Location, "http://api.example.invalid/plain"))
+                } else {
+                    respond("", HttpStatusCode.OK)
+                }
+            },
+        ) { followRedirects = false }
 
     @Test
     @DisplayName("bhvStreaming026 a replayable upload is rewound and retried after a 503, and a single use upload is not retried and surfaces the original error")

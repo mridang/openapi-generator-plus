@@ -1306,12 +1306,12 @@ export abstract class AbstractApiClient implements ApiClient {
            * follow-up to a bodyless GET. 301, 302, 307 and 308 would carry
            * the body onto the http:// target, so a body on any of them is
            * refused. The body is checked as sent (currentBody), not as the
-           * follow-up (nextBody), because a POST's body is dropped on 301/302. */
+           * follow-up (nextBody), because a POST's body is dropped on 301/302.
+           * An empty body carries nothing to leak, so it is replayed. */
           const currentProto = new URL(currentUrl).protocol;
           if (
             statusCode !== 303 &&
-            currentBody !== undefined &&
-            currentBody !== null &&
+            !AbstractApiClient.isEmptyBody(currentBody) &&
             currentProto === 'https:' &&
             nextParsed.protocol === 'http:'
           ) {
@@ -1989,6 +1989,20 @@ export abstract class AbstractApiClient implements ApiClient {
     } catch {
       return url;
     }
+  }
+
+  /**
+   * Whether a request body carries nothing: absent, an empty string, an empty
+   * byte array, or a body source of known length zero.
+   */
+  private static isEmptyBody(body: unknown): boolean {
+    if (body === undefined || body === null) {
+      return true;
+    }
+    if (typeof body === 'string' || body instanceof Uint8Array) {
+      return body.length === 0;
+    }
+    return body instanceof BodySource && body.length === 0;
   }
 
   /**

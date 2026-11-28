@@ -190,6 +190,8 @@ module {{moduleName}}
         if page_url
           path = page_url
           query_params.clear
+          # The next URL is used as given, so the raw query is not appended again.
+          options = options.copy_with(raw_query: nil) if options&.raw_query
         end
 {{/vendorExtensions.op.pagination.isUrlPaged}}
         {{#vendorExtensions.op.streamsBinary}}invoke_api_for_stream{{/vendorExtensions.op.streamsBinary}}{{^vendorExtensions.op.streamsBinary}}invoke_api_for_result{{/vendorExtensions.op.streamsBinary}}(

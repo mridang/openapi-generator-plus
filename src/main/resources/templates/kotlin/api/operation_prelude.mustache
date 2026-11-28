@@ -2,11 +2,13 @@
         val callTimeout: Long? = options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.timeout
         val callHeaders: Map<String, String>? = options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.headers
         val callMaxRetries: Int? = options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.maxRetries
+        val callRawQuery: String? = options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.rawQuery
 {{/vendorExtensions.op.hasOptionsParam}}
 {{^vendorExtensions.op.hasOptionsParam}}
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
 {{/vendorExtensions.op.hasOptionsParam}}
 {{#pathParams}}
 {{#required}}

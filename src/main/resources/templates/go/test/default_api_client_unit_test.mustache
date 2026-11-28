@@ -3243,7 +3243,7 @@ func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing
 	}
 
 	once := &retryScriptClient{maxRetries: 2, replies: []retryScriptReply{
-		{status: 503, retryAfter: "0"}, {status: 200},
+		{status: 503, retryAfter: "0"},
 	}}
 	params = retryScriptParams()
 	params.method = "PUT"
@@ -3251,8 +3251,10 @@ func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing
 	params.rawBody = true
 	params.body = BodyFromReader(io.MultiReader(strings.NewReader("payload")))
 
-	if err := retryScriptCall(once, nil, params); err == nil {
-		t.Fatal("expected the 503 to be returned for a single use body, got nil")
+	err := retryScriptCall(once, nil, params)
+	var status interface{ StatusCode() int }
+	if !errors.As(err, &status) || status.StatusCode() != 503 {
+		t.Fatalf("expected the API error of status 503 for a single use body, got %v", err)
 	}
 	if got := len(once.attempts); got != 1 {
 		t.Errorf("expected one attempt for a single use body, got %d", got)

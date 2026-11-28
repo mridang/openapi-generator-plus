@@ -94,7 +94,7 @@ HTTP Digest (D192) is `DigestAuthenticator::new(host, username, password)`, whic
 ## Idiom notes
 
 - **Sharing a client (D201).** The client is `Send` and `Sync`: wrap it in an `Arc` and share it across tasks of a multi-thread runtime (or clone the `Arc` into every `tokio::spawn`), and each call gets the response to its own request. Per-call state lives in the call's future and `reqwest` pools the connections.
-- Every operation takes an optional trailing `options` argument (`Option<&...Options>`), even one with no parameters and no security. Besides the operation's own parameters the Options struct carries `timeout(Duration)`, `max_retries(u32)` (`0` turns retrying off) and `header(name, value)` for that one call. An Options struct for an operation with no parameters and no security has no `auth` field. The per-call timeout, like the transport one (default 60 seconds), is one end-to-end deadline that covers connecting, every redirect hop and the whole body read of a buffered call (D137).
+- Every operation takes an optional trailing `options` argument (`Option<&...Options>`), even one with no parameters and no security. Besides the operation's own parameters the Options struct carries `timeout(Duration)`, `max_retries(u32)` (`0` turns retrying off), `header(name, value)` and `raw_query(&str)` for that one call. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused with `ConfigurationError::InvalidRawQuery` before the request is sent (D208). An Options struct for an operation with no parameters and no security has no `auth` field. The per-call timeout, like the transport one (default 60 seconds), is one end-to-end deadline that covers connecting, every redirect hop and the whole body read of a buffered call (D137).
 - An operation whose success response declares headers also gets a `<Operation>ResponseHeaders` struct in `src/api/options/` beside its Options struct, with one `Option` getter per declared header and `from_headers(result.headers())`, which reads each header by name without case in its declared type and returns a `SerializationError` for a value that does not parse (D168).
 
 - `TransportOptionsBuilder::max_response_bytes(Option<u64>)` is off by default: a buffered response whose body, raw or decompressed, passes it fails with `ResponseTooLargeError` (`Error::ResponseTooLarge`, an `ApiError` with the real status, never retried); `Some(0)` fails `build()` with `ConfigurationError::InvalidMaxResponseBytes` (D138).
@@ -158,7 +158,7 @@ To see every send of a call rather than the call as a whole (for example each re
 
 ### Serving another region or tenant
 
-A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options stay `timeout`, `headers` and `maxRetries`.
+A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options stay `timeout`, `headers`, `maxRetries` and `rawQuery` (D208).
 
 ```rust,ignore
 let eu = Client::with_token(Some("https://eu.api.example.com"), Some("eu-token"), None)?;

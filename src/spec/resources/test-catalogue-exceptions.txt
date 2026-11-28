@@ -48,7 +48,6 @@ java | errors047 | java Throwable has no name property, and the base type is nam
 csharp | options046 | the TransportOptions constructor is internal, so csharp callers reach it only through TransportOptions.Builder(), and proxy validation runs in Build() (S16); there is no public direct-construction path to reject
 dart | config024 | Dart has no run-time reflection (dart:mirrors is absent from the AOT and web builds), and a missing static setter on Configuration is a compile-time fact the analyzer enforces, so no test can observe its absence
 dart | options046 | TransportOptions has a private constructor (TransportOptions._), so a caller cannot build one without TransportOptionsBuilder, and build() is the only place a proxy scheme is refused (bhv options 051)
-dart | retries032 | Dart has no request body stream type: BaseApi takes an in-memory body (a String or bytes, or a multipart form that is already built), so a send can never consume a one-shot stream it then cannot replay; streamed uploads are open work in #114
 elixir | authbearer026 | BearerAuthenticator.new/2 takes one token argument that is either a string or a zero-arity function, so a token and a token provider cannot be passed together
 elixir | errors052 | Elixir has no exception subclassing: rescue matches a struct's exact module, so a rescue of ApiError does not catch a NotFoundError; the family is checked with ApiError.api_error?/1 instead (bhv errors 033 and 047)
 go | authbearer026 | Go's bearer constructor takes a token or a token provider through separate constructors (NewXAuthenticator and NewXAuthenticatorWithProvider), so no call can pass both
@@ -56,7 +55,6 @@ go | operations132 | A nil Options struct is one operation-level guard that name
 go | options046 | Go builds TransportOptions only through NewTransportOptionsBuilder, its fields are unexported and there is no direct constructor, so the non-http proxy scheme is rejected at Build (bhv options 024 and 051)
 java | authscheme008 | The SsoAuth scheme is openIdConnect, for which the Java generator emits no per-scheme wrapper (only OpenIdConnectAuthenticator, built from a discovery URL), so no environment variable is read or named
 kotlin | options046 | TransportOptions has a private constructor, so a caller cannot build one directly and the scheme check runs only in the builder, where the refusal is pinned by bhv options 051
-kotlin | retries032 | Kotlin request bodies are a String, a ByteArray or a multipart map, all held in memory, and no public body type is a one-shot stream that a retry would have to refuse to resend (bhv retries 034 covers the string body)
 node | authbearer026 | the bearer constructor takes one argument that is either the token string or the token provider, so passing both is a compile-time type error and cannot reach a runtime refusal
 node | serializationobject191 | JS numbers are binary doubles and JSON.parse rounds an int64 above 2^53 before the SDK sees it, so the digits are lost on decode; only a Decimal keeps its text, and the exact digits of the largest safe integer are pinned by serializationobject190
 rust | authbearer026 | BearerAuthenticator takes a fixed token in new(host, token) and a token provider in with_token_provider(host, provider), so one call cannot pass both and the refusal is a compile error with no run-time check to test
@@ -72,7 +70,7 @@ elixir | transport069 | Elixir has no cancellation signal or caller context argu
 elixir | transport075 | The SDK hands the whole body to OTP's :zstd.decompress with no size cap, and the zstd codec exists only on OTP 28 and later; the SDK cannot produce a frame without a declared size to assert the expansion-ratio rule against
 go | serializationobject223 | Go's time.Duration is int64 nanoseconds, about 292 years (9223372036 s), so the protobuf bound of 315576000000 s cannot be stored and every value past about 292 years is refused as out of range
 java | transport064 | java.net.http reads every response body into a byte[] (BodyHandlers.ofByteArray) before the redirect is judged, so an intermediate response holds no connection or stream and there is nothing to release
-kotlin | servers024 | ServerVariable is a data class whose enumValues is the List the caller passed; a frozen copy would turn it into a regular class with hand-written equals, hashCode and copy, a public API change, so kotlin relies on the read-only List type and does not copy the caller's list
+kotlin | servers024 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; ServerVariable is a data class whose enumValues is the List the caller passed, and a frozen copy would turn it into a regular class with hand-written equals, hashCode and copy, a public API change
 kotlin | transport061 | Kotlin request bodies are ByteArray values and the MultipartWriter buffers every part into a ByteArrayOutputStream, so no caller-supplied stream reaches the SDK and there is no handle that could be left open
 kotlin | transport062 | kotlin: the Ktor CIO engine verifies the certificate host name in its own TLS code even when certificate verification is turned off, and no trust manager or setting can skip that check
 ruby | transport064 | Net::HTTP reads each response body in full before Faraday hands it to the SDK, so a refused redirect never holds an intermediate connection or body the SDK has to release
@@ -95,7 +93,7 @@ dart | auth013 | Dart has no per-call cancellation handle (package:http offers n
 dart | auth015 | Dart's synchronous authHeaders throws StateError on every token-based flow rather than returning headers without an Authorization entry (F290); the refusal is pinned by bhv auth 001
 dart | auth027 | Dart has no per-call cancellation handle (S7), so a cancelled token refresh cannot be raised to the caller; the deadline error is rethrown by the same path
 dart | serialization051 | Dart has no reflection, so the absence of a public unknown-key method cannot be observed at run time; the strict path is covered through deserialize
-dart | servers026 | ServerVariable is built by a const constructor, which cannot copy its allowed-values list, so the caller's list stays referenced; the enumValues getter reads that list, and no copy can be taken at construction
+dart | servers026 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; ServerVariable is built by a const constructor, which cannot copy its allowed-values list, so the caller's list stays referenced
 dart | servers025 | ServerConfiguration is built by a const constructor, which cannot copy its variables map, so the caller's map stays referenced; a copy at construction is impossible
 go | models014 | Go models expose their fields as plain struct fields that a caller can assign, so the language does not freeze a built model; changes are made on a copy through the With methods
 go | models020 | Go models that hold map or slice fields are not comparable and cannot key a Go map or set, so equality is the Equal method alone and there is no hash to make equal models hash alike
@@ -104,7 +102,7 @@ java | errors077 | Java records only the request path in error diagnostics (bhvE
 java | options059 | The only injectable transport in java is the HttpClient (S9), so there is no separate transport hook that could be left unset or kept on the built options
 kotlin | auth001 | Kotlin has no synchronous header call: getAuthHeaders is a suspend function for every authenticator, so there is no sync path that could return unauthenticated headers
 kotlin | transport075 | zstd bodies are decoded only when the optional zstd-jni library is on the classpath, and the generated build does not ship it, so the expansion-ratio behaviour cannot be reached in the petstore suite
-kotlin | servers026 | ServerVariable keeps the List the caller passed, the same reason as kotlin | servers024: a frozen copy would turn it into a regular class with hand-written equals, hashCode and copy
+kotlin | servers026 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; ServerVariable keeps the List the caller passed (as kotlin | servers024), so a later change to that list is seen through the variable
 node | transport074 | every codec the SDK decodes (gzip, deflate, br) is built into zlib and the fetch layer, so no codec library can be missing at run time, and an unknown coding is passed through untouched (FORCED D-FORCED-1, see errors042)
 node | transport075 | the SDK adds no zstd decoder and the fetch layer owns Content-Encoding (see transport006), so a zstd frame is never decoded by the SDK
 node | errors079 | the method and path of an ApiError are fixed when it is built (ApiErrorOptions) and the SDK never attaches request details to an error afterwards, so there is no later attachment to keep or ignore
@@ -186,10 +184,8 @@ rust | misc007 | Rust operations take required path parameters and the options a
 rust | misc010 | Rust operations take an options object with required fields as a positional argument, so omitting it is refused by the compiler and no run-time error exists
 rust | misc012 | Rust has no nil value, so a required argument cannot be absent at run time; omitting it is refused by the compiler and no run-time argument error exists
 python | misc006 | a bare JSON null for a required response is an ApiException naming the operation (operations136), so the with-HTTP-info variant has no data-less result of its own to return
-rust | misc083 | Rust builds every query from typed parameters and has no raw-query option, so a caller cannot supply a raw query string to be kept as written
 rust | misc098 | Rust multipart parts hold owned bytes (MultipartValue::Bytes(Vec<u8>)) and take no caller-supplied stream, so there is no stream the SDK could read into the body or leave open
 php | misc283 | PHP has no package root module that could re-export names; each error class is declared once in the Errors namespace.
-elixir | misc083 | Elixir takes query parameters as a keyword list that the SDK encodes itself, so there is no raw query text input whose repeated keys or existing percent-encodings could be kept as written
 elixir | misc098 | Elixir multipart parts take binary content only, so there is no caller-supplied stream for the SDK to read into the body or leave open
 kotlin | misc010 | Kotlin rejects at compile time a call that omits the addPetPhotos options argument, since the parameter has no default value, so no runtime call without it can be made
 swift | misc030 | the SDK takes only a relative timeout per call and has no absolute deadline argument, so a deadline cannot already have passed when a call starts
@@ -253,16 +249,14 @@ csharp | misc065 | C# takes each scheme credential as its own named constructor 
 csharp | misc075 | C# takes each scheme credential as a named optional constructor parameter, so a credential keyed to an undeclared scheme is a compile-time error rather than a refusal at build
 go | misc149 | Go's typed With methods exist only for declared fields, so an undeclared attribute cannot be named and the compiler refuses the call before any copy is made
 go | misc153 | Go has no client-level cancellation signal: a context is passed to each call, so a cancel signal only ever reaches the one call it is given
-python | misc083 | the generated Python client builds every query string from named parameters only (urlencode over a dict of values, base_api), so no caller can hand it raw query text for the SDK to keep as written; the repeated-key and percent-encoding behaviour is pinned for named parameters instead
 python | misc135 | Python has no client-level cancellation handle: a RequestHandle is passed to each send_request call, so the TransportOptionsBuilder has no field to store one
 swift | misc075 | A credential keyed to a scheme name the API does not declare is accepted and never used, because an operation reads only the schemes it names; no check refuses it when the client is built, and adding one is an API decision
-swift | misc083 | The Swift client has no entry point that takes a query as raw text: every query parameter is typed and percent-encoded one at a time by the generated operation
 swift | misc088 | A decimal schema value is stored as a Double (documented in the readme), which keeps no trailing decimal places, so there is no written places form to keep
 java | misc075 | Java's client Builder takes one typed setter per declared scheme, so naming an undeclared scheme is refused by the compiler and no construction-time error exists
 dart | misc085 | the trackingId field is typed UuidValue, which holds only a parsed canonical uuid, so a non-canonical value cannot be built into an Order or passed to the call; a malformed wire value is refused by the decoder (serializationobject048)
 dart | misc087 | Dart's number is a binary double with no decimal type, so a decimal field is written by double formatting and not as the exact decimal text this promise needs (serializationobject002)
 kotlin | misc075 | The scheme constructor takes one optional parameter per declared scheme, so a credential cannot be keyed to an undeclared scheme; the compiler refuses it
-python | misc145 | python exposes additional_properties as the model's own dict field, so reading it hands back the stored dict rather than a copy
+python | misc145 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; additional_properties is the model's own dict field, so reading it hands back the stored dict rather than a copy
 python | misc149 | python copies a model with pydantic's model_copy, which does not refuse an undeclared key, so there is no refusal to observe
 python | misc153 | python has no client-level cancellation handle: a RequestHandle is passed to each send_request call, so a cancel set on the client cannot exist
 csharp | serialization129 | TimeSpan stores 100-nanosecond ticks, so a duration with nanosecond precision cannot be held by the model
@@ -279,10 +273,9 @@ swift | misc149 | copy takes only the model's declared properties as typed param
 swift | misc152 | Swift has no abort signal: a call is cancelled through Task cancellation, and no call takes a signal that could already be aborted
 swift | misc153 | Swift has no client-level or per-call cancel signal: cancellation is Task cancellation of the awaiting task, and the client has no signal to set
 dart | misc135 | Dart has no client-level cancellation handle: a call is cancelled through the subscription it returns, so the configuration holds no signal to store
-dart | misc139 | Dart model constructors are const and store a passed map by reference, so a copy cannot be taken when the model is built without losing const construction
+dart | misc139 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; model constructors are const and store a passed map by reference, so a copy cannot be taken without losing const construction
 dart | misc152 | Dart has no cancellation signal on a call: a request is cancelled by cancelling the stream subscription it returns, so there is no already-aborted signal to pass
 dart | misc153 | Dart has no cancellation signal on a call or client: a request is cancelled by cancelling its stream subscription, so no signal can abort an in-flight request
-dart | misc173 | Dart request bodies have no streamed form (text, bytes, a map or absent), so a streamed body cannot be replayed or refused across a redirect
 kotlin | misc098 | Kotlin request bodies are ByteArray values and the MultipartWriter buffers every part into a ByteArrayOutputStream, so no caller-supplied stream reaches the SDK and there is nothing for it to close (transport061 pins the buffering)
 node | misc149 | TypeScript rejects an undeclared property in the typed constructor argument at compile time, so no copy can carry one through the typed API.
 node | misc156 | The node generator emits no list of every server, so there is no declared order of all servers to keep; each operation exposes only its own server configuration.
@@ -297,13 +290,9 @@ java | misc149 | The Java copy method takes only the generated typed setters, so
 kotlin | misc135 | Kotlin cancels a call through its coroutine, so there is no client-level cancellation handle to store on the configuration (transport069 pins coroutine cancellation)
 kotlin | misc149 | Kotlin copy() accepts only the declared parameters as named arguments, so an undeclared attribute is a compile error and never reaches a runtime refusal (misc051 pins the typed arguments)
 dart | misc231 | Dart's typed constructor takes an int for quantity, so a fractional number cannot be passed in code and the compiler refuses it before any run-time check
-php | misc083 | php takes query parameters as name and value pairs that the client always encodes, so there is no raw query text input to keep as written
-kotlin | misc173 | Kotlin request bodies are never one-shot streams (retries032 pins them as String, ByteArray or a multipart map), so a streamed body cannot be built and the rule that refuses to replay it has no case to test
-kotlin | misc139 | Kotlin model data classes keep the List or Map the caller passed, the settled decision of kotlin | servers024: a frozen copy would turn each data class into a regular class with hand-written equals, hashCode, copy and componentN, a public API change (misc051 pins the typed arguments)
-node | retries045 | node has no streamed request body: sendRequest accepts only a string, Buffer, record or null, all held in memory, so a 401 replay never has a stream to consume
+kotlin | misc139 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; model data classes keep the List or Map the caller passed, because a frozen copy would turn each data class into a regular class with hand-written equals, hashCode, copy and componentN
 java | misc267 | java.net.http.HttpClient has no per-client default headers API, so headers set on a caller-supplied client cannot be sent on the wire by the SDK
 java | misc283 | Java has no package root that re-exports types, so the error types are reached only through the errors package and no root re-export can exist
-dart | retries045 | Dart has no streamed request body: the body is an in-memory byte list, so there is no one-shot stream that a replay could exhaust
 dart | serialization078 | Dart has no time-of-day type: a format: time property is a String that the SDK passes through unchanged (serializationobject114), so there is no HH:mm:ss or .SSS format
 dart | misc262 | The SDK always wraps an http.ClientException from a cancelled request in NetworkException (abstract_api_client), so a cancellation is never surfaced to the caller unwrapped
 node | serialization102 | A JS Date is an absolute instant with no zone, so the input offset (+05:30) is not kept; stringify always writes +00:00 (the UTC pin in ObjectSerializer.stringify)
@@ -318,7 +307,6 @@ swift | misc272 | On Linux the SDK refuses a proxy (ConfigurationError.invalidPr
 swift | misc283 | Swift has one module with no package root that re-exports a separate error tree, so there is no re-export to test; every error type is visible from the module itself
 kotlin | transport091 | Kotlin upload parts are byte arrays copied before the request is sent and the SDK never opens or holds a caller-supplied stream, so there is no caller stream to leave open
 rust | serialization068 | Rust model fields are statically typed, so a value of the wrong type cannot be constructed and there is no wrong-typed value to keep as given
-rust | retries045 | Rust request bodies are always buffered as bytes or multipart, so there is no streamed body type that could be sent once and then not replayed after a 401
 kotlin | misc231 | Kotlin types a model property as its declared type, so a model built in code cannot hold a value of the wrong type; the compiler refuses it before any SDK code runs, and the decode half is pinned by bhv serializationobject 095
 kotlin | misc260 | Kotlin's Map of server variable values is typed Map<String, String>, so a nil value cannot be passed to getUrl; the compiler refuses the call before the enum check runs
 
@@ -332,23 +320,21 @@ rust | transport091 | Uploads are passed as in-memory bytes (MultipartValue::Byt
 rust | serialization114 | Numbers are f64 by the settled decision D83 (docs/languages/rust.md, known limits), so a long decimal loses digits; an exact decimal type is under review and not decided.
 rust | misc231 | A Rust model field has a fixed declared type, so the compiler refuses a wrong-typed value when a model is built in code; there is no constructor that bypasses the type, and the wrong-type check runs only when decoding
 php | misc135 | PHP has no cancellation handle (S7): the configuration builder takes none, so no handle can be stored on the built configuration
-php | misc139 | PHP holds a model's collection by handle: a readonly property returns the stored Ds collection, and Ds has no frozen form, so a caller can change the model's collection through a read
-php | misc145 | PHP returns the stored Ds\Map handle for the undeclared keys, and Ds has no frozen form, so a read cannot hand back a copy that the caller cannot change
+php | misc139 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; a readonly property returns the stored Ds collection, and Ds has no frozen form, so a copy on every read would change what a read returns
+php | misc145 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; the undeclared keys are the stored Ds\Map handle, and Ds has no frozen form, so a copy on every read would change what a read returns
 php | misc152 | PHP has no per-call cancellation (S7): a call takes no cancellation signal, so there is no already-aborted call to refuse before a request is sent
 php | misc153 | PHP has no per-call cancellation (S7): a call takes no cancellation signal and the client has none, so no signal can cancel an in-flight request
 php | misc128 | the proxy credential is set once as the Symfony HttpClient proxy option and the transport applies it to every request it sends, below the headers the redirect loop controls, and the MockHttpClient test transport never opens a proxy connection, so the credential cannot be observed on a redirected request
 rust | misc214 | A Rust JSON content value is a serde_json::Value tree with string keys and no cycles, so no value can be built that fails to serialize; the error path cannot be reached
-rust | misc217 | Streaming request bodies are not implemented yet (issue #114, deferred); only in-memory bytes are accepted
 ruby | misc043 | Net::HTTP writes its own User-Agent (Ruby) whenever a request carries none, so the header cannot be omitted from the wire
 node | misc043 | Node fetch (undici) appends its own User-Agent when the request carries none, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (the default-header and userAgent(null) paths are covered by bhv transport tests)
 python | misc085 | building a model never validates (serialization068), so an invalid UUID is kept as given on construction; the wire decode still refuses it (serializationobject048)
-node | misc139 | a model constructor assigns its data and never copies or freezes a collection (settled F868 in the node AGENTS.md: there is no runtime freeze and the constructor checks nothing); the decode path freezes a copy of decoded collections instead, which the decode tests pin
+node | misc139 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; a model constructor assigns its data and never copies or freezes a collection (F868 in the node AGENTS.md); the decode path freezes a copy of decoded collections instead, which the decode tests pin
 java | serialization128 | The Java transport carries a binary response as the base64 text of its bytes (settled: binary bodies as base64 text, bhv serializationwire017 and misc081), so a sendRequest body under image/png is that base64 text and the raw text is returned only through the typed call path
-kotlin | misc145 | Kotlin declares additionalProperties as a MutableMap field, the model own map (as python and php do), so a read hands back the stored map; a copy on read would change the model type, so the promise is not met by design
+kotlin | misc145 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; additionalProperties is the model's own MutableMap field, so a read hands back the stored map, and a copy on read would change the model type
 php | misc245 | PHP has no time-of-day type: a time of day is a DateTimeImmutable and serialises as a full date-time
 java | misc128 | Java refuses a caller-supplied HttpClient combined with a proxy by design: the proxy credential is applied to the shared transport, so the SDK cannot keep it on a cross-origin hop without a second client, and the combination is rejected up front
 java | misc129 | Java refuses a caller-supplied HttpClient combined with a proxy by design, so the SDK never adds the proxy credential to a request it sends through a caller client; the redirect case cannot arise and is not tested
-java | misc083 | Java builds every query from typed parameters and has no raw-query option, so a caller cannot supply a raw query string to be kept as written; repeated keys are pinned by bhv misc083 on the wire
 swift | misc269 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
 elixir | misc043 | Elixir sends every request through Req, which hands the request to Mint, and Mint adds its own mint/<version> User-Agent whenever the request carries none and no option turns that off, so an explicitly cleared User-Agent cannot be omitted from the wire; the test is removed
 swift | options034 | On Linux the SDK refuses a proxy (ConfigurationError.invalidProxy, D74) because the libcurl handle of swift-corelibs-foundation has no proxy option, so no request can be sent through the proxy fixture there; the Apple-only test is in DefaultApiClientAppleTests

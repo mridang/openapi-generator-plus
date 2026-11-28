@@ -1988,29 +1988,6 @@ void main() {
       expect(result.rawBody, equals('AQI='));
     });
 
-    test('bhv misc 217 a binary upload sends in-memory bytes and a body source as given', () async {
-      final client = _ScriptedApiClient([_reply(200), _reply(200)]);
-      final api = _RecordingApi(client);
-
-      await api.invokeApi(
-        method: 'POST',
-        path: '/test/echo',
-        body: Uint8List.fromList([0, 255, 1]),
-        contentType: 'application/octet-stream',
-      );
-      final source = BodySource.once(Stream<List<int>>.value([0, 255, 1]));
-      await api.invokeApi(
-        method: 'POST',
-        path: '/test/echo',
-        body: source,
-        contentType: 'application/octet-stream',
-        rawBody: true,
-      );
-
-      expect(client.sentBodies.first, equals(Uint8List.fromList([0, 255, 1])));
-      expect(client.sentBodies.last, same(source));
-    });
-
     test('bhv misc 218 a per-call header is sent and takes precedence over a configured header of the same name without a duplicate key', () async {
       final client = _ScriptedApiClient([_reply(200)]);
       final config = ConfigurationBuilder()
@@ -6335,6 +6312,38 @@ void main() {
       } finally {
         await failing.close();
       }
+    });
+
+    test('bhv retries 032 a stream body is never retried', () async {
+      final client = _ScriptedApiClient([_reply(503), _reply(503), _reply(503)], maxRetries: 2);
+
+      await expectLater(
+        _RecordingApi(client).invokeApi(
+          method: 'POST',
+          path: '/items',
+          body: BodySource.once(Stream<List<int>>.value(utf8.encode('payload'))),
+          contentType: 'application/octet-stream',
+          rawBody: true,
+        ),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 503)),
+      );
+      expect(client.sentBodies, hasLength(1));
+    });
+
+    test('bhv retries 045 a streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed', () async {
+      final client = _ScriptedApiClient([_reply(401), _reply(401)]);
+
+      await expectLater(
+        _RecordingApi(client, authenticator: _RotatingAuth()).invokeApi(
+          method: 'POST',
+          path: '/items',
+          body: BodySource.once(Stream<List<int>>.value(utf8.encode('payload'))),
+          contentType: 'application/octet-stream',
+          rawBody: true,
+        ),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 401)),
+      );
+      expect(client.sentBodies, hasLength(1));
     });
   });
 

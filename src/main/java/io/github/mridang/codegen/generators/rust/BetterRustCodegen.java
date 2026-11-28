@@ -2398,6 +2398,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 "timeout",
                 "max_retries",
                 "header",
+                "raw_query",
                 "call_options",
                 "path",
                 "query_params",

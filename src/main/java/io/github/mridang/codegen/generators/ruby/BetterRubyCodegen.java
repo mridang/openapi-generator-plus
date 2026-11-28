@@ -1257,7 +1257,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 "options", "server", "request_content_type", "path", "server_url",
                 "query_params", "header_params", "cookie_parts", "cookie_value",
                 "request_body", "declared_consumes", "resolved_content_type", "result",
-                "timeout", "headers", "max_retries");
+                "timeout", "headers", "max_retries", "raw_query");
     }
 
     /** {@inheritDoc} */
@@ -1921,12 +1921,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             sig.append(p.paramName).append(": nil");
         }
         // The per-call request options, on every Options object: a timeout in
-        // milliseconds, extra headers and a retry count that apply to this
-        // call alone (nil keeps the client's value). There is no per-call
-        // authenticator (F857): an operation uses the credential of the scheme
-        // its spec names, held by the client.
+        // milliseconds, extra headers, a retry count and a raw query that apply
+        // to this call alone (nil keeps the client's value). There is no
+        // per-call authenticator (F857): an operation uses the credential of
+        // the scheme its spec names, held by the client.
         if (!first) sig.append(", ");
-        sig.append("timeout: nil, headers: nil, max_retries: nil");
+        sig.append("timeout: nil, headers: nil, max_retries: nil, raw_query: nil");
 
         // Single grouped attr_accessor line (Style/AccessorGrouping): all
         // option params plus the per-call request options.
@@ -1938,7 +1938,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             accessors.append(':').append(p.paramName);
         }
         if (!firstAcc) accessors.append(", ");
-        accessors.append(":timeout, :headers, :max_retries");
+        accessors.append(":timeout, :headers, :max_retries, :raw_query");
 
         final Map<String, Object> context = new HashMap<>();
         context.put("className", className);
@@ -2038,7 +2038,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             sig.append('?').append(p.paramName).append(": ").append(rbsType).append('?');
         }
         if (!first) sig.append(", ");
-        sig.append("?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?");
+        sig.append("?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?");
 
         final Map<String, Object> context = new HashMap<>();
         context.put("className", className);
@@ -2067,8 +2067,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /**
      * Every operation gets an Options object (F827), so each call has a slot for
-     * the optional per-call {@code timeout}, {@code headers} and
-     * {@code max_retries} even when it has no parameter of its own.
+     * the optional per-call {@code timeout}, {@code headers}, {@code max_retries}
+     * and {@code raw_query} even when it has no parameter of its own.
      */
     @Override
     protected boolean mintsOptionsForEveryOperation() {

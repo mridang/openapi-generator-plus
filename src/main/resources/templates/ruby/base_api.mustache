@@ -113,8 +113,9 @@ module {{moduleName}}
       # @param operation_id [String, nil] the calling operation as +Class.operation+, named in a
       #   serialization error (defaults to the API class name)
       # @param request_options [Object, nil] the per-call options of the operation: its +timeout+
-      #   (milliseconds), +headers+ and +max_retries+ apply to this call alone, and nil members
-      #   keep the client's values. A custom ApiClient receives the headers only.
+      #   (milliseconds), +headers+, +max_retries+ and +raw_query+ apply to this call alone, and nil
+      #   members keep the client's values. A custom ApiClient receives the headers and the raw query
+      #   (in the URL) only.
       # @param error_schemas [Hash{String => Class}, nil] the error classes the operation declares,
       #   by declared status (+'404'+, +'4XX'+, +'5XX'+ or +'default'+), nil when it declares none
       # @param spec_operation_id [String, nil] the operation id exactly as the spec writes it, which the
@@ -137,6 +138,8 @@ module {{moduleName}}
         # With validate_constraints on, a body that breaks a validation keyword
         # of its schema is refused before anything is built, hooked or sent.
         ::{{moduleName}}::ConstraintValidator.validate(body) if @config.validate_constraints && !body.nil?
+        raw_query = request_options&.raw_query
+        validate_raw_query(raw_query)
         started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         url = if path.start_with?('http://', 'https://')
                 path
@@ -173,6 +176,7 @@ module {{moduleName}}
 
         query_string = build_query_string(query_params)
         url = "#{url}#{url.include?('?') ? '&' : '?'}#{query_string}" unless query_string.empty?
+        url = append_raw_query(url, raw_query)
 
         is_multipart = content_type == 'multipart/form-data'
         selected = @header_selector.select_headers(accepts, content_type || '', is_multipart)
@@ -691,6 +695,30 @@ module {{moduleName}}
 
         ::{{moduleName}}::TransportOptions.validate_max_retries!(max_retries) unless max_retries.nil?
         { timeout: timeout, max_retries: max_retries }.compact
+      end
+
+      # Every character an RFC 3986 query may hold, or a complete percent-encoding.
+      RAW_QUERY_PATTERN = %r{\A(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9A-Fa-f]{2})*\z}
+      private_constant :RAW_QUERY_PATTERN
+
+      # Refuses a per-call raw query that holds a character not allowed in a URL
+      # query or an incomplete percent-encoding, before anything is sent. The
+      # value is never echoed, because it can hold a secret.
+      def validate_raw_query(raw_query)
+        return if raw_query.nil?
+        return if raw_query.is_a?(String) && raw_query.match?(RAW_QUERY_PATTERN)
+
+        raise ArgumentError, 'Invalid raw query: must hold only URL query characters and complete percent-encodings'
+      end
+
+      # Appends the per-call raw query after the encoded query exactly as
+      # written: after +&+ when the URL already has a query, after +?+
+      # otherwise. A nil or empty raw query leaves the URL as it is.
+      def append_raw_query(url, raw_query)
+        return url if raw_query.nil? || raw_query.empty?
+        return "#{url}?#{raw_query}" unless url.include?('?')
+
+        url.end_with?('?') ? "#{url}#{raw_query}" : "#{url}&#{raw_query}"
       end
 
       # The call options with the per-call timeout reduced by what credential

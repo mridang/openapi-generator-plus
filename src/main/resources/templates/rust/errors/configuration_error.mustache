@@ -5,7 +5,7 @@ use std::fmt;
 /// Error returned when the SDK is configured or called with an invalid value,
 /// or called in the wrong order: a proxy URL that does not parse or is not
 /// http(s), a CA certificate file that cannot be read or parsed, a zero or
-/// negative timeout or response size limit, a server variable outside its enum, a malformed argument (bad
+/// negative timeout or response size limit, a server variable outside its enum, a raw query that is not URL query text, a malformed argument (bad
 /// credentials, a missing required parameter, a header or cookie value that
 /// would corrupt the HTTP message, a malformed request URL), or a call made in
 /// the wrong state (a closed client, an authenticator used before its API
@@ -35,6 +35,10 @@ pub enum ConfigurationError {
     /// `Configuration::validate_constraints` is on. Holds the full message,
     /// `Invalid request body: <path> <rule>`.
     InvalidRequestBody(String),
+    /// A per-call raw query holds a character that is not allowed in a URL
+    /// query or an incomplete percent-encoding. The value is not kept, since it
+    /// can hold a secret.
+    InvalidRawQuery,
     /// The call was made in the wrong state: the client was closed, or an
     /// authenticator was used before its API client or access token was set.
     InvalidState(String),
@@ -59,6 +63,9 @@ impl fmt::Display for ConfigurationError {
             Self::InvalidArgument(reason) => write!(f, "invalid argument: {}", reason),
             Self::InvalidRequestBody(reason) => f.write_str(reason),
             Self::InvalidState(reason) => write!(f, "invalid state: {}", reason),
+            Self::InvalidRawQuery => {
+                f.write_str("Invalid raw query: must hold only URL query characters and complete percent-encodings")
+            }
         }
     }
 }

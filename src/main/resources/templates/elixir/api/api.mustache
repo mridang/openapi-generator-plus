@@ -204,11 +204,11 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/vendorExtensions.pluralExamples}}
   {{/bodyParam}}
   {{#vendorExtensions.op.signatureArgsNoServer}}{{#isOptions}}
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`){{#vendorExtensions.op.hasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.op.hasOptionsParam}}.
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.op.hasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.op.hasOptionsParam}}.
   {{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}
     * `opts` - Keyword list.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#consumes.1}} Supports `:content_type` (select the request content-type among the declared types {{#consumes}}`{{mediaType}}`{{^-last}}, {{/-last}}{{/consumes}}; defaults to `{{vendorExtensions.op.effectiveConsumes}}`).{{/consumes.1}}
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 {{#vendorExtensions.op.hasOperationExamples}}
 
 {{/vendorExtensions.op.hasOperationExamples}}
@@ -325,14 +325,14 @@ defmodule {{moduleName}}.Api.{{classname}} do
   defp {{operationId}}_open(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}}{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts) do
 {{/vendorExtensions.op.streamOnly}}
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#consumes.1}}, :content_type{{/consumes.1}}])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#consumes.1}}, :content_type{{/consumes.1}}])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = {{moduleName}}.Api.BaseApi.call_settings({{#vendorExtensions.op.optionsArgOptional}}options{{/vendorExtensions.op.optionsArgOptional}}{{^vendorExtensions.op.optionsArgOptional}}{{#vendorExtensions.op.optionsParamRequired}}options{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}nil{{/vendorExtensions.op.optionsParamRequired}}{{/vendorExtensions.op.optionsArgOptional}}, opts)
 {{#vendorExtensions.op.streamsAny}}
 
@@ -653,6 +653,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/consumes.1}}
 {{#vendorExtensions.op.pagination.isUrlPaged}}
     {path, query_params} = if page_url, do: {page_url, []}, else: {path, query_params}
+    # A page URL from a Link header or the body is used as given: the raw query is not appended again.
+    call = if page_url, do: Keyword.delete(call, :raw_query), else: call
 
 {{/vendorExtensions.op.pagination.isUrlPaged}}
     {{moduleName}}.Api.BaseApi.invoke_api_for_result(
@@ -826,9 +828,9 @@ defmodule {{moduleName}}.Api.{{classname}} do
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{{.}}}{{/description}}
   {{/bodyParam}}
   {{#vendorExtensions.op.signatureArgsNoServer}}{{#isOptions}}
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`){{#vendorExtensions.op.hasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.op.hasOptionsParam}}.
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.op.hasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.op.hasOptionsParam}}.
   {{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers` and `:max_retries`, and the stream settings `:idle_timeout`{{#vendorExtensions.op.streamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.op.streamsSse}}, `:max_event_bytes`.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#consumes.1}} Supports `:content_type`.{{/consumes.1}}
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries` and `:raw_query`, and the stream settings `:idle_timeout`{{#vendorExtensions.op.streamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.op.streamsSse}}, `:max_event_bytes`.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#consumes.1}} Supports `:content_type`.{{/consumes.1}}
 {{#vendorExtensions.op.hasOperationExamples}}
 
 {{/vendorExtensions.op.hasOperationExamples}}
@@ -864,7 +866,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   @impl true
   def {{operationId}}_stream(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts \\ []) do
     _ =
-      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :idle_timeout, :max_event_bytes{{#vendorExtensions.op.streamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.op.streamsSse}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#consumes.1}}, :content_type{{/consumes.1}}])
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :idle_timeout, :max_event_bytes{{#vendorExtensions.op.streamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.op.streamsSse}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#consumes.1}}, :content_type{{/consumes.1}}])
 
 {{#vendorExtensions.op.streamsSse}}
     {{moduleName}}.SseStream.open(

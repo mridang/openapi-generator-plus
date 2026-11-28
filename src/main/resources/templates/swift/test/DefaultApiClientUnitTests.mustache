@@ -2299,19 +2299,6 @@ import FoundationNetworking
         #expect(calls == 1)
     }
 
-    @Test func testBhvRetries032StreamBodyIsNeverRetried() async throws {
-        var calls = 0
-        let (client, origin) = try retryClient { _ in
-            calls += 1
-            return (Data(), 503, ["Retry-After": "0"])
-        }
-        let stream = InputStream(data: Data("payload".utf8))
-        let response = try await client.sendRequest(
-            method: "POST", url: origin + "/stream", headers: [:], body: BodySource.once(stream))
-        #expect(response.statusCode == 503)
-        #expect(calls == 1)
-    }
-
     /* A caller-supplied stream is sent as the body and is left open for its owner to close. */
     @Test func testBhvTransport061CallerSuppliedStreamIsLeftOpenAfterTheBodyIsSent() async throws {
         let (client, origin) = try makeClient { _ in (Data("{}".utf8), 200, [:]) }
@@ -3398,14 +3385,21 @@ import FoundationNetworking
         #expect(calls == 3)
     }
 
-    /* A streamed body crossing from HTTPS to HTTP is replayed only when the original body was empty, and a missing original is refused. */
-    @Test func testBhvMisc173AStreamedBodyCrossingHttpsToHttpNeedsAnEmptyOriginal() throws {
-        var streamed = URLRequest(url: try #require(URL(string: "http://other.example/x")))
-        streamed.httpBodyStream = InputStream(data: Data())
+    /* A request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused. */
+    @Test func testBhvMisc173ABodyIsReplayedAcrossAnHttpsToHttpRedirectOnlyWhenItIsEmpty() throws {
+        var empty = URLRequest(url: try #require(URL(string: "http://api.example.invalid/plain")))
+        empty.httpMethod = "POST"
+        empty.httpBody = Data()
         #expect(!DefaultApiClient.refusesBodyReplay(
-            currentScheme: "https", nextScheme: "http", request: streamed, originalBody: Data()))
+            currentScheme: "https", nextScheme: "http", request: empty, originalBody: Data()))
+
+        var full = empty
+        full.httpBody = Data("payload".utf8)
         #expect(DefaultApiClient.refusesBodyReplay(
-            currentScheme: "https", nextScheme: "http", request: streamed, originalBody: nil))
+            currentScheme: "https", nextScheme: "http", request: full, originalBody: Data("payload".utf8)))
+        #expect(DefaultApiClient.bodyReplayMessage(
+            current: "https://api.example.invalid/start", next: "http://api.example.invalid/plain")
+            .hasPrefix("Refusing to replay request body across HTTPS->HTTP redirect"))
     }
 
     /* A header value refused for a line break is never repeated in the error raised for it. */

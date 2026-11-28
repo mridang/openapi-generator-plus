@@ -656,6 +656,26 @@ A query parameter that is required and nullable is kept the same way: when its v
 
 **Consequences.** Every language page says so under its idioms. The Ruby client now builds its Faraday connection under its lock, so threads that start on a new client at the same moment no longer each build a connection pool and leak all but one. Issue #145. Test: `transport800` (50 calls at once on one client against the mock server, each sending its own `X-Call-Id` and expecting it back in the echo; PHP runs the 50 calls in sequence on one client).
 
+## D206: Collections passed into a model or a server variable are not copied in five SDKs
+
+**Context.** The catalogue promises that a collection passed into a model or a server variable is copied, and that reading the undeclared keys returns a copy (`servers024`, `servers026`, `misc139`, `misc145`). Kotlin, PHP, Python, Node.js and Dart do not keep that promise today, and keeping it would change their public API ([#169](https://github.com/mridang/openapi-generator-plus/issues/169)).
+
+**Decision.** Left as it is (owner decision of 2026-11-29). Kotlin models and `ServerVariable` are data classes that keep the `List` or `Map` you passed, because a frozen copy would turn each into a regular class with hand-written `equals`, `hashCode` and `copy`. PHP returns the stored `Ds` collection from a readonly property, and `Ds` has no frozen form. Python and Kotlin expose the undeclared keys as the model's own map field. A Node.js model constructor assigns its data without copying or freezing it, while decoded collections are frozen copies. A Dart model or `ServerVariable` is built by a `const` constructor, which cannot copy a list or a map. In those SDKs, do not change a collection after you hand it to a model or a server variable, and copy the undeclared keys before you change them.
+
+**Consequences.** The exceptions for those ids in the test catalogue cite this decision. The other SDKs keep their copies.
+
+## D207: A streamed request body is sent once
+
+**Decision.** A request body that can be read only once (a single use `BodySource`) is sent once and never buffered to make a second send possible (owner decision of 2026-11-29). A retry after a network error or a retryable status is not attempted and the original error is returned; after a `401` the request is not replayed and the `401` error is returned; a `307` or `308` redirect that would send the body again fails with the SDK's API error saying `Refusing to replay a streamed request body`. A replayable body (bytes, a file, a factory) is retried and replayed as usual. Separately, a request body is replayed across a redirect from https to http only when it is empty. This is the same in all twelve SDKs.
+
+**Consequences.** Kotlin, C#, PHP, Node.js, Dart, Rust and Python no longer refuse an empty body on an https-to-http redirect. Tests: `retries032`, `retries045`, `misc173`, `misc217`, `streaming026` and `streaming027` in all twelve languages.
+
+## D208: A per-call raw query is appended as written
+
+**Decision.** Every operation's per-call options take a raw query (`rawQuery`; `raw_query` in Python, Ruby, Rust and Elixir; `RawQuery` in C#; `WithRawQuery` in Go), next to `timeout`, `headers` and `maxRetries` (owner decision of 2026-11-29). It is for a query parameter the specification does not declare. The text is appended after the query the SDK encodes (the operation's parameters and an API key sent in the query), after `&` when there is already a query and after `?` otherwise, and it is never decoded, re-encoded, sorted or deduplicated. An absent or empty raw query adds nothing. It may hold only URL query characters (letters, digits, `-._~!$&'()*+,;=:@/?`) and complete percent-encodings; anything else is refused before the request is sent with `Invalid raw query: must hold only URL query characters and complete percent-encodings` (Go writes it in lower case, as Go error strings are), and the value is never repeated in the error. A cursor page sends the raw query again; a page fetched from a `Link` header or a next-page URL uses that URL as given.
+
+**Consequences.** C# and Dart hand the URL to a `Uri`, which may write a percent-encoded unreserved character such as `%7E` as `~` on the wire; the server reads the same value. Tests: `misc083`, `options800` and `options801` in all twelve languages.
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.

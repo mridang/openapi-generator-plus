@@ -1855,6 +1855,37 @@ test('bhv retries 008 reports a second 401 as unauthorized after exactly one rep
     expect($apiCalls)->toHaveCount(2);
 });
 
+test('bhv retries 045 a streamed request body is sent only once and not replayed after a 401', function (): void {
+    /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
+    $requests = new \ArrayObject();
+    $client = alwaysUnauthorizedApiClient($requests, 2);
+    $auth = new \{{invokerPackage}}\Auth\OAuth\OAuth2ClientCredentialsAuthenticator(
+        'https://api.example.com',
+        'id',
+        'secret',
+        'https://auth.example.com/token',
+        []
+    );
+    $auth->setApiClient($client);
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+    $stream = fopen('php://temp', 'w+');
+    assert(is_resource($stream));
+    fwrite($stream, 'payload');
+    rewind($stream);
+
+    try {
+        $api->call('POST', '/items', [], [], \{{invokerPackage}}\BodySource::once($stream), ['application/json'], 'application/octet-stream', 'object');
+        test()->fail('Expected the 401 to be raised');
+    } catch (UnauthorizedException $unauthorized) {
+        expect($unauthorized->getStatusCode())->toBe(401);
+    }
+    $apiCalls = array_filter(
+        $requests->getArrayCopy(),
+        static fn (array $r): bool => $r['url'] !== 'https://auth.example.com/token'
+    );
+    expect($apiCalls)->toHaveCount(1);
+});
+
 test('bhv retries 002 a bearer authenticator is never replayed on a 401', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();

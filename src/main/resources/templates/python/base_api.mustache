@@ -75,7 +75,8 @@ class CallOptions(Protocol):
 
     ``timeout`` (milliseconds, one end-to-end budget), ``headers`` (replace a
     default header of the same name) and ``max_retries`` override the client's
-    settings for one call; ``None`` keeps the client's.
+    settings for one call; ``None`` keeps the client's. ``raw_query`` is query
+    text appended after the encoded query parameters exactly as written.
     """
 
     @property
@@ -86,6 +87,9 @@ class CallOptions(Protocol):
 
     @property
     def max_retries(self) -> Optional[int]: ...
+
+    @property
+    def raw_query(self) -> Optional[str]: ...
 
 
 # Methods that may be sent again after a connection drops with no response (RFC 9110 9.2.2).
@@ -357,7 +361,7 @@ class BaseApi:
             operation_name: The operation id, named in the error text for an
                 unexpected response Content-Type.
             request_options: The operation's Options object: its ``timeout``,
-                ``headers`` and ``max_retries`` apply to this call only.
+                ``headers``, ``max_retries`` and ``raw_query`` apply to this call only.
             decode_success: Decodes a 2xx body by the status code it came with,
                 for an operation that answers different schemas per status.
             error_schemas: The factories of the error schemas this operation
@@ -473,6 +477,16 @@ class BaseApi:
                 if query_string:
                     # A paged list's next URL may carry a query of its own.
                     url += ('&' if '?' in url else '?') + query_string
+
+        # The per-call raw query rides after the encoded query exactly as written (D208).
+        raw_query = request_options.raw_query if request_options is not None else None
+        if raw_query:
+            if '?' not in url:
+                url += '?' + raw_query
+            elif url.endswith('?'):
+                url += raw_query
+            else:
+                url += '&' + raw_query
 
         call_headers = request_options.headers if request_options is not None else None
         call_timeout = request_options.timeout if request_options is not None else None

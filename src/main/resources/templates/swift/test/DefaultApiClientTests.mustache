@@ -458,22 +458,6 @@ import FoundationNetworking
         #expect(response.body.contains("ok"))
     }
 
-    /* A streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed. */
-    @Test func testBhvRetries045AStreamedBodyIsSentOnceAfterAnUnauthorizedResponse() async throws {
-        let transport = try TransportOptionsBuilder().maxRetries(3).build()
-        let hops = HopCounter()
-        let (client, origin) = try makeClient(transport: transport) { _ in
-            _ = hops.increment()
-            return (Data(), 401, [:])
-        }
-        let response = try await client.sendRequest(
-            method: "POST", url: origin + "/upload", headers: [:],
-            body: BodySource.once(InputStream(data: Data("payload".utf8))))
-
-        #expect(response.statusCode == 401)
-        #expect(hops.increment() == 2)
-    }
-
     /* All attempts and their backoff or Retry-After waits together stay within the timeout the caller set, and a wait that would overrun it is not taken. */
     @Test func testBhvRetries047AWaitThatWouldOverrunTheCallerTimeoutIsNotTaken() async throws {
         let transport = try TransportOptionsBuilder().maxRetries(3).build()

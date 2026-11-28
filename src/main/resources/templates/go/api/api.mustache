@@ -304,6 +304,8 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 	if pageURL != nil {
 		path = *pageURL
 		queryParams = make(map[string]any)
+		/* The URL a Link header or a body named already holds the whole query. */
+		settings.rawQuery = ""
 	}
 {{/vendorExtensions.op.pagination.isUrlPaged}}
 	{{#vendorExtensions.op.streamsBinary}}streamed, err := a.invokeApiForStream({{/vendorExtensions.op.streamsBinary}}{{^vendorExtensions.op.streamsBinary}}response, err := a.invokeApi({{/vendorExtensions.op.streamsBinary}}invokeApiParams{
