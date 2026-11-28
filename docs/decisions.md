@@ -689,9 +689,8 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 ### Deferred to an issue
 
-* **Streaming responses and uploads (#114).** The transport contract reads a whole response and sends a whole body in all twelve SDKs, so server-sent events, JSON Lines and very large files cannot be expressed. The shape has to be chosen once for all twelve, so nothing was built in one language first. Until then you can pass your own HTTP client.
-* **Error bodies decoded against the declared error schema (#117).** `errorBody` holds the parsed JSON, not a model. Typing it changes the `ApiError` generics in every SDK and needs a shared model in the generator.
-* **Classic `allOf` with a discriminator (#104), single-pass Go models (#107), a dependency audit (#105), compiled README examples (#111) and the Dart browser client (#115).** Each changes generated output in all or many languages and is waiting for its own change.
+* **Positional multipart parts (#69, D172) and typed tuples (#85, D188).** Each changes generated output in all twelve languages and is waiting for its own change.
+* **Minimum-runtime test runs for java, php, ruby, dart, go and swift (#111) and the Dart browser client (#115).** The README and SKILLS fences are compiled already; these runs extend the test setup and do not change the SDKs.
 
 ### Settled differences between languages
 
@@ -711,17 +710,10 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 Nothing below is decided. Each item is an open issue, and the list can change.
 
-* [#104](https://github.com/mridang/openapi-generator-plus/issues/104): support classic `allOf` inheritance with a discriminator in every SDK.
-* [#105](https://github.com/mridang/openapi-generator-plus/issues/105): run a vulnerability and unused-dependency audit on every generated SDK.
-* [#107](https://github.com/mridang/openapi-generator-plus/issues/107): decode Go models in a single pass.
-* [#111](https://github.com/mridang/openapi-generator-plus/issues/111): compile the README and `SKILLS.md` code fences and test the minimum supported runtimes.
-* [#114](https://github.com/mridang/openapi-generator-plus/issues/114): support streaming responses and uploads in the generated clients (built, decisions D118 to D122, D125 to D127).
+* [#69](https://github.com/mridang/openapi-generator-plus/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172).
+* [#85](https://github.com/mridang/openapi-generator-plus/issues/85): typed tuples for `prefixItems` (deferred by D188).
+* [#111](https://github.com/mridang/openapi-generator-plus/issues/111): test the minimum supported runtimes (the code fences are compiled already).
 * [#115](https://github.com/mridang/openapi-generator-plus/issues/115): cover the Dart browser client and derive the keyword lists from the toolchains.
-* [#117](https://github.com/mridang/openapi-generator-plus/issues/117): decode error bodies against the operation's declared error schema.
-* [#118](https://github.com/mridang/openapi-generator-plus/issues/118) and [#121](https://github.com/mridang/openapi-generator-plus/issues/121): compare the generated test suites of the twelve languages and close the gaps.
-* [#120](https://github.com/mridang/openapi-generator-plus/issues/120): build the generated documentation in every language as part of the specs.
-* [#122](https://github.com/mridang/openapi-generator-plus/issues/122): guard the public API surface of every SDK and stop internals from leaking (the guard is built, D180; the leaks it lists remain).
-* [#123](https://github.com/mridang/openapi-generator-plus/issues/123): generate a typed error hierarchy per status and per declared error schema.
-* [#124](https://github.com/mridang/openapi-generator-plus/issues/124): sweep the build, lint, format, test and docs logs of every SDK for warnings.
-* [#163](https://github.com/mridang/openapi-generator-plus/issues/163): generate a paged method for every paged operation (built, decisions D123, D124 and D128).
-* [#129](https://github.com/mridang/openapi-generator-plus/issues/129): re-check the audit leads that were deferred without an issue.
+* [#121](https://github.com/mridang/openapi-generator-plus/issues/121): harmonise the generated test suites of the twelve languages.
+* [#131](https://github.com/mridang/openapi-generator-plus/issues/131), [#134](https://github.com/mridang/openapi-generator-plus/issues/134) and [#153](https://github.com/mridang/openapi-generator-plus/issues/153): the comparisons with ogen, progenitor and swift-openapi-generator.
+* [#189](https://github.com/mridang/openapi-generator-plus/issues/189): keep every SDK portable to alternative targets (wasm, GraalVM, AOT, browser).
