@@ -7,11 +7,10 @@
 
 from __future__ import annotations
 
-import re
-from pydantic import ConfigDict, Field, field_validator
+from pydantic import ConfigDict, Field
 from pydantic import StrictInt, StrictStr
 from petstore_client._types import ApiModel, hash_model
-from typing import Any, List, Optional, Set
+from typing import List, Optional, Set
 from enum import Enum
 
 
@@ -81,20 +80,7 @@ class Pet(ApiModel):
         description="Pet weight in kilograms (decimal precision)",
     )
     # Example: 'rex'
-    nickname: Optional[StrictStr] = Field(
-        default=None, alias="nickname", min_length=2, max_length=8
-    )
-
-    @field_validator("nickname")
-    def nickname_validate_regular_expression(cls, value: Any) -> Any:
-        """Validates the regular expression"""
-        if value is None:
-            return value
-        if not re.match("^(?!admin)[a-z']+$", value):
-            raise ValueError(
-                "must validate the regular expression " + "^(?!admin)[a-z']+$"
-            )
-        return value
+    nickname: Optional[StrictStr] = Field(default=None, alias="nickname")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

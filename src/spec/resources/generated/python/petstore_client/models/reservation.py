@@ -20,7 +20,7 @@ class Reservation(ApiModel):
     # Example: 31
     reservation_id: StrictInt = Field(alias="reservationId")
     # Example: 4
-    quantity: StrictInt = Field(alias="quantity")
+    quantity: StrictInt = Field(alias="quantity", ge=-2147483648, le=2147483647)
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

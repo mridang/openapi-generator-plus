@@ -2381,13 +2381,14 @@ class TestDecodeValidates:
                 '{"name":"Fido","photoUrls":[],"status":"bogus"}', "Pet"
             )
 
-    def test_bhv_lang_python_216_a_value_outside_the_declared_constraints_is_rejected(
+    def test_bhv_lang_python_216_a_value_outside_the_declared_constraints_is_accepted(
         self,
     ) -> None:
-        with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize(
-                '{"name":"Fido","photoUrls":[],"nickname":"' + "x" * 40 + '"}', "Pet"
-            )
+        pet = ObjectSerializer().deserialize(
+            '{"name":"Fido","photoUrls":[],"nickname":"' + "x" * 40 + '"}', "Pet"
+        )
+
+        assert pet.nickname == "x" * 40
 
     def test_bhv_lang_python_146_model_validate_still_validates(self) -> None:
         with pytest.raises(ValidationError):
@@ -3770,7 +3771,7 @@ class TestIntegerFieldBoundaries:
 
 
 class TestNicknameConstraints:
-    """F1124 / S3: Python enforces ``minLength``, ``maxLength`` and ``pattern`` natively, look-around pattern included."""
+    """D210: ``minLength``, ``maxLength``, ``pattern`` and numeric bounds are not enforced on decode."""
 
     @staticmethod
     def _wire(nickname: str) -> str:
@@ -3785,12 +3786,39 @@ class TestNicknameConstraints:
         assert pet.nickname == nickname
         assert '"nickname":"' + nickname + '"' in ObjectSerializer().serialize(pet)
 
-    @pytest.mark.parametrize("nickname", ["ZZZZZZZZZZ", "r", "adminx", "toolongname"])
-    def test_bhv_serializationobject_030_a_nickname_out_of_bounds_is_rejected_when_decoding(
-        self, nickname: str
+    def test_bhv_serializationobject_010_a_nickname_longer_than_its_declared_maximum_still_decodes_and_round_trips(
+        self,
     ) -> None:
+        pet = ObjectSerializer().deserialize(self._wire("abcdefghijklmnop"), "Pet")
+
+        assert pet.nickname == "abcdefghijklmnop"
+        assert '"nickname":"abcdefghijklmnop"' in ObjectSerializer().serialize(pet)
+
+    def test_bhv_serializationobject_032_constraint_keywords_are_not_enforced(
+        self,
+    ) -> None:
+        from petstore_client.models.edge_cases import EdgeCases
+        from petstore_client.models.order import Order
+
+        edge = ObjectSerializer().deserialize('{"slug":"12/ab"}', EdgeCases)
+        assert edge.slug == "12/ab"
+        assert ObjectSerializer().serialize(edge) == '{"slug":"12/ab"}'
+        pet = ObjectSerializer().deserialize(
+            '{"name":"Rex","photoUrls":["u"],"nickname":"ZZZZZZZZZZ"}', "Pet"
+        )
+        assert pet.nickname == "ZZZZZZZZZZ"
+        order = ObjectSerializer().deserialize('{"quantity":500}', Order)
+        assert order.quantity == 500
+
+    def test_bhv_serializationobject_030_an_out_of_range_integer_builds_and_is_rejected_when_decoded(
+        self,
+    ) -> None:
+        from petstore_client.models.order import Order
+
+        built = Order(quantity=2147483647)
+        assert built.quantity == 2147483647
         with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize(self._wire(nickname), "Pet")
+            ObjectSerializer().deserialize('{"quantity":2147483648}', Order)
 
     def test_bhv_serializationobject_029_constructing_a_pet_with_an_out_of_bounds_nickname_keeps_it(
         self,
@@ -3883,11 +3911,13 @@ class TestPatternIsTheSpecRegex:
         assert decoded is not None
         assert decoded.slug == "12/ab"
 
-    def test_bhv_lang_python_185_non_matching_value_is_rejected_on_decode(self) -> None:
+    def test_bhv_lang_python_185_non_matching_value_is_accepted_on_decode(self) -> None:
         from petstore_client.models.edge_cases import EdgeCases
 
-        with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize('{"slug":"ab/12"}', EdgeCases)
+        decoded = ObjectSerializer().deserialize('{"slug":"ab/12"}', EdgeCases)
+
+        assert decoded is not None
+        assert decoded.slug == "ab/12"
 
     def test_bhv_lang_python_186_non_matching_value_is_kept_by_the_constructor(
         self,
@@ -4263,14 +4293,14 @@ class TestEnumMemberNames:
         assert ledger.entry_id == 3000000000
         assert ledger.entry_ids == [4000000000]
 
-    def test_bhv_misc_116_an_integer_field_accepts_exactly_its_declared_bounds_and_refuses_the_rest(
+    def test_bhv_misc_116_an_int32_field_accepts_its_bounds_and_refuses_overflow_and_fractions(
         self,
     ) -> None:
-        for wire in ("1", "100"):
+        for wire in ("2147483647", "-2147483648"):
             assert ObjectSerializer().deserialize(
                 '{"quantity":' + wire + "}", "Order"
             ).quantity == int(wire)
-        for wire in ("0", "101", "1.5"):
+        for wire in ("2147483648", "-2147483649", "1.5"):
             with pytest.raises(SerializationException):
                 ObjectSerializer().deserialize('{"quantity":' + wire + "}", "Order")
 
@@ -4341,7 +4371,7 @@ class TestModelRequiredCopyAndEquality:
         self,
     ) -> None:
         original = Metadata(additional_properties={"customField": "a"})
-        copy = original.model_copy()
+        copy = original.copy_with()
         assert copy.additional_properties == {"customField": "a"}
         assert copy == original
 
@@ -4353,7 +4383,7 @@ class TestModelRequiredCopyAndEquality:
 
     def test_bhv_misc_146_a_copy_with_no_changes_is_a_new_equal_instance(self) -> None:
         original = Department(name="Ops")
-        copy = original.model_copy()
+        copy = original.copy_with()
         assert copy is not original
         assert copy == original
 
@@ -4361,18 +4391,25 @@ class TestModelRequiredCopyAndEquality:
         self,
     ) -> None:
         original = Department(name="Ops", lead=Employee(name="Ann"))
-        copy = original.model_copy(update={"name": "Eng"})
+        copy = original.copy_with(name="Eng")
         assert copy.lead is original.lead
 
     def test_bhv_misc_148_a_copy_serializes_to_the_wire_form_with_its_changes_applied(
         self,
     ) -> None:
         original = Department(name="Ops", lead=Employee(name="Ann"))
-        copy = original.model_copy(update={"name": "Eng"})
+        copy = original.copy_with(name="Eng")
         expected = Department(name="Eng", lead=Employee(name="Ann"))
         assert json.loads(ObjectSerializer().serialize(copy)) == json.loads(
             ObjectSerializer().serialize(expected)
         )
+
+    def test_bhv_misc_149_a_copy_with_an_undeclared_attribute_is_refused_naming_it(
+        self,
+    ) -> None:
+        original = Department(name="Ops")
+        with pytest.raises(TypeError, match="bogusAttribute"):
+            original.copy_with(bogusAttribute=1)
 
     def test_bhv_misc_150_models_with_equal_fields_compare_equal_and_differing_ones_do_not(
         self,

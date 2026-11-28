@@ -326,7 +326,7 @@ Constructing a model never validates and never raises on a value: a value that f
 
 ### Models are immutable
 
-Models are frozen pydantic models: assigning a field raises `pydantic.ValidationError`, and they are hashable (a model that holds a list, map or set is hashed by value), so they work as dict keys and set members. Make a changed copy with `model.model_copy(update={"name": "new"})`; the update is not validated, and neither is a constructor, so validate a value that comes from outside with `Model.model_validate(...)`.
+Models are frozen pydantic models: assigning a field raises `pydantic.ValidationError`, and they are hashable (a model that holds a list, map or set is hashed by value), so they work as dict keys and set members. Make a changed copy with `model.copy_with(name="new")`, which takes attribute or wire names and raises `TypeError` naming any attribute the model does not declare; the copy is not validated, and neither is a constructor, so validate a value that comes from outside with `Model.model_validate(...)`.
 
 ### Hooks and telemetry
 
@@ -464,11 +464,12 @@ represents the full 64-bit range (and beyond) without loss.
 ### Schema constraints
 
 The constraints `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`,
-`multipleOf`, `minItems` and `maxItems` are validated by the server, which stays
-the authority. This SDK also checks them in the generated models, because
-pydantic does so natively (`Field(...)` constraints): decoding a response that
-violates one raises `SerializationException`, while constructing a model never
-validates and sends the value you gave.
+`multipleOf`, `minItems` and `maxItems` are validated by the server. The
+generated models do not check them: a response is decoded as the server sent
+it, and constructing a model never validates and sends the value you gave. The
+only client-side checks are the type checks the models make while decoding
+(an `int32` field refuses a value outside the 32-bit range) and the presence of
+required properties.
 Request parameters outside a model are not checked client-side. `uniqueItems`
 arrays are sent in the collection's natural order (a Python `set` in iteration
 order), never sorted.

@@ -79,7 +79,7 @@ The authenticator the generator writes for each security scheme (for example `Pe
 
 1. The value you pass wins, even an empty string (the underlying authenticator then rejects it with its own message).
 2. Otherwise the environment variable, read once when the authenticator is built. An empty variable counts as unset.
-3. A Bearer scheme's authenticator also has `with_token_provider(host, provider)`, which takes the token from a callback that runs for every request and reads no variable. `Client::with_token_provider` does the same for the client.
+3. A Bearer scheme's authenticator also has `with_token_provider(host, provider)`, which takes the token from a callback that runs for every request and reads no variable; an error the callback returns fails that request with that same error (D211). `Client::with_token_provider` does the same for the client.
 
 A credential found in none of these places makes `new` return `ConfigurationError::InvalidArgument` naming the variable, so the failure comes when the authenticator is built and not on the first request.
 

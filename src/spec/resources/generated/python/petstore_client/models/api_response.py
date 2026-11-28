@@ -18,7 +18,9 @@ class ApiResponse(ApiModel):
     ApiResponse
     """
 
-    code: Optional[StrictInt] = Field(default=None, alias="code")
+    code: Optional[StrictInt] = Field(
+        default=None, alias="code", ge=-2147483648, le=2147483647
+    )
     type: Optional[StrictStr] = Field(default=None, alias="type")
     message: Optional[StrictStr] = Field(default=None, alias="message")
 
