@@ -73,6 +73,12 @@ import io.ktor.client.plugins.pluginOrNull
  *   that passes it raises [com.example.petstore.errors.ResponseTooLargeException] as soon as the
  *   limit is crossed, and the connection is dropped. A streamed response is read by the caller
  *   and is not bounded by it. `null` (the default) means no limit.
+ * @property contentDecoders The response decoders registered on top of the built-in codecs, by
+ *   lower-case `Content-Encoding` name, in the order they were registered. Each decoder takes the
+ *   encoded body bytes and returns the decoded bytes. On a buffered call the default client
+ *   advertises each name in `Accept-Encoding` after its built-in codecs and decodes a body sent
+ *   with that encoding through the decoder, which replaces a built-in codec of the same name. A
+ *   streamed call advertises only the built-in codecs. Empty by default.
  */
 class TransportOptions private constructor(
     val verifySsl: Boolean,
@@ -88,6 +94,7 @@ class TransportOptions private constructor(
     val maxRetries: Int,
     val idleTimeout: Long?,
     val maxResponseBytes: Long?,
+    val contentDecoders: Map<String, (ByteArray) -> ByteArray>,
 ) {
     companion object {
         /* The proxy URL with any user-info replaced by `***@`, so an error message or a string
@@ -119,6 +126,7 @@ class TransportOptions private constructor(
      * - `maxRetries` - `2`
      * - `idleTimeout` - `60000` (60 seconds)
      * - `maxResponseBytes` - `null` (no limit)
+     * - `contentDecoders` - empty
      * - `userAgent` - a package-specific default string
      * - All other fields - `null` or empty
      */
@@ -136,6 +144,32 @@ class TransportOptions private constructor(
         private var maxRetries: Int = 2
         private var idleTimeout: Long? = 60_000L
         private var maxResponseBytes: Long? = null
+        private val contentDecoders: MutableMap<String, (ByteArray) -> ByteArray> = linkedMapOf()
+
+        /**
+         * Register a decoder for responses sent with `Content-Encoding: encoding`.
+         *
+         * See [TransportOptions.contentDecoders] for how it is used. The name is matched without
+         * regard to case; registering a name again replaces its decoder.
+         *
+         * @param encoding the encoding name, an HTTP token other than `identity`
+         * @param decoder the decoder that turns the encoded body into the decoded one
+         * @return this builder
+         * @throws IllegalArgumentException if [encoding] is not an HTTP token or is `identity`
+         */
+        fun contentDecoder(
+            encoding: String,
+            decoder: (ByteArray) -> ByteArray,
+        ): Builder =
+            apply {
+                val token =
+                    encoding.isNotEmpty() &&
+                        encoding.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "!#$%&'*+-.^_`|~" }
+                require(token && !encoding.equals("identity", ignoreCase = true)) {
+                    "Invalid content decoder name: must be an HTTP token other than identity (got '$encoding')"
+                }
+                contentDecoders[encoding.lowercase(java.util.Locale.ROOT)] = decoder
+            }
 
         /**
          * Enable or disable TLS certificate verification.
@@ -367,6 +401,7 @@ class TransportOptions private constructor(
                 maxRetries,
                 idleTimeout,
                 maxResponseBytes,
+                java.util.Collections.unmodifiableMap(LinkedHashMap(contentDecoders)),
             )
         }
     }
@@ -387,6 +422,7 @@ class TransportOptions private constructor(
             "proxy=${proxy?.let { maskUserInfo(it) }}, timeout=$timeout, " +
             "followRedirects=$followRedirects, maxRedirects=$maxRedirects, userAgent=$userAgent, " +
             "defaultHeaders=$headers, injectRequestId=$injectRequestId, maxRetries=$maxRetries, " +
-            "idleTimeout=$idleTimeout, maxResponseBytes=$maxResponseBytes)"
+            "idleTimeout=$idleTimeout, maxResponseBytes=$maxResponseBytes, " +
+            "contentDecoders=${contentDecoders.keys})"
     }
 }

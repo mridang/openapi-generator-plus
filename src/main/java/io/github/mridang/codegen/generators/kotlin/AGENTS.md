@@ -235,10 +235,10 @@ Where: `api/api.mustache`.
 Test: generated `PetApiTest`.
 
 ### Response decompression (root AGENTS.md Round 7)
-Rule: an unsupported `Content-Encoding` raises `IOException` from the manual decompressor (wrapped by the transport into the SDK exception with the status), a missing br or zstd codec raises instead of returning still-encoded bytes (`decodeViaInputStream`), an empty body passes through for any declared encoding (`data.isEmpty()`), and a chained coding is treated as unknown.
+Rule: an unsupported `Content-Encoding` raises `IOException` from the manual decompressor (wrapped by the transport into the SDK exception with the status), a missing br or zstd codec raises instead of returning still-encoded bytes (`decodeViaInputStream`), an empty body passes through for any declared encoding (`data.isEmpty()`), and a chained coding is treated as unknown. A decoder registered with `TransportOptions.builder().contentDecoder(name, decoder)` (D205) is looked up first, by lower-case name, on a buffered call only (`ByteArray` in, `ByteArray` out), and its name is appended to the `Accept-Encoding` of a buffered call; a streamed call advertises only the built-in codecs.
 Why: never return still-encoded bytes; java and kotlin earlier returned `data` on `ClassNotFoundException`, which was a defect.
 Where: `default_api_client.mustache`.
-Test: generated `DefaultApiClientTest`.
+Test: generated `DefaultApiClientUnitTest`, `DefaultApiClientTest`.
 
 ### Multi-consumes content-type selector rejects unknown values (root AGENTS.md Round 6)
 Rule: an unrecognised request content type throws `IllegalArgumentException`; null defaults to the first declared type.

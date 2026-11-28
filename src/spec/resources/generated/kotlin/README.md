@@ -380,6 +380,8 @@ classpath. A body in any other encoding is an error, never returned still encode
 After decoding, `Content-Encoding` and `Content-Length` are dropped from the returned
 headers.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder("zstd") { encoded -> Zstd.decompress(encoded) }`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ## Logging
 
 The SDK writes no logs. To see requests and responses, pass your own Ktor

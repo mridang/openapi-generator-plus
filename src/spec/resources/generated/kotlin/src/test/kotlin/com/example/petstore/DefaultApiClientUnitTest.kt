@@ -2599,7 +2599,7 @@ class DefaultApiClientUnitTest {
             runBlocking {
                 DefaultApiClient(client).sendRequest("GET", "http://localhost/test", emptyMap(), null)
             }
-            assertEquals(supportedEncodings(), acceptEncoding)
+            assertEquals(builtInEncodings(), acceptEncoding)
             assertTrue(acceptEncoding!!.startsWith("gzip, deflate"), acceptEncoding)
         }
 
@@ -2633,6 +2633,80 @@ class DefaultApiClientUnitTest {
                 )
             }
             assertEquals(listOf("identity"), values)
+        }
+
+        private fun withLoopback(body: (String) -> Unit) {
+            val server =
+                com.sun.net.httpserver.HttpServer.create(
+                    java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0),
+                    0,
+                )
+            server.createContext("/content-encoding-reverse") { exchange ->
+                // A made-up encoding the SDK has no codec for: the body bytes reversed.
+                val bytes = "{\"ok\":true}".reversed().toByteArray(Charsets.UTF_8)
+                exchange.responseHeaders.add(
+                    "X-Seen-Accept-Encoding",
+                    exchange.requestHeaders.getFirst("Accept-Encoding") ?: "",
+                )
+                exchange.responseHeaders.add("Content-Encoding", "x-reverse")
+                exchange.responseHeaders.add("Content-Type", "application/json")
+                exchange.sendResponseHeaders(200, bytes.size.toLong())
+                exchange.responseBody.use { it.write(bytes) }
+            }
+            server.createContext("/zstd-streaming") { exchange ->
+                // A streaming encoder omits the frame content size, and this body
+                // compresses far better than 4:1, which a size-guessing one-shot
+                // decoder cannot hold.
+                val compressed = java.io.ByteArrayOutputStream()
+                com.github.luben.zstd.ZstdOutputStream(compressed).use {
+                    it.write("a".repeat(200_000).toByteArray(Charsets.UTF_8))
+                }
+                val bytes = compressed.toByteArray()
+                exchange.responseHeaders.add("Content-Encoding", "zstd")
+                exchange.responseHeaders.add("Content-Type", "text/plain")
+                exchange.sendResponseHeaders(200, bytes.size.toLong())
+                exchange.responseBody.use { it.write(bytes) }
+            }
+            server.start()
+            try {
+                body("http://127.0.0.1:${server.address.port}")
+            } finally {
+                server.stop(0)
+            }
+        }
+
+        @Test
+        @DisplayName("bhvTransport075 a zstd frame without a declared content size decodes beyond four to one")
+        fun bhvTransport075ZstdFrameWithoutContentSizeDecodesBeyondFourToOne() {
+            withLoopback { baseUrl ->
+                val response =
+                    runBlocking {
+                        DefaultApiClient().sendRequest("GET", "$baseUrl/zstd-streaming", emptyMap(), null)
+                    }
+                assertEquals(200, response.statusCode)
+                assertEquals("a".repeat(200_000), response.body)
+            }
+        }
+
+        @Test
+        @DisplayName("bhvTransport801 a registered decoder is advertised and decodes its encoding")
+        fun bhvTransport801ARegisteredDecoderIsAdvertisedAndDecodesItsEncoding() {
+            val options =
+                TransportOptions
+                    .builder()
+                    .contentDecoder("X-Reverse") { encoded ->
+                        String(encoded, Charsets.UTF_8).reversed().toByteArray(Charsets.UTF_8)
+                    }.build()
+            withLoopback { baseUrl ->
+                val response =
+                    runBlocking {
+                        DefaultApiClient(options).sendRequest("GET", "$baseUrl/content-encoding-reverse", emptyMap(), null)
+                    }
+                assertEquals(200, response.statusCode)
+                assertEquals("{\"ok\":true}", response.body)
+                assertTrue(response.headers["x-seen-accept-encoding"]!!.endsWith(", x-reverse"))
+                assertFalse(response.headers.containsKey("content-encoding"))
+            }
         }
     }
 

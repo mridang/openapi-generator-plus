@@ -325,6 +325,20 @@ class DefaultApiClient internal constructor(
         }
     }
 
+    /**
+     * The Accept-Encoding value of a buffered call: the built-in codecs, then each registered
+     * decoder name not already listed, in registration order (D205).
+     */
+    private fun supportedEncodings(): String {
+        val names = builtInEncodings().split(", ").toMutableList()
+        for (registered in transportOptions.contentDecoders.keys) {
+            if (registered !in names) {
+                names.add(registered)
+            }
+        }
+        return names.joinToString(", ")
+    }
+
     /** True when a transport failure was a TLS handshake or certificate error anywhere in its causes. */
     private fun isTlsFailure(e: Throwable): Boolean {
         val causes = generateSequence(e) { it.cause }
@@ -381,7 +395,9 @@ class DefaultApiClient internal constructor(
             mergedHeaders["X-Request-ID"] = generateRequestId()
         }
         if (!hasHeader(mergedHeaders, "Accept-Encoding")) {
-            mergedHeaders["Accept-Encoding"] = supportedEncodings()
+            /* D205: a registered decoder decodes a whole buffered body, so a streamed call
+             * advertises only the built-in codecs. */
+            mergedHeaders["Accept-Encoding"] = if (stream) builtInEncodings() else supportedEncodings()
         }
         if (proxyAuthHeader != null) {
             mergedHeaders["Proxy-Authorization"] = proxyAuthHeader
@@ -624,7 +640,12 @@ class DefaultApiClient internal constructor(
         val contentEncoding = responseHeaders["content-encoding"] ?: ""
         val rawBytes =
             try {
-                decodeContentEncoding(wireBytes, contentEncoding, maxResponseBytes ?: Long.MAX_VALUE)
+                decodeContentEncoding(
+                    wireBytes,
+                    contentEncoding,
+                    transportOptions.contentDecoders,
+                    maxResponseBytes ?: Long.MAX_VALUE,
+                )
             } catch (expected: BodyTooLarge) {
                 // D138: the decoded body passed the limit, and decoding stopped there.
                 throw ResponseTooLargeException(
@@ -1583,12 +1604,12 @@ internal fun isRedirectStatus(status: Int): Boolean = status == 301 || status ==
 internal fun isCodecClassPresent(className: String): Boolean = runCatching { Class.forName(className) }.isSuccess
 
 /**
- * The Accept-Encoding value this client advertises. gzip and deflate are always
+ * The codecs this client decodes without a registered decoder, as advertised. gzip and deflate are always
  * supported (JDK built-ins); br and zstd are advertised only when their optional
  * libraries (`org.brotli:dec`, `com.github.luben:zstd-jni`) are on the classpath,
  * so a server never sends a codec this client cannot decode. Matches java.
  */
-internal fun supportedEncodings(): String =
+internal fun builtInEncodings(): String =
     buildString {
         append("gzip, deflate")
         if (isCodecClassPresent("org.brotli.dec.BrotliInputStream")) append(", br")
@@ -1607,14 +1628,32 @@ internal fun supportedEncodings(): String =
  * The decoded bytes are counted as they are produced, and decoding stops with [BodyTooLarge]
  * as soon as they pass [limit] (D138), so a small body that inflates past it is never decoded
  * in full.
+ *
+ * A decoder registered in [TransportOptions.contentDecoders] under the encoding, passed as
+ * [decoders] by lower-case encoding name, is used before any built-in codec (D205).
  */
 internal fun decodeContentEncoding(
     data: ByteArray,
     contentEncoding: String,
+    decoders: Map<String, (ByteArray) -> ByteArray> = emptyMap(),
     limit: Long = Long.MAX_VALUE,
 ): ByteArray {
     if (data.isEmpty()) return data
-    return when (contentEncoding.trim().lowercase()) {
+    val token = contentEncoding.trim().lowercase()
+    val registered = decoders[token]
+    if (registered != null) {
+        val decoded =
+            try {
+                registered(data)
+            } catch (e: RuntimeException) {
+                throw java.io.IOException(e.message, e)
+            }
+        if (decoded.size > limit) {
+            throw BodyTooLarge(limit)
+        }
+        return decoded
+    }
+    return when (token) {
         "gzip", "x-gzip" ->
             java.util.zip
                 .GZIPInputStream(data.inputStream())
