@@ -19,6 +19,7 @@ PetstoreClient\AbstractApiClient::protected readonly PetstoreClient\TransportOpt
 PetstoreClient\AbstractApiClient::protected static function escapeMultipartFieldName(string $name): string [doc $name: string; return string]
 PetstoreClient\AbstractApiClient::protected static function isRedirectStatus(int $code): bool
 PetstoreClient\AbstractApiClient::protected static function isUsableWebUrl(string $url): bool
+PetstoreClient\AbstractApiClient::protected static function redactUrl(string $url): string
 PetstoreClient\AbstractApiClient::protected static function responseTooLarge(int $statusCode, array $rawHeaders, int $limit): PetstoreClient\Errors\ResponseTooLargeException [doc $rawHeaders: array<array-key,array<array-key,string>>]
 PetstoreClient\AbstractApiClient::protected static function rfc5987EncodeValue(string $s): string [doc $s: string; return string]
 PetstoreClient\AbstractApiClient::protected static function validateMultipartFieldName(string $name): void [doc $name: string; throws InvalidArgumentException]
@@ -1112,6 +1113,7 @@ PetstoreClient\Models\Account::public function withUsername(string $username): P
 PetstoreClient\Models\Account::public readonly ?int $id
 PetstoreClient\Models\Account::public readonly ?string $password
 PetstoreClient\Models\Account::public readonly string $username
+PetstoreClient\Models\Allowance::protected const INT32_PROPERTIES = [ 0 => 'count', 1 => 'step']
 PetstoreClient\Models\Allowance::public function __construct(?string $label = NULL, ?int $count = NULL, ?float $ratio = NULL, ?int $step = NULL, ?Ds\Vector $codes = NULL, ?Ds\Map $limits = NULL, ?PetstoreClient\Models\AllowanceTier $tier = NULL, ?Ds\Vector $parts = NULL) [doc $codes: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $parts: Ds\Vector<PetstoreClient\Models\AllowanceTier>|null]
 PetstoreClient\Models\Allowance::public function __toString(): string
 PetstoreClient\Models\Allowance::public function equals(mixed $other): bool
@@ -1132,6 +1134,7 @@ PetstoreClient\Models\Allowance::public readonly ?float $ratio
 PetstoreClient\Models\Allowance::public readonly ?int $count
 PetstoreClient\Models\Allowance::public readonly ?int $step
 PetstoreClient\Models\Allowance::public readonly ?string $label
+PetstoreClient\Models\AllowanceTier::protected const INT32_PROPERTIES = [ 0 => 'level']
 PetstoreClient\Models\AllowanceTier::public function __construct(?int $level = NULL, ?string $name = NULL)
 PetstoreClient\Models\AllowanceTier::public function __toString(): string
 PetstoreClient\Models\AllowanceTier::public function equals(mixed $other): bool
@@ -1140,6 +1143,7 @@ PetstoreClient\Models\AllowanceTier::public function withLevel(?int $level): Pet
 PetstoreClient\Models\AllowanceTier::public function withName(?string $name): PetstoreClient\Models\AllowanceTier
 PetstoreClient\Models\AllowanceTier::public readonly ?int $level
 PetstoreClient\Models\AllowanceTier::public readonly ?string $name
+PetstoreClient\Models\ApiResponse::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\ApiResponse::public function __construct(?int $code = NULL, ?string $type = NULL, ?string $message = NULL)
 PetstoreClient\Models\ApiResponse::public function __toString(): string
 PetstoreClient\Models\ApiResponse::public function equals(mixed $other): bool
@@ -1158,6 +1162,7 @@ PetstoreClient\Models\AttachPetFilesRequest::public function withCaption(?string
 PetstoreClient\Models\AttachPetFilesRequest::public function withFile(SplFileObject $file): PetstoreClient\Models\AttachPetFilesRequest
 PetstoreClient\Models\AttachPetFilesRequest::public readonly ?string $caption
 PetstoreClient\Models\AttachPetFilesRequest::public readonly SplFileObject $file
+PetstoreClient\Models\Audit::protected const INT32_PROPERTIES = [ 0 => 'score']
 PetstoreClient\Models\Audit::public function __construct(?Ds\Vector $tags = NULL, ?int $score = NULL, ?string $payload = NULL) [doc $tags: Ds\Vector<string>|null]
 PetstoreClient\Models\Audit::public function __toString(): string
 PetstoreClient\Models\Audit::public function equals(mixed $other): bool
@@ -1200,6 +1205,7 @@ PetstoreClient\Models\Blobs::public function withAdditionalProperties(Ds\Map $ad
 PetstoreClient\Models\Blobs::public function withLabel(?string $label): PetstoreClient\Models\Blobs
 PetstoreClient\Models\Blobs::public readonly ?string $label
 PetstoreClient\Models\Blobs::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,string>]
+PetstoreClient\Models\Car::protected const INT32_PROPERTIES = [ 0 => 'doorCount']
 PetstoreClient\Models\Car::public function __construct(string $plate, int $doorCount, string $vehicleType = 'car')
 PetstoreClient\Models\Car::public function __toString(): string
 PetstoreClient\Models\Car::public function equals(mixed $other): bool
@@ -1246,6 +1252,7 @@ PetstoreClient\Models\Counters::public function withAdditionalProperties(Ds\Map 
 PetstoreClient\Models\Counters::public function withLabel(?string $label): PetstoreClient\Models\Counters
 PetstoreClient\Models\Counters::public readonly ?string $label
 PetstoreClient\Models\Counters::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,int>]
+PetstoreClient\Models\Defaults::protected const INT32_PROPERTIES = [ 0 => 'retries']
 PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, PetstoreClient\Models\DefaultsModeEnum $mode = PetstoreClient\Models\DefaultsModeEnum::MEDIUM, ?string $label = 'untitled', string $greeting = 'it\'s "quoted" \\ back slash next $USD #{x} a*/b', ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN, float $ratio = 1.5, float $scale = 0.25, float $weight = 2.0, int $ceiling = 9000000000)
 PetstoreClient\Models\Defaults::public function __toString(): string
 PetstoreClient\Models\Defaults::public function equals(mixed $other): bool
@@ -1354,6 +1361,7 @@ PetstoreClient\Models\Employee::public function withDepartment(?PetstoreClient\M
 PetstoreClient\Models\Employee::public function withName(string $name): PetstoreClient\Models\Employee
 PetstoreClient\Models\Employee::public readonly ?PetstoreClient\Models\Department $department
 PetstoreClient\Models\Employee::public readonly string $name
+PetstoreClient\Models\Error::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\Error::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\Error::public function __toString(): string
 PetstoreClient\Models\Error::public function equals(mixed $other): bool
@@ -1378,6 +1386,7 @@ PetstoreClient\Models\Ledger::public function withEntryId(int $entryId): Petstor
 PetstoreClient\Models\Ledger::public function withEntryIds(?Ds\Vector $entryIds): PetstoreClient\Models\Ledger [doc $entryIds: Ds\Vector<int>|null]
 PetstoreClient\Models\Ledger::public readonly ?Ds\Vector $entryIds [doc Ds\Vector<int>|null]
 PetstoreClient\Models\Ledger::public readonly int $entryId
+PetstoreClient\Models\Letter::protected const INT32_PROPERTIES = [ 0 => 'pages']
 PetstoreClient\Models\Letter::public function __construct(?int $pages = NULL, string $kind = 'letter')
 PetstoreClient\Models\Letter::public function __toString(): string
 PetstoreClient\Models\Letter::public function equals(mixed $other): bool
@@ -1396,6 +1405,7 @@ PetstoreClient\Models\Medication::public function withNotes(?string $notes): Pet
 PetstoreClient\Models\Medication::public readonly ?string $dosage
 PetstoreClient\Models\Medication::public readonly ?string $notes
 PetstoreClient\Models\Medication::public readonly string $drugName
+PetstoreClient\Models\MemberNotFound::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\MemberNotFound::public function __construct(?int $code = NULL, ?string $detail = NULL)
 PetstoreClient\Models\MemberNotFound::public function __toString(): string
 PetstoreClient\Models\MemberNotFound::public function equals(mixed $other): bool
@@ -1456,6 +1466,7 @@ PetstoreClient\Models\NativeValues::public readonly ?string $address6
 PetstoreClient\Models\NativeValues::public readonly ?string $contact
 PetstoreClient\Models\NativeValues::public readonly ?string $homepage
 PetstoreClient\Models\NativeValues::public readonly ?string $host
+PetstoreClient\Models\Order::protected const INT32_PROPERTIES = [ 0 => 'quantity']
 PetstoreClient\Models\Order::public function __construct(?int $id = NULL, ?int $petId = NULL, ?int $quantity = NULL, ?Symfony\Component\Uid\Uuid $trackingId = NULL, ?DateTime $shipDate = NULL, PetstoreClient\Models\OrderStatusEnum $status = PetstoreClient\Models\OrderStatusEnum::PLACED, ?bool $complete = NULL)
 PetstoreClient\Models\Order::public function __toString(): string
 PetstoreClient\Models\Order::public function equals(mixed $other): bool
@@ -1557,6 +1568,7 @@ PetstoreClient\Models\PetCatalogPage::public function withItems(?Ds\Vector $item
 PetstoreClient\Models\PetCatalogPage::public function withNextCursor(?string $nextCursor): PetstoreClient\Models\PetCatalogPage
 PetstoreClient\Models\PetCatalogPage::public readonly ?Ds\Vector $items [doc Ds\Vector<PetstoreClient\Models\Pet>|null]
 PetstoreClient\Models\PetCatalogPage::public readonly ?string $nextCursor
+PetstoreClient\Models\PetCriteria::protected const INT32_PROPERTIES = [ 0 => 'min_age']
 PetstoreClient\Models\PetCriteria::public function __construct(?string $breed = NULL, ?int $minAge = NULL)
 PetstoreClient\Models\PetCriteria::public function __toString(): string
 PetstoreClient\Models\PetCriteria::public function equals(mixed $other): bool
@@ -1741,6 +1753,7 @@ PetstoreClient\Models\Priority::public readonly string $name
 PetstoreClient\Models\Priority::public static function cases(): array
 PetstoreClient\Models\Priority::public static function from(string|int $value): static
 PetstoreClient\Models\Priority::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\ProjectNotFound::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\ProjectNotFound::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\ProjectNotFound::public function __toString(): string
 PetstoreClient\Models\ProjectNotFound::public function equals(mixed $other): bool
@@ -1799,6 +1812,7 @@ PetstoreClient\Models\ReadingShape::public function getActualInstance(): mixed
 PetstoreClient\Models\ReadingShape::public function getMatchedInstances(): array [doc return array<int,mixed>]
 PetstoreClient\Models\ReadingShape::public function hash(): mixed
 PetstoreClient\Models\ReadingShape::public static function build(mixed $data): PetstoreClient\Models\ReadingShape
+PetstoreClient\Models\RejectedRequest::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\RejectedRequest::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\RejectedRequest::public function __toString(): string
 PetstoreClient\Models\RejectedRequest::public function equals(mixed $other): bool
@@ -1814,6 +1828,7 @@ PetstoreClient\Models\RequiredNullable::public function equals(mixed $other): bo
 PetstoreClient\Models\RequiredNullable::public function hash(): mixed
 PetstoreClient\Models\RequiredNullable::public function withNote(?string $note): PetstoreClient\Models\RequiredNullable
 PetstoreClient\Models\RequiredNullable::public readonly ?string $note
+PetstoreClient\Models\Reservation::protected const INT32_PROPERTIES = [ 0 => 'quantity']
 PetstoreClient\Models\Reservation::public function __construct(int $reservationId, int $quantity)
 PetstoreClient\Models\Reservation::public function __toString(): string
 PetstoreClient\Models\Reservation::public function equals(mixed $other): bool
@@ -1940,6 +1955,7 @@ PetstoreClient\Models\Stage::public readonly string $value
 PetstoreClient\Models\Stage::public static function cases(): array
 PetstoreClient\Models\Stage::public static function from(string|int $value): static
 PetstoreClient\Models\Stage::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\StateConflict::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\StateConflict::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\StateConflict::public function __toString(): string
 PetstoreClient\Models\StateConflict::public function equals(mixed $other): bool
@@ -1986,6 +2002,7 @@ PetstoreClient\Models\SubscriptionIntervalEnum::public readonly string $value
 PetstoreClient\Models\SubscriptionIntervalEnum::public static function cases(): array
 PetstoreClient\Models\SubscriptionIntervalEnum::public static function from(string|int $value): static
 PetstoreClient\Models\SubscriptionIntervalEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\Surgery::protected const INT32_PROPERTIES = [ 0 => 'durationMinutes']
 PetstoreClient\Models\Surgery::public function __construct(string $procedureName, ?int $durationMinutes = NULL, ?string $notes = NULL)
 PetstoreClient\Models\Surgery::public function __toString(): string
 PetstoreClient\Models\Surgery::public function equals(mixed $other): bool
@@ -2040,6 +2057,7 @@ PetstoreClient\Models\TreeNode::public function withChild(?PetstoreClient\Models
 PetstoreClient\Models\TreeNode::public function withValue(string $value): PetstoreClient\Models\TreeNode
 PetstoreClient\Models\TreeNode::public readonly ?PetstoreClient\Models\TreeNode $child
 PetstoreClient\Models\TreeNode::public readonly string $value
+PetstoreClient\Models\Truck::protected const INT32_PROPERTIES = [ 0 => 'payloadKg']
 PetstoreClient\Models\Truck::public function __construct(string $plate, ?int $payloadKg = NULL, string $vehicleType = 'truck')
 PetstoreClient\Models\Truck::public function __toString(): string
 PetstoreClient\Models\Truck::public function equals(mixed $other): bool
@@ -2050,6 +2068,7 @@ PetstoreClient\Models\Truck::public function withVehicleType(string $vehicleType
 PetstoreClient\Models\Truck::public readonly ?int $payloadKg
 PetstoreClient\Models\Truck::public readonly string $plate
 PetstoreClient\Models\Truck::public readonly string $vehicleType
+PetstoreClient\Models\UnexpectedFailure::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\UnexpectedFailure::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\UnexpectedFailure::public function __toString(): string
 PetstoreClient\Models\UnexpectedFailure::public function equals(mixed $other): bool
@@ -2058,6 +2077,7 @@ PetstoreClient\Models\UnexpectedFailure::public function withCode(?int $code): P
 PetstoreClient\Models\UnexpectedFailure::public function withMessage(?string $message): PetstoreClient\Models\UnexpectedFailure
 PetstoreClient\Models\UnexpectedFailure::public readonly ?int $code
 PetstoreClient\Models\UnexpectedFailure::public readonly ?string $message
+PetstoreClient\Models\UpstreamFailure::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\UpstreamFailure::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\UpstreamFailure::public function __toString(): string
 PetstoreClient\Models\UpstreamFailure::public function equals(mixed $other): bool
@@ -2075,6 +2095,7 @@ PetstoreClient\Models\Vehicle::public function withVehicleType(string $vehicleTy
 PetstoreClient\Models\Vehicle::public readonly string $plate
 PetstoreClient\Models\Vehicle::public readonly string $vehicleType
 PetstoreClient\Models\Vehicle::public static function subtypeClass(array $payload): string [doc $payload: array; return class-string; throws InvalidArgumentException]
+PetstoreClient\Models\WetFood::protected const INT32_PROPERTIES = [ 0 => 'volumeMl']
 PetstoreClient\Models\WetFood::public function __construct(int $volumeMl, string $foodType = 'wet')
 PetstoreClient\Models\WetFood::public function __toString(): string
 PetstoreClient\Models\WetFood::public function equals(mixed $other): bool
