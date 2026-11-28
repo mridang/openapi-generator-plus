@@ -7,8 +7,10 @@ These pages compare this project with other generators for the same language, so
 | [ogen.md](ogen.md) | [ogen](https://ogen.dev) | Go |
 | [ogen-source-review.md](ogen-source-review.md) | ogen, at source level | Go |
 | [orval.md](orval.md) | Orval | Node (TypeScript) |
+| [progenitor.md](progenitor.md) | [progenitor](https://github.com/oxidecomputer/progenitor) | Rust |
+| [progenitor-source-review.md](progenitor-source-review.md) | progenitor, at source level | Rust |
 
-Not written yet: progenitor for Rust (issue #134) and swift-openapi-generator for Swift (issue #153).
+Not written yet: swift-openapi-generator for Swift (issue #153).
 
 Each comparison ends in a verdict per feature. The Orval comparison uses these words:
 
@@ -19,4 +21,4 @@ Each comparison ends in a verdict per feature. The Orval comparison uses these w
 * `decline`: the feature is not taken, and the page gives the reason.
 * `already-covered`: this project already has the feature.
 
-The ogen comparison uses `BETTER`, `EQUAL`, `DIFFERENT` and `N/A` for the same purpose, and the ogen source review uses `yes`, `partly` and `no` for whether the feature exists here.
+The progenitor pages use the same words as the Orval comparison. The ogen comparison uses `BETTER`, `EQUAL`, `DIFFERENT` and `N/A` for the same purpose, and the ogen source review uses `yes`, `partly` and `no` for whether the feature exists here.

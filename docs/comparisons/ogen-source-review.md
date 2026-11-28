@@ -10,6 +10,7 @@ This page compares the Go SDK of this project (`go-plus`) with ogen, a Go OpenAP
 * One run of ogen was done on this project's petstore fixture (see section C and D). Nothing else was run.
 * "Client or server" in the tables says whether the feature matters to a client SDK user. This project generates client SDKs only, so a server-only ogen feature is marked "server" and is "no" by design.
 * Verdicts: yes, partly, no. "n/a" means the feature does not exist for a client in this form.
+* Status on 2026-11-29: the tables were brought up to date with what has been built since the audit. The prose under section D records the audit as it was and links each gap to its issue; most of those issues are now closed and built (#103, #104, #107, #108, #114, #117, #123, #126), and the decisions are in `docs/decisions.md`.
 
 ## A. Every ogen feature, and whether our Go SDK has it
 
@@ -40,7 +41,7 @@ This page compares the Go SDK of this project (`go-plus`) with ogen, a Go OpenAP
 | Raw `*http.Response` (`x-ogen-raw-response`) | `openapi/parser/parse_mediatype.go:200`, `response_decode.tmpl:105-109` | partly | `...WithHTTPInfo` returns status, headers and `RawBody` (buffered): `G/pkg/pet_api.go:283`, `G/pkg/api_result.go:18` | client |
 | Typed declared response headers and status code on the result | `response_decode.tmpl:77-90,175-186,203-250`, `gen/gen_responses.go:305,373` | partly | `ApiResult[T]{StatusCode, Data, RawBody, Headers}` with lower-cased untyped headers, repeated headers joined (`decisions.md`) | client |
 | Several 2xx schemas decoded by status | sum or interface result types, `response_decode.tmpl:22-30` | yes | Union `<Operation>Response` (`decisions.md` "Several success responses decode by status") | client |
-| Non-2xx declared responses returned as typed values | `response_decode.tmpl:22-56`, `gen/gen_responses.go` | no | Non-2xx is always an error; the body is `ErrorBody() any`, a parsed JSON value (`G/pkg/errors/api_error.go:181`). Issues #117, #123 | client |
+| Non-2xx declared responses returned as typed values | `response_decode.tmpl:22-56`, `gen/gen_responses.go` | no | Non-2xx is always an error (the error contract); a declared error has its own type with a typed `Body()` (#117, #123) | client |
 | Pattern (`4XX`) and `default` responses | `response_decode.tmpl:32-56` | partly | Mapped to status errors (`ClientError`, `ServerError`); not typed per schema | client |
 | Context cancellation | `ctx` first parameter | yes | `ctx` first, cancelled is never a timeout (`docs/languages/go.md` idioms) | client |
 
@@ -85,8 +86,8 @@ This page compares the Go SDK of this project (`go-plus`) with ogen, a Go OpenAP
 | Sum inference without a discriminator: by JSON type, field name, field type, field value (disjoint enums) | `gen/schema_gen_sum.go:306-1228`, README "Discriminator Inference" | partly | Variants are tried in declaration order (`docs/languages/go.md` type table, `G/test/composed_schema_test.go:186-349` pins collisions and order) | client |
 | Explicit discriminator and mapping | `schema_gen_sum.go:593-663` | yes | `G/pkg/models/pet_food.go:85-115`; unknown value is an error | client |
 | `anyOf` | `schema_gen_sum.go:537` ("complex anyOf" not implemented) | yes, better | `PetTreatment` is generated and `AddPetTreatment` exists (`G/pkg/pet_api.go:523`); ogen skipped that operation on the same spec, see C | client |
-| `allOf` merging | `schema_gen_sum.go:1743-1886` (several unsupported cases) | yes | Classic `allOf` with a discriminator is open (#104) | client |
-| `additionalProperties` as map, `patternProperties` | `schema/map.tmpl`, `schema_gen_sum.go:1743` | partly | Untyped `map[string]any` bucket (`G/pkg/models/metadata.go:20`), issue #103; `patternProperties` not handled | client |
+| `allOf` merging | `schema_gen_sum.go:1743-1886` (several unsupported cases) | yes | Classic `allOf` with a discriminator is a union wrapper that dispatches on the discriminator (#104) | client |
+| `additionalProperties` as map, `patternProperties` | `schema/map.tmpl`, `schema_gen_sum.go:1743` | yes | A map of the declared value type (#103); `patternProperties` type the same map (D185) | client |
 | String enums with `AllValues()`, text marshal and unmarshal that reject unknown values | `schema/enum.tmpl:12-55` | yes | `AllPetStatusEnumValues`, `IsValid`, strict `UnmarshalJSON` and `MarshalJSON` (`G/pkg/models/pet.go:29-80`) | client |
 | Integer, non-primitive enums | `schema_gen_primitive.go:30-100`, test dir `internal/integration/test_non_primitive_enum` | partly | Integer enums yes (`G/pkg/models/priority.go:19-60`); non-primitive enums UNVERIFIED | client |
 | Enum value coercion with a warning | `schema_gen_primitive.go:127-133` | n/a | | tooling |
@@ -107,29 +108,29 @@ This page compares the Go SDK of this project (`go-plus`) with ogen, a Go OpenAP
 
 | Format | ogen | Ours |
 |---|---|---|
-| `date`, `time`, `date-time`, `http-date` | `time.Time` (`schema_gen_primitive.go:189-207`, `json/time.go`) | `date`, `time`: `string`; `date-time`: `models.DateTime` (`docs/languages/go.md`). Issue #126 |
+| `date`, `time`, `date-time`, `http-date` | `time.Time` (`schema_gen_primitive.go:189-207`, `json/time.go`) | `date`: `civil.Date` (D130, #126); `time`: `string`; `date-time`: `models.DateTime` (`docs/languages/go.md`) |
 | `duration` | `time.Duration` (`json/std_duration.go`) | `time.Duration` (D145), protobuf-JSON form |
 | `uuid` | `uuid.UUID` | `uuid.UUID` |
-| `ip`, `ipv4`, `ipv6` | `net.IP` | `string` |
+| `ip`, `ipv4`, `ipv6` | `net.IP` | `netip.Addr` for `ipv4` and `ipv6` (D146) |
 | `mac` | `net.HardwareAddr` | `string` |
-| `uri` | `url.URL` | `string` |
+| `uri` | `url.URL` | `string`, written byte for byte (D146) |
 | `byte`, `base64` | `[]byte` | `[]byte` |
-| `int8` ... `int64`, `uint` ... `uint64`, string-encoded ints | yes (`schema_gen_primitive.go:176-210`) | `int32`, `int64` only |
-| unformatted `integer` | `int` | `int32` (documented gap, `docs/languages/go.md` "Under review") |
-| `float`, `double`, `decimal` | `float32`, `float64`, `decimal.Decimal` (`json/decimal.go`) | `float32`, `float64`; `decimal` is `float64`, lossy |
+| `int8` ... `int64`, `uint` ... `uint64`, string-encoded ints | yes (`schema_gen_primitive.go:176-210`) | `int32`, `int64` only; the other formats are declined because they are not standard OpenAPI (#131) |
+| unformatted `integer` | `int` | `int64` (D113, #159) |
+| `float`, `double`, `decimal` | `float32`, `float64`, `decimal.Decimal` (`json/decimal.go`) | `float32`, `float64`; `decimal` is `decimal.Decimal`, exact (D135) |
 | `unix`, `unix-seconds`, `unix-milli`, `unix-micro`, `unix-nano` (integer or string) | `time.Time` (`schema_gen_primitive.go:187-191,234-238`, `json/unix.go`) | no |
 
 ### A6. JSON
 
 | Feature | ogen source | Ours | Evidence in ours | Applies to |
 |---|---|---|---|---|
-| Code-generated encoder and decoder on `jx`, no reflection | `gen/_template/json/*.tmpl`, README "JSON" | no | `encoding/json` with HTML escaping off (`G/pkg/object_serializer.go`); single-pass decode is #107 | client |
+| Code-generated encoder and decoder on `jx`, no reflection | `gen/_template/json/*.tmpl`, README "JSON" | partly | JSON v2 (`go-json-experiment/json`): each model decodes in one pass from a generated `UnmarshalJSONFrom` (D143, #107); writing stays on `encoding/json` | client |
 | Unknown fields skipped on decode | README sample (`d.Skip()`) | yes (stdlib default); additionalProperties kept | `G/pkg/models/metadata.go:20` | client |
 | Trailing data rejected | `response_decode.tmpl:136-138` | UNVERIFIED | | client |
-| Streaming JSON bodies (`x-ogen-json-streaming`) | `parse_mediatype.go:189`, `request_encode.tmpl:109-122`, `response_decode.tmpl:123-125` | no | #114 | client |
+| Streaming JSON bodies (`x-ogen-json-streaming`) | `parse_mediatype.go:189`, `request_encode.tmpl:109-122`, `response_decode.tmpl:123-125` | yes | JSON Lines responses get a `<op>Stream` method (D120), uploads stream (D127) | client |
 | Depth guard | UNVERIFIED in ogen | yes | `maxJSONDepth` 1000 on success and error bodies (`G/pkg/errors/api_error.go:19-60`) | client |
 | Response size cap | none (`io.ReadAll`, `response_decode.tmpl:126`) | yes, `MaxResponseBytes` (D138) | #112 | client |
-| Server-Sent Events client with reconnect, `Last-Event-ID`, three event shapes (`x-ogen-sse-event-shape`) | `client.tmpl:70-236,555-752`, `schema/sse_stream.tmpl`, `sse/`, `parse_mediatype.go:211` | no | #114 | client |
+| Server-Sent Events client with reconnect, `Last-Event-ID`, three event shapes (`x-ogen-sse-event-shape`) | `client.tmpl:70-236,555-752`, `schema/sse_stream.tmpl`, `sse/`, `parse_mediatype.go:211` | yes | `<op>Stream` with reconnect on a GET and `Last-Event-ID` (D120, D122); event shapes are not chosen by an extension | client |
 
 ### A7. Parameters and bodies
 
@@ -204,7 +205,7 @@ The only extension this project acts on is `x-internal`, which removes an operat
 | Span per client call, named by operation, with stage tracking and `RecordError` | `client.tmpl:447-494` | no | | client |
 | Span attributes: OperationID, `http.request.method`, `url.template` | `client.tmpl:452-460`, `gen/ir/operation.go:50-65` | no | | client |
 | Client metrics `ogen.client.request_count`, `errors_count`, `duration` (ms) | `otelogen/keys.go:8-35`, `client.tmpl:466-475` | no | | client |
-| `WithTracerProvider`, `WithMeterProvider`, `WithAttributes` (default feature `ogen/otel`) | `cfg.tmpl:254-281`, `features.go:167-175` | no | Issue #108 | client |
+| `WithTracerProvider`, `WithMeterProvider`, `WithAttributes` (default feature `ogen/otel`) | `cfg.tmpl:254-281`, `features.go:167-175` | yes | An optional OpenTelemetry adapter on the call hook (D141, #108) | client |
 | Trace context propagation to the server | by the OTel transport the caller supplies | partly | `traceparent` and `tracestate` from a registered propagator (`G/pkg/trace_context_util.go:30-73`), but the propagator receives `context.Background()`, see D3 | client |
 | `Labeler` for custom server metric attributes | `gen/_template/labeler.tmpl:1-37` | n/a | | server |
 | Logging | generator uses zap; generated code does not log | none in the SDK either | `README.md` "Logging and tracing" | client |

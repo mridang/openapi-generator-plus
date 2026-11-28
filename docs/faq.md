@@ -1,6 +1,6 @@
 # Frequently asked questions
 
-This page answers the questions people and agents ask most often about what the generator does and does not do. Each answer names the decision behind it. Settled decisions are in [decisions](decisions.md), and the Go and Node details are in [Go](languages/go.md) and [Node](languages/node.md).
+This page answers the questions people and agents ask most often about what the generator does and does not do. Each answer names the decision behind it. Settled decisions are in [decisions](decisions.md), and the language details are on the language pages, such as [Go](languages/go.md) and [Node](languages/node.md).
 
 ## Does the generator produce a server?
 
@@ -16,26 +16,26 @@ No. Decision: custom initialisms are not a Go option. Initialisms are written in
 
 ## Are declared error responses returned as values?
 
-Current behaviour, under review. A declared error response is returned to the caller as a typed error, and it is never returned as a value with a nil error. This is what the SDK does today, and the choice is not yet a settled decision.
+No. Decision: a failed call is an error in all twelve SDKs (the error contract), so one error check sees every failure and a 404 is never mistaken for a success. A declared error response has its own error type, one per operation, status and schema, with its body decoded into the declared model (#117, #123). Rust returns the error as the `Err` side of a `Result`, with a typed error enum (D136).
 
 ## Do generated Go models have a `Hash` method?
 
-Current behaviour, under review. A generated Go model has no `Hash` method. This is what the Go SDK does today, and the choice is not yet a settled decision.
+No. Decision D144: every model in all twelve SDKs has structural value equality (`Equal` in Go), and no hash method is added for it, because a client has no use for one and a Go model with a slice or map field is not comparable.
 
 ## Does the SDK validate requests or responses against schema constraints?
 
-Current behaviour, under review. The client does not check schema constraints such as `pattern`, length or range on requests or responses, because the server is the authority. This is what the SDK does today, and the choice is not yet a settled decision.
+Only the request body, and only when you ask. Decision D189: the `validateConstraints` option of `Configuration`, off by default, checks the request body against keywords such as `pattern`, length and range before it is sent. Responses are never checked, because the server is the authority.
 
-## Why does the Go SDK have its own duration type, and what does it look like on the wire?
+## What type is a duration, and what does it look like on the wire?
 
-Current behaviour, under review. The Go SDK wraps a duration in its own `models.Duration` type, a wrapper around `time.Duration`. On the wire a duration is the protobuf-JSON string, such as `"3600s"`, and not an ISO 8601 value. Whether that wire form should stay, or move to ISO 8601 in every language, is not yet decided.
+Decision D145: a duration is the language's own duration type, `time.Duration` in Go. On the wire it is the protobuf-JSON string, such as `"3600s"`, in all twelve SDKs, and not an ISO 8601 value.
 
 ## Under review
 
 These questions are open. Each one links to its issue, and none is decided.
 
-* [Typed response headers (#77)](https://github.com/mridang/openapi-generator-plus/issues/77).
-* [Typed date and time values (#126)](https://github.com/mridang/openapi-generator-plus/issues/126).
-* [OpenTelemetry spans and metrics (#108)](https://github.com/mridang/openapi-generator-plus/issues/108).
-* [Streaming responses and uploads (#114)](https://github.com/mridang/openapi-generator-plus/issues/114).
 * [The ogen parity list (#131)](https://github.com/mridang/openapi-generator-plus/issues/131).
+* [The progenitor comparison (#134)](https://github.com/mridang/openapi-generator-plus/issues/134).
+* [The swift-openapi-generator comparison (#153)](https://github.com/mridang/openapi-generator-plus/issues/153).
+
+Typed response headers (D168), the Go date type (D130), OpenTelemetry spans and metrics (D141) and streaming responses and uploads (D118 to D127) were on this list and are now built.

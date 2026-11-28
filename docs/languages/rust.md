@@ -207,7 +207,7 @@ if let Err(err) = client.pet.add_pet(pet, None).await {
 
 ## Comparison
 
-A comparison with progenitor, the Rust OpenAPI generator, is tracked in issue [#134](https://github.com/mridang/openapi-generator-plus/issues/134). It has not been done yet, so this page records no verdict on progenitor. The result will be added here when the comparison is written.
+progenitor, the Rust OpenAPI generator from Oxide Computer, reads OpenAPI 3.0 only and rejects several constructs of the fixture (`deepObject` and `pipeDelimited` queries, cookie parameters, multipart, several request media types). It generates no authenticators, no retries and no per-call timeout, and it lets the build choose between a positional and a builder call style. This SDK has one fixed shape in all twelve languages, so that choice is declined, as are its CLI generator and its Dropshot websocket upgrade. The feature-by-feature verdicts are in [the progenitor comparison](../comparisons/progenitor.md) and [the source review](../comparisons/progenitor-source-review.md) (issue [#134](https://github.com/mridang/openapi-generator-plus/issues/134)).
 
 ## Under review
 

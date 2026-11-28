@@ -242,7 +242,9 @@ Response handling: the status match is generated per declared status. 2xx declar
 | `minLength/maxLength/pattern` | newtype with a validating `FromStr` and `Deserialize` using `regress` | CLIENT-SIDE VALIDATION on read and construct: conflicts with the owner decision "no client-side validation" |
 | free-form `{}` | `Option<serde_json::Value>` | |
 
-### Verdicts, item by item (ours = /Users/mridang/Code/mridang/openapi-generator-plus/src/spec/resources/generated/rust)
+### Verdicts, item by item (ours = src/spec/resources/generated/rust)
+
+The rows below were brought up to date on 2026-11-29 where the Rust SDK has changed since the review: rows 13, 14, 16, 18, 20 and 21 are built.
 
 | # | Item | progenitor behaviour | Ours | Verdict |
 |---|---|---|---|---|
@@ -258,15 +260,15 @@ Response handling: the status match is generated per declared status. 2xx declar
 | 10 | Timeout | fixed 15 s connect and total in `Client::new`, observed 15.0067 s; Display hides "timeout" | `TransportOptions` timeout; per call: #116 | already-covered; per-call timeout stays #116 |
 | 11 | User agent | none sent (observed) | configurable `user_agent`, none by default | already-covered |
 | 12 | Version header | sends `api-version: <info.version>` on every request (observed) | none | decline (vendor-specific convention, not in the spec; one fixed API shape) |
-| 13 | Request/response hooks | runtime `pre`/`exec`/`post` via trait on the client with operation id | `ApiClient` trait; no per-call hook | adopt: #158 (one hook around every call, include operation id) and the recipe #140; progenitor confirms the minimal shape (operation id only) |
-| 14 | Error type returned vs thrown | `Result<_, Error<E>>`, a single enum | typed per status, boxed | already-covered; typed return type #113 |
+| 13 | Request/response hooks | runtime `pre`/`exec`/`post` via trait on the client with operation id | a call hook around every operation (D141), and the `ApiClient` trait | built (D141); was adopt: #158 (one hook around every call, include operation id) and the recipe #140; progenitor confirms the minimal shape (operation id only) |
+| 14 | Error type returned vs thrown | `Result<_, Error<E>>`, a single enum | `Result<T, Error>` with a typed error enum, typed per status and schema (D136) | already-covered (#113 built) |
 | 15 | Cause chain in Display | `{:#}` appends sources | `with_source` on ApiError | recipe-only (document how to print the chain) |
-| 16 | Streaming responses | `ByteStream` for every non-JSON response | `Vec<u8>` | defer #114 (per-language decision) |
+| 16 | Streaming responses | `ByteStream` for every non-JSON response | `ByteStream` for a binary response (D119, D125) | already-covered (#114 built) |
 | 17 | oneOf with discriminator | `untagged`, discriminator ignored | hand-written deserialisation | already-covered; ambiguous oneOf warning #138 |
-| 18 | anyOf, allOf | untagged enum, flattened struct | struct of Options, allOf+discriminator missing | already-covered; #104 |
+| 18 | anyOf, allOf | untagged enum, flattened struct | struct of Options; allOf with a discriminator is an enum of the subtypes | already-covered (#104 built) |
 | 19 | Nullable | required nullable handled, optional nullable not distinguishable | same limit | already-covered (documented known limit); #148 for query |
-| 20 | Unformatted integer | `i64` | `i32` | adopt-in-subset: #159 (decide width for all twelve languages) |
-| 21 | decimal | `String` | lossy `f64` | adopt-in-subset: #157 |
+| 20 | Unformatted integer | `i64` | `i64` (D113) | already-covered (#159 built) |
+| 21 | decimal | `String` | `rust_decimal::Decimal`, exact (D135) | already-covered (#157 built) |
 | 22 | date-time | `chrono::DateTime<Utc>`, offset lost | keeps the offset | already-covered |
 | 23 | Constraints as types (`NonZeroU64`, `HolderLimited`, `deny_unknown_fields`) | validate on read and construct | not enforced (README "Numeric / string constraint validation") | decline (owner decision: no client-side validation); optional validation stays #83 |
 | 24 | Enums | no unknown-value variant, names mangled | enums | already-covered; unknown-value behaviour not compared here: defer (name the decision: tolerate unknown enum values in all twelve SDKs) |
