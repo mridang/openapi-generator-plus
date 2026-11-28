@@ -144,7 +144,7 @@ class BetterPHPCodegenTest {
     }
 
     @Test
-    void readsTheCredentialsOfBearerAndOAuth2SchemesFromTheEnvironmentButNotOpenIdConnect() {
+    void readsTheCredentialsOfBearerOAuth2AndOpenIdConnectSchemesFromTheEnvironment() {
         final Map<String, Object> ctx = new HashMap<>();
         ctx.put(
                 "envVars",
@@ -170,7 +170,9 @@ class BetterPHPCodegenTest {
                         scheme("OAuth2AuthorizationCodeAuthenticator", "clientId", "redirectUri"),
                         ctx));
         assertEquals(
-                List.of(),
+                List.of(
+                        envVar("clientId", "ACME_CLIENT_ID"),
+                        envVar("redirectUri", "ACME_REDIRECT_URI")),
                 BetterPHPCodegen.schemeCredentialEnvVars(
                         scheme("OpenIdConnectAuthenticator", "clientId", "redirectUri"), ctx));
     }

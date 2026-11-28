@@ -297,6 +297,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_FILE, "go", "internal/digestseam/digestseam.go", "go digest test seam, internal to the module");
     allow(ALLOWED_EXTRA, "go", "protoduration", "go protobuf-JSON duration codec, internal to the module");
     allow(ALLOWED_EXTRA, "go", "exactdecimal", "go exact decimal codec, internal to the module");
+    allow(ALLOWED_EXTRA, "swift", "exactdecimal", "swift exact decimal type that keeps the scale (D204)");
     allow(ALLOWED_FILE, "go", "pkg/models/json_marshal.go", "go JSON marshalling helper of the models");
     allow(ALLOWED_FILE, "go", "pkg/models/set.go", "go set type used by the models");
     allow(ALLOWED_FILE, "rust", "src/models/base64_serde.rs", "rust serde helper for base64 fields");
