@@ -6963,7 +6963,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             injectTagMetadata(operations);
             final List<CodegenOperation> ops =
                     (List<CodegenOperation>) operations.get("operation");
-            // An inline enum on a parameter carries the upstream sentinel too (D193: no
+            // An inline enum on a parameter carries the upstream sentinel too (D200: no
             // enum has a catch-all member), so strip it like the model enums.
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
