@@ -3167,6 +3167,19 @@ import Testing
     }
   }
 
+  /* A list of dates is refused with a type error when any element is not a calendar date, and a list of
+     calendar dates decodes. */
+  @Test func testBhvMisc110AListOfDatesWithANonDateElementIsRefused() throws {
+    let dates = try #require(
+      try ObjectSerializer.deserialize(
+        Data("[\"2024-01-01\",\"2024-02-29\"]".utf8), as: [Date].self))
+    #expect(dates.count == 2)
+    #expect(throws: SerializationError.self) {
+      _ = try ObjectSerializer.deserialize(
+        Data("[\"2024-01-01\",\"not-a-date\"]".utf8), as: [Date].self)
+    }
+  }
+
   /* A bare string is written as a quoted JSON string. */
   @Test func testBhvMisc115ABareStringIsAQuotedJsonString() throws {
     #expect(try ObjectSerializer.serialize("hello") == "\"hello\"")

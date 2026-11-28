@@ -539,7 +539,7 @@ public class BaseApi: @unchecked Sendable {
         {
             let boundary = UUID().uuidString
             /* The declared subtype (form-data, related, mixed) is kept; only the boundary is added. */
-            headers["Content-Type"] = "\(params.contentType); boundary=\(boundary)"
+            headers["Content-Type"] = "\(Self.multipartMediaType(params.contentType)); boundary=\(boundary)"
             serializedBody = try Self.buildMultipartBody(ordered: formFields, boundary: boundary)
         } else {
             serializedBody = try Self.serializeBody(
@@ -1144,6 +1144,22 @@ public class BaseApi: @unchecked Sendable {
             result[name] = value
         }
         return result
+    }
+
+    /// The media type a multipart body is sent under: the declared
+    /// `multipart/<subtype>` when the subtype is a plain token, and
+    /// `multipart/form-data` when it is empty or holds anything else (a
+    /// parameter, a space or a line break), so a declared value can never
+    /// add to the header the boundary is written into.
+    static func multipartMediaType(_ declared: String) -> String {
+        let fallback = "multipart/form-data"
+        guard declared.lowercased().hasPrefix("multipart/") else { return fallback }
+        let subtype = declared.dropFirst("multipart/".count)
+        let token = Set("!#$%&'*+-.^_`|~")
+        let safe = !subtype.isEmpty && subtype.unicodeScalars.allSatisfy { scalar in
+            scalar.isASCII && (CharacterSet.alphanumerics.contains(scalar) || token.contains(Character(scalar)))
+        }
+        return safe ? declared : fallback
     }
 
     /// A generated operation builds an ``OrderedParams`` in the spec's

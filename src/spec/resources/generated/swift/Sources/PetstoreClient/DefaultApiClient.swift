@@ -189,45 +189,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     return certificates
   }
 
-  /// Creates a client with the given transport settings and a pre-built URLSession.
-  /// Used primarily for testing with stub URL protocols.
+  /// Creates a client with the given transport settings and a pre-built URLSession
+  /// that the client owns. Used by the tests that read the session's settings.
   internal init(transportOptions: TransportOptions? = nil, session: URLSession) {
     let opts = transportOptions ?? TransportOptions.defaults
     self.transportOptions = opts
     self.proxyCredential = DefaultApiClient.buildProxyCredential(opts.proxy)
     self.session = session
     self.sessionDelegate = nil
-    self.ownsSession = true
-  }
-
-  /// Creates a client whose internal URLSession uses the real
-  /// ``SessionDelegate`` (so redirect handling — including redirect
-  /// exhaustion, non-HTTP(S) scheme refusal, and HTTPS->HTTP body-replay
-  /// refusal — runs) while routing requests through the supplied stub
-  /// `URLProtocol` classes. Used by tests that need to exercise the
-  /// redirect-refusal path, which a plain stub session (with no delegate)
-  /// bypasses.
-  internal init(transportOptions: TransportOptions? = nil, protocolClasses: [AnyClass]) {
-    let opts = transportOptions ?? TransportOptions.defaults
-    self.transportOptions = opts
-    self.proxyCredential = DefaultApiClient.buildProxyCredential(opts.proxy)
-    let config = URLSessionConfiguration.ephemeral
-    config.protocolClasses = protocolClasses
-    if let timeout = opts.timeout {
-      let seconds = TimeInterval(timeout) / 1000.0
-      config.timeoutIntervalForRequest = seconds
-      config.timeoutIntervalForResource = seconds
-    }
-    let delegate = SessionDelegate(
-      verifySsl: opts.verifySsl,
-      caCertPath: opts.caCertPath,
-      followRedirects: opts.followRedirects,
-      maxRedirects: opts.maxRedirects,
-      proxyCredential: DefaultApiClient.buildProxyCredential(opts.proxy),
-      defaultHeaderNames: Array(opts.defaultHeaders.keys)
-    )
-    self.session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
-    self.sessionDelegate = delegate
     self.ownsSession = true
   }
 
@@ -521,7 +490,9 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     let streamSession: URLSession
     var built: URLSession?
     if ownsSession {
-      let configuration = session.configuration
+      /* A copy: on Linux the configuration a session hands out is its own,
+       * and changing it would change the client's session. */
+      let configuration = DefaultApiClient.copied(session.configuration)
       configuration.timeoutIntervalForRequest = StreamTransfer.noDeadline
       configuration.timeoutIntervalForResource = StreamTransfer.noDeadline
       policy = SessionDelegate(
@@ -728,12 +699,40 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     guard error is NetworkError, !(error is NetworkTimeoutError) else {
       return false
     }
-    if let urlError = (error as? ApiError)?.underlyingError as? URLError,
-      tlsFailureCodes.contains(urlError.code)
-    {
+    if let urlError = (error as? ApiError)?.underlyingError as? URLError, isTlsFailure(urlError) {
       return false
     }
     return idempotentMethods.contains(method.uppercased())
+  }
+
+  /// The deadline, in seconds, a session the SDK builds is given for a timeout.
+  /// swift-corelibs-foundation arms its timer with whole seconds, cutting 1.5
+  /// to 1, so on Linux the deadline is rounded up and the SDK's own timer ends
+  /// the call at the exact budget; Apple takes the value as it is.
+  static func sessionDeadline(_ seconds: TimeInterval) -> TimeInterval {
+    #if canImport(Darwin)
+      return seconds
+    #else
+      return seconds.rounded(.up)
+    #endif
+  }
+
+  /// An independent copy of a session configuration, so a change to it never
+  /// reaches the session it came from.
+  static func copied(_ configuration: URLSessionConfiguration) -> URLSessionConfiguration {
+    return (configuration.copy() as? URLSessionConfiguration) ?? configuration
+  }
+
+  /// Whether a transport failure is the TLS handshake's or the certificate's.
+  /// Apple names it with one of ``tlsFailureCodes``; libcurl on Linux reports
+  /// an unnamed error whose text names SSL or the certificate.
+  static func isTlsFailure(_ error: URLError) -> Bool {
+    if tlsFailureCodes.contains(error.code) {
+      return true
+    }
+    guard error.code == .unknown else { return false }
+    let text = error.localizedDescription.lowercased()
+    return text.contains("ssl") || text.contains("tls") || text.contains("certificate")
   }
 
   /// Seconds to wait before retry number `attempt + 1`: the `Retry-After`
@@ -830,10 +829,13 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       let builtBySdk = ownsSession || noRedirect
       let callTimeout = noRedirect ? nil : perCallTimeout
       if builtBySdk, callTimeout != nil || responseLimit != nil {
-        let configuration = activeSession.configuration
+        /* A copy: on Linux the configuration a session hands out is its
+           own, and changing it would give the client's session this
+           call's timeout. */
+        let configuration = DefaultApiClient.copied(activeSession.configuration)
         if let callTimeout = callTimeout {
-          configuration.timeoutIntervalForRequest = callTimeout
-          configuration.timeoutIntervalForResource = callTimeout
+          configuration.timeoutIntervalForRequest = DefaultApiClient.sessionDeadline(callTimeout)
+          configuration.timeoutIntervalForResource = DefaultApiClient.sessionDeadline(callTimeout)
         }
         let delegate = SessionDelegate(
           verifySsl: transportOptions.verifySsl,
@@ -1095,8 +1097,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
     if let formParts = BaseApi.formFields(body) {
       let boundary = UUID().uuidString
+      /* A multipart type the caller declared keeps its subtype; anything else is form-data. */
+      let declared =
+        merged.first { $0.key.caseInsensitiveCompare("Content-Type") == .orderedSame }?.value ?? ""
       merged = BaseApi.mergeHeaders(
-        merged, overriding: ["Content-Type": "multipart/form-data; boundary=\(boundary)"])
+        merged,
+        overriding: [
+          "Content-Type": "\(BaseApi.multipartMediaType(declared)); boundary=\(boundary)"
+        ])
       request.httpBody = try DefaultApiClient.buildMultipartBody(
         ordered: formParts, boundary: boundary)
     } else if let source = body as? BodySource {
@@ -1695,7 +1703,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
      * `timeout` option, and both expire as `URLError.timedOut`, so an
      * expired deadline is a NetworkTimeoutError whichever timer fired. */
     if let timeout = opts.timeout {
-      let seconds = TimeInterval(timeout) / 1000.0
+      let seconds = DefaultApiClient.sessionDeadline(TimeInterval(timeout) / 1000.0)
       config.timeoutIntervalForRequest = seconds
       config.timeoutIntervalForResource = seconds
     }
