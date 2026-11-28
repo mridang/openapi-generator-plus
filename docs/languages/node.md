@@ -64,6 +64,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 
 ## Idiom notes
 
+- **Sharing a client (D201).** One `Client` (and the `DefaultApiClient` under it) is meant to be shared: build it once and run as many calls at once as you like (`Promise.all`), and each call gets the response to its own request. Per-call state lives in the call and the undici agent pools the connections.
 - `Configuration` and `TransportOptions` take one options object and also have a fluent builder.
 - Every error class takes the ES2022 `{ cause }` bag as its last argument, which is how `Error` itself chains causes.
 - Every operation, including one that has no parameters and no security, takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely), `maxRetries` (a non-negative integer) and `headers` replace the transport's values for that one call, and an invalid value throws a `TypeError` before anything is sent. This one object is where node keeps the per-call settings that the other SDKs put on a per-operation Options type, so node does not generate an empty Options type for an operation that has no parameters of its own. `Configuration` can also hold a client-level signal. Cancellation raises the abort error, never the timeout error. The per-call timeout, like the transport one (default 60 seconds), is one end-to-end deadline that covers connecting, every redirect hop and the whole body read of a buffered call (D137).

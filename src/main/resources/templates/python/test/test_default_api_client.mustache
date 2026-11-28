@@ -780,6 +780,38 @@ class TestN1RedirectBodyReplayMatrix:
         assert len(pool.calls) == 1
 
 
+class TestSharedClient:
+    def test_bhv_transport_800_one_client_shared_by_50_concurrent_calls_returns_each_call_its_own_response(
+        self, chasm_http_url: Any
+    ) -> None:
+        """One client instance is shared by 50 calls running at once on their
+        own threads. Each call sends its own X-Call-Id, and the mock server
+        echoes the request it received, so every response must carry the id
+        of the call that got it.
+        """
+        import concurrent.futures
+        import threading
+
+        client = DefaultApiClient(TransportOptions.builder().build())
+        calls = 50
+        start = threading.Event()
+
+        def call(i: int) -> str:
+            start.wait()
+            response = client.send_request(
+                'GET', chasm_http_url + '/test/echo', {'X-Call-Id': f'call-{i}'}, None
+            )
+            assert response.status_code == 200
+            return str(json.loads(response.body)['headers']['x-call-id'])
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=calls) as pool:
+            futures = [pool.submit(call, i) for i in range(calls)]
+            start.set()
+            echoed = [f.result() for f in futures]
+
+        assert echoed == [f'call-{i}' for i in range(calls)]
+
+
 class TestConcurrentRedirects:
     """WAVE E parity: redirect counting and the redirect-limit refusal must
     be scoped to a SINGLE request, never shared on the client instance.

@@ -1187,6 +1187,46 @@ public class DefaultApiClientTest
         Assert.Equal(5, transport.MaxRedirects);
     }
 
+    /*
+     * One client instance is shared by 50 calls started at once on thread-pool
+     * threads. Each call sends its own X-Call-Id, and the mock server echoes the
+     * request it received, so every response must carry the id of the call that
+     * got it.
+     */
+    [Fact]
+    public async Task BhvTransport800OneClientSharedByConcurrentCallsReturnsEachCallItsOwnResponse()
+    {
+        var client = new DefaultApiClient(TransportOptions.Builder().Build());
+        const int calls = 50;
+        var tasks = Enumerable
+            .Range(0, calls)
+            .Select(i =>
+                Task.Run(async () =>
+                {
+                    var response = await client.SendRequestAsync(
+                        "GET",
+                        new Uri(_fixture.BaseUrl + "/test/echo"),
+                        new Dictionary<string, string> { ["X-Call-Id"] = $"call-{i}" },
+                        null
+                    );
+                    Assert.Equal(200, response.StatusCode);
+                    using var json = JsonDocument.Parse(response.Body);
+                    return json
+                        .RootElement.GetProperty("headers")
+                        .GetProperty("x-call-id")
+                        .GetString();
+                })
+            )
+            .ToArray();
+
+        var echoed = await Task.WhenAll(tasks);
+
+        for (var i = 0; i < calls; i++)
+        {
+            Assert.Equal($"call-{i}", echoed[i]);
+        }
+    }
+
     /// <summary>
     /// Wave E parity: redirect counting and the "too many redirects" refusal
     /// must be scoped to a single request, NOT shared across requests that run

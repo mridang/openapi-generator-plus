@@ -1144,13 +1144,15 @@ module Petstore::Client
     end
 
     # Returns the cached Faraday connection, building it on first use.
-    # The connection is built once per ApiClient instance; the build step is
-    # delegated to {#build_connection} so tests can stub it per-instance.
+    # The connection is built once per ApiClient instance, under the lock, so
+    # threads sharing a new client never build (and leak) a second connection
+    # pool; the build step is delegated to {#build_connection} so tests can
+    # stub it per-instance.
     def connection
       supplied = @transport_options.connection
       return supplied if supplied
 
-      @connection ||= build_connection
+      @lock.synchronize { @connection ||= build_connection }
     end
 
     def build_connection

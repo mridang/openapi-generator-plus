@@ -93,6 +93,7 @@ HTTP Digest (D192) is `DigestAuthenticator::new(host, username, password)`, whic
 
 ## Idiom notes
 
+- **Sharing a client (D201).** The client is `Send` and `Sync`: wrap it in an `Arc` and share it across tasks of a multi-thread runtime (or clone the `Arc` into every `tokio::spawn`), and each call gets the response to its own request. Per-call state lives in the call's future and `reqwest` pools the connections.
 - Every operation takes an optional trailing `options` argument (`Option<&...Options>`), even one with no parameters and no security. Besides the operation's own parameters the Options struct carries `timeout(Duration)`, `max_retries(u32)` (`0` turns retrying off) and `header(name, value)` for that one call. An Options struct for an operation with no parameters and no security has no `auth` field. The per-call timeout, like the transport one (default 60 seconds), is one end-to-end deadline that covers connecting, every redirect hop and the whole body read of a buffered call (D137).
 - An operation whose success response declares headers also gets a `<Operation>ResponseHeaders` struct in `src/api/options/` beside its Options struct, with one `Option` getter per declared header and `from_headers(result.headers())`, which reads each header by name without case in its declared type and returns a `SerializationError` for a value that does not parse (D168).
 

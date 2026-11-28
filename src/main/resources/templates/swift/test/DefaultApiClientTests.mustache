@@ -868,6 +868,35 @@ private final class StubURLProtocol: URLProtocol {
         return try #require(try echo(response)["headers"] as? [String: Any])
     }
 
+    /* One client instance is shared by 50 child tasks in flight at once. Each call sends its own X-Call-Id, and the
+       mock server echoes the request it received, so every response must carry the id of the call that got it. */
+    @Test func testBhvTransport800OneClientSharedByConcurrentCallsReturnsEachCallItsOwnResponse() async throws {
+        let client = try DefaultApiClient(transportOptions: nil)
+        let url = chasmHttpUrl + "/test/echo"
+        let calls = 50
+        let echoed = try await withThrowingTaskGroup(of: (Int, String?).self) { group in
+            for index in 0..<calls {
+                group.addTask {
+                    let response = try await client.sendRequest(
+                        method: "GET", url: url, headers: ["X-Call-Id": "call-\(index)"], body: nil)
+                    let object = try JSONSerialization.jsonObject(with: Data(response.body.utf8)) as? [String: Any]
+                    let headers = object?["headers"] as? [String: Any]
+                    #expect(response.statusCode == 200)
+                    return (index, headers?["x-call-id"] as? String)
+                }
+            }
+            var results: [Int: String] = [:]
+            for try await (index, callId) in group {
+                results[index] = callId
+            }
+            return results
+        }
+        #expect(echoed.count == calls)
+        for index in 0..<calls {
+            #expect(echoed[index] == "call-\(index)")
+        }
+    }
+
     /* With TLS verification on (the default, or set explicitly) a server whose
        certificate the platform trust store does not know is refused: the request
        fails as a NetworkError with status 0 before any HTTP response. The mock's

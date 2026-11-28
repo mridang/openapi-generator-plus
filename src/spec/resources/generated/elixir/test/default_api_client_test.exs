@@ -933,6 +933,38 @@ defmodule PetstoreClient.DefaultApiClientTest do
     assert transport.max_redirects == 5
   end
 
+  # One client is shared by 50 processes calling at once. Each call sends its
+  # own X-Call-Id, and the mock server echoes the request it received, so
+  # every response must carry the id of the call that got it.
+  test "bhv transport 800 one client shared by 50 concurrent calls returns each call its own response" do
+    chasm_url = System.fetch_env!("CHASM_HTTP_URL")
+    client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
+    calls = Enum.map(0..49, &"call-#{&1}")
+
+    echoed =
+      calls
+      |> Task.async_stream(
+        fn call_id ->
+          response =
+            PetstoreClient.DefaultApiClient.send_request(
+              client,
+              :get,
+              "#{chasm_url}/test/echo",
+              %{"X-Call-Id" => call_id},
+              nil
+            )
+
+          assert response.status_code == 200
+          Jason.decode!(response.body)["headers"]["x-call-id"]
+        end,
+        max_concurrency: 50,
+        timeout: 30_000
+      )
+      |> Enum.map(fn {:ok, call_id} -> call_id end)
+
+    assert echoed == calls
+  end
+
   # WAVE E parity: redirect counting and the "too many redirects" refusal
   # must be scoped to a SINGLE request, never shared across concurrent
   # requests on one client. Elixir counts hops as a local parameter in the
