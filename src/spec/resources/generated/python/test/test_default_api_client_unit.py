@@ -115,6 +115,20 @@ class _EchoHandler(BaseHTTPRequestHandler):
             self.wfile.write(payload)
             return
 
+        if self.path == "/content-encoding-reverse":
+            # A made-up encoding the SDK has no codec for: the body bytes reversed.
+            payload = b'{"ok":true}'[::-1]
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Encoding", "x-reverse")
+            self.send_header(
+                "X-Seen-Accept-Encoding", self.headers.get("Accept-Encoding", "")
+            )
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
         if self.path == "/partial-success":
             payload = b'{"kindOf":"dry","massKg":2.5}'
             self.send_response(207)
@@ -377,6 +391,23 @@ class TestDefaultApiClientUnit:
         assert "content-encoding" not in response.headers
         assert "content-length" not in response.headers
         assert response.headers["x-test-header"] == "kept"
+
+    def test_bhv_transport_801_a_registered_decoder_is_advertised_and_decodes_its_encoding(
+        self,
+    ) -> None:
+        options = (
+            TransportOptions.builder()
+            .content_decoder("X-Reverse", lambda encoded: encoded[::-1])
+            .build()
+        )
+        client = DefaultApiClient(options)
+        response = client.send_request(
+            "GET", f"{self.base_url}/content-encoding-reverse", {}, None
+        )
+        assert response.status_code == 200
+        assert response.body == '{"ok":true}'
+        assert response.headers["x-seen-accept-encoding"].endswith(", x-reverse")
+        assert "content-encoding" not in response.headers
 
     def test_bhv_transport_052_an_undecoded_empty_body_keeps_its_headers(self) -> None:
         client = DefaultApiClient()

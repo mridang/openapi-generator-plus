@@ -306,7 +306,7 @@ Where: `readme.mustache`.
 The audit's own proposal was used as the default where no owner decision existed.
 
 ### Decoded bodies, proxy messages and the one-year ceiling (D92, D79, D08)
-Rule: when the body was decoded (non-empty, `Content-Encoding` other than identity) the returned headers drop `content-encoding` and `content-length`; an empty or undecoded body keeps them. Proxy validation errors show userinfo as `***@` (`_proxy_in_message`); the S15 repr redaction is unchanged. `expires_in` and an OIDC `max-age` are clamped to 31 536 000 s before any arithmetic.
+Rule: when the body was decoded (non-empty, `Content-Encoding` other than identity) the returned headers drop `content-encoding` and `content-length`; an empty or undecoded body keeps them. A decoder registered in `TransportOptions.content_decoders` (builder `content_decoder(name, decoder)`, D205) is looked up first, by trimmed lower-case name, on a buffered call only (`bytes` in, `bytes` out; `_decompress_body`), and its name is appended to the `Accept-Encoding` of a buffered call (`_supported_encodings`); a streamed call (`_open(..., streamed=True)`) advertises only `_built_in_encodings()`. Proxy validation errors show userinfo as `***@` (`_proxy_in_message`); the S15 repr redaction is unchanged. `expires_in` and an OIDC `max-age` are clamped to 31 536 000 s before any arithmetic.
 Where: `default_api_client.mustache`, `transport_options.mustache`, `auth/oauth/oauth2_token_manager.mustache`, `auth/oauth/openid_connect_authenticator.mustache`.
 Test: `test_default_api_client.mustache` (`TestHttpCompression`), `test_default_api_client_unit.mustache`, `test_transport_options.mustache`, `test_oauth2_token_manager.mustache`, `test_openid_connect_authenticator.mustache`.
 

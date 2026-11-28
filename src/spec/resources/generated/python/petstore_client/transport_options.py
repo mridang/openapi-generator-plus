@@ -8,7 +8,7 @@
 import re
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Dict, Mapping, Optional
+from typing import Callable, Dict, Mapping, Optional
 from urllib.parse import urlparse, urlsplit
 
 _PROXY_USERINFO = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*://)[^/?#]*@")
@@ -126,6 +126,29 @@ def _assert_valid_max_response_bytes(max_response_bytes: Optional[int]) -> None:
         raise ValueError(
             f"Invalid maxResponseBytes: must be a positive number of bytes (got {max_response_bytes})"
         )
+
+
+_TOKEN = re.compile(r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+")
+
+
+def _content_decoder_name(encoding: str) -> str:
+    """Check a content decoder name and return it in lower case (D205).
+
+    Shared by the constructor and the builder so a ``TransportOptions`` built
+    directly cannot carry a name the builder would have refused.
+
+    Raises:
+        ValueError: If the name is not an HTTP token or is ``identity``.
+    """
+    if (
+        not isinstance(encoding, str)
+        or _TOKEN.fullmatch(encoding) is None
+        or encoding.lower() == "identity"
+    ):
+        raise ValueError(
+            f"Invalid content decoder name: must be an HTTP token other than identity (got '{encoding}')"
+        )
+    return encoding.lower()
 
 
 def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
@@ -326,8 +349,22 @@ class TransportOptions:
     too, because the limit is applied where this client reads the body.
     """
 
+    content_decoders: Mapping[str, Callable[[bytes], bytes]] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    """The response decoders registered on top of the built-in codecs, by ``Content-Encoding`` name.
+
+    Each decoder takes the encoded body bytes and returns the decoded bytes. A name
+    must be an HTTP token other than ``identity`` and is matched without regard to
+    case; it is stored in lower case, in the order given. On a buffered call the
+    default client advertises each name in ``Accept-Encoding`` after its built-in
+    codecs and decodes a body sent with that encoding through the decoder, which
+    replaces a built-in codec of the same name. A streamed call advertises only the
+    built-in codecs. Empty by default.
+    """
+
     def __post_init__(self) -> None:
-        """Validate the proxy, the timeout, the retry count, the redirect budget and the body limit, and make default_headers an immutable MappingProxyType."""
+        """Validate the proxy, the timeout, the retry count, the redirect budget, the body limit and the content decoder names, and make default_headers and content_decoders immutable MappingProxyTypes."""
         _assert_valid_proxy(self.proxy)
         _assert_valid_timeout(self.timeout)
         _assert_valid_max_retries(self.max_retries)
@@ -340,6 +377,16 @@ class TransportOptions:
             object.__setattr__(
                 self, "default_headers", MappingProxyType(dict(self.default_headers))
             )
+        object.__setattr__(
+            self,
+            "content_decoders",
+            MappingProxyType(
+                {
+                    _content_decoder_name(encoding): decoder
+                    for encoding, decoder in self.content_decoders.items()
+                }
+            ),
+        )
 
     def __repr__(self) -> str:
         """Redacts the proxy password and credential-bearing default header values."""
@@ -351,7 +398,8 @@ class TransportOptions:
             f"default_headers={_redact_headers(self.default_headers)!r}, "
             f"inject_request_id={self.inject_request_id!r}, "
             f"max_retries={self.max_retries!r}, idle_timeout={self.idle_timeout!r}, "
-            f"max_response_bytes={self.max_response_bytes!r})"
+            f"max_response_bytes={self.max_response_bytes!r}, "
+            f"content_decoders={list(self.content_decoders)!r})"
         )
 
     @classmethod
@@ -376,6 +424,7 @@ class TransportOptionsBuilder:
     - ``max_retries`` -- ``2``
     - ``idle_timeout`` -- ``60000`` (60 seconds)
     - ``max_response_bytes`` -- ``None`` (no limit)
+    - ``content_decoders`` -- none
     - ``user_agent`` -- a package-specific default string
     - All other fields -- ``None`` or empty
 
@@ -401,6 +450,7 @@ class TransportOptionsBuilder:
         self._max_retries: int = 2
         self._idle_timeout: Optional[int] = 60000
         self._max_response_bytes: Optional[int] = None
+        self._content_decoders: Dict[str, Callable[[bytes], bytes]] = {}
 
     def verify_ssl(self, verify_ssl: bool) -> "TransportOptionsBuilder":
         """Enable or disable TLS certificate verification.
@@ -587,6 +637,27 @@ class TransportOptionsBuilder:
         self._max_response_bytes = max_response_bytes
         return self
 
+    def content_decoder(
+        self, encoding: str, decoder: Callable[[bytes], bytes]
+    ) -> "TransportOptionsBuilder":
+        """Register a decoder for responses sent with ``Content-Encoding: encoding``.
+
+        See :attr:`TransportOptions.content_decoders` for how it is used. The name is
+        matched without regard to case; registering a name again replaces its decoder.
+
+        Args:
+            encoding: The encoding name, an HTTP token other than ``identity``.
+            decoder: The decoder that turns the encoded body into the decoded one.
+
+        Raises:
+            ValueError: If ``encoding`` is not an HTTP token or is ``identity``.
+
+        Returns:
+            This builder.
+        """
+        self._content_decoders[_content_decoder_name(encoding)] = decoder
+        return self
+
     def build(self) -> TransportOptions:
         """Build and return an immutable :class:`TransportOptions` instance.
 
@@ -606,4 +677,5 @@ class TransportOptionsBuilder:
             max_retries=self._max_retries,
             idle_timeout=self._idle_timeout,
             max_response_bytes=self._max_response_bytes,
+            content_decoders=self._content_decoders,
         )
