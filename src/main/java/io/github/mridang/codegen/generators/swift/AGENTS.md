@@ -41,7 +41,7 @@ Generates a Swift package (`swift-plus`, class `BetterSwiftCodegen`): `Sources/<
 | Async | `async throws` folds sync and async into one method | keyword-coloured async |
 | Cancellation | native `Task` cancellation; a cancelled request throws `CancellationError`, never a timeout error | S7, no new parameter |
 | `format: duration` (`retryAfter`) | standard library `Duration`, wire form `"3600s"` via the `ISO8601Duration` helpers; `stringify` and the form and multipart encoders treat it as a scalar | D145: the native type, exact to the nanosecond |
-| Decimal and `format: number` | `Double`, documented lossy in the README | `JSONDecoder` parses numbers to `Double` |
+| `format: decimal` (D135, D204) | `ExactDecimal` (`exact_decimal.mustache`): a Foundation `Decimal` plus the decimal places it was written with, read from the JSON number text through `ObjectSerializer.numberSourceText(at:)` and written back with the same digits through the task-local `decimalMark` | Foundation `Decimal` drops trailing zeros and `JSONDecoder` never exposes the number text, so the SDK reads it from its own view of the document; a bare `type: number` stays `Double` |
 | `format: date`, `time`, `uri` | `String` | Foundation has no civil date or time type |
 | Recursive models | `@Indirect` wrapper (`Indirect.swift`) | structs are value types |
 | `object` and any | `AnyCodable` | `Codable` has no `Any` |

@@ -662,12 +662,12 @@ PetstoreClient.DryFood: conforms to Swift.Equatable
 PetstoreClient.DryFood: conforms to Swift.Hashable
 PetstoreClient.DryFood: conforms to Swift.Sendable
 PetstoreClient.DryFood: conforms to Swift.SendableMetatype
-PetstoreClient.DryFood: func copy(foodType: String? = nil, weightKg: Double? = nil, pricePerKg: Decimal?? = .none) -> DryFood
+PetstoreClient.DryFood: func copy(foodType: String? = nil, weightKg: Double? = nil, pricePerKg: ExactDecimal?? = .none) -> DryFood
 PetstoreClient.DryFood: func encode(to: any Encoder) throws
-PetstoreClient.DryFood: init(foodType: String = "dry", weightKg: Double, pricePerKg: Decimal? = nil)
+PetstoreClient.DryFood: init(foodType: String = "dry", weightKg: Double, pricePerKg: ExactDecimal? = nil)
 PetstoreClient.DryFood: init(from: any Decoder) throws
 PetstoreClient.DryFood: let foodType: String
-PetstoreClient.DryFood: let pricePerKg: Decimal?
+PetstoreClient.DryFood: let pricePerKg: ExactDecimal?
 PetstoreClient.DryFood: let weightKg: Double
 PetstoreClient.EdgeCases: conforms to Swift.Decodable
 PetstoreClient.EdgeCases: conforms to Swift.Encodable
@@ -719,6 +719,30 @@ PetstoreClient.Employee: func encode(to: any Encoder) throws
 PetstoreClient.Employee: init(from: any Decoder) throws
 PetstoreClient.Employee: init(name: String, department: Department? = nil)
 PetstoreClient.Employee: let name: String
+PetstoreClient.ExactDecimal: conforms to Swift.Comparable
+PetstoreClient.ExactDecimal: conforms to Swift.CustomStringConvertible
+PetstoreClient.ExactDecimal: conforms to Swift.Decodable
+PetstoreClient.ExactDecimal: conforms to Swift.Encodable
+PetstoreClient.ExactDecimal: conforms to Swift.Equatable
+PetstoreClient.ExactDecimal: conforms to Swift.ExpressibleByIntegerLiteral
+PetstoreClient.ExactDecimal: conforms to Swift.Hashable
+PetstoreClient.ExactDecimal: conforms to Swift.Sendable
+PetstoreClient.ExactDecimal: conforms to Swift.SendableMetatype
+PetstoreClient.ExactDecimal: func encode(to: any Encoder) throws
+PetstoreClient.ExactDecimal: func hash(into: inout Hasher)
+PetstoreClient.ExactDecimal: init(_: Decimal)
+PetstoreClient.ExactDecimal: init(_: Decimal, scale: Int)
+PetstoreClient.ExactDecimal: init(from: any Decoder) throws
+PetstoreClient.ExactDecimal: init(integerLiteral: Int)
+PetstoreClient.ExactDecimal: init?(string: String)
+PetstoreClient.ExactDecimal: let decimalValue: Decimal
+PetstoreClient.ExactDecimal: let scale: Int
+PetstoreClient.ExactDecimal: static func * (: ExactDecimal,: ExactDecimal) -> ExactDecimal
+PetstoreClient.ExactDecimal: static func + (: ExactDecimal,: ExactDecimal) -> ExactDecimal
+PetstoreClient.ExactDecimal: static func - (: ExactDecimal,: ExactDecimal) -> ExactDecimal
+PetstoreClient.ExactDecimal: static func < (: ExactDecimal,: ExactDecimal) -> Bool
+PetstoreClient.ExactDecimal: static func == (: ExactDecimal,: ExactDecimal) -> Bool
+PetstoreClient.ExactDecimal: var description: String { get }
 PetstoreClient.ExportOrdersOptions: conforms to Swift.Sendable
 PetstoreClient.ExportOrdersOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ExportOrdersOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
@@ -896,9 +920,9 @@ PetstoreClient.GetNativeAmountOptions: let maxRetries: Int?
 PetstoreClient.GetNativeAmountOptions: let timeout: Int?
 PetstoreClient.GetNativeValuesOptions: conforms to Swift.Sendable
 PetstoreClient.GetNativeValuesOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetNativeValuesOptions: init(address4: String? = nil, delay: Duration? = nil, amount: Decimal? = nil, xAddress6: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetNativeValuesOptions: init(address4: String? = nil, delay: Duration? = nil, amount: ExactDecimal? = nil, xAddress6: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
 PetstoreClient.GetNativeValuesOptions: let address4: String?
-PetstoreClient.GetNativeValuesOptions: let amount: Decimal?
+PetstoreClient.GetNativeValuesOptions: let amount: ExactDecimal?
 PetstoreClient.GetNativeValuesOptions: let delay: Duration?
 PetstoreClient.GetNativeValuesOptions: let headers: [String: String]?
 PetstoreClient.GetNativeValuesOptions: let maxRetries: Int?
@@ -1376,19 +1400,19 @@ PetstoreClient.NativeValues: conforms to Swift.Equatable
 PetstoreClient.NativeValues: conforms to Swift.Hashable
 PetstoreClient.NativeValues: conforms to Swift.Sendable
 PetstoreClient.NativeValues: conforms to Swift.SendableMetatype
-PetstoreClient.NativeValues: func copy(address4: String?? = .none, address6: String?? = .none, addresses: [String]?? = .none, homepage: String?? = .none, amount: Decimal?? = .none, amounts: [Decimal]?? = .none, ledger: Decimal?? = .none, wait: Duration?? = .none, since: String?? = .none, host: String?? = .none, contact: String?? = .none) -> NativeValues
+PetstoreClient.NativeValues: func copy(address4: String?? = .none, address6: String?? = .none, addresses: [String]?? = .none, homepage: String?? = .none, amount: ExactDecimal?? = .none, amounts: [ExactDecimal]?? = .none, ledger: ExactDecimal?? = .none, wait: Duration?? = .none, since: String?? = .none, host: String?? = .none, contact: String?? = .none) -> NativeValues
 PetstoreClient.NativeValues: func encode(to: any Encoder) throws
-PetstoreClient.NativeValues: init(address4: String? = nil, address6: String? = nil, addresses: [String]? = nil, homepage: String? = nil, amount: Decimal? = nil, amounts: [Decimal]? = nil, ledger: Decimal? = nil, wait: Duration? = nil, since: String? = nil, host: String? = nil, contact: String? = nil)
+PetstoreClient.NativeValues: init(address4: String? = nil, address6: String? = nil, addresses: [String]? = nil, homepage: String? = nil, amount: ExactDecimal? = nil, amounts: [ExactDecimal]? = nil, ledger: ExactDecimal? = nil, wait: Duration? = nil, since: String? = nil, host: String? = nil, contact: String? = nil)
 PetstoreClient.NativeValues: init(from: any Decoder) throws
 PetstoreClient.NativeValues: let address4: String?
 PetstoreClient.NativeValues: let address6: String?
 PetstoreClient.NativeValues: let addresses: [String]?
-PetstoreClient.NativeValues: let amount: Decimal?
-PetstoreClient.NativeValues: let amounts: [Decimal]?
+PetstoreClient.NativeValues: let amount: ExactDecimal?
+PetstoreClient.NativeValues: let amounts: [ExactDecimal]?
 PetstoreClient.NativeValues: let contact: String?
 PetstoreClient.NativeValues: let homepage: String?
 PetstoreClient.NativeValues: let host: String?
-PetstoreClient.NativeValues: let ledger: Decimal?
+PetstoreClient.NativeValues: let ledger: ExactDecimal?
 PetstoreClient.NativeValues: let since: String?
 PetstoreClient.NativeValues: let wait: Duration?
 PetstoreClient.NetworkError: conforms to FoundationEssentials.LocalizedError
@@ -2874,8 +2898,8 @@ PetstoreClient.StoreApi: func getMatrix(options: GetMatrixOptions? = nil) async 
 PetstoreClient.StoreApi: func getMatrixWithHTTPInfo(options: GetMatrixOptions? = nil) async throws -> ApiResult<[[Int]]>
 PetstoreClient.StoreApi: func getMemo(memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil) async throws -> Memo
 PetstoreClient.StoreApi: func getMemoWithHTTPInfo(memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil) async throws -> ApiResult<Memo>
-PetstoreClient.StoreApi: func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> Decimal
-PetstoreClient.StoreApi: func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions? = nil) async throws -> ApiResult<Decimal>
+PetstoreClient.StoreApi: func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> ExactDecimal
+PetstoreClient.StoreApi: func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions? = nil) async throws -> ApiResult<ExactDecimal>
 PetstoreClient.StoreApi: func getNativeValues(options: GetNativeValuesOptions? = nil) async throws -> NativeValues
 PetstoreClient.StoreApi: func getNativeValuesWithHTTPInfo(options: GetNativeValuesOptions? = nil) async throws -> ApiResult<NativeValues>
 PetstoreClient.StoreApi: func getOrderById(orderId: Int64, options: GetOrderByIdOptions? = nil) async throws -> Order
@@ -2894,8 +2918,8 @@ PetstoreClient.StoreApi: func getTree(options: GetTreeOptions? = nil) async thro
 PetstoreClient.StoreApi: func getTreeWithHTTPInfo(options: GetTreeOptions? = nil) async throws -> ApiResult<TreeNode>
 PetstoreClient.StoreApi: func headMemo(memoId: String, options: HeadMemoOptions? = nil) async throws
 PetstoreClient.StoreApi: func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions? = nil) async throws -> ApiResult<Void>
-PetstoreClient.StoreApi: func listNativeAmounts(options: ListNativeAmountsOptions? = nil) async throws -> [Decimal]
-PetstoreClient.StoreApi: func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions? = nil) async throws -> ApiResult<[Decimal]>
+PetstoreClient.StoreApi: func listNativeAmounts(options: ListNativeAmountsOptions? = nil) async throws -> [ExactDecimal]
+PetstoreClient.StoreApi: func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions? = nil) async throws -> ApiResult<[ExactDecimal]>
 PetstoreClient.StoreApi: func optionsMemo(memoId: String, options: OptionsMemoOptions? = nil) async throws
 PetstoreClient.StoreApi: func optionsMemoWithHTTPInfo(memoId: String, options: OptionsMemoOptions? = nil) async throws -> ApiResult<Void>
 PetstoreClient.StoreApi: func patchMemo(memoId: String, memo: Memo, options: PatchMemoOptions? = nil) async throws -> Memo
@@ -2958,10 +2982,10 @@ PetstoreClient.StoreApiProtocol: func getMemo(memoId: String) async throws -> Me
 PetstoreClient.StoreApiProtocol: func getMemo(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?) async throws -> Memo
 PetstoreClient.StoreApiProtocol: func getMemoWithHTTPInfo(memoId: String) async throws -> ApiResult<Memo>
 PetstoreClient.StoreApiProtocol: func getMemoWithHTTPInfo(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?) async throws -> ApiResult<Memo>
-PetstoreClient.StoreApiProtocol: func getNativeAmount() async throws -> Decimal
-PetstoreClient.StoreApiProtocol: func getNativeAmount(options: GetNativeAmountOptions?) async throws -> Decimal
-PetstoreClient.StoreApiProtocol: func getNativeAmountWithHTTPInfo() async throws -> ApiResult<Decimal>
-PetstoreClient.StoreApiProtocol: func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions?) async throws -> ApiResult<Decimal>
+PetstoreClient.StoreApiProtocol: func getNativeAmount() async throws -> ExactDecimal
+PetstoreClient.StoreApiProtocol: func getNativeAmount(options: GetNativeAmountOptions?) async throws -> ExactDecimal
+PetstoreClient.StoreApiProtocol: func getNativeAmountWithHTTPInfo() async throws -> ApiResult<ExactDecimal>
+PetstoreClient.StoreApiProtocol: func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions?) async throws -> ApiResult<ExactDecimal>
 PetstoreClient.StoreApiProtocol: func getNativeValues() async throws -> NativeValues
 PetstoreClient.StoreApiProtocol: func getNativeValues(options: GetNativeValuesOptions?) async throws -> NativeValues
 PetstoreClient.StoreApiProtocol: func getNativeValuesWithHTTPInfo() async throws -> ApiResult<NativeValues>
@@ -2998,10 +3022,10 @@ PetstoreClient.StoreApiProtocol: func headMemo(memoId: String) async throws
 PetstoreClient.StoreApiProtocol: func headMemo(memoId: String, options: HeadMemoOptions?) async throws
 PetstoreClient.StoreApiProtocol: func headMemoWithHTTPInfo(memoId: String) async throws -> ApiResult<Void>
 PetstoreClient.StoreApiProtocol: func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions?) async throws -> ApiResult<Void>
-PetstoreClient.StoreApiProtocol: func listNativeAmounts() async throws -> [Decimal]
-PetstoreClient.StoreApiProtocol: func listNativeAmounts(options: ListNativeAmountsOptions?) async throws -> [Decimal]
-PetstoreClient.StoreApiProtocol: func listNativeAmountsWithHTTPInfo() async throws -> ApiResult<[Decimal]>
-PetstoreClient.StoreApiProtocol: func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions?) async throws -> ApiResult<[Decimal]>
+PetstoreClient.StoreApiProtocol: func listNativeAmounts() async throws -> [ExactDecimal]
+PetstoreClient.StoreApiProtocol: func listNativeAmounts(options: ListNativeAmountsOptions?) async throws -> [ExactDecimal]
+PetstoreClient.StoreApiProtocol: func listNativeAmountsWithHTTPInfo() async throws -> ApiResult<[ExactDecimal]>
+PetstoreClient.StoreApiProtocol: func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions?) async throws -> ApiResult<[ExactDecimal]>
 PetstoreClient.StoreApiProtocol: func optionsMemo(memoId: String) async throws
 PetstoreClient.StoreApiProtocol: func optionsMemo(memoId: String, options: OptionsMemoOptions?) async throws
 PetstoreClient.StoreApiProtocol: func optionsMemoWithHTTPInfo(memoId: String) async throws -> ApiResult<Void>
@@ -3549,6 +3573,7 @@ PetstoreClient: struct DownloadPetDocumentOptions
 PetstoreClient: struct DryFood
 PetstoreClient: struct EdgeCases
 PetstoreClient: struct Employee
+PetstoreClient: struct ExactDecimal
 PetstoreClient: struct ExportOrdersOptions
 PetstoreClient: struct FindPetsBornOnOptions
 PetstoreClient: struct FindPetsByStatusOptions

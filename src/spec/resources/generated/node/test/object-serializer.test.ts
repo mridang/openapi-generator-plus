@@ -1302,17 +1302,6 @@ describe("ObjectSerializer", () => {
   });
 
   describe("WireScalarStrictness", () => {
-    test("bhv misc 088 keeps the written scale of a type:number field", () => {
-      const pet = ObjectSerializer.deserialize(
-        ObjectSerializer.parseJson(
-          '{"name":"x","photoUrls":[],"weightKg":1.50}',
-        ),
-        Pet,
-      )!;
-      expect(pet.weightKg!.eq(new Decimal("1.5"))).toBe(true);
-      expect(ObjectSerializer.serialize(pet)).toContain('"weightKg":1.50');
-    });
-
     test("bhv langnode 118 decodes a nested type:number field losslessly", () => {
       const text =
         '{"pet":{"name":"x","photoUrls":[],"weightKg":0.1000000000000000055511151231257827}}';
@@ -4162,6 +4151,15 @@ describe("toBinary", () => {
       ).toBe(true);
       expect(ObjectSerializer.serialize(values)).toBe(
         '{"amounts":[12.345678901234567890123,0.1]}',
+      );
+    });
+
+    test("bhv misc 088 a decimal decoded from text keeps the decimal places it was written with", () => {
+      const values = decode('{"amount":12.50,"ledger":"12.50"}');
+
+      expect(values.amount!.eq(new Decimal("12.5"))).toBe(true);
+      expect(ObjectSerializer.serialize(values)).toBe(
+        '{"amount":12.50,"ledger":"12.50"}',
       );
     });
 

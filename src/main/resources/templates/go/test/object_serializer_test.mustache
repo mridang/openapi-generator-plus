@@ -4949,12 +4949,16 @@ func TestBhvSerializationobject413_ObjectSerializer_Deserialize_DecimalFieldsAre
 
 func TestBhvMisc088_ObjectSerializer_Deserialize_DecimalKeepsTheDecimalPlacesItWasWrittenWith(t *testing.T) {
 	t.Parallel()
-	values, err := decodeNativeValues(t, `{"ledger":"1.50"}`)
+	body := `{"amount":12.50,"ledger":"12.50"}`
+	values, err := decodeNativeValues(t, body)
 	if err != nil {
 		t.Fatalf("deserialize failed: %v", err)
 	}
-	if got := values.Ledger.Exponent(); got != -2 {
-		t.Errorf("expected two decimal places, got exponent %d", got)
+	if want := decimal.RequireFromString("12.5"); !values.Amount.Equal(want) {
+		t.Errorf("expected %s, got %s", want, values.Amount)
+	}
+	if got := encodeNativeValues(t, values); got != body {
+		t.Errorf("expected %s, got %s", body, got)
 	}
 }
 

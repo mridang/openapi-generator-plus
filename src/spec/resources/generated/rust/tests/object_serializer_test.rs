@@ -1424,8 +1424,10 @@ fn test_bhv_serializationobject_413_a_decimal_field_is_the_exact_rust_decimal_ty
 
 #[test]
 fn test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with() {
-    let values = native_values(r#"{"ledger":"1.50"}"#).expect("decode");
-    assert_eq!(values.ledger.map(|ledger| ledger.scale()), Some(2));
+    let json = r#"{"amount":12.50,"ledger":"12.50"}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(values.amount, Some(rust_decimal::Decimal::new(125, 1)));
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
 }
 
 #[test]

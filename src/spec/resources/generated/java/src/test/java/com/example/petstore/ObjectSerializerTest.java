@@ -3971,6 +3971,16 @@ class ObjectSerializerTest {
 
     @Test
     @DisplayName(
+        "bhvMisc088 a decimal decoded from text keeps the decimal places it was written with")
+    void bhvMisc088DecimalKeepsTheDecimalPlacesItWasWrittenWith() {
+      String json = "{\"amount\":12.50,\"ledger\":\"12.50\"}";
+      com.example.petstore.models.NativeValues decoded = decode(json);
+      assertEquals(0, new java.math.BigDecimal("12.5").compareTo(decoded.amount));
+      assertEquals(json, serializer.serialize(decoded));
+    }
+
+    @Test
+    @DisplayName(
         "bhvSerializationObject411 a string decimal is written as a JSON string and rejects a"
             + " number")
     void bhvSerializationObject411StringDecimalIsAJsonString() {
@@ -4356,14 +4366,6 @@ class ObjectSerializerTest {
     assertEquals(
         "{\"amount\":12.5}",
         serializer.serialize(java.util.Map.of("amount", new java.math.BigDecimal("12.5"))));
-  }
-
-  @Test
-  void bhvMisc088DecimalDecodedFromTextKeepsTheDecimalPlacesItWasWrittenWith() {
-    com.example.petstore.models.NativeValues values =
-        serializer.deserialize(
-            "{\"ledger\":\"1.50\"}", com.example.petstore.models.NativeValues.class);
-    assertEquals(2, values.ledger.scale());
   }
 
   @Test

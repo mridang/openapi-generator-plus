@@ -88,7 +88,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         typeMapping.put("float", "Float");
         typeMapping.put("double", "Double");
         typeMapping.put("number", "Double");
-        typeMapping.put("decimal", "Decimal");
+        typeMapping.put("decimal", "ExactDecimal");
         typeMapping.put("date", "String");
         typeMapping.put("DateTime", "Date");
         // 4.8: format:time and format:duration. Foundation has no civil-time
@@ -329,7 +329,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
             final Map<String, Object> copy = new HashMap<>(row);
-            copy.put("isDecimal", "Decimal".equals(row.get("itemDataType")));
+            copy.put("isDecimal", "ExactDecimal".equals(row.get("itemDataType")));
             /* The description arrives escaped for a string literal; a doc comment wants it as
              * written, one `///` line per line. */
             final Object description = row.get("description");
@@ -663,9 +663,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @SuppressWarnings("rawtypes")
     public String getSchemaType(Schema schema) {
         final String type = super.getSchemaType(schema);
-        /* A number written as a decimal is an exact Decimal, the same as the string form. */
+        /* A number written as a decimal is the exact ExactDecimal, the same as the string form. */
         if ("Double".equals(type) && schema != null && "decimal".equals(schema.getFormat())) {
-            return "Decimal";
+            return "ExactDecimal";
         }
         if ("Error".equals(type) || "Result".equals(type)) {
             return "Model" + type;
@@ -731,9 +731,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         property.vendorExtensions.put("isDuration", "duration".equals(property.dataFormat));
         property.vendorExtensions.put(
                 "isDecimalString",
-                "Decimal".equals(property.dataType) && "string".equals(property.openApiType));
+                "ExactDecimal".equals(property.dataType) && "string".equals(property.openApiType));
         boolean decimalNumber =
-                "Decimal".equals(property.dataType) && "number".equals(property.openApiType);
+                "ExactDecimal".equals(property.dataType) && "number".equals(property.openApiType);
         property.vendorExtensions.put(
                 "isNarrowInt",
                 decimalNumber
@@ -915,6 +915,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                     "constraint_validator.mustache", Path.of(srcDir, "Api").toString(), "ConstraintValidator.swift"),
             new SupportingFileSpec("authenticator.mustache", Path.of(srcDir, "Auth").toString(), "Authenticator.swift"),
             new SupportingFileSpec("any_codable.mustache", srcDir, "AnyCodable.swift"),
+            new SupportingFileSpec("exact_decimal.mustache", srcDir, "ExactDecimal.swift"),
             new SupportingFileSpec("package_swift.mustache", "", "Package.swift"),
             new SupportingFileSpec("makefile.mustache", "", "Makefile"),
             new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),

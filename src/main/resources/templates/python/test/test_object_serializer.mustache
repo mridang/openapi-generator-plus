@@ -500,6 +500,13 @@ class TestNativeValueFormats:
         assert restored.amounts[0] == Decimal('12.345678901234567890123')
         assert ObjectSerializer().serialize(restored) == wire
 
+    def test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with(self) -> None:
+        wire = '{"amount":12.50,"ledger":"12.50"}'
+        restored = ObjectSerializer().deserialize(wire, 'NativeValues')
+        assert isinstance(restored, NativeValues)
+        assert restored.amount == Decimal('12.5')
+        assert ObjectSerializer().serialize(restored) == wire
+
     def test_bhv_serializationobject_411_string_decimal_is_a_decimal_written_as_a_json_string(self) -> None:
         restored = ObjectSerializer().deserialize('{"ledger": "12.50"}', 'NativeValues')
         assert isinstance(restored, NativeValues)
@@ -712,9 +719,6 @@ class TestCollectionsOfModelsUseTheModelWireForm:
 
 
 class TestStringify:
-    def test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with(self) -> None:
-        assert ObjectSerializer.stringify(Decimal('1.50')) == '1.50'
-
     def test_bhv_misc_087_a_decimal_in_a_loose_body_is_written_as_a_json_number(self) -> None:
         assert ObjectSerializer().serialize({'amount': Decimal('12.5')}) == '{"amount":12.5}'
 

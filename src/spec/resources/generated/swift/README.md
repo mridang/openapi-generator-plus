@@ -638,16 +638,21 @@ per group.
 
 ### Decimal / `format: number` precision
 
-Foundation's `JSONDecoder` parses JSON numbers into `Double` for
-`Decodable` model fields typed as `Double`/`Float`. `format: decimal`
-/ `format: number` values are therefore stored as `Double`, so
-monetary values lose exact decimal representation. `0.1 + 0.2` in
-Swift is `0.30000000000000004`.
+`format: decimal` fields and parameters are typed as `ExactDecimal`,
+the SDK's own exact decimal type. The digits are read from the JSON
+text without passing through a `Double`, so exact decimal values
+survive deserialization unchanged, and they are written back with every
+digit and trailing zero: a `type: number` decimal as a bare JSON number
+in plain notation, a `type: string` decimal as a JSON string. A value
+holds up to 38 significant digits, and a longer number fails to decode
+rather than being rounded. You can safely do arithmetic on prices,
+balances, and other money-typed fields using `ExactDecimal`'s exact
+operators or its Foundation `decimalValue`.
 
-Do not do arithmetic on prices, balances, or other money-typed
-fields. If you need exact decimal arithmetic, parse the raw response
-body yourself and decode the field into a Foundation `Decimal` (declare
-the property as `Decimal` in your own `Decodable` type).
+A bare `type: number` with no format, `format: float` and
+`format: double` are `Double` (or `Float`), which **cannot**
+represent every decimal fraction exactly (`0.1 + 0.2` is
+`0.30000000000000004`). Do not use a float-typed field for money.
 
 `format: int64` is unaffected — Swift's `Int` is 64-bit on all
 supported platforms and represents the full range without loss.

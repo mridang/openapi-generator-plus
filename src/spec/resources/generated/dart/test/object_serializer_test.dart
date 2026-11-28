@@ -4385,18 +4385,11 @@ void main() {
       test(
         'bhv misc 088 a decimal decoded from text keeps the decimal places it was written with',
         () {
-          expect(
-            serialize(decode('{"amount":12.50}')),
-            equals('{"amount":12.50}'),
-          );
-          expect(
-            serialize(decode('{"ledger":"1.50"}')),
-            equals('{"ledger":"1.50"}'),
-          );
-          expect(
-            decode('{"amount":12.50}').amount,
-            equals(Decimal.parse('12.5')),
-          );
+          const json = '{"amount":12.50,"ledger":"12.50"}';
+          final values = decode(json);
+
+          expect(values.amount, equals(Decimal.parse('12.5')));
+          expect(serialize(values), equals(json));
         },
       );
 

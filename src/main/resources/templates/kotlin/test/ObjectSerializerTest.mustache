@@ -47,13 +47,6 @@ internal data class MetadataHolder(
 )
 
 @Serializable
-internal data class DecimalAmountHolder(
-    @Serializable(with = StringDecimalSerializer::class)
-    @SerialName("amount")
-    val amount: java.math.BigDecimal,
-)
-
-@Serializable
 internal data class WireNamedHolder(
     @SerialName("owner_id")
     val ownerId: Long? = null,
@@ -3329,6 +3322,15 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @DisplayName("bhvMisc088 a decimal decoded from text keeps the decimal places it was written with")
+        fun decimalKeepsTheDecimalPlacesItWasWrittenWith() {
+            val json = "{\"amount\":12.50,\"ledger\":\"12.50\"}"
+            val decoded = decode(json)
+            assertEquals(0, java.math.BigDecimal("12.5").compareTo(decoded.amount))
+            assertEquals(json, serializer.serialize(decoded))
+        }
+
+        @Test
         @DisplayName("bhvSerializationobject411 a string decimal is a BigDecimal written as a JSON string and rejects a number")
         fun stringDecimalIsAJsonString() {
             val decoded = decode("{\"ledger\":\"12.50\"}")
@@ -3521,13 +3523,6 @@ class ObjectSerializerTest {
         @DisplayName("bhvMisc087 a decimal in a loosely built body is written as a bare JSON number")
         fun bhvMisc087LooselyBuiltDecimalIsBareNumber() {
             assertEquals("{\"amount\":12.5}", serializer.serialize(mapOf("amount" to java.math.BigDecimal("12.5"))))
-        }
-
-        @Test
-        @DisplayName("bhvMisc088 a decimal decoded from text keeps the decimal places it was written with")
-        fun bhvMisc088DecodedDecimalKeepsItsScale() {
-            val holder = serializer.deserialize<DecimalAmountHolder>("{\"amount\":\"12.50\"}")
-            assertEquals(2, holder!!.amount.scale())
         }
 
         @Test

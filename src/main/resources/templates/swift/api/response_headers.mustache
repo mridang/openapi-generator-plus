@@ -45,13 +45,13 @@ public struct {{className}}: Sendable {
 {{#isArray}}
             {{varName}}: try lookup(headers, "{{{wireName}}}").map { raw in
                 try items(raw).map { item in
-                    try parse(item, "{{{wireName}}}", "{{kind}}") { {{#isBoolean}}Bool($0){{/isBoolean}}{{#isInteger}}{{{itemDataType}}}($0){{/isInteger}}{{#isLong}}{{{itemDataType}}}($0){{/isLong}}{{#isNumber}}{{#isDecimal}}Decimal(string: $0){{/isDecimal}}{{^isDecimal}}{{{itemDataType}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/isDecimal}}{{/isNumber}} }
+                    try parse(item, "{{{wireName}}}", "{{kind}}") { {{#isBoolean}}Bool($0){{/isBoolean}}{{#isInteger}}{{{itemDataType}}}($0){{/isInteger}}{{#isLong}}{{{itemDataType}}}($0){{/isLong}}{{#isNumber}}{{#isDecimal}}ExactDecimal(string: $0){{/isDecimal}}{{^isDecimal}}{{{itemDataType}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/isDecimal}}{{/isNumber}} }
                 }
             }{{^-last}},{{/-last}}
 {{/isArray}}
 {{^isArray}}
             {{varName}}: try lookup(headers, "{{{wireName}}}").map { raw in
-                try parse(raw, "{{{wireName}}}", "{{kind}}") { {{#isBoolean}}Bool($0){{/isBoolean}}{{#isInteger}}{{{itemDataType}}}($0){{/isInteger}}{{#isLong}}{{{itemDataType}}}($0){{/isLong}}{{#isNumber}}{{#isDecimal}}Decimal(string: $0){{/isDecimal}}{{^isDecimal}}{{{itemDataType}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/isDecimal}}{{/isNumber}} }
+                try parse(raw, "{{{wireName}}}", "{{kind}}") { {{#isBoolean}}Bool($0){{/isBoolean}}{{#isInteger}}{{{itemDataType}}}($0){{/isInteger}}{{#isLong}}{{{itemDataType}}}($0){{/isLong}}{{#isNumber}}{{#isDecimal}}ExactDecimal(string: $0){{/isDecimal}}{{^isDecimal}}{{{itemDataType}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/isDecimal}}{{/isNumber}} }
             }{{^-last}},{{/-last}}
 {{/isArray}}
 {{/isString}}

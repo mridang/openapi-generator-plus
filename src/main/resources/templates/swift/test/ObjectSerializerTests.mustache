@@ -480,7 +480,7 @@ import Testing
     @Test func testBhvSerializationobject410ANumberDecimalKeepsAll25DigitsAsABareNumber() throws {
         let json = "{\"amount\":12.345678901234567890123}"
         let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
-        #expect(value.amount == Decimal(string: "12.345678901234567890123"))
+        #expect(value.amount == ExactDecimal(string: "12.345678901234567890123"))
         #expect(try ObjectSerializer.serialize(value) == json)
     }
 
@@ -488,7 +488,7 @@ import Testing
     @Test func testBhvSerialization037ADecimalIsWrittenWithEverySignificantDigit() throws {
         let json = "{\"amount\":0.1000000000000000055511151231}"
         let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
-        #expect(value.amount == Decimal(string: "0.1000000000000000055511151231"))
+        #expect(value.amount == ExactDecimal(string: "0.1000000000000000055511151231"))
         #expect(try ObjectSerializer.serialize(value) == json)
     }
 
@@ -496,32 +496,40 @@ import Testing
     @Test func testBhvSerialization114NumbersInAListKeepEveryDigit() throws {
         let json = "{\"amounts\":[12.345678901234567890123,0.1]}"
         let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
-        #expect(value.amounts?.first == Decimal(string: "12.345678901234567890123"))
+        #expect(value.amounts?.first == ExactDecimal(string: "12.345678901234567890123"))
+        #expect(try ObjectSerializer.serialize(value) == json)
+    }
+
+    /* A decimal decoded from text keeps the decimal places it was written with. */
+    @Test func testBhvMisc088ADecimalKeepsTheDecimalPlacesItWasWrittenWith() throws {
+        let json = "{\"amount\":12.50,\"ledger\":\"12.50\"}"
+        let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
+        #expect(value.amount == ExactDecimal(string: "12.5"))
         #expect(try ObjectSerializer.serialize(value) == json)
     }
 
     /* A string-typed decimal is read from a quoted number, written back as a JSON string, and refuses a bare number. */
     @Test func testBhvSerializationobject411AStringDecimalIsReadAndWrittenAsAJsonString() throws {
         let value = try #require(try ObjectSerializer.deserialize("{\"ledger\":\"12.50\"}", as: NativeValues.self))
-        #expect(value.ledger == Decimal(string: "12.5"))
-        #expect(try ObjectSerializer.serialize(value) == "{\"ledger\":\"12.5\"}")
+        #expect(value.ledger == ExactDecimal(string: "12.50"))
+        #expect(try ObjectSerializer.serialize(value) == "{\"ledger\":\"12.50\"}")
         #expect(throws: SerializationError.self) {
             _ = try ObjectSerializer.deserialize("{\"ledger\":12.5}", as: NativeValues.self)
         }
     }
 
-    /* A format: decimal field, number- or string-shaped, is the exact Foundation Decimal and never a Double. */
+    /* A format: decimal field, number- or string-shaped, is the exact ExactDecimal and never a Double. */
     @Test func testBhvSerializationobject413ADecimalFieldIsTheExactDecimalType() throws {
         let value = try #require(
             try ObjectSerializer.deserialize("{\"amount\":0.1,\"ledger\":\"0.2\"}", as: NativeValues.self))
-        let amount: Decimal? = value.amount
-        let ledger: Decimal? = value.ledger
-        #expect(amount.flatMap { a in ledger.map { a + $0 } } == Decimal(string: "0.3"))
+        let amount: ExactDecimal? = value.amount
+        let ledger: ExactDecimal? = value.ledger
+        #expect(amount.flatMap { a in ledger.map { a + $0 } } == ExactDecimal(string: "0.3"))
     }
 
     /* A decimal in a loosely built request body is written as a bare JSON number, not a string. */
     @Test func testBhvMisc087ADecimalInALooseBodyIsWrittenAsABareNumber() throws {
-        let amount = try #require(Decimal(string: "12.5"))
+        let amount = try #require(ExactDecimal(string: "12.5"))
         let json = try ObjectSerializer.serialize(["amount": amount] as [String: Any])
         #expect(json == "{\"amount\":12.5}")
     }

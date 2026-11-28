@@ -2777,6 +2777,15 @@ test('bhv serialization 114 numeric values in a list keep every digit when seria
     expect(ObjectSerializer::serialize($values))->toBe($json);
 });
 
+test('bhv misc 088 a decimal decoded from text keeps the decimal places it was written with', function (): void {
+    $json = '{"amount":12.50,"ledger":"12.50"}';
+    $values = ObjectSerializer::deserialize($json, NativeValues::class);
+    assert($values instanceof NativeValues);
+
+    expect($values->amount?->isEqualTo('12.5'))->toBeTrue();
+    expect(ObjectSerializer::serialize($values))->toBe($json);
+});
+
 test('bhv serializationobject 411 a string decimal is written as a JSON string and rejects a bare number', function (): void {
     $values = ObjectSerializer::deserialize('{"ledger":"12.50"}', NativeValues::class);
     assert($values instanceof NativeValues);
@@ -2811,13 +2820,6 @@ test('bhv serializationobject 413 a number or string decimal field is the exact 
     assert($food instanceof \PetstoreClient\Models\PetFood);
 
     expect($food->asDryFood()?->pricePerKg?->toString())->toBe('12.345678901234567890123');
-});
-
-test('bhv misc 088 a decimal decoded from text keeps the decimal places it was written with', function (): void {
-    $values = ObjectSerializer::deserialize('{"ledger":"1.50"}', NativeValues::class);
-    assert($values instanceof NativeValues);
-
-    expect($values->ledger?->getScale())->toBe(2);
 });
 
 // -- enum member names and descriptions --

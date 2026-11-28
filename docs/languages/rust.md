@@ -27,7 +27,7 @@ The crate forbids `unsafe` code (`unsafe_code = "forbid"`).
 | `integer` with no format | `i64` | |
 | `number` / `float` | `f32` | |
 | `number` / `double`, `number` with no format | `f64` | |
-| `number` / `decimal` | `rust_decimal::Decimal` | Exact (D135). Read from the digits of the JSON number, never through an `f64`, and written back as a bare JSON number in plain notation. A value with more digits than `Decimal` holds (28 significant digits) fails with `SerializationError` instead of being rounded. Every digit is kept on the way in and on the way out, in a model and a list (D204). |
+| `number` / `decimal` | `rust_decimal::Decimal` | Exact (D135). Read from the digits of the JSON number, never through an `f64`, and written back as a bare JSON number in plain notation. A value with more digits than `Decimal` holds (28 significant digits) fails with `SerializationError` instead of being rounded. Every digit is kept on the way in and on the way out, in a model and a list (D204). The decimal library is always a dependency, whether or not the specification uses `format: decimal` (D204). |
 | `string` / `decimal` | `rust_decimal::Decimal` | Exact (D135). Read only from a JSON string (a bare number fails with `SerializationError`) and written back as a JSON string that keeps its scale, so `"12.50"` stays `"12.50"`. |
 | `boolean` | `bool` | |
 | `array` | `Vec<T>` | |

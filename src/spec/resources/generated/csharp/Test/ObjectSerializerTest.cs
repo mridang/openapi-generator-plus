@@ -911,16 +911,6 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc088ADecimalDecodedFromTextKeepsItsDecimalPlaces()
-        {
-            decimal? value = _serializer.Deserialize<decimal>("12.50");
-            Assert.Equal(
-                "12.50",
-                value!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            );
-        }
-
-        [Fact]
         public void BhvMisc089ADateTimeInAContainerIsWrittenInCanonicalForm()
         {
             var times = new List<DateTimeOffset>
@@ -2728,6 +2718,15 @@ public static class ObjectSerializerTest
             string json = "{\"amounts\":[12.345678901234567890123,0.1]}";
             NativeValues? decoded = _serializer.Deserialize<NativeValues>(json);
             Assert.Equal(12.345678901234567890123m, decoded!.Amounts![0]);
+            Assert.Equal(json, _serializer.Serialize(decoded));
+        }
+
+        [Fact]
+        public void BhvMisc088ADecimalDecodedFromTextKeepsTheDecimalPlacesItWasWrittenWith()
+        {
+            string json = "{\"amount\":12.50,\"ledger\":\"12.50\"}";
+            NativeValues? decoded = _serializer.Deserialize<NativeValues>(json);
+            Assert.Equal(12.5m, decoded!.Amount);
             Assert.Equal(json, _serializer.Serialize(decoded));
         }
 

@@ -28,7 +28,7 @@ On Linux the package uses `FoundationNetworking`.
 | `integer` with no format | `Int64` | The same as `int64`. |
 | `number` / `float` | `Float` | |
 | `number` / `double`, `number` with no format | `Double` | |
-| `number` / `decimal` | `Foundation.Decimal` | Exact up to 38 digits (D135); a decoded value does not keep its trailing zeros. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
+| `number` / `decimal`, `string` / `decimal` | `ExactDecimal`, the SDK's own type: a Foundation `Decimal` and the decimal places it was written with | Exact up to 38 significant digits (D135); a longer number fails to decode instead of being rounded. The digits are read from the JSON text, never through a `Double`, and `12.50` is written back as `12.50`. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `Bool` | |
 | `array` | `[T]` | |
 | `array` with `uniqueItems` | `Set<T>` | The order on the wire is unspecified. |
@@ -160,7 +160,7 @@ do {
 - On Linux there is no proxy support and no CA pinning. Both throw a `ConfigurationError`. SOCKS proxies are rejected on every platform.
 - The redirect rules are the SDK's on every platform. On Linux, `URLSession` sends no body on a redirect it follows, so a 307 or 308 that keeps its method and has a body is sent again by the SDK itself.
 - `format: date` and `format: time` are plain strings, so they are not validated.
-- `format: decimal` is `Foundation.Decimal` (38 digits, trailing zeros are not kept); a bare `type: number` is `Double` and loses exactness.
+- `format: decimal` is `ExactDecimal`, which holds up to 38 significant digits; a bare `type: number` is `Double` and loses exactness.
 - Query, form and multipart parameters are held in dictionaries, so their wire order is not the order in the spec.
 - A body with a declared charset other than UTF-8 (such as `windows-1252` or `shift_jis`) can decode incorrectly.
 - An unknown enum value throws when decoding.
@@ -184,7 +184,6 @@ A comparison with swift-openapi-generator is tracked in issue [#153](https://git
 These are ideas from a type review in November 2026. None of them is decided, and none changes the generated SDK today.
 
 - SDK-owned `LocalDate` and `LocalTime` types for `date` and `time`, so those values are validated. This needs no dependency and no floor change.
-- `Foundation.Decimal` for `decimal` is in place (D135); keeping the trailing zeros of a decoded value is still open.
 - `URL` for `uri`. The review recommends keeping `String`, because `URL` parsing differs between Apple platforms and Linux and rejects link templates.
 - Renaming `ISO8601Duration.swift`, since the wire form it handles is protobuf-JSON and not ISO 8601.
 - An unknown-case fallback on enums for forward compatibility.

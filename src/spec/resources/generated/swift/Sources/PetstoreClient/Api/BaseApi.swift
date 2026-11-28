@@ -1100,6 +1100,7 @@ public class BaseApi: @unchecked Sendable {
             return isFormScalar(wrapped)
           }
           return value is String || isMultipartPrimitive(value) || value is Decimal
+            || value is ExactDecimal
         }
         /* A field whose Encoding Object sets `allowReserved: true` arrives
          * wrapped; its values keep the RFC 3986 reserved characters literal

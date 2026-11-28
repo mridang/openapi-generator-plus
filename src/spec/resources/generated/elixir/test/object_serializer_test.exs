@@ -3043,7 +3043,11 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     test "bhv misc 088 a decimal decoded from text keeps the decimal places it was written with" do
-      assert native_values(~s({"ledger":"1.50"})).ledger.exp == -2
+      json = ~s({"amount":12.50,"ledger":"12.50"})
+      values = native_values(json)
+
+      assert Decimal.equal?(values.amount, Decimal.new("12.5"))
+      assert PetstoreClient.ObjectSerializer.serialize(values) == json
     end
   end
 
