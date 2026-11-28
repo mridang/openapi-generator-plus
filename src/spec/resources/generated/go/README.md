@@ -88,7 +88,7 @@ A 401 on a request authenticated by an OAuth2 or OpenID Connect authenticator is
 
 ### Request id
 
-The SDK adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call. `InjectRequestID(false)` turns it off.
+The SDK sends no request id by default. Set `NewTransportOptionsBuilder().InjectRequestID(true)` and it adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
 
 ### Cancellation
 

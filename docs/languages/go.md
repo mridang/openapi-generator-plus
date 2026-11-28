@@ -187,6 +187,14 @@ An operation whose success response is `application/x-ndjson`, `application/json
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
 
+## Comparison with ogen
+
+ogen is a Go OpenAPI v3 generator that produces a typed client and a typed server. This project generates client SDKs only, so it has no server, no router and no webhook support, because a client SDK does not need them.
+
+We differ from ogen on purpose in three ways. A declared error response is returned as a typed error, never as a value with a nil error, so one `err != nil` check sees every failed call. Names come from the generator's fixed rules, so an operation has the same name in all twelve SDKs. Go has no generator options of its own, so every option is the same in all twelve SDKs.
+
+The full feature-by-feature comparison, with the evidence from running ogen, is in [the ogen comparison](../comparisons/ogen.md).
+
 ## Under review
 
 These are ideas from a type review in November 2026. None of them is decided, and none changes the generated SDK today.

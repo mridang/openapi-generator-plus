@@ -1,0 +1,49 @@
+# Frequently asked questions
+
+This page answers the questions people and agents ask most often about what the generator does and does not do. Each answer names the decision behind it. Settled decisions are in [decisions](decisions.md), and the language details are on the language pages, such as [Go](languages/go.md) and [Node](languages/node.md).
+
+## Does the generator produce a server?
+
+No. Decision D195: this project generates client SDKs only. Server generation and webhook client generation are out of scope, because a client SDK does not need a server to be useful. Callbacks and webhooks are not generated in any of the twelve languages.
+
+## Can I add struct tags such as `db` or `validate` to Go models?
+
+No. Decision D196: the project does not add extra struct tags to Go models. Tags such as `db` and `validate` are database and server concerns, and this project generates client SDKs only.
+
+## Can I choose my own Go initialisms, such as `Id` instead of `ID`?
+
+No. Decision D197: custom initialisms are not a Go option. Initialisms are written in upper case (`URL`, `ID`, `HTTP`) in every generated Go SDK. To get other names, rename the schema or operation through the OpenAPI normaliser: the `RUN_SCRIPT` rule runs your own JavaScript transformation through GraalVM, and you set it with `--openapi-normalizer`.
+
+## Are Unix timestamps or sized and unsigned integers typed?
+
+No. Decisions D193 and D194: the formats `unix`, `unix-seconds`, `unix-milli`, `unix-micro`, `unix-nano` and `int8` to `uint64` are ogen's own, not standard OpenAPI. Declare a timestamp as an `int64` and convert it yourself, and state a narrower integer range with `minimum` and `maximum`.
+
+## Does the generator produce a command-line client or websocket operations, as progenitor does?
+
+No. Decisions D198 and D199: a command-line program is not a client SDK, and progenitor's websocket upgrade depends on a Dropshot vendor extension that the templates never read. Such an operation is generated as an ordinary HTTP call.
+
+## Are declared error responses returned as values?
+
+No. Decision: a failed call is an error in all twelve SDKs (the error contract), so one error check sees every failure and a 404 is never mistaken for a success. A declared error response has its own error type, one per operation, status and schema, with its body decoded into the declared model (#117, #123). Rust returns the error as the `Err` side of a `Result`, with a typed error enum (D136).
+
+## Do generated Go models have a `Hash` method?
+
+No. Decision D144: every model in all twelve SDKs has structural value equality (`Equal` in Go), and no hash method is added for it, because a client has no use for one and a Go model with a slice or map field is not comparable.
+
+## Does the SDK validate requests or responses against schema constraints?
+
+Only the request body, and only when you ask. Decision D189: the `validateConstraints` option of `Configuration`, off by default, checks the request body against keywords such as `pattern`, length and range before it is sent. Responses are never checked, because the server is the authority.
+
+## What type is a duration, and what does it look like on the wire?
+
+Decision D145: a duration is the language's own duration type, `time.Duration` in Go. On the wire it is the protobuf-JSON string, such as `"3600s"`, in all twelve SDKs, and not an ISO 8601 value.
+
+## Under review
+
+These questions are open. Each one links to its issue, and none is decided.
+
+* [The ogen parity list (#131)](https://github.com/mridang/openapi-generator-plus/issues/131).
+* [The progenitor comparison (#134)](https://github.com/mridang/openapi-generator-plus/issues/134).
+* [The swift-openapi-generator comparison (#153)](https://github.com/mridang/openapi-generator-plus/issues/153).
+
+Typed response headers (D168), the Go date type (D130), OpenTelemetry spans and metrics (D141) and streaming responses and uploads (D118 to D127) were on this list and are now built.

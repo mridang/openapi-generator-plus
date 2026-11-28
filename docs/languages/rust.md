@@ -206,6 +206,10 @@ if let Err(err) = client.pet.add_pet(pet, None).await {
 - Operations are asynchronous only, as `async fn` futures, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
 
+## Comparison
+
+progenitor, the Rust OpenAPI generator from Oxide Computer, reads OpenAPI 3.0 only and rejects several constructs of the fixture (`deepObject` and `pipeDelimited` queries, cookie parameters, multipart, several request media types). It generates no authenticators, no retries and no per-call timeout, and it lets the build choose between a positional and a builder call style. This SDK has one fixed shape in all twelve languages, so that choice is declined, as are its CLI generator and its Dropshot websocket upgrade. The feature-by-feature verdicts are in [the progenitor comparison](../comparisons/progenitor.md) and [the source review](../comparisons/progenitor-source-review.md) (issue [#134](https://github.com/mridang/openapi-generator-plus/issues/134)).
+
 ## Under review
 
 These are ideas from a type review in November 2026. None of them is decided, and none changes the generated SDK today.

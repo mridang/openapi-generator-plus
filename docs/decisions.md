@@ -590,6 +590,62 @@ A query parameter that is required and nullable is kept the same way: when its v
 
 **Consequences.** The Negotiate scheme (SPNEGO, RFC 4559) is declined: it needs a Kerberos or GSSAPI library, which is a native system library in every one of the twelve languages (none ships one in its standard library), and the SDKs keep native code optional (D181). A `negotiate` or other unknown http scheme still gets no authenticator and is named in the generator's warning, which now says that basic, bearer and digest get one. Digest needs the method and the request target for every answer, which the plain `Authenticator` contract does not carry, so the SDK's dispatch hands them to the digest authenticator through a small challenge contract of its own; the other authenticators are unchanged. A digest scheme is chosen per scheme like basic; inside a requirement that names several schemes at once it is not answered, since one 401 cannot be replayed for one part of a combined credential. Go's construction messages start lower-case like its other errors (ST1005). Rust adds the pure `md-5` crate only when a spec has a digest scheme; the other eleven use their standard library or plain code. Issue #89. Tests: `authdigest700` to `authdigest706`.
 
+## D193: Unix time formats stay declined
+
+**Context.** ogen reads the formats `unix`, `unix-seconds`, `unix-milli`, `unix-micro` and `unix-nano` on an integer or a string as a Go `time.Time` ([docs/comparisons/ogen-source-review.md](comparisons/ogen-source-review.md), section A5). Our SDKs read such a value as the integer or string it is declared as.
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): these are ogen's own formats, not standard OpenAPI, and no caller has asked for them. Supporting them would mean five new semantics that all twelve SDKs must read and write byte for byte, beside the fixed `date-time` wire form.
+
+**Consequences.** A spec author models a Unix timestamp as an `integer` (`int64`), and the caller converts it with the language's own date library. An unknown `format` is ignored as before.
+
+## D194: Sized, unsigned and string-encoded integer formats stay declined
+
+**Context.** ogen maps `int8` to `int64`, `uint` to `uint64` and string-encoded integers to Go's sized and unsigned types ([docs/comparisons/ogen-source-review.md](comparisons/ogen-source-review.md), section A5). Our SDKs know `int32`, `int64` and the unformatted integer, which is 64-bit (D113).
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): these are ogen's own formats, not standard OpenAPI, and no caller has asked for them. Several of the twelve languages have no unsigned or small integer type, so the type table could not be the same in all of them.
+
+**Consequences.** Such a format gets no type of its own. A spec author declares `int32` or `int64` and states a narrower range with `minimum` and `maximum`, which the server enforces and D189 checks on a request body when it is turned on; a string-encoded integer stays a string.
+
+## D195: The generator produces client SDKs only, never a server
+
+**Context.** ogen generates a server, a router and a `Handler` interface from the same document as its client ([docs/comparisons/ogen.md](comparisons/ogen.md), row "Server generation").
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): this project generates client SDKs only. A server is a second product with its own templates in every language, and even a spike is declined. Webhook clients stay out of scope with it (S11).
+
+**Consequences.** Nothing in the generator, the templates or the tests serves requests. A feature that matters only to a server (routing, request validation on receipt, server middleware) is out of scope.
+
+## D196: Go models get no extra struct tags
+
+**Context.** ogen can add struct tags such as `db` or `validate` to generated Go fields (`x-oapi-codegen-extra-tags`).
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)). The tags serve an ORM or a server, not a client, and a Go-only option would break the rule that the twelve SDKs have the same capabilities. Models are immutable (F868).
+
+**Consequences.** A caller who needs such tags wraps the generated model in a type of its own.
+
+## D197: Go initialisms are fixed, and names change through the normaliser
+
+**Context.** ogen lets the user choose the initialisms of Go identifiers (`Id` or `ID`).
+
+**Decision.** Declined (owner decision in [#131](https://github.com/mridang/openapi-generator-plus/issues/131)): there is no Go naming option. A Go-only option would change public identifiers and fork the naming rules from the other eleven (D40 to D46), and no caller has asked for it. The fixed list of upper-case initialisms (`URL`, `ID`, `HTTP`) stays.
+
+**Consequences.** To get other names, rename the schema or operation through the OpenAPI normaliser (the `RUN_SCRIPT` rule, set with `--openapi-normalizer`), which renames it in all twelve SDKs at once.
+
+## D198: No command-line client is generated
+
+**Context.** progenitor can generate a command-line program for an API from its build script (`Generator::cli`) ([docs/comparisons/progenitor.md](comparisons/progenitor.md), row "CLI and httpmock generators").
+
+**Decision.** Declined (owner decision in [#134](https://github.com/mridang/openapi-generator-plus/issues/134)): a command-line program is not a client SDK.
+
+**Consequences.** A caller who wants a command line builds one on top of the SDK. The mock half of the same row is covered by the client and API groups that can be replaced in tests (#122).
+
+## D199: No websocket upgrade operations
+
+**Context.** progenitor turns an operation marked with the Dropshot extension `x-dropshot-websocket` into a method that returns the upgraded connection ([docs/comparisons/progenitor.md](comparisons/progenitor.md), row "WebSocket").
+
+**Decision.** Declined (owner decision in [#134](https://github.com/mridang/openapi-generator-plus/issues/134)): the operation is driven by a vendor extension, which templates never read (root `AGENTS.md`), and a websocket client is not a feature that can be given the same shape in all twelve languages. The Dropshot pagination extension, declined in the same issue, is now only a hint the generator reads for D124.
+
+**Consequences.** Such an operation is generated as an ordinary HTTP call. Streamed responses go through the streaming methods of D118 to D122.
+
 ## D201: One client can be shared by every thread, task and process of a program
 
 **Decision.** A client instance, and the transport client under it, is safe to share: many calls running at once through one client each get the response to their own request, and nothing one call sets (its headers, its redirect count, its retry state, the response read off a pooled connection) reaches another. Build one client per configuration and reuse it; there is no need for a client per thread or per call. Per-call state lives in the call, the connection pool is the HTTP library's own thread-safe pool, and the shared mutable state that remains (the cached connection, the close flag, the token cache) is guarded. Java, Kotlin and C# share it across threads, Go across goroutines (its test suite runs under the race detector), Node.js and Dart across concurrent futures of one event loop, Rust across tasks of a multi-thread runtime (the client is `Send` and `Sync`), Swift across child tasks (the client is `Sendable`), Python and Ruby across threads, and Elixir across processes (the client is an immutable struct over a pooled Finch connection). PHP has no threads in its standard runtime and a call blocks until its response is read, so a PHP client serves its calls one after another; sharing it means reusing one client for every call of a worker.
@@ -626,6 +682,8 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 ### Left out on purpose
 
+* **Server generation, a command-line client and websocket upgrades (D195, D198, D199).** This project generates client SDKs only.
+* **ogen's own formats and Go-only options (D193, D194, D196, D197).** Unix time formats, sized and unsigned integer formats, extra Go struct tags and custom Go initialisms are not standard OpenAPI or would fork one SDK from the other eleven.
 * **Callbacks, webhooks, Link Objects, XML bodies and mutual TLS.** They need a design of their own and no caller has asked for them, so the generators ignore callbacks and links and the READMEs say so. The tracking issues are #53, #70, #78 and #90.
 * **SOCKS proxies.** Only `http://` and `https://` proxy URLs are accepted, and a `socks` URL fails when the client is built. The HTTP libraries underneath do not agree on SOCKS support, and a client that quietly ignored the setting would send traffic outside the proxy.
 * **Proxy settings on Swift for Linux.** `URLSession` in swift-corelibs-foundation does not implement the proxy dictionary, so the Swift client raises a `ConfigurationError` instead of ignoring the setting. Supporting it would mean replacing the transport.
@@ -637,9 +695,8 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 ### Deferred to an issue
 
-* **Streaming responses and uploads (#114).** The transport contract reads a whole response and sends a whole body in all twelve SDKs, so server-sent events, JSON Lines and very large files cannot be expressed. The shape has to be chosen once for all twelve, so nothing was built in one language first. Until then you can pass your own HTTP client.
-* **Error bodies decoded against the declared error schema (#117).** `errorBody` holds the parsed JSON, not a model. Typing it changes the `ApiError` generics in every SDK and needs a shared model in the generator.
-* **Classic `allOf` with a discriminator (#104), single-pass Go models (#107), a dependency audit (#105), compiled README examples (#111) and the Dart browser client (#115).** Each changes generated output in all or many languages and is waiting for its own change.
+* **Positional multipart parts (#69, D172) and typed tuples (#85, D188).** Each changes generated output in all twelve languages and is waiting for its own change.
+* **Minimum-runtime test runs for java, php, ruby, dart, go and swift (#111) and the Dart browser client (#115).** The README and SKILLS fences are compiled already; these runs extend the test setup and do not change the SDKs.
 
 ### Settled differences between languages
 
@@ -659,17 +716,10 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 Nothing below is decided. Each item is an open issue, and the list can change.
 
-* [#104](https://github.com/mridang/openapi-generator-plus/issues/104): support classic `allOf` inheritance with a discriminator in every SDK.
-* [#105](https://github.com/mridang/openapi-generator-plus/issues/105): run a vulnerability and unused-dependency audit on every generated SDK.
-* [#107](https://github.com/mridang/openapi-generator-plus/issues/107): decode Go models in a single pass.
-* [#111](https://github.com/mridang/openapi-generator-plus/issues/111): compile the README and `SKILLS.md` code fences and test the minimum supported runtimes.
-* [#114](https://github.com/mridang/openapi-generator-plus/issues/114): support streaming responses and uploads in the generated clients (built, decisions D118 to D122, D125 to D127).
+* [#69](https://github.com/mridang/openapi-generator-plus/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172).
+* [#85](https://github.com/mridang/openapi-generator-plus/issues/85): typed tuples for `prefixItems` (deferred by D188).
+* [#111](https://github.com/mridang/openapi-generator-plus/issues/111): test the minimum supported runtimes (the code fences are compiled already).
 * [#115](https://github.com/mridang/openapi-generator-plus/issues/115): cover the Dart browser client and derive the keyword lists from the toolchains.
-* [#117](https://github.com/mridang/openapi-generator-plus/issues/117): decode error bodies against the operation's declared error schema.
-* [#118](https://github.com/mridang/openapi-generator-plus/issues/118) and [#121](https://github.com/mridang/openapi-generator-plus/issues/121): compare the generated test suites of the twelve languages and close the gaps.
-* [#120](https://github.com/mridang/openapi-generator-plus/issues/120): build the generated documentation in every language as part of the specs.
-* [#122](https://github.com/mridang/openapi-generator-plus/issues/122): guard the public API surface of every SDK and stop internals from leaking (the guard is built, D180; the leaks it lists remain).
-* [#123](https://github.com/mridang/openapi-generator-plus/issues/123): generate a typed error hierarchy per status and per declared error schema.
-* [#124](https://github.com/mridang/openapi-generator-plus/issues/124): sweep the build, lint, format, test and docs logs of every SDK for warnings.
-* [#163](https://github.com/mridang/openapi-generator-plus/issues/163): generate a paged method for every paged operation (built, decisions D123, D124 and D128).
-* [#129](https://github.com/mridang/openapi-generator-plus/issues/129): re-check the audit leads that were deferred without an issue.
+* [#121](https://github.com/mridang/openapi-generator-plus/issues/121): harmonise the generated test suites of the twelve languages.
+* [#131](https://github.com/mridang/openapi-generator-plus/issues/131), [#134](https://github.com/mridang/openapi-generator-plus/issues/134) and [#153](https://github.com/mridang/openapi-generator-plus/issues/153): the comparisons with ogen, progenitor and swift-openapi-generator.
+* [#189](https://github.com/mridang/openapi-generator-plus/issues/189): keep every SDK portable to alternative targets (wasm, GraalVM, AOT, browser).
