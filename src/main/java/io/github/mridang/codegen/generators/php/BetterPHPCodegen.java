@@ -2634,6 +2634,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             addSiblingDefaultLiterals(model);
             modelMap.put("hasByteVars", model.vars.stream().anyMatch(
                     BetterPHPCodegen::holdsBytes));
+            /* A scalar int32 property is range-checked on decode (D210): PHP's int is
+             * 64-bit, so the 32-bit bound is not a type check the language makes. */
+            modelMap.put("hasInt32Vars", model.vars.stream().anyMatch(
+                    var -> var.isInteger && !var.isContainer && !var.isEnum && !var.isEnumRef));
             addCopyArguments(model);
             modelMap.put("hasPasswordVars", model.vars.stream().anyMatch(
                     var -> var.isPassword));
