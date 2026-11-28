@@ -20,23 +20,26 @@ PetstoreClient.Account: let username: String
 PetstoreClient.Account: var customMirror: Mirror { get }
 PetstoreClient.AddPetOptions: conforms to Swift.Sendable
 PetstoreClient.AddPetOptions: conforms to Swift.SendableMetatype
-PetstoreClient.AddPetOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.AddPetOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.AddPetOptions: let headers: [String: String]?
 PetstoreClient.AddPetOptions: let maxRetries: Int?
+PetstoreClient.AddPetOptions: let rawQuery: String?
 PetstoreClient.AddPetOptions: let timeout: Int?
 PetstoreClient.AddPetPhotosOptions: conforms to Swift.Sendable
 PetstoreClient.AddPetPhotosOptions: conforms to Swift.SendableMetatype
-PetstoreClient.AddPetPhotosOptions: init(files: [Data], metadata: PhotoMetadata, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.AddPetPhotosOptions: init(files: [Data], metadata: PhotoMetadata, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.AddPetPhotosOptions: let files: [Data]
 PetstoreClient.AddPetPhotosOptions: let headers: [String: String]?
 PetstoreClient.AddPetPhotosOptions: let maxRetries: Int?
 PetstoreClient.AddPetPhotosOptions: let metadata: PhotoMetadata
+PetstoreClient.AddPetPhotosOptions: let rawQuery: String?
 PetstoreClient.AddPetPhotosOptions: let timeout: Int?
 PetstoreClient.AddPetTreatmentOptions: conforms to Swift.Sendable
 PetstoreClient.AddPetTreatmentOptions: conforms to Swift.SendableMetatype
-PetstoreClient.AddPetTreatmentOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.AddPetTreatmentOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.AddPetTreatmentOptions: let headers: [String: String]?
 PetstoreClient.AddPetTreatmentOptions: let maxRetries: Int?
+PetstoreClient.AddPetTreatmentOptions: let rawQuery: String?
 PetstoreClient.AddPetTreatmentOptions: let timeout: Int?
 PetstoreClient.AdminBasicAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.AdminBasicAuthenticator: conforms to Swift.CustomDebugStringConvertible
@@ -205,11 +208,12 @@ PetstoreClient.ArchiveDigestAuthenticator: inherits from PetstoreClient.DigestAu
 PetstoreClient.ArchiveDigestAuthenticator: override convenience init(host: String, username: String? = nil, password: String? = nil) throws
 PetstoreClient.AttachPetFilesOptions: conforms to Swift.Sendable
 PetstoreClient.AttachPetFilesOptions: conforms to Swift.SendableMetatype
-PetstoreClient.AttachPetFilesOptions: init(file: Data, caption: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.AttachPetFilesOptions: init(file: Data, caption: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.AttachPetFilesOptions: let caption: String?
 PetstoreClient.AttachPetFilesOptions: let file: Data
 PetstoreClient.AttachPetFilesOptions: let headers: [String: String]?
 PetstoreClient.AttachPetFilesOptions: let maxRetries: Int?
+PetstoreClient.AttachPetFilesOptions: let rawQuery: String?
 PetstoreClient.AttachPetFilesOptions: let timeout: Int?
 PetstoreClient.AttachPetFilesRequest: conforms to Swift.Decodable
 PetstoreClient.AttachPetFilesRequest: conforms to Swift.Encodable
@@ -512,6 +516,7 @@ PetstoreClient.ConfigurationError: case invalidArgument(String)
 PetstoreClient.ConfigurationError: case invalidCACertificate(String)
 PetstoreClient.ConfigurationError: case invalidMaxResponseBytes(Int)
 PetstoreClient.ConfigurationError: case invalidProxy(String)
+PetstoreClient.ConfigurationError: case invalidRawQuery
 PetstoreClient.ConfigurationError: case invalidRequestBody(String)
 PetstoreClient.ConfigurationError: case invalidServerVariable(variable: String, value: String, allowed: [String])
 PetstoreClient.ConfigurationError: case invalidState(String)
@@ -544,9 +549,10 @@ PetstoreClient.Counters: let additionalProperties: [String: Int]
 PetstoreClient.Counters: let label: String?
 PetstoreClient.CreateAccountOptions: conforms to Swift.Sendable
 PetstoreClient.CreateAccountOptions: conforms to Swift.SendableMetatype
-PetstoreClient.CreateAccountOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.CreateAccountOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.CreateAccountOptions: let headers: [String: String]?
 PetstoreClient.CreateAccountOptions: let maxRetries: Int?
+PetstoreClient.CreateAccountOptions: let rawQuery: String?
 PetstoreClient.CreateAccountOptions: let timeout: Int?
 PetstoreClient.DefaultApiClient: conforms to PetstoreClient.ApiClient
 PetstoreClient.DefaultApiClient: conforms to Swift.Sendable
@@ -594,16 +600,18 @@ PetstoreClient.DefaultsModeEnum: init?(rawValue: String)
 PetstoreClient.DefaultsModeEnum: var description: String { get }
 PetstoreClient.DeleteOrderOptions: conforms to Swift.Sendable
 PetstoreClient.DeleteOrderOptions: conforms to Swift.SendableMetatype
-PetstoreClient.DeleteOrderOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.DeleteOrderOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.DeleteOrderOptions: let headers: [String: String]?
 PetstoreClient.DeleteOrderOptions: let maxRetries: Int?
+PetstoreClient.DeleteOrderOptions: let rawQuery: String?
 PetstoreClient.DeleteOrderOptions: let timeout: Int?
 PetstoreClient.DeletePetOptions: conforms to Swift.Sendable
 PetstoreClient.DeletePetOptions: conforms to Swift.SendableMetatype
-PetstoreClient.DeletePetOptions: init(apiKey: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.DeletePetOptions: init(apiKey: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.DeletePetOptions: let apiKey: String?
 PetstoreClient.DeletePetOptions: let headers: [String: String]?
 PetstoreClient.DeletePetOptions: let maxRetries: Int?
+PetstoreClient.DeletePetOptions: let rawQuery: String?
 PetstoreClient.DeletePetOptions: let timeout: Int?
 PetstoreClient.Department: @Indirect var lead: Employee? { get set }
 PetstoreClient.Department: conforms to Swift.Decodable
@@ -652,9 +660,10 @@ PetstoreClient.DigestAuthenticator: var debugDescription: String { get }
 PetstoreClient.DigestAuthenticator: var description: String { get }
 PetstoreClient.DownloadPetDocumentOptions: conforms to Swift.Sendable
 PetstoreClient.DownloadPetDocumentOptions: conforms to Swift.SendableMetatype
-PetstoreClient.DownloadPetDocumentOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.DownloadPetDocumentOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.DownloadPetDocumentOptions: let headers: [String: String]?
 PetstoreClient.DownloadPetDocumentOptions: let maxRetries: Int?
+PetstoreClient.DownloadPetDocumentOptions: let rawQuery: String?
 PetstoreClient.DownloadPetDocumentOptions: let timeout: Int?
 PetstoreClient.DryFood: conforms to Swift.Decodable
 PetstoreClient.DryFood: conforms to Swift.Encodable
@@ -721,24 +730,27 @@ PetstoreClient.Employee: init(name: String, department: Department? = nil)
 PetstoreClient.Employee: let name: String
 PetstoreClient.ExportOrdersOptions: conforms to Swift.Sendable
 PetstoreClient.ExportOrdersOptions: conforms to Swift.SendableMetatype
-PetstoreClient.ExportOrdersOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ExportOrdersOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ExportOrdersOptions: let headers: [String: String]?
 PetstoreClient.ExportOrdersOptions: let maxRetries: Int?
+PetstoreClient.ExportOrdersOptions: let rawQuery: String?
 PetstoreClient.ExportOrdersOptions: let timeout: Int?
 PetstoreClient.FindPetsBornOnOptions: conforms to Swift.Sendable
 PetstoreClient.FindPetsBornOnOptions: conforms to Swift.SendableMetatype
-PetstoreClient.FindPetsBornOnOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.FindPetsBornOnOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.FindPetsBornOnOptions: let headers: [String: String]?
 PetstoreClient.FindPetsBornOnOptions: let maxRetries: Int?
+PetstoreClient.FindPetsBornOnOptions: let rawQuery: String?
 PetstoreClient.FindPetsBornOnOptions: let timeout: Int?
 PetstoreClient.FindPetsByStatusOptions: conforms to Swift.Sendable
 PetstoreClient.FindPetsByStatusOptions: conforms to Swift.SendableMetatype
-PetstoreClient.FindPetsByStatusOptions: init(status: String? = nil, filter: [String: String]? = nil, bornAfter: String? = nil, n2ndPage: Int? = nil, reportDate: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.FindPetsByStatusOptions: init(status: String? = nil, filter: [String: String]? = nil, bornAfter: String? = nil, n2ndPage: Int? = nil, reportDate: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.FindPetsByStatusOptions: let bornAfter: String?
 PetstoreClient.FindPetsByStatusOptions: let filter: [String: String]?
 PetstoreClient.FindPetsByStatusOptions: let headers: [String: String]?
 PetstoreClient.FindPetsByStatusOptions: let maxRetries: Int?
 PetstoreClient.FindPetsByStatusOptions: let n2ndPage: Int?
+PetstoreClient.FindPetsByStatusOptions: let rawQuery: String?
 PetstoreClient.FindPetsByStatusOptions: let reportDate: String?
 PetstoreClient.FindPetsByStatusOptions: let status: String?
 PetstoreClient.FindPetsByStatusOptions: let timeout: Int?
@@ -770,35 +782,40 @@ PetstoreClient.GatewayTimeoutError: inherits from PetstoreClient.ServerError
 PetstoreClient.GatewayTimeoutError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.GetAuditTrailOptions: conforms to Swift.Sendable
 PetstoreClient.GetAuditTrailOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetAuditTrailOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetAuditTrailOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetAuditTrailOptions: let headers: [String: String]?
 PetstoreClient.GetAuditTrailOptions: let maxRetries: Int?
+PetstoreClient.GetAuditTrailOptions: let rawQuery: String?
 PetstoreClient.GetAuditTrailOptions: let timeout: Int?
 PetstoreClient.GetBySwatchOptions: conforms to Swift.Sendable
 PetstoreClient.GetBySwatchOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetBySwatchOptions: init(querySwatch: Swatch? = nil, preferredSwatch: Swatch? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetBySwatchOptions: init(querySwatch: Swatch? = nil, preferredSwatch: Swatch? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetBySwatchOptions: let headers: [String: String]?
 PetstoreClient.GetBySwatchOptions: let maxRetries: Int?
 PetstoreClient.GetBySwatchOptions: let preferredSwatch: Swatch?
 PetstoreClient.GetBySwatchOptions: let querySwatch: Swatch?
+PetstoreClient.GetBySwatchOptions: let rawQuery: String?
 PetstoreClient.GetBySwatchOptions: let timeout: Int?
 PetstoreClient.GetDefaultsOptions: conforms to Swift.Sendable
 PetstoreClient.GetDefaultsOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetDefaultsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetDefaultsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetDefaultsOptions: let headers: [String: String]?
 PetstoreClient.GetDefaultsOptions: let maxRetries: Int?
+PetstoreClient.GetDefaultsOptions: let rawQuery: String?
 PetstoreClient.GetDefaultsOptions: let timeout: Int?
 PetstoreClient.GetDepartmentOptions: conforms to Swift.Sendable
 PetstoreClient.GetDepartmentOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetDepartmentOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetDepartmentOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetDepartmentOptions: let headers: [String: String]?
 PetstoreClient.GetDepartmentOptions: let maxRetries: Int?
+PetstoreClient.GetDepartmentOptions: let rawQuery: String?
 PetstoreClient.GetDepartmentOptions: let timeout: Int?
 PetstoreClient.GetExternalPetInfoOptions: conforms to Swift.Sendable
 PetstoreClient.GetExternalPetInfoOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetExternalPetInfoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetExternalPetInfoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetExternalPetInfoOptions: let headers: [String: String]?
 PetstoreClient.GetExternalPetInfoOptions: let maxRetries: Int?
+PetstoreClient.GetExternalPetInfoOptions: let rawQuery: String?
 PetstoreClient.GetExternalPetInfoOptions: let timeout: Int?
 PetstoreClient.GetExternalPetInfoServer: func getUrl() -> String
 PetstoreClient.GetExternalPetInfoServerServer0: conforms to PetstoreClient.GetExternalPetInfoServer
@@ -806,39 +823,45 @@ PetstoreClient.GetExternalPetInfoServerServer0: func getUrl() -> String
 PetstoreClient.GetExternalPetInfoServerServer0: init()
 PetstoreClient.GetFallbackOptions: conforms to Swift.Sendable
 PetstoreClient.GetFallbackOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetFallbackOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetFallbackOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetFallbackOptions: let headers: [String: String]?
 PetstoreClient.GetFallbackOptions: let maxRetries: Int?
+PetstoreClient.GetFallbackOptions: let rawQuery: String?
 PetstoreClient.GetFallbackOptions: let timeout: Int?
 PetstoreClient.GetGroupedCategoriesOptions: conforms to Swift.Sendable
 PetstoreClient.GetGroupedCategoriesOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetGroupedCategoriesOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetGroupedCategoriesOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetGroupedCategoriesOptions: let headers: [String: String]?
 PetstoreClient.GetGroupedCategoriesOptions: let maxRetries: Int?
+PetstoreClient.GetGroupedCategoriesOptions: let rawQuery: String?
 PetstoreClient.GetGroupedCategoriesOptions: let timeout: Int?
 PetstoreClient.GetInventoryOptions: conforms to Swift.Sendable
 PetstoreClient.GetInventoryOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetInventoryOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetInventoryOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetInventoryOptions: let headers: [String: String]?
 PetstoreClient.GetInventoryOptions: let maxRetries: Int?
+PetstoreClient.GetInventoryOptions: let rawQuery: String?
 PetstoreClient.GetInventoryOptions: let timeout: Int?
 PetstoreClient.GetMatrixOptions: conforms to Swift.Sendable
 PetstoreClient.GetMatrixOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetMatrixOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetMatrixOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetMatrixOptions: let headers: [String: String]?
 PetstoreClient.GetMatrixOptions: let maxRetries: Int?
+PetstoreClient.GetMatrixOptions: let rawQuery: String?
 PetstoreClient.GetMatrixOptions: let timeout: Int?
 PetstoreClient.GetMemberOptions: conforms to Swift.Sendable
 PetstoreClient.GetMemberOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetMemberOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetMemberOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetMemberOptions: let headers: [String: String]?
 PetstoreClient.GetMemberOptions: let maxRetries: Int?
+PetstoreClient.GetMemberOptions: let rawQuery: String?
 PetstoreClient.GetMemberOptions: let timeout: Int?
 PetstoreClient.GetMemoOptions: conforms to Swift.Sendable
 PetstoreClient.GetMemoOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetMemoOptions: let headers: [String: String]?
 PetstoreClient.GetMemoOptions: let maxRetries: Int?
+PetstoreClient.GetMemoOptions: let rawQuery: String?
 PetstoreClient.GetMemoOptions: let timeout: Int?
 PetstoreClient.GetMemoResponseHeaders: conforms to Swift.Sendable
 PetstoreClient.GetMemoResponseHeaders: conforms to Swift.SendableMetatype
@@ -852,9 +875,10 @@ PetstoreClient.GetMemoServerMemos: func getUrl() -> String
 PetstoreClient.GetMemoServerMemos: init()
 PetstoreClient.GetMultiServerPetInfoOptions: conforms to Swift.Sendable
 PetstoreClient.GetMultiServerPetInfoOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetMultiServerPetInfoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetMultiServerPetInfoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetMultiServerPetInfoOptions: let headers: [String: String]?
 PetstoreClient.GetMultiServerPetInfoOptions: let maxRetries: Int?
+PetstoreClient.GetMultiServerPetInfoOptions: let rawQuery: String?
 PetstoreClient.GetMultiServerPetInfoOptions: let timeout: Int?
 PetstoreClient.GetMultiServerPetInfoServer: func getUrl() -> String
 PetstoreClient.GetMultiServerPetInfoServerChannel: case A_B
@@ -890,49 +914,56 @@ PetstoreClient.GetMultiServerPetInfoServerRegionalRegion: conforms to Swift.RawR
 PetstoreClient.GetMultiServerPetInfoServerRegionalRegion: init?(rawValue: String)
 PetstoreClient.GetNativeAmountOptions: conforms to Swift.Sendable
 PetstoreClient.GetNativeAmountOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetNativeAmountOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetNativeAmountOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetNativeAmountOptions: let headers: [String: String]?
 PetstoreClient.GetNativeAmountOptions: let maxRetries: Int?
+PetstoreClient.GetNativeAmountOptions: let rawQuery: String?
 PetstoreClient.GetNativeAmountOptions: let timeout: Int?
 PetstoreClient.GetNativeValuesOptions: conforms to Swift.Sendable
 PetstoreClient.GetNativeValuesOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetNativeValuesOptions: init(address4: String? = nil, delay: Duration? = nil, amount: Decimal? = nil, xAddress6: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetNativeValuesOptions: init(address4: String? = nil, delay: Duration? = nil, amount: Decimal? = nil, xAddress6: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetNativeValuesOptions: let address4: String?
 PetstoreClient.GetNativeValuesOptions: let amount: Decimal?
 PetstoreClient.GetNativeValuesOptions: let delay: Duration?
 PetstoreClient.GetNativeValuesOptions: let headers: [String: String]?
 PetstoreClient.GetNativeValuesOptions: let maxRetries: Int?
+PetstoreClient.GetNativeValuesOptions: let rawQuery: String?
 PetstoreClient.GetNativeValuesOptions: let timeout: Int?
 PetstoreClient.GetNativeValuesOptions: let xAddress6: String?
 PetstoreClient.GetOrderByIdOptions: conforms to Swift.Sendable
 PetstoreClient.GetOrderByIdOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetOrderByIdOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetOrderByIdOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetOrderByIdOptions: let headers: [String: String]?
 PetstoreClient.GetOrderByIdOptions: let maxRetries: Int?
+PetstoreClient.GetOrderByIdOptions: let rawQuery: String?
 PetstoreClient.GetOrderByIdOptions: let timeout: Int?
 PetstoreClient.GetOrderByTrackingIdOptions: conforms to Swift.Sendable
 PetstoreClient.GetOrderByTrackingIdOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetOrderByTrackingIdOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetOrderByTrackingIdOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetOrderByTrackingIdOptions: let headers: [String: String]?
 PetstoreClient.GetOrderByTrackingIdOptions: let maxRetries: Int?
+PetstoreClient.GetOrderByTrackingIdOptions: let rawQuery: String?
 PetstoreClient.GetOrderByTrackingIdOptions: let timeout: Int?
 PetstoreClient.GetPetAvatarOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetAvatarOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetAvatarOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetPetAvatarOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetAvatarOptions: let headers: [String: String]?
 PetstoreClient.GetPetAvatarOptions: let maxRetries: Int?
+PetstoreClient.GetPetAvatarOptions: let rawQuery: String?
 PetstoreClient.GetPetAvatarOptions: let timeout: Int?
 PetstoreClient.GetPetAvatarThumbnailOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetAvatarThumbnailOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetAvatarThumbnailOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetPetAvatarThumbnailOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetAvatarThumbnailOptions: let headers: [String: String]?
 PetstoreClient.GetPetAvatarThumbnailOptions: let maxRetries: Int?
+PetstoreClient.GetPetAvatarThumbnailOptions: let rawQuery: String?
 PetstoreClient.GetPetAvatarThumbnailOptions: let timeout: Int?
 PetstoreClient.GetPetByIdOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetByIdOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetByIdOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetPetByIdOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetByIdOptions: let headers: [String: String]?
 PetstoreClient.GetPetByIdOptions: let maxRetries: Int?
+PetstoreClient.GetPetByIdOptions: let rawQuery: String?
 PetstoreClient.GetPetByIdOptions: let timeout: Int?
 PetstoreClient.GetPetByIdServer: func getUrl() -> String
 PetstoreClient.GetPetByIdServerCDNBackedReadEndpointForPetDetails: conforms to PetstoreClient.GetPetByIdServer
@@ -940,43 +971,48 @@ PetstoreClient.GetPetByIdServerCDNBackedReadEndpointForPetDetails: func getUrl()
 PetstoreClient.GetPetByIdServerCDNBackedReadEndpointForPetDetails: init()
 PetstoreClient.GetPetByNameOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetByNameOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetByNameOptions: init(category: String, xCorrelationId: String, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetPetByNameOptions: init(category: String, xCorrelationId: String, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetByNameOptions: let category: String
 PetstoreClient.GetPetByNameOptions: let headers: [String: String]?
 PetstoreClient.GetPetByNameOptions: let maxRetries: Int?
+PetstoreClient.GetPetByNameOptions: let rawQuery: String?
 PetstoreClient.GetPetByNameOptions: let timeout: Int?
 PetstoreClient.GetPetByNameOptions: let xCorrelationId: String
 PetstoreClient.GetPetByNoteOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetByNoteOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetByNoteOptions: init(note: String?, rank: Int64?, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetPetByNoteOptions: init(note: String?, rank: Int64?, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetByNoteOptions: let headers: [String: String]?
 PetstoreClient.GetPetByNoteOptions: let maxRetries: Int?
 PetstoreClient.GetPetByNoteOptions: let note: String?
 PetstoreClient.GetPetByNoteOptions: let rank: Int64?
+PetstoreClient.GetPetByNoteOptions: let rawQuery: String?
 PetstoreClient.GetPetByNoteOptions: let timeout: Int?
 PetstoreClient.GetPetPassportOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetPassportOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetPassportOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetPetPassportOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetPassportOptions: let headers: [String: String]?
 PetstoreClient.GetPetPassportOptions: let maxRetries: Int?
+PetstoreClient.GetPetPassportOptions: let rawQuery: String?
 PetstoreClient.GetPetPassportOptions: let timeout: Int?
 PetstoreClient.GetPetPhotoOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetPhotoOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetPhotoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetPetPhotoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetPhotoOptions: let headers: [String: String]?
 PetstoreClient.GetPetPhotoOptions: let maxRetries: Int?
+PetstoreClient.GetPetPhotoOptions: let rawQuery: String?
 PetstoreClient.GetPetPhotoOptions: let timeout: Int?
 PetstoreClient.GetPetSummaryOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetSummaryOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetSummaryOptions: init(session: String, days: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetPetSummaryOptions: init(session: String, days: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetSummaryOptions: let days: [String]?
 PetstoreClient.GetPetSummaryOptions: let headers: [String: String]?
 PetstoreClient.GetPetSummaryOptions: let maxRetries: Int?
+PetstoreClient.GetPetSummaryOptions: let rawQuery: String?
 PetstoreClient.GetPetSummaryOptions: let session: String
 PetstoreClient.GetPetSummaryOptions: let timeout: Int?
 PetstoreClient.GetPetTagOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetTagOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetTagOptions: init(colors: [String]? = nil, sizes: [String]? = nil, filter: String? = nil, revision: String? = nil, criteria: PetCriteria? = nil, criteriaCsv: PetCriteria? = nil, criteriaDeep: PetCriteria? = nil, fingerprint: Data? = nil, xCriteria: PetCriteria? = nil, xFingerprint: Data? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetPetTagOptions: init(colors: [String]? = nil, sizes: [String]? = nil, filter: String? = nil, revision: String? = nil, criteria: PetCriteria? = nil, criteriaCsv: PetCriteria? = nil, criteriaDeep: PetCriteria? = nil, fingerprint: Data? = nil, xCriteria: PetCriteria? = nil, xFingerprint: Data? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetPetTagOptions: let colors: [String]?
 PetstoreClient.GetPetTagOptions: let criteria: PetCriteria?
 PetstoreClient.GetPetTagOptions: let criteriaCsv: PetCriteria?
@@ -985,6 +1021,7 @@ PetstoreClient.GetPetTagOptions: let filter: String?
 PetstoreClient.GetPetTagOptions: let fingerprint: Data?
 PetstoreClient.GetPetTagOptions: let headers: [String: String]?
 PetstoreClient.GetPetTagOptions: let maxRetries: Int?
+PetstoreClient.GetPetTagOptions: let rawQuery: String?
 PetstoreClient.GetPetTagOptions: let revision: String?
 PetstoreClient.GetPetTagOptions: let sizes: [String]?
 PetstoreClient.GetPetTagOptions: let timeout: Int?
@@ -992,21 +1029,24 @@ PetstoreClient.GetPetTagOptions: let xCriteria: PetCriteria?
 PetstoreClient.GetPetTagOptions: let xFingerprint: Data?
 PetstoreClient.GetProjectOptions: conforms to Swift.Sendable
 PetstoreClient.GetProjectOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetProjectOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetProjectOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetProjectOptions: let headers: [String: String]?
 PetstoreClient.GetProjectOptions: let maxRetries: Int?
+PetstoreClient.GetProjectOptions: let rawQuery: String?
 PetstoreClient.GetProjectOptions: let timeout: Int?
 PetstoreClient.GetRangeOptions: conforms to Swift.Sendable
 PetstoreClient.GetRangeOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetRangeOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetRangeOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetRangeOptions: let headers: [String: String]?
 PetstoreClient.GetRangeOptions: let maxRetries: Int?
+PetstoreClient.GetRangeOptions: let rawQuery: String?
 PetstoreClient.GetRangeOptions: let timeout: Int?
 PetstoreClient.GetStagingPetInfoOptions: conforms to Swift.Sendable
 PetstoreClient.GetStagingPetInfoOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetStagingPetInfoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetStagingPetInfoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetStagingPetInfoOptions: let headers: [String: String]?
 PetstoreClient.GetStagingPetInfoOptions: let maxRetries: Int?
+PetstoreClient.GetStagingPetInfoOptions: let rawQuery: String?
 PetstoreClient.GetStagingPetInfoOptions: let timeout: Int?
 PetstoreClient.GetStagingPetInfoServer: func getUrl() -> String
 PetstoreClient.GetStagingPetInfoServerEnvironment: case SANDBOX
@@ -1028,40 +1068,46 @@ PetstoreClient.GetStagingPetInfoServerVersion: conforms to Swift.RawRepresentabl
 PetstoreClient.GetStagingPetInfoServerVersion: init?(rawValue: String)
 PetstoreClient.GetStockItemOptions: conforms to Swift.Sendable
 PetstoreClient.GetStockItemOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetStockItemOptions: init(asOf: Date? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetStockItemOptions: init(asOf: Date? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetStockItemOptions: let asOf: Date?
 PetstoreClient.GetStockItemOptions: let headers: [String: String]?
 PetstoreClient.GetStockItemOptions: let maxRetries: Int?
+PetstoreClient.GetStockItemOptions: let rawQuery: String?
 PetstoreClient.GetStockItemOptions: let timeout: Int?
 PetstoreClient.GetSwatchGroupsOptions: conforms to Swift.Sendable
 PetstoreClient.GetSwatchGroupsOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetSwatchGroupsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetSwatchGroupsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetSwatchGroupsOptions: let headers: [String: String]?
 PetstoreClient.GetSwatchGroupsOptions: let maxRetries: Int?
+PetstoreClient.GetSwatchGroupsOptions: let rawQuery: String?
 PetstoreClient.GetSwatchGroupsOptions: let timeout: Int?
 PetstoreClient.GetSwatchOptions: conforms to Swift.Sendable
 PetstoreClient.GetSwatchOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetSwatchOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetSwatchOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetSwatchOptions: let headers: [String: String]?
 PetstoreClient.GetSwatchOptions: let maxRetries: Int?
+PetstoreClient.GetSwatchOptions: let rawQuery: String?
 PetstoreClient.GetSwatchOptions: let timeout: Int?
 PetstoreClient.GetTimestampGroupsOptions: conforms to Swift.Sendable
 PetstoreClient.GetTimestampGroupsOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetTimestampGroupsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetTimestampGroupsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetTimestampGroupsOptions: let headers: [String: String]?
 PetstoreClient.GetTimestampGroupsOptions: let maxRetries: Int?
+PetstoreClient.GetTimestampGroupsOptions: let rawQuery: String?
 PetstoreClient.GetTimestampGroupsOptions: let timeout: Int?
 PetstoreClient.GetTreeOptions: conforms to Swift.Sendable
 PetstoreClient.GetTreeOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetTreeOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetTreeOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetTreeOptions: let headers: [String: String]?
 PetstoreClient.GetTreeOptions: let maxRetries: Int?
+PetstoreClient.GetTreeOptions: let rawQuery: String?
 PetstoreClient.GetTreeOptions: let timeout: Int?
 PetstoreClient.GetUpstreamOptions: conforms to Swift.Sendable
 PetstoreClient.GetUpstreamOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetUpstreamOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.GetUpstreamOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.GetUpstreamOptions: let headers: [String: String]?
 PetstoreClient.GetUpstreamOptions: let maxRetries: Int?
+PetstoreClient.GetUpstreamOptions: let rawQuery: String?
 PetstoreClient.GetUpstreamOptions: let timeout: Int?
 PetstoreClient.GoneError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.GoneError: conforms to PetstoreClient.OpenAPIError
@@ -1072,9 +1118,10 @@ PetstoreClient.GoneError: inherits from PetstoreClient.ClientError
 PetstoreClient.GoneError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.HeadMemoOptions: conforms to Swift.Sendable
 PetstoreClient.HeadMemoOptions: conforms to Swift.SendableMetatype
-PetstoreClient.HeadMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.HeadMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.HeadMemoOptions: let headers: [String: String]?
 PetstoreClient.HeadMemoOptions: let maxRetries: Int?
+PetstoreClient.HeadMemoOptions: let rawQuery: String?
 PetstoreClient.HeadMemoOptions: let timeout: Int?
 PetstoreClient.HeadMemoResponseHeaders: conforms to Swift.Sendable
 PetstoreClient.HeadMemoResponseHeaders: conforms to Swift.SendableMetatype
@@ -1164,40 +1211,45 @@ PetstoreClient.Letter: let kind: String
 PetstoreClient.Letter: let pages: Int?
 PetstoreClient.ListNativeAmountsOptions: conforms to Swift.Sendable
 PetstoreClient.ListNativeAmountsOptions: conforms to Swift.SendableMetatype
-PetstoreClient.ListNativeAmountsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListNativeAmountsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListNativeAmountsOptions: let headers: [String: String]?
 PetstoreClient.ListNativeAmountsOptions: let maxRetries: Int?
+PetstoreClient.ListNativeAmountsOptions: let rawQuery: String?
 PetstoreClient.ListNativeAmountsOptions: let timeout: Int?
 PetstoreClient.ListPetArchiveOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetArchiveOptions: conforms to Swift.SendableMetatype
-PetstoreClient.ListPetArchiveOptions: init(cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetArchiveOptions: init(cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetArchiveOptions: let cursor: String?
 PetstoreClient.ListPetArchiveOptions: let headers: [String: String]?
 PetstoreClient.ListPetArchiveOptions: let maxRetries: Int?
+PetstoreClient.ListPetArchiveOptions: let rawQuery: String?
 PetstoreClient.ListPetArchiveOptions: let timeout: Int?
 PetstoreClient.ListPetCatalogOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetCatalogOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ListPetCatalogOptions: func withCursor(_: String) -> ListPetCatalogOptions
-PetstoreClient.ListPetCatalogOptions: init(limit: Int? = nil, cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetCatalogOptions: init(limit: Int? = nil, cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetCatalogOptions: let cursor: String?
 PetstoreClient.ListPetCatalogOptions: let headers: [String: String]?
 PetstoreClient.ListPetCatalogOptions: let limit: Int?
 PetstoreClient.ListPetCatalogOptions: let maxRetries: Int?
+PetstoreClient.ListPetCatalogOptions: let rawQuery: String?
 PetstoreClient.ListPetCatalogOptions: let timeout: Int?
 PetstoreClient.ListPetEventsOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetEventsOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ListPetEventsOptions: func withCursor(_: String) -> ListPetEventsOptions
-PetstoreClient.ListPetEventsOptions: init(since: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetEventsOptions: init(since: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetEventsOptions: let headers: [String: String]?
 PetstoreClient.ListPetEventsOptions: let maxRetries: Int?
+PetstoreClient.ListPetEventsOptions: let rawQuery: String?
 PetstoreClient.ListPetEventsOptions: let since: String?
 PetstoreClient.ListPetEventsOptions: let timeout: Int?
 PetstoreClient.ListPetFeedOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetFeedOptions: conforms to Swift.SendableMetatype
-PetstoreClient.ListPetFeedOptions: init(limit: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetFeedOptions: init(limit: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetFeedOptions: let headers: [String: String]?
 PetstoreClient.ListPetFeedOptions: let limit: Int?
 PetstoreClient.ListPetFeedOptions: let maxRetries: Int?
+PetstoreClient.ListPetFeedOptions: let rawQuery: String?
 PetstoreClient.ListPetFeedOptions: let timeout: Int?
 PetstoreClient.ListPetFeedResponseHeaders: conforms to Swift.Sendable
 PetstoreClient.ListPetFeedResponseHeaders: conforms to Swift.SendableMetatype
@@ -1205,51 +1257,57 @@ PetstoreClient.ListPetFeedResponseHeaders: let link: String?
 PetstoreClient.ListPetFeedResponseHeaders: static func from(_: [String: String]) throws -> ListPetFeedResponseHeaders
 PetstoreClient.ListPetMatchesOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetMatchesOptions: conforms to Swift.SendableMetatype
-PetstoreClient.ListPetMatchesOptions: init(cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetMatchesOptions: init(cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetMatchesOptions: let cursor: String?
 PetstoreClient.ListPetMatchesOptions: let headers: [String: String]?
 PetstoreClient.ListPetMatchesOptions: let maxRetries: Int?
+PetstoreClient.ListPetMatchesOptions: let rawQuery: String?
 PetstoreClient.ListPetMatchesOptions: let timeout: Int?
 PetstoreClient.ListPetNextUrlOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetNextUrlOptions: conforms to Swift.SendableMetatype
-PetstoreClient.ListPetNextUrlOptions: init(limit: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetNextUrlOptions: init(limit: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetNextUrlOptions: let headers: [String: String]?
 PetstoreClient.ListPetNextUrlOptions: let limit: Int?
 PetstoreClient.ListPetNextUrlOptions: let maxRetries: Int?
+PetstoreClient.ListPetNextUrlOptions: let rawQuery: String?
 PetstoreClient.ListPetNextUrlOptions: let timeout: Int?
 PetstoreClient.ListPetNotesOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetNotesOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ListPetNotesOptions: func withCursor(_: String) -> ListPetNotesOptions
-PetstoreClient.ListPetNotesOptions: init(pos: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetNotesOptions: init(pos: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetNotesOptions: let headers: [String: String]?
 PetstoreClient.ListPetNotesOptions: let maxRetries: Int?
 PetstoreClient.ListPetNotesOptions: let pos: String?
+PetstoreClient.ListPetNotesOptions: let rawQuery: String?
 PetstoreClient.ListPetNotesOptions: let timeout: Int?
 PetstoreClient.ListPetOffsetsOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetOffsetsOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ListPetOffsetsOptions: func withCursor(_: Int) -> ListPetOffsetsOptions
-PetstoreClient.ListPetOffsetsOptions: init(offset: Int? = nil, limit: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetOffsetsOptions: init(offset: Int? = nil, limit: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetOffsetsOptions: let headers: [String: String]?
 PetstoreClient.ListPetOffsetsOptions: let limit: Int?
 PetstoreClient.ListPetOffsetsOptions: let maxRetries: Int?
 PetstoreClient.ListPetOffsetsOptions: let offset: Int?
+PetstoreClient.ListPetOffsetsOptions: let rawQuery: String?
 PetstoreClient.ListPetOffsetsOptions: let timeout: Int?
 PetstoreClient.ListPetPageNumbersOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetPageNumbersOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ListPetPageNumbersOptions: func withCursor(_: Int) -> ListPetPageNumbersOptions
-PetstoreClient.ListPetPageNumbersOptions: init(page: Int? = nil, perPage: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetPageNumbersOptions: init(page: Int? = nil, perPage: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetPageNumbersOptions: let headers: [String: String]?
 PetstoreClient.ListPetPageNumbersOptions: let maxRetries: Int?
 PetstoreClient.ListPetPageNumbersOptions: let page: Int?
 PetstoreClient.ListPetPageNumbersOptions: let perPage: Int?
+PetstoreClient.ListPetPageNumbersOptions: let rawQuery: String?
 PetstoreClient.ListPetPageNumbersOptions: let timeout: Int?
 PetstoreClient.ListPetsAfterOptions: conforms to Swift.Sendable
 PetstoreClient.ListPetsAfterOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ListPetsAfterOptions: func withCursor(_: String) -> ListPetsAfterOptions
-PetstoreClient.ListPetsAfterOptions: init(startingAfter: String? = nil, limit: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ListPetsAfterOptions: init(startingAfter: String? = nil, limit: Int? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ListPetsAfterOptions: let headers: [String: String]?
 PetstoreClient.ListPetsAfterOptions: let limit: Int?
 PetstoreClient.ListPetsAfterOptions: let maxRetries: Int?
+PetstoreClient.ListPetsAfterOptions: let rawQuery: String?
 PetstoreClient.ListPetsAfterOptions: let startingAfter: String?
 PetstoreClient.ListPetsAfterOptions: let timeout: Int?
 PetstoreClient.LockedError: conforms to FoundationEssentials.LocalizedError
@@ -1578,9 +1636,10 @@ PetstoreClient.OpenIdConnectAuthenticator: var debugDescription: String { get }
 PetstoreClient.OpenIdConnectAuthenticator: var description: String { get }
 PetstoreClient.OptionsMemoOptions: conforms to Swift.Sendable
 PetstoreClient.OptionsMemoOptions: conforms to Swift.SendableMetatype
-PetstoreClient.OptionsMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.OptionsMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.OptionsMemoOptions: let headers: [String: String]?
 PetstoreClient.OptionsMemoOptions: let maxRetries: Int?
+PetstoreClient.OptionsMemoOptions: let rawQuery: String?
 PetstoreClient.OptionsMemoOptions: let timeout: Int?
 PetstoreClient.OptionsMemoResponseHeaders: conforms to Swift.Sendable
 PetstoreClient.OptionsMemoResponseHeaders: conforms to Swift.SendableMetatype
@@ -1697,9 +1756,10 @@ PetstoreClient.Parcel: var isLetter: Bool { get }
 PetstoreClient.Parcel: var isPacket: Bool { get }
 PetstoreClient.PatchMemoOptions: conforms to Swift.Sendable
 PetstoreClient.PatchMemoOptions: conforms to Swift.SendableMetatype
-PetstoreClient.PatchMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.PatchMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.PatchMemoOptions: let headers: [String: String]?
 PetstoreClient.PatchMemoOptions: let maxRetries: Int?
+PetstoreClient.PatchMemoOptions: let rawQuery: String?
 PetstoreClient.PatchMemoOptions: let timeout: Int?
 PetstoreClient.PatchMemoResponseHeaders: conforms to Swift.Sendable
 PetstoreClient.PatchMemoResponseHeaders: conforms to Swift.SendableMetatype
@@ -2264,9 +2324,10 @@ PetstoreClient.PhotoMetadataLocation: let lat: Double?
 PetstoreClient.PhotoMetadataLocation: let lng: Double?
 PetstoreClient.PlaceOrderOptions: conforms to Swift.Sendable
 PetstoreClient.PlaceOrderOptions: conforms to Swift.SendableMetatype
-PetstoreClient.PlaceOrderOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.PlaceOrderOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.PlaceOrderOptions: let headers: [String: String]?
 PetstoreClient.PlaceOrderOptions: let maxRetries: Int?
+PetstoreClient.PlaceOrderOptions: let rawQuery: String?
 PetstoreClient.PlaceOrderOptions: let timeout: Int?
 PetstoreClient.Priority: case number1
 PetstoreClient.Priority: case number2
@@ -2493,9 +2554,10 @@ PetstoreClient.ReservationReceipt: let expiresAt: Date
 PetstoreClient.ReservationReceipt: let receiptCode: String
 PetstoreClient.ReserveStockOptions: conforms to Swift.Sendable
 PetstoreClient.ReserveStockOptions: conforms to Swift.SendableMetatype
-PetstoreClient.ReserveStockOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.ReserveStockOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.ReserveStockOptions: let headers: [String: String]?
 PetstoreClient.ReserveStockOptions: let maxRetries: Int?
+PetstoreClient.ReserveStockOptions: let rawQuery: String?
 PetstoreClient.ReserveStockOptions: let timeout: Int?
 PetstoreClient.ReserveStockResponse: conforms to Swift.Copyable
 PetstoreClient.ReserveStockResponse: conforms to Swift.Decodable
@@ -2541,12 +2603,13 @@ PetstoreClient.Roster: let additionalProperties: [String: Category]
 PetstoreClient.Roster: let label: String?
 PetstoreClient.SearchStoreOptions: conforms to Swift.Sendable
 PetstoreClient.SearchStoreOptions: conforms to Swift.SendableMetatype
-PetstoreClient.SearchStoreOptions: init(q: PhotoMetadata? = nil, labels: [String]? = nil, at: String? = nil, xFilter: [String: String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.SearchStoreOptions: init(q: PhotoMetadata? = nil, labels: [String]? = nil, at: String? = nil, xFilter: [String: String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.SearchStoreOptions: let at: String?
 PetstoreClient.SearchStoreOptions: let headers: [String: String]?
 PetstoreClient.SearchStoreOptions: let labels: [String]?
 PetstoreClient.SearchStoreOptions: let maxRetries: Int?
 PetstoreClient.SearchStoreOptions: let q: PhotoMetadata?
+PetstoreClient.SearchStoreOptions: let rawQuery: String?
 PetstoreClient.SearchStoreOptions: let timeout: Int?
 PetstoreClient.SearchStoreOptions: let xFilter: [String: String]?
 PetstoreClient.Sensors: conforms to Swift.Decodable
@@ -2656,9 +2719,10 @@ PetstoreClient.SessionCookieAuthenticator: convenience init(host: String, apiKey
 PetstoreClient.SessionCookieAuthenticator: inherits from PetstoreClient.ApiKeyAuthenticator
 PetstoreClient.SetPetAvatarOptions: conforms to Swift.Sendable
 PetstoreClient.SetPetAvatarOptions: conforms to Swift.SendableMetatype
-PetstoreClient.SetPetAvatarOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.SetPetAvatarOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.SetPetAvatarOptions: let headers: [String: String]?
 PetstoreClient.SetPetAvatarOptions: let maxRetries: Int?
+PetstoreClient.SetPetAvatarOptions: let rawQuery: String?
 PetstoreClient.SetPetAvatarOptions: let timeout: Int?
 PetstoreClient.SetPetAvatarRequest: conforms to Swift.Decodable
 PetstoreClient.SetPetAvatarRequest: conforms to Swift.Encodable
@@ -2674,9 +2738,10 @@ PetstoreClient.SetPetAvatarRequest: let data: Data
 PetstoreClient.SetPetAvatarRequest: let mimeType: String
 PetstoreClient.SetPetAvatarThumbnailOptions: conforms to Swift.Sendable
 PetstoreClient.SetPetAvatarThumbnailOptions: conforms to Swift.SendableMetatype
-PetstoreClient.SetPetAvatarThumbnailOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.SetPetAvatarThumbnailOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.SetPetAvatarThumbnailOptions: let headers: [String: String]?
 PetstoreClient.SetPetAvatarThumbnailOptions: let maxRetries: Int?
+PetstoreClient.SetPetAvatarThumbnailOptions: let rawQuery: String?
 PetstoreClient.SetPetAvatarThumbnailOptions: let timeout: Int?
 PetstoreClient.SetPetAvatarThumbnailRequest: conforms to Swift.Copyable
 PetstoreClient.SetPetAvatarThumbnailRequest: conforms to Swift.Decodable
@@ -2701,7 +2766,7 @@ PetstoreClient.SetPetAvatarThumbnailRequest: var isData: Bool { get }
 PetstoreClient.SetPetAvatarThumbnailRequest: var isDataList: Bool { get }
 PetstoreClient.SetPetPreferencesOptions: conforms to Swift.Sendable
 PetstoreClient.SetPetPreferencesOptions: conforms to Swift.SendableMetatype
-PetstoreClient.SetPetPreferencesOptions: init(nickname: String, tags: [String]? = nil, note: String? = nil, renewalDate: String? = nil, reminder: Date? = nil, intervalDays: Int? = nil, ratio: Double? = nil, urgent: Bool? = nil, snooze: Duration? = nil, route: String? = nil, aliases: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.SetPetPreferencesOptions: init(nickname: String, tags: [String]? = nil, note: String? = nil, renewalDate: String? = nil, reminder: Date? = nil, intervalDays: Int? = nil, ratio: Double? = nil, urgent: Bool? = nil, snooze: Duration? = nil, route: String? = nil, aliases: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.SetPetPreferencesOptions: let aliases: [String]?
 PetstoreClient.SetPetPreferencesOptions: let headers: [String: String]?
 PetstoreClient.SetPetPreferencesOptions: let intervalDays: Int?
@@ -2709,6 +2774,7 @@ PetstoreClient.SetPetPreferencesOptions: let maxRetries: Int?
 PetstoreClient.SetPetPreferencesOptions: let nickname: String
 PetstoreClient.SetPetPreferencesOptions: let note: String?
 PetstoreClient.SetPetPreferencesOptions: let ratio: Double?
+PetstoreClient.SetPetPreferencesOptions: let rawQuery: String?
 PetstoreClient.SetPetPreferencesOptions: let reminder: Date?
 PetstoreClient.SetPetPreferencesOptions: let renewalDate: String?
 PetstoreClient.SetPetPreferencesOptions: let route: String?
@@ -3068,9 +3134,10 @@ PetstoreClient.StrictTag: let id: Int64?
 PetstoreClient.StrictTag: let name: String?
 PetstoreClient.SubmitAllowanceOptions: conforms to Swift.Sendable
 PetstoreClient.SubmitAllowanceOptions: conforms to Swift.SendableMetatype
-PetstoreClient.SubmitAllowanceOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.SubmitAllowanceOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.SubmitAllowanceOptions: let headers: [String: String]?
 PetstoreClient.SubmitAllowanceOptions: let maxRetries: Int?
+PetstoreClient.SubmitAllowanceOptions: let rawQuery: String?
 PetstoreClient.SubmitAllowanceOptions: let timeout: Int?
 PetstoreClient.Subscription: conforms to Swift.Decodable
 PetstoreClient.Subscription: conforms to Swift.Encodable
@@ -3140,9 +3207,10 @@ PetstoreClient.Tag: let id: Int64?
 PetstoreClient.Tag: let name: String?
 PetstoreClient.TakeLockOptions: conforms to Swift.Sendable
 PetstoreClient.TakeLockOptions: conforms to Swift.SendableMetatype
-PetstoreClient.TakeLockOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.TakeLockOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.TakeLockOptions: let headers: [String: String]?
 PetstoreClient.TakeLockOptions: let maxRetries: Int?
+PetstoreClient.TakeLockOptions: let rawQuery: String?
 PetstoreClient.TakeLockOptions: let timeout: Int?
 PetstoreClient.Tier: case large
 PetstoreClient.Tier: case medium
@@ -3169,9 +3237,10 @@ PetstoreClient.TraceContextUtil: static func injectTraceContext(headers: inout [
 PetstoreClient.TraceContextUtil: static var propagator: ((inout [String: String]) -> Void)?
 PetstoreClient.TraceMemoOptions: conforms to Swift.Sendable
 PetstoreClient.TraceMemoOptions: conforms to Swift.SendableMetatype
-PetstoreClient.TraceMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.TraceMemoOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.TraceMemoOptions: let headers: [String: String]?
 PetstoreClient.TraceMemoOptions: let maxRetries: Int?
+PetstoreClient.TraceMemoOptions: let rawQuery: String?
 PetstoreClient.TraceMemoOptions: let timeout: Int?
 PetstoreClient.TransportOptions: conforms to Swift.Copyable
 PetstoreClient.TransportOptions: conforms to Swift.CustomDebugStringConvertible
@@ -3297,20 +3366,22 @@ PetstoreClient.UnsupportedMediaTypeError: inherits from PetstoreClient.ClientErr
 PetstoreClient.UnsupportedMediaTypeError: init(message: String = "", responseBody: String? = nil, responseHeaders: [String: String]? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.UpdatePetOptions: conforms to Swift.Sendable
 PetstoreClient.UpdatePetOptions: conforms to Swift.SendableMetatype
-PetstoreClient.UpdatePetOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.UpdatePetOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.UpdatePetOptions: let headers: [String: String]?
 PetstoreClient.UpdatePetOptions: let maxRetries: Int?
+PetstoreClient.UpdatePetOptions: let rawQuery: String?
 PetstoreClient.UpdatePetOptions: let timeout: Int?
 PetstoreClient.UploadPetCertificateOptions: conforms to Swift.Sendable
 PetstoreClient.UploadPetCertificateOptions: conforms to Swift.SendableMetatype
-PetstoreClient.UploadPetCertificateOptions: init(file: Data, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.UploadPetCertificateOptions: init(file: Data, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.UploadPetCertificateOptions: let file: Data
 PetstoreClient.UploadPetCertificateOptions: let headers: [String: String]?
 PetstoreClient.UploadPetCertificateOptions: let maxRetries: Int?
+PetstoreClient.UploadPetCertificateOptions: let rawQuery: String?
 PetstoreClient.UploadPetCertificateOptions: let timeout: Int?
 PetstoreClient.UploadPetDocumentOptions: conforms to Swift.Sendable
 PetstoreClient.UploadPetDocumentOptions: conforms to Swift.SendableMetatype
-PetstoreClient.UploadPetDocumentOptions: init(file: Data, documentType: String? = nil, notes: String? = nil, isPrimary: Bool? = nil, pageCount: Int64? = nil, takenAt: Date? = nil, swatch: Swatch? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.UploadPetDocumentOptions: init(file: Data, documentType: String? = nil, notes: String? = nil, isPrimary: Bool? = nil, pageCount: Int64? = nil, takenAt: Date? = nil, swatch: Swatch? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.UploadPetDocumentOptions: let documentType: String?
 PetstoreClient.UploadPetDocumentOptions: let file: Data
 PetstoreClient.UploadPetDocumentOptions: let headers: [String: String]?
@@ -3318,6 +3389,7 @@ PetstoreClient.UploadPetDocumentOptions: let isPrimary: Bool?
 PetstoreClient.UploadPetDocumentOptions: let maxRetries: Int?
 PetstoreClient.UploadPetDocumentOptions: let notes: String?
 PetstoreClient.UploadPetDocumentOptions: let pageCount: Int64?
+PetstoreClient.UploadPetDocumentOptions: let rawQuery: String?
 PetstoreClient.UploadPetDocumentOptions: let swatch: Swatch?
 PetstoreClient.UploadPetDocumentOptions: let takenAt: Date?
 PetstoreClient.UploadPetDocumentOptions: let timeout: Int?
@@ -3375,15 +3447,17 @@ PetstoreClient.Vehicle: var isCar: Bool { get }
 PetstoreClient.Vehicle: var isTruck: Bool { get }
 PetstoreClient.WatchNoticesOptions: conforms to Swift.Sendable
 PetstoreClient.WatchNoticesOptions: conforms to Swift.SendableMetatype
-PetstoreClient.WatchNoticesOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.WatchNoticesOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.WatchNoticesOptions: let headers: [String: String]?
 PetstoreClient.WatchNoticesOptions: let maxRetries: Int?
+PetstoreClient.WatchNoticesOptions: let rawQuery: String?
 PetstoreClient.WatchNoticesOptions: let timeout: Int?
 PetstoreClient.WatchOrdersOptions: conforms to Swift.Sendable
 PetstoreClient.WatchOrdersOptions: conforms to Swift.SendableMetatype
-PetstoreClient.WatchOrdersOptions: init(status: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil)
+PetstoreClient.WatchOrdersOptions: init(status: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.WatchOrdersOptions: let headers: [String: String]?
 PetstoreClient.WatchOrdersOptions: let maxRetries: Int?
+PetstoreClient.WatchOrdersOptions: let rawQuery: String?
 PetstoreClient.WatchOrdersOptions: let status: String?
 PetstoreClient.WatchOrdersOptions: let timeout: Int?
 PetstoreClient.WetFood: conforms to Swift.Decodable

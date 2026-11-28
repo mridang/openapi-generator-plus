@@ -215,129 +215,164 @@ field petstore::api::GetStagingPetInfoServerStagingServer::environment: petstore
 field petstore::api::GetStagingPetInfoServerStagingServer::version: petstore::api::GetStagingPetInfoServerVersion
 field petstore::api::options::AddPetOptions::headers: HashMap<String, String>
 field petstore::api::options::AddPetOptions::max_retries: Option<u32>
+field petstore::api::options::AddPetOptions::raw_query: Option<String>
 field petstore::api::options::AddPetOptions::timeout: Option<Duration>
 field petstore::api::options::AddPetPhotosOptions::files: Vec<Vec<u8>>
 field petstore::api::options::AddPetPhotosOptions::headers: HashMap<String, String>
 field petstore::api::options::AddPetPhotosOptions::max_retries: Option<u32>
 field petstore::api::options::AddPetPhotosOptions::metadata: petstore::models::PhotoMetadata
+field petstore::api::options::AddPetPhotosOptions::raw_query: Option<String>
 field petstore::api::options::AddPetPhotosOptions::timeout: Option<Duration>
 field petstore::api::options::AddPetTreatmentOptions::headers: HashMap<String, String>
 field petstore::api::options::AddPetTreatmentOptions::max_retries: Option<u32>
+field petstore::api::options::AddPetTreatmentOptions::raw_query: Option<String>
 field petstore::api::options::AddPetTreatmentOptions::timeout: Option<Duration>
 field petstore::api::options::AttachPetFilesOptions::caption: Option<String>
 field petstore::api::options::AttachPetFilesOptions::file: Vec<u8>
 field petstore::api::options::AttachPetFilesOptions::headers: HashMap<String, String>
 field petstore::api::options::AttachPetFilesOptions::max_retries: Option<u32>
+field petstore::api::options::AttachPetFilesOptions::raw_query: Option<String>
 field petstore::api::options::AttachPetFilesOptions::timeout: Option<Duration>
 field petstore::api::options::CreateAccountOptions::headers: HashMap<String, String>
 field petstore::api::options::CreateAccountOptions::max_retries: Option<u32>
+field petstore::api::options::CreateAccountOptions::raw_query: Option<String>
 field petstore::api::options::CreateAccountOptions::timeout: Option<Duration>
 field petstore::api::options::DeleteOrderOptions::headers: HashMap<String, String>
 field petstore::api::options::DeleteOrderOptions::max_retries: Option<u32>
+field petstore::api::options::DeleteOrderOptions::raw_query: Option<String>
 field petstore::api::options::DeleteOrderOptions::timeout: Option<Duration>
 field petstore::api::options::DeletePetOptions::api_key: Option<String>
 field petstore::api::options::DeletePetOptions::headers: HashMap<String, String>
 field petstore::api::options::DeletePetOptions::max_retries: Option<u32>
+field petstore::api::options::DeletePetOptions::raw_query: Option<String>
 field petstore::api::options::DeletePetOptions::timeout: Option<Duration>
 field petstore::api::options::DownloadPetDocumentOptions::headers: HashMap<String, String>
 field petstore::api::options::DownloadPetDocumentOptions::max_retries: Option<u32>
+field petstore::api::options::DownloadPetDocumentOptions::raw_query: Option<String>
 field petstore::api::options::DownloadPetDocumentOptions::timeout: Option<Duration>
 field petstore::api::options::ExportOrdersOptions::headers: HashMap<String, String>
 field petstore::api::options::ExportOrdersOptions::max_retries: Option<u32>
+field petstore::api::options::ExportOrdersOptions::raw_query: Option<String>
 field petstore::api::options::ExportOrdersOptions::timeout: Option<Duration>
 field petstore::api::options::FindPetsBornOnOptions::headers: HashMap<String, String>
 field petstore::api::options::FindPetsBornOnOptions::max_retries: Option<u32>
+field petstore::api::options::FindPetsBornOnOptions::raw_query: Option<String>
 field petstore::api::options::FindPetsBornOnOptions::timeout: Option<Duration>
 field petstore::api::options::FindPetsByStatusOptions::born_after: Option<chrono::NaiveDate>
 field petstore::api::options::FindPetsByStatusOptions::filter: Option<HashMap<String, String>>
 field petstore::api::options::FindPetsByStatusOptions::headers: HashMap<String, String>
 field petstore::api::options::FindPetsByStatusOptions::max_retries: Option<u32>
 field petstore::api::options::FindPetsByStatusOptions::n2nd_page: Option<i32>
+field petstore::api::options::FindPetsByStatusOptions::raw_query: Option<String>
 field petstore::api::options::FindPetsByStatusOptions::report_date: Option<chrono::NaiveDate>
 field petstore::api::options::FindPetsByStatusOptions::status: Option<String>
 field petstore::api::options::FindPetsByStatusOptions::timeout: Option<Duration>
 field petstore::api::options::GetAuditTrailOptions::headers: HashMap<String, String>
 field petstore::api::options::GetAuditTrailOptions::max_retries: Option<u32>
+field petstore::api::options::GetAuditTrailOptions::raw_query: Option<String>
 field petstore::api::options::GetAuditTrailOptions::timeout: Option<Duration>
 field petstore::api::options::GetBySwatchOptions::headers: HashMap<String, String>
 field petstore::api::options::GetBySwatchOptions::max_retries: Option<u32>
 field petstore::api::options::GetBySwatchOptions::preferred_swatch: Option<petstore::models::Swatch>
 field petstore::api::options::GetBySwatchOptions::query_swatch: Option<petstore::models::Swatch>
+field petstore::api::options::GetBySwatchOptions::raw_query: Option<String>
 field petstore::api::options::GetBySwatchOptions::timeout: Option<Duration>
 field petstore::api::options::GetDefaultsOptions::headers: HashMap<String, String>
 field petstore::api::options::GetDefaultsOptions::max_retries: Option<u32>
+field petstore::api::options::GetDefaultsOptions::raw_query: Option<String>
 field petstore::api::options::GetDefaultsOptions::timeout: Option<Duration>
 field petstore::api::options::GetDepartmentOptions::headers: HashMap<String, String>
 field petstore::api::options::GetDepartmentOptions::max_retries: Option<u32>
+field petstore::api::options::GetDepartmentOptions::raw_query: Option<String>
 field petstore::api::options::GetDepartmentOptions::timeout: Option<Duration>
 field petstore::api::options::GetExternalPetInfoOptions::headers: HashMap<String, String>
 field petstore::api::options::GetExternalPetInfoOptions::max_retries: Option<u32>
+field petstore::api::options::GetExternalPetInfoOptions::raw_query: Option<String>
 field petstore::api::options::GetExternalPetInfoOptions::timeout: Option<Duration>
 field petstore::api::options::GetFallbackOptions::headers: HashMap<String, String>
 field petstore::api::options::GetFallbackOptions::max_retries: Option<u32>
+field petstore::api::options::GetFallbackOptions::raw_query: Option<String>
 field petstore::api::options::GetFallbackOptions::timeout: Option<Duration>
 field petstore::api::options::GetGroupedCategoriesOptions::headers: HashMap<String, String>
 field petstore::api::options::GetGroupedCategoriesOptions::max_retries: Option<u32>
+field petstore::api::options::GetGroupedCategoriesOptions::raw_query: Option<String>
 field petstore::api::options::GetGroupedCategoriesOptions::timeout: Option<Duration>
 field petstore::api::options::GetInventoryOptions::headers: HashMap<String, String>
 field petstore::api::options::GetInventoryOptions::max_retries: Option<u32>
+field petstore::api::options::GetInventoryOptions::raw_query: Option<String>
 field petstore::api::options::GetInventoryOptions::timeout: Option<Duration>
 field petstore::api::options::GetMatrixOptions::headers: HashMap<String, String>
 field petstore::api::options::GetMatrixOptions::max_retries: Option<u32>
+field petstore::api::options::GetMatrixOptions::raw_query: Option<String>
 field petstore::api::options::GetMatrixOptions::timeout: Option<Duration>
 field petstore::api::options::GetMemberOptions::headers: HashMap<String, String>
 field petstore::api::options::GetMemberOptions::max_retries: Option<u32>
+field petstore::api::options::GetMemberOptions::raw_query: Option<String>
 field petstore::api::options::GetMemberOptions::timeout: Option<Duration>
 field petstore::api::options::GetMemoOptions::headers: HashMap<String, String>
 field petstore::api::options::GetMemoOptions::max_retries: Option<u32>
+field petstore::api::options::GetMemoOptions::raw_query: Option<String>
 field petstore::api::options::GetMemoOptions::timeout: Option<Duration>
 field petstore::api::options::GetMultiServerPetInfoOptions::headers: HashMap<String, String>
 field petstore::api::options::GetMultiServerPetInfoOptions::max_retries: Option<u32>
+field petstore::api::options::GetMultiServerPetInfoOptions::raw_query: Option<String>
 field petstore::api::options::GetMultiServerPetInfoOptions::timeout: Option<Duration>
 field petstore::api::options::GetNativeAmountOptions::headers: HashMap<String, String>
 field petstore::api::options::GetNativeAmountOptions::max_retries: Option<u32>
+field petstore::api::options::GetNativeAmountOptions::raw_query: Option<String>
 field petstore::api::options::GetNativeAmountOptions::timeout: Option<Duration>
 field petstore::api::options::GetNativeValuesOptions::address4: Option<Ipv4Addr>
 field petstore::api::options::GetNativeValuesOptions::amount: Option<rust_decimal::Decimal>
 field petstore::api::options::GetNativeValuesOptions::delay: Option<chrono::TimeDelta>
 field petstore::api::options::GetNativeValuesOptions::headers: HashMap<String, String>
 field petstore::api::options::GetNativeValuesOptions::max_retries: Option<u32>
+field petstore::api::options::GetNativeValuesOptions::raw_query: Option<String>
 field petstore::api::options::GetNativeValuesOptions::timeout: Option<Duration>
 field petstore::api::options::GetNativeValuesOptions::x_address6: Option<Ipv6Addr>
 field petstore::api::options::GetOrderByIdOptions::headers: HashMap<String, String>
 field petstore::api::options::GetOrderByIdOptions::max_retries: Option<u32>
+field petstore::api::options::GetOrderByIdOptions::raw_query: Option<String>
 field petstore::api::options::GetOrderByIdOptions::timeout: Option<Duration>
 field petstore::api::options::GetOrderByTrackingIdOptions::headers: HashMap<String, String>
 field petstore::api::options::GetOrderByTrackingIdOptions::max_retries: Option<u32>
+field petstore::api::options::GetOrderByTrackingIdOptions::raw_query: Option<String>
 field petstore::api::options::GetOrderByTrackingIdOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetAvatarOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetAvatarOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetAvatarOptions::raw_query: Option<String>
 field petstore::api::options::GetPetAvatarOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetAvatarThumbnailOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetAvatarThumbnailOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetAvatarThumbnailOptions::raw_query: Option<String>
 field petstore::api::options::GetPetAvatarThumbnailOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetByIdOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetByIdOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetByIdOptions::raw_query: Option<String>
 field petstore::api::options::GetPetByIdOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetByNameOptions::category: String
 field petstore::api::options::GetPetByNameOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetByNameOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetByNameOptions::raw_query: Option<String>
 field petstore::api::options::GetPetByNameOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetByNameOptions::x_correlation_id: String
 field petstore::api::options::GetPetByNoteOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetByNoteOptions::max_retries: Option<u32>
 field petstore::api::options::GetPetByNoteOptions::note: Option<String>
 field petstore::api::options::GetPetByNoteOptions::rank: Option<i64>
+field petstore::api::options::GetPetByNoteOptions::raw_query: Option<String>
 field petstore::api::options::GetPetByNoteOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetPassportOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetPassportOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetPassportOptions::raw_query: Option<String>
 field petstore::api::options::GetPetPassportOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetPhotoOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetPhotoOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetPhotoOptions::raw_query: Option<String>
 field petstore::api::options::GetPetPhotoOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetSummaryOptions::days: Option<Vec<chrono::NaiveDate>>
 field petstore::api::options::GetPetSummaryOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetSummaryOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetSummaryOptions::raw_query: Option<String>
 field petstore::api::options::GetPetSummaryOptions::session: String
 field petstore::api::options::GetPetSummaryOptions::timeout: Option<Duration>
 field petstore::api::options::GetPetTagOptions::colors: Option<Vec<String>>
@@ -348,6 +383,7 @@ field petstore::api::options::GetPetTagOptions::filter: Option<String>
 field petstore::api::options::GetPetTagOptions::fingerprint: Option<Vec<u8>>
 field petstore::api::options::GetPetTagOptions::headers: HashMap<String, String>
 field petstore::api::options::GetPetTagOptions::max_retries: Option<u32>
+field petstore::api::options::GetPetTagOptions::raw_query: Option<String>
 field petstore::api::options::GetPetTagOptions::revision: Option<String>
 field petstore::api::options::GetPetTagOptions::sizes: Option<Vec<String>>
 field petstore::api::options::GetPetTagOptions::timeout: Option<Duration>
@@ -355,106 +391,134 @@ field petstore::api::options::GetPetTagOptions::x_criteria: Option<petstore::mod
 field petstore::api::options::GetPetTagOptions::x_fingerprint: Option<Vec<u8>>
 field petstore::api::options::GetProjectOptions::headers: HashMap<String, String>
 field petstore::api::options::GetProjectOptions::max_retries: Option<u32>
+field petstore::api::options::GetProjectOptions::raw_query: Option<String>
 field petstore::api::options::GetProjectOptions::timeout: Option<Duration>
 field petstore::api::options::GetRangeOptions::headers: HashMap<String, String>
 field petstore::api::options::GetRangeOptions::max_retries: Option<u32>
+field petstore::api::options::GetRangeOptions::raw_query: Option<String>
 field petstore::api::options::GetRangeOptions::timeout: Option<Duration>
 field petstore::api::options::GetStagingPetInfoOptions::headers: HashMap<String, String>
 field petstore::api::options::GetStagingPetInfoOptions::max_retries: Option<u32>
+field petstore::api::options::GetStagingPetInfoOptions::raw_query: Option<String>
 field petstore::api::options::GetStagingPetInfoOptions::timeout: Option<Duration>
 field petstore::api::options::GetStockItemOptions::as_of: Option<petstore::date_time::DateTime>
 field petstore::api::options::GetStockItemOptions::headers: HashMap<String, String>
 field petstore::api::options::GetStockItemOptions::max_retries: Option<u32>
+field petstore::api::options::GetStockItemOptions::raw_query: Option<String>
 field petstore::api::options::GetStockItemOptions::timeout: Option<Duration>
 field petstore::api::options::GetSwatchGroupsOptions::headers: HashMap<String, String>
 field petstore::api::options::GetSwatchGroupsOptions::max_retries: Option<u32>
+field petstore::api::options::GetSwatchGroupsOptions::raw_query: Option<String>
 field petstore::api::options::GetSwatchGroupsOptions::timeout: Option<Duration>
 field petstore::api::options::GetSwatchOptions::headers: HashMap<String, String>
 field petstore::api::options::GetSwatchOptions::max_retries: Option<u32>
+field petstore::api::options::GetSwatchOptions::raw_query: Option<String>
 field petstore::api::options::GetSwatchOptions::timeout: Option<Duration>
 field petstore::api::options::GetTimestampGroupsOptions::headers: HashMap<String, String>
 field petstore::api::options::GetTimestampGroupsOptions::max_retries: Option<u32>
+field petstore::api::options::GetTimestampGroupsOptions::raw_query: Option<String>
 field petstore::api::options::GetTimestampGroupsOptions::timeout: Option<Duration>
 field petstore::api::options::GetTreeOptions::headers: HashMap<String, String>
 field petstore::api::options::GetTreeOptions::max_retries: Option<u32>
+field petstore::api::options::GetTreeOptions::raw_query: Option<String>
 field petstore::api::options::GetTreeOptions::timeout: Option<Duration>
 field petstore::api::options::GetUpstreamOptions::headers: HashMap<String, String>
 field petstore::api::options::GetUpstreamOptions::max_retries: Option<u32>
+field petstore::api::options::GetUpstreamOptions::raw_query: Option<String>
 field petstore::api::options::GetUpstreamOptions::timeout: Option<Duration>
 field petstore::api::options::HeadMemoOptions::headers: HashMap<String, String>
 field petstore::api::options::HeadMemoOptions::max_retries: Option<u32>
+field petstore::api::options::HeadMemoOptions::raw_query: Option<String>
 field petstore::api::options::HeadMemoOptions::timeout: Option<Duration>
 field petstore::api::options::ListNativeAmountsOptions::headers: HashMap<String, String>
 field petstore::api::options::ListNativeAmountsOptions::max_retries: Option<u32>
+field petstore::api::options::ListNativeAmountsOptions::raw_query: Option<String>
 field petstore::api::options::ListNativeAmountsOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetArchiveOptions::cursor: Option<String>
 field petstore::api::options::ListPetArchiveOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetArchiveOptions::max_retries: Option<u32>
+field petstore::api::options::ListPetArchiveOptions::raw_query: Option<String>
 field petstore::api::options::ListPetArchiveOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetCatalogOptions::cursor: Option<String>
 field petstore::api::options::ListPetCatalogOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetCatalogOptions::limit: Option<i32>
 field petstore::api::options::ListPetCatalogOptions::max_retries: Option<u32>
+field petstore::api::options::ListPetCatalogOptions::raw_query: Option<String>
 field petstore::api::options::ListPetCatalogOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetEventsOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetEventsOptions::max_retries: Option<u32>
+field petstore::api::options::ListPetEventsOptions::raw_query: Option<String>
 field petstore::api::options::ListPetEventsOptions::since: Option<String>
 field petstore::api::options::ListPetEventsOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetFeedOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetFeedOptions::limit: Option<i32>
 field petstore::api::options::ListPetFeedOptions::max_retries: Option<u32>
+field petstore::api::options::ListPetFeedOptions::raw_query: Option<String>
 field petstore::api::options::ListPetFeedOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetMatchesOptions::cursor: Option<String>
 field petstore::api::options::ListPetMatchesOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetMatchesOptions::max_retries: Option<u32>
+field petstore::api::options::ListPetMatchesOptions::raw_query: Option<String>
 field petstore::api::options::ListPetMatchesOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetNextUrlOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetNextUrlOptions::limit: Option<i32>
 field petstore::api::options::ListPetNextUrlOptions::max_retries: Option<u32>
+field petstore::api::options::ListPetNextUrlOptions::raw_query: Option<String>
 field petstore::api::options::ListPetNextUrlOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetNotesOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetNotesOptions::max_retries: Option<u32>
 field petstore::api::options::ListPetNotesOptions::pos: Option<String>
+field petstore::api::options::ListPetNotesOptions::raw_query: Option<String>
 field petstore::api::options::ListPetNotesOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetOffsetsOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetOffsetsOptions::limit: Option<i32>
 field petstore::api::options::ListPetOffsetsOptions::max_retries: Option<u32>
 field petstore::api::options::ListPetOffsetsOptions::offset: Option<i32>
+field petstore::api::options::ListPetOffsetsOptions::raw_query: Option<String>
 field petstore::api::options::ListPetOffsetsOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetPageNumbersOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetPageNumbersOptions::max_retries: Option<u32>
 field petstore::api::options::ListPetPageNumbersOptions::page: Option<i32>
 field petstore::api::options::ListPetPageNumbersOptions::per_page: Option<i32>
+field petstore::api::options::ListPetPageNumbersOptions::raw_query: Option<String>
 field petstore::api::options::ListPetPageNumbersOptions::timeout: Option<Duration>
 field petstore::api::options::ListPetsAfterOptions::headers: HashMap<String, String>
 field petstore::api::options::ListPetsAfterOptions::limit: Option<i32>
 field petstore::api::options::ListPetsAfterOptions::max_retries: Option<u32>
+field petstore::api::options::ListPetsAfterOptions::raw_query: Option<String>
 field petstore::api::options::ListPetsAfterOptions::starting_after: Option<String>
 field petstore::api::options::ListPetsAfterOptions::timeout: Option<Duration>
 field petstore::api::options::OptionsMemoOptions::headers: HashMap<String, String>
 field petstore::api::options::OptionsMemoOptions::max_retries: Option<u32>
+field petstore::api::options::OptionsMemoOptions::raw_query: Option<String>
 field petstore::api::options::OptionsMemoOptions::timeout: Option<Duration>
 field petstore::api::options::PatchMemoOptions::headers: HashMap<String, String>
 field petstore::api::options::PatchMemoOptions::max_retries: Option<u32>
+field petstore::api::options::PatchMemoOptions::raw_query: Option<String>
 field petstore::api::options::PatchMemoOptions::timeout: Option<Duration>
 field petstore::api::options::PlaceOrderOptions::headers: HashMap<String, String>
 field petstore::api::options::PlaceOrderOptions::max_retries: Option<u32>
+field petstore::api::options::PlaceOrderOptions::raw_query: Option<String>
 field petstore::api::options::PlaceOrderOptions::timeout: Option<Duration>
 field petstore::api::options::ReserveStockOptions::headers: HashMap<String, String>
 field petstore::api::options::ReserveStockOptions::max_retries: Option<u32>
+field petstore::api::options::ReserveStockOptions::raw_query: Option<String>
 field petstore::api::options::ReserveStockOptions::timeout: Option<Duration>
 field petstore::api::options::SearchStoreOptions::at: Option<chrono::NaiveTime>
 field petstore::api::options::SearchStoreOptions::headers: HashMap<String, String>
 field petstore::api::options::SearchStoreOptions::labels: Option<Vec<String>>
 field petstore::api::options::SearchStoreOptions::max_retries: Option<u32>
 field petstore::api::options::SearchStoreOptions::q: Option<petstore::models::PhotoMetadata>
+field petstore::api::options::SearchStoreOptions::raw_query: Option<String>
 field petstore::api::options::SearchStoreOptions::timeout: Option<Duration>
 field petstore::api::options::SearchStoreOptions::x_filter: Option<HashMap<String, String>>
 field petstore::api::options::SetPetAvatarOptions::headers: HashMap<String, String>
 field petstore::api::options::SetPetAvatarOptions::max_retries: Option<u32>
+field petstore::api::options::SetPetAvatarOptions::raw_query: Option<String>
 field petstore::api::options::SetPetAvatarOptions::timeout: Option<Duration>
 field petstore::api::options::SetPetAvatarThumbnailOptions::headers: HashMap<String, String>
 field petstore::api::options::SetPetAvatarThumbnailOptions::max_retries: Option<u32>
+field petstore::api::options::SetPetAvatarThumbnailOptions::raw_query: Option<String>
 field petstore::api::options::SetPetAvatarThumbnailOptions::timeout: Option<Duration>
 field petstore::api::options::SetPetPreferencesOptions::aliases: Option<Vec<String>>
 field petstore::api::options::SetPetPreferencesOptions::headers: HashMap<String, String>
@@ -463,6 +527,7 @@ field petstore::api::options::SetPetPreferencesOptions::max_retries: Option<u32>
 field petstore::api::options::SetPetPreferencesOptions::nickname: String
 field petstore::api::options::SetPetPreferencesOptions::note: Option<String>
 field petstore::api::options::SetPetPreferencesOptions::ratio: Option<f64>
+field petstore::api::options::SetPetPreferencesOptions::raw_query: Option<String>
 field petstore::api::options::SetPetPreferencesOptions::reminder: Option<petstore::date_time::DateTime>
 field petstore::api::options::SetPetPreferencesOptions::renewal_date: Option<chrono::NaiveDate>
 field petstore::api::options::SetPetPreferencesOptions::route: Option<String>
@@ -472,19 +537,24 @@ field petstore::api::options::SetPetPreferencesOptions::timeout: Option<Duration
 field petstore::api::options::SetPetPreferencesOptions::urgent: Option<bool>
 field petstore::api::options::SubmitAllowanceOptions::headers: HashMap<String, String>
 field petstore::api::options::SubmitAllowanceOptions::max_retries: Option<u32>
+field petstore::api::options::SubmitAllowanceOptions::raw_query: Option<String>
 field petstore::api::options::SubmitAllowanceOptions::timeout: Option<Duration>
 field petstore::api::options::TakeLockOptions::headers: HashMap<String, String>
 field petstore::api::options::TakeLockOptions::max_retries: Option<u32>
+field petstore::api::options::TakeLockOptions::raw_query: Option<String>
 field petstore::api::options::TakeLockOptions::timeout: Option<Duration>
 field petstore::api::options::TraceMemoOptions::headers: HashMap<String, String>
 field petstore::api::options::TraceMemoOptions::max_retries: Option<u32>
+field petstore::api::options::TraceMemoOptions::raw_query: Option<String>
 field petstore::api::options::TraceMemoOptions::timeout: Option<Duration>
 field petstore::api::options::UpdatePetOptions::headers: HashMap<String, String>
 field petstore::api::options::UpdatePetOptions::max_retries: Option<u32>
+field petstore::api::options::UpdatePetOptions::raw_query: Option<String>
 field petstore::api::options::UpdatePetOptions::timeout: Option<Duration>
 field petstore::api::options::UploadPetCertificateOptions::file: Vec<u8>
 field petstore::api::options::UploadPetCertificateOptions::headers: HashMap<String, String>
 field petstore::api::options::UploadPetCertificateOptions::max_retries: Option<u32>
+field petstore::api::options::UploadPetCertificateOptions::raw_query: Option<String>
 field petstore::api::options::UploadPetCertificateOptions::timeout: Option<Duration>
 field petstore::api::options::UploadPetDocumentOptions::document_type: Option<String>
 field petstore::api::options::UploadPetDocumentOptions::file: Vec<u8>
@@ -493,14 +563,17 @@ field petstore::api::options::UploadPetDocumentOptions::is_primary: Option<bool>
 field petstore::api::options::UploadPetDocumentOptions::max_retries: Option<u32>
 field petstore::api::options::UploadPetDocumentOptions::notes: Option<String>
 field petstore::api::options::UploadPetDocumentOptions::page_count: Option<i64>
+field petstore::api::options::UploadPetDocumentOptions::raw_query: Option<String>
 field petstore::api::options::UploadPetDocumentOptions::swatch: Option<petstore::models::Swatch>
 field petstore::api::options::UploadPetDocumentOptions::taken_at: Option<petstore::date_time::DateTime>
 field petstore::api::options::UploadPetDocumentOptions::timeout: Option<Duration>
 field petstore::api::options::WatchNoticesOptions::headers: HashMap<String, String>
 field petstore::api::options::WatchNoticesOptions::max_retries: Option<u32>
+field petstore::api::options::WatchNoticesOptions::raw_query: Option<String>
 field petstore::api::options::WatchNoticesOptions::timeout: Option<Duration>
 field petstore::api::options::WatchOrdersOptions::headers: HashMap<String, String>
 field petstore::api::options::WatchOrdersOptions::max_retries: Option<u32>
+field petstore::api::options::WatchOrdersOptions::raw_query: Option<String>
 field petstore::api::options::WatchOrdersOptions::status: Option<String>
 field petstore::api::options::WatchOrdersOptions::timeout: Option<Duration>
 field petstore::api_client::RequestOptions::deadline: Option<Instant>
@@ -1103,44 +1176,54 @@ fn petstore::api::StoreApiTrait::watch_orders_stream(&self, Option<&petstore::ap
 fn petstore::api::options::AddPetOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AddPetOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AddPetOptions::new() -> Self
+fn petstore::api::options::AddPetOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AddPetOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AddPetPhotosOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AddPetPhotosOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AddPetPhotosOptions::new(Vec<Vec<u8>>, petstore::models::PhotoMetadata) -> Self
+fn petstore::api::options::AddPetPhotosOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AddPetPhotosOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AddPetTreatmentOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AddPetTreatmentOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AddPetTreatmentOptions::new() -> Self
+fn petstore::api::options::AddPetTreatmentOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AddPetTreatmentOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AttachPetFilesOptions::caption(self, String) -> Self
 fn petstore::api::options::AttachPetFilesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AttachPetFilesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AttachPetFilesOptions::new(Vec<u8>) -> Self
+fn petstore::api::options::AttachPetFilesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AttachPetFilesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::CreateAccountOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::CreateAccountOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::CreateAccountOptions::new() -> Self
+fn petstore::api::options::CreateAccountOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::CreateAccountOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::DeleteOrderOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::DeleteOrderOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::DeleteOrderOptions::new() -> Self
+fn petstore::api::options::DeleteOrderOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::DeleteOrderOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::DeletePetOptions::api_key(self, String) -> Self
 fn petstore::api::options::DeletePetOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::DeletePetOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::DeletePetOptions::new() -> Self
+fn petstore::api::options::DeletePetOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::DeletePetOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::DownloadPetDocumentOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::DownloadPetDocumentOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::DownloadPetDocumentOptions::new() -> Self
+fn petstore::api::options::DownloadPetDocumentOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::DownloadPetDocumentOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ExportOrdersOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ExportOrdersOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ExportOrdersOptions::new() -> Self
+fn petstore::api::options::ExportOrdersOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ExportOrdersOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::new() -> Self
+fn petstore::api::options::FindPetsBornOnOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::FindPetsBornOnOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::FindPetsByStatusOptions::born_after(self, chrono::NaiveDate) -> Self
 fn petstore::api::options::FindPetsByStatusOptions::filter(self, HashMap<String, String>) -> Self
@@ -1148,54 +1231,66 @@ fn petstore::api::options::FindPetsByStatusOptions::header(self, &str, &str) -> 
 fn petstore::api::options::FindPetsByStatusOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::FindPetsByStatusOptions::n2nd_page(self, i32) -> Self
 fn petstore::api::options::FindPetsByStatusOptions::new() -> Self
+fn petstore::api::options::FindPetsByStatusOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::FindPetsByStatusOptions::report_date(self, chrono::NaiveDate) -> Self
 fn petstore::api::options::FindPetsByStatusOptions::status(self, String) -> Self
 fn petstore::api::options::FindPetsByStatusOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetAuditTrailOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetAuditTrailOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetAuditTrailOptions::new() -> Self
+fn petstore::api::options::GetAuditTrailOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetAuditTrailOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetBySwatchOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetBySwatchOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetBySwatchOptions::new() -> Self
 fn petstore::api::options::GetBySwatchOptions::preferred_swatch(self, petstore::models::Swatch) -> Self
 fn petstore::api::options::GetBySwatchOptions::query_swatch(self, petstore::models::Swatch) -> Self
+fn petstore::api::options::GetBySwatchOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetBySwatchOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetDefaultsOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetDefaultsOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetDefaultsOptions::new() -> Self
+fn petstore::api::options::GetDefaultsOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetDefaultsOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetDepartmentOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetDepartmentOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetDepartmentOptions::new() -> Self
+fn petstore::api::options::GetDepartmentOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetDepartmentOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetExternalPetInfoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetExternalPetInfoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetExternalPetInfoOptions::new() -> Self
+fn petstore::api::options::GetExternalPetInfoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetExternalPetInfoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetFallbackOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetFallbackOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetFallbackOptions::new() -> Self
+fn petstore::api::options::GetFallbackOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetFallbackOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetGroupedCategoriesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetGroupedCategoriesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetGroupedCategoriesOptions::new() -> Self
+fn petstore::api::options::GetGroupedCategoriesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetGroupedCategoriesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetInventoryOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetInventoryOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetInventoryOptions::new() -> Self
+fn petstore::api::options::GetInventoryOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetInventoryOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetMatrixOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetMatrixOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetMatrixOptions::new() -> Self
+fn petstore::api::options::GetMatrixOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetMatrixOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetMemberOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetMemberOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetMemberOptions::new() -> Self
+fn petstore::api::options::GetMemberOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetMemberOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetMemoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetMemoOptions::new() -> Self
+fn petstore::api::options::GetMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetMemoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::GetMemoResponseHeaders::x_archived(&self) -> Option<bool>
@@ -1204,10 +1299,12 @@ fn petstore::api::options::GetMemoResponseHeaders::x_revision(&self) -> Option<i
 fn petstore::api::options::GetMultiServerPetInfoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetMultiServerPetInfoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetMultiServerPetInfoOptions::new() -> Self
+fn petstore::api::options::GetMultiServerPetInfoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetMultiServerPetInfoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetNativeAmountOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetNativeAmountOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetNativeAmountOptions::new() -> Self
+fn petstore::api::options::GetNativeAmountOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetNativeAmountOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetNativeValuesOptions::address4(self, Ipv4Addr) -> Self
 fn petstore::api::options::GetNativeValuesOptions::amount(self, rust_decimal::Decimal) -> Self
@@ -1215,48 +1312,59 @@ fn petstore::api::options::GetNativeValuesOptions::delay(self, chrono::TimeDelta
 fn petstore::api::options::GetNativeValuesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetNativeValuesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetNativeValuesOptions::new() -> Self
+fn petstore::api::options::GetNativeValuesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetNativeValuesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetNativeValuesOptions::x_address6(self, Ipv6Addr) -> Self
 fn petstore::api::options::GetOrderByIdOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetOrderByIdOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetOrderByIdOptions::new() -> Self
+fn petstore::api::options::GetOrderByIdOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetOrderByIdOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetOrderByTrackingIdOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetOrderByTrackingIdOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetOrderByTrackingIdOptions::new() -> Self
+fn petstore::api::options::GetOrderByTrackingIdOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetOrderByTrackingIdOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetAvatarOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetAvatarOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetAvatarOptions::new() -> Self
+fn petstore::api::options::GetPetAvatarOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetAvatarOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetAvatarThumbnailOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetAvatarThumbnailOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetAvatarThumbnailOptions::new() -> Self
+fn petstore::api::options::GetPetAvatarThumbnailOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetAvatarThumbnailOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetByIdOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetByIdOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetByIdOptions::new() -> Self
+fn petstore::api::options::GetPetByIdOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetByIdOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetByNameOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetByNameOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetByNameOptions::new(String, String) -> Self
+fn petstore::api::options::GetPetByNameOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetByNameOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetByNoteOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetByNoteOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetByNoteOptions::new(Option<String>, Option<i64>) -> Self
+fn petstore::api::options::GetPetByNoteOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetByNoteOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetPassportOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetPassportOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetPassportOptions::new() -> Self
+fn petstore::api::options::GetPetPassportOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetPassportOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetPhotoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetPhotoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetPhotoOptions::new() -> Self
+fn petstore::api::options::GetPetPhotoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetPhotoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetSummaryOptions::days(self, Vec<chrono::NaiveDate>) -> Self
 fn petstore::api::options::GetPetSummaryOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetSummaryOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetSummaryOptions::new(String) -> Self
+fn petstore::api::options::GetPetSummaryOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetSummaryOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetPetTagOptions::colors(self, Vec<String>) -> Self
 fn petstore::api::options::GetPetTagOptions::criteria(self, petstore::models::PetCriteria) -> Self
@@ -1267,6 +1375,7 @@ fn petstore::api::options::GetPetTagOptions::fingerprint(self, Vec<u8>) -> Self
 fn petstore::api::options::GetPetTagOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetPetTagOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetPetTagOptions::new() -> Self
+fn petstore::api::options::GetPetTagOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetPetTagOptions::revision(self, String) -> Self
 fn petstore::api::options::GetPetTagOptions::sizes(self, Vec<String>) -> Self
 fn petstore::api::options::GetPetTagOptions::timeout(self, Duration) -> Self
@@ -1275,70 +1384,85 @@ fn petstore::api::options::GetPetTagOptions::x_fingerprint(self, Vec<u8>) -> Sel
 fn petstore::api::options::GetProjectOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetProjectOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetProjectOptions::new() -> Self
+fn petstore::api::options::GetProjectOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetProjectOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetRangeOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetRangeOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetRangeOptions::new() -> Self
+fn petstore::api::options::GetRangeOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetRangeOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetStagingPetInfoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetStagingPetInfoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetStagingPetInfoOptions::new() -> Self
+fn petstore::api::options::GetStagingPetInfoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetStagingPetInfoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetStockItemOptions::as_of(self, petstore::date_time::DateTime) -> Self
 fn petstore::api::options::GetStockItemOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetStockItemOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetStockItemOptions::new() -> Self
+fn petstore::api::options::GetStockItemOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetStockItemOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetSwatchGroupsOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetSwatchGroupsOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetSwatchGroupsOptions::new() -> Self
+fn petstore::api::options::GetSwatchGroupsOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetSwatchGroupsOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetSwatchOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetSwatchOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetSwatchOptions::new() -> Self
+fn petstore::api::options::GetSwatchOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetSwatchOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetTimestampGroupsOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetTimestampGroupsOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetTimestampGroupsOptions::new() -> Self
+fn petstore::api::options::GetTimestampGroupsOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetTimestampGroupsOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetTreeOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetTreeOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetTreeOptions::new() -> Self
+fn petstore::api::options::GetTreeOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetTreeOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetUpstreamOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetUpstreamOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetUpstreamOptions::new() -> Self
+fn petstore::api::options::GetUpstreamOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetUpstreamOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::HeadMemoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::HeadMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::HeadMemoOptions::new() -> Self
+fn petstore::api::options::HeadMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::HeadMemoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::HeadMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::HeadMemoResponseHeaders::x_revision(&self) -> Option<i32>
 fn petstore::api::options::ListNativeAmountsOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListNativeAmountsOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListNativeAmountsOptions::new() -> Self
+fn petstore::api::options::ListNativeAmountsOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListNativeAmountsOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetArchiveOptions::cursor(self, String) -> Self
 fn petstore::api::options::ListPetArchiveOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetArchiveOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetArchiveOptions::new() -> Self
+fn petstore::api::options::ListPetArchiveOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetArchiveOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetCatalogOptions::cursor(self, String) -> Self
 fn petstore::api::options::ListPetCatalogOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetCatalogOptions::limit(self, i32) -> Self
 fn petstore::api::options::ListPetCatalogOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetCatalogOptions::new() -> Self
+fn petstore::api::options::ListPetCatalogOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetCatalogOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetEventsOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetEventsOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetEventsOptions::new() -> Self
+fn petstore::api::options::ListPetEventsOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetEventsOptions::since(self, String) -> Self
 fn petstore::api::options::ListPetEventsOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetFeedOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetFeedOptions::limit(self, i32) -> Self
 fn petstore::api::options::ListPetFeedOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetFeedOptions::new() -> Self
+fn petstore::api::options::ListPetFeedOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetFeedOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetFeedResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::ListPetFeedResponseHeaders::link(&self) -> Option<&str>
@@ -1346,44 +1470,52 @@ fn petstore::api::options::ListPetMatchesOptions::cursor(self, String) -> Self
 fn petstore::api::options::ListPetMatchesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetMatchesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetMatchesOptions::new() -> Self
+fn petstore::api::options::ListPetMatchesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetMatchesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetNextUrlOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetNextUrlOptions::limit(self, i32) -> Self
 fn petstore::api::options::ListPetNextUrlOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetNextUrlOptions::new() -> Self
+fn petstore::api::options::ListPetNextUrlOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetNextUrlOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetNotesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetNotesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetNotesOptions::new() -> Self
 fn petstore::api::options::ListPetNotesOptions::pos(self, String) -> Self
+fn petstore::api::options::ListPetNotesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetNotesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetOffsetsOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetOffsetsOptions::limit(self, i32) -> Self
 fn petstore::api::options::ListPetOffsetsOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetOffsetsOptions::new() -> Self
 fn petstore::api::options::ListPetOffsetsOptions::offset(self, i32) -> Self
+fn petstore::api::options::ListPetOffsetsOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetOffsetsOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetPageNumbersOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetPageNumbersOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetPageNumbersOptions::new() -> Self
 fn petstore::api::options::ListPetPageNumbersOptions::page(self, i32) -> Self
 fn petstore::api::options::ListPetPageNumbersOptions::per_page(self, i32) -> Self
+fn petstore::api::options::ListPetPageNumbersOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetPageNumbersOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ListPetsAfterOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ListPetsAfterOptions::limit(self, i32) -> Self
 fn petstore::api::options::ListPetsAfterOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ListPetsAfterOptions::new() -> Self
+fn petstore::api::options::ListPetsAfterOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ListPetsAfterOptions::starting_after(self, String) -> Self
 fn petstore::api::options::ListPetsAfterOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::OptionsMemoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::OptionsMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::OptionsMemoOptions::new() -> Self
+fn petstore::api::options::OptionsMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::OptionsMemoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::OptionsMemoResponseHeaders::allow(&self) -> Option<&str>
 fn petstore::api::options::OptionsMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::PatchMemoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::PatchMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::PatchMemoOptions::new() -> Self
+fn petstore::api::options::PatchMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::PatchMemoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::PatchMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::PatchMemoResponseHeaders::x_archived(&self) -> Option<bool>
@@ -1392,10 +1524,12 @@ fn petstore::api::options::PatchMemoResponseHeaders::x_revision(&self) -> Option
 fn petstore::api::options::PlaceOrderOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::PlaceOrderOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::PlaceOrderOptions::new() -> Self
+fn petstore::api::options::PlaceOrderOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::PlaceOrderOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ReserveStockOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ReserveStockOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ReserveStockOptions::new() -> Self
+fn petstore::api::options::ReserveStockOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ReserveStockOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::SearchStoreOptions::at(self, chrono::NaiveTime) -> Self
 fn petstore::api::options::SearchStoreOptions::header(self, &str, &str) -> Self
@@ -1403,15 +1537,18 @@ fn petstore::api::options::SearchStoreOptions::labels(self, Vec<String>) -> Self
 fn petstore::api::options::SearchStoreOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::SearchStoreOptions::new() -> Self
 fn petstore::api::options::SearchStoreOptions::q(self, petstore::models::PhotoMetadata) -> Self
+fn petstore::api::options::SearchStoreOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::SearchStoreOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::SearchStoreOptions::x_filter(self, HashMap<String, String>) -> Self
 fn petstore::api::options::SetPetAvatarOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::SetPetAvatarOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::SetPetAvatarOptions::new() -> Self
+fn petstore::api::options::SetPetAvatarOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::SetPetAvatarOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::SetPetAvatarThumbnailOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::SetPetAvatarThumbnailOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::SetPetAvatarThumbnailOptions::new() -> Self
+fn petstore::api::options::SetPetAvatarThumbnailOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::SetPetAvatarThumbnailOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::aliases(self, Vec<String>) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::header(self, &str, &str) -> Self
@@ -1420,6 +1557,7 @@ fn petstore::api::options::SetPetPreferencesOptions::max_retries(self, u32) -> S
 fn petstore::api::options::SetPetPreferencesOptions::new(String) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::note(self, String) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::ratio(self, f64) -> Self
+fn petstore::api::options::SetPetPreferencesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::reminder(self, petstore::date_time::DateTime) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::renewal_date(self, chrono::NaiveDate) -> Self
 fn petstore::api::options::SetPetPreferencesOptions::route(self, String) -> Self
@@ -1430,22 +1568,27 @@ fn petstore::api::options::SetPetPreferencesOptions::urgent(self, bool) -> Self
 fn petstore::api::options::SubmitAllowanceOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::SubmitAllowanceOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::SubmitAllowanceOptions::new() -> Self
+fn petstore::api::options::SubmitAllowanceOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::SubmitAllowanceOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::TakeLockOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::TakeLockOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::TakeLockOptions::new() -> Self
+fn petstore::api::options::TakeLockOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::TakeLockOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::TraceMemoOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::TraceMemoOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::TraceMemoOptions::new() -> Self
+fn petstore::api::options::TraceMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::TraceMemoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::UpdatePetOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::UpdatePetOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::UpdatePetOptions::new() -> Self
+fn petstore::api::options::UpdatePetOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::UpdatePetOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::UploadPetCertificateOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::UploadPetCertificateOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::UploadPetCertificateOptions::new(Vec<u8>) -> Self
+fn petstore::api::options::UploadPetCertificateOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::UploadPetCertificateOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::document_type(self, String) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::header(self, &str, &str) -> Self
@@ -1454,16 +1597,19 @@ fn petstore::api::options::UploadPetDocumentOptions::max_retries(self, u32) -> S
 fn petstore::api::options::UploadPetDocumentOptions::new(Vec<u8>) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::notes(self, String) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::page_count(self, i64) -> Self
+fn petstore::api::options::UploadPetDocumentOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::swatch(self, petstore::models::Swatch) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::taken_at(self, petstore::date_time::DateTime) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::WatchNoticesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::WatchNoticesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::WatchNoticesOptions::new() -> Self
+fn petstore::api::options::WatchNoticesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::WatchNoticesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::WatchOrdersOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::WatchOrdersOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::WatchOrdersOptions::new() -> Self
+fn petstore::api::options::WatchOrdersOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::WatchOrdersOptions::status(self, String) -> Self
 fn petstore::api::options::WatchOrdersOptions::timeout(self, Duration) -> Self
 fn petstore::api_client::MultipartValue::encoded(petstore::api_client::MultipartValue, Option<&str>, &[(&str, &str)]) -> Self
@@ -3851,6 +3997,7 @@ variant petstore::errors::ConfigurationError::InvalidArgument(String)
 variant petstore::errors::ConfigurationError::InvalidCaCertificate(String)
 variant petstore::errors::ConfigurationError::InvalidMaxResponseBytes(u64)
 variant petstore::errors::ConfigurationError::InvalidProxy(String)
+variant petstore::errors::ConfigurationError::InvalidRawQuery
 variant petstore::errors::ConfigurationError::InvalidRequestBody(String)
 variant petstore::errors::ConfigurationError::InvalidServerVariable(String)
 variant petstore::errors::ConfigurationError::InvalidState(String)

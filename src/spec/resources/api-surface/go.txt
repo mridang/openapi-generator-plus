@@ -532,6 +532,7 @@ func petstore/pkg.WithLastEventID(string) petstore/pkg.RequestOption
 func petstore/pkg.WithMaxEventBytes(int) petstore/pkg.RequestOption
 func petstore/pkg.WithMaxReconnects(int) petstore/pkg.RequestOption
 func petstore/pkg.WithMaxRetries(int) petstore/pkg.RequestOption
+func petstore/pkg.WithRawQuery(string) petstore/pkg.RequestOption
 func petstore/pkg.WithReconnectDelay(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg.WithRequestContentType(string) petstore/pkg.RequestOption
 func petstore/pkg.WithTimeout(time.Duration) petstore/pkg.RequestOption
@@ -2564,6 +2565,7 @@ var petstore/pkg.ErrInvalidMaxResponseBytes error
 var petstore/pkg.ErrInvalidMaxRetries error
 var petstore/pkg.ErrInvalidPathParameter error
 var petstore/pkg.ErrInvalidProxyURL error
+var petstore/pkg.ErrInvalidRawQuery error
 var petstore/pkg.ErrInvalidRequest error
 var petstore/pkg.ErrInvalidRequestBody error
 var petstore/pkg.ErrInvalidServerVariable error

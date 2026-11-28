@@ -612,16 +612,17 @@ export petstore_client.models.WetFood = petstore_client.models.wet_food.WetFood
 export petstore_client.opentelemetry_call_hook.OpenTelemetryCallHook = petstore_client.opentelemetry_call_hook.OpenTelemetryCallHook
 petstore_client.api.options.add_pet_options.AddPetOptions.__delattr__(self, name)
 petstore_client.api.options.add_pet_options.AddPetOptions.__eq__(self, other)
-petstore_client.api.options.add_pet_options.AddPetOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.add_pet_options.AddPetOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.add_pet_options.AddPetOptions.__post_init__(self) -> None
 petstore_client.api.options.add_pet_options.AddPetOptions.__repr__(self)
 petstore_client.api.options.add_pet_options.AddPetOptions.__setattr__(self, name, value)
 petstore_client.api.options.add_pet_options.AddPetOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.add_pet_options.AddPetOptions.max_retries: int | None
+petstore_client.api.options.add_pet_options.AddPetOptions.raw_query: str | None
 petstore_client.api.options.add_pet_options.AddPetOptions.timeout: int | None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.__delattr__(self, name)
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.__eq__(self, other)
-petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.__init__(self, files: list[bytes], metadata: petstore_client.models.photo_metadata.PhotoMetadata, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.__init__(self, files: list[bytes], metadata: petstore_client.models.photo_metadata.PhotoMetadata, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.__post_init__(self) -> None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.__repr__(self)
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.__setattr__(self, name, value)
@@ -629,19 +630,21 @@ petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.files: li
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.max_retries: int | None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.metadata: petstore_client.models.photo_metadata.PhotoMetadata
+petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.raw_query: str | None
 petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions.timeout: int | None
 petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.__delattr__(self, name)
 petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.__eq__(self, other)
-petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.__post_init__(self) -> None
 petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.__repr__(self)
 petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.__setattr__(self, name, value)
 petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.max_retries: int | None
+petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.raw_query: str | None
 petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions.timeout: int | None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__delattr__(self, name)
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__eq__(self, other)
-petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__init__(self, file: bytes, caption: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__init__(self, file: bytes, caption: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__post_init__(self) -> None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__repr__(self)
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__setattr__(self, name, value)
@@ -649,65 +652,72 @@ petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.capti
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.file: bytes
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.max_retries: int | None
+petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.raw_query: str | None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.timeout: int | None
 petstore_client.api.options.create_account_options.CreateAccountOptions.__delattr__(self, name)
 petstore_client.api.options.create_account_options.CreateAccountOptions.__eq__(self, other)
-petstore_client.api.options.create_account_options.CreateAccountOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.create_account_options.CreateAccountOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.create_account_options.CreateAccountOptions.__post_init__(self) -> None
 petstore_client.api.options.create_account_options.CreateAccountOptions.__repr__(self)
 petstore_client.api.options.create_account_options.CreateAccountOptions.__setattr__(self, name, value)
 petstore_client.api.options.create_account_options.CreateAccountOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.create_account_options.CreateAccountOptions.max_retries: int | None
+petstore_client.api.options.create_account_options.CreateAccountOptions.raw_query: str | None
 petstore_client.api.options.create_account_options.CreateAccountOptions.timeout: int | None
 petstore_client.api.options.delete_order_options.DeleteOrderOptions.__delattr__(self, name)
 petstore_client.api.options.delete_order_options.DeleteOrderOptions.__eq__(self, other)
-petstore_client.api.options.delete_order_options.DeleteOrderOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.delete_order_options.DeleteOrderOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.delete_order_options.DeleteOrderOptions.__post_init__(self) -> None
 petstore_client.api.options.delete_order_options.DeleteOrderOptions.__repr__(self)
 petstore_client.api.options.delete_order_options.DeleteOrderOptions.__setattr__(self, name, value)
 petstore_client.api.options.delete_order_options.DeleteOrderOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.delete_order_options.DeleteOrderOptions.max_retries: int | None
+petstore_client.api.options.delete_order_options.DeleteOrderOptions.raw_query: str | None
 petstore_client.api.options.delete_order_options.DeleteOrderOptions.timeout: int | None
 petstore_client.api.options.delete_pet_options.DeletePetOptions.__delattr__(self, name)
 petstore_client.api.options.delete_pet_options.DeletePetOptions.__eq__(self, other)
-petstore_client.api.options.delete_pet_options.DeletePetOptions.__init__(self, api_key: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.delete_pet_options.DeletePetOptions.__init__(self, api_key: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.delete_pet_options.DeletePetOptions.__post_init__(self) -> None
 petstore_client.api.options.delete_pet_options.DeletePetOptions.__repr__(self)
 petstore_client.api.options.delete_pet_options.DeletePetOptions.__setattr__(self, name, value)
 petstore_client.api.options.delete_pet_options.DeletePetOptions.api_key: str | None
 petstore_client.api.options.delete_pet_options.DeletePetOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.delete_pet_options.DeletePetOptions.max_retries: int | None
+petstore_client.api.options.delete_pet_options.DeletePetOptions.raw_query: str | None
 petstore_client.api.options.delete_pet_options.DeletePetOptions.timeout: int | None
 petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.__delattr__(self, name)
 petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.__eq__(self, other)
-petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.__post_init__(self) -> None
 petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.__repr__(self)
 petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.__setattr__(self, name, value)
 petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.max_retries: int | None
+petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.raw_query: str | None
 petstore_client.api.options.download_pet_document_options.DownloadPetDocumentOptions.timeout: int | None
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.__delattr__(self, name)
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.__eq__(self, other)
-petstore_client.api.options.export_orders_options.ExportOrdersOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.export_orders_options.ExportOrdersOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.__post_init__(self) -> None
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.__repr__(self)
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.__setattr__(self, name, value)
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.max_retries: int | None
+petstore_client.api.options.export_orders_options.ExportOrdersOptions.raw_query: str | None
 petstore_client.api.options.export_orders_options.ExportOrdersOptions.timeout: int | None
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__delattr__(self, name)
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__eq__(self, other)
-petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__post_init__(self) -> None
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__repr__(self)
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.__setattr__(self, name, value)
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.max_retries: int | None
+petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.raw_query: str | None
 petstore_client.api.options.find_pets_born_on_options.FindPetsBornOnOptions.timeout: int | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.__delattr__(self, name)
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.__eq__(self, other)
-petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.__init__(self, status: str | None = None, filter: dict[str, str] | None = None, born_after: datetime.date | None = None, n2nd_page: int | None = None, report_date: datetime.date | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.__init__(self, status: str | None = None, filter: dict[str, str] | None = None, born_after: datetime.date | None = None, n2nd_page: int | None = None, report_date: datetime.date | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.__post_init__(self) -> None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.__repr__(self)
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.__setattr__(self, name, value)
@@ -716,21 +726,23 @@ petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.max_retries: int | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.n2nd_page: int | None
+petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.raw_query: str | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.report_date: datetime.date | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.status: str | None
 petstore_client.api.options.find_pets_by_status_options.FindPetsByStatusOptions.timeout: int | None
 petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.__delattr__(self, name)
 petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.__eq__(self, other)
-petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.__post_init__(self) -> None
 petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.__repr__(self)
 petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.max_retries: int | None
+petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.raw_query: str | None
 petstore_client.api.options.get_audit_trail_options.GetAuditTrailOptions.timeout: int | None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.__delattr__(self, name)
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.__eq__(self, other)
-petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.__init__(self, query_swatch: petstore_client.models.swatch.Swatch | None = None, preferred_swatch: petstore_client.models.swatch.Swatch | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.__init__(self, query_swatch: petstore_client.models.swatch.Swatch | None = None, preferred_swatch: petstore_client.models.swatch.Swatch | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.__post_init__(self) -> None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.__repr__(self)
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.__setattr__(self, name, value)
@@ -738,87 +750,97 @@ petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.headers: co
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.max_retries: int | None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.preferred_swatch: petstore_client.models.swatch.Swatch | None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.query_swatch: petstore_client.models.swatch.Swatch | None
+petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.raw_query: str | None
 petstore_client.api.options.get_by_swatch_options.GetBySwatchOptions.timeout: int | None
 petstore_client.api.options.get_defaults_options.GetDefaultsOptions.__delattr__(self, name)
 petstore_client.api.options.get_defaults_options.GetDefaultsOptions.__eq__(self, other)
-petstore_client.api.options.get_defaults_options.GetDefaultsOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_defaults_options.GetDefaultsOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_defaults_options.GetDefaultsOptions.__post_init__(self) -> None
 petstore_client.api.options.get_defaults_options.GetDefaultsOptions.__repr__(self)
 petstore_client.api.options.get_defaults_options.GetDefaultsOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_defaults_options.GetDefaultsOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_defaults_options.GetDefaultsOptions.max_retries: int | None
+petstore_client.api.options.get_defaults_options.GetDefaultsOptions.raw_query: str | None
 petstore_client.api.options.get_defaults_options.GetDefaultsOptions.timeout: int | None
 petstore_client.api.options.get_department_options.GetDepartmentOptions.__delattr__(self, name)
 petstore_client.api.options.get_department_options.GetDepartmentOptions.__eq__(self, other)
-petstore_client.api.options.get_department_options.GetDepartmentOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_department_options.GetDepartmentOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_department_options.GetDepartmentOptions.__post_init__(self) -> None
 petstore_client.api.options.get_department_options.GetDepartmentOptions.__repr__(self)
 petstore_client.api.options.get_department_options.GetDepartmentOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_department_options.GetDepartmentOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_department_options.GetDepartmentOptions.max_retries: int | None
+petstore_client.api.options.get_department_options.GetDepartmentOptions.raw_query: str | None
 petstore_client.api.options.get_department_options.GetDepartmentOptions.timeout: int | None
 petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.__delattr__(self, name)
 petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.__eq__(self, other)
-petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.__post_init__(self) -> None
 petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.__repr__(self)
 petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.max_retries: int | None
+petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.raw_query: str | None
 petstore_client.api.options.get_external_pet_info_options.GetExternalPetInfoOptions.timeout: int | None
 petstore_client.api.options.get_fallback_options.GetFallbackOptions.__delattr__(self, name)
 petstore_client.api.options.get_fallback_options.GetFallbackOptions.__eq__(self, other)
-petstore_client.api.options.get_fallback_options.GetFallbackOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_fallback_options.GetFallbackOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_fallback_options.GetFallbackOptions.__post_init__(self) -> None
 petstore_client.api.options.get_fallback_options.GetFallbackOptions.__repr__(self)
 petstore_client.api.options.get_fallback_options.GetFallbackOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_fallback_options.GetFallbackOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_fallback_options.GetFallbackOptions.max_retries: int | None
+petstore_client.api.options.get_fallback_options.GetFallbackOptions.raw_query: str | None
 petstore_client.api.options.get_fallback_options.GetFallbackOptions.timeout: int | None
 petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.__delattr__(self, name)
 petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.__eq__(self, other)
-petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.__post_init__(self) -> None
 petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.__repr__(self)
 petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.max_retries: int | None
+petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.raw_query: str | None
 petstore_client.api.options.get_grouped_categories_options.GetGroupedCategoriesOptions.timeout: int | None
 petstore_client.api.options.get_inventory_options.GetInventoryOptions.__delattr__(self, name)
 petstore_client.api.options.get_inventory_options.GetInventoryOptions.__eq__(self, other)
-petstore_client.api.options.get_inventory_options.GetInventoryOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_inventory_options.GetInventoryOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_inventory_options.GetInventoryOptions.__post_init__(self) -> None
 petstore_client.api.options.get_inventory_options.GetInventoryOptions.__repr__(self)
 petstore_client.api.options.get_inventory_options.GetInventoryOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_inventory_options.GetInventoryOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_inventory_options.GetInventoryOptions.max_retries: int | None
+petstore_client.api.options.get_inventory_options.GetInventoryOptions.raw_query: str | None
 petstore_client.api.options.get_inventory_options.GetInventoryOptions.timeout: int | None
 petstore_client.api.options.get_matrix_options.GetMatrixOptions.__delattr__(self, name)
 petstore_client.api.options.get_matrix_options.GetMatrixOptions.__eq__(self, other)
-petstore_client.api.options.get_matrix_options.GetMatrixOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_matrix_options.GetMatrixOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_matrix_options.GetMatrixOptions.__post_init__(self) -> None
 petstore_client.api.options.get_matrix_options.GetMatrixOptions.__repr__(self)
 petstore_client.api.options.get_matrix_options.GetMatrixOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_matrix_options.GetMatrixOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_matrix_options.GetMatrixOptions.max_retries: int | None
+petstore_client.api.options.get_matrix_options.GetMatrixOptions.raw_query: str | None
 petstore_client.api.options.get_matrix_options.GetMatrixOptions.timeout: int | None
 petstore_client.api.options.get_member_options.GetMemberOptions.__delattr__(self, name)
 petstore_client.api.options.get_member_options.GetMemberOptions.__eq__(self, other)
-petstore_client.api.options.get_member_options.GetMemberOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_member_options.GetMemberOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_member_options.GetMemberOptions.__post_init__(self) -> None
 petstore_client.api.options.get_member_options.GetMemberOptions.__repr__(self)
 petstore_client.api.options.get_member_options.GetMemberOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_member_options.GetMemberOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_member_options.GetMemberOptions.max_retries: int | None
+petstore_client.api.options.get_member_options.GetMemberOptions.raw_query: str | None
 petstore_client.api.options.get_member_options.GetMemberOptions.timeout: int | None
 petstore_client.api.options.get_memo_options.GetMemoOptions.__delattr__(self, name)
 petstore_client.api.options.get_memo_options.GetMemoOptions.__eq__(self, other)
-petstore_client.api.options.get_memo_options.GetMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_memo_options.GetMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_memo_options.GetMemoOptions.__post_init__(self) -> None
 petstore_client.api.options.get_memo_options.GetMemoOptions.__repr__(self)
 petstore_client.api.options.get_memo_options.GetMemoOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_memo_options.GetMemoOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_memo_options.GetMemoOptions.max_retries: int | None
+petstore_client.api.options.get_memo_options.GetMemoOptions.raw_query: str | None
 petstore_client.api.options.get_memo_options.GetMemoOptions.timeout: int | None
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.__delattr__(self, name)
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.__eq__(self, other)
@@ -831,25 +853,27 @@ petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.x_l
 petstore_client.api.options.get_memo_response_headers.GetMemoResponseHeaders.x_revision: int | None
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__delattr__(self, name)
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__eq__(self, other)
-petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__post_init__(self) -> None
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__repr__(self)
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.max_retries: int | None
+petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.raw_query: str | None
 petstore_client.api.options.get_multi_server_pet_info_options.GetMultiServerPetInfoOptions.timeout: int | None
 petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.__delattr__(self, name)
 petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.__eq__(self, other)
-petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.__post_init__(self) -> None
 petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.__repr__(self)
 petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.max_retries: int | None
+petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.raw_query: str | None
 petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.timeout: int | None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__delattr__(self, name)
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__eq__(self, other)
-petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__init__(self, address4: ipaddress.IPv4Address | None = None, delay: datetime.timedelta | None = None, amount: decimal.Decimal | None = None, x_address6: ipaddress.IPv6Address | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__init__(self, address4: ipaddress.IPv4Address | None = None, delay: datetime.timedelta | None = None, amount: decimal.Decimal | None = None, x_address6: ipaddress.IPv6Address | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__post_init__(self) -> None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__repr__(self)
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__setattr__(self, name, value)
@@ -858,67 +882,74 @@ petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.amo
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.delay: datetime.timedelta | None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.max_retries: int | None
+petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.raw_query: str | None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.timeout: int | None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.x_address6: ipaddress.IPv6Address | None
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.__delattr__(self, name)
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.__eq__(self, other)
-petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.__post_init__(self) -> None
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.__repr__(self)
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.max_retries: int | None
+petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.raw_query: str | None
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.timeout: int | None
 petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.__delattr__(self, name)
 petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.__eq__(self, other)
-petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.__post_init__(self) -> None
 petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.__repr__(self)
 petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.max_retries: int | None
+petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.raw_query: str | None
 petstore_client.api.options.get_order_by_tracking_id_options.GetOrderByTrackingIdOptions.timeout: int | None
 petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.__eq__(self, other)
-petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.__post_init__(self) -> None
 petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.__repr__(self)
 petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.max_retries: int | None
+petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.raw_query: str | None
 petstore_client.api.options.get_pet_avatar_options.GetPetAvatarOptions.timeout: int | None
 petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.__eq__(self, other)
-petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.__post_init__(self) -> None
 petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.__repr__(self)
 petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.max_retries: int | None
+petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.raw_query: str | None
 petstore_client.api.options.get_pet_avatar_thumbnail_options.GetPetAvatarThumbnailOptions.timeout: int | None
 petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.__eq__(self, other)
-petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.__post_init__(self) -> None
 petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.__repr__(self)
 petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.max_retries: int | None
+petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.raw_query: str | None
 petstore_client.api.options.get_pet_by_id_options.GetPetByIdOptions.timeout: int | None
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.__eq__(self, other)
-petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.__init__(self, category: str, x_correlation_id: str, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.__init__(self, category: str, x_correlation_id: str, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.__post_init__(self) -> None
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.__repr__(self)
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.category: str
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.max_retries: int | None
+petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.raw_query: str | None
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.timeout: int | None
 petstore_client.api.options.get_pet_by_name_options.GetPetByNameOptions.x_correlation_id: str
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.__eq__(self, other)
-petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.__init__(self, note: str | None, rank: int | None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.__init__(self, note: str | None, rank: int | None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.__post_init__(self) -> None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.__repr__(self)
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.__setattr__(self, name, value)
@@ -926,39 +957,43 @@ petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.headers:
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.max_retries: int | None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.note: str | None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.rank: int | None
+petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.raw_query: str | None
 petstore_client.api.options.get_pet_by_note_options.GetPetByNoteOptions.timeout: int | None
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.__eq__(self, other)
-petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.__post_init__(self) -> None
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.__repr__(self)
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.max_retries: int | None
+petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.raw_query: str | None
 petstore_client.api.options.get_pet_passport_options.GetPetPassportOptions.timeout: int | None
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__eq__(self, other)
-petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__post_init__(self) -> None
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__repr__(self)
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.max_retries: int | None
+petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.raw_query: str | None
 petstore_client.api.options.get_pet_photo_options.GetPetPhotoOptions.timeout: int | None
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__eq__(self, other)
-petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__init__(self, session: str, days: list[datetime.date] | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__init__(self, session: str, days: list[datetime.date] | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__post_init__(self) -> None
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__repr__(self)
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.days: list[datetime.date] | None
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.max_retries: int | None
+petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.raw_query: str | None
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.session: str
 petstore_client.api.options.get_pet_summary_options.GetPetSummaryOptions.timeout: int | None
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.__delattr__(self, name)
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.__eq__(self, other)
-petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.__init__(self, colors: list[str] | None = None, sizes: list[str] | None = None, filter: str | None = None, revision: str | None = None, criteria: petstore_client.models.pet_criteria.PetCriteria | None = None, criteria_csv: petstore_client.models.pet_criteria.PetCriteria | None = None, criteria_deep: petstore_client.models.pet_criteria.PetCriteria | None = None, fingerprint: bytes | None = None, x_criteria: petstore_client.models.pet_criteria.PetCriteria | None = None, x_fingerprint: bytes | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.__init__(self, colors: list[str] | None = None, sizes: list[str] | None = None, filter: str | None = None, revision: str | None = None, criteria: petstore_client.models.pet_criteria.PetCriteria | None = None, criteria_csv: petstore_client.models.pet_criteria.PetCriteria | None = None, criteria_deep: petstore_client.models.pet_criteria.PetCriteria | None = None, fingerprint: bytes | None = None, x_criteria: petstore_client.models.pet_criteria.PetCriteria | None = None, x_fingerprint: bytes | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.__post_init__(self) -> None
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.__repr__(self)
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.__setattr__(self, name, value)
@@ -970,6 +1005,7 @@ petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.filter: str | N
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.fingerprint: bytes | None
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.max_retries: int | None
+petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.raw_query: str | None
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.revision: str | None
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.sizes: list[str] | None
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.timeout: int | None
@@ -977,94 +1013,104 @@ petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.x_criteria: pet
 petstore_client.api.options.get_pet_tag_options.GetPetTagOptions.x_fingerprint: bytes | None
 petstore_client.api.options.get_project_options.GetProjectOptions.__delattr__(self, name)
 petstore_client.api.options.get_project_options.GetProjectOptions.__eq__(self, other)
-petstore_client.api.options.get_project_options.GetProjectOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_project_options.GetProjectOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_project_options.GetProjectOptions.__post_init__(self) -> None
 petstore_client.api.options.get_project_options.GetProjectOptions.__repr__(self)
 petstore_client.api.options.get_project_options.GetProjectOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_project_options.GetProjectOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_project_options.GetProjectOptions.max_retries: int | None
+petstore_client.api.options.get_project_options.GetProjectOptions.raw_query: str | None
 petstore_client.api.options.get_project_options.GetProjectOptions.timeout: int | None
 petstore_client.api.options.get_range_options.GetRangeOptions.__delattr__(self, name)
 petstore_client.api.options.get_range_options.GetRangeOptions.__eq__(self, other)
-petstore_client.api.options.get_range_options.GetRangeOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_range_options.GetRangeOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_range_options.GetRangeOptions.__post_init__(self) -> None
 petstore_client.api.options.get_range_options.GetRangeOptions.__repr__(self)
 petstore_client.api.options.get_range_options.GetRangeOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_range_options.GetRangeOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_range_options.GetRangeOptions.max_retries: int | None
+petstore_client.api.options.get_range_options.GetRangeOptions.raw_query: str | None
 petstore_client.api.options.get_range_options.GetRangeOptions.timeout: int | None
 petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.__delattr__(self, name)
 petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.__eq__(self, other)
-petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.__post_init__(self) -> None
 petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.__repr__(self)
 petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.max_retries: int | None
+petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.raw_query: str | None
 petstore_client.api.options.get_staging_pet_info_options.GetStagingPetInfoOptions.timeout: int | None
 petstore_client.api.options.get_stock_item_options.GetStockItemOptions.__delattr__(self, name)
 petstore_client.api.options.get_stock_item_options.GetStockItemOptions.__eq__(self, other)
-petstore_client.api.options.get_stock_item_options.GetStockItemOptions.__init__(self, as_of: pydantic.types.AwareDatetime | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_stock_item_options.GetStockItemOptions.__init__(self, as_of: pydantic.types.AwareDatetime | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_stock_item_options.GetStockItemOptions.__post_init__(self) -> None
 petstore_client.api.options.get_stock_item_options.GetStockItemOptions.__repr__(self)
 petstore_client.api.options.get_stock_item_options.GetStockItemOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_stock_item_options.GetStockItemOptions.as_of: pydantic.types.AwareDatetime | None
 petstore_client.api.options.get_stock_item_options.GetStockItemOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_stock_item_options.GetStockItemOptions.max_retries: int | None
+petstore_client.api.options.get_stock_item_options.GetStockItemOptions.raw_query: str | None
 petstore_client.api.options.get_stock_item_options.GetStockItemOptions.timeout: int | None
 petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.__delattr__(self, name)
 petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.__eq__(self, other)
-petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.__post_init__(self) -> None
 petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.__repr__(self)
 petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.max_retries: int | None
+petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.raw_query: str | None
 petstore_client.api.options.get_swatch_groups_options.GetSwatchGroupsOptions.timeout: int | None
 petstore_client.api.options.get_swatch_options.GetSwatchOptions.__delattr__(self, name)
 petstore_client.api.options.get_swatch_options.GetSwatchOptions.__eq__(self, other)
-petstore_client.api.options.get_swatch_options.GetSwatchOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_swatch_options.GetSwatchOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_swatch_options.GetSwatchOptions.__post_init__(self) -> None
 petstore_client.api.options.get_swatch_options.GetSwatchOptions.__repr__(self)
 petstore_client.api.options.get_swatch_options.GetSwatchOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_swatch_options.GetSwatchOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_swatch_options.GetSwatchOptions.max_retries: int | None
+petstore_client.api.options.get_swatch_options.GetSwatchOptions.raw_query: str | None
 petstore_client.api.options.get_swatch_options.GetSwatchOptions.timeout: int | None
 petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.__delattr__(self, name)
 petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.__eq__(self, other)
-petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.__post_init__(self) -> None
 petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.__repr__(self)
 petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.max_retries: int | None
+petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.raw_query: str | None
 petstore_client.api.options.get_timestamp_groups_options.GetTimestampGroupsOptions.timeout: int | None
 petstore_client.api.options.get_tree_options.GetTreeOptions.__delattr__(self, name)
 petstore_client.api.options.get_tree_options.GetTreeOptions.__eq__(self, other)
-petstore_client.api.options.get_tree_options.GetTreeOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_tree_options.GetTreeOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_tree_options.GetTreeOptions.__post_init__(self) -> None
 petstore_client.api.options.get_tree_options.GetTreeOptions.__repr__(self)
 petstore_client.api.options.get_tree_options.GetTreeOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_tree_options.GetTreeOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_tree_options.GetTreeOptions.max_retries: int | None
+petstore_client.api.options.get_tree_options.GetTreeOptions.raw_query: str | None
 petstore_client.api.options.get_tree_options.GetTreeOptions.timeout: int | None
 petstore_client.api.options.get_upstream_options.GetUpstreamOptions.__delattr__(self, name)
 petstore_client.api.options.get_upstream_options.GetUpstreamOptions.__eq__(self, other)
-petstore_client.api.options.get_upstream_options.GetUpstreamOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.get_upstream_options.GetUpstreamOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_upstream_options.GetUpstreamOptions.__post_init__(self) -> None
 petstore_client.api.options.get_upstream_options.GetUpstreamOptions.__repr__(self)
 petstore_client.api.options.get_upstream_options.GetUpstreamOptions.__setattr__(self, name, value)
 petstore_client.api.options.get_upstream_options.GetUpstreamOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.get_upstream_options.GetUpstreamOptions.max_retries: int | None
+petstore_client.api.options.get_upstream_options.GetUpstreamOptions.raw_query: str | None
 petstore_client.api.options.get_upstream_options.GetUpstreamOptions.timeout: int | None
 petstore_client.api.options.head_memo_options.HeadMemoOptions.__delattr__(self, name)
 petstore_client.api.options.head_memo_options.HeadMemoOptions.__eq__(self, other)
-petstore_client.api.options.head_memo_options.HeadMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.head_memo_options.HeadMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.head_memo_options.HeadMemoOptions.__post_init__(self) -> None
 petstore_client.api.options.head_memo_options.HeadMemoOptions.__repr__(self)
 petstore_client.api.options.head_memo_options.HeadMemoOptions.__setattr__(self, name, value)
 petstore_client.api.options.head_memo_options.HeadMemoOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.head_memo_options.HeadMemoOptions.max_retries: int | None
+petstore_client.api.options.head_memo_options.HeadMemoOptions.raw_query: str | None
 petstore_client.api.options.head_memo_options.HeadMemoOptions.timeout: int | None
 petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.__delattr__(self, name)
 petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.__eq__(self, other)
@@ -1075,26 +1121,28 @@ petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.c
 petstore_client.api.options.head_memo_response_headers.HeadMemoResponseHeaders.x_revision: int | None
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.__delattr__(self, name)
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.__eq__(self, other)
-petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.__post_init__(self) -> None
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.__repr__(self)
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.max_retries: int | None
+petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.raw_query: str | None
 petstore_client.api.options.list_native_amounts_options.ListNativeAmountsOptions.timeout: int | None
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.__init__(self, cursor: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.__init__(self, cursor: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.__repr__(self)
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.cursor: str | None
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.max_retries: int | None
+petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.raw_query: str | None
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.timeout: int | None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__init__(self, limit: int | None = None, cursor: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__init__(self, limit: int | None = None, cursor: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__repr__(self)
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__setattr__(self, name, value)
@@ -1102,26 +1150,29 @@ petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.curso
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.limit: int | None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.max_retries: int | None
+petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.raw_query: str | None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.timeout: int | None
 petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.__init__(self, since: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.__init__(self, since: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.__repr__(self)
 petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.max_retries: int | None
+petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.raw_query: str | None
 petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.since: str | None
 petstore_client.api.options.list_pet_events_options.ListPetEventsOptions.timeout: int | None
 petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.__init__(self, limit: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.__init__(self, limit: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.__repr__(self)
 petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.limit: int | None
 petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.max_retries: int | None
+petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.raw_query: str | None
 petstore_client.api.options.list_pet_feed_options.ListPetFeedOptions.timeout: int | None
 petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders.__delattr__(self, name)
 petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders.__eq__(self, other)
@@ -1132,37 +1183,40 @@ petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHe
 petstore_client.api.options.list_pet_feed_response_headers.ListPetFeedResponseHeaders.link: str | None
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.__init__(self, cursor: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.__init__(self, cursor: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.__repr__(self)
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.cursor: str | None
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.max_retries: int | None
+petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.raw_query: str | None
 petstore_client.api.options.list_pet_matches_options.ListPetMatchesOptions.timeout: int | None
 petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.__init__(self, limit: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.__init__(self, limit: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.__repr__(self)
 petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.limit: int | None
 petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.max_retries: int | None
+petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.raw_query: str | None
 petstore_client.api.options.list_pet_next_url_options.ListPetNextUrlOptions.timeout: int | None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.__init__(self, pos: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.__init__(self, pos: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.__repr__(self)
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.max_retries: int | None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.pos: str | None
+petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.raw_query: str | None
 petstore_client.api.options.list_pet_notes_options.ListPetNotesOptions.timeout: int | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.__init__(self, offset: int | None = None, limit: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.__init__(self, offset: int | None = None, limit: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.__repr__(self)
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.__setattr__(self, name, value)
@@ -1170,10 +1224,11 @@ petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.heade
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.limit: int | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.max_retries: int | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.offset: int | None
+petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.raw_query: str | None
 petstore_client.api.options.list_pet_offsets_options.ListPetOffsetsOptions.timeout: int | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.__init__(self, page: int | None = None, per_page: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.__init__(self, page: int | None = None, per_page: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.__repr__(self)
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.__setattr__(self, name, value)
@@ -1181,26 +1236,29 @@ petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOpti
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.max_retries: int | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.page: int | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.per_page: int | None
+petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.raw_query: str | None
 petstore_client.api.options.list_pet_page_numbers_options.ListPetPageNumbersOptions.timeout: int | None
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.__delattr__(self, name)
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.__eq__(self, other)
-petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.__init__(self, starting_after: str | None = None, limit: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.__init__(self, starting_after: str | None = None, limit: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.__repr__(self)
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.__setattr__(self, name, value)
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.limit: int | None
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.max_retries: int | None
+petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.raw_query: str | None
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.starting_after: str | None
 petstore_client.api.options.list_pets_after_options.ListPetsAfterOptions.timeout: int | None
 petstore_client.api.options.options_memo_options.OptionsMemoOptions.__delattr__(self, name)
 petstore_client.api.options.options_memo_options.OptionsMemoOptions.__eq__(self, other)
-petstore_client.api.options.options_memo_options.OptionsMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.options_memo_options.OptionsMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.options_memo_options.OptionsMemoOptions.__post_init__(self) -> None
 petstore_client.api.options.options_memo_options.OptionsMemoOptions.__repr__(self)
 petstore_client.api.options.options_memo_options.OptionsMemoOptions.__setattr__(self, name, value)
 petstore_client.api.options.options_memo_options.OptionsMemoOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.options_memo_options.OptionsMemoOptions.max_retries: int | None
+petstore_client.api.options.options_memo_options.OptionsMemoOptions.raw_query: str | None
 petstore_client.api.options.options_memo_options.OptionsMemoOptions.timeout: int | None
 petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders.__delattr__(self, name)
 petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders.__eq__(self, other)
@@ -1211,12 +1269,13 @@ petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHea
 petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders.classmethod from_headers(cls, headers: collections.abc.Mapping[str, str]) -> petstore_client.api.options.options_memo_response_headers.OptionsMemoResponseHeaders
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.__delattr__(self, name)
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.__eq__(self, other)
-petstore_client.api.options.patch_memo_options.PatchMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.patch_memo_options.PatchMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.__post_init__(self) -> None
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.__repr__(self)
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.__setattr__(self, name, value)
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.max_retries: int | None
+petstore_client.api.options.patch_memo_options.PatchMemoOptions.raw_query: str | None
 petstore_client.api.options.patch_memo_options.PatchMemoOptions.timeout: int | None
 petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.__delattr__(self, name)
 petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.__eq__(self, other)
@@ -1229,25 +1288,27 @@ petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders
 petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders.x_revision: int | None
 petstore_client.api.options.place_order_options.PlaceOrderOptions.__delattr__(self, name)
 petstore_client.api.options.place_order_options.PlaceOrderOptions.__eq__(self, other)
-petstore_client.api.options.place_order_options.PlaceOrderOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.place_order_options.PlaceOrderOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.place_order_options.PlaceOrderOptions.__post_init__(self) -> None
 petstore_client.api.options.place_order_options.PlaceOrderOptions.__repr__(self)
 petstore_client.api.options.place_order_options.PlaceOrderOptions.__setattr__(self, name, value)
 petstore_client.api.options.place_order_options.PlaceOrderOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.place_order_options.PlaceOrderOptions.max_retries: int | None
+petstore_client.api.options.place_order_options.PlaceOrderOptions.raw_query: str | None
 petstore_client.api.options.place_order_options.PlaceOrderOptions.timeout: int | None
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.__delattr__(self, name)
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.__eq__(self, other)
-petstore_client.api.options.reserve_stock_options.ReserveStockOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.reserve_stock_options.ReserveStockOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.__post_init__(self) -> None
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.__repr__(self)
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.__setattr__(self, name, value)
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.max_retries: int | None
+petstore_client.api.options.reserve_stock_options.ReserveStockOptions.raw_query: str | None
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.timeout: int | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.__delattr__(self, name)
 petstore_client.api.options.search_store_options.SearchStoreOptions.__eq__(self, other)
-petstore_client.api.options.search_store_options.SearchStoreOptions.__init__(self, q: petstore_client.models.photo_metadata.PhotoMetadata | None = None, labels: set[str] | None = None, at: datetime.time | None = None, x_filter: dict[str, str] | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.search_store_options.SearchStoreOptions.__init__(self, q: petstore_client.models.photo_metadata.PhotoMetadata | None = None, labels: set[str] | None = None, at: datetime.time | None = None, x_filter: dict[str, str] | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.search_store_options.SearchStoreOptions.__post_init__(self) -> None
 petstore_client.api.options.search_store_options.SearchStoreOptions.__repr__(self)
 petstore_client.api.options.search_store_options.SearchStoreOptions.__setattr__(self, name, value)
@@ -1256,29 +1317,32 @@ petstore_client.api.options.search_store_options.SearchStoreOptions.headers: col
 petstore_client.api.options.search_store_options.SearchStoreOptions.labels: set[str] | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.max_retries: int | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.q: petstore_client.models.photo_metadata.PhotoMetadata | None
+petstore_client.api.options.search_store_options.SearchStoreOptions.raw_query: str | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.timeout: int | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.x_filter: dict[str, str] | None
 petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.__delattr__(self, name)
 petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.__eq__(self, other)
-petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.__post_init__(self) -> None
 petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.__repr__(self)
 petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.__setattr__(self, name, value)
 petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.max_retries: int | None
+petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.raw_query: str | None
 petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions.timeout: int | None
 petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.__delattr__(self, name)
 petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.__eq__(self, other)
-petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.__post_init__(self) -> None
 petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.__repr__(self)
 petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.__setattr__(self, name, value)
 petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.max_retries: int | None
+petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.raw_query: str | None
 petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions.timeout: int | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.__delattr__(self, name)
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.__eq__(self, other)
-petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.__init__(self, nickname: str, tags: list[str] | None = None, note: str | None = None, renewal_date: datetime.date | None = None, reminder: pydantic.types.AwareDatetime | None = None, interval_days: int | None = None, ratio: float | None = None, urgent: bool | None = None, snooze: datetime.timedelta | None = None, route: str | None = None, aliases: list[str] | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.__init__(self, nickname: str, tags: list[str] | None = None, note: str | None = None, renewal_date: datetime.date | None = None, reminder: pydantic.types.AwareDatetime | None = None, interval_days: int | None = None, ratio: float | None = None, urgent: bool | None = None, snooze: datetime.timedelta | None = None, route: str | None = None, aliases: list[str] | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.__post_init__(self) -> None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.__repr__(self)
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.__setattr__(self, name, value)
@@ -1289,6 +1353,7 @@ petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.nickname: str
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.note: str | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.ratio: float | None
+petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.raw_query: str | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.reminder: pydantic.types.AwareDatetime | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.renewal_date: datetime.date | None
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.route: str | None
@@ -1298,53 +1363,58 @@ petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions
 petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions.urgent: bool | None
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.__delattr__(self, name)
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.__eq__(self, other)
-petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.__post_init__(self) -> None
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.__repr__(self)
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.__setattr__(self, name, value)
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.max_retries: int | None
+petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.raw_query: str | None
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.timeout: int | None
 petstore_client.api.options.take_lock_options.TakeLockOptions.__delattr__(self, name)
 petstore_client.api.options.take_lock_options.TakeLockOptions.__eq__(self, other)
-petstore_client.api.options.take_lock_options.TakeLockOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.take_lock_options.TakeLockOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.take_lock_options.TakeLockOptions.__post_init__(self) -> None
 petstore_client.api.options.take_lock_options.TakeLockOptions.__repr__(self)
 petstore_client.api.options.take_lock_options.TakeLockOptions.__setattr__(self, name, value)
 petstore_client.api.options.take_lock_options.TakeLockOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.take_lock_options.TakeLockOptions.max_retries: int | None
+petstore_client.api.options.take_lock_options.TakeLockOptions.raw_query: str | None
 petstore_client.api.options.take_lock_options.TakeLockOptions.timeout: int | None
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.__delattr__(self, name)
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.__eq__(self, other)
-petstore_client.api.options.trace_memo_options.TraceMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.trace_memo_options.TraceMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.__post_init__(self) -> None
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.__repr__(self)
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.__setattr__(self, name, value)
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.max_retries: int | None
+petstore_client.api.options.trace_memo_options.TraceMemoOptions.raw_query: str | None
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.timeout: int | None
 petstore_client.api.options.update_pet_options.UpdatePetOptions.__delattr__(self, name)
 petstore_client.api.options.update_pet_options.UpdatePetOptions.__eq__(self, other)
-petstore_client.api.options.update_pet_options.UpdatePetOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.update_pet_options.UpdatePetOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.update_pet_options.UpdatePetOptions.__post_init__(self) -> None
 petstore_client.api.options.update_pet_options.UpdatePetOptions.__repr__(self)
 petstore_client.api.options.update_pet_options.UpdatePetOptions.__setattr__(self, name, value)
 petstore_client.api.options.update_pet_options.UpdatePetOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.update_pet_options.UpdatePetOptions.max_retries: int | None
+petstore_client.api.options.update_pet_options.UpdatePetOptions.raw_query: str | None
 petstore_client.api.options.update_pet_options.UpdatePetOptions.timeout: int | None
 petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.__delattr__(self, name)
 petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.__eq__(self, other)
-petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.__init__(self, file: bytes, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.__init__(self, file: bytes, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.__post_init__(self) -> None
 petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.__repr__(self)
 petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.__setattr__(self, name, value)
 petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.file: bytes
 petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.max_retries: int | None
+petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.raw_query: str | None
 petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions.timeout: int | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.__delattr__(self, name)
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.__eq__(self, other)
-petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.__init__(self, file: bytes, document_type: str | None = None, notes: str | None = None, is_primary: bool | None = None, page_count: int | None = None, taken_at: pydantic.types.AwareDatetime | None = None, swatch: petstore_client.models.swatch.Swatch | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.__init__(self, file: bytes, document_type: str | None = None, notes: str | None = None, is_primary: bool | None = None, page_count: int | None = None, taken_at: pydantic.types.AwareDatetime | None = None, swatch: petstore_client.models.swatch.Swatch | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.__post_init__(self) -> None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.__repr__(self)
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.__setattr__(self, name, value)
@@ -1355,26 +1425,29 @@ petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.max_retries: int | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.notes: str | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.page_count: int | None
+petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.raw_query: str | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.swatch: petstore_client.models.swatch.Swatch | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.taken_at: pydantic.types.AwareDatetime | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.timeout: int | None
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__delattr__(self, name)
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__eq__(self, other)
-petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__post_init__(self) -> None
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__repr__(self)
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__setattr__(self, name, value)
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.max_retries: int | None
+petstore_client.api.options.watch_notices_options.WatchNoticesOptions.raw_query: str | None
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.timeout: int | None
 petstore_client.api.options.watch_orders_options.WatchOrdersOptions.__delattr__(self, name)
 petstore_client.api.options.watch_orders_options.WatchOrdersOptions.__eq__(self, other)
-petstore_client.api.options.watch_orders_options.WatchOrdersOptions.__init__(self, status: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None) -> None
+petstore_client.api.options.watch_orders_options.WatchOrdersOptions.__init__(self, status: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.watch_orders_options.WatchOrdersOptions.__post_init__(self) -> None
 petstore_client.api.options.watch_orders_options.WatchOrdersOptions.__repr__(self)
 petstore_client.api.options.watch_orders_options.WatchOrdersOptions.__setattr__(self, name, value)
 petstore_client.api.options.watch_orders_options.WatchOrdersOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.watch_orders_options.WatchOrdersOptions.max_retries: int | None
+petstore_client.api.options.watch_orders_options.WatchOrdersOptions.raw_query: str | None
 petstore_client.api.options.watch_orders_options.WatchOrdersOptions.status: str | None
 petstore_client.api.options.watch_orders_options.WatchOrdersOptions.timeout: int | None
 petstore_client.api.pet_api.PetApi.__init__(self, api_client: petstore_client.api_client.ApiClient | None = None, config: petstore_client.configuration.Configuration | None = None, authenticator: petstore_client.auth.authenticator.Authenticator | None = None, scheme_authenticators: collections.abc.Mapping[str, petstore_client.auth.authenticator.Authenticator] | None = None)

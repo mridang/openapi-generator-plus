@@ -1283,6 +1283,7 @@ RejectedRequestError.constructor(statusCode: number, message?: string, responseH
 RejectedRequestError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }): ApiError
 RequestOptions.readonly headers?: Readonly<Record<string, string>> | undefined
 RequestOptions.readonly maxRetries?: number | undefined
+RequestOptions.readonly rawQuery?: string | undefined
 RequestOptions.readonly signal?: AbortSignal | undefined
 RequestOptions.readonly timeout?: number | null | undefined
 RequestTimeoutError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
