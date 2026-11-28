@@ -423,9 +423,7 @@ describe('ObjectSerializer', () => {
 
   describe('serialize', () => {
     test('bhvMisc087 a decimal in a loosely built plain request body is written as a bare JSON number', () => {
-      const result = ObjectSerializer.serialize({ weightKg: '12.5' });
-      expect(result).toContain('"weightKg":12.5');
-      expect(result).not.toContain('"weightKg":"12.5"');
+      expect(ObjectSerializer.serialize({ amount: new Decimal('12.5') })).toBe('{"amount":12.5}');
     });
 
     test('bhvMisc093 additional properties with numeric names are written as members beside named fields', () => {
@@ -495,19 +493,6 @@ describe('ObjectSerializer', () => {
       const parsed = JSON.parse(result);
       expect(parsed.weightKg).toBe(12.345);
       expect(typeof parsed.weightKg).toBe('number');
-    });
-
-    test('bhv serialization 114 preserves Decimal precision beyond IEEE-754 on the wire', () => {
-      // A high-precision decimal that a JS number cannot hold exactly must
-      // survive verbatim in the wire text (the whole reason Decimal is not a
-      // number), so the unquoted emission keeps every digit.
-      const pet = new Pet({
-        name: 'Fido',
-        photoUrls: new Set(['u']),
-        weightKg: new Decimal('12.34567890123456789'),
-      });
-      const result = ObjectSerializer.serialize(pet);
-      expect(result).toContain('"weightKg":12.34567890123456789');
     });
 
     test('bhv langnode 105 emits the Decimal field unquoted for a PLAIN-OBJECT request body', () => {
@@ -1052,22 +1037,6 @@ describe('ObjectSerializer', () => {
   });
 
   describe('WireScalarStrictness', () => {
-    test('bhv serialization 037 decodes a type:number field losslessly and writes the same digits back', () => {
-      const text = '{"name":"x","photoUrls":[],"weightKg":12.34567890123456789012}';
-      const pet = ObjectSerializer.deserialize(ObjectSerializer.parseJson(text), Pet)!;
-      expect(pet.weightKg!.eq(new Decimal('12.34567890123456789012'))).toBe(true);
-      expect(ObjectSerializer.serialize(pet)).toContain('"weightKg":12.34567890123456789012');
-    });
-
-    test('bhv misc 088 keeps the written scale of a type:number field', () => {
-      const pet = ObjectSerializer.deserialize(
-        ObjectSerializer.parseJson('{"name":"x","photoUrls":[],"weightKg":1.50}'),
-        Pet,
-      )!;
-      expect(pet.weightKg!.eq(new Decimal('1.5'))).toBe(true);
-      expect(ObjectSerializer.serialize(pet)).toContain('"weightKg":1.50');
-    });
-
     test('bhv langnode 118 decodes a nested type:number field losslessly', () => {
       const text = '{"pet":{"name":"x","photoUrls":[],"weightKg":0.1000000000000000055511151231257827}}';
       const passport = ObjectSerializer.deserialize(ObjectSerializer.parseJson(text), PetPassport)!;
@@ -3178,6 +3147,27 @@ describe('toBinary', () => {
 
       expect(values.amount!.eq(new Decimal('12.345678901234567890123'))).toBe(true);
       expect(ObjectSerializer.serialize(values)).toBe('{"amount":12.345678901234567890123}');
+    });
+
+    test('bhv serialization 037 a decimal number is written with every significant digit', () => {
+      const values = decode('{"amount":0.1000000000000000055511151231}');
+
+      expect(values.amount!.eq(new Decimal('0.1000000000000000055511151231'))).toBe(true);
+      expect(ObjectSerializer.serialize(values)).toBe('{"amount":0.1000000000000000055511151231}');
+    });
+
+    test('bhv serialization 114 numeric values in a list keep every digit when serialized', () => {
+      const values = decode('{"amounts":[12.345678901234567890123,0.1]}');
+
+      expect(values.amounts![0]!.eq(new Decimal('12.345678901234567890123'))).toBe(true);
+      expect(ObjectSerializer.serialize(values)).toBe('{"amounts":[12.345678901234567890123,0.1]}');
+    });
+
+    test('bhv misc 088 a decimal decoded from text keeps the decimal places it was written with', () => {
+      const values = decode('{"amount":12.50,"ledger":"12.50"}');
+
+      expect(values.amount!.eq(new Decimal('12.5'))).toBe(true);
+      expect(ObjectSerializer.serialize(values)).toBe('{"amount":12.50,"ledger":"12.50"}');
     });
 
     test('bhv serializationobject 411 a string decimal is written as a JSON string and rejects a bare number', () => {

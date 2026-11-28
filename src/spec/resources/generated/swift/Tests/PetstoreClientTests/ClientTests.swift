@@ -2724,7 +2724,7 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func getNativeAmount(options: GetNativeAmountOptions?) async throws -> Decimal {
+  public func getNativeAmount(options: GetNativeAmountOptions?) async throws -> ExactDecimal {
     let parts: [String] = []
     var call = "getNativeAmount(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
@@ -2733,7 +2733,7 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
   }
 
   public func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions?) async throws
-    -> ApiResult<Decimal>
+    -> ApiResult<ExactDecimal>
   {
     let parts: [String] = []
     var call = "getNativeAmountWithHTTPInfo(" + parts.joined(separator: ",") + ")"
@@ -2916,7 +2916,7 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func listNativeAmounts(options: ListNativeAmountsOptions?) async throws -> [Decimal] {
+  public func listNativeAmounts(options: ListNativeAmountsOptions?) async throws -> [ExactDecimal] {
     let parts: [String] = []
     var call = "listNativeAmounts(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
@@ -2925,7 +2925,7 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
   }
 
   public func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions?) async throws
-    -> ApiResult<[Decimal]>
+    -> ApiResult<[ExactDecimal]>
   {
     let parts: [String] = []
     var call = "listNativeAmountsWithHTTPInfo(" + parts.joined(separator: ",") + ")"

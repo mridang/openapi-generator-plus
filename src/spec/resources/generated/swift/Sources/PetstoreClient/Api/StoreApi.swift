@@ -642,7 +642,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
-  public func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> Decimal {
+  public func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> ExactDecimal {
     let result = try await getNativeAmountWithHTTPInfo(options: options)
     guard let data = result.data else {
       throw ApiError(
@@ -657,7 +657,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
   /// Performs the getNativeAmount operation and returns the full API result.
   public func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions? = nil) async throws
-    -> ApiResult<Decimal>
+    -> ApiResult<ExactDecimal>
   {
 
     let path = "/store/native-values/amount"
@@ -675,7 +675,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       body: requestBody,
       accepts: ["application/json"],
       contentType: "application/json",
-      returnType: "Decimal",
+      returnType: "ExactDecimal",
       auth: BaseApi.noAuthSentinel,
       operation: "StoreApi.getNativeAmount",
       operationId: "getNativeAmount",
@@ -685,7 +685,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       maxRetries: options?.maxRetries
     )
 
-    return try await invokeAPIForResult(params, as: Decimal.self)
+    return try await invokeAPIForResult(params, as: ExactDecimal.self)
   }
 
   /// Reads values of the formats the SDKs type natively.
@@ -728,7 +728,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.amount {
       queryParams["amount"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "amount", value: val, location: "query", schemaType: "Decimal", collectionFormat: "",
+          "amount", value: val, location: "query", schemaType: "ExactDecimal", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -1210,7 +1210,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
-  public func listNativeAmounts(options: ListNativeAmountsOptions? = nil) async throws -> [Decimal]
+  public func listNativeAmounts(options: ListNativeAmountsOptions? = nil) async throws
+    -> [ExactDecimal]
   {
     let result = try await listNativeAmountsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1226,7 +1227,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
   /// Performs the listNativeAmounts operation and returns the full API result.
   public func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions? = nil) async throws
-    -> ApiResult<[Decimal]>
+    -> ApiResult<[ExactDecimal]>
   {
 
     let path = "/store/native-values/amounts"
@@ -1244,7 +1245,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       body: requestBody,
       accepts: ["application/json"],
       contentType: "application/json",
-      returnType: "[Decimal]",
+      returnType: "[ExactDecimal]",
       auth: BaseApi.noAuthSentinel,
       operation: "StoreApi.listNativeAmounts",
       operationId: "listNativeAmounts",
@@ -1254,7 +1255,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       maxRetries: options?.maxRetries
     )
 
-    return try await invokeAPIForResult(params, as: [Decimal].self)
+    return try await invokeAPIForResult(params, as: [ExactDecimal].self)
   }
 
   /// Lists the methods a memo accepts with an OPTIONS request

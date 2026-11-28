@@ -223,7 +223,26 @@ internal enum ObjectSerializer {
 
   private static func encodeOrdered<T: Encodable>(_ object: T) throws -> Data {
     let mark = newOrderMark()
-    return removeOrderMarks(try makeEncoder(mark: mark).encode(object), mark: mark)
+    let numberMark = newOrderMark()
+    let data = try $decimalMark.withValue(numberMark) { try makeEncoder(mark: mark).encode(object) }
+    return removeDecimalMarks(removeOrderMarks(data, mark: mark), mark: numberMark)
+  }
+
+  /// The prefix an ``ExactDecimal`` writes before its text while a value is
+  /// encoded here, so the quotes around it can be removed and the decimal
+  /// is a bare JSON number with every digit it holds.
+  @TaskLocal static var decimalMark: String?
+
+  /// Replaces every `"<mark><number>"` in encoded JSON by the bare number.
+  private static func removeDecimalMarks(_ data: Data, mark numberMark: String) -> Data {
+    guard let text = String(data: data, encoding: .utf8), text.contains(numberMark) else {
+      return data
+    }
+    let pattern =
+      "\"" + NSRegularExpression.escapedPattern(for: numberMark) + "(-?[0-9]+(?:\\.[0-9]+)?)\""
+    guard let regex = try? NSRegularExpression(pattern: pattern) else { return data }
+    let range = NSRange(text.startIndex..., in: text)
+    return Data(regex.stringByReplacingMatches(in: text, range: range, withTemplate: "$1").utf8)
   }
 
   private static let decoder: JSONDecoder = {
@@ -253,7 +272,41 @@ internal enum ObjectSerializer {
   /// date-strategy-configured decoder. Counterpart to ``encodeToData(_:)``
   /// for oneOf/anyOf union variant resolution.
   static func decodeFromData<T: Decodable>(_ data: Data, as type: T.Type) throws -> T {
-    return try decoder.decode(type, from: data)
+    let bytes = [UInt8](data)
+    var parser = JsonShapeParser(bytes: bytes)
+    let source = parser.parseDocument().map { NumberSource(shape: $0, bytes: bytes) }
+    return try $numberSource.withValue(source) { try decoder.decode(type, from: data) }
+  }
+
+  /// The document being decoded, so an ``ExactDecimal`` reads the text of its
+  /// JSON number instead of a value that has passed through a float.
+  private struct NumberSource: Sendable {
+    let shape: JsonShape
+    let bytes: [UInt8]
+  }
+
+  @TaskLocal private static var numberSource: NumberSource?
+
+  /// The text of the JSON number at `path` in the document being decoded, or
+  /// nil when no document is being decoded here or no number is at that path.
+  /// A key that appears twice resolves to its last value, as in the decode.
+  static func numberSourceText(at path: [CodingKey]) -> String? {
+    guard let source = numberSource else { return nil }
+    var node = source.shape
+    for key in path {
+      switch node {
+      case .object(let members):
+        guard let member = members.last(where: { $0.key == key.stringValue }) else { return nil }
+        node = member.value
+      case .array(let items):
+        guard let index = key.intValue, items.indices.contains(index) else { return nil }
+        node = items[index]
+      default:
+        return nil
+      }
+    }
+    guard case .number(let range, _) = node else { return nil }
+    return String(decoding: source.bytes[range], as: UTF8.self)
   }
 
   /// Serialize an object to a JSON string.
@@ -284,8 +337,12 @@ internal enum ObjectSerializer {
       return try serialize(encodable)
     }
     do {
-      let data = try JSONSerialization.data(
-        withJSONObject: object, options: [.withoutEscapingSlashes, .sortedKeys])
+      let numberMark = newOrderMark()
+      let data = removeDecimalMarks(
+        try JSONSerialization.data(
+          withJSONObject: markingDecimals(object, mark: numberMark),
+          options: [.withoutEscapingSlashes, .sortedKeys]),
+        mark: numberMark)
       guard let string = String(data: data, encoding: .utf8) else {
         throw SerializationError(message: "Failed to convert serialized data to UTF-8 string")
       }
@@ -297,6 +354,22 @@ internal enum ObjectSerializer {
         message: "Failed to serialize object to JSON",
         cause: error
       )
+    }
+  }
+
+  /// Returns `value` with every ``ExactDecimal`` in it, at any depth of a
+  /// dictionary or an array, replaced by its marked text, so the decimal is
+  /// written as a bare JSON number with every digit it holds.
+  private static func markingDecimals(_ value: Any, mark numberMark: String) -> Any {
+    switch value {
+    case let decimal as ExactDecimal:
+      return numberMark + decimal.description
+    case let dictionary as [String: Any]:
+      return dictionary.mapValues { markingDecimals($0, mark: numberMark) }
+    case let array as [Any]:
+      return array.map { markingDecimals($0, mark: numberMark) }
+    default:
+      return value
     }
   }
 
@@ -381,13 +454,16 @@ internal enum ObjectSerializer {
     var parser = JsonShapeParser(bytes: bytes)
     let shape = parser.parseDocument()
     let longKeys: Set<String> = shape.map { longNumberKeys(in: $0, bytes: bytes) } ?? []
+    let source = shape.map { NumberSource(shape: $0, bytes: bytes) }
     var payload = stripped
     if let shape, parser.hasDuplicateKeys {
       payload = Data(render(shape, from: bytes, probe: false))
     }
     let value: T
     do {
-      value = try $longNumberKeys.withValue(longKeys) { try decoder.decode(type, from: payload) }
+      value = try $numberSource.withValue(source) {
+        try $longNumberKeys.withValue(longKeys) { try decoder.decode(type, from: payload) }
+      }
     } catch {
       throw SerializationError(
         message: "Failed to deserialize JSON",
@@ -923,16 +999,16 @@ extension KeyedDecodingContainer {
     return try decodeIfPresent(Int32.self, forKey: key).map { Int($0) }
   }
 
-  func decodeDecimalNumber(forKey key: Key) throws -> Decimal {
+  func decodeDecimalNumber(forKey key: Key) throws -> ExactDecimal {
     return try ObjectSerializer.decodeDecimalNumber(self, forKey: key)
   }
 
-  func decodeDecimalNumberNullable(forKey key: Key) throws -> Decimal? {
+  func decodeDecimalNumberNullable(forKey key: Key) throws -> ExactDecimal? {
     return try contains(key) && !(try decodeNil(forKey: key))
       ? decodeDecimalNumber(forKey: key) : nil
   }
 
-  func decodeDecimalNumberIfPresent(forKey key: Key) throws -> Decimal? {
+  func decodeDecimalNumberIfPresent(forKey key: Key) throws -> ExactDecimal? {
     return try decodeDecimalNumberNullable(forKey: key)
   }
 }
@@ -940,9 +1016,9 @@ extension KeyedDecodingContainer {
 extension ObjectSerializer {
   /// Reads a decimal written as a JSON string. Text that is not a plain
   /// decimal number is refused, never read as zero or rounded.
-  static func decodeDecimalString(_ text: String) throws -> Decimal {
+  static func decodeDecimalString(_ text: String) throws -> ExactDecimal {
     guard text.range(of: "^-?[0-9]+(\\.[0-9]+)?$", options: .regularExpression) != nil,
-      let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX"))
+      let value = ExactDecimal(string: text)
     else {
       throw DecodingError.dataCorrupted(
         DecodingError.Context(codingPath: [], debugDescription: "Not a decimal number: \(text)"))
@@ -961,7 +1037,7 @@ extension ObjectSerializer {
   /// Reads a decimal number. One with more digits than a `Decimal` holds is refused rather than rounded.
   static func decodeDecimalNumber<K: CodingKey>(
     _ container: KeyedDecodingContainer<K>, forKey key: K
-  ) throws -> Decimal {
+  ) throws -> ExactDecimal {
     if longNumberKeys.contains(key.stringValue) {
       throw DecodingError.dataCorruptedError(
         forKey: key, in: container,
@@ -969,7 +1045,7 @@ extension ObjectSerializer {
           "A number has more than \(maxDecimalDigits) significant digits and cannot be held exactly"
       )
     }
-    return try container.decode(Decimal.self, forKey: key)
+    return try container.decode(ExactDecimal.self, forKey: key)
   }
 
   /// Whether the text of a JSON number has more significant digits than a `Decimal` holds.

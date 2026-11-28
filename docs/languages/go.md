@@ -27,7 +27,7 @@ The module also builds for `GOOS=wasip1 GOARCH=wasm`.
 | `integer` with no format | `int64` | |
 | `number` / `float` | `float32` | |
 | `number` / `double`, `number` with no format | `float64` | |
-| `number` / `decimal`, `string` / `decimal` | `decimal.Decimal` (`github.com/shopspring/decimal`) | Exact (D135). The digits are read from the JSON text, never through a `float64`. A `number` decimal is written as a bare JSON number in plain notation with every digit and trailing zero it holds; a `string` decimal is read only from a JSON string and written back as one. A bare `number` with no format stays a lossy `float64`. |
+| `number` / `decimal`, `string` / `decimal` | `decimal.Decimal` (`github.com/shopspring/decimal`) | Exact (D135). The digits are read from the JSON text, never through a `float64`. A `number` decimal is written as a bare JSON number in plain notation with every digit and trailing zero it holds; a `string` decimal is read only from a JSON string and written back as one. A bare `number` with no format stays a lossy `float64`. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). The decimal library is always a dependency, whether or not the specification uses `format: decimal` (D204). |
 | `boolean` | `bool` | |
 | `array` | `[]T` | |
 | `array` with `uniqueItems` | `models.Set[T]` | Slice-backed, `T` is `comparable`. Scalar members are written sorted so the bytes are stable. |

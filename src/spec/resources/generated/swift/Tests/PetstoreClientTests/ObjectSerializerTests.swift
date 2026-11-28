@@ -517,7 +517,31 @@ import Testing
   @Test func testBhvSerializationobject410ANumberDecimalKeepsAll25DigitsAsABareNumber() throws {
     let json = "{\"amount\":12.345678901234567890123}"
     let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
-    #expect(value.amount == Decimal(string: "12.345678901234567890123"))
+    #expect(value.amount == ExactDecimal(string: "12.345678901234567890123"))
+    #expect(try ObjectSerializer.serialize(value) == json)
+  }
+
+  /* A decimal number is written with every significant digit. */
+  @Test func testBhvSerialization037ADecimalIsWrittenWithEverySignificantDigit() throws {
+    let json = "{\"amount\":0.1000000000000000055511151231}"
+    let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
+    #expect(value.amount == ExactDecimal(string: "0.1000000000000000055511151231"))
+    #expect(try ObjectSerializer.serialize(value) == json)
+  }
+
+  /* Numeric values in a list keep every digit when serialized. */
+  @Test func testBhvSerialization114NumbersInAListKeepEveryDigit() throws {
+    let json = "{\"amounts\":[12.345678901234567890123,0.1]}"
+    let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
+    #expect(value.amounts?.first == ExactDecimal(string: "12.345678901234567890123"))
+    #expect(try ObjectSerializer.serialize(value) == json)
+  }
+
+  /* A decimal decoded from text keeps the decimal places it was written with. */
+  @Test func testBhvMisc088ADecimalKeepsTheDecimalPlacesItWasWrittenWith() throws {
+    let json = "{\"amount\":12.50,\"ledger\":\"12.50\"}"
+    let value = try #require(try ObjectSerializer.deserialize(json, as: NativeValues.self))
+    #expect(value.amount == ExactDecimal(string: "12.5"))
     #expect(try ObjectSerializer.serialize(value) == json)
   }
 
@@ -525,26 +549,26 @@ import Testing
   @Test func testBhvSerializationobject411AStringDecimalIsReadAndWrittenAsAJsonString() throws {
     let value = try #require(
       try ObjectSerializer.deserialize("{\"ledger\":\"12.50\"}", as: NativeValues.self))
-    #expect(value.ledger == Decimal(string: "12.5"))
-    #expect(try ObjectSerializer.serialize(value) == "{\"ledger\":\"12.5\"}")
+    #expect(value.ledger == ExactDecimal(string: "12.50"))
+    #expect(try ObjectSerializer.serialize(value) == "{\"ledger\":\"12.50\"}")
     #expect(throws: SerializationError.self) {
       _ = try ObjectSerializer.deserialize("{\"ledger\":12.5}", as: NativeValues.self)
     }
   }
 
-  /* A format: decimal field, number- or string-shaped, is the exact Foundation Decimal and never a Double. */
+  /* A format: decimal field, number- or string-shaped, is the exact ExactDecimal and never a Double. */
   @Test func testBhvSerializationobject413ADecimalFieldIsTheExactDecimalType() throws {
     let value = try #require(
       try ObjectSerializer.deserialize("{\"amount\":0.1,\"ledger\":\"0.2\"}", as: NativeValues.self)
     )
-    let amount: Decimal? = value.amount
-    let ledger: Decimal? = value.ledger
-    #expect(amount.flatMap { a in ledger.map { a + $0 } } == Decimal(string: "0.3"))
+    let amount: ExactDecimal? = value.amount
+    let ledger: ExactDecimal? = value.ledger
+    #expect(amount.flatMap { a in ledger.map { a + $0 } } == ExactDecimal(string: "0.3"))
   }
 
   /* A decimal in a loosely built request body is written as a bare JSON number, not a string. */
   @Test func testBhvMisc087ADecimalInALooseBodyIsWrittenAsABareNumber() throws {
-    let amount = try #require(Decimal(string: "12.5"))
+    let amount = try #require(ExactDecimal(string: "12.5"))
     let json = try ObjectSerializer.serialize(["amount": amount] as [String: Any])
     #expect(json == "{\"amount\":12.5}")
   }
@@ -2896,6 +2920,7 @@ import Testing
     let decoded = try ObjectSerializer.deserialize("[1,null,3]", as: [Int?].self)
     #expect(decoded == [1, nil, 3])
   }
+
   // MARK: - Behaviour catalogue: numbers, durations and typed leaves
 
   /* A typed leaf nested inside a model decodes to its own typed value, including an enum member and a model. */
@@ -2912,11 +2937,6 @@ import Testing
   @Test func testBhvSerialization036WholeFloatIsWrittenWithADecimalPoint() {
     #expect(ObjectSerializer.stringify(1.0) == "1.0")
     #expect(ObjectSerializer.stringify(2.0) == "2.0")
-  }
-
-  /* A decimal number is written with every significant digit, not rounded to a shorter precision. */
-  @Test func testBhvSerialization037DecimalDigitsAreNotRounded() {
-    #expect(ObjectSerializer.stringify(1.23456789012) == "1.23456789012")
   }
 
   /* A duration's fractional seconds are written in the shortest group of three, six or nine digits. */
@@ -3569,12 +3589,6 @@ import Testing
     #expect(throws: Error.self) {
       _ = try ObjectSerializer.deserialize(Data(json.utf8), as: Swatch.self)
     }
-  }
-
-  /* Numeric values keep every digit when serialized, including full 64-bit integers. */
-  @Test func testBhvSerialization114NumericValuesKeepEveryDigit() throws {
-    #expect(try ObjectSerializer.serialize(Int64.max) == "9223372036854775807")
-    #expect(try ObjectSerializer.serialize(Defaults(ceiling: 9_000_000_000)).contains("9000000000"))
   }
 
   /* An integral JSON number decoded into a floating-point field becomes a float. */

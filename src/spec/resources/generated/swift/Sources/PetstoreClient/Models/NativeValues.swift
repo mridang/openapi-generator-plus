@@ -17,10 +17,10 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
   /// Example: https://example.com/a
   public let homepage: String?
   /// Example: 12.345678901234567
-  public let amount: Decimal?
-  public let amounts: [Decimal]?
+  public let amount: ExactDecimal?
+  public let amounts: [ExactDecimal]?
   /// Example: 12.50
-  public let ledger: Decimal?
+  public let ledger: ExactDecimal?
   /// Example: 3600s
   public let wait: Duration?
   /// Example: 2024-02-29
@@ -47,8 +47,8 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
   /// Creates a new NativeValues instance.
   public init(
     address4: String? = nil, address6: String? = nil, addresses: [String]? = nil,
-    homepage: String? = nil, amount: Decimal? = nil, amounts: [Decimal]? = nil,
-    ledger: Decimal? = nil, wait: Duration? = nil, since: String? = nil, host: String? = nil,
+    homepage: String? = nil, amount: ExactDecimal? = nil, amounts: [ExactDecimal]? = nil,
+    ledger: ExactDecimal? = nil, wait: Duration? = nil, since: String? = nil, host: String? = nil,
     contact: String? = nil
   ) {
     self.address4 = address4
@@ -69,8 +69,8 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
     address4: String?? = .none, address6: String?? = .none, addresses: [String]?? = .none,
-    homepage: String?? = .none, amount: Decimal?? = .none, amounts: [Decimal]?? = .none,
-    ledger: Decimal?? = .none, wait: Duration?? = .none, since: String?? = .none,
+    homepage: String?? = .none, amount: ExactDecimal?? = .none, amounts: [ExactDecimal]?? = .none,
+    ledger: ExactDecimal?? = .none, wait: Duration?? = .none, since: String?? = .none,
     host: String?? = .none, contact: String?? = .none
   ) -> NativeValues {
     return NativeValues(
@@ -99,7 +99,7 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
     self.homepage = try container.decodeIfPresent(String.self, forKey: .homepage)
     /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
     self.amount = try container.decodeDecimalNumberIfPresent(forKey: .amount)
-    self.amounts = try container.decodeIfPresent([Decimal].self, forKey: .amounts)
+    self.amounts = try container.decodeIfPresent([ExactDecimal].self, forKey: .amounts)
     self.ledger = try container.decodeIfPresent(String.self, forKey: .ledger).map {
       try ObjectSerializer.decodeDecimalString($0)
     }

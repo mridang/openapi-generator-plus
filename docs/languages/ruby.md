@@ -14,7 +14,7 @@ A review of the type mapping (see "Under review") found that Ruby 3.2 reached en
 |---|---|---|
 | `integer`, `int32`, `int64` | `Integer` | Ruby integers have arbitrary precision, so 64-bit values are exact. |
 | `number` with `format: float` or `double` | `Float` | |
-| `number` with no format, `format: decimal` | `BigDecimal` | Read from the JSON text with `decimal_class: BigDecimal` and written as a bare JSON number in plain notation. A decoded `BigDecimal` is written back with the decimal places it was read with, so `12.50` stays `12.50`. A `type: string` decimal is read from a JSON string only and written as a JSON string. An untyped or free-form number is still a `Float`. |
+| `number` with no format, `format: decimal` | `BigDecimal` | Read from the JSON text with `decimal_class: BigDecimal` and written as a bare JSON number in plain notation. A decoded `BigDecimal` is written back with the decimal places it was read with, so `12.50` stays `12.50`. A `type: string` decimal is read from a JSON string only and written as a JSON string. An untyped or free-form number is still a `Float`. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). The decimal library is always a dependency, whether or not the specification uses `format: decimal` (D204). |
 | `string` with `format: ipv4` or `ipv6` | `IPAddr` | Read from the plain address text only (a prefix length, a zone id, brackets, a leading zero and the wrong family fail with `SerializationError`) and written in canonical text, RFC 5952 for IPv6. |
 | `boolean` | `true` or `false` | |
 | `string` | `String` | |

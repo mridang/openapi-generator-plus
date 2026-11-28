@@ -31,7 +31,7 @@ The floor is written once, in the project file above. The support policy is that
 | `integer`, no format | `long` | 64 bits, the same as `int64` |
 | `number`, `format: float` | `float` | |
 | `number`, `format: double` | `double` | binary floating point, so not for money |
-| `number`, no format, or `format: decimal` | `decimal` | exact base-10 arithmetic |
+| `number`, no format, or `format: decimal` | `decimal` | exact base-10 arithmetic Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `bool` | |
 | `array` | `List<T>` | |
 | `array` with `uniqueItems` | `HashSet<T>` | sent in the set's enumeration order, not sorted |

@@ -2822,10 +2822,6 @@ defmodule PetstoreClient.ObjectSerializerTest do
       end
     end
 
-    test "bhv serialization 037 a decimal number is written with every significant digit" do
-      assert PetstoreClient.ObjectSerializer.stringify(3.14159265358979) == "3.14159265358979"
-    end
-
     test "bhv serialization 038 a date-time finer than a millisecond is truncated and never rounded up" do
       assert PetstoreClient.ObjectSerializer.stringify(~U[2020-01-02 03:04:05.9999Z]) ==
                "2020-01-02T03:04:05.999+00:00"
@@ -2997,6 +2993,22 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert PetstoreClient.ObjectSerializer.serialize(values) == json
     end
 
+    test "bhv serialization 037 a decimal number is written with every significant digit" do
+      json = ~s({"amount":0.1000000000000000055511151231})
+      values = native_values(json)
+
+      assert Decimal.equal?(values.amount, Decimal.new("0.1000000000000000055511151231"))
+      assert PetstoreClient.ObjectSerializer.serialize(values) == json
+    end
+
+    test "bhv serialization 114 numeric values in a list keep every digit when serialized" do
+      json = ~s({"amounts":[12.345678901234567890123,0.1]})
+      values = native_values(json)
+
+      assert Decimal.equal?(hd(values.amounts), Decimal.new("12.345678901234567890123"))
+      assert PetstoreClient.ObjectSerializer.serialize(values) == json
+    end
+
     test "bhv serializationobject 411 a string decimal is written as a JSON string and rejects a bare number" do
       values = native_values(~s({"ledger":"12.50"}))
 
@@ -3026,12 +3038,16 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     test "bhv misc 087 a decimal in a loosely built body is written as a bare JSON number" do
-      assert PetstoreClient.ObjectSerializer.serialize(%{"weightKg" => Decimal.new("12.5")}) ==
-               ~s({"weightKg":12.5})
+      assert PetstoreClient.ObjectSerializer.serialize(%{"amount" => Decimal.new("12.5")}) ==
+               ~s({"amount":12.5})
     end
 
     test "bhv misc 088 a decimal decoded from text keeps the decimal places it was written with" do
-      assert native_values(~s({"ledger":"1.50"})).ledger.exp == -2
+      json = ~s({"amount":12.50,"ledger":"12.50"})
+      values = native_values(json)
+
+      assert Decimal.equal?(values.amount, Decimal.new("12.5"))
+      assert PetstoreClient.ObjectSerializer.serialize(values) == json
     end
   end
 

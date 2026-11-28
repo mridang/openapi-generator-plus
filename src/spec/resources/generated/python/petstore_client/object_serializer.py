@@ -54,6 +54,7 @@ from petstore_client._types import (
     JsonNumber,
     LaxFloat,
     PreciseFloat,
+    exact_number_marker,
     format_time_of_day,
     resolve_exact_numbers,
 )
@@ -454,7 +455,8 @@ class ObjectSerializer:
         elif isinstance(obj, datetime.date):
             return obj.isoformat()
         elif isinstance(obj, decimal.Decimal):
-            return float(obj)
+            # A decimal in a loosely built body is a bare JSON number with every digit.
+            return exact_number_marker(obj)
         elif isinstance(obj, uuid.UUID):
             return str(obj)
         elif isinstance(obj, (list, tuple, set, frozenset, dict)) or hasattr(

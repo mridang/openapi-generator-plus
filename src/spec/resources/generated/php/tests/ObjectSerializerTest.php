@@ -335,18 +335,6 @@ test('bhv serialization 036 stringify keeps the fraction marker on a whole-numbe
     [1.0E+25, '1.0E+25'],
 ]);
 
-test('bhv serialization 037 stringify keeps every significant digit whatever the precision ini says', function (): void {
-    $previous = ini_set('precision', '14');
-
-    try {
-        expect(ObjectSerializer::stringify(0.1234567890123456))->toBe('0.1234567890123456');
-        expect((float) ObjectSerializer::stringify(52.520008123456789))->toBe(52.520008123456789);
-        expect(ObjectSerializer::stringify(0.1 + 0.2))->toBe('0.30000000000000004');
-    } finally {
-        ini_set('precision', $previous === false ? '14' : $previous);
-    }
-});
-
 test('bhv serializationobject 159 stringify array fallback', function (): void {
     $result = ObjectSerializer::stringify(['a', 'b', 'c']);
     expect($result)->not->toBe('');
@@ -2779,6 +2767,33 @@ test('bhv serializationobject 410 a number decimal keeps every digit and is writ
     expect(ObjectSerializer::serialize($values))->toBe($json);
 });
 
+test('bhv serialization 037 a decimal number is written with every significant digit', function (): void {
+    $json = '{"amount":0.1000000000000000055511151231}';
+    $values = ObjectSerializer::deserialize($json, NativeValues::class);
+    assert($values instanceof NativeValues);
+
+    expect($values->amount?->toString())->toBe('0.1000000000000000055511151231');
+    expect(ObjectSerializer::serialize($values))->toBe($json);
+});
+
+test('bhv serialization 114 numeric values in a list keep every digit when serialized', function (): void {
+    $json = '{"amounts":[12.345678901234567890123,0.1]}';
+    $values = ObjectSerializer::deserialize($json, NativeValues::class);
+    assert($values instanceof NativeValues);
+
+    expect($values->amounts?->first()->toString())->toBe('12.345678901234567890123');
+    expect(ObjectSerializer::serialize($values))->toBe($json);
+});
+
+test('bhv misc 088 a decimal decoded from text keeps the decimal places it was written with', function (): void {
+    $json = '{"amount":12.50,"ledger":"12.50"}';
+    $values = ObjectSerializer::deserialize($json, NativeValues::class);
+    assert($values instanceof NativeValues);
+
+    expect($values->amount?->isEqualTo('12.5'))->toBeTrue();
+    expect(ObjectSerializer::serialize($values))->toBe($json);
+});
+
 test('bhv serializationobject 411 a string decimal is written as a JSON string and rejects a bare number', function (): void {
     $values = ObjectSerializer::deserialize('{"ledger":"12.50"}', NativeValues::class);
     assert($values instanceof NativeValues);
@@ -2813,13 +2828,6 @@ test('bhv serializationobject 413 a number or string decimal field is the exact 
     assert($food instanceof \PetstoreClient\Models\PetFood);
 
     expect($food->asDryFood()?->pricePerKg?->toString())->toBe('12.345678901234567890123');
-});
-
-test('bhv misc 088 a decimal decoded from text keeps the decimal places it was written with', function (): void {
-    $values = ObjectSerializer::deserialize('{"ledger":"1.50"}', NativeValues::class);
-    assert($values instanceof NativeValues);
-
-    expect($values->ledger?->getScale())->toBe(2);
 });
 
 // -- enum member names and descriptions --
@@ -2972,7 +2980,7 @@ test('bhv misc 290 an undeclared key holding an object survives a full serialize
     expect($again?->additionalProperties->toArray())->toBe(['extra' => ['k' => ['n' => 1]]]);
 });
 test('bhv misc 087 a decimal in a loosely built body is written as a bare json number', function (): void {
-    expect(ObjectSerializer::serialize(['amount' => 1.5]))->toBe('{"amount":1.5}');
+    expect(ObjectSerializer::serialize(['amount' => \Brick\Math\BigDecimal::of('12.5')]))->toBe('{"amount":12.5}');
 });
 
 test('bhv misc 089 a date time in a container is written in canonical form', function (): void {
@@ -3370,11 +3378,6 @@ test('bhv serialization 113 a string passes through unchanged without normalisin
     $decomposed = "e\u{0301}";
 
     expect(ObjectSerializer::stringify($decomposed))->toBe($decomposed);
-});
-
-test('bhv serialization 114 numeric values keep every digit when serialized', function (): void {
-    expect(ObjectSerializer::serialize(PHP_INT_MAX))->toBe('9223372036854775807');
-    expect(ObjectSerializer::serialize(['n' => 1234567890123456789]))->toBe('{"n":1234567890123456789}');
 });
 
 test('bhv misc 230 a model with no extra properties writes exactly its declared keys', function (): void {

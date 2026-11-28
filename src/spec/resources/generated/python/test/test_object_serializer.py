@@ -611,6 +611,32 @@ class TestNativeValueFormats:
             == '{"amount":12.345678901234567890123}'
         )
 
+    def test_bhv_serialization_037_a_decimal_is_written_with_every_significant_digit(
+        self,
+    ) -> None:
+        wire = '{"amount":0.1000000000000000055511151231}'
+        restored = ObjectSerializer().deserialize(wire, "NativeValues")
+        assert isinstance(restored, NativeValues)
+        assert restored.amount == Decimal("0.1000000000000000055511151231")
+        assert ObjectSerializer().serialize(restored) == wire
+
+    def test_bhv_serialization_114_numbers_in_a_list_keep_every_digit(self) -> None:
+        wire = '{"amounts":[12.345678901234567890123,0.1]}'
+        restored = ObjectSerializer().deserialize(wire, "NativeValues")
+        assert isinstance(restored, NativeValues)
+        assert restored.amounts is not None
+        assert restored.amounts[0] == Decimal("12.345678901234567890123")
+        assert ObjectSerializer().serialize(restored) == wire
+
+    def test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with(
+        self,
+    ) -> None:
+        wire = '{"amount":12.50,"ledger":"12.50"}'
+        restored = ObjectSerializer().deserialize(wire, "NativeValues")
+        assert isinstance(restored, NativeValues)
+        assert restored.amount == Decimal("12.5")
+        assert ObjectSerializer().serialize(restored) == wire
+
     def test_bhv_serializationobject_411_string_decimal_is_a_decimal_written_as_a_json_string(
         self,
     ) -> None:
@@ -741,20 +767,6 @@ class TestNullOptionalField:
 class TestNumberIsLossless:
     """A `type: number` field decodes and encodes without float rounding and
     rejects a quoted string."""
-
-    def test_bhv_serialization_037_decode_keeps_every_digit(self) -> None:
-        wire = '{"name": "Fido", "photoUrls": [], "weightKg": 0.1234567890123456789}'
-        restored = ObjectSerializer().deserialize(wire, "Pet")
-        assert restored is not None
-        assert restored.weight_kg == Decimal("0.1234567890123456789")
-
-    def test_bhv_serialization_114_decode_keeps_a_large_magnitude_with_a_fraction(
-        self,
-    ) -> None:
-        wire = '{"name": "Fido", "photoUrls": [], "weightKg": 12345678901234567890.5}'
-        restored = ObjectSerializer().deserialize(wire, "Pet")
-        assert restored is not None
-        assert restored.weight_kg == Decimal("12345678901234567890.5")
 
     def test_bhv_lang_python_117_encode_writes_every_digit_unquoted(self) -> None:
         pet = Pet(
@@ -930,19 +942,13 @@ class TestCollectionsOfModelsUseTheModelWireForm:
 
 
 class TestStringify:
-    def test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with(
-        self,
-    ) -> None:
-        assert ObjectSerializer.stringify(Decimal("1.50")) == "1.50"
-
     def test_bhv_misc_087_a_decimal_in_a_loose_body_is_written_as_a_json_number(
         self,
     ) -> None:
-        import json
-
-        wire = json.loads(ObjectSerializer().serialize({"amount": Decimal("1.50")}))
-        assert wire == {"amount": 1.5}
-        assert isinstance(wire["amount"], float)
+        assert (
+            ObjectSerializer().serialize({"amount": Decimal("12.5")})
+            == '{"amount":12.5}'
+        )
 
     def test_bhv_misc_089_a_date_time_in_a_container_is_written_in_canonical_form(
         self,

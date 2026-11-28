@@ -3676,12 +3676,6 @@ class ObjectSerializerTest {
     }
 
     @Test
-    void bhvSerialization037DecimalDigitsAreNotRoundedToFloatingPointPrecision() {
-      String digits = "0.1000000000000000055511151231257827";
-      assertEquals(digits, serializer.serialize(new java.math.BigDecimal(digits)));
-    }
-
-    @Test
     void bhvSerialization038SubMillisecondDigitsAreTruncatedNeverRoundedUp() {
       OffsetDateTime at = OffsetDateTime.of(2024, 1, 15, 10, 30, 0, 999_999_999, ZoneOffset.UTC);
       assertEquals("2024-01-15T10:30:00.999+00:00", ObjectSerializer.stringify(at));
@@ -3952,6 +3946,36 @@ class ObjectSerializerTest {
       String json = "{\"amount\":12.345678901234567890123}";
       com.example.petstore.models.NativeValues decoded = decode(json);
       assertEquals(new java.math.BigDecimal("12.345678901234567890123"), decoded.amount);
+      assertEquals(json, serializer.serialize(decoded));
+    }
+
+    @Test
+    @DisplayName("bhvSerialization037 a decimal number is written with every significant digit")
+    void bhvSerialization037DecimalIsWrittenWithEverySignificantDigit() {
+      String json = "{\"amount\":0.1000000000000000055511151231}";
+      com.example.petstore.models.NativeValues decoded = decode(json);
+      assertEquals(new java.math.BigDecimal("0.1000000000000000055511151231"), decoded.amount);
+      assertEquals(json, serializer.serialize(decoded));
+    }
+
+    @Test
+    @DisplayName("bhvSerialization114 numeric values in a list keep every digit when serialized")
+    void bhvSerialization114NumbersInAListKeepEveryDigit() {
+      String json = "{\"amounts\":[12.345678901234567890123,0.1]}";
+      com.example.petstore.models.NativeValues decoded = decode(json);
+      assertEquals(
+          new java.math.BigDecimal("12.345678901234567890123"),
+          java.util.Objects.requireNonNull(decoded.amounts).get(0));
+      assertEquals(json, serializer.serialize(decoded));
+    }
+
+    @Test
+    @DisplayName(
+        "bhvMisc088 a decimal decoded from text keeps the decimal places it was written with")
+    void bhvMisc088DecimalKeepsTheDecimalPlacesItWasWrittenWith() {
+      String json = "{\"amount\":12.50,\"ledger\":\"12.50\"}";
+      com.example.petstore.models.NativeValues decoded = decode(json);
+      assertEquals(0, new java.math.BigDecimal("12.5").compareTo(decoded.amount));
       assertEquals(json, serializer.serialize(decoded));
     }
 
@@ -4340,16 +4364,8 @@ class ObjectSerializerTest {
   @Test
   void bhvMisc087DecimalInLooselyBuiltBodyIsWrittenAsBareJsonNumber() {
     assertEquals(
-        "{\"weightKg\":12.5}",
-        serializer.serialize(java.util.Map.of("weightKg", new java.math.BigDecimal("12.5"))));
-  }
-
-  @Test
-  void bhvMisc088DecimalDecodedFromTextKeepsTheDecimalPlacesItWasWrittenWith() {
-    com.example.petstore.models.NativeValues values =
-        serializer.deserialize(
-            "{\"ledger\":\"1.50\"}", com.example.petstore.models.NativeValues.class);
-    assertEquals(2, values.ledger.scale());
+        "{\"amount\":12.5}",
+        serializer.serialize(java.util.Map.of("amount", new java.math.BigDecimal("12.5"))));
   }
 
   @Test
@@ -4759,14 +4775,6 @@ class ObjectSerializerTest {
             serializer.serialize(metadata), com.example.petstore.models.Metadata.class);
 
     assertEquals("bar", restored.getAdditionalProperties().get("additional_properties"));
-  }
-
-  @Test
-  @DisplayName("bhvSerialization114 decode keeps a large magnitude with a fraction")
-  void bhvSerialization114DecodeKeepsALargeMagnitudeWithAFraction() {
-    assertEquals(
-        "0.1234567890123456789",
-        ObjectSerializer.stringify(new java.math.BigDecimal("0.1234567890123456789")));
   }
 
   @Test

@@ -30,7 +30,7 @@ The floor is written once, in `composer.json`, and PHPStan is configured with `p
 | `integer`, `format: int32` | `int` | |
 | `integer`, `format: int64` | `int` | see Known limits |
 | `integer`, no format | `int` | PHP integers are 64-bit on 64-bit builds |
-| `number`, `format: decimal`, and `string`, `format: decimal` | `Brick\Math\BigDecimal` | from `brick/math`; read from the digits of the JSON text, never through a `float`, and written back in plain notation, as a JSON number or a JSON string as the schema says |
+| `number`, `format: decimal`, and `string`, `format: decimal` | `Brick\Math\BigDecimal` | from `brick/math`; read from the digits of the JSON text, never through a `float`, and written back in plain notation, as a JSON number or a JSON string as the schema says Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). The decimal library is always a dependency, whether or not the specification uses `format: decimal` (D204). |
 | `number`, no format, `float` or `double` | `float` | a binary float, so money values lose exact decimal representation |
 | `boolean` | `bool` | |
 | `array` | `\Ds\Vector` | from `php-ds`, with element types in PHPDoc |

@@ -52,13 +52,6 @@ internal data class MetadataHolder(
 )
 
 @Serializable
-internal data class DecimalAmountHolder(
-    @Serializable(with = StringDecimalSerializer::class)
-    @SerialName("amount")
-    val amount: java.math.BigDecimal,
-)
-
-@Serializable
 internal data class WireNamedHolder(
     @SerialName("owner_id")
     val ownerId: Long? = null,
@@ -3330,15 +3323,6 @@ class ObjectSerializerTest {
         }
 
         @Test
-        @DisplayName("bhvSerialization037 a decimal number is written with every significant digit")
-        fun decimalIsWrittenWithEverySignificantDigit() {
-            assertEquals(
-                "12345678901234567.890123",
-                serializer.serialize(java.math.BigDecimal("12345678901234567.890123")),
-            )
-        }
-
-        @Test
         @DisplayName("bhvSerialization038 a date-time with digits finer than a millisecond is truncated, never rounded up")
         fun subMillisecondDateTimeIsTruncated() {
             val dt = OffsetDateTime.parse("2024-01-01T12:30:45.123999+00:00")
@@ -3544,6 +3528,33 @@ class ObjectSerializerTest {
             val json = "{\"amount\":12.345678901234567890123}"
             val decoded = decode(json)
             assertEquals(java.math.BigDecimal("12.345678901234567890123"), decoded.amount)
+            assertEquals(json, serializer.serialize(decoded))
+        }
+
+        @Test
+        @DisplayName("bhvSerialization037 a decimal number is written with every significant digit")
+        fun decimalIsWrittenWithEverySignificantDigit() {
+            val json = "{\"amount\":0.1000000000000000055511151231}"
+            val decoded = decode(json)
+            assertEquals(java.math.BigDecimal("0.1000000000000000055511151231"), decoded.amount)
+            assertEquals(json, serializer.serialize(decoded))
+        }
+
+        @Test
+        @DisplayName("bhvSerialization114 numeric values in a list keep every digit when serialized")
+        fun numbersInAListKeepEveryDigit() {
+            val json = "{\"amounts\":[12.345678901234567890123,0.1]}"
+            val decoded = decode(json)
+            assertEquals(java.math.BigDecimal("12.345678901234567890123"), decoded.amounts?.first())
+            assertEquals(json, serializer.serialize(decoded))
+        }
+
+        @Test
+        @DisplayName("bhvMisc088 a decimal decoded from text keeps the decimal places it was written with")
+        fun decimalKeepsTheDecimalPlacesItWasWrittenWith() {
+            val json = "{\"amount\":12.50,\"ledger\":\"12.50\"}"
+            val decoded = decode(json)
+            assertEquals(0, java.math.BigDecimal("12.5").compareTo(decoded.amount))
             assertEquals(json, serializer.serialize(decoded))
         }
 
@@ -3790,15 +3801,7 @@ class ObjectSerializerTest {
         @Test
         @DisplayName("bhvMisc087 a decimal in a loosely built body is written as a bare JSON number")
         fun bhvMisc087LooselyBuiltDecimalIsBareNumber() {
-            val json = serializer.serialize(mapOf("amount" to java.math.BigDecimal("12.50")))
-            assertTrue(json.contains("\"amount\":12.50"), "got: $json")
-        }
-
-        @Test
-        @DisplayName("bhvMisc088 a decimal decoded from text keeps the decimal places it was written with")
-        fun bhvMisc088DecodedDecimalKeepsItsScale() {
-            val holder = serializer.deserialize<DecimalAmountHolder>("{\"amount\":\"12.50\"}")
-            assertEquals(2, holder!!.amount.scale())
+            assertEquals("{\"amount\":12.5}", serializer.serialize(mapOf("amount" to java.math.BigDecimal("12.5"))))
         }
 
         @Test
@@ -4347,13 +4350,6 @@ class ObjectSerializerTest {
                     .Account(username = "u", password = "hunter2")
             assertFalse(user.toString().contains("hunter2"), user.toString())
             assertTrue(serializer.serialize(user).contains("hunter2"))
-        }
-
-    @Test
-    fun bhvSerialization114NumericValuesKeepEveryDigit() =
-        runBlocking<Unit> {
-            assertEquals("1.2345678901234567890", serializer.serialize(java.math.BigDecimal("1.2345678901234567890")).trim('"'))
-            assertEquals("9223372036854775807", serializer.serialize(Long.MAX_VALUE))
         }
 
     @Test

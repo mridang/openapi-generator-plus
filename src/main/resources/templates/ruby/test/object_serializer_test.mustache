@@ -460,7 +460,7 @@ describe {{moduleName}}::ObjectSerializer do
     end
 
     it 'bhv_misc_087 a decimal in a loosely built body is written as a bare JSON number' do
-      _({{moduleName}}::ObjectSerializer.serialize({ 'amount' => BigDecimal('1.5') })).must_equal('{"amount":1.5}')
+      _({{moduleName}}::ObjectSerializer.serialize({ 'amount' => BigDecimal('12.5') })).must_equal('{"amount":12.5}')
     end
 
     it 'bhv_misc_094 a free-form JSON object is written with its members and their values unchanged' do
@@ -976,12 +976,6 @@ describe {{moduleName}}::ObjectSerializer do
       _({{moduleName}}::Models::Defaults.new.greeting).must_equal(
         "it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b"
       )
-    end
-
-    it 'bhv_serialization_037 a decimal is written with every significant digit and is not rounded to float precision' do
-      digits = '12345678901234567890.123456789012345678'
-
-      _({{moduleName}}::ObjectSerializer.stringify(BigDecimal(digits))).must_equal digits
     end
 
     it 'bhv_misc_242 a readOnly and a writeOnly property have no wire effect' do
@@ -2470,18 +2464,33 @@ describe {{moduleName}}::ObjectSerializer do
       _(encode(model)).must_equal('{"amount":12.345678901234567890123}')
     end
 
+    it 'bhv_serialization_037 a decimal number is written with every significant digit' do
+      model = decode('{"amount":0.1000000000000000055511151231}')
+
+      _(model.amount).must_equal(BigDecimal('0.1000000000000000055511151231'))
+      _(encode(model)).must_equal('{"amount":0.1000000000000000055511151231}')
+    end
+
+    it 'bhv_serialization_114 numeric values in a list keep every digit when serialized' do
+      model = decode('{"amounts":[12.345678901234567890123,0.1]}')
+
+      _(model.amounts.first).must_equal(BigDecimal('12.345678901234567890123'))
+      _(encode(model)).must_equal('{"amounts":[12.345678901234567890123,0.1]}')
+    end
+
+    it 'bhv_misc_088 a decimal decoded from text keeps the decimal places it was written with' do
+      model = decode('{"amount":12.50,"ledger":"12.50"}')
+
+      _(model.amount).must_equal(BigDecimal('12.5'))
+      _(encode(model)).must_equal('{"amount":12.50,"ledger":"12.50"}')
+    end
+
     it 'bhv_serializationobject_411 reads a string decimal from a JSON string only and writes a JSON string' do
       model = decode('{"ledger":"12.50"}')
 
       _(model.ledger).must_equal(BigDecimal('12.5'))
       _(encode(model)).must_equal('{"ledger":"12.50"}')
       assert_raises({{moduleName}}::Errors::SerializationError) { decode('{"ledger":12.50}') }
-    end
-
-    it 'bhv_misc_088 a decimal decoded from text keeps the decimal places it was written with' do
-      _(encode(decode('{"amount":12.50}'))).must_equal('{"amount":12.50}')
-      _(encode(decode('{"ledger":"1.50"}'))).must_equal('{"ledger":"1.50"}')
-      _(decode('{"amount":12.50}').amount).must_equal(BigDecimal('12.5'))
     end
 
     it 'bhv_serializationobject_412 reads a forty digit number exactly and never rounds it' do
