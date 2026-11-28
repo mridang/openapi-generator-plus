@@ -124,6 +124,13 @@ abstract class AbstractApiClient
     return decoded;
   }
 
+  /// Platform seam: the encodings the platform's HTTP stack decodes before the
+  /// SDK sees the body. A content decoder registered under one of these names
+  /// is never used, because the body reaches the SDK already decoded. The
+  /// native transport decodes nothing itself (an empty set); the web transport
+  /// lists the codecs the browser's fetch layer decodes.
+  Set<String> get runtimeDecodedEncodings => const <String>{};
+
   /// Platform seam: decode the response [body] of a stream call according to
   /// [contentEncoding], without buffering it. The native transport decodes
   /// `gzip`/`deflate` with dart:io codecs and raises an [ApiException] for an
@@ -301,6 +308,7 @@ abstract class AbstractApiClient
         noRedirect,
         noDefaultHeaders,
         clock,
+        streamed: true,
       ),
     );
     final status = opened.statusCode;
@@ -432,6 +440,7 @@ abstract class AbstractApiClient
         noRedirect,
         noDefaultHeaders,
         clock,
+        streamed: false,
       );
       if (maxBytes == null) {
         return (opened, await _readWithin(opened.stream, clock));
@@ -467,8 +476,15 @@ abstract class AbstractApiClient
      * could not be used: an ApiException carrying the response's real
      * status, never a NetworkException. */
     final Uint8List responseBytes;
+    /* D205: a decoder registered under the encoding is used before any
+     * built-in codec, unless the platform already decoded the body. */
+    final registered = runtimeDecodedEncodings.contains(contentEncoding)
+        ? null
+        : _transportOptions.contentDecoders[contentEncoding];
     try {
-      responseBytes = maxBytes == null
+      responseBytes = registered != null
+          ? _decodeRegistered(registered, rawBytes, contentEncoding, maxBytes)
+          : maxBytes == null
           ? decompressBytes(rawBytes, contentEncoding)
           : decompressBytesWithin(rawBytes, contentEncoding, maxBytes);
     } on ResponseTooLargeException catch (e) {
@@ -503,6 +519,33 @@ abstract class AbstractApiClient
       body: responseBody,
       headers: responseHeaders,
     );
+  }
+
+  /// Decodes [bytes] with the [decoder] registered for [contentEncoding]. An
+  /// empty body passes through; a decoder failure is an [ApiException] like a
+  /// corrupt body, and decoded bytes past [maxBytes] raise
+  /// [ResponseTooLargeException] (the caller adds the status and headers).
+  static Uint8List _decodeRegistered(
+    ContentDecoder decoder,
+    Uint8List bytes,
+    String contentEncoding,
+    int? maxBytes,
+  ) {
+    if (bytes.isEmpty) return bytes;
+    final List<int> decoded;
+    try {
+      decoded = decoder(bytes);
+    } catch (e) {
+      throw ApiException(
+        statusCode: 0,
+        message: 'Failed to decompress $contentEncoding response body: $e',
+        cause: e,
+      );
+    }
+    if (maxBytes != null && decoded.length > maxBytes) {
+      throw ResponseTooLargeException(limit: maxBytes, statusCode: 0);
+    }
+    return decoded is Uint8List ? decoded : Uint8List.fromList(decoded);
   }
 
   /// The error for a buffered body of [response] that passed [limit] bytes,
@@ -606,8 +649,9 @@ abstract class AbstractApiClient
     Object? body,
     bool noRedirect,
     bool noDefaultHeaders,
-    _Deadline clock,
-  ) async {
+    _Deadline clock, {
+    required bool streamed,
+  }) async {
     final merged = <String, String>{};
 
     /* A call header replaces a default header of the same name whatever the
@@ -637,7 +681,11 @@ abstract class AbstractApiClient
     }
 
     if (!_hasHeader(merged, 'Accept-Encoding')) {
-      merged['Accept-Encoding'] = _supportedEncodings();
+      /* D205: a registered decoder decodes a whole buffered body, so a
+       * streamed call advertises only the built-in codecs. */
+      merged['Accept-Encoding'] = streamed
+          ? _builtInEncodings()
+          : _supportedEncodings();
     }
 
     final proxyAuth = _proxyAuthHeader;
@@ -1373,10 +1421,23 @@ abstract class AbstractApiClient
     return portA == portB;
   }
 
-  /// Returns a comma-separated list of supported content encodings for the
-  /// Accept-Encoding header. gzip and deflate are decoded by the native
-  /// transport and by the browser's fetch layer on web.
-  static String _supportedEncodings() {
+  /// Returns the `Accept-Encoding` value of a buffered call: the built-in
+  /// codecs, then each registered content decoder whose name is not already
+  /// listed, in the order they were registered (D205).
+  String _supportedEncodings() {
+    final encodings = _builtInEncodings().split(', ');
+    for (final registered in _transportOptions.contentDecoders.keys) {
+      if (!encodings.contains(registered)) {
+        encodings.add(registered);
+      }
+    }
+    return encodings.join(', ');
+  }
+
+  /// Returns the codecs this client decodes without a registered decoder, as a
+  /// comma-separated `Accept-Encoding` value. gzip and deflate are decoded by
+  /// the native transport and by the browser's fetch layer on web.
+  static String _builtInEncodings() {
     final encodings = ['gzip', 'deflate'];
     return encodings.join(', ');
   }

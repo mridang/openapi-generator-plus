@@ -617,6 +617,21 @@ void main() {
     });
   });
 
+  group('TransportOptions contentDecoder', () {
+    test('bhv transport 802 a content decoder name that is not an HTTP token or is identity is refused', () {
+      for (final name in ['', 'x reverse', 'x,reverse', 'identity', 'Identity']) {
+        expect(
+          () => TransportOptionsBuilder().contentDecoder(name, (encoded) => encoded),
+          throwsA(isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            equals("Invalid content decoder name: must be an HTTP token other than identity (got '$name')"),
+          )),
+        );
+      }
+    });
+  });
+
   group('TransportOptions maxResponseBytes', () {
     test('bhv options 069 maxResponseBytes defaults to none, keeps a positive value and refuses zero and negatives', () {
       expect(TransportOptionsBuilder().build().maxResponseBytes, isNull);

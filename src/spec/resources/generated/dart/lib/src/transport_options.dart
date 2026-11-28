@@ -7,6 +7,16 @@
 
 import 'package:http/http.dart' as http;
 
+/// Decodes a response body sent with one `Content-Encoding`: the body as it
+/// arrived on the wire in, the decoded body out. It may throw when the body is
+/// not valid in its encoding.
+///
+/// Register one with [TransportOptionsBuilder.contentDecoder] to decode an
+/// encoding the SDK has no built-in codec for (for example `br` or `zstd`).
+/// The client advertises the encoding in `Accept-Encoding` on a buffered call
+/// and hands every buffered body sent with it to the decoder.
+typedef ContentDecoder = List<int> Function(List<int> encoded);
+
 /// Immutable HTTP transport configuration for [DefaultApiClient].
 ///
 /// Controls low-level HTTP behavior such as TLS verification, proxy routing,
@@ -124,6 +134,18 @@ class TransportOptions {
   /// is not counted: the caller reads it piece by piece.
   final int? maxResponseBytes;
 
+  /// The response decoders registered on top of the built-in codecs, by
+  /// lower-case `Content-Encoding` name, in the order they were registered
+  /// (empty by default; the map cannot be modified).
+  ///
+  /// On a buffered call the default client advertises each name in
+  /// `Accept-Encoding` after its built-in codecs and decodes a body sent with
+  /// that encoding through the decoder, which replaces a built-in codec of the
+  /// same name. A streamed call advertises only the built-in codecs. On the web
+  /// a codec that fetch decodes itself cannot be replaced, because the body
+  /// reaches the SDK already decoded.
+  final Map<String, ContentDecoder> contentDecoders;
+
   TransportOptions._({
     required this.verifySsl,
     required this.caCertPath,
@@ -138,7 +160,9 @@ class TransportOptions {
     required this.maxRetries,
     required this.idleTimeout,
     required this.maxResponseBytes,
-  }) : _defaultHeaders = Map.unmodifiable(defaultHeaders);
+    required Map<String, ContentDecoder> contentDecoders,
+  }) : _defaultHeaders = Map.unmodifiable(defaultHeaders),
+       contentDecoders = Map.unmodifiable(contentDecoders);
 
   /// Transport-level default headers included in every request.
   ///
@@ -158,7 +182,8 @@ class TransportOptions {
         'followRedirects: $followRedirects, maxRedirects: $maxRedirects, '
         'userAgent: $userAgent, defaultHeaders: $shownHeaders, '
         'injectRequestId: $injectRequestId, maxRetries: $maxRetries, '
-        'idleTimeout: $idleTimeout, maxResponseBytes: $maxResponseBytes)';
+        'idleTimeout: $idleTimeout, maxResponseBytes: $maxResponseBytes, '
+        'contentDecoders: ${contentDecoders.keys.toList()})';
   }
 
   String? _redactedProxy() {
@@ -193,6 +218,7 @@ class TransportOptions {
 /// - `timeout` -- 60000 (60 seconds)
 /// - `idleTimeout` -- 60000 (60 seconds)
 /// - `maxResponseBytes` -- null (no limit)
+/// - `contentDecoders` -- none
 /// - `userAgent` -- a package-specific default string
 /// - All other fields -- null or empty
 ///
@@ -219,6 +245,7 @@ class TransportOptionsBuilder {
   int _maxRetries = 2;
   int? _idleTimeout = 60000;
   int? _maxResponseBytes;
+  final Map<String, ContentDecoder> _contentDecoders = {};
 
   /// Enable or disable TLS certificate verification.
   ///
@@ -371,6 +398,26 @@ class TransportOptionsBuilder {
     return this;
   }
 
+  /// Register a decoder for responses sent with `Content-Encoding: encoding`.
+  ///
+  /// See [TransportOptions.contentDecoders] for how it is used. The name is
+  /// matched without regard to case; registering a name again replaces its
+  /// decoder. Throws [ArgumentError] if [encoding] is not an HTTP token or is
+  /// `identity`.
+  TransportOptionsBuilder contentDecoder(
+    String encoding,
+    ContentDecoder decoder,
+  ) {
+    if (!RegExp(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$").hasMatch(encoding) ||
+        encoding.toLowerCase() == 'identity') {
+      throw ArgumentError(
+        "Invalid content decoder name: must be an HTTP token other than identity (got '$encoding')",
+      );
+    }
+    _contentDecoders[encoding.toLowerCase()] = decoder;
+    return this;
+  }
+
   /// Build and return an immutable [TransportOptions] instance.
   ///
   /// Throws [ArgumentError] if the proxy URL is invalid, or if a custom
@@ -415,6 +462,7 @@ class TransportOptionsBuilder {
       maxRetries: _maxRetries,
       idleTimeout: _idleTimeout,
       maxResponseBytes: _maxResponseBytes,
+      contentDecoders: Map<String, ContentDecoder>.of(_contentDecoders),
     );
   }
 }
