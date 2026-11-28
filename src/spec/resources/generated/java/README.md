@@ -104,9 +104,10 @@ replay.
 
 ### Request id
 
-The SDK adds a unique `X-Request-ID` header to every request unless you set
-your own (header names are matched case-insensitively). Quote it when you
-report a problem with a call.
+The SDK sends no request id by default. `TransportOptions.builder().injectRequestId(true)`
+adds a unique `X-Request-ID` header to every request unless you set your own
+(header names are matched case-insensitively). Quote it when you report a
+problem with a call.
 
 ### Cancellation
 

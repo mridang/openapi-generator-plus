@@ -252,7 +252,7 @@ types.
 `TransportOptionsBuilder.timeout(_:)` is in milliseconds (default 60000) and is
 one end-to-end budget for the whole call: connection, every redirect hop and
 the response body. When it elapses the call throws `NetworkTimeoutError`.
-Unless `injectRequestID(false)` is set, the SDK sends a generated
+With `injectRequestID(true)` (off by default), the SDK sends a generated
 `X-Request-ID` header on every request, and a header of the same name that you
 supply always wins.
 

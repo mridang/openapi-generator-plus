@@ -451,7 +451,7 @@ The SDK has no cancellation API of its own. Ruby's native mechanisms (`Timeout`,
 
 ### Request id
 
-With `inject_request_id` on (the default) every request carries an `X-Request-ID` header unless you set one yourself.
+With `inject_request_id(true)` (off by default) every request carries an `X-Request-ID` header unless you set one yourself.
 
 ## API Methods
 
