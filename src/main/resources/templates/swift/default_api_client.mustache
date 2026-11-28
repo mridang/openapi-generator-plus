@@ -2276,13 +2276,35 @@ extension DefaultApiClient {
 
     /// The message for a redirect whose Location is not an http or https URL.
     static func nonHttpRedirectMessage(next: String) -> String {
-        return "Refusing to follow redirect to non-HTTP(S) URL: \(next)"
+        return "Refusing to follow redirect to non-HTTP(S) URL: \(redactedURL(next))"
     }
 
     /// The message for a redirect that would replay a request body over a
     /// downgrade from HTTPS to HTTP.
     static func bodyReplayMessage(current: String, next: String) -> String {
-        return "Refusing to replay request body across HTTPS->HTTP redirect: \(current) -> \(next)"
+        return "Refusing to replay request body across HTTPS->HTTP redirect: \(redactedURL(current)) -> \(redactedURL(next))"
+    }
+
+    /// The URL as it may appear in a diagnostic: the scheme, host, port and path
+    /// are kept, and the query string, fragment and user information are
+    /// dropped, because a query string can hold an API key and user information
+    /// can carry a password.
+    static func redactedURL(_ url: String) -> String {
+        var text = Substring(url)
+        if let cut = text.firstIndex(of: "#") {
+            text = text[..<cut]
+        }
+        if let cut = text.firstIndex(of: "?") {
+            text = text[..<cut]
+        }
+        if let authority = text.range(of: "://") {
+            let start = authority.upperBound
+            let end = text[start...].firstIndex(of: "/") ?? text.endIndex
+            if let at = text[start..<end].lastIndex(of: "@") {
+                text = text[..<start] + text[text.index(after: at)...]
+            }
+        }
+        return String(text)
     }
 
     /// The message for a redirect that would send a single-use request body again.

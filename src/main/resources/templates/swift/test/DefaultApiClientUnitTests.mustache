@@ -2721,6 +2721,12 @@ import FoundationNetworking
                 + "https://a.example/x -> http://a.example/y")
     }
 
+    @Test func testBhvErrors077ADiagnosticUrlDropsQueryUserInfoAndFragment() {
+        #expect(
+            DefaultApiClient.redactedURL("https://user:secret@api.example.com:8443/v1/items?api_key=k#frag")
+                == "https://api.example.com:8443/v1/items")
+    }
+
     /* A caller-supplied session keeps the SDK's redirect rules: they are
        attached to each task, so the guard is not lost with the session's own
        delegate. */

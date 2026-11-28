@@ -972,7 +972,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                         response.Dispose();
                         throw new ApiException(
                             refusedStatus,
-                            $"Refusing to follow redirect to non-HTTP(S) URL: {RedactQuery(nextUrl)}",
+                            $"Refusing to follow redirect to non-HTTP(S) URL: {RedactUrl(nextUrl)}",
                             refusedHeaders);
                     }
                     bool crossOrigin = !SameOrigin(currentUrl, nextUrl);
@@ -1006,7 +1006,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                         response.Dispose();
                         throw new ApiException(
                             redirectStatus,
-                            $"Refusing to replay request body across HTTPS->HTTP redirect: {RedactQuery(currentUrl)} -> {RedactQuery(nextUrl)}",
+                            $"Refusing to replay request body across HTTPS->HTTP redirect: {RedactUrl(currentUrl)} -> {RedactUrl(nextUrl)}",
                             downgradeHeaders);
                     }
 
@@ -1622,15 +1622,36 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>
-    /// Renders a URL for an error message with its query replaced by <c>***</c>, so a
-    /// credential carried in a query parameter never reaches a log or an exception.
+    /// Renders a URL for a diagnostic: the scheme, host, port and path are kept, and the
+    /// query string, fragment and user information are dropped, because a query string
+    /// can hold an API key and user information can carry a password.
     /// </summary>
-    internal static string RedactQuery(Uri url)
+    internal static string RedactUrl(Uri url)
     {
-        /* GetLeftPart keeps user:password, so the userinfo is cleared before rendering. */
-        var bare = new UriBuilder(url) { UserName = string.Empty, Password = string.Empty };
-        string text = bare.Uri.GetLeftPart(UriPartial.Path);
-        return string.IsNullOrEmpty(url.Query) ? text : text + "?***";
+        string text = url.OriginalString;
+        int cut = text.IndexOf('#', StringComparison.Ordinal);
+        if (cut >= 0)
+        {
+            text = text[..cut];
+        }
+        cut = text.IndexOf('?', StringComparison.Ordinal);
+        if (cut >= 0)
+        {
+            text = text[..cut];
+        }
+        int authority = text.IndexOf("://", StringComparison.Ordinal);
+        if (authority > 0)
+        {
+            int start = authority + 3;
+            int slash = text.IndexOf('/', start);
+            int end = slash < 0 ? text.Length : slash;
+            int at = text.LastIndexOf('@', end - 1, end - start);
+            if (at >= start)
+            {
+                text = text[..start] + text[(at + 1)..];
+            }
+        }
+        return text;
     }
 
     private static bool SameOrigin(Uri a, Uri b)
