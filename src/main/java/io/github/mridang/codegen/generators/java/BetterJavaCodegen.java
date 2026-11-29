@@ -759,6 +759,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("body_source.mustache", invokerFolder, "BodySource.java"),
             new SupportingFileSpec(
                     "cancellation_token.mustache", invokerFolder, "CancellationToken.java"),
+            new SupportingFileSpec("clock.mustache", invokerFolder, "Clock.java"),
+            new SupportingFileSpec("system_clock.mustache", invokerFolder, "SystemClock.java"),
             new SupportingFileSpec("byte_stream.mustache", invokerFolder, "ByteStream.java"),
             new SupportingFileSpec("event_stream.mustache", invokerFolder, "EventStream.java"),
             new SupportingFileSpec(

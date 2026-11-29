@@ -151,6 +151,19 @@ try (Client eu = Client.withToken("https://eu.api.example.com", "eu-token");
 
 Closing one client does not affect the other.
 
+### Clock
+
+Every time the SDK reads (token and discovery expiry, the HTTP date in `Retry-After`, call deadlines, and the waits of retries, stream reconnects and device-flow polling) it asks a `Clock`. The default is `SystemClock`, which reads the system time and sleeps on the calling thread. Pass another clock to `TransportOptions.builder().clock(...)` to decide time yourself, for example in a test that must not wait in real time. A clock has `instant()`, `nanoTime()` and `sleep(Duration)`. `TransportOptions.builder().jitter(false)` turns off the up-to-25% jitter on retry and reconnect waits, so each wait is exactly the computed delay.
+
+```java
+Clock clock = new Clock() {
+    public Instant instant() { return Instant.parse("2026-01-01T00:00:00Z"); }
+    public long nanoTime() { return 0L; }
+    public void sleep(Duration duration) { }
+};
+TransportOptions options = TransportOptions.builder().clock(clock).jitter(false).build();
+```
+
 ### Renaming types, fields and parameters
 
 The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#renaming-with-a-script)). A schema renamed to `Animal` is generated as `models/Animal.java`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.
