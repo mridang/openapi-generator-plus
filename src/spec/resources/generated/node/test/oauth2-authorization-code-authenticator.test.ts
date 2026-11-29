@@ -7,7 +7,10 @@
 
 import { createHash } from "node:crypto";
 import * as util from "node:util";
-import { OAuth2AuthorizationCodeAuthenticator } from "../src/auth/oauth/oauth2-authorization-code-authenticator.js";
+import {
+  OAuth2AuthorizationCodeAuthenticator,
+  pkceChallenge,
+} from "../src/auth/oauth/oauth2-authorization-code-authenticator.js";
 import type { ApiClient } from "../src/api-client.js";
 import { OpenAPIError } from "../src/errors/index.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
@@ -201,25 +204,9 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     });
 
     test("bhv auth 008 the PKCE S256 challenge matches the RFC 7636 appendix B value", () => {
-      const appendixVerifier = Buffer.from(
-        "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
-        "base64url",
+      expect(pkceChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")).toBe(
+        "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
       );
-      const spy = jest
-        .spyOn(globalThis.crypto, "getRandomValues")
-        .mockImplementation(((array: Uint8Array) => {
-          array.set(appendixVerifier);
-          return array;
-        }) as unknown as typeof globalThis.crypto.getRandomValues);
-      try {
-        const query = new URL(authenticator.buildAuthorizationUrl())
-          .searchParams;
-        expect(query.get("code_challenge")).toBe(
-          "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
-        );
-      } finally {
-        spy.mockRestore();
-      }
     });
 
     test("bhv auth 020 a PKCE code verifier is sent only with the first code exchange never with a refresh", async () => {
@@ -452,7 +439,6 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       expires_in: 0,
     });
     refreshing.setApiClient(mockClient);
-    const sendSpy = jest.spyOn(mockClient, "sendRequest");
 
     await refreshing.exchangeCode("my-auth-code");
     const originalNow = Date.now;
@@ -463,7 +449,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       Date.now = originalNow;
     }
 
-    expect(sendSpy.mock.calls.map((call) => call[1])).toEqual([
+    expect(mockClient.calls.map((call) => call.url)).toEqual([
       "https://auth.example.com/token",
       "https://auth.example.com/oauth/refresh",
     ]);

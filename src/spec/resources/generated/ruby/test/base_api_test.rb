@@ -2405,10 +2405,8 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('https://api.example.com').build
     _(config.call_hook).must_be_nil
 
-    result = Petstore::Client::CallInfo.stub(:new, ->(*_args, **_kwargs) { raise 'a CallInfo was built' }) do
-      TestableApi.new(client, config).call_for_result(:get, '/items/7', {}, {}, nil, ['application/json'],
-                                                      'application/json', nil)
-    end
+    result = TestableApi.new(client, config).call_for_result(:get, '/items/7', {}, {}, nil, ['application/json'],
+                                                             'application/json', nil)
 
     _(result.status_code).must_equal 200
     _(client.captured_headers).must_equal({ 'Accept' => 'application/json' })

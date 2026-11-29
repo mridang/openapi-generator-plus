@@ -1358,12 +1358,10 @@ describe Petstore::Client::DefaultApiClient do
           [200, { 'content-type' => 'text/plain' }, 'ok']
         end
       end
-      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
+      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection_n1(stubs)) do
-        assert_raises(Petstore::Client::Errors::ApiError) do
-          client.send_request(:POST, 'https://localhost/r', {}, 'secret=payload')
-        end
+      assert_raises(Petstore::Client::Errors::ApiError) do
+        client.send_request(:POST, 'https://localhost/r', {}, 'secret=payload')
       end
     end
 
@@ -1373,14 +1371,12 @@ describe Petstore::Client::DefaultApiClient do
           [307, { 'location' => 'http://insecure.example.com/upload' }, '']
         end
       end
-      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
+      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection_n1(stubs)) do
-        err = assert_raises(Petstore::Client::Errors::ApiError) do
-          client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
-        end
-        _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
+      err = assert_raises(Petstore::Client::Errors::ApiError) do
+        client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
       end
+      _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
     end
 
     it 'bhv_retries_010 a 307 from https to http with a body raises an error since the body is never replayed' do
@@ -1389,14 +1385,12 @@ describe Petstore::Client::DefaultApiClient do
           [307, { 'location' => 'http://insecure.example.com/upload' }, '']
         end
       end
-      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
+      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection_n1(stubs)) do
-        err = assert_raises(Petstore::Client::Errors::ApiError) do
-          client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
-        end
-        _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
+      err = assert_raises(Petstore::Client::Errors::ApiError) do
+        client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
       end
+      _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
     end
 
     it 'bhv_retries_011 a 308 from https to http with a body raises an error since the body is never replayed' do
@@ -1405,14 +1399,12 @@ describe Petstore::Client::DefaultApiClient do
           [308, { 'location' => 'http://insecure.example.com/upload' }, '']
         end
       end
-      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).build
+      transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).connection(stub_connection_n1(stubs)).build
       client = Petstore::Client::DefaultApiClient.new(transport)
-      client.stub(:build_connection, stub_connection_n1(stubs)) do
-        err = assert_raises(Petstore::Client::Errors::ApiError) do
-          client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
-        end
-        _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
+      err = assert_raises(Petstore::Client::Errors::ApiError) do
+        client.send_request(:POST, 'https://localhost/upload', {}, 'secret=payload')
       end
+      _(err.detail_message).must_equal 'Refusing to replay request body across HTTPS->HTTP redirect: https://localhost/upload -> http://insecure.example.com/upload'
     end
   end
 

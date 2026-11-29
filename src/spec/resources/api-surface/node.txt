@@ -300,6 +300,8 @@ DefaultApiClient.constructor()
 DefaultApiClient.constructor(transportOptions: TransportOptions)
 DefaultApiClient.protected builtInEncodings(): string
 DefaultApiClient.protected closed: boolean
+DefaultApiClient.protected jitter(): number
+DefaultApiClient.protected pause(ms: number, signal?: AbortSignal): Promise<void>
 DefaultApiClient.protected prepareDispatcher(): Promise<unknown>
 DefaultApiClient.protected readonly transportOptions: TransportOptions
 DefaultApiClient.protected releaseTransport(): Promise<void>

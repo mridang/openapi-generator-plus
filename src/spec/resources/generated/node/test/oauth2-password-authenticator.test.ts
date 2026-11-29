@@ -313,7 +313,6 @@ describe("OAuth2PasswordAuthenticator", () => {
       expires_in: 0,
     });
     refreshing.setApiClient(refreshClient);
-    const sendSpy = jest.spyOn(refreshClient, "sendRequest");
 
     await refreshing.getAuthHeadersAsync();
     const originalNow = Date.now;
@@ -324,7 +323,7 @@ describe("OAuth2PasswordAuthenticator", () => {
       Date.now = originalNow;
     }
 
-    expect(sendSpy.mock.calls.map((call) => call[1])).toEqual([
+    expect(refreshClient.calls.map((call) => call.url)).toEqual([
       "https://auth.example.com/token",
       "https://auth.example.com/oauth/refresh",
     ]);
