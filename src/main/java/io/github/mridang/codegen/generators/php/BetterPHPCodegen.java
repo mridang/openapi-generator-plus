@@ -436,6 +436,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("object_serializer.mustache", invokerFolder, "ObjectSerializer.php"),
             new SupportingFileSpec("value_serializer.mustache", invokerFolder, "ValueSerializer.php"),
             new SupportingFileSpec("precise_duration.mustache", invokerFolder, "PreciseDuration.php"),
+            new SupportingFileSpec("system_clock.mustache", invokerFolder, "SystemClock.php"),
+            new SupportingFileSpec("sleeper.mustache", invokerFolder, "Sleeper.php"),
+            new SupportingFileSpec("system_sleeper.mustache", invokerFolder, "SystemSleeper.php"),
             new SupportingFileSpec("serializer/duration_normalizer.mustache", serializerFolder, "DurationNormalizer.php"),
             new SupportingFileSpec("serializer/decimal_normalizer.mustache", serializerFolder, "DecimalNormalizer.php"),
             new SupportingFileSpec("serializer/ds_vector_normalizer.mustache", serializerFolder, "DsVectorNormalizer.php"),
@@ -1024,6 +1027,16 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             "tests/StubbedDefaultApiClient.mustache",
                             "tests",
                             "StubbedDefaultApiClient.php"));
+            supportingFiles.add(
+                    new SupportingFile(
+                            "tests/FakeClock.mustache",
+                            "tests",
+                            "FakeClock.php"));
+            supportingFiles.add(
+                    new SupportingFile(
+                            "tests/FakeSleeper.mustache",
+                            "tests",
+                            "FakeSleeper.php"));
             supportingFiles.add(
                     new SupportingFile(
                             "tests/EventStreamTest.mustache",

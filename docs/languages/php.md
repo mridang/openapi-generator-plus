@@ -122,6 +122,19 @@ Only `invokerPackage` and `packageVersion` are declared as options in the genera
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.
 
+### Clock
+
+The client reads time from one clock and waits through one sleep. The clock supplies the wall-clock time for token expiry, id_token lifetimes, the OIDC discovery max-age and `Retry-After` dates; the monotonic time for call deadlines and the transport budget; and the sleep is the wait for retry backoff, the SSE reconnect delay and device-flow polling. The default reads the system clock and waits in real time. Pass your own to control all of them: a test does this with a fake clock that stands still until the test moves it, so no test waits for real time. Retry jitter is a separate option: `jitter` set to `false` makes every retry wait exactly the computed backoff, or exactly the `Retry-After` delay.
+
+PSR-20 has no monotonic clock, so PHP reads call deadlines and the transport budget from the same injected clock as the wall-clock time.
+
+```php
+use Psr\Clock\ClockInterface;
+
+$options = TransportOptions::builder()->clock($clock)->sleeper($sleeper)->jitter(false)->build();
+$client = new Client($authenticator, $options);
+```
+
 ### Hooks around every call
 
 The call hook added by [#158](https://github.com/mridang/openapi-generator-plus/issues/158) is the one place to edit the request headers before the send and to observe the status or the error afterwards, for every operation and for the client as a whole. It is optional and does nothing when it is not set. It runs once per operation call however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `WithHttpInfo` variant alike, and also when you supply your own transport. `start` receives the call information (`operationId` as written in the spec, `method`, `urlTemplate`, `url` without its query string, `serverAddress`) and the final headers, which it can read and replace, and it returns the observer to call when the call ends or nothing. The observer's `finish` receives the status code (0 when no response arrived), the lower-cased response headers (none when no response arrived) and the error the caller receives (none on success). An error thrown by `start` reaches the caller and nothing is sent; an error thrown by `finish` is swallowed; the hook never changes the result or the error. `CallHook` is the name to look for in this SDK.
@@ -188,6 +201,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
+- The injected clock does not reach the deadline of a `CancellationToken` (`CancellationScope` reads `hrtime`), nor the OpenTelemetry hook's call timing. Both keep the system monotonic clock.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - An array or object `default` is applied when the key is absent only when its elements are strings, numbers or booleans (D225); a default whose elements are enums, dates or models is left out and the property starts unset.
 - The generated README states that the Symfony serializer takes `int64` values through `float`, so values above 2^53 may lose precision on 64-bit PHP. See Under review.

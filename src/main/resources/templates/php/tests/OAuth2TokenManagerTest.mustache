@@ -11,6 +11,8 @@ use {{invokerPackage}}\TransportOptions;
 use {{invokerPackage}}\Errors\OAuth2ServerException;
 use {{invokerPackage}}\Errors\OAuth2TokenException;
 use {{invokerPackage}}\Auth\OAuth\OAuth2TokenManager;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 {{#hasOAuth2DeviceAuthorization}}
 use {{invokerPackage}}\Auth\OAuth\DeviceAuthorization;
 use {{invokerPackage}}\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator;
@@ -156,6 +158,34 @@ test('bhv authoauthtwotokenmgr 010 expires in long lived token applies full buff
     expect($first)->toBe('long');
     expect($second)->toBe('long');
     expect($client->capturedRequests)->toHaveCount(1);
+});
+
+test('bhv authoauthtwotokenmgr 800 an injected clock decides when a cached token expires', function (): void {
+    // The injected clock is the only time source. A token with expires_in=60 keeps a 30 s margin,
+    // so it is served for 29 s and fetched again once 31 s have passed.
+    $clock = new FakeClock(1000.0);
+    $calls = 0;
+    $http = new MockHttpClient(function () use (&$calls): MockResponse {
+        $calls++;
+        $token = $calls === 1 ? 'first' : 'second';
+        return new MockResponse(
+            (string) json_encode(['access_token' => $token, 'expires_in' => 60]),
+            ['http_code' => 200, 'response_headers' => ['Content-Type: application/json']]
+        );
+    });
+    $api = new StubbedDefaultApiClient($http, TransportOptions::builder()->clock($clock)->build());
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($api);
+
+    $params = ['grant_type' => 'client_credentials'];
+    $first = $manager->getAccessToken('https://auth.example.com/token', $params);
+    $clock->advance(29);
+    $reused = $manager->getAccessToken('https://auth.example.com/token', $params);
+    $clock->advance(2);
+    $refetched = $manager->getAccessToken('https://auth.example.com/token', $params);
+
+    expect([$first, $reused, $refetched])->toBe(['first', 'first', 'second']);
+    expect($calls)->toBe(2);
 });
 
 test('bhv authoauthtwotokenmgr 007 expires in applies one margin capped at half the lifetime', function (): void {
@@ -1339,17 +1369,14 @@ function deviceFakeTime(OAuth2DeviceAuthorizationAuthenticator $authenticator): 
 {
     /** @var \ArrayObject<int, int> $slept */
     $slept = new \ArrayObject();
-    $now = new \ArrayObject([0.0]);
-    (new \ReflectionProperty(OAuth2DeviceAuthorizationAuthenticator::class, 'sleep'))->setValue(
+    $clock = new FakeClock(0.0);
+    (new \ReflectionProperty(OAuth2DeviceAuthorizationAuthenticator::class, 'sleeper'))->setValue(
         $authenticator,
-        static function (int $seconds) use ($slept, $now): void {
-            $slept->append($seconds);
-            $now[0] = (float) $now[0] + $seconds;
-        }
+        new FakeSleeper($clock, $slept)
     );
     (new \ReflectionProperty(OAuth2DeviceAuthorizationAuthenticator::class, 'clock'))->setValue(
         $authenticator,
-        static fn (): float => (float) $now[0]
+        $clock
     );
 
     return $slept;
