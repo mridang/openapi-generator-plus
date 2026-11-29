@@ -452,11 +452,11 @@ public final class RoundTripSchemas {
                 node.put("minItems", 0);
                 node.put("maxItems", 0);
             } else {
-                node.put("minItems", schema.getMinItems() == null ? 0 : schema.getMinItems());
+                final int minItems = schema.getMinItems() == null ? 0 : schema.getMinItems();
+                node.put("minItems", minItems);
                 node.put("maxItems", schema.getMaxItems() == null
-                        ? (schema.getMinItems() == null ? 3 : schema.getMinItems() + 3)
-                        : Math.min(schema.getMaxItems(),
-                                (schema.getMinItems() == null ? 0 : schema.getMinItems()) + 3));
+                        ? minItems + 3
+                        : Math.min(schema.getMaxItems(), minItems + 3));
             }
             if (Boolean.TRUE.equals(schema.getUniqueItems())) {
                 node.put("unique", true);
@@ -469,7 +469,8 @@ public final class RoundTripSchemas {
             node = new LinkedHashMap<>();
             node.put("t", "map");
             node.put("values", extraSchema(schema));
-            node.put("minProps", schema.getMinProperties() == null ? 0 : schema.getMinProperties());
+            final int minProps = schema.getMinProperties() == null ? 0 : schema.getMinProperties();
+            node.put("minProps", minProps);
             node.put("maxProps", schema.getMaxProperties() == null
                     ? 2
                     : Math.min(schema.getMaxProperties(), 2));
@@ -509,8 +510,7 @@ public final class RoundTripSchemas {
         node.put("t", "str");
         if (schema.getFormat() != null) {
             node.put("fmt", schema.getFormat());
-        } else if (schema.getContentEncoding() != null
-                && "base64".equalsIgnoreCase(schema.getContentEncoding())) {
+        } else if ("base64".equals(schema.getContentEncoding())) {
             node.put("fmt", "byte");
         }
         final int minLength = schema.getMinLength() == null ? 0 : schema.getMinLength();

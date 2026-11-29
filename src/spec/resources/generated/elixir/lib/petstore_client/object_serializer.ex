@@ -509,13 +509,24 @@ defmodule PetstoreClient.ObjectSerializer do
   @doc false
   # Route a request body through its model's `serialize/1` when the model
   # defines one (a oneOf whose variants carry `format: byte`), so the caller
-  # passes raw bytes and the wire carries base64. Other bodies pass unchanged.
+  # passes raw bytes and the wire carries base64. An enum atom becomes its wire
+  # value through the enum's `value/1`, since a bare atom does not name its enum.
+  # Other bodies pass unchanged.
   @spec prepare_body(term(), module()) :: term()
   def prepare_body(body, model) do
-    if Code.ensure_loaded?(model) and function_exported?(model, :serialize, 1) do
-      model.serialize(body)
-    else
-      body
+    cond do
+      not Code.ensure_loaded?(model) ->
+        body
+
+      function_exported?(model, :serialize, 1) ->
+        model.serialize(body)
+
+      is_atom(body) and body not in [nil, true, false] and
+          function_exported?(model, :from_value, 1) ->
+        model.value(body)
+
+      true ->
+        body
     end
   end
 

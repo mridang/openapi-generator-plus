@@ -3720,7 +3720,10 @@ describe Petstore::Client::ObjectSerializer, 'round trip of every model' do
       5.times do
         json = JSON.generate(RoundTripFaker.fake(schemas, { 't' => 'ref', 'name' => name }, 0))
         first = Petstore::Client::ObjectSerializer.deserialize(json, name)
-        second = Petstore::Client::ObjectSerializer.deserialize(Petstore::Client::ObjectSerializer.serialize(first), name)
+        # A oneOf decodes to a bare value, so it is encoded the way an operation
+        # sends a body of that type: through encode_oneof_body.
+        body = Petstore::Client::ObjectSerializer.encode_oneof_body(first, name)
+        second = Petstore::Client::ObjectSerializer.deserialize(Petstore::Client::ObjectSerializer.serialize(body), name)
         assert_equal first, second, "#{name} #{json}"
       end
     end

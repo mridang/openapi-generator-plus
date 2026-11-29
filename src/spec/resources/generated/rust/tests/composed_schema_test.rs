@@ -1406,12 +1406,15 @@ fn test_bhv_serializationobject_010_a_nickname_longer_than_its_declared_maximum_
 
 #[test]
 fn test_bhv_serializationobject_023_an_optional_nullable_field_still_drops_its_null() {
-    let defaults: Defaults =
-        serde_json::from_str(r#"{"label":null}"#).expect("failed to deserialize Defaults");
-    assert!(defaults.label.is_none(), "an explicit null decodes to None");
-    let json = serde_json::to_string(&defaults).expect("failed to encode Defaults");
+    let reading: Reading = serde_json::from_str(r#"{"level":1,"nothing":null}"#)
+        .expect("failed to deserialize Reading");
     assert!(
-        !json.contains("\"label\""),
+        reading.nothing.is_none(),
+        "an explicit null decodes to None"
+    );
+    let json = serde_json::to_string(&reading).expect("failed to encode Reading");
+    assert!(
+        !json.contains("\"nothing\""),
         "a None optional field must be omitted, got: {json}"
     );
 }

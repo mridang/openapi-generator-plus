@@ -937,6 +937,8 @@ PetApi.uploadPetCertificate(petId: number, options: UploadPetCertificateOptions,
 PetApi.uploadPetCertificateWithHttpInfo(petId: number, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApi.uploadPetDocument(petId: number, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApi.uploadPetDocumentWithHttpInfo(petId: number, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.uploadPetScan(petId: number, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.uploadPetScanWithHttpInfo(petId: number, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.addPet(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
 PetApiInterface.addPetPhotos(petId: number, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<Array<Photo>>
 PetApiInterface.addPetPhotosWithHttpInfo(petId: number, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Photo>>>
@@ -1017,6 +1019,8 @@ PetApiInterface.uploadPetCertificate(petId: number, options: UploadPetCertificat
 PetApiInterface.uploadPetCertificateWithHttpInfo(petId: number, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApiInterface.uploadPetDocument(petId: number, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApiInterface.uploadPetDocumentWithHttpInfo(petId: number, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.uploadPetScan(petId: number, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.uploadPetScanWithHttpInfo(petId: number, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetArchivePage.__validate(): void
 PetArchivePage.constructor(data?: Partial<PetArchivePage>)
 PetArchivePage.equals(other: unknown): boolean

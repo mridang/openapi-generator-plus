@@ -3372,8 +3372,12 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     json = Jason.encode!(value)
     first = {{moduleName}}.ObjectSerializer.deserialize(json, name)
 
-    second =
-      {{moduleName}}.ObjectSerializer.deserialize({{moduleName}}.ObjectSerializer.serialize(first), name)
+    encoded =
+      {{moduleName}}.ObjectSerializer.serialize(
+        {{moduleName}}.ObjectSerializer.prepare_body(first, Module.concat({{moduleName}}.Models, name))
+      )
+
+    second = {{moduleName}}.ObjectSerializer.deserialize(encoded, name)
 
     if first == second, do: {:ok, json}, else: {:error, "#{name} #{json}"}
   end

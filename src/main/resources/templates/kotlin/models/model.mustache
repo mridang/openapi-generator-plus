@@ -673,6 +673,7 @@ class {{classname}}(
       // is an Encoder member, so no extra import is needed.
       val merged = linkedMapOf<String, kotlinx.serialization.json.JsonElement>()
       var bare: kotlinx.serialization.json.JsonElement? = null
+      var sawObject = false
       for (instance in value.matchedInstances) {
         var element: kotlinx.serialization.json.JsonElement? = null
         {{#composedSchemas.anyOf}}
@@ -688,6 +689,7 @@ class {{classname}}(
         val obj = element as? kotlinx.serialization.json.JsonObject
         if (obj != null) {
           merged.putAll(obj)
+          sawObject = true
         } else if (element != null && bare == null) {
           bare = element
         }
@@ -698,7 +700,8 @@ class {{classname}}(
         jsonEncoder.encodeJsonElement(bare)
         return
       }
-      if (merged.isEmpty()) {
+      // An object variant with no fields (an empty map) is still written, as {}.
+      if (!sawObject) {
         throw kotlinx.serialization.SerializationException(
           "Unsupported {{classname}} variant: " +
             "${value.matchedInstances.first()!!::class.simpleName}")
@@ -1228,7 +1231,14 @@ data class {{classname}}(
     // The additionalProperties overflow bucket is a @Transient property in the
     // class body, so Kotlin's synthesized data-class equals excludes it. Fold
     // it in here so two instances carrying different extra keys are unequal.
+{{#vendorExtensions.additionalPropertiesValue.isByteArray}}
+    // ByteArray values compare by content, not by reference.
+    if (additionalProperties.keys != other.additionalProperties.keys) return false
+    if (!additionalProperties.all { (k, v) -> v.contentEquals(other.additionalProperties[k]) }) return false
+{{/vendorExtensions.additionalPropertiesValue.isByteArray}}
+{{^vendorExtensions.additionalPropertiesValue.isByteArray}}
     if (additionalProperties != other.additionalProperties) return false
+{{/vendorExtensions.additionalPropertiesValue.isByteArray}}
 {{/isAdditionalPropertiesTrue}}
     return true
   }
@@ -1333,7 +1343,12 @@ data class {{classname}}(
 {{/vendorExtensions.eqByteArray}}
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
+{{#vendorExtensions.additionalPropertiesValue.isByteArray}}
+    result = 31 * result + additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }
+{{/vendorExtensions.additionalPropertiesValue.isByteArray}}
+{{^vendorExtensions.additionalPropertiesValue.isByteArray}}
     result = 31 * result + additionalProperties.hashCode()
+{{/vendorExtensions.additionalPropertiesValue.isByteArray}}
 {{/isAdditionalPropertiesTrue}}
     return result
   }

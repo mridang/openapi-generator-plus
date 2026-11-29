@@ -366,7 +366,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert error.status_code == 502
   end
 
-  test "bhv errors 048 418 throws Client Exception", %{state: state} do
+  test "bhv errors 048 a 418 throws Client Exception", %{state: state} do
     assert {:error, error} =
              PetstoreClient.Api.BaseApi.invoke_api(
                state,

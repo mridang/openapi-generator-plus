@@ -6300,9 +6300,10 @@ func (r *roundTripFaker) fakeString(schema map[string]any) string {
 		var uuid strings.Builder
 		for index := range 32 {
 			digit := r.between(0, 15)
-			if index == 12 {
+			switch index {
+			case 12:
 				digit = 4
-			} else if index == 16 {
+			case 16:
 				digit = r.between(8, 11)
 			}
 			fmt.Fprintf(&uuid, "%x", digit)

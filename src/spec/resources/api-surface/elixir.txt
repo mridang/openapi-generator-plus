@@ -119,6 +119,9 @@
 @callback PetstoreClient.Api.PetApiBehaviour.upload_pet_document!(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.UploadPetDocumentOptions.t(), keyword()) :: PetstoreClient.Models.ApiResponse.t()
 @callback PetstoreClient.Api.PetApiBehaviour.upload_pet_document(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.UploadPetDocumentOptions.t(), keyword()) :: {:ok, PetstoreClient.Models.ApiResponse.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.PetApiBehaviour.upload_pet_document_with_http_info(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.UploadPetDocumentOptions.t(), keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.PetApiBehaviour.upload_pet_scan!(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.BodySource.t(), PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil, keyword()) :: PetstoreClient.ByteStream.t()
+@callback PetstoreClient.Api.PetApiBehaviour.upload_pet_scan(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.BodySource.t(), PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.PetApiBehaviour.upload_pet_scan_with_http_info(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.BodySource.t(), PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.ProblemsApiBehaviour.get_fallback!(PetstoreClient.Api.ProblemsApi.t(), String.t(), PetstoreClient.Api.Options.GetFallbackOptions.t() | nil, keyword()) :: PetstoreClient.Models.Result.t()
 @callback PetstoreClient.Api.ProblemsApiBehaviour.get_fallback(PetstoreClient.Api.ProblemsApi.t(), String.t(), PetstoreClient.Api.Options.GetFallbackOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Result.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.ProblemsApiBehaviour.get_fallback_with_http_info(PetstoreClient.Api.ProblemsApi.t(), String.t(), PetstoreClient.Api.Options.GetFallbackOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
@@ -323,6 +326,7 @@
 @type PetstoreClient.Api.Options.UpdatePetOptions.t() :: %PetstoreClient.Api.Options.UpdatePetOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.UploadPetCertificateOptions.t() :: %PetstoreClient.Api.Options.UploadPetCertificateOptions{file: binary(), headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.UploadPetDocumentOptions.t() :: %PetstoreClient.Api.Options.UploadPetDocumentOptions{document_type: String.t() | nil, file: binary(), headers: %{optional(String.t()) => String.t()} | nil, is_primary: boolean() | nil, max_retries: non_neg_integer() | nil, notes: String.t() | nil, page_count: integer() | nil, raw_query: String.t() | nil, swatch: PetstoreClient.Models.Swatch.t() | nil, taken_at: DateTime.t() | nil, timeout: pos_integer() | nil}
+@type PetstoreClient.Api.Options.UploadPetScanOptions.t() :: %PetstoreClient.Api.Options.UploadPetScanOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.WatchNoticesOptions.t() :: %PetstoreClient.Api.Options.WatchNoticesOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.WatchOrdersOptions.t() :: %PetstoreClient.Api.Options.WatchOrdersOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, status: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.PetApi.t() :: %PetstoreClient.Api.PetApi{api_client: term(), authenticator: term(), config: PetstoreClient.Configuration.t(), scheme_authenticators: %{optional(String.t()) => term()}}
@@ -638,6 +642,9 @@ def PetstoreClient.Api.PetApi.upload_pet_certificate_with_http_info/4 (t(), inte
 def PetstoreClient.Api.PetApi.upload_pet_document!/4 (t(), integer(), PetstoreClient.Api.Options.UploadPetDocumentOptions.t(), keyword()) :: PetstoreClient.Models.ApiResponse.t()
 def PetstoreClient.Api.PetApi.upload_pet_document/4 (t(), integer(), PetstoreClient.Api.Options.UploadPetDocumentOptions.t(), keyword()) :: {:ok, PetstoreClient.Models.ApiResponse.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.PetApi.upload_pet_document_with_http_info/4 (t(), integer(), PetstoreClient.Api.Options.UploadPetDocumentOptions.t(), keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.PetApi.upload_pet_scan!/5 (t(), integer(), PetstoreClient.BodySource.t(), PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil, keyword()) :: PetstoreClient.ByteStream.t()
+def PetstoreClient.Api.PetApi.upload_pet_scan/5 (t(), integer(), PetstoreClient.BodySource.t(), PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.PetApi.upload_pet_scan_with_http_info/5 (t(), integer(), PetstoreClient.BodySource.t(), PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.ProblemsApi.get_fallback!/4 (t(), String.t(), PetstoreClient.Api.Options.GetFallbackOptions.t() | nil, keyword()) :: PetstoreClient.Models.Result.t()
 def PetstoreClient.Api.ProblemsApi.get_fallback/4 (t(), String.t(), PetstoreClient.Api.Options.GetFallbackOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Result.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.ProblemsApi.get_fallback_with_http_info/4 (t(), String.t(), PetstoreClient.Api.Options.GetFallbackOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
@@ -1648,6 +1655,7 @@ defmodule PetstoreClient.Api.Options.TraceMemoOptions
 defmodule PetstoreClient.Api.Options.UpdatePetOptions
 defmodule PetstoreClient.Api.Options.UploadPetCertificateOptions
 defmodule PetstoreClient.Api.Options.UploadPetDocumentOptions
+defmodule PetstoreClient.Api.Options.UploadPetScanOptions
 defmodule PetstoreClient.Api.Options.WatchNoticesOptions
 defmodule PetstoreClient.Api.Options.WatchOrdersOptions
 defmodule PetstoreClient.Api.PetApi

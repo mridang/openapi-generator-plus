@@ -6195,8 +6195,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (mediaType == null || !isMediaRange(mediaType)) {
                 continue;
             }
-            final String lower = mediaType.trim().toLowerCase(Locale.ROOT);
-            final String prefix = lower.startsWith("*/") ? "" : lower.substring(0, lower.indexOf('/') + 1);
+            final String trimmed = mediaType.trim();
+            final String prefix = trimmed.startsWith("*/")
+                    ? ""
+                    : trimmed.substring(0, trimmed.indexOf('/') + 1).toLowerCase(Locale.ROOT);
             if (seen.add(prefix)) {
                 prefixes.add(Map.of("prefix", prefix));
             }

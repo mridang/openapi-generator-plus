@@ -380,7 +380,7 @@ class TestFromResponse:
 
         assert type(err) is ClientException
 
-    def test_bhv_errors_048_418_throws_client_exception(self) -> None:
+    def test_bhv_errors_048_a_418_throws_client_exception(self) -> None:
         err = ApiException.from_response(418, None, None)
 
         assert type(err) is ClientException

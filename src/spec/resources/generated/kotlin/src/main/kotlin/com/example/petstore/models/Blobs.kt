@@ -42,14 +42,16 @@ data class Blobs(
         // The additionalProperties overflow bucket is a @Transient property in the
         // class body, so Kotlin's synthesized data-class equals excludes it. Fold
         // it in here so two instances carrying different extra keys are unequal.
-        if (additionalProperties != other.additionalProperties) return false
+        // ByteArray values compare by content, not by reference.
+        if (additionalProperties.keys != other.additionalProperties.keys) return false
+        if (!additionalProperties.all { (k, v) -> v.contentEquals(other.additionalProperties[k]) }) return false
         return true
     }
 
     override fun hashCode(): Int {
         var result = 0
         result = 31 * result + (label?.hashCode() ?: 0)
-        result = 31 * result + additionalProperties.hashCode()
+        result = 31 * result + additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }
         return result
     }
 

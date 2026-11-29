@@ -1028,7 +1028,7 @@ async fn test_bhv_operations_019_a_date_only_form_field_serializes_as_yyyy_mm_dd
 // -- 418 Teapot (unrecognized status) --
 
 #[tokio::test]
-async fn test_bhv_errors_048_418_throws_client_exception() {
+async fn test_bhv_errors_048_a_418_throws_client_exception() {
     let base_url = format!(
         "{}/test/status/418",
         testcontainers_helper::chasm_http_url()

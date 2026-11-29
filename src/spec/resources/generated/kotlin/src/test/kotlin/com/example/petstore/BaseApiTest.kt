@@ -1428,7 +1428,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors048 418 throws Client Exception")
+        @DisplayName("bhvErrors048 a 418 throws Client Exception")
         fun throws418() {
             assertThrows(ClientException::class.java) {
                 runBlocking { api().call("GET", "/test/status/418") }

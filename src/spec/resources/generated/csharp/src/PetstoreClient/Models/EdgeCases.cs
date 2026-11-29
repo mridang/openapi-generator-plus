@@ -152,7 +152,10 @@ public record EdgeCases
         return other is not null
             && (
                 ReferenceEquals(this, other)
-                || EqualityComparer<object?>.Default.Equals(this.FreeFormAny, other.FreeFormAny)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                    this.FreeFormAny,
+                    other.FreeFormAny
+                )
                     && EqualityComparer<Color?>.Default.Equals(
                         this.FavoriteColor,
                         other.FavoriteColor
@@ -187,7 +190,7 @@ public record EdgeCases
     public override int GetHashCode()
     {
         HashCode hash = default;
-        hash.Add(this.FreeFormAny);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.FreeFormAny));
         hash.Add(this.FavoriteColor);
         hash.Add(this.PermissionsNote);
         hash.Add(this.And);

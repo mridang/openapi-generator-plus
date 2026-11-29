@@ -5610,35 +5610,24 @@ class ObjectSerializerTest {
       if (Boolean.TRUE.equals(schema.get("nullable")) && between(faker, 0, 3) == 0) {
         return null;
       }
-      switch (String.valueOf(schema.get("t"))) {
-        case "ref":
-          return fake(faker, (Map<String, Object>) schemas.get(schema.get("name")), depth);
-        case "null":
-          return null;
-        case "bool":
-          return faker.bool().bool();
-        case "enum":
-          return pick(faker, (List<Object>) schema.get("values"));
-        case "int":
-          return fakeInteger(faker, schema);
-        case "num":
-          return fakeNumber(faker, schema);
-        case "str":
-          return fakeString(faker, schema);
-        case "array":
-          return fakeArray(faker, schema, depth);
-        case "map":
-          return fakeMap(faker, schema, depth);
-        case "union":
-          return fake(
-              faker,
-              (Map<String, Object>) pick(faker, (List<Object>) schema.get("variants")),
-              depth);
-        case "object":
-          return fakeObject(faker, schema, depth);
-        default:
-          return faker.lorem().word();
-      }
+      return switch (String.valueOf(schema.get("t"))) {
+        case "ref" -> fake(faker, (Map<String, Object>) schemas.get(schema.get("name")), depth);
+        case "null" -> null;
+        case "bool" -> faker.bool().bool();
+        case "enum" -> pick(faker, (List<Object>) schema.get("values"));
+        case "int" -> fakeInteger(faker, schema);
+        case "num" -> fakeNumber(faker, schema);
+        case "str" -> fakeString(faker, schema);
+        case "array" -> fakeArray(faker, schema, depth);
+        case "map" -> fakeMap(faker, schema, depth);
+        case "union" ->
+            fake(
+                faker,
+                (Map<String, Object>) pick(faker, (List<Object>) schema.get("variants")),
+                depth);
+        case "object" -> fakeObject(faker, schema, depth);
+        default -> faker.lorem().word();
+      };
     }
 
     private static long between(net.datafaker.Faker faker, long low, long high) {
@@ -5696,16 +5685,12 @@ class ObjectSerializerTest {
               + ":"
               + pad(between(faker, 0, 59), 2);
       String word = faker.lorem().word();
-      switch (String.valueOf(schema.get("fmt"))) {
-        case "date":
-          return date;
-        case "date-time":
-          return date + "T" + time + "." + pad(between(faker, 0, 999), 3) + "Z";
-        case "time":
-          return time;
-        case "duration":
-          return between(faker, 1, 86400) + "s";
-        case "uuid":
+      return switch (String.valueOf(schema.get("fmt"))) {
+        case "date" -> date;
+        case "date-time" -> date + "T" + time + "." + pad(between(faker, 0, 999), 3) + "Z";
+        case "time" -> time;
+        case "duration" -> between(faker, 1, 86400) + "s";
+        case "uuid" -> {
           StringBuilder uuid = new StringBuilder();
           for (int i = 0; i < 32; i++) {
             long digit = i == 12 ? 4 : i == 16 ? between(faker, 8, 11) : between(faker, 0, 15);
@@ -5714,36 +5699,31 @@ class ObjectSerializerTest {
               uuid.append('-');
             }
           }
-          return uuid.toString();
-        case "uri":
-          return "https://example.com/" + word;
-        case "uri-reference":
-          return "/" + word;
-        case "uri-template":
-          return "https://example.com/" + word + "/{id}";
-        case "email":
-          return word + "@example.com";
-        case "hostname":
-          return word + ".example.com";
-        case "ipv4":
-          return between(faker, 1, 254)
-              + "."
-              + between(faker, 0, 255)
-              + "."
-              + between(faker, 0, 255)
-              + "."
-              + between(faker, 1, 254);
-        case "ipv6":
-          return "2001:db8::" + Long.toHexString(between(faker, 1, 65535));
-        case "byte":
+          yield uuid.toString();
+        }
+        case "uri" -> "https://example.com/" + word;
+        case "uri-reference" -> "/" + word;
+        case "uri-template" -> "https://example.com/" + word + "/{id}";
+        case "email" -> word + "@example.com";
+        case "hostname" -> word + ".example.com";
+        case "ipv4" ->
+            between(faker, 1, 254)
+                + "."
+                + between(faker, 0, 255)
+                + "."
+                + between(faker, 0, 255)
+                + "."
+                + between(faker, 1, 254);
+        case "ipv6" -> "2001:db8::" + Long.toHexString(between(faker, 1, 65535));
+        case "byte" -> {
           byte[] bytes = new byte[(int) between(faker, 1, 12)];
           for (int i = 0; i < bytes.length; i++) {
             bytes[i] = (byte) between(faker, 0, 255);
           }
-          return java.util.Base64.getEncoder().encodeToString(bytes);
-        case "decimal":
-          return between(faker, 0, 99999) + "." + pad(between(faker, 0, 99), 2);
-        default:
+          yield java.util.Base64.getEncoder().encodeToString(bytes);
+        }
+        case "decimal" -> between(faker, 0, 99999) + "." + pad(between(faker, 0, 99), 2);
+        default -> {
           StringBuilder text = new StringBuilder(word);
           long minimum = schema.containsKey("minLen") ? number(schema, "minLen") : 0;
           while (text.length() < minimum) {
@@ -5752,8 +5732,9 @@ class ObjectSerializerTest {
           if (schema.containsKey("maxLen") && text.length() > number(schema, "maxLen")) {
             text.setLength((int) number(schema, "maxLen"));
           }
-          return text.toString();
-      }
+          yield text.toString();
+        }
+      };
     }
 
     private List<Object> fakeArray(

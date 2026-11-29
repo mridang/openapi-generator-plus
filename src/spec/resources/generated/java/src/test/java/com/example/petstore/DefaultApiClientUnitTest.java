@@ -4503,7 +4503,8 @@ class DefaultApiClientUnitTest {
   @Test
   void bhvMisc128ACrossOriginRedirectKeepsTheTransportProxyCredential() throws IOException {
     List<String> credentials = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
-    HttpServer proxy = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    HttpServer proxy =
+        HttpServer.create(new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
     proxy.createContext(
         "/",
         exchange -> {

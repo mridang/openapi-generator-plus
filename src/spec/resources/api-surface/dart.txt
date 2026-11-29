@@ -1204,6 +1204,7 @@ PetApi::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, 
 PetApi::Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApi::Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options)
 PetApi::Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options)
+PetApi::Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApi::Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApi::Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options)
 PetApi::Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(ListPetFeedOptions? options)
@@ -1236,6 +1237,7 @@ PetApi::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, BodySource b
 PetApi::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApi::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApi::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
+PetApi::Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApi::Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApi::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
 PetApi::Future<List<Pet>> listPetFeed(ListPetFeedOptions? options)
@@ -1285,6 +1287,7 @@ PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(in
 PetApiInterface::Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options)
+PetApiInterface::Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApiInterface::Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApiInterface::Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options)
 PetApiInterface::Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(ListPetFeedOptions? options)
@@ -1317,6 +1320,7 @@ PetApiInterface::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, Bod
 PetApiInterface::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApiInterface::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApiInterface::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
+PetApiInterface::Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType])
 PetApiInterface::Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options)
 PetApiInterface::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
 PetApiInterface::Future<List<Pet>> listPetFeed(ListPetFeedOptions? options)
@@ -2240,6 +2244,12 @@ UploadPetDocumentOptions::final bool? isPrimary
 UploadPetDocumentOptions::final int? maxRetries
 UploadPetDocumentOptions::final int? pageCount
 UploadPetDocumentOptions::final int? timeout
+UploadPetScanOptions::UploadPetScanOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetScanOptions::final CancellationToken? cancellationToken
+UploadPetScanOptions::final Map<String, String>? headers
+UploadPetScanOptions::final String? rawQuery
+UploadPetScanOptions::final int? maxRetries
+UploadPetScanOptions::final int? timeout
 UpstreamFailure::Map<String, dynamic> toJson()
 UpstreamFailure::String toString()
 UpstreamFailure::UpstreamFailure copyWith({Object? code = copyUnset, Object? message = copyUnset})
@@ -2551,6 +2561,7 @@ class UnsupportedMediaTypeException extends ClientException
 class UpdatePetOptions
 class UploadPetCertificateOptions
 class UploadPetDocumentOptions
+class UploadPetScanOptions
 class UpstreamFailure
 class UpstreamFailureException extends ServerException
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator

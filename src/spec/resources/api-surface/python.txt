@@ -75,6 +75,7 @@ class petstore_client.api.options.trace_memo_options.TraceMemoOptions
 class petstore_client.api.options.update_pet_options.UpdatePetOptions
 class petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions
 class petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions
+class petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions
 class petstore_client.api.options.watch_notices_options.WatchNoticesOptions
 class petstore_client.api.options.watch_orders_options.WatchOrdersOptions
 class petstore_client.api.pet_api.PetApi(petstore_client.api.base_api.BaseApi)
@@ -463,6 +464,7 @@ export petstore_client.api.options.TraceMemoOptions = petstore_client.api.option
 export petstore_client.api.options.UpdatePetOptions = petstore_client.api.options.update_pet_options.UpdatePetOptions
 export petstore_client.api.options.UploadPetCertificateOptions = petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions
 export petstore_client.api.options.UploadPetDocumentOptions = petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions
+export petstore_client.api.options.UploadPetScanOptions = petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions
 export petstore_client.api.options.WatchNoticesOptions = petstore_client.api.options.watch_notices_options.WatchNoticesOptions
 export petstore_client.api.options.WatchOrdersOptions = petstore_client.api.options.watch_orders_options.WatchOrdersOptions
 export petstore_client.auth.ApiKeyAuthenticator = petstore_client.auth.api_key_authenticator.ApiKeyAuthenticator
@@ -1429,6 +1431,16 @@ petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.swatch: petstore_client.models.swatch.Swatch | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.taken_at: pydantic.types.AwareDatetime | None
 petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions.timeout: int | None
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.__delattr__(self, name)
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.__eq__(self, other)
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.__post_init__(self) -> None
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.__repr__(self)
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.__setattr__(self, name, value)
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.max_retries: int | None
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.raw_query: str | None
+petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions.timeout: int | None
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__delattr__(self, name)
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__eq__(self, other)
 petstore_client.api.options.watch_notices_options.WatchNoticesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -1531,6 +1543,8 @@ petstore_client.api.pet_api.PetApi.upload_pet_certificate(self, pet_id: int, opt
 petstore_client.api.pet_api.PetApi.upload_pet_certificate_with_http_info(self, pet_id: int, options: petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
 petstore_client.api.pet_api.PetApi.upload_pet_document(self, pet_id: int, options: petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions, request_content_type: str | None = None) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.pet_api.PetApi.upload_pet_document_with_http_info(self, pet_id: int, options: petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions, request_content_type: str | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
+petstore_client.api.pet_api.PetApi.upload_pet_scan(self, pet_id: int, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions | None = None, request_content_type: str | None = None) -> petstore_client.byte_stream.ByteStream
+petstore_client.api.pet_api.PetApi.upload_pet_scan_with_http_info(self, pet_id: int, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions | None = None, request_content_type: str | None = None) -> petstore_client.api_result.ApiResult[petstore_client.byte_stream.ByteStream]
 petstore_client.api.pet_api.PetApiProtocol.__init__(self, *args, **kwargs)
 petstore_client.api.pet_api.PetApiProtocol.add_pet(self, pet: petstore_client.models.pet.Pet, options: petstore_client.api.options.add_pet_options.AddPetOptions | None = None) -> petstore_client.models.pet.Pet
 petstore_client.api.pet_api.PetApiProtocol.add_pet_photos(self, pet_id: int, options: petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions) -> list[petstore_client.models.photo.Photo]
@@ -1612,6 +1626,8 @@ petstore_client.api.pet_api.PetApiProtocol.upload_pet_certificate(self, pet_id: 
 petstore_client.api.pet_api.PetApiProtocol.upload_pet_certificate_with_http_info(self, pet_id: int, options: petstore_client.api.options.upload_pet_certificate_options.UploadPetCertificateOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
 petstore_client.api.pet_api.PetApiProtocol.upload_pet_document(self, pet_id: int, options: petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions, request_content_type: str | None = None) -> petstore_client.models.api_response.ApiResponse
 petstore_client.api.pet_api.PetApiProtocol.upload_pet_document_with_http_info(self, pet_id: int, options: petstore_client.api.options.upload_pet_document_options.UploadPetDocumentOptions, request_content_type: str | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.api_response.ApiResponse]
+petstore_client.api.pet_api.PetApiProtocol.upload_pet_scan(self, pet_id: int, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions | None = None, request_content_type: str | None = None) -> petstore_client.byte_stream.ByteStream
+petstore_client.api.pet_api.PetApiProtocol.upload_pet_scan_with_http_info(self, pet_id: int, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.upload_pet_scan_options.UploadPetScanOptions | None = None, request_content_type: str | None = None) -> petstore_client.api_result.ApiResult[petstore_client.byte_stream.ByteStream]
 petstore_client.api.problems_api.ProblemsApi.__init__(self, api_client: petstore_client.api_client.ApiClient | None = None, config: petstore_client.configuration.Configuration | None = None, authenticator: petstore_client.auth.authenticator.Authenticator | None = None, scheme_authenticators: collections.abc.Mapping[str, petstore_client.auth.authenticator.Authenticator] | None = None)
 petstore_client.api.problems_api.ProblemsApi.get_fallback(self, fallback_id: str, options: petstore_client.api.options.get_fallback_options.GetFallbackOptions | None = None) -> petstore_client.models.result.Result
 petstore_client.api.problems_api.ProblemsApi.get_fallback_with_http_info(self, fallback_id: str, options: petstore_client.api.options.get_fallback_options.GetFallbackOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.result.Result]

@@ -789,8 +789,10 @@ internal class ObjectSerializer(
      * Recursively drop JSON object entries whose value is [JsonNull], so a model
      * property left at null is omitted from the serialized object entirely. Array
      * elements are recursed into but never removed (a null array element is a real
-     * value, not an absent field) and JsonNull is preserved there. This is applied
-     * only to model serialization, never to free-form Map/List payloads.
+     * value, not an absent field) and JsonNull is preserved there. A null under a
+     * key the model does not declare is an additional property's value, so it is
+     * kept too. This is applied only to model serialization, never to free-form
+     * Map/List payloads.
      */
     private fun stripJsonNulls(
         element: JsonElement,
@@ -801,8 +803,10 @@ internal class ObjectSerializer(
                 val model = descriptor?.takeIf { it.kind == StructureKind.CLASS }
                 JsonObject(
                     element.entries
-                        .filter { it.value !is JsonNull || (model != null && writesNull(model, it.key)) }
-                        .associate { (key, value) ->
+                        .filter {
+                            it.value !is JsonNull ||
+                                (model != null && (writesNull(model, it.key) || model.getElementIndex(it.key) < 0))
+                        }.associate { (key, value) ->
                             val child =
                                 model?.let { m -> m.getElementIndex(key).takeIf { it >= 0 }?.let { m.getElementDescriptor(it) } }
                             key to stripJsonNulls(value, child)

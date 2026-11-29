@@ -1212,7 +1212,7 @@ func TestBhvOperations051_BaseApi_GetPetByNameRejectsADotSegmentBeforeDispatch(t
 
 // ── 418 Teapot (unrecognized status) ──
 
-func TestBhvErrors048_BaseApi_418ThrowsClientException(t *testing.T) {
+func TestBhvErrors048_BaseApi_A418ThrowsClientException(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL + "/test/status/418").Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{})

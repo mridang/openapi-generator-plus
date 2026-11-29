@@ -1313,6 +1313,18 @@ export class ObjectSerializer {
           ) {
             return null;
           }
+          /* A key the model does not declare is an additional property, and a
+           * null there is its value (the decoder keeps it only where the value
+           * schema allows null), so it is written as null. */
+          const extrasCtor = (this as { constructor?: unknown }).constructor as
+            | { __additionalPropertiesDeclaredKeys?: ReadonlySet<string> }
+            | undefined;
+          if (
+            extrasCtor?.__additionalPropertiesDeclaredKeys instanceof Set &&
+            !extrasCtor.__additionalPropertiesDeclaredKeys.has(propKey)
+          ) {
+            return null;
+          }
           return undefined;
         }
         return value;

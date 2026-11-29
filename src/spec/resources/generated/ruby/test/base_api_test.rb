@@ -406,7 +406,7 @@ describe Petstore::Client::Api::BaseApi do
     _(err.status_code).must_equal 418
   end
 
-  it 'bhv_errors_048 418 throws Client Exception' do
+  it 'bhv_errors_048 a 418 throws Client Exception' do
     err = assert_raises(Petstore::Client::Errors::ClientError) do
       api.call('GET', '/test/status/418', {}, {}, nil, ['application/json'], 'application/json', nil)
     end

@@ -402,8 +402,11 @@ export class NativeValues {
     if (a === b) {
       return true;
     }
+    /* A field left unset and a field holding null carry the same value: the
+     * encoder omits both unless the property writes its null (D222), and no
+     * other SDK can tell them apart, so null equals undefined here. */
     if (a == null || b == null) {
-      return a === b;
+      return a == null && b == null;
     }
     /* Decimals compare by value, so 1.5 equals 1.50. */
     if (

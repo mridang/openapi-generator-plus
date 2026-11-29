@@ -595,7 +595,7 @@ test('bhv errors 002 every status exception carries the request context', functi
     '503' => [503],
 ]);
 
-test('bhv errors 048 418 throws Client Exception', function (): void {
+test('bhv errors 048 a 418 throws Client Exception', function (): void {
     $ex = ApiException::fromResponse(418, [], '{}');
 
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\ClientException::class);

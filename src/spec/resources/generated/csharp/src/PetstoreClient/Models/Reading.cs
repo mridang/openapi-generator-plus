@@ -86,7 +86,10 @@ public record Reading : global::System.Text.Json.Serialization.IJsonOnDeserializ
                         this.InlineLevel,
                         other.InlineLevel
                     )
-                    && EqualityComparer<object?>.Default.Equals(this.Nothing, other.Nothing)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Nothing,
+                        other.Nothing
+                    )
             );
     }
 
@@ -96,7 +99,7 @@ public record Reading : global::System.Text.Json.Serialization.IJsonOnDeserializ
         hash.Add(this.Level);
         hash.Add(this.Shape);
         hash.Add(this.InlineLevel);
-        hash.Add(this.Nothing);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Nothing));
         return hash.ToHashCode();
     }
 

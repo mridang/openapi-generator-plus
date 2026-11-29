@@ -1414,6 +1414,7 @@ PetstoreClient\Models\Counters::public function withLabel(?string $label): Petst
 PetstoreClient\Models\Counters::public readonly ?string $label
 PetstoreClient\Models\Counters::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,int>]
 PetstoreClient\Models\Defaults::protected const INT32_PROPERTIES = [ 0 => 'retries']
+PetstoreClient\Models\Defaults::protected const REQUIRED_NULLABLE_PROPERTIES = [ 0 => 'label']
 PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, PetstoreClient\Models\DefaultsModeEnum $mode = PetstoreClient\Models\DefaultsModeEnum::MEDIUM, ?string $label = 'untitled', string $greeting = 'it\'s "quoted" \\ back slash next $USD #{x} a*/b', ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN, float $ratio = 1.5, float $scale = 0.25, float $weight = 2.0, int $ceiling = 9000000000)
 PetstoreClient\Models\Defaults::public function __toString(): string
 PetstoreClient\Models\Defaults::public function equals(mixed $other): bool
@@ -1601,6 +1602,7 @@ PetstoreClient\Models\Moments::public function withAdditionalProperties(Ds\Map $
 PetstoreClient\Models\Moments::public function withLabel(?string $label): PetstoreClient\Models\Moments
 PetstoreClient\Models\Moments::public readonly ?string $label
 PetstoreClient\Models\Moments::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,DateTime>]
+PetstoreClient\Models\NativeValues::protected const DATE_PROPERTIES = [ 0 => 'since']
 PetstoreClient\Models\NativeValues::public function __construct(?string $address4 = NULL, ?string $address6 = NULL, ?Ds\Vector $addresses = NULL, ?string $homepage = NULL, ?Brick\Math\BigDecimal $amount = NULL, ?Ds\Vector $amounts = NULL, ?Brick\Math\BigDecimal $ledger = NULL, ?DateInterval $wait = NULL, ?DateTime $since = NULL, ?string $host = NULL, ?string $contact = NULL) [doc $addresses: Ds\Vector<string>|null; $amounts: Ds\Vector<Brick\Math\BigDecimal>|null]
 PetstoreClient\Models\NativeValues::public function __toString(): string
 PetstoreClient\Models\NativeValues::public function equals(mixed $other): bool

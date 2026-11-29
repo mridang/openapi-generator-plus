@@ -525,15 +525,13 @@ class ObjectSerializerTest {
 
         @Test
         @DisplayName("bhvSerializationobject023 an optional nullable field still drops its null")
-        fun omitsExplicitNullEvenWithNonNullDefault() {
-            // label has a non-null schema default ("untitled"). Setting it to null
-            // must omit the key entirely (parity with swift encodeIfPresent / go
-            // omitempty / rust skip_serializing_if), not emit "label":null.
-            val json = serializer.serialize({{modelPackage}}.Defaults(label = null))
-            assertFalse(json.contains("\"label\""), "explicitly-nulled label must be omitted, got: $json")
-            assertFalse(json.contains("null"), "no literal null should appear, got: $json")
-            // The other defaulted fields still emit their values.
-            assertTrue(json.contains("\"retries\":3"), "expected retries=3 default, got: $json")
+        fun omitsTheNullOfAnOptionalNullableField() {
+            // nothing is optional, nullable and has no default, so its null is
+            // omitted (D112), not emitted as "nothing":null.
+            val reading = serializer.deserialize<{{modelPackage}}.Reading>("{\"level\":1,\"nothing\":null}")!!
+            val json = serializer.serialize(reading)
+            assertFalse(json.contains("\"nothing\""), "a null optional field must be omitted, got: $json")
+            assertTrue(json.contains("\"level\":1"), "expected level=1, got: $json")
         }
 
         @Test

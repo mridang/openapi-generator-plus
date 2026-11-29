@@ -100,8 +100,8 @@ export class TreatmentRecord {
 
   /**
    * Value equality: two composites are equal when they retain equal variants
-   * in the same order. Each variant's own equals() decides, so a variant
-   * without one is equal only to itself.
+   * in the same order, each compared by value (see __variantEquals): a model
+   * by its own equals(), an array or a plain object member by member.
    */
   equals(other: unknown): boolean {
     if (this === other) {
@@ -113,21 +113,61 @@ export class TreatmentRecord {
     if (this.matchedInstances.length !== other.matchedInstances.length) {
       return false;
     }
-    return this.matchedInstances.every((item, index) => {
-      const left: unknown = item;
-      const right: unknown = other.matchedInstances[index];
-      if (left === right) {
-        return true;
-      }
-      if (
-        typeof left === "object" &&
-        left !== null &&
-        typeof (left as { equals?: unknown }).equals === "function"
-      ) {
-        return (left as { equals(o: unknown): boolean }).equals(right);
-      }
+    return this.matchedInstances.every((item, index) =>
+      TreatmentRecord.__variantEquals(item, other.matchedInstances[index]),
+    );
+  }
+
+  /**
+   * Whether two held variants are equal: a variant with its own equals()
+   * decides, arrays and plain objects compare member by member, dates by
+   * instant, and anything else only to itself.
+   */
+  private static __variantEquals(left: unknown, right: unknown): boolean {
+    if (left === right) {
+      return true;
+    }
+    if (
+      typeof left !== "object" ||
+      left === null ||
+      typeof right !== "object" ||
+      right === null
+    ) {
       return false;
-    });
+    }
+    if (typeof (left as { equals?: unknown }).equals === "function") {
+      return (left as { equals(o: unknown): boolean }).equals(right);
+    }
+    if (left instanceof Date && right instanceof Date) {
+      return left.getTime() === right.getTime();
+    }
+    if (Array.isArray(left) || Array.isArray(right)) {
+      return (
+        Array.isArray(left) &&
+        Array.isArray(right) &&
+        left.length === right.length &&
+        left.every((item: unknown, index: number) =>
+          TreatmentRecord.__variantEquals(item, right[index]),
+        )
+      );
+    }
+    if (
+      Object.getPrototypeOf(left) !== Object.prototype ||
+      Object.getPrototypeOf(right) !== Object.prototype
+    ) {
+      return false;
+    }
+    const leftRecord = left as Record<string, unknown>;
+    const rightRecord = right as Record<string, unknown>;
+    const keys = Object.keys(leftRecord);
+    return (
+      keys.length === Object.keys(rightRecord).length &&
+      keys.every(
+        (key) =>
+          Object.prototype.hasOwnProperty.call(rightRecord, key) &&
+          TreatmentRecord.__variantEquals(leftRecord[key], rightRecord[key]),
+      )
+    );
   }
 
   /**

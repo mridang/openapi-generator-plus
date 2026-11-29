@@ -17,7 +17,7 @@ The floor is written once, in `composer.json`, and PHPStan is configured with `p
 
 | OpenAPI | PHP type | Notes |
 |---|---|---|
-| `string`, `format: date` | `\DateTime` | mutable |
+| `string`, `format: date` | `\DateTime` | mutable; read and written as the calendar day `YYYY-MM-DD` (midnight UTC when decoded) |
 | `string`, `format: date-time` | `\DateTime` | mutable; parsed as RFC 3339 |
 | `string`, `format: time` | `\DateTimeImmutable` | PHP has no time-of-day type, so the value carries a date part |
 | `string`, `format: duration` | `\DateInterval` | the SDK returns a `PreciseDuration` subclass that keeps nanoseconds, which a plain `\DateInterval` truncates to microseconds; the wire form is a protobuf-JSON duration string such as `3600s` |

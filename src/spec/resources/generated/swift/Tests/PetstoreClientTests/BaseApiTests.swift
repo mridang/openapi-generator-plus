@@ -1404,7 +1404,7 @@ import Testing
 
   // MARK: - 418 Teapot (unrecognized status)
 
-  @Test func testBhvErrors048418ThrowsClientException() async throws {
+  @Test func testBhvErrors048A418ThrowsClientException() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 418
     mockClient.responseBody = "{\"error\":\"teapot\"}"

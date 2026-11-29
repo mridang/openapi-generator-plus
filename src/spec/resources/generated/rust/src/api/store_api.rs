@@ -122,26 +122,28 @@ impl StoreApi {
         account: Account,
         options: Option<&CreateAccountOptions>,
     ) -> Result<ApiResult<Account>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.create_account_invoke(account, options, "application/json")
+        self.create_account_invoke(account, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the create_account operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the create_account operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn create_account_invoke(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Account>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/account".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -203,26 +205,28 @@ impl StoreApi {
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
     ) -> Result<ApiResult<()>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.delete_order_invoke(order_id, options, "application/json")
+        self.delete_order_invoke(order_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the delete_order operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the delete_order operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn delete_order_invoke(
         &self,
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/order/{orderId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "orderId",
@@ -288,22 +292,24 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<JsonLinesStream<Order>, crate::Error> {
-        self.export_orders_invoke(options, "application/json", stream_options)
+        self.export_orders_invoke(options, None, stream_options)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the export_orders operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the export_orders operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn export_orders_invoke(
         &self,
         options: Option<&ExportOrdersOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
         stream_options: Option<&StreamOptions>,
     ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/orders/export".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -374,25 +380,26 @@ impl StoreApi {
         &self,
         options: Option<&GetAuditTrailOptions>,
     ) -> Result<ApiResult<ApiResponse>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_audit_trail_invoke(options, "application/json")
+        self.get_audit_trail_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_audit_trail operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_audit_trail operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_audit_trail_invoke(
         &self,
         options: Option<&GetAuditTrailOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -469,26 +476,28 @@ impl StoreApi {
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
     ) -> Result<ApiResult<Category>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_by_swatch_invoke(path_swatch, options, "application/json")
+        self.get_by_swatch_invoke(path_swatch, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_by_swatch operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_by_swatch operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_by_swatch_invoke(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Category>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/by-swatch/{pathSwatch}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "pathSwatch",
@@ -620,25 +629,27 @@ impl StoreApi {
         &self,
         options: Option<&GetDefaultsOptions>,
     ) -> Result<ApiResult<Defaults>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_defaults_invoke(options, "application/json")
+        self.get_defaults_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_defaults operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_defaults operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_defaults_invoke(
         &self,
         options: Option<&GetDefaultsOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Defaults>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/defaults".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -704,25 +715,27 @@ impl StoreApi {
         &self,
         options: Option<&GetDepartmentOptions>,
     ) -> Result<ApiResult<Department>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_department_invoke(options, "application/json")
+        self.get_department_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_department operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_department operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_department_invoke(
         &self,
         options: Option<&GetDepartmentOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Department>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/department".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -788,28 +801,30 @@ impl StoreApi {
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
     ) -> Result<ApiResult<Vec<std::collections::HashMap<String, Category>>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_grouped_categories_invoke(options, "application/json")
+        self.get_grouped_categories_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_grouped_categories operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_grouped_categories operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_grouped_categories_invoke(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<
         ApiResult<Vec<std::collections::HashMap<String, Category>>>,
         Box<dyn std::error::Error + Send + Sync>,
     > {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/grouped-categories".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -877,28 +892,30 @@ impl StoreApi {
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> Result<ApiResult<std::collections::HashMap<String, i32>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_inventory_invoke(options, "application/json")
+        self.get_inventory_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_inventory operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_inventory operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_inventory_invoke(
         &self,
         options: Option<&GetInventoryOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<
         ApiResult<std::collections::HashMap<String, i32>>,
         Box<dyn std::error::Error + Send + Sync>,
     > {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/inventory".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -966,25 +983,27 @@ impl StoreApi {
         &self,
         options: Option<&GetMatrixOptions>,
     ) -> Result<ApiResult<Vec<Vec<i32>>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_matrix_invoke(options, "application/json")
+        self.get_matrix_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_matrix operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_matrix operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_matrix_invoke(
         &self,
         options: Option<&GetMatrixOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<Vec<i32>>>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/matrix".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -1071,27 +1090,28 @@ impl StoreApi {
         server: Option<&dyn GetMemoServer>,
         options: Option<&GetMemoOptions>,
     ) -> Result<ApiResult<Memo>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_memo_invoke(memo_id, server, options, "application/json")
+        self.get_memo_invoke(memo_id, server, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_memo operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_memo_invoke(
         &self,
         memo_id: String,
         server: Option<&dyn GetMemoServer>,
         options: Option<&GetMemoOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Memo>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -1200,25 +1220,27 @@ impl StoreApi {
         &self,
         options: Option<&GetNativeAmountOptions>,
     ) -> Result<ApiResult<rust_decimal::Decimal>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_native_amount_invoke(options, "application/json")
+        self.get_native_amount_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_native_amount operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_native_amount operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_native_amount_invoke(
         &self,
         options: Option<&GetNativeAmountOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<rust_decimal::Decimal>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/native-values/amount".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -1286,25 +1308,27 @@ impl StoreApi {
         &self,
         options: Option<&GetNativeValuesOptions>,
     ) -> Result<ApiResult<NativeValues>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_native_values_invoke(options, "application/json")
+        self.get_native_values_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_native_values operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_native_values operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_native_values_invoke(
         &self,
         options: Option<&GetNativeValuesOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<NativeValues>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/native-values".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -1488,26 +1512,28 @@ impl StoreApi {
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
     ) -> Result<ApiResult<Order>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_order_by_id_invoke(order_id, options, "application/json")
+        self.get_order_by_id_invoke(order_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_order_by_id operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_order_by_id operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_order_by_id_invoke(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/order/{orderId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "orderId",
@@ -1593,26 +1619,28 @@ impl StoreApi {
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
     ) -> Result<ApiResult<Order>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_order_by_tracking_id_invoke(tracking_id, options, "application/json")
+        self.get_order_by_tracking_id_invoke(tracking_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_order_by_tracking_id operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_order_by_tracking_id operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_order_by_tracking_id_invoke(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/order/by-tracking/{trackingId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "trackingId",
@@ -1699,25 +1727,27 @@ impl StoreApi {
         &self,
         options: Option<&GetStockItemOptions>,
     ) -> Result<ApiResult<StockItem>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_stock_item_invoke(options, "application/json")
+        self.get_stock_item_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_stock_item operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_stock_item operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_stock_item_invoke(
         &self,
         options: Option<&GetStockItemOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<StockItem>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/stock-item".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -1813,25 +1843,27 @@ impl StoreApi {
         &self,
         options: Option<&GetSwatchOptions>,
     ) -> Result<ApiResult<Swatch>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_swatch_invoke(options, "application/json")
+        self.get_swatch_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_swatch operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_swatch operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_swatch_invoke(
         &self,
         options: Option<&GetSwatchOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Swatch>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/swatch".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -1897,28 +1929,30 @@ impl StoreApi {
         &self,
         options: Option<&GetSwatchGroupsOptions>,
     ) -> Result<ApiResult<Vec<std::collections::HashMap<String, Swatch>>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_swatch_groups_invoke(options, "application/json")
+        self.get_swatch_groups_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_swatch_groups operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_swatch_groups operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_swatch_groups_invoke(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<
         ApiResult<Vec<std::collections::HashMap<String, Swatch>>>,
         Box<dyn std::error::Error + Send + Sync>,
     > {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/swatch-groups".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -1990,28 +2024,30 @@ impl StoreApi {
         ApiResult<Vec<std::collections::HashMap<String, crate::date_time::DateTime>>>,
         crate::Error,
     > {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_timestamp_groups_invoke(options, "application/json")
+        self.get_timestamp_groups_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_timestamp_groups operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_timestamp_groups operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_timestamp_groups_invoke(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<
         ApiResult<Vec<std::collections::HashMap<String, crate::date_time::DateTime>>>,
         Box<dyn std::error::Error + Send + Sync>,
     > {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/timestamp-groups".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -2077,25 +2113,27 @@ impl StoreApi {
         &self,
         options: Option<&GetTreeOptions>,
     ) -> Result<ApiResult<TreeNode>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_tree_invoke(options, "application/json")
+        self.get_tree_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_tree operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_tree operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_tree_invoke(
         &self,
         options: Option<&GetTreeOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<TreeNode>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/tree".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -2157,26 +2195,27 @@ impl StoreApi {
         memo_id: String,
         options: Option<&HeadMemoOptions>,
     ) -> Result<ApiResult<()>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.head_memo_invoke(memo_id, options, "application/json")
+        self.head_memo_invoke(memo_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the head_memo operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the head_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn head_memo_invoke(
         &self,
         memo_id: String,
         options: Option<&HeadMemoOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -2279,26 +2318,28 @@ impl StoreApi {
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> Result<ApiResult<Vec<rust_decimal::Decimal>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_native_amounts_invoke(options, "application/json")
+        self.list_native_amounts_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_native_amounts operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_native_amounts operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_native_amounts_invoke(
         &self,
         options: Option<&ListNativeAmountsOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<rust_decimal::Decimal>>, Box<dyn std::error::Error + Send + Sync>>
     {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/native-values/amounts".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -2362,26 +2403,27 @@ impl StoreApi {
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
     ) -> Result<ApiResult<()>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.options_memo_invoke(memo_id, options, "application/json")
+        self.options_memo_invoke(memo_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the options_memo operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the options_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn options_memo_invoke(
         &self,
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -2511,27 +2553,28 @@ impl StoreApi {
         memo: Memo,
         options: Option<&PatchMemoOptions>,
     ) -> Result<ApiResult<Memo>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.patch_memo_invoke(memo_id, memo, options, "application/json")
+        self.patch_memo_invoke(memo_id, memo, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the patch_memo operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the patch_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn patch_memo_invoke(
         &self,
         memo_id: String,
         memo: Memo,
         options: Option<&PatchMemoOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Memo>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -2641,26 +2684,28 @@ impl StoreApi {
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> Result<ApiResult<Order>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.place_order_invoke(order, options, "application/json")
+        self.place_order_invoke(order, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the place_order operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the place_order operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn place_order_invoke(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/order".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -2737,25 +2782,27 @@ impl StoreApi {
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> Result<ApiResult<ReserveStockResponse>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.reserve_stock_invoke(options, "application/json")
+        self.reserve_stock_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the reserve_stock operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the reserve_stock operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn reserve_stock_invoke(
         &self,
         options: Option<&ReserveStockOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ReserveStockResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/reservation".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -2835,25 +2882,27 @@ impl StoreApi {
         &self,
         options: Option<&SearchStoreOptions>,
     ) -> Result<ApiResult<Vec<Order>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.search_store_invoke(options, "application/json")
+        self.search_store_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the search_store operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the search_store operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn search_store_invoke(
         &self,
         options: Option<&SearchStoreOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<Order>>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/search".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -2985,26 +3034,28 @@ impl StoreApi {
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
     ) -> Result<ApiResult<()>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.submit_allowance_invoke(allowance, options, "application/json")
+        self.submit_allowance_invoke(allowance, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the submit_allowance operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the submit_allowance operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn submit_allowance_invoke(
         &self,
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/allowance".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -3064,26 +3115,27 @@ impl StoreApi {
         memo_id: String,
         options: Option<&TraceMemoOptions>,
     ) -> Result<ApiResult<()>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.trace_memo_invoke(memo_id, options, "application/json")
+        self.trace_memo_invoke(memo_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the trace_memo operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the trace_memo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn trace_memo_invoke(
         &self,
         memo_id: String,
         options: Option<&TraceMemoOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -3171,22 +3223,24 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<SseStream<String>, crate::Error> {
-        self.watch_notices_invoke(options, "application/json", stream_options)
+        self.watch_notices_invoke(options, None, stream_options)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the watch_notices operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the watch_notices operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn watch_notices_invoke(
         &self,
         options: Option<&WatchNoticesOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
         stream_options: Option<&StreamOptions>,
     ) -> Result<SseStream<String>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/notices".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -3242,22 +3296,24 @@ impl StoreApi {
 
         stream_options: Option<&StreamOptions>,
     ) -> Result<SseStream<Order>, crate::Error> {
-        self.watch_orders_invoke(options, "application/json", stream_options)
+        self.watch_orders_invoke(options, None, stream_options)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the watch_orders operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the watch_orders operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn watch_orders_invoke(
         &self,
         options: Option<&WatchOrdersOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
         stream_options: Option<&StreamOptions>,
     ) -> Result<SseStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/store/orders/events".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();

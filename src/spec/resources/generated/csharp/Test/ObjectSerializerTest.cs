@@ -5559,7 +5559,7 @@ public static class ObjectSerializerTest
             System.Text.Json.JsonElement values
         ) => values[(int)Between(faker, 0, values.GetArrayLength() - 1)];
 
-        private static System.Text.Json.Nodes.JsonNode? Literal(
+        private static System.Text.Json.Nodes.JsonValue? Literal(
             System.Text.Json.JsonElement value
         ) =>
             value.ValueKind switch

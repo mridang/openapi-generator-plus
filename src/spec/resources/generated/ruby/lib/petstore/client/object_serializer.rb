@@ -542,7 +542,14 @@ module Petstore::Client
                 extras.sort_by { |json_key, _value| json_key.to_s }.each do |json_key, value|
                   # A declared property is authoritative: an extra under the
                   # same wire name is dropped, so no key is ever written twice.
-                  next if value.nil? || hash.key?(json_key.to_s)
+                  next if hash.key?(json_key.to_s)
+
+                  # A null extra is written as null when the value schema is
+                  # nullable (the decoder kept it); otherwise it is omitted.
+                  if value.nil?
+                    hash[json_key] = nil if object.class.const_defined?(:ADDITIONAL_PROPERTIES_NULLABLE)
+                    next
+                  end
 
                   extra_format = (object.class::ADDITIONAL_PROPERTIES_FORMAT if object.class.const_defined?(:ADDITIONAL_PROPERTIES_FORMAT))
                   hash[json_key] = if extra_format
@@ -769,11 +776,18 @@ module Petstore::Client
       formats = klass.const_defined?(:OPENAPI_FORMATS) ? klass::OPENAPI_FORMATS : {}
       # @type var transformed: Hash[untyped, untyped]
       transformed = {}
+      # An explicit null for an optional property that does not write its null
+      # (D222) is read as an absent key: the encoder omits both, and every other
+      # SDK decodes the two to the same model.
+      # @type var nulls_written: Hash[Symbol, bool]
+      nulls_written = klass.const_defined?(:REQUIRED_NULLABLE) ? klass::REQUIRED_NULLABLE : {}
       klass::OPENAPI_TYPES.each do |attr, type|
         json_key = klass::ATTRIBUTE_MAP[attr]
         next unless data.key?(json_key)
 
         value = data[json_key]
+        next if value.nil? && !nulls_written[attr] && !klass.schema.key(attr).required?
+
         fmt = formats[attr]
         converted = if value.nil?
                       nil

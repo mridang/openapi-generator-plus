@@ -231,10 +231,10 @@ impl {{classname}} {
 {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}            options,
 {{/isOptions}}{{/vendorExtensions.op.signatureArgs}}
 {{#vendorExtensions.op.hasMultipleConsumes}}
-            request_content_type.unwrap_or("{{vendorExtensions.op.effectiveConsumes}}"),
+            request_content_type,
 {{/vendorExtensions.op.hasMultipleConsumes}}
 {{^vendorExtensions.op.hasMultipleConsumes}}
-            "{{vendorExtensions.op.effectiveConsumes}}",
+            None,
 {{/vendorExtensions.op.hasMultipleConsumes}}
             stream_options,
         )
@@ -367,8 +367,8 @@ impl {{classname}} {
         request_content_type: Option<&str>,
 {{/vendorExtensions.op.hasMultipleConsumes}}
     ) -> Result<ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}(){{/returnType}}>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * {{#lambda.blockComment}}{{{vendorExtensions.op.effectiveConsumes}}}{{/lambda.blockComment}}, is the default
 {{#vendorExtensions.op.hasMultipleConsumes}}
          * when the caller passes no `request_content_type`. */
@@ -384,10 +384,10 @@ impl {{classname}} {
 {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}            options,
 {{/isOptions}}{{/vendorExtensions.op.signatureArgs}}
 {{#vendorExtensions.op.hasMultipleConsumes}}
-            request_content_type.unwrap_or("{{vendorExtensions.op.effectiveConsumes}}"),
+            request_content_type,
 {{/vendorExtensions.op.hasMultipleConsumes}}
 {{^vendorExtensions.op.hasMultipleConsumes}}
-            "{{vendorExtensions.op.effectiveConsumes}}",
+            None,
 {{/vendorExtensions.op.hasMultipleConsumes}}
 {{#vendorExtensions.op.pagination.isUrlPaged}}
             None,
@@ -399,10 +399,10 @@ impl {{classname}} {
 
 {{/vendorExtensions.op.streamOnly}}
 
-    /// Shared implementation for the {{operationId}} operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the {{operationId}} operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn {{operationId}}_invoke(
         &self,
 {{#vendorExtensions.op.signatureArgs}}
@@ -411,7 +411,7 @@ impl {{classname}} {
 {{/isBody}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}        server: Option<&dyn {{{dataType}}}>,
 {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}        options: Option<&{{{dataType}}}>,
 {{/isOptions}}{{/vendorExtensions.op.signatureArgs}}
-        request_content_type: &str,
+        request_content_type: Option<&str>,
 {{#vendorExtensions.op.pagination.isUrlPaged}}
         page_url: Option<&str>,
 {{/vendorExtensions.op.pagination.isUrlPaged}}
@@ -425,8 +425,9 @@ impl {{classname}} {
 {{#vendorExtensions.op.hasMultipleConsumes}}
         /* Reject an unrecognised request content-type client-side so a typo
          * never rides the wire as an undeclared Content-Type (matching
-         * java/elixir and the other SDKs). The default entry point always
-         * passes a declared type, so only an explicit bad selector trips this. */
+         * java/elixir and the other SDKs). Only an explicit selection is
+         * checked; without one the default below is sent. */
+        if let Some(request_content_type) = request_content_type {
         const DECLARED_CONSUMES: &[&str] = &[{{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}}];
 {{^vendorExtensions.op.hasMediaRangeConsumes}}
         if !DECLARED_CONSUMES.contains(&request_content_type) {
@@ -454,7 +455,9 @@ impl {{classname}} {
                 )),
             ));
         }
+        }
 {{/vendorExtensions.op.hasMultipleConsumes}}
+        let request_content_type = request_content_type.unwrap_or("{{vendorExtensions.op.effectiveConsumes}}");
 {{#hasAuthMethods}}
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
@@ -1471,10 +1474,10 @@ impl {{classname}} {
 {{/isBody}}{{#isOptions}}                        page_options.as_ref(),
 {{/isOptions}}{{/vendorExtensions.op.signatureArgs}}
 {{#vendorExtensions.op.hasMultipleConsumes}}
-                        request_content_type.as_deref().unwrap_or("{{vendorExtensions.op.effectiveConsumes}}"),
+                        request_content_type.as_deref(),
 {{/vendorExtensions.op.hasMultipleConsumes}}
 {{^vendorExtensions.op.hasMultipleConsumes}}
-                        "{{vendorExtensions.op.effectiveConsumes}}",
+                        None,
 {{/vendorExtensions.op.hasMultipleConsumes}}
                         page_url.as_deref(),
                     )

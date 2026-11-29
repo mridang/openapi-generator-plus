@@ -1037,9 +1037,8 @@ describe('ObjectSerializer', () => {
     });
 
     test('bhv serializationobject 023 an optional nullable field still drops its null', () => {
-      const defaults = new Defaults();
-      (defaults as unknown as Record<string, unknown>)['label'] = null;
-      expect(ObjectSerializer.serialize(defaults)).not.toContain('"label"');
+      const reading = ObjectSerializer.deserialize({ level: 1, nothing: null }, Reading)!;
+      expect(ObjectSerializer.serialize(reading)).not.toContain('"nothing"');
     });
   });
 

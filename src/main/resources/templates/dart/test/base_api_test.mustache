@@ -3117,7 +3117,7 @@ void main() {
       }
     });
 
-    test('bhv errors 048 418 throws Client Exception', () async {
+    test('bhv errors 048 a 418 throws Client Exception', () async {
       final config = ConfigurationBuilder()
           .baseUrl('$chasmHttpUrl/test/status/418')
           .build();
@@ -4236,7 +4236,7 @@ void main() {
       }
     });
 
-    test('bhv langdart 016 408 409 429 and 502 responses are retried', () async {
+    test('bhv langdart 016 the 408 409 429 and 502 responses are retried', () async {
       for (final status in [408, 409, 429, 502]) {
         final client = _ScriptedApiClient([_reply(status), _reply(200)]);
         final api = _RecordingApi(client);
@@ -4247,7 +4247,7 @@ void main() {
       }
     });
 
-    test('bhv langdart 017 400 404 422 and 501 responses are never retried', () async {
+    test('bhv langdart 017 the 400 404 422 and 501 responses are never retried', () async {
       for (final status in [400, 404, 422, 501]) {
         final client = _ScriptedApiClient([_reply(status), _reply(200)]);
         final api = _RecordingApi(client);

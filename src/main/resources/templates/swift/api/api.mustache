@@ -106,13 +106,9 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
     ///   - server: Optional per-operation server override.
 {{/isServer}}
 {{/vendorExtensions.op.signatureArgs}}
-{{#consumes}}
-{{#-last}}
-{{^-first}}
+{{#vendorExtensions.op.hasMultipleConsumes}}
     ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when nil; an unrecognized value throws `ConfigurationError.invalidArgument`.
-{{/-first}}
-{{/-last}}
-{{/consumes}}
+{{/vendorExtensions.op.hasMultipleConsumes}}
 {{#vendorExtensions.op.streamOnly}}
     ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
 {{/vendorExtensions.op.streamOnly}}

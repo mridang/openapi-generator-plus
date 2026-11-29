@@ -1940,11 +1940,13 @@ class TestExcludeNoneOnSerialize:
         self,
     ) -> None:
         import json
-        from petstore_client.models.defaults import Defaults
 
-        data = json.loads(ObjectSerializer().serialize(Defaults(label=None)))
+        reading = ObjectSerializer().deserialize(
+            '{"level":1,"nothing":null}', "Reading"
+        )
+        data = json.loads(ObjectSerializer().serialize(reading))
 
-        assert "label" not in data
+        assert "nothing" not in data
 
 
 class TestDeserialize:

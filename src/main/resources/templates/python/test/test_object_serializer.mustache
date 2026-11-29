@@ -1430,11 +1430,10 @@ class TestExcludeNoneOnSerialize:
 
     def test_bhv_serializationobject_023_an_optional_nullable_field_still_drops_its_null(self) -> None:
         import json
-        from {{packageName}}.models.defaults import Defaults
+        reading = ObjectSerializer().deserialize('{"level":1,"nothing":null}', 'Reading')
+        data = json.loads(ObjectSerializer().serialize(reading))
 
-        data = json.loads(ObjectSerializer().serialize(Defaults(label=None)))
-
-        assert 'label' not in data
+        assert 'nothing' not in data
 
 
 class TestDeserialize:

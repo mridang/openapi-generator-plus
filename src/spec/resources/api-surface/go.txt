@@ -231,7 +231,7 @@ field petstore/pkg/models.Counters.AdditionalProperties map[string]int32 `json:"
 field petstore/pkg/models.Counters.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.Defaults.Ceiling *int64 `json:"ceiling,omitempty"`
 field petstore/pkg/models.Defaults.Greeting *string `json:"greeting,omitempty"`
-field petstore/pkg/models.Defaults.Label *string `json:"label,omitempty"`
+field petstore/pkg/models.Defaults.Label *string `json:"label"`
 field petstore/pkg/models.Defaults.Mode *petstore/pkg/models.DefaultsModeEnum `json:"mode,omitempty"`
 field petstore/pkg/models.Defaults.Ratio *float64 `json:"ratio,omitempty"`
 field petstore/pkg/models.Defaults.Retries *int32 `json:"retries,omitempty"`

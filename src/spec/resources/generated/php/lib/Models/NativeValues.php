@@ -17,6 +17,16 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class NativeValues implements \Ds\Hashable, \Stringable
 {
+    /**
+     * The wire names of the `format: date` properties: the serializer reads and
+     * writes them as a calendar day (YYYY-MM-DD), not as a date-time.
+     *
+     * @var list<string>
+     */
+    protected const array DATE_PROPERTIES = [
+        'since',
+    ];
+
     /** @example 192.0.2.1 */
     #[\PetstoreClient\WireFormat('ipv4')]
     #[SerializedName('address4')]

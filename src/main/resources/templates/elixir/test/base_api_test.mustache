@@ -251,7 +251,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert error.status_code == 502
   end
 
-  test "bhv errors 048 418 throws Client Exception", %{state: state} do
+  test "bhv errors 048 a 418 throws Client Exception", %{state: state} do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/418", %{}, %{}, nil, ["application/json"], "application/json", nil)
 

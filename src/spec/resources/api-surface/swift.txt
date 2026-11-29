@@ -693,7 +693,7 @@ PetstoreClient.EdgeCases: conforms to Swift.SendableMetatype
 PetstoreClient.EdgeCases: func encode(to: any Encoder) throws
 PetstoreClient.EdgeCases: init(from: any Decoder) throws
 PetstoreClient.EdgeCases: let and: Bool?
-PetstoreClient.EdgeCases: let cutoff: String?
+PetstoreClient.EdgeCases: let cutoff: DateComponents?
 PetstoreClient.EdgeCases: let expiresAt: Date?
 PetstoreClient.EdgeCases: let favoriteColor: Color?
 PetstoreClient.EdgeCases: let freeFormAny: AnyCodable?
@@ -774,14 +774,14 @@ PetstoreClient.FindPetsBornOnOptions: let rawQuery: String?
 PetstoreClient.FindPetsBornOnOptions: let timeout: Int?
 PetstoreClient.FindPetsByStatusOptions: conforms to Swift.Sendable
 PetstoreClient.FindPetsByStatusOptions: conforms to Swift.SendableMetatype
-PetstoreClient.FindPetsByStatusOptions: init(status: String? = nil, filter: [String: String]? = nil, bornAfter: String? = nil, n2ndPage: Int? = nil, reportDate: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
-PetstoreClient.FindPetsByStatusOptions: let bornAfter: String?
+PetstoreClient.FindPetsByStatusOptions: init(status: String? = nil, filter: [String: String]? = nil, bornAfter: DateComponents? = nil, n2ndPage: Int? = nil, reportDate: DateComponents? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.FindPetsByStatusOptions: let bornAfter: DateComponents?
 PetstoreClient.FindPetsByStatusOptions: let filter: [String: String]?
 PetstoreClient.FindPetsByStatusOptions: let headers: [String: String]?
 PetstoreClient.FindPetsByStatusOptions: let maxRetries: Int?
 PetstoreClient.FindPetsByStatusOptions: let n2ndPage: Int?
 PetstoreClient.FindPetsByStatusOptions: let rawQuery: String?
-PetstoreClient.FindPetsByStatusOptions: let reportDate: String?
+PetstoreClient.FindPetsByStatusOptions: let reportDate: DateComponents?
 PetstoreClient.FindPetsByStatusOptions: let status: String?
 PetstoreClient.FindPetsByStatusOptions: let timeout: Int?
 PetstoreClient.ForbiddenError: conforms to FoundationEssentials.LocalizedError
@@ -1033,8 +1033,8 @@ PetstoreClient.GetPetPhotoOptions: let rawQuery: String?
 PetstoreClient.GetPetPhotoOptions: let timeout: Int?
 PetstoreClient.GetPetSummaryOptions: conforms to Swift.Sendable
 PetstoreClient.GetPetSummaryOptions: conforms to Swift.SendableMetatype
-PetstoreClient.GetPetSummaryOptions: init(session: String, days: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
-PetstoreClient.GetPetSummaryOptions: let days: [String]?
+PetstoreClient.GetPetSummaryOptions: init(session: String, days: [DateComponents]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.GetPetSummaryOptions: let days: [DateComponents]?
 PetstoreClient.GetPetSummaryOptions: let headers: [String: String]?
 PetstoreClient.GetPetSummaryOptions: let maxRetries: Int?
 PetstoreClient.GetPetSummaryOptions: let rawQuery: String?
@@ -1464,9 +1464,9 @@ PetstoreClient.NativeValues: conforms to Swift.Equatable
 PetstoreClient.NativeValues: conforms to Swift.Hashable
 PetstoreClient.NativeValues: conforms to Swift.Sendable
 PetstoreClient.NativeValues: conforms to Swift.SendableMetatype
-PetstoreClient.NativeValues: func copy(address4: String?? = .none, address6: String?? = .none, addresses: [String]?? = .none, homepage: String?? = .none, amount: ExactDecimal?? = .none, amounts: [ExactDecimal]?? = .none, ledger: ExactDecimal?? = .none, wait: Duration?? = .none, since: String?? = .none, host: String?? = .none, contact: String?? = .none) -> NativeValues
+PetstoreClient.NativeValues: func copy(address4: String?? = .none, address6: String?? = .none, addresses: [String]?? = .none, homepage: String?? = .none, amount: ExactDecimal?? = .none, amounts: [ExactDecimal]?? = .none, ledger: ExactDecimal?? = .none, wait: Duration?? = .none, since: DateComponents?? = .none, host: String?? = .none, contact: String?? = .none) -> NativeValues
 PetstoreClient.NativeValues: func encode(to: any Encoder) throws
-PetstoreClient.NativeValues: init(address4: String? = nil, address6: String? = nil, addresses: [String]? = nil, homepage: String? = nil, amount: ExactDecimal? = nil, amounts: [ExactDecimal]? = nil, ledger: ExactDecimal? = nil, wait: Duration? = nil, since: String? = nil, host: String? = nil, contact: String? = nil)
+PetstoreClient.NativeValues: init(address4: String? = nil, address6: String? = nil, addresses: [String]? = nil, homepage: String? = nil, amount: ExactDecimal? = nil, amounts: [ExactDecimal]? = nil, ledger: ExactDecimal? = nil, wait: Duration? = nil, since: DateComponents? = nil, host: String? = nil, contact: String? = nil)
 PetstoreClient.NativeValues: init(from: any Decoder) throws
 PetstoreClient.NativeValues: let address4: String?
 PetstoreClient.NativeValues: let address6: String?
@@ -1477,7 +1477,7 @@ PetstoreClient.NativeValues: let contact: String?
 PetstoreClient.NativeValues: let homepage: String?
 PetstoreClient.NativeValues: let host: String?
 PetstoreClient.NativeValues: let ledger: ExactDecimal?
-PetstoreClient.NativeValues: let since: String?
+PetstoreClient.NativeValues: let since: DateComponents?
 PetstoreClient.NativeValues: let wait: Duration?
 PetstoreClient.NetworkError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.NetworkError: conforms to PetstoreClient.OpenAPIError
@@ -1862,8 +1862,8 @@ PetstoreClient.PetApi: func deletePet(petId: Int64, options: DeletePetOptions? =
 PetstoreClient.PetApi: func deletePetWithHTTPInfo(petId: Int64, options: DeletePetOptions? = nil) async throws -> ApiResult<Void>
 PetstoreClient.PetApi: func downloadPetDocument(petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil) async throws -> ByteStream
 PetstoreClient.PetApi: func downloadPetDocumentWithHTTPInfo(petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil) async throws -> ApiResult<ByteStream>
-PetstoreClient.PetApi: func findPetsBornOn(bornOn: String, options: FindPetsBornOnOptions? = nil) async throws -> [Pet]
-PetstoreClient.PetApi: func findPetsBornOnWithHTTPInfo(bornOn: String, options: FindPetsBornOnOptions? = nil) async throws -> ApiResult<[Pet]>
+PetstoreClient.PetApi: func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions? = nil) async throws -> [Pet]
+PetstoreClient.PetApi: func findPetsBornOnWithHTTPInfo(bornOn: DateComponents, options: FindPetsBornOnOptions? = nil) async throws -> ApiResult<[Pet]>
 PetstoreClient.PetApi: func findPetsByStatus(options: FindPetsByStatusOptions? = nil) async throws -> [Pet]
 PetstoreClient.PetApi: func findPetsByStatusWithHTTPInfo(options: FindPetsByStatusOptions? = nil) async throws -> ApiResult<[Pet]>
 PetstoreClient.PetApi: func getExternalPetInfo(petId: Int64, server: (any GetExternalPetInfoServer)? = nil, options: GetExternalPetInfoOptions? = nil) async throws -> Pet
@@ -1884,8 +1884,8 @@ PetstoreClient.PetApi: func getPetPassport(petId: Int64, options: GetPetPassport
 PetstoreClient.PetApi: func getPetPassportWithHTTPInfo(petId: Int64, options: GetPetPassportOptions? = nil) async throws -> ApiResult<PetPassport>
 PetstoreClient.PetApi: func getPetPhoto(petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil) async throws -> ByteStream
 PetstoreClient.PetApi: func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil) async throws -> ApiResult<ByteStream>
-PetstoreClient.PetApi: func getPetSummary(petId: Int64, asOf: String, options: GetPetSummaryOptions) async throws -> String
-PetstoreClient.PetApi: func getPetSummaryWithHTTPInfo(petId: Int64, asOf: String, options: GetPetSummaryOptions) async throws -> ApiResult<String>
+PetstoreClient.PetApi: func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws -> String
+PetstoreClient.PetApi: func getPetSummaryWithHTTPInfo(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws -> ApiResult<String>
 PetstoreClient.PetApi: func getPetTag(petId: Int64, tagName: String, options: GetPetTagOptions? = nil) async throws -> Pet
 PetstoreClient.PetApi: func getPetTagWithHTTPInfo(petId: Int64, tagName: String, options: GetPetTagOptions? = nil) async throws -> ApiResult<Pet>
 PetstoreClient.PetApi: func getStagingPetInfo(petId: Int64, server: (any GetStagingPetInfoServer)? = nil, options: GetStagingPetInfoOptions? = nil) async throws -> Pet
@@ -1930,6 +1930,8 @@ PetstoreClient.PetApi: func uploadPetCertificate(petId: Int64, options: UploadPe
 PetstoreClient.PetApi: func uploadPetCertificateWithHTTPInfo(petId: Int64, options: UploadPetCertificateOptions) async throws -> ApiResult<ApiResponse>
 PetstoreClient.PetApi: func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions, requestContentType: String? = nil) async throws -> ApiResponse
 PetstoreClient.PetApi: func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions, requestContentType: String? = nil) async throws -> ApiResult<ApiResponse>
+PetstoreClient.PetApi: func uploadPetScan(petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil, requestContentType: String? = nil) async throws -> ByteStream
+PetstoreClient.PetApi: func uploadPetScanWithHTTPInfo(petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil, requestContentType: String? = nil) async throws -> ApiResult<ByteStream>
 PetstoreClient.PetApi: inherits from PetstoreClient.BaseApi
 PetstoreClient.PetApi: override init(apiClient: (any ApiClient)? = nil, config: Configuration? = nil, authenticator: (any Authenticator)? = nil, schemeAuthenticators: [String: any Authenticator] = [:])
 PetstoreClient.PetApiProtocol: conforms to Swift.Sendable
@@ -1954,10 +1956,10 @@ PetstoreClient.PetApiProtocol: func downloadPetDocument(petId: Int64, documentId
 PetstoreClient.PetApiProtocol: func downloadPetDocument(petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions?) async throws -> ByteStream
 PetstoreClient.PetApiProtocol: func downloadPetDocumentWithHTTPInfo(petId: Int64, documentId: Int64) async throws -> ApiResult<ByteStream>
 PetstoreClient.PetApiProtocol: func downloadPetDocumentWithHTTPInfo(petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions?) async throws -> ApiResult<ByteStream>
-PetstoreClient.PetApiProtocol: func findPetsBornOn(bornOn: String) async throws -> [Pet]
-PetstoreClient.PetApiProtocol: func findPetsBornOn(bornOn: String, options: FindPetsBornOnOptions?) async throws -> [Pet]
-PetstoreClient.PetApiProtocol: func findPetsBornOnWithHTTPInfo(bornOn: String) async throws -> ApiResult<[Pet]>
-PetstoreClient.PetApiProtocol: func findPetsBornOnWithHTTPInfo(bornOn: String, options: FindPetsBornOnOptions?) async throws -> ApiResult<[Pet]>
+PetstoreClient.PetApiProtocol: func findPetsBornOn(bornOn: DateComponents) async throws -> [Pet]
+PetstoreClient.PetApiProtocol: func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions?) async throws -> [Pet]
+PetstoreClient.PetApiProtocol: func findPetsBornOnWithHTTPInfo(bornOn: DateComponents) async throws -> ApiResult<[Pet]>
+PetstoreClient.PetApiProtocol: func findPetsBornOnWithHTTPInfo(bornOn: DateComponents, options: FindPetsBornOnOptions?) async throws -> ApiResult<[Pet]>
 PetstoreClient.PetApiProtocol: func findPetsByStatus() async throws -> [Pet]
 PetstoreClient.PetApiProtocol: func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
 PetstoreClient.PetApiProtocol: func findPetsByStatusWithHTTPInfo() async throws -> ApiResult<[Pet]>
@@ -1994,8 +1996,8 @@ PetstoreClient.PetApiProtocol: func getPetPhoto(petId: Int64, photoId: Int64) as
 PetstoreClient.PetApiProtocol: func getPetPhoto(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?) async throws -> ByteStream
 PetstoreClient.PetApiProtocol: func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64) async throws -> ApiResult<ByteStream>
 PetstoreClient.PetApiProtocol: func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?) async throws -> ApiResult<ByteStream>
-PetstoreClient.PetApiProtocol: func getPetSummary(petId: Int64, asOf: String, options: GetPetSummaryOptions) async throws -> String
-PetstoreClient.PetApiProtocol: func getPetSummaryWithHTTPInfo(petId: Int64, asOf: String, options: GetPetSummaryOptions) async throws -> ApiResult<String>
+PetstoreClient.PetApiProtocol: func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws -> String
+PetstoreClient.PetApiProtocol: func getPetSummaryWithHTTPInfo(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws -> ApiResult<String>
 PetstoreClient.PetApiProtocol: func getPetTag(petId: Int64, tagName: String) async throws -> Pet
 PetstoreClient.PetApiProtocol: func getPetTag(petId: Int64, tagName: String, options: GetPetTagOptions?) async throws -> Pet
 PetstoreClient.PetApiProtocol: func getPetTagWithHTTPInfo(petId: Int64, tagName: String) async throws -> ApiResult<Pet>
@@ -2080,6 +2082,10 @@ PetstoreClient.PetApiProtocol: func uploadPetDocument(petId: Int64, options: Upl
 PetstoreClient.PetApiProtocol: func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions, requestContentType: String?) async throws -> ApiResponse
 PetstoreClient.PetApiProtocol: func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions) async throws -> ApiResult<ApiResponse>
 PetstoreClient.PetApiProtocol: func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions, requestContentType: String?) async throws -> ApiResult<ApiResponse>
+PetstoreClient.PetApiProtocol: func uploadPetScan(petId: Int64, body: BodySource) async throws -> ByteStream
+PetstoreClient.PetApiProtocol: func uploadPetScan(petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?) async throws -> ByteStream
+PetstoreClient.PetApiProtocol: func uploadPetScanWithHTTPInfo(petId: Int64, body: BodySource) async throws -> ApiResult<ByteStream>
+PetstoreClient.PetApiProtocol: func uploadPetScanWithHTTPInfo(petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?) async throws -> ApiResult<ByteStream>
 PetstoreClient.PetArchivePage: conforms to Swift.Decodable
 PetstoreClient.PetArchivePage: conforms to Swift.Encodable
 PetstoreClient.PetArchivePage: conforms to Swift.Equatable
@@ -2633,8 +2639,8 @@ PetstoreClient.Roster: let additionalProperties: [String: Category]
 PetstoreClient.Roster: let label: String?
 PetstoreClient.SearchStoreOptions: conforms to Swift.Sendable
 PetstoreClient.SearchStoreOptions: conforms to Swift.SendableMetatype
-PetstoreClient.SearchStoreOptions: init(q: PhotoMetadata? = nil, labels: [String]? = nil, at: String? = nil, xFilter: [String: String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
-PetstoreClient.SearchStoreOptions: let at: String?
+PetstoreClient.SearchStoreOptions: init(q: PhotoMetadata? = nil, labels: [String]? = nil, at: DateComponents? = nil, xFilter: [String: String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.SearchStoreOptions: let at: DateComponents?
 PetstoreClient.SearchStoreOptions: let headers: [String: String]?
 PetstoreClient.SearchStoreOptions: let labels: [String]?
 PetstoreClient.SearchStoreOptions: let maxRetries: Int?
@@ -2796,7 +2802,7 @@ PetstoreClient.SetPetAvatarThumbnailRequest: var isData: Bool { get }
 PetstoreClient.SetPetAvatarThumbnailRequest: var isDataList: Bool { get }
 PetstoreClient.SetPetPreferencesOptions: conforms to Swift.Sendable
 PetstoreClient.SetPetPreferencesOptions: conforms to Swift.SendableMetatype
-PetstoreClient.SetPetPreferencesOptions: init(nickname: String, tags: [String]? = nil, note: String? = nil, renewalDate: String? = nil, reminder: Date? = nil, intervalDays: Int? = nil, ratio: Double? = nil, urgent: Bool? = nil, snooze: Duration? = nil, route: String? = nil, aliases: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.SetPetPreferencesOptions: init(nickname: String, tags: [String]? = nil, note: String? = nil, renewalDate: DateComponents? = nil, reminder: Date? = nil, intervalDays: Int? = nil, ratio: Double? = nil, urgent: Bool? = nil, snooze: Duration? = nil, route: String? = nil, aliases: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.SetPetPreferencesOptions: let aliases: [String]?
 PetstoreClient.SetPetPreferencesOptions: let headers: [String: String]?
 PetstoreClient.SetPetPreferencesOptions: let intervalDays: Int?
@@ -2806,7 +2812,7 @@ PetstoreClient.SetPetPreferencesOptions: let note: String?
 PetstoreClient.SetPetPreferencesOptions: let ratio: Double?
 PetstoreClient.SetPetPreferencesOptions: let rawQuery: String?
 PetstoreClient.SetPetPreferencesOptions: let reminder: Date?
-PetstoreClient.SetPetPreferencesOptions: let renewalDate: String?
+PetstoreClient.SetPetPreferencesOptions: let renewalDate: DateComponents?
 PetstoreClient.SetPetPreferencesOptions: let route: String?
 PetstoreClient.SetPetPreferencesOptions: let snooze: Duration?
 PetstoreClient.SetPetPreferencesOptions: let tags: [String]?
@@ -3428,6 +3434,13 @@ PetstoreClient.UploadPetDocumentOptions: let rawQuery: String?
 PetstoreClient.UploadPetDocumentOptions: let swatch: Swatch?
 PetstoreClient.UploadPetDocumentOptions: let takenAt: Date?
 PetstoreClient.UploadPetDocumentOptions: let timeout: Int?
+PetstoreClient.UploadPetScanOptions: conforms to Swift.Sendable
+PetstoreClient.UploadPetScanOptions: conforms to Swift.SendableMetatype
+PetstoreClient.UploadPetScanOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.UploadPetScanOptions: let headers: [String: String]?
+PetstoreClient.UploadPetScanOptions: let maxRetries: Int?
+PetstoreClient.UploadPetScanOptions: let rawQuery: String?
+PetstoreClient.UploadPetScanOptions: let timeout: Int?
 PetstoreClient.UpstreamFailure: conforms to Swift.Decodable
 PetstoreClient.UpstreamFailure: conforms to Swift.Encodable
 PetstoreClient.UpstreamFailure: conforms to Swift.Equatable
@@ -3804,6 +3817,7 @@ PetstoreClient: struct UnexpectedFailure
 PetstoreClient: struct UpdatePetOptions
 PetstoreClient: struct UploadPetCertificateOptions
 PetstoreClient: struct UploadPetDocumentOptions
+PetstoreClient: struct UploadPetScanOptions
 PetstoreClient: struct UpstreamFailure
 PetstoreClient: struct Vehicle
 PetstoreClient: struct WatchNoticesOptions

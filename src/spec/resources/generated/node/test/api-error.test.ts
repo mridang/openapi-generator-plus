@@ -666,7 +666,7 @@ describe("ApiError", () => {
       }
     });
 
-    test("bhv errors 048 418 throws Client Exception", () => {
+    test("bhv errors 048 a 418 throws Client Exception", () => {
       const err = ApiError.fromResponse(418, {}, null);
       expect(err.constructor).toBe(ClientError);
       expect(err).toBeInstanceOf(ApiError);

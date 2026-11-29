@@ -4230,11 +4230,15 @@ defmodule PetstoreClient.ObjectSerializerTest do
     json = Jason.encode!(value)
     first = PetstoreClient.ObjectSerializer.deserialize(json, name)
 
-    second =
-      PetstoreClient.ObjectSerializer.deserialize(
-        PetstoreClient.ObjectSerializer.serialize(first),
-        name
+    encoded =
+      PetstoreClient.ObjectSerializer.serialize(
+        PetstoreClient.ObjectSerializer.prepare_body(
+          first,
+          Module.concat(PetstoreClient.Models, name)
+        )
       )
+
+    second = PetstoreClient.ObjectSerializer.deserialize(encoded, name)
 
     if first == second, do: {:ok, json}, else: {:error, "#{name} #{json}"}
   end

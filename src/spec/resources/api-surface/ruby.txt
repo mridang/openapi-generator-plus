@@ -485,6 +485,11 @@ Petstore::Client::Api::Options::UploadPetDocumentOptions#swatch()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#taken_at()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#timeout()
 Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file:, document_type: ?, notes: ?, is_primary: ?, page_count: ?, taken_at: ?, swatch: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: UploadPetDocumentOptions]
+Petstore::Client::Api::Options::UploadPetScanOptions#headers()
+Petstore::Client::Api::Options::UploadPetScanOptions#max_retries()
+Petstore::Client::Api::Options::UploadPetScanOptions#raw_query()
+Petstore::Client::Api::Options::UploadPetScanOptions#timeout()
+Petstore::Client::Api::Options::UploadPetScanOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: UploadPetScanOptions]
 Petstore::Client::Api::Options::WatchNoticesOptions#headers()
 Petstore::Client::Api::Options::WatchNoticesOptions#max_retries()
 Petstore::Client::Api::Options::WatchNoticesOptions#raw_query()
@@ -576,6 +581,8 @@ Petstore::Client::Api::PetApi#upload_pet_certificate(pet_id, options) [doc param
 Petstore::Client::Api::PetApi#upload_pet_certificate_with_http_info(pet_id, options) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
 Petstore::Client::Api::PetApi#upload_pet_document(pet_id, options, request_content_type: ?) [doc param pet_id: Integer; param options: UploadPetDocumentOptions; param request_content_type: String, nil; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResponse]
 Petstore::Client::Api::PetApi#upload_pet_document_with_http_info(pet_id, options, request_content_type: ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
+Petstore::Client::Api::PetApi#upload_pet_scan(pet_id, body, options = ?, request_content_type: ?) [doc param pet_id: Integer; param body: BodySource; param options: UploadPetScanOptions; param request_content_type: String, nil; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ByteStream]
+Petstore::Client::Api::PetApi#upload_pet_scan_with_http_info(pet_id, body, options = ?, request_content_type: ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
 Petstore::Client::Api::PetApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: PetApi]
 Petstore::Client::Api::ProblemsApi#get_fallback(fallback_id, options = ?) [doc param fallback_id: String; param options: GetFallbackOptions; raise: ApiError; raise: ::Petstore::Client::Errors::UnexpectedFailureError; return: Result]
 Petstore::Client::Api::ProblemsApi#get_fallback_with_http_info(fallback_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::UnexpectedFailureError; return: ApiResult]
@@ -2130,6 +2137,7 @@ class Petstore::Client::Api::Options::TraceMemoOptions
 class Petstore::Client::Api::Options::UpdatePetOptions
 class Petstore::Client::Api::Options::UploadPetCertificateOptions
 class Petstore::Client::Api::Options::UploadPetDocumentOptions
+class Petstore::Client::Api::Options::UploadPetScanOptions
 class Petstore::Client::Api::Options::WatchNoticesOptions
 class Petstore::Client::Api::Options::WatchOrdersOptions
 class Petstore::Client::Api::PetApi < Petstore::Client::Api::BaseApi

@@ -3621,7 +3621,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors048418ThrowsClientException()
+    public async Task BhvErrors048A418ThrowsClientException()
     {
         var ex = await Assert.ThrowsAsync<ClientException>(() =>
             Api()
