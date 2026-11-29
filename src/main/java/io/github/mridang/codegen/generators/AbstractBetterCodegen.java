@@ -2179,9 +2179,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * property that is absent from a payload decodes to its default like a scalar one (D225).
      * Each element is rendered by the language's own {@link #toDefaultValue} on the item
      * schema, so a leaf is written exactly as a scalar default of that type is; nested arrays
-     * and maps recurse. A default whose leaves are not plain strings, integers, numbers or
-     * booleans (an enum, a date, a model) yields {@code null}, and the property keeps no
-     * default.
+     * and maps recurse. A member of a referenced string enum, a {@code date} or
+     * {@code date-time} and a referenced model render through {@link #formatEnumDefault},
+     * {@link #formatDateDefault}, {@link #formatDateTimeDefault} and
+     * {@link #formatModelDefault}. Anything else (an inline enum, a decimal, a union) yields
+     * {@code null}, and the property keeps no default.
      *
      * @param schema the property schema
      * @return the literal, or {@code null} when the schema is no container with a default
@@ -2251,6 +2253,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             return formatMapDefault(resolved, getTypeDeclaration(values), entries);
         }
+        final String referenced = referencedName(resolved);
+        if (referenced != null) {
+            return referencedLiteral(referenced, value);
+        }
+        if (ModelUtils.isDateSchema(resolved) || ModelUtils.isDateTimeSchema(resolved)) {
+            return dateDefault(resolved, value);
+        }
         final boolean plainString = ModelUtils.isStringSchema(resolved)
                 && (resolved.getEnum() == null || resolved.getEnum().isEmpty())
                 && getTypeDeclaration(resolved).equals(
@@ -2271,6 +2280,197 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         leaf.setFormat(resolved.getFormat());
         leaf.setDefault(value);
         return toDefaultValue(leaf);
+    }
+
+    /**
+     * The component name a schema references, directly or through a one-element {@code allOf}
+     * (the normaliser's spelling of a {@code $ref} with siblings), or {@code null}.
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private static String referencedName(final Schema schema) {
+        String ref = schema.get$ref();
+        if (ref == null && schema.getAllOf() != null && schema.getAllOf().size() == 1
+                && schema.getAllOf().get(0) instanceof Schema) {
+            ref = ((Schema) schema.getAllOf().get(0)).get$ref();
+        }
+        return ref == null ? null : ModelUtils.getSimpleRef(ref);
+    }
+
+    /**
+     * Renders an element of a container default that is a referenced component: a member of
+     * a string enum through {@link #formatEnumDefault}, or a model built from the JSON object
+     * through {@link #formatModelDefault}. A primitive alias renders as its target type.
+     */
+    @Nullable
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private String referencedLiteral(final String name, final Object value) {
+        final Schema target = this.openAPI == null ? null : ModelUtils.getSchema(this.openAPI, name);
+        if (target == null) {
+            return null;
+        }
+        if (target.getEnum() != null && !target.getEnum().isEmpty()) {
+            if (!ModelUtils.isStringSchema(target) || !(value instanceof String)
+                    || !target.getEnum().contains(value)) {
+                return null;
+            }
+            return formatEnumDefault(
+                    toModelName(name), enumMemberName(target, (String) value, "String"));
+        }
+        if (ModelUtils.isComposedSchema(target) || ModelUtils.isMapSchema(target)
+                || target.getProperties() == null || target.getProperties().isEmpty()) {
+            /* A union or a free-form object has no constructor to write; an alias of a
+             * primitive or container is written as its target. */
+            if (ModelUtils.isComposedSchema(target) || ModelUtils.isObjectSchema(target)
+                    || ModelUtils.isMapSchema(target)) {
+                return null;
+            }
+            return containerLiteral(target, value);
+        }
+        if (!(value instanceof Map)) {
+            return null;
+        }
+        final Map<String, Object> object = (Map<String, Object>) value;
+        final Map<String, Schema> properties = target.getProperties();
+        if (!properties.keySet().containsAll(object.keySet())) {
+            return null;
+        }
+        final List<String> required =
+                target.getRequired() == null ? List.of() : target.getRequired();
+        final List<ModelDefaultField> fields = new ArrayList<>();
+        for (final Map.Entry<String, Schema> property : properties.entrySet()) {
+            final String key = property.getKey();
+            final boolean isRequired = required.contains(key);
+            if (!object.containsKey(key)) {
+                if (isRequired) {
+                    return null;
+                }
+                continue;
+            }
+            final String literal = containerLiteral(property.getValue(), object.get(key));
+            if (literal == null) {
+                return null;
+            }
+            fields.add(new ModelDefaultField(key, toVarName(key), isRequired, literal));
+        }
+        return formatModelDefault(toModelName(name), fields);
+    }
+
+    /** Renders a {@code date} or {@code date-time} default through the language's hook. */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private String dateDefault(final Schema schema, final Object value) {
+        final boolean dateTime = ModelUtils.isDateTimeSchema(schema);
+        final String wire;
+        if (value instanceof java.util.Date) {
+            final java.time.Instant instant = ((java.util.Date) value).toInstant();
+            wire = dateTime
+                    ? instant.atOffset(java.time.ZoneOffset.UTC).toString()
+                    : instant.atOffset(java.time.ZoneOffset.UTC).toLocalDate().toString();
+        } else if (value instanceof java.time.OffsetDateTime) {
+            wire = value.toString();
+        } else if (value instanceof String) {
+            wire = (String) value;
+        } else {
+            return null;
+        }
+        try {
+            if (dateTime) {
+                return formatDateTimeDefault(java.time.OffsetDateTime.parse(wire));
+            }
+            return formatDateDefault(java.time.LocalDate.parse(wire));
+        } catch (java.time.DateTimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Renders the default of a {@code date} or {@code date-time} scalar schema as the
+     * language's native value (D225), or {@code null} when the schema is neither or has no
+     * valid default. Each language's {@code toDefaultValue} calls this first.
+     *
+     * @param schema the resolved property schema
+     * @return the literal, or {@code null}
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    protected final String toDateDefaultValue(@Nullable final Schema schema) {
+        if (schema == null || schema.getDefault() == null
+                || !(ModelUtils.isDateSchema(schema) || ModelUtils.isDateTimeSchema(schema))) {
+            return null;
+        }
+        return dateDefault(schema, schema.getDefault());
+    }
+
+    /**
+     * Renders a member of a referenced string enum inside a container default, written as the
+     * language writes the scalar default of a property of that enum type.
+     *
+     * @param enumType the enum's type name
+     * @param member   the generated member name
+     * @return the literal, or {@code null} when the language writes no such default
+     */
+    @Nullable
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return null;
+    }
+
+    /**
+     * Renders a {@code date} default as the language's native date value.
+     *
+     * @param date the parsed date
+     * @return the literal, or {@code null} when the language writes no such default
+     */
+    @Nullable
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return null;
+    }
+
+    /**
+     * Renders a {@code date-time} default as the language's native date-time value.
+     *
+     * @param dateTime the parsed instant with its offset
+     * @return the literal, or {@code null} when the language writes no such default
+     */
+    @Nullable
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return null;
+    }
+
+    /**
+     * Renders a model inside a container default from the properties the JSON object sets, in
+     * the order the schema declares them; a property the object leaves out keeps the model's
+     * own default.
+     *
+     * @param modelType the model's type name
+     * @param fields    each property the object sets, rendered as a literal
+     * @return the literal, or {@code null} when the language writes no such default
+     */
+    @Nullable
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        return null;
+    }
+
+    /** One property of a model written inside a container default (D225). */
+    protected static final class ModelDefaultField {
+        /** The property's name in the JSON object. */
+        public final String name;
+        /** The property's name in the language. */
+        public final String varName;
+        /** Whether the schema requires the property. */
+        public final boolean required;
+        /** The property's value rendered as a literal of its type. */
+        public final String literal;
+
+        ModelDefaultField(
+                final String name, final String varName, final boolean required,
+                final String literal) {
+            this.name = name;
+            this.varName = varName;
+            this.required = required;
+            this.literal = literal;
+        }
     }
 
     /**
