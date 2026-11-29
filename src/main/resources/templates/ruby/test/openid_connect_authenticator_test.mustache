@@ -117,9 +117,10 @@ describe {{moduleName}}::Auth::OAuth::OpenIdConnectAuthenticator do
         [200, { 'content-type' => 'application/json' }, discovery_response[:body].to_json]
       end
     end
-    transport = {{moduleName}}::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' }).build
+    connection = Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs }
+    transport = {{moduleName}}::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' })
+                                                .connection(connection).build
     client = {{moduleName}}::DefaultApiClient.new(transport)
-    client.define_singleton_method(:build_connection) { Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs } }
     auth = {{moduleName}}::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
       'https://auth.example.com/.well-known/openid-configuration',

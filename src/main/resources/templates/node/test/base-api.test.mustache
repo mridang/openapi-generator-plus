@@ -49,6 +49,12 @@ import type { Page } from '../src/paginator{{importFileExtension}}';
 import { PaginationError } from '../src/errors/pagination-error{{importFileExtension}}';
 import { Temporal } from 'temporal-polyfill';
 
+/* A client that retries without waiting out the backoff, so a retried call takes no time. */
+class InstantRetryClient extends DefaultApiClient {
+  protected override pause(): Promise<void> {
+    return Promise.resolve();
+  }
+}
 
 class CapturingApiClient implements ApiClient {
   capturedUrl = '';
@@ -2485,19 +2491,6 @@ describe('BaseApi call hook', () => {
   }
 
   describe('through the default transport', () => {
-    let delays: number[];
-    beforeEach(() => {
-      delays = [];
-      jest.spyOn(globalThis, 'setTimeout').mockImplementation(((handler: () => void, ms?: number) => {
-        delays.push(ms ?? 0);
-        handler();
-        return 0 as unknown as NodeJS.Timeout;
-      }) as unknown as typeof setTimeout);
-    });
-    afterEach(() => {
-      jest.restoreAllMocks();
-    });
-
     /* A transport whose fetch plays the statuses in order, the last one repeating, and records every request. */
     function playing(...statuses: number[]): { client: DefaultApiClient; requests: Array<Record<string, string>> } {
       const requests: Array<Record<string, string>> = [];
@@ -2506,7 +2499,7 @@ describe('BaseApi call hook', () => {
         const status = statuses[Math.min(requests.length, statuses.length) - 1]!;
         return new Response('{}', { status, headers: json });
       }) as unknown as typeof fetch;
-      return { client: new DefaultApiClient(TransportOptions.builder().fetch(stub).build()), requests };
+      return { client: new InstantRetryClient(TransportOptions.builder().fetch(stub).build()), requests };
     }
 
     test('bhv hooks 006 a header set by a hook is sent on every attempt of the call including retries and replays', async () => {

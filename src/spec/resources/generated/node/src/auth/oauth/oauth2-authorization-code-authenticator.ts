@@ -104,7 +104,7 @@ function sha256(message: Uint8Array): Uint8Array {
  * @param verifier the code verifier
  * @returns the code challenge
  */
-function pkceChallenge(verifier: string): string {
+export function pkceChallenge(verifier: string): string {
   return base64UrlEncode(sha256(utf8Bytes(verifier)));
 }
 

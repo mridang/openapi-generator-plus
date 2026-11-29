@@ -19,6 +19,15 @@ import {
 } from "../src/auth/oauth/oauth2-device-authorization-authenticator.js";
 import { DeviceAuthDeviceAuthorizationAuthenticator } from "../src/index.js";
 
+/** The token manager with its clock moved forward by the test instead of waiting. */
+class ClockedTokenManager extends OAuth2TokenManager {
+  elapsedMs = 0;
+
+  protected override now(): number {
+    return Date.now() + this.elapsedMs;
+  }
+}
+
 class MockApiClient implements ApiClient {
   lastMethod = "";
   lastUrl = "";
@@ -159,10 +168,6 @@ describe("OAuth2TokenManager", () => {
       grant_type: "client_credentials",
     });
 
-    // Simulate token expiry by manipulating time
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-
     mockClient.responseBody = JSON.stringify({
       access_token: "token-2",
       expires_in: 3600,
@@ -175,7 +180,6 @@ describe("OAuth2TokenManager", () => {
       },
     );
 
-    Date.now = originalNow;
     expect(token).toBe("token-2");
   });
 
@@ -1122,25 +1126,22 @@ describe("OAuth2TokenManager", () => {
 
   test("bhv authoauthtwotokenmgr 039 token without expires in is cached indefinitely", async () => {
     mockClient.responseBody = JSON.stringify({ access_token: "forever" });
-    const originalNow = Date.now;
+    const clocked = new ClockedTokenManager();
+    clocked.setApiClient(mockClient);
 
-    try {
-      await tokenManager.getAccessToken("https://auth.example.com/token", {
+    await clocked.getAccessToken("https://auth.example.com/token", {
+      grant_type: "client_credentials",
+    });
+    clocked.elapsedMs = 10 * 365 * 24 * 3600 * 1000;
+    const token = await clocked.getAccessToken(
+      "https://auth.example.com/token",
+      {
         grant_type: "client_credentials",
-      });
-      Date.now = () => originalNow() + 10 * 365 * 24 * 3600 * 1000;
-      const token = await tokenManager.getAccessToken(
-        "https://auth.example.com/token",
-        {
-          grant_type: "client_credentials",
-        },
-      );
+      },
+    );
 
-      expect(token).toBe("forever");
-      expect(mockClient.callCount).toBe(1);
-    } finally {
-      Date.now = originalNow;
-    }
+    expect(token).toBe("forever");
+    expect(mockClient.callCount).toBe(1);
   });
 
   test("bhv authoauthtwotokenmgr 003 a refresh response without expires in clears the stale expiry", async () => {
@@ -1156,31 +1157,26 @@ describe("OAuth2TokenManager", () => {
       { status: 200, body: { access_token: "second" } },
       { status: 200, body: { access_token: "third" } },
     ]);
-    const manager = new OAuth2TokenManager();
+    const manager = new ClockedTokenManager();
     manager.setApiClient(client);
-    const originalNow = Date.now;
 
-    try {
+    await manager.getAccessToken(
+      "https://auth.example.com/token",
+      originalParams,
+    );
+    manager.elapsedMs = 2 * 3600 * 1000;
+    expect(
       await manager.getAccessToken(
         "https://auth.example.com/token",
         originalParams,
-      );
-      Date.now = () => originalNow() + 2 * 3600 * 1000;
-      expect(
-        await manager.getAccessToken(
-          "https://auth.example.com/token",
-          originalParams,
-        ),
-      ).toBe("second");
-      expect(
-        await manager.getAccessToken(
-          "https://auth.example.com/token",
-          originalParams,
-        ),
-      ).toBe("second");
-    } finally {
-      Date.now = originalNow;
-    }
+      ),
+    ).toBe("second");
+    expect(
+      await manager.getAccessToken(
+        "https://auth.example.com/token",
+        originalParams,
+      ),
+    ).toBe("second");
     expect(bodies.map((b) => b.get("grant_type"))).toEqual([
       "authorization_code",
       "refresh_token",
@@ -1323,25 +1319,20 @@ describe("OAuth2TokenManager", () => {
         };
       },
     };
-    const manager = new OAuth2TokenManager();
+    const manager = new ClockedTokenManager();
     manager.setApiClient(stepClient);
-    const originalNow = Date.now;
 
-    try {
-      await manager.getAccessToken("https://auth.example.com/token", {
+    await manager.getAccessToken("https://auth.example.com/token", {
+      grant_type: "client_credentials",
+    });
+    manager.elapsedMs = 31_000;
+    const second = await manager.getAccessToken(
+      "https://auth.example.com/token",
+      {
         grant_type: "client_credentials",
-      });
-      Date.now = () => originalNow() + 31_000;
-      const second = await manager.getAccessToken(
-        "https://auth.example.com/token",
-        {
-          grant_type: "client_credentials",
-        },
-      );
-      expect(second).toBe("half2");
-    } finally {
-      Date.now = originalNow;
-    }
+      },
+    );
+    expect(second).toBe("half2");
   });
 
   test("bhv authoauthtwotokenmgr 005 an expires in beyond one year is clamped to one year", async () => {
@@ -1359,25 +1350,20 @@ describe("OAuth2TokenManager", () => {
         };
       },
     };
-    const manager = new OAuth2TokenManager();
+    const manager = new ClockedTokenManager();
     manager.setApiClient(stepClient);
-    const originalNow = Date.now;
 
-    try {
-      await manager.getAccessToken("https://auth.example.com/token", {
+    await manager.getAccessToken("https://auth.example.com/token", {
+      grant_type: "client_credentials",
+    });
+    manager.elapsedMs = 31_536_000_000;
+    const second = await manager.getAccessToken(
+      "https://auth.example.com/token",
+      {
         grant_type: "client_credentials",
-      });
-      Date.now = () => originalNow() + 31_536_000_000;
-      const second = await manager.getAccessToken(
-        "https://auth.example.com/token",
-        {
-          grant_type: "client_credentials",
-        },
-      );
-      expect(second).toBe("clamp2");
-    } finally {
-      Date.now = originalNow;
-    }
+      },
+    );
+    expect(second).toBe("clamp2");
   });
 
   const refusedWithoutEcho = async (tokenType: unknown): Promise<void> => {

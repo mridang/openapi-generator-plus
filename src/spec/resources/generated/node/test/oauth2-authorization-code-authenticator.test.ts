@@ -7,7 +7,10 @@
 
 import { createHash } from "node:crypto";
 import * as util from "node:util";
-import { OAuth2AuthorizationCodeAuthenticator } from "../src/auth/oauth/oauth2-authorization-code-authenticator.js";
+import {
+  OAuth2AuthorizationCodeAuthenticator,
+  pkceChallenge,
+} from "../src/auth/oauth/oauth2-authorization-code-authenticator.js";
 import type { ApiClient } from "../src/api-client.js";
 import { OpenAPIError } from "../src/errors/index.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
@@ -201,25 +204,9 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     });
 
     test("bhv auth 008 the PKCE S256 challenge matches the RFC 7636 appendix B value", () => {
-      const appendixVerifier = Buffer.from(
-        "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
-        "base64url",
+      expect(pkceChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")).toBe(
+        "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
       );
-      const spy = jest
-        .spyOn(globalThis.crypto, "getRandomValues")
-        .mockImplementation(((array: Uint8Array) => {
-          array.set(appendixVerifier);
-          return array;
-        }) as unknown as typeof globalThis.crypto.getRandomValues);
-      try {
-        const query = new URL(authenticator.buildAuthorizationUrl())
-          .searchParams;
-        expect(query.get("code_challenge")).toBe(
-          "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
-        );
-      } finally {
-        spy.mockRestore();
-      }
     });
 
     test("bhv auth 020 a PKCE code verifier is sent only with the first code exchange never with a refresh", async () => {
@@ -284,8 +271,6 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     await authenticator.exchangeCode("my-auth-code");
 
     // Force token expiry
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
 
     mockClient.responseBody = JSON.stringify({
       access_token: "access-token-789",
@@ -294,7 +279,6 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     const headers = await authenticator.getAuthHeadersAsync();
 
-    Date.now = originalNow;
     const body = mockClient.lastBody as string;
     const params = new URLSearchParams(body);
     expect(params.get("grant_type")).toBe("refresh_token");
@@ -345,13 +329,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     await authenticator.exchangeCode("code-a");
     await authenticator.exchangeCode("code-b");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await authenticator.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");
   });
@@ -452,18 +430,11 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       expires_in: 0,
     });
     refreshing.setApiClient(mockClient);
-    const sendSpy = jest.spyOn(mockClient, "sendRequest");
 
     await refreshing.exchangeCode("my-auth-code");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await refreshing.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    await refreshing.getAuthHeadersAsync();
 
-    expect(sendSpy.mock.calls.map((call) => call[1])).toEqual([
+    expect(mockClient.calls.map((call) => call.url)).toEqual([
       "https://auth.example.com/token",
       "https://auth.example.com/oauth/refresh",
     ]);
@@ -479,13 +450,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     ];
 
     await authenticator.exchangeCode("first-code");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await authenticator.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    await authenticator.getAuthHeadersAsync();
 
     expect(Object.fromEntries(mockClient.calls[1]!.params)).toEqual({
       grant_type: "refresh_token",
@@ -506,16 +471,9 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     ];
 
     await authenticator.exchangeCode("first-code");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    let error: unknown;
-    try {
-      error = await authenticator
-        .getAuthHeadersAsync()
-        .catch((e: unknown) => e);
-    } finally {
-      Date.now = originalNow;
-    }
+    const error = await authenticator
+      .getAuthHeadersAsync()
+      .catch((e: unknown) => e);
 
     expect((error as Error).constructor).toBe(OAuth2ServerError);
     expect((error as OAuth2ServerError).code).toBe("invalid_grant");
@@ -558,13 +516,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     await authenticator.exchangeCode("code-a");
     await authenticator.exchangeCode("code-b");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await authenticator.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");
   });

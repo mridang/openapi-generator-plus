@@ -706,13 +706,7 @@ describe("SchemeAuthenticators", () => {
       auth.setApiClient(recordingClient(sent));
 
       await auth.getAuthHeadersAsync();
-      const originalNow = Date.now;
-      Date.now = () => originalNow() + 120_000;
-      try {
-        await auth.getAuthHeadersAsync();
-      } finally {
-        Date.now = originalNow;
-      }
+      await auth.getAuthHeadersAsync();
 
       expect(sent.map((call) => call.url)).toEqual([
         auth.tokenUrl,
