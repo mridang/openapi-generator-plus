@@ -998,7 +998,7 @@ impl {{classname}} {
 {{#required}}
 {{#isArray}}
 {{#items.isFile}}
-            multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::List(opts.{{paramName}}.iter().map(|b| MultipartValue::Bytes(b.clone())).collect()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
+            multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::List(opts.{{paramName}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
 {{/items.isFile}}
 {{^items.isFile}}
             multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::List(opts.{{paramName}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
@@ -1006,7 +1006,7 @@ impl {{classname}} {
 {{/isArray}}
 {{^isArray}}
 {{#isFile}}
-            multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::Bytes(opts.{{paramName}}.clone()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
+            multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::File(opts.{{paramName}}.clone()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
 {{/isFile}}
 {{^isFile}}
 {{#isPrimitiveType}}
@@ -1027,7 +1027,7 @@ impl {{classname}} {
             if let Some(ref val) = opts.{{paramName}} {
 {{#isArray}}
 {{#items.isFile}}
-                multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::List(val.iter().map(|b| MultipartValue::Bytes(b.clone())).collect()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
+                multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::List(val.iter().map(|b| MultipartValue::File(b.clone())).collect()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
 {{/items.isFile}}
 {{^items.isFile}}
                 multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::List(val.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
@@ -1035,7 +1035,7 @@ impl {{classname}} {
 {{/isArray}}
 {{^isArray}}
 {{#isFile}}
-                multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::Bytes(val.clone()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
+                multipart.push(("{{baseName}}".to_string(), {{#vendorExtensions.param.partEncoded}}MultipartValue::encoded({{/vendorExtensions.param.partEncoded}}MultipartValue::File(val.clone()){{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}Some("{{{.}}}"){{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, &[{{#vendorExtensions.param.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}));
 {{/isFile}}
 {{^isFile}}
 {{#isPrimitiveType}}
@@ -1068,6 +1068,7 @@ impl {{classname}} {
          * otherwise discard it and stream the file part's raw octets so the
          * request body is NOT wrapped in a multipart boundary. */
         let mut request_body: Option<Vec<u8>> = None;
+        let mut request_source: Option<BodySource> = None;
         let mut multipart: Option<Vec<(String, MultipartValue)>> = Some(multipart);
         if request_content_type != "multipart/form-data" {
             /* A non-multipart binary content-type was selected: stream the single
@@ -1077,7 +1078,7 @@ impl {{classname}} {
 {{#required}}
 {{^isArray}}
 {{#isFile}}
-            request_body = Some(opts.{{paramName}}.clone());
+            request_source = Some(opts.{{paramName}}.clone());
             multipart = None;
 {{/isFile}}
 {{/isArray}}
@@ -1213,7 +1214,7 @@ impl {{classname}} {
             query_params,
             header_params,
             body: request_body,
-            source: {{#vendorExtensions.op.uploadsBodySource}}request_source{{/vendorExtensions.op.uploadsBodySource}}{{^vendorExtensions.op.uploadsBodySource}}None{{/vendorExtensions.op.uploadsBodySource}},
+            source: {{#vendorExtensions.op.uploadsBodySource}}request_source{{/vendorExtensions.op.uploadsBodySource}}{{^vendorExtensions.op.uploadsBodySource}}{{#vendorExtensions.op.hasMultipleConsumes}}request_source{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}None{{/vendorExtensions.op.hasMultipleConsumes}}{{/vendorExtensions.op.uploadsBodySource}},
             multipart,
             accepts: vec![{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
             content_type: request_content_type,

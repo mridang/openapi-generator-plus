@@ -3,6 +3,9 @@
 {{#hasModelParams}}
 use crate::models::*;
 {{/hasModelParams}}
+{{#hasBodySourceParams}}
+use crate::body_source::BodySource;
+{{/hasBodySourceParams}}
 use std::collections::HashMap;
 use std::time::Duration;
 

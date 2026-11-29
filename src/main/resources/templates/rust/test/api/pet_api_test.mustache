@@ -358,7 +358,7 @@ declared types are [image/jpeg, image/png, application/json]"
 async fn test_bhv_operations_093_upload_pet_document_rejects_an_undeclared_request_content_type() {
     let config = ConfigurationBuilder::new().base_url("http://localhost").build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
-    let opts = UploadPetDocumentOptions::new(b"document-content".to_vec());
+    let opts = UploadPetDocumentOptions::new(b"document-content".to_vec().into());
     let err = api
         .upload_pet_document(1, Some(&opts), Some("application/unknown-type"))
         .await
@@ -431,7 +431,7 @@ async fn test_bhv_operations_077_set_pet_avatar_thumbnail_still_sends_a_byte_bod
 #[tokio::test]
 async fn test_bhv_operations_090_uploading_a_pet_certificate_sends_the_certificate_and_returns_the_result() {
     let api = new_pet_api_for_integration();
-    let opts = UploadPetCertificateOptions::new(b"certificate-content".to_vec());
+    let opts = UploadPetCertificateOptions::new(b"certificate-content".to_vec().into());
     let result = api.upload_pet_certificate(1, Some(&opts)).await;
     assert!(result.is_ok(), "upload_pet_certificate failed: {:?}", result.err());
 }
@@ -439,7 +439,7 @@ async fn test_bhv_operations_090_uploading_a_pet_certificate_sends_the_certifica
 #[tokio::test]
 async fn test_bhv_operations_091_uploading_a_pet_document_sends_the_document_and_returns_the_result() {
     let api = new_pet_api_for_integration();
-    let opts = UploadPetDocumentOptions::new(b"document-content".to_vec())
+    let opts = UploadPetDocumentOptions::new(b"document-content".to_vec().into())
         .document_type("vaccination_record".to_string())
         .notes("Annual checkup".to_string());
     let result = api.upload_pet_document(1, Some(&opts), None).await;
@@ -454,7 +454,7 @@ async fn test_bhv_operations_023_adding_pet_photos_sends_the_photos_and_returns_
         r#"[{"id":1,"url":"http://example.com/a.jpg"}]"#,
     );
     let opts = AddPetPhotosOptions::new(
-        vec![b"first-photo".to_vec(), b"second-photo".to_vec()],
+        vec![b"first-photo".to_vec().into(), b"second-photo".to_vec().into()],
         PhotoMetadata::new(),
     );
     let photos = api
@@ -673,7 +673,7 @@ async fn test_bhv_misc_074_an_alternative_whose_requirement_names_two_schemes_se
 #[tokio::test]
 async fn test_bhv_misc_178_a_declared_multipart_content_type_other_than_form_data_reaches_the_transport_unchanged() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
-    let options = AttachPetFilesOptions::new(vec![1, 2, 3]).caption("note".to_string());
+    let options = AttachPetFilesOptions::new(vec![1, 2, 3].into()).caption("note".to_string());
     let _ = api.attach_pet_files(1, Some(&options)).await;
 
     let raw = rx.recv().expect("expected a captured request");
@@ -688,7 +688,7 @@ async fn test_bhv_misc_178_a_declared_multipart_content_type_other_than_form_dat
 #[tokio::test]
 async fn test_bhv_serializationwire_503_a_multipart_part_whose_encoding_declares_a_content_type_sends_it_after_its_disposition() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
-    let options = AttachPetFilesOptions::new(vec![1, 2, 3]).caption("hello".to_string());
+    let options = AttachPetFilesOptions::new(vec![1, 2, 3].into()).caption("hello".to_string());
     let _ = api.attach_pet_files(1, Some(&options)).await;
 
     let raw = rx.recv().expect("expected a captured request");
@@ -709,15 +709,36 @@ async fn test_bhv_serializationwire_503_a_multipart_part_whose_encoding_declares
 }
 
 /* The options the caller passes by reference keep their parts after the call fails. */
+/// A file part given as a single-use stream is read as the request is sent and
+/// arrives byte for byte, beside the caption.
+#[tokio::test]
+async fn test_bhv_operations_900_a_multipart_file_part_is_streamed_from_a_single_use_source() {
+    let (api, rx) = new_pet_api_for_full_capture();
+    let payload: Vec<u8> = (0..3 * 1024 * 1024).map(|i| (i % 251) as u8).collect();
+    let chunks: Vec<std::io::Result<bytes::Bytes>> = payload
+        .chunks(64 * 1024)
+        .map(|chunk| Ok(bytes::Bytes::copy_from_slice(chunk)))
+        .collect();
+    let file = BodySource::once(futures_util::stream::iter(chunks)).with_length(payload.len() as u64);
+    let options = AttachPetFilesOptions::new(file).caption("streamed caption".to_string());
+
+    let _ = api.attach_pet_files(1, Some(&options)).await;
+
+    let raw = rx.recv().expect("expected a captured request");
+    let (_, body) = split_http_request(&raw);
+    assert!(contains_bytes(body, &payload), "the file part bytes did not arrive intact");
+    assert!(contains_bytes(body, b"streamed caption"), "the caption part did not arrive");
+}
+
 #[tokio::test]
 async fn test_bhv_misc_036_a_callers_body_part_stays_readable_after_the_request_it_was_sent_with_fails() {
     let (api, _) = new_pet_api_for_mock(500, "application/json", "{}");
-    let options = AttachPetFilesOptions::new(vec![9, 8, 7]).caption("note".to_string());
+    let options = AttachPetFilesOptions::new(vec![9, 8, 7].into()).caption("note".to_string());
 
     let outcome = api.attach_pet_files(1, Some(&options)).await;
 
     assert!(outcome.is_err());
-    assert_eq!(vec![9, 8, 7], options.file);
+    assert_eq!(Some(3), options.file.length());
     assert_eq!(Some("note".to_string()), options.caption);
 }
 
@@ -868,6 +889,66 @@ fn new_pet_api_for_byte_capture() -> (PetApi, std::sync::mpsc::Receiver<Vec<u8>>
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
     (PetApi::new(Arc::new(client), config, None), rx, base_url)
+}
+
+/// Starts a mock server that captures a whole request, body included (read by its
+/// Content-Length), and answers it with a pet. Unlike `new_pet_api_for_byte_capture`
+/// it does not stop at the first read, so a body of megabytes arrives intact.
+fn new_pet_api_for_full_capture() -> (PetApi, std::sync::mpsc::Receiver<Vec<u8>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+    let addr = listener.local_addr().unwrap();
+    let base_url = format!("http://{}", addr);
+    let (tx, rx) = std::sync::mpsc::channel::<Vec<u8>>();
+
+    thread::spawn(move || {
+        if let Some(stream) = listener.incoming().next() {
+            let mut stream = stream.unwrap();
+            let mut raw: Vec<u8> = Vec::new();
+            let mut chunk = vec![0u8; 64 * 1024];
+            let head_end = loop {
+                if let Some(pos) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
+                    break pos + 4;
+                }
+                let n = std::io::Read::read(&mut stream, &mut chunk).unwrap_or(0);
+                if n == 0 {
+                    break raw.len();
+                }
+                raw.extend_from_slice(&chunk[..n]);
+            };
+            let head = String::from_utf8_lossy(&raw[..head_end]).to_ascii_lowercase();
+            let length: usize = head
+                .lines()
+                .find_map(|line| line.strip_prefix("content-length:"))
+                .and_then(|value| value.trim().parse().ok())
+                .unwrap_or(0);
+            while raw.len() < head_end + length {
+                let n = std::io::Read::read(&mut stream, &mut chunk).unwrap_or(0);
+                if n == 0 {
+                    break;
+                }
+                raw.extend_from_slice(&chunk[..n]);
+            }
+            let _ = tx.send(raw);
+            let body = r#"{"id":1,"name":"x","photoUrls":[]}"#;
+            let response = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
+        }
+    });
+
+    thread::sleep(std::time::Duration::from_millis(50));
+
+    let config = ConfigurationBuilder::new().base_url(&base_url).build();
+    let client = DefaultApiClient::new(None);
+    (PetApi::new(Arc::new(client), config, None), rx)
+}
+
+/// Whether `needle` occurs in `haystack` as one contiguous run of bytes.
+fn contains_bytes(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack.windows(needle.len()).any(|window| window == needle)
 }
 
 /// Splits a captured raw HTTP request into its header block and body, returning
@@ -1739,7 +1820,7 @@ async fn test_bhv_operations_089_uploading_a_multipart_mock_sends_the_parts_and_
         r#"{"code":200,"type":"","message":"success"}"#,
     );
 
-    let opts = UploadPetCertificateOptions::new(b"certificate-content".to_vec());
+    let opts = UploadPetCertificateOptions::new(b"certificate-content".to_vec().into());
     let response = api
         .upload_pet_certificate(1, Some(&opts))
         .await
@@ -1753,7 +1834,7 @@ async fn test_bhv_operations_089_uploading_a_multipart_mock_sends_the_parts_and_
 #[tokio::test]
 async fn test_bhv_operations_094_upload_pet_document_default_selection_still_sends_a_multipart_body() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
-    let opts = UploadPetDocumentOptions::new(b"document-content".to_vec());
+    let opts = UploadPetDocumentOptions::new(b"document-content".to_vec().into());
     let _ = api.upload_pet_document(1, Some(&opts), None).await;
     let raw = rx.recv().expect("expected a captured request");
     let (headers, body) = split_http_request(&raw);
@@ -1794,7 +1875,7 @@ async fn test_bhv_operations_092_upload_pet_document_octet_stream_selection_send
 
     // (1) Selecting application/octet-stream -> raw bytes, no multipart envelope.
     let (api, rx, _) = new_pet_api_for_byte_capture();
-    let opts = UploadPetDocumentOptions::new(doc_bytes.clone());
+    let opts = UploadPetDocumentOptions::new(doc_bytes.clone().into());
     let _ = api
         .upload_pet_document(1, Some(&opts), Some("application/octet-stream"))
         .await;
@@ -1839,7 +1920,7 @@ async fn test_bhv_operations_092_upload_pet_document_octet_stream_selection_send
     // (2) The default entry point still sends a multipart envelope (the first
     // declared content-type, multipart/form-data) — guards against over-correction.
     let (api, rx, _) = new_pet_api_for_byte_capture();
-    let opts = UploadPetDocumentOptions::new(doc_bytes.clone());
+    let opts = UploadPetDocumentOptions::new(doc_bytes.clone().into());
     let _ = api.upload_pet_document(1, Some(&opts), None).await;
     let raw = rx.recv().expect("expected a captured request");
     let (headers, body) = split_http_request(&raw);
@@ -1865,7 +1946,7 @@ async fn test_bhv_operations_095_upload_pet_document_sends_primitive_fields_as_p
     let taken_at: {{packageName}}::date_time::DateTime = "2024-01-15T10:30:00+00:00"
         .parse()
         .expect("a valid instant");
-    let opts = UploadPetDocumentOptions::new(vec![1, 2, 3])
+    let opts = UploadPetDocumentOptions::new(vec![1, 2, 3].into())
         .is_primary(true)
         .page_count(3)
         .taken_at(taken_at)

@@ -2424,7 +2424,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     state = capture_state()
     api = {{moduleName}}.Api.PetApi.new(state.api_client, state.config)
 
-    options = %{{moduleName}}.Api.Options.AttachPetFilesOptions{file: <<1, 2, 3>>, caption: "hello"}
+    options = %{{moduleName}}.Api.Options.AttachPetFilesOptions{file: {{moduleName}}.BodySource.of(<<1, 2, 3>>), caption: "hello"}
     _result = {{moduleName}}.Api.PetApi.attach_pet_files(api, 1, options)
     wire = captured_body()
 
@@ -4396,6 +4396,34 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:ok, _result} = server |> raw_state(max_retries: 0) |> upload_call(factory)
     assert_received {:uploaded, 2, "xyz"}
     assert server |> RawServer.heads() |> List.last() |> request_headers() |> Map.get("transfer-encoding") == "chunked"
+  end
+
+  test "bhv operations 900 a multipart file part is streamed from a single use source" do
+    server = upload_server([200])
+    state = raw_state(server, max_retries: 0)
+    payload = :binary.copy(Enum.into(0..255, <<>>, &<<&1>>), 12_288)
+    parts = for start <- 0..47, do: binary_part(payload, start * 65_536, 65_536)
+    file = {{moduleName}}.BodySource.once(chunks(parts), byte_size(payload))
+
+    _ =
+      {{moduleName}}.Api.BaseApi.invoke_api_for_result(
+        state,
+        :post,
+        "/pet/1/attachments",
+        [],
+        %{},
+        [{"file", file}, {"caption", "streamed caption"}],
+        ["application/json"],
+        "multipart/mixed",
+        nil,
+        nil,
+        [],
+        %{}
+      )
+
+    assert_received {:uploaded, 1, body}
+    assert :binary.match(body, payload) != :nomatch, "the file part bytes did not arrive intact"
+    assert body =~ "streamed caption"
   end
 
   test "bhv streaming 024 a streamed upload with a known length sends Content Length" do

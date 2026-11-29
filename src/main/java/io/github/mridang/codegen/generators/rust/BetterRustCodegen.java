@@ -1315,6 +1315,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             if (incomingOps != null) {
                 for (final CodegenOperation op : incomingOps) {
                     markBinaryUpload(op);
+                    markMultipartFiles(op);
                 }
             }
         }
@@ -2016,6 +2017,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         // carry a glob import that nothing resolves through.
         context.put(
                 "hasModelParams", optionsParams.stream().anyMatch(BetterRustCodegen::referencesModel));
+        // A multipart file part is a BodySource, so the struct imports it only when one is carried.
+        context.put(
+                "hasBodySourceParams",
+                optionsParams.stream().anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource")));
         return renderOptionsTemplate("api/options.mustache", context);
     }
 
@@ -2105,6 +2110,37 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     p.datatypeWithEnum = "BodySource";
                 }
             }
+        }
+    }
+
+    /**
+     * A multipart file part is a {@code BodySource} too, so a file is streamed from its source as
+     * the request is sent and every file input shares one type. A list of files is a
+     * {@code Vec<BodySource>}. Plain bytes still convert with {@code .into()} from {@code Vec<u8>}.
+     *
+     * @param op the operation whose multipart file parts take the streamed type
+     */
+    static void markMultipartFiles(final CodegenOperation op) {
+        if (!op.isMultipart) {
+            return;
+        }
+        markMultipartFileParams(op.formParams);
+        markMultipartFileParams(op.allParams);
+    }
+
+    private static void markMultipartFileParams(final List<CodegenParameter> params) {
+        if (params == null) {
+            return;
+        }
+        for (final CodegenParameter p : params) {
+            final boolean files = p.isArray && p.items != null && p.items.isFile;
+            if (!p.isFile && !files) {
+                continue;
+            }
+            final String type = files ? "Vec<BodySource>" : "BodySource";
+            p.dataType = type;
+            p.baseType = type;
+            p.datatypeWithEnum = type;
         }
     }
 
