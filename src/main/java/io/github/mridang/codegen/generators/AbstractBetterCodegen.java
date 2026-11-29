@@ -1531,7 +1531,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param flowSuffix the OAuth2 flow suffix ({@code ClientCredentials}), or empty
      * @return the class stem
      */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "Generated identifiers are ASCII")
     public static String schemeClassName(String schemeName, String flowSuffix) {
         final String base = NamingConvention.PASCAL_CASE.apply(schemeName);
         final String full = (base + flowSuffix + "Authenticator")
