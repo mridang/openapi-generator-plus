@@ -57,6 +57,14 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
   /* The nonce of the last authorization URL built, until the exchange uses it. */
   private pendingNonce: string | null = null;
 
+  /**
+   * The wall clock, in milliseconds, the discovery cache and the id_token expiry are
+   * measured against. A test subclass overrides it to move time forward without waiting.
+   */
+  protected now(): number {
+    return Date.now();
+  }
+
   /** RFC 8414 recommended default max-age for OIDC discovery documents. */
   private static readonly DEFAULT_DISCOVERY_MAX_AGE_SECONDS = 86400;
   private static readonly MAX_AGE_PATTERN = /max-age=(\d+)/i;
@@ -121,7 +129,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    * @throws SerializationError if the discovery document is unusable
    */
   private async getDelegate(): Promise<OAuth2AuthorizationCodeAuthenticator> {
-    if (this.delegate && Date.now() < this.discoveryExpiry) {
+    if (this.delegate && this.now() < this.discoveryExpiry) {
       return this.delegate;
     }
     if (this.inflightDiscovery) {
@@ -241,7 +249,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     this.discoveredIssuer =
       typeof discovery.issuer === "string" ? discovery.issuer : null;
     this.discoveryExpiry =
-      Date.now() +
+      this.now() +
       OpenIdConnectAuthenticator.parseMaxAge(response.headers) * 1000;
     return delegate;
   }
@@ -400,7 +408,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       throw new OAuth2TokenError("The id_token is malformed");
     }
     if (
-      Date.now() / 1000 >=
+      this.now() / 1000 >=
       exp + OpenIdConnectAuthenticator.ID_TOKEN_CLOCK_SKEW_SECONDS
     ) {
       throw new OAuth2TokenError("The id_token has expired");

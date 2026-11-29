@@ -271,8 +271,6 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     await authenticator.exchangeCode("my-auth-code");
 
     // Force token expiry
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
 
     mockClient.responseBody = JSON.stringify({
       access_token: "access-token-789",
@@ -281,7 +279,6 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     const headers = await authenticator.getAuthHeadersAsync();
 
-    Date.now = originalNow;
     const body = mockClient.lastBody as string;
     const params = new URLSearchParams(body);
     expect(params.get("grant_type")).toBe("refresh_token");
@@ -332,13 +329,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     await authenticator.exchangeCode("code-a");
     await authenticator.exchangeCode("code-b");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await authenticator.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");
   });
@@ -441,13 +432,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     refreshing.setApiClient(mockClient);
 
     await refreshing.exchangeCode("my-auth-code");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await refreshing.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    await refreshing.getAuthHeadersAsync();
 
     expect(mockClient.calls.map((call) => call.url)).toEqual([
       "https://auth.example.com/token",
@@ -465,13 +450,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     ];
 
     await authenticator.exchangeCode("first-code");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await authenticator.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    await authenticator.getAuthHeadersAsync();
 
     expect(Object.fromEntries(mockClient.calls[1]!.params)).toEqual({
       grant_type: "refresh_token",
@@ -492,16 +471,9 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     ];
 
     await authenticator.exchangeCode("first-code");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    let error: unknown;
-    try {
-      error = await authenticator
-        .getAuthHeadersAsync()
-        .catch((e: unknown) => e);
-    } finally {
-      Date.now = originalNow;
-    }
+    const error = await authenticator
+      .getAuthHeadersAsync()
+      .catch((e: unknown) => e);
 
     expect((error as Error).constructor).toBe(OAuth2ServerError);
     expect((error as OAuth2ServerError).code).toBe("invalid_grant");
@@ -544,13 +516,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     await authenticator.exchangeCode("code-a");
     await authenticator.exchangeCode("code-b");
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
-    try {
-      await authenticator.getAuthHeadersAsync();
-    } finally {
-      Date.now = originalNow;
-    }
+    await authenticator.getAuthHeadersAsync();
 
     expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");
   });

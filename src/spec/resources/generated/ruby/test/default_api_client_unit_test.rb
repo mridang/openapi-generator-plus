@@ -39,11 +39,47 @@ class MultipartModelPart < Dry::Struct
   attribute :recorded_at, ::Petstore::Client::Types::Any.optional.meta(omittable: true)
 end
 
+# A StringIO that reports +path+ as its file name, as an uploaded file does.
+class NamedUpload < StringIO
+  attr_reader :path
+
+  def initialize(content, path)
+    super(content)
+    @path = path
+  end
+end
+
+# A client that pushes +true+ into +closes+ each time it releases the connection
+# it built, which is when that connection is closed. A connection the caller
+# supplied is never released, so it never reaches +closes+. With +stubs+ the
+# client builds its connection on the test adapter instead of the network.
+class ReleaseRecordingApiClient < Petstore::Client::DefaultApiClient
+  def initialize(transport_options = nil, closes: [], stubs: nil)
+    super(transport_options)
+    @closes = closes
+    @stubs = stubs
+  end
+
+  private
+
+  def build_connection
+    return super unless @stubs
+
+    Faraday.new('http://localhost') { |f| f.adapter :test, @stubs }
+  end
+
+  def release_connection
+    built = @connection
+    super
+    @closes << true if built
+  end
+end
+
 describe 'DefaultApiClientUnit' do
   parallelize_me!
 
-  def stub_connection(stubs)
-    Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
+  def stub_connection(stubs, klass = Faraday::Connection)
+    klass.new('http://localhost') { |f| f.adapter :test, stubs }
   end
 
   # The given transport options with +connection+ set, so the client sends
@@ -609,8 +645,7 @@ describe 'DefaultApiClientUnit' do
   it 'bhv_serialization_123 a multipart name with a carriage return line feed or NUL is refused and a quote is escaped' do
     require 'stringio'
     client = Petstore::Client::DefaultApiClient.new
-    io = StringIO.new('payload')
-    io.define_singleton_method(:path) { "a\r\nX-Injected: yes" }
+    io = NamedUpload.new('payload', "a\r\nX-Injected: yes")
     assert_raises(ArgumentError) do
       client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     end
@@ -623,8 +658,7 @@ describe 'DefaultApiClientUnit' do
   it 'bhv_serializationwire_043 multipart filename crlf rejected' do
     require 'stringio'
     client = Petstore::Client::DefaultApiClient.new
-    io = StringIO.new('payload')
-    io.define_singleton_method(:path) { "a\r\nX-Injected: yes" }
+    io = NamedUpload.new('payload', "a\r\nX-Injected: yes")
     assert_raises(ArgumentError) do
       client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     end
@@ -633,8 +667,7 @@ describe 'DefaultApiClientUnit' do
   it 'bhv_serializationwire_050 rejects multipart filename containing NUL' do
     require 'stringio'
     client = Petstore::Client::DefaultApiClient.new
-    io = StringIO.new('payload')
-    io.define_singleton_method(:path) { "a\0b.txt" }
+    io = NamedUpload.new('payload', "a\0b.txt")
     assert_raises(ArgumentError) do
       client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     end
@@ -655,8 +688,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new('payload')
-    io.define_singleton_method(:path) { 'a"b.txt' }
+    io = NamedUpload.new('payload', 'a"b.txt')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     _(captured_body.to_s).must_include 'filename="a\\"b.txt"'
@@ -697,8 +729,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new('payload')
-    io.define_singleton_method(:path) { '日本.pdf' }
+    io = NamedUpload.new('payload', '日本.pdf')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
@@ -715,8 +746,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new('payload')
-    io.define_singleton_method(:path) { '日本.pdf' }
+    io = NamedUpload.new('payload', '日本.pdf')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     body_str = captured_body.to_s.dup.force_encoding(Encoding::ASCII_8BIT)
@@ -918,8 +948,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new("\x89PNG\r\n".b)
-    io.define_singleton_method(:path) { 'pic.png' }
+    io = NamedUpload.new("\x89PNG\r\n".b, 'pic.png')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     _(captured_body.to_s).must_include 'Content-Type: image/png'
@@ -935,8 +964,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new("\x89PNG\r\n".b)
-    io.define_singleton_method(:path) { 'pic.png' }
+    io = NamedUpload.new("\x89PNG\r\n".b, 'pic.png')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     _(captured_body.to_s).must_include "Content-Disposition: form-data; name=\"file\"; filename=\"pic.png\"\r\nContent-Type: image/png\r\n\r\n"
@@ -952,8 +980,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new('PDF-bytes')
-    io.define_singleton_method(:path) { 'doc.pdf' }
+    io = NamedUpload.new('PDF-bytes', 'doc.pdf')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     _(captured_body.to_s).must_include 'Content-Type: application/pdf'
@@ -975,8 +1002,7 @@ describe 'DefaultApiClientUnit' do
         end
       end
       require 'stringio'
-      io = StringIO.new('bytes')
-      io.define_singleton_method(:path) { filename }
+      io = NamedUpload.new('bytes', filename)
       client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
       client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
       _(captured_body.to_s).must_include "Content-Type: #{mime}"
@@ -993,8 +1019,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new('bytes')
-    io.define_singleton_method(:path) { 'blob.xyzunknown' }
+    io = NamedUpload.new('bytes', 'blob.xyzunknown')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     _(captured_body.to_s).must_include 'Content-Type: application/octet-stream'
@@ -1010,8 +1035,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new('bytes')
-    io.define_singleton_method(:path) { 'blob.xyzunknown' }
+    io = NamedUpload.new('bytes', 'blob.xyzunknown')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     _(captured_body.to_s).must_include 'Content-Type: application/octet-stream'
@@ -1083,8 +1107,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new("\x89PNG\r\n".b)
-    io.define_singleton_method(:path) { 'PHOTO.PNG' }
+    io = NamedUpload.new("\x89PNG\r\n".b, 'PHOTO.PNG')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     _(captured_body.to_s).must_include 'Content-Type: image/png'
@@ -1100,8 +1123,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     require 'stringio'
-    io = StringIO.new('bytes')
-    io.define_singleton_method(:path) { 'anim.gif' }
+    io = NamedUpload.new('bytes', 'anim.gif')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'file' => io })
     _(captured_body.to_s).must_include 'Content-Type: image/gif'
@@ -1642,12 +1664,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     closes = [] # : Array[bool]
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.define_singleton_method(:build_connection) do
-      built = Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
-      built.define_singleton_method(:close) { closes << true }
-      built
-    end
+    client = ReleaseRecordingApiClient.new(single_attempt, closes: closes, stubs: stubs)
     client.send_request(:GET, 'http://localhost/echo', {}, nil)
     client.close
     _(closes.length).must_equal 1
@@ -1679,13 +1696,7 @@ describe 'DefaultApiClientUnit' do
 
   # A client whose own connection records how often it is closed.
   def client_counting_closes(closes)
-    client = Petstore::Client::DefaultApiClient.new(single_attempt)
-    client.define_singleton_method(:build_connection) do
-      built = super()
-      built.define_singleton_method(:close) { closes << true }
-      built
-    end
-    client
+    ReleaseRecordingApiClient.new(single_attempt, closes: closes)
   end
 
   it 'bhv_lifecycle_021 closing the client lets a running request finish' do
@@ -1740,9 +1751,7 @@ describe 'DefaultApiClientUnit' do
   it 'bhv_lifecycle_020 close never closes a caller supplied http client' do
     release = Queue.new
     port, thread = serve_when_released(release)
-    closes = [] # : Array[bool]
-    supplied = Faraday.new
-    supplied.define_singleton_method(:close) { closes << true }
+    supplied = RecordingCloseConnection.new
     client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(supplied).max_retries(0).build)
     request = Thread.new { client.send_request('GET', "http://127.0.0.1:#{port}/slow", {}, nil) }
     wait_until { client.instance_variable_get(:@in_flight) == 1 }
@@ -1752,7 +1761,7 @@ describe 'DefaultApiClientUnit' do
     _(request.value.status_code).must_equal 200
     client.close
 
-    _(closes).must_be_empty
+    _(supplied.closes).must_be_empty
     thread.join
   end
 
@@ -2576,7 +2585,6 @@ describe 'DefaultApiClientUnit' do
   def run_retry_probe(options: nil, verb: :get, headers: {}, body: nil, retry_headers: nil, random: nil,
                       call_max_retries: nil, call_timeout: nil, &respond)
     envs = []
-    delays = []
     # The request body as sent: the stub rewrites env.body with the response.
     @sent_bodies = []
     # One stub per possible attempt: the adapter consumes a stub per request.
@@ -2589,9 +2597,9 @@ describe 'DefaultApiClientUnit' do
         end
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), options || Petstore::Client::TransportOptions.builder.build))
-    client.define_singleton_method(:pause) { |seconds| delays << seconds }
-    client.define_singleton_method(:rand) { |*_args| random } unless random.nil?
+    client = SeamDefaultApiClient.new(with_connection(stub_connection(stubs), options || Petstore::Client::TransportOptions.builder.build),
+                                      jitter_sample: random)
+    delays = client.pauses
     outcome = nil
     outcome = begin
       client.send_request(verb, 'http://localhost/r', headers, body, retry_headers: retry_headers,
@@ -2655,8 +2663,7 @@ describe 'DefaultApiClientUnit' do
         end
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    client.define_singleton_method(:pause) { |_seconds| nil }
+    client = SeamDefaultApiClient.new(with_connection(stub_connection(stubs)))
     outcome = nil
     outcome = client.send_request(:QUERY, 'http://localhost/r', {}, 'q=1')
 
@@ -3032,11 +3039,11 @@ describe 'DefaultApiClientUnit' do
         end
       end
     end
-    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.max_retries(5).build))
-    client.define_singleton_method(:pause) do |_seconds|
-      waiting << true
-      sleep
-    end
+    client = SeamDefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.max_retries(5).build),
+                                      on_pause: lambda { |_seconds|
+                                        waiting << true
+                                        sleep
+                                      })
     caller_thread = nil
     caller_thread = Thread.new { client.send_request('GET', 'http://localhost/r', {}, nil) }
     waiting.pop
@@ -3382,19 +3389,17 @@ describe 'DefaultApiClientUnit' do
         [200, {}, 'done']
       end
     end
-    closes = []
-    conn = stub_connection(stubs)
-    conn.define_singleton_method(:close) { closes << true }
+    conn = stub_connection(stubs, RecordingCloseConnection)
     client = Petstore::Client::DefaultApiClient.new(with_connection(conn, single_attempt))
     worker = Thread.new { client.send_request(:GET, 'http://localhost/slow', {}, nil) }
     started.pop
     client.close
-    _(closes).must_be_empty
+    _(conn.closes).must_be_empty
 
     gate << true
     _(worker.value.status_code).must_equal 200
     client.close
-    _(closes.length).must_equal 1
+    _(conn.closes.length).must_equal 1
   end
 
   # ── Wire and transport surface (ruby-03) ──
@@ -3413,8 +3418,7 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    io = StringIO.new('payload')
-    io.define_singleton_method(:path) { 'x"y\\z.txt' }
+    io = NamedUpload.new('payload', 'x"y\\z.txt')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'a"b\\c' => io })
     body = captured_body.to_s.dup.force_encoding(Encoding::UTF_8)
@@ -3460,8 +3464,7 @@ describe 'DefaultApiClientUnit' do
         [200, {}, '{}']
       end
     end
-    io = StringIO.new(bytes.dup)
-    io.define_singleton_method(:path) { 'data.bin' }
+    io = NamedUpload.new(bytes.dup, 'data.bin')
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     client.send_request('POST', 'http://localhost/upload', {}, { 'data' => io })
     _(captured_body.to_s.b).must_include "filename=\"data.bin\"\r\nContent-Type: application/octet-stream\r\n\r\n".b + bytes + "\r\n".b
@@ -4077,11 +4080,9 @@ describe 'DefaultApiClientUnit' do
   end
 
   def uploading_client(follow_redirects: false)
-    client = Petstore::Client::DefaultApiClient.new(
+    SeamDefaultApiClient.new(
       Petstore::Client::TransportOptions.builder.follow_redirects(follow_redirects).build
     )
-    client.define_singleton_method(:pause) { |_seconds| nil }
-    client
   end
 
   def upload(client, server, source, path = '/items/blob')

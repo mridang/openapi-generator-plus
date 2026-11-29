@@ -1583,14 +1583,14 @@ describe Petstore::Client::DefaultApiClient do
   end
 
   describe 'injected Faraday connection' do
-    def injected_connection(seen)
+    def injected_connection(seen, klass = Faraday::Connection)
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.get('/ping') do |env|
           seen << env.request_headers
           [200, { 'content-type' => 'text/plain' }, 'pong']
         end
       end
-      Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
+      klass.new('http://localhost') { |f| f.adapter :test, stubs }
     end
 
     it 'bhv_lifecycle_042 a client built with a caller supplied HTTP transport sends its requests through it' do
@@ -1627,13 +1627,11 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     it 'bhv_lifecycle_045 closing the SDK client does not close an HTTP client or session the caller supplied' do
-      conn = injected_connection([])
-      closed = [] # : Array[bool]
-      conn.define_singleton_method(:close) { closed << true }
+      conn = injected_connection([], RecordingCloseConnection)
       client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(conn).build)
       client.send_request(:GET, 'http://localhost/ping', {}, nil)
       client.close
-      _(closed).must_be_empty
+      _(conn.closes).must_be_empty
     end
 
     it 'bhv_lifecycle_043 after close a new request fails with a closed client error and never reaches the network' do
@@ -1664,13 +1662,11 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     it 'bhv_lifecycle_009 closing a client never closes a transport the caller supplied' do
-      conn = injected_connection([])
-      closed = [] # : Array[bool]
-      conn.define_singleton_method(:close) { closed << true }
+      conn = injected_connection([], RecordingCloseConnection)
       client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(conn).build)
       client.send_request(:GET, 'http://localhost/ping', {}, nil)
       client.close
-      _(closed).must_be_empty
+      _(conn.closes).must_be_empty
     end
   end
 end

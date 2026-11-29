@@ -397,9 +397,10 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
         [200, { 'content-type' => 'application/json' }, { 'access_token' => 'tok' }.to_json]
       end
     end
-    transport = Petstore::Client::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' }).build
+    connection = Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs }
+    transport = Petstore::Client::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' })
+                                                .connection(connection).build
     client = Petstore::Client::DefaultApiClient.new(transport)
-    client.define_singleton_method(:build_connection) { Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs } }
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
@@ -936,25 +937,42 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   end
 end
 
+# The waits between device polls are recorded in +pauses+ and move a fake
+# monotonic clock forward instead of sleeping. A test includes it in a device
+# authenticator class.
+module FakeClockPolls
+  def pauses
+    @pauses ||= []
+  end
+
+  private
+
+  def pause(seconds)
+    pauses << seconds
+    @now = monotonic_now + seconds
+  end
+
+  def monotonic_now
+    @now ||= 0.0
+  end
+end
+
+class FakeClockDeviceAuthenticator < Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator
+  include FakeClockPolls
+end
+
 describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
   parallelize_me!
 
   # A device authenticator on +client+ whose pauses are recorded and advance a
   # fake monotonic clock instead of sleeping.
   def device_authenticator(client, scopes = %w[read write])
-    auth = Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator.new(
+    auth = FakeClockDeviceAuthenticator.new(
       'https://api.example.com', 'device_client', 'https://auth.example.com/device',
       'https://auth.example.com/token', scopes
     )
     auth.api_client = client
-    clock = [0.0]
-    pauses = []
-    auth.define_singleton_method(:monotonic_now) { clock[0] }
-    auth.define_singleton_method(:pause) do |seconds|
-      pauses << seconds
-      clock[0] = (clock[0] + seconds).to_f
-    end
-    [auth, pauses]
+    [auth, auth.pauses]
   end
 
   def device_authorization(expires_in: 600, interval: 5)
@@ -1075,9 +1093,9 @@ describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator d
                                    { status: 200, body: { 'device_code' => 'd', 'user_code' => 'u', 'verification_uri' => 'https://v', 'expires_in' => 600 } },
                                    { status: 200, body: { 'access_token' => 'device_tok', 'expires_in' => 3600 } }
                                  ])
-    auth = Petstore::Client::Auth::OAuth::DeviceAuthDeviceAuthorizationAuthenticator.new('https://api.example.com', 'wrapper_id')
+    wrapper = Class.new(Petstore::Client::Auth::OAuth::DeviceAuthDeviceAuthorizationAuthenticator) { include FakeClockPolls }
+    auth = wrapper.new('https://api.example.com', 'wrapper_id')
     auth.api_client = client
-    auth.define_singleton_method(:pause) { |_seconds| nil }
 
     authorization = auth.request_device_authorization
     _(client.last_url).must_equal 'https://auth.example.com/oauth/device'

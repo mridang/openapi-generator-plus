@@ -35,16 +35,22 @@ module Petstore::Client
   # +start+ and +finish+ run inline on the calling thread: they must not block.
   #
   # @example A hook that adds a header and times the call
+  #   class TimingObserver
+  #     def initialize(info, started)
+  #       @info = info
+  #       @started = started
+  #     end
+  #
+  #     def finish(outcome)
+  #       seconds = Process.clock_gettime(Process::CLOCK_MONOTONIC) - @started
+  #       puts "#{@info.operation_id} #{outcome.status_code} #{seconds}"
+  #     end
+  #   end
+  #
   #   class TimingHook
   #     def start(info, headers)
   #       headers['X-Client'] = 'billing'
-  #       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-  #       observer = Object.new
-  #       observer.define_singleton_method(:finish) do |outcome|
-  #         seconds = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
-  #         puts "#{info.operation_id} #{outcome.status_code} #{seconds}"
-  #       end
-  #       observer
+  #       TimingObserver.new(info, Process.clock_gettime(Process::CLOCK_MONOTONIC))
   #     end
   #   end
   module CallHook
@@ -56,21 +62,31 @@ module Petstore::Client
     # @param hooks [Array<#start>] the hooks to run, in order
     # @return [#start] one hook that runs them all
     def self.chain(*hooks)
-      chained = Object.new
-      chained.define_singleton_method(:start) do |info, headers|
-        observers = hooks.filter_map { |hook| hook.start(info, headers) }
-        reversed = observers.reverse
-        observer = Object.new
-        observer.define_singleton_method(:finish) do |outcome|
-          reversed.each do |each|
+      observer_class = Class.new do
+        def initialize(observers)
+          @observers = observers
+        end
+
+        def finish(outcome)
+          @observers.each do |each|
             each.finish(outcome)
           rescue StandardError
             nil
           end
         end
-        observer
       end
-      chained
+      chain_class = Class.new do
+        def initialize(hooks, observer_class)
+          @hooks = hooks
+          @observer_class = observer_class
+        end
+
+        def start(info, headers)
+          observers = @hooks.filter_map { |hook| hook.start(info, headers) }
+          @observer_class.new(observers.reverse)
+        end
+      end
+      chain_class.new(hooks, observer_class)
     end
   end
 end
