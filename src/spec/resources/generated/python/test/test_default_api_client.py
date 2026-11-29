@@ -141,11 +141,11 @@ class TestAmbientProxyEnvironmentIsIgnored:
         ],
     )
     def test_bhv_misc_271_with_no_proxy_configured_the_client_connects_directly_even_when_a_proxy_variable_is_set(
-        self, chasm_http_url: Any, monkeypatch: pytest.MonkeyPatch, variable: str
+        self, chasm_http_url: Any, environment: Any, variable: str
     ) -> None:
-        monkeypatch.delenv("NO_PROXY", raising=False)
-        monkeypatch.delenv("no_proxy", raising=False)
-        monkeypatch.setenv(variable, "http://127.0.0.1:1")
+        environment.unset("NO_PROXY")
+        environment.unset("no_proxy")
+        environment.set(variable, "http://127.0.0.1:1")
         client = DefaultApiClient(TransportOptions.builder().build())
 
         response = client.send_request("GET", chasm_http_url + "/test/echo", {}, None)

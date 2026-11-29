@@ -128,13 +128,7 @@ class OAuth2AuthorizationCodeAuthenticator(HttpAwareAuthenticator):
         # PKCE S256 challenge. 32 random bytes encode to a 43-character verifier;
         # it is kept for exchange_code().
         self._pkce_verifier = secrets.token_urlsafe(32)
-        params["code_challenge"] = (
-            base64.urlsafe_b64encode(
-                hashlib.sha256(self._pkce_verifier.encode("ascii")).digest()
-            )
-            .rstrip(b"=")
-            .decode("ascii")
-        )
+        params["code_challenge"] = self._pkce_challenge(self._pkce_verifier)
         params["code_challenge_method"] = "S256"
         # RFC 6749 §3.1: the authorization endpoint URI MAY already include
         # a query component. Use '&' as the separator when one is already
@@ -210,6 +204,15 @@ class OAuth2AuthorizationCodeAuthenticator(HttpAwareAuthenticator):
         }
         token = self._token_manager.get_access_token(self._refresh_url, params)
         return {"Authorization": f"Bearer {token}"}
+
+    @staticmethod
+    def _pkce_challenge(verifier: str) -> str:
+        """The S256 code challenge of a verifier: ``BASE64URL(SHA256(verifier))`` without padding."""
+        return (
+            base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest())
+            .rstrip(b"=")
+            .decode("ascii")
+        )
 
     def __repr__(self) -> str:
         """Redacts the client secret so it never leaks into logs or tracebacks.

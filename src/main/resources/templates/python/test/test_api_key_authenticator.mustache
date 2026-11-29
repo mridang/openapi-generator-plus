@@ -380,9 +380,9 @@ class TestApiKeyBehaviours:
         assert auth.get_auth_headers() == {'X-Custom-Key': 'k1'}
 
     def test_bhv_auth_007_an_authenticator_reads_only_the_environment_variables_it_is_told_to_read(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
-        monkeypatch.setenv('X_API_KEY', 'from-environment')
+        environment.set('X_API_KEY', 'from-environment')
 
         with pytest.raises(ValueError):
             ApiKeyAuthenticator(

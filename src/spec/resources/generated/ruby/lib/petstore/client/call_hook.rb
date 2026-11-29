@@ -35,19 +35,52 @@ module Petstore::Client
   # +start+ and +finish+ run inline on the calling thread: they must not block.
   #
   # @example A hook that adds a header and times the call
+  #   class TimingObserver
+  #     def initialize(info, started)
+  #       @info = info
+  #       @started = started
+  #     end
+  #
+  #     def finish(outcome)
+  #       seconds = Process.clock_gettime(Process::CLOCK_MONOTONIC) - @started
+  #       puts "#{@info.operation_id} #{outcome.status_code} #{seconds}"
+  #     end
+  #   end
+  #
   #   class TimingHook
   #     def start(info, headers)
   #       headers['X-Client'] = 'billing'
-  #       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-  #       observer = Object.new
-  #       observer.define_singleton_method(:finish) do |outcome|
-  #         seconds = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
-  #         puts "#{info.operation_id} #{outcome.status_code} #{seconds}"
-  #       end
-  #       observer
+  #       TimingObserver.new(info, Process.clock_gettime(Process::CLOCK_MONOTONIC))
   #     end
   #   end
   module CallHook
+    class ChainObserver
+      def initialize(observers)
+        @observers = observers
+      end
+
+      def finish(outcome)
+        @observers.each do |each|
+          each.finish(outcome)
+        rescue StandardError
+          nil
+        end
+      end
+    end
+
+    # The hook +chain+ returns: it starts each hook and wraps their observers.
+    class Chain
+      def initialize(hooks)
+        @hooks = hooks
+      end
+
+      def start(info, headers)
+        observers = @hooks.filter_map { |hook| hook.start(info, headers) }
+        ChainObserver.new(observers.reverse)
+      end
+    end
+    private_constant :ChainObserver, :Chain
+
     # A hook that starts +hooks+ in the order given and finishes their
     # observers in the reverse order. A hook that returns +nil+ from +start+
     # is skipped when finishing; an error raised by the +finish+ of one
@@ -56,21 +89,7 @@ module Petstore::Client
     # @param hooks [Array<#start>] the hooks to run, in order
     # @return [#start] one hook that runs them all
     def self.chain(*hooks)
-      chained = Object.new
-      chained.define_singleton_method(:start) do |info, headers|
-        observers = hooks.filter_map { |hook| hook.start(info, headers) }
-        reversed = observers.reverse
-        observer = Object.new
-        observer.define_singleton_method(:finish) do |outcome|
-          reversed.each do |each|
-            each.finish(outcome)
-          rescue StandardError
-            nil
-          end
-        end
-        observer
-      end
-      chained
+      Chain.new(hooks)
     end
   end
 end

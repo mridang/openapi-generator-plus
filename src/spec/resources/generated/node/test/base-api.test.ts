@@ -69,6 +69,13 @@ import type { Page } from "../src/paginator.js";
 import { PaginationError } from "../src/errors/pagination-error.js";
 import { Temporal } from "temporal-polyfill";
 
+/* A client that retries without waiting out the backoff, so a retried call takes no time. */
+class InstantRetryClient extends DefaultApiClient {
+  protected override pause(): Promise<void> {
+    return Promise.resolve();
+  }
+}
+
 class CapturingApiClient implements ApiClient {
   capturedUrl = "";
   capturedHeaders: Record<string, string> = {};
@@ -3940,22 +3947,6 @@ describe("BaseApi call hook", () => {
   }
 
   describe("through the default transport", () => {
-    let delays: number[];
-    beforeEach(() => {
-      delays = [];
-      jest.spyOn(globalThis, "setTimeout").mockImplementation(((
-        handler: () => void,
-        ms?: number,
-      ) => {
-        delays.push(ms ?? 0);
-        handler();
-        return 0 as unknown as NodeJS.Timeout;
-      }) as unknown as typeof setTimeout);
-    });
-    afterEach(() => {
-      jest.restoreAllMocks();
-    });
-
     /* A transport whose fetch plays the statuses in order, the last one repeating, and records every request. */
     function playing(...statuses: number[]): {
       client: DefaultApiClient;
@@ -3972,7 +3963,7 @@ describe("BaseApi call hook", () => {
         return new Response("{}", { status, headers: json });
       }) as unknown as typeof fetch;
       return {
-        client: new DefaultApiClient(
+        client: new InstantRetryClient(
           TransportOptions.builder().fetch(stub).build(),
         ),
         requests,
