@@ -735,6 +735,21 @@ describe('ObjectSerializer', () => {
     expect(fromNull!.retries).toBe(7);
   });
 
+  test('bhv serializationobject 850 a boolean array or object default applies to an absent property', () => {
+    const filled = ObjectSerializer.deserialize({}, Defaults);
+    expect(filled!.enabled).toBe(true);
+    expect(filled!.tags).toEqual(['alpha', 'beta']);
+    expect(filled!.limits).toEqual({ low: 1, high: 9 });
+
+    const given = ObjectSerializer.deserialize(
+      { enabled: false, tags: ['x'], limits: { mid: 5 } },
+      Defaults,
+    );
+    expect(given!.enabled).toBe(false);
+    expect(given!.tags).toEqual(['x']);
+    expect(given!.limits).toEqual({ mid: 5 });
+  });
+
   test('bhv serializationobject 068 deserializes a self referential model preserving nesting', () => {
     // recursive-self-ref: TreeNode.child is a $ref back to TreeNode. The
     // nested child object on the wire must decode into a TreeNode instance,

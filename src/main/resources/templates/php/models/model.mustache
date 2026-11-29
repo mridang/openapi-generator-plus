@@ -645,7 +645,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
 {{/required}}
 {{^required}}
-     * @var {{>phpdoc_type}}|null
+     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
 {{/required}}
 {{/isArray}}
 {{#isMap}}
@@ -653,7 +653,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
 {{/required}}
 {{^required}}
-     * @var {{>phpdoc_type}}|null
+     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
 {{/required}}
 {{/isMap}}
 {{/isContainer}}
@@ -703,7 +703,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
 {{/required}}
 {{^required}}
-     * @var {{>phpdoc_type}}|null
+     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
 {{/required}}
 {{/isArray}}
 {{#isMap}}
@@ -711,7 +711,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
 {{/required}}
 {{^required}}
-     * @var {{>phpdoc_type}}|null
+     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
 {{/required}}
 {{/isMap}}
 {{#isReadOnly}}
@@ -733,7 +733,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
 {{/required}}
 {{^required}}
-     * @var {{>phpdoc_type}}|null
+     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
 {{/required}}
 {{/isArray}}
 {{#isMap}}
@@ -741,7 +741,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}
 {{/required}}
 {{^required}}
-     * @var {{>phpdoc_type}}|null
+     * @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}}
 {{/required}}
 {{/isMap}}
      * @deprecated This property is deprecated.
@@ -753,7 +753,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
     /** @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}} */
 {{/required}}
 {{^required}}
-    /** @var {{>phpdoc_type}}|null */
+    /** @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}} */
 {{/required}}
 {{/isArray}}
 {{#isMap}}
@@ -761,7 +761,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
     /** @var {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}} */
 {{/required}}
 {{^required}}
-    /** @var {{>phpdoc_type}}|null */
+    /** @var {{>phpdoc_type}}{{^defaultValue}}|null{{/defaultValue}} */
 {{/required}}
 {{/isMap}}
 {{/deprecated}}

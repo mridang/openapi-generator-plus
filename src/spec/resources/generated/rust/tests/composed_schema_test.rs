@@ -1442,6 +1442,33 @@ fn test_bhv_serializationobject_025_applies_defaults_only_for_absent_fields_pres
 }
 
 #[test]
+fn test_bhv_serializationobject_850_a_boolean_array_or_object_default_applies_to_an_absent_property(
+) {
+    let filled: Defaults = serde_json::from_str("{}").expect("failed to deserialize Defaults");
+    assert_eq!(Some(true), filled.enabled);
+    assert_eq!(
+        Some(vec![String::from("alpha"), String::from("beta")]),
+        filled.tags
+    );
+    assert_eq!(
+        Some(std::collections::HashMap::from([
+            (String::from("low"), 1),
+            (String::from("high"), 9)
+        ])),
+        filled.limits
+    );
+    let given: Defaults =
+        serde_json::from_str(r#"{"enabled":false,"tags":["x"],"limits":{"mid":5}}"#)
+            .expect("failed to deserialize Defaults");
+    assert_eq!(Some(false), given.enabled);
+    assert_eq!(Some(vec![String::from("x")]), given.tags);
+    assert_eq!(
+        Some(std::collections::HashMap::from([(String::from("mid"), 5)])),
+        given.limits
+    );
+}
+
+#[test]
 fn test_bhv_serializationobject_029_building_a_model_never_validates_the_values_it_is_given() {
     let order = Order {
         quantity: Some(-1),

@@ -1308,6 +1308,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             /* A BigDecimal is an object and PHP allows no static call in a default. */
             return null;
         }
+        if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
+            return toContainerDefaultValue(unaliased);
+        }
         if (ModelUtils.isBooleanSchema(unaliased)
                 || ModelUtils.isNumberSchema(unaliased)
                 || ModelUtils.isIntegerSchema(unaliased)) {
@@ -1321,6 +1324,33 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     .orElse(null);
         }
         return null;
+    }
+
+    /**
+     * Writes an array default as a {@code new} expression, which PHP allows in a parameter
+     * default (D225); a set is a {@code \Ds\Set}, any other array a {@code \Ds\Vector}.
+     */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        final String type = Boolean.TRUE.equals(schema.getUniqueItems())
+                ? "\\Ds\\Set" : "\\Ds\\Vector";
+        return "new " + type + "([" + String.join(", ", elements) + "])";
+    }
+
+    /** Writes a map default as a {@code new \Ds\Map} expression (D225). */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(entry.getKey() + " => " + entry.getValue());
+        }
+        return "new \\Ds\\Map([" + String.join(", ", pairs) + "])";
     }
 
     /** {@inheritDoc} */

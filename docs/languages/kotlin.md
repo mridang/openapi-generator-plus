@@ -176,6 +176,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 ## Known limits
 
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
+- An array or object `default` is applied when the key is absent only when its elements are strings, numbers or booleans (D225); a default whose elements are enums, dates or models is left out and the property starts unset.
 - A JSON, text, form or multipart request body and a JSON, text or form response body are held in memory. A raw binary request body (`BodySource`), a binary response (`ByteStream`), JSON Lines and server-sent events are streamed.
 - Date, time and decimal types are `java.time` and `java.math` types, so the generated code compiles only for the JVM target even though the project uses the Multiplatform plugin.
 - When no proxy is configured, the Ktor CIO engine asks the JVM's default `ProxySelector`, so `http.proxyHost` and the system proxy settings apply. Set your own `ProxySelector` to override this.

@@ -8,9 +8,9 @@
 from __future__ import annotations
 
 from pydantic import ConfigDict, Field, SerializationInfo, model_serializer
-from pydantic import StrictInt, StrictStr
+from pydantic import StrictBool, StrictInt, StrictStr
 from petstore_client._types import ApiModel, hash_model
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional
 from decimal import Decimal
 from enum import Enum
 
@@ -49,6 +49,13 @@ class Defaults(ApiModel):
     scale: Optional[LaxFloat] = Field(default=0.25, alias="scale")
     weight: Optional[LaxFloat] = Field(default=2, alias="weight")
     ceiling: Optional[StrictInt] = Field(default=9000000000, alias="ceiling")
+    enabled: Optional[StrictBool] = Field(default=True, alias="enabled")
+    tags: Optional[List[StrictStr]] = Field(
+        default_factory=lambda: ["alpha", "beta"], alias="tags"
+    )
+    limits: Optional[Dict[str, StrictInt]] = Field(
+        default_factory=lambda: {"low": 1, "high": 9}, alias="limits"
+    )
 
     @model_serializer(mode="wrap")
     def _write_required_nullable(

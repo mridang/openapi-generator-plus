@@ -731,6 +731,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (resolved.getDefault() == null) {
             return null;
         }
+        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
+            return toContainerDefaultValue(resolved);
+        }
         // String enum: emit the wire value; fixEnumDefaultValue rewrites it to
         // the typed member (e.g. DefaultsModeEnum.Medium) afterwards.
         if (ModelUtils.isStringSchema(resolved)
@@ -749,6 +752,29 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             return resolved.getDefault().toString();
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        final String literal = "[" + String.join(", ", elements) + "]";
+        return Boolean.TRUE.equals(schema.getUniqueItems()) ? "new Set(" + literal + ")" : literal;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(entry.getKey() + ": " + entry.getValue());
+        }
+        return "{ " + String.join(", ", pairs) + " }";
     }
 
     /**

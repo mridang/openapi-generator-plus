@@ -102,6 +102,15 @@ public record Defaults
     [JsonPropertyName("ceiling")]
     public long? Ceiling { get; init; } = 9000000000;
 
+    [JsonPropertyName("enabled")]
+    public bool? Enabled { get; init; } = true;
+
+    [JsonPropertyName("tags")]
+    public List<string>? Tags { get; init; } = ["alpha", "beta"];
+
+    [JsonPropertyName("limits")]
+    public Dictionary<string, int>? Limits { get; init; } = new() { ["low"] = 1, ["high"] = 9 };
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Defaults? other)
     {
@@ -117,6 +126,15 @@ public record Defaults
                     && EqualityComparer<float?>.Default.Equals(this.Scale, other.Scale)
                     && EqualityComparer<double?>.Default.Equals(this.Weight, other.Weight)
                     && EqualityComparer<long?>.Default.Equals(this.Ceiling, other.Ceiling)
+                    && EqualityComparer<bool?>.Default.Equals(this.Enabled, other.Enabled)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Tags,
+                        other.Tags
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Limits,
+                        other.Limits
+                    )
             );
     }
 
@@ -132,6 +150,9 @@ public record Defaults
         hash.Add(this.Scale);
         hash.Add(this.Weight);
         hash.Add(this.Ceiling);
+        hash.Add(this.Enabled);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Tags));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Limits));
         return hash.ToHashCode();
     }
 
@@ -154,6 +175,11 @@ public record Defaults
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
         sb.Append(", Ceiling=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ceiling));
+        sb.Append(", Enabled=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Enabled));
+        sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
+        sb.Append(", Limits=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
         sb.Append('}');
         return sb.ToString();
     }

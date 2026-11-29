@@ -1458,6 +1458,9 @@ PetstoreClient.Models.Defaults: protected virtual bool PrintMembers(System.Text.
 PetstoreClient.Models.Defaults: public .ctor()
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Defaults.ModeEnum? Mode { get; init; }
 PetstoreClient.Models.Defaults: public PetstoreClient.Models.Swatch? Swatch { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.Dictionary<string, int>? Limits { get; init; }
+PetstoreClient.Models.Defaults: public System.Collections.Generic.List<string>? Tags { get; init; }
+PetstoreClient.Models.Defaults: public bool? Enabled { get; init; }
 PetstoreClient.Models.Defaults: public decimal? Ratio { get; init; }
 PetstoreClient.Models.Defaults: public double? Weight { get; init; }
 PetstoreClient.Models.Defaults: public float? Scale { get; init; }

@@ -54,6 +54,14 @@ Every model in the specification is round-tripped by the generated test suite (D
 
 Decision D222: a nullable property that has a schema default is written as an explicit `null` when it holds null, so the server and the SDK itself read it back as null rather than as the default. A nullable property with no default is still left out when it is null.
 
+## Does a property missing from a response get its schema default?
+
+Decision D225: yes, in all twelve SDKs and for every type. An optional property that has a schema `default` and is absent from the payload decodes to that default, whether it is a string, a number, a boolean, an array or an object; a `null` present on the wire stays null. An array or object default applies when its elements are strings, numbers or booleans.
+
+## Can I switch generated behaviour on and off with feature flags, as ogen does?
+
+Decision D226: no. Every SDK has one fixed shape, and the generator options each language page lists are the only switches. A flag would double the tests and goldens of every language.
+
 ## Can I generate only some of the operations?
 
 Yes. Pass the normaliser rule `FILTER` with `operationId`, `tag`, `method` or `path` values, and the other operations are dropped before any code is written: `--openapi-normalizer "FILTER=operationId:addPet|getPetById ; tag:store"`. The repository's `FILTER_TAGS`, `FILTER_METHODS` and `FILTER_PATHS` rules do the same job. The generator has no option of its own for this (D230).

@@ -736,6 +736,12 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             /* A Decimal has no const constructor, so it cannot be a default of the const model. */
             return null;
         }
+        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
+            /* The model is const, so a container default is a const literal (D225); the
+             * nested literals are const through the outer one. */
+            final String literal = toContainerDefaultValue(resolved);
+            return literal == null ? null : "const " + literal;
+        }
         if (ModelUtils.isIntegerSchema(resolved)
                 || ModelUtils.isNumberSchema(resolved)
                 || ModelUtils.isBooleanSchema(resolved)) {
@@ -748,6 +754,31 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        final String body = String.join(", ", elements);
+        return Boolean.TRUE.equals(schema.getUniqueItems())
+                ? "<" + itemType + ">{" + body + "}"
+                : "<" + itemType + ">[" + body + "]";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(entry.getKey() + ": " + entry.getValue());
+        }
+        return "<String, " + valueType + ">{" + String.join(", ", pairs) + "}";
     }
 
     /**

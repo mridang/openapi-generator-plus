@@ -912,6 +912,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
+            return toContainerDefaultValue(resolved);
+        }
         if (resolved.getDefault() != null) {
             // An enum field's wire default ("medium") must become its atom
             // form (:"medium") so an absent property yields the same typed
@@ -941,6 +944,29 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        final String list = "[" + String.join(", ", elements) + "]";
+        return Boolean.TRUE.equals(schema.getUniqueItems()) ? "MapSet.new(" + list + ")" : list;
+    }
+
+    /** Writes a map default with string keys, as a decoded map has (D225). */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(entry.getKey() + " => " + entry.getValue());
+        }
+        return "%{" + String.join(", ", pairs) + "}";
     }
 
     /** {@inheritDoc} */

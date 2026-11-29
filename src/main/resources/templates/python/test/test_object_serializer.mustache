@@ -1556,6 +1556,23 @@ class TestDeserialize:
         assert preserved.label is None
         assert preserved.retries == 7
 
+    def test_bhv_serializationobject_850_a_boolean_array_or_object_default_applies_to_an_absent_property(self) -> None:
+        from {{packageName}}.models.defaults import Defaults
+
+        filled = ObjectSerializer().deserialize('{}', 'Defaults')
+        assert isinstance(filled, Defaults)
+        assert filled.enabled is True
+        assert filled.tags == ['alpha', 'beta']
+        assert filled.limits == {'low': 1, 'high': 9}
+
+        given = ObjectSerializer().deserialize(
+            '{"enabled":false,"tags":["x"],"limits":{"mid":5}}', 'Defaults'
+        )
+        assert isinstance(given, Defaults)
+        assert given.enabled is False
+        assert given.tags == ['x']
+        assert given.limits == {'mid': 5}
+
     def test_bhv_serialization_066_a_null_is_kept_only_where_a_property_is_declared_nullable_and_a_value_decodes_as_given(self) -> None:
         from {{packageName}}.models.defaults import Defaults
 

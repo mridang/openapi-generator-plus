@@ -31,6 +31,9 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
   public let scale: Float?
   public let weight: Double?
   public let ceiling: Int64?
+  public let enabled: Bool?
+  public let tags: [String]?
+  public let limits: [String: Int]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case retries = "retries"
@@ -42,6 +45,9 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     case scale = "scale"
     case weight = "weight"
     case ceiling = "ceiling"
+    case enabled = "enabled"
+    case tags = "tags"
+    case limits = "limits"
   }
 
   /// Creates a new Defaults instance.
@@ -50,7 +56,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     label: String? = "untitled",
     greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b",
     swatch: Swatch? = Swatch(rawValue: "green"), ratio: Double? = 1.5, scale: Float? = 0.25,
-    weight: Double? = 2, ceiling: Int64? = 9_000_000_000
+    weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true,
+    tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9]
   ) {
     self.retries = retries
     self.mode = mode
@@ -61,6 +68,9 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     self.scale = scale
     self.weight = weight
     self.ceiling = ceiling
+    self.enabled = enabled
+    self.tags = tags
+    self.limits = limits
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -69,13 +79,15 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
   public func copy(
     retries: Int?? = .none, mode: DefaultsModeEnum?? = .none, label: String?? = .none,
     greeting: String?? = .none, swatch: Swatch?? = .none, ratio: Double?? = .none,
-    scale: Float?? = .none, weight: Double?? = .none, ceiling: Int64?? = .none
+    scale: Float?? = .none, weight: Double?? = .none, ceiling: Int64?? = .none,
+    enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none
   ) -> Defaults {
     return Defaults(
       retries: retries ?? self.retries, mode: mode ?? self.mode, label: label ?? self.label,
       greeting: greeting ?? self.greeting, swatch: swatch ?? self.swatch,
       ratio: ratio ?? self.ratio, scale: scale ?? self.scale, weight: weight ?? self.weight,
-      ceiling: ceiling ?? self.ceiling)
+      ceiling: ceiling ?? self.ceiling, enabled: enabled ?? self.enabled, tags: tags ?? self.tags,
+      limits: limits ?? self.limits)
   }
 
   /// Decodes this instance from the given decoder.
@@ -127,6 +139,18 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       container.contains(.ceiling)
       ? try container.decodeIfPresent(Int64.self, forKey: .ceiling)
       : 9_000_000_000
+    self.enabled =
+      container.contains(.enabled)
+      ? try container.decodeIfPresent(Bool.self, forKey: .enabled)
+      : true
+    self.tags =
+      container.contains(.tags)
+      ? try container.decodeIfPresent([String].self, forKey: .tags)
+      : ["alpha", "beta"]
+    self.limits =
+      container.contains(.limits)
+      ? try container.decodeIfPresent([String: Int].self, forKey: .limits)
+      : ["low": 1, "high": 9]
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -146,5 +170,8 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(scale), forKey: .scale)
     try container.encodeIfPresent(ObjectSerializer.ordered(weight), forKey: .weight)
     try container.encodeIfPresent(ObjectSerializer.ordered(ceiling), forKey: .ceiling)
+    try container.encodeIfPresent(ObjectSerializer.ordered(enabled), forKey: .enabled)
+    try container.encodeIfPresent(ObjectSerializer.ordered(tags), forKey: .tags)
+    try container.encodeIfPresent(ObjectSerializer.ordered(limits), forKey: .limits)
   }
 }

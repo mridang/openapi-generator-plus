@@ -1146,6 +1146,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
+            return toContainerDefaultValue(resolved);
+        }
         if (ModelUtils.isIntegerSchema(resolved)
                 || ModelUtils.isNumberSchema(resolved)
                 || ModelUtils.isBooleanSchema(resolved)) {
@@ -1163,6 +1166,32 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
         }
         return null;
+    }
+
+    /**
+     * Writes an array default as a frozen literal: dry-types shares a default value between
+     * instances, so it must not be mutable (D225).
+     */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        final String open = Boolean.TRUE.equals(schema.getUniqueItems()) ? "Set[" : "[";
+        return open + String.join(", ", elements) + "].freeze";
+    }
+
+    /** Writes a map default as a frozen hash with string keys, as a decoded map has (D225). */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(entry.getKey() + " => " + entry.getValue());
+        }
+        return "{ " + String.join(", ", pairs) + " }.freeze";
     }
 
     /**

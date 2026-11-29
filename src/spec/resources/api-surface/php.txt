@@ -1419,22 +1419,28 @@ PetstoreClient\Models\Counters::public readonly ?string $label
 PetstoreClient\Models\Counters::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,int>]
 PetstoreClient\Models\Defaults::protected const INT32_PROPERTIES = [ 0 => 'retries']
 PetstoreClient\Models\Defaults::protected const REQUIRED_NULLABLE_PROPERTIES = [ 0 => 'label']
-PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, PetstoreClient\Models\DefaultsModeEnum $mode = PetstoreClient\Models\DefaultsModeEnum::MEDIUM, ?string $label = 'untitled', string $greeting = 'it\'s "quoted" \\ back slash next $USD #{x} a*/b', ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN, float $ratio = 1.5, float $scale = 0.25, float $weight = 2.0, int $ceiling = 9000000000)
+PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, PetstoreClient\Models\DefaultsModeEnum $mode = PetstoreClient\Models\DefaultsModeEnum::MEDIUM, ?string $label = 'untitled', string $greeting = 'it\'s "quoted" \\ back slash next $USD #{x} a*/b', ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN, float $ratio = 1.5, float $scale = 0.25, float $weight = 2.0, int $ceiling = 9000000000, bool $enabled = true, Ds\Vector $tags = new Ds\Vector, Ds\Map $limits = new Ds\Map) [doc $tags: Ds\Vector<string>; $limits: Ds\Map<string,int>]
 PetstoreClient\Models\Defaults::public function __toString(): string
 PetstoreClient\Models\Defaults::public function equals(mixed $other): bool
 PetstoreClient\Models\Defaults::public function hash(): mixed
 PetstoreClient\Models\Defaults::public function withCeiling(int $ceiling): PetstoreClient\Models\Defaults
+PetstoreClient\Models\Defaults::public function withEnabled(bool $enabled): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withGreeting(string $greeting): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withLabel(?string $label): PetstoreClient\Models\Defaults
+PetstoreClient\Models\Defaults::public function withLimits(Ds\Map $limits): PetstoreClient\Models\Defaults [doc $limits: Ds\Map<string,int>]
 PetstoreClient\Models\Defaults::public function withMode(PetstoreClient\Models\DefaultsModeEnum $mode): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withRatio(float $ratio): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withRetries(int $retries): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withScale(float $scale): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public function withSwatch(?PetstoreClient\Models\Swatch $swatch): PetstoreClient\Models\Defaults
+PetstoreClient\Models\Defaults::public function withTags(Ds\Vector $tags): PetstoreClient\Models\Defaults [doc $tags: Ds\Vector<string>]
 PetstoreClient\Models\Defaults::public function withWeight(float $weight): PetstoreClient\Models\Defaults
 PetstoreClient\Models\Defaults::public readonly ?PetstoreClient\Models\Swatch $swatch
 PetstoreClient\Models\Defaults::public readonly ?string $label
+PetstoreClient\Models\Defaults::public readonly Ds\Map $limits [doc Ds\Map<string,int>]
+PetstoreClient\Models\Defaults::public readonly Ds\Vector $tags [doc Ds\Vector<string>]
 PetstoreClient\Models\Defaults::public readonly PetstoreClient\Models\DefaultsModeEnum $mode
+PetstoreClient\Models\Defaults::public readonly bool $enabled
 PetstoreClient\Models\Defaults::public readonly float $ratio
 PetstoreClient\Models\Defaults::public readonly float $scale
 PetstoreClient\Models\Defaults::public readonly float $weight

@@ -16,6 +16,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import java.math.BigDecimal
+import kotlin.collections.List
+import kotlin.collections.Map
 
 @Serializable
 data class Defaults(
@@ -70,6 +72,22 @@ data class Defaults(
     @SerialName("ceiling")
     @Serializable(with = com.example.petstore.StrictLongSerializer::class)
     val ceiling: Long? = 9000000000L,
+    /**
+     * The `enabled` property.
+     */
+    @SerialName("enabled")
+    @Serializable(with = com.example.petstore.StrictBooleanSerializer::class)
+    val enabled: Boolean? = true,
+    /**
+     * The `tags` property.
+     */
+    @SerialName("tags")
+    val tags: List<String>? = listOf("alpha", "beta"),
+    /**
+     * The `limits` property.
+     */
+    @SerialName("limits")
+    val limits: Map<String, Int>? = mapOf("low" to 1, "high" to 9),
 ) {
     @Serializable
     enum class ModeEnum(
@@ -121,6 +139,9 @@ data class Defaults(
         if (scale != other.scale) return false
         if (weight != other.weight) return false
         if (ceiling != other.ceiling) return false
+        if (enabled != other.enabled) return false
+        if (tags != other.tags) return false
+        if (limits != other.limits) return false
         return true
     }
 
@@ -135,6 +156,9 @@ data class Defaults(
         result = 31 * result + (scale?.hashCode() ?: 0)
         result = 31 * result + (weight?.hashCode() ?: 0)
         result = 31 * result + (ceiling?.hashCode() ?: 0)
+        result = 31 * result + (enabled?.hashCode() ?: 0)
+        result = 31 * result + (tags?.hashCode() ?: 0)
+        result = 31 * result + (limits?.hashCode() ?: 0)
         return result
     }
 
@@ -155,6 +179,9 @@ data class Defaults(
             "scale=" + renderForToString(scale),
             "weight=" + renderForToString(weight),
             "ceiling=" + renderForToString(ceiling),
+            "enabled=" + renderForToString(enabled),
+            "tags=" + renderForToString(tags),
+            "limits=" + renderForToString(limits),
         ).joinToString(", ", "Defaults(", ")")
 
     private fun renderForToString(value: Any?): String =

@@ -869,6 +869,24 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @DisplayName("bhvSerializationobject850 a boolean array or object default applies to an absent property")
+        fun booleanArrayAndObjectDefaultsApplyWhenAbsent() {
+            val filled = serializer.deserialize<{{modelPackage}}.Defaults>("{}")
+            assertNotNull(filled)
+            assertEquals(true, filled!!.enabled)
+            assertEquals(listOf("alpha", "beta"), filled.tags)
+            assertEquals(mapOf("low" to 1, "high" to 9), filled.limits)
+
+            val given = serializer.deserialize<{{modelPackage}}.Defaults>(
+                "{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5}}",
+            )
+            assertNotNull(given)
+            assertEquals(false, given!!.enabled)
+            assertEquals(listOf("x"), given.tags)
+            assertEquals(mapOf("mid" to 5), given.limits)
+        }
+
+        @Test
         @DisplayName("bhvSerializationobject001 a reference property with a sibling default starts at that default")
         fun refSiblingDefaultAppliesOnConstructionAndDecode() {
             // StockItem.availability is a $ref to the Availability enum with

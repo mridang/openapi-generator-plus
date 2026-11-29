@@ -776,6 +776,22 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 **Consequences.** Node.js types an optional nullable property as `T | null`, like every other nullable, so a caller sets null without a cast. A Go model built as a struct literal instead of with its `New` function has a nil pointer there and writes it as null. Test: `serialization851` in all twelve.
 
+## D225: An absent optional property decodes to its schema default, whatever its type
+
+**Context.** The ogen comparison (#131) and the owner's parity decisions (#173) left one item open: enum and scalar defaults were applied on decode, but a `default` on a boolean, array or object property was dropped, so the property decoded as unset: no SDK wrote a literal for an array or object default, and the petstore had no boolean default to show it.
+
+**Decision.** In all twelve SDKs an optional property that has a schema `default` and is absent from the payload decodes to that default, for strings, numbers, booleans, arrays and objects alike, through the same mechanism that already filled enum and scalar defaults (owner decision of 2026-11-30): the default is the property's initial value, and a decode that leaves the key out keeps it. An array default is written as a literal of the language's list (a set when `uniqueItems` is true) and an object default, a `type: object` with typed `additionalProperties`, as a literal of its map, each element rendered as a scalar default of its type is (`AbstractBetterCodegen.toContainerDefaultValue`). A key present on the wire wins, and a `null` present on the wire stays null (D222). Encoding is unchanged: a model holding its default writes it like any other value.
+
+**Consequences.** The leaves of an array or object default must be strings, numbers or booleans; a default whose elements are enums, dates or models is not rendered and the property starts unset, as before. PHP builds the default with `new \Ds\Vector`, `new \Ds\Set` or `new \Ds\Map` in the constructor (allowed in a parameter default since PHP 8.1), Ruby freezes it because dry-types shares a default between instances, Dart writes it `const` because its models are, and Python builds it with a `default_factory`. Test: `serializationobject850` in all twelve.
+
+## D226: No feature flags or generator configuration file
+
+**Context.** ogen turns optional behaviour on and off with sixteen feature flags and an `ogen.yml` file, and #173 asked whether to offer the same.
+
+**Decision.** Declined (owner decision of 2026-11-30). The generator keeps the options it already has (the `--additional-properties` switches each language page lists), and the generated code carries no feature flag: every SDK has one fixed shape, so a behaviour such as applying defaults on decode (D225) is always on. A flag doubles the test matrix and the goldens for every language, and the options already cover what a caller needs to choose.
+
+**Consequences.** A request for a feature flag is answered by this decision; a behaviour that needs to be optional for callers becomes a runtime configuration option of the SDK, held the same in all twelve, not a generation switch.
+
 ## D230: Operations are filtered by the normaliser, not by a generator option
 
 **Context.** Users ask how to generate an SDK for part of an API, and the answer is spread over the normaliser rules and the upstream documentation. The generator has no option of its own for choosing operations, and none is needed.
@@ -841,6 +857,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 * **Proxy settings on Swift for Linux.** `URLSession` in swift-corelibs-foundation does not implement the proxy dictionary, so the Swift client raises a `ConfigurationError` instead of ignoring the setting. Supporting it would mean replacing the transport.
 * **Ambient proxy settings.** The SDKs use only the proxy you pass in the transport options and ignore proxy environment variables, with one exception: the Kotlin client runs on the Ktor CIO engine, which falls back to the JVM proxy selector (`http.proxyHost` and the system proxy) and cannot be told not to. This is the one settled difference in the proxy behaviour.
 * **A `LICENSE`, a `CHANGELOG.md`, CI workflows, pre-commit hooks and a devcontainer in a generated SDK.** The generator does not know which licence text you want or what changed since the last run, and the CI setup belongs to the project that publishes the SDK. Add them in your release pipeline.
+* **Feature flags and a generator configuration file (D226).** Every SDK has one fixed shape; the generator options each language page lists are the only switches, and the generated code has no flag.
 * **`typeMappings` and `importMappings` (D221).** A type supplied in place of a schema cannot be tested or kept the same in all twelve SDKs; the generator warns when either option is set.
 * **Client-side `dependentRequired` and `dependentSchemas`.** No mainstream client generator checks them and the server is the authority. Use a JSON Schema validator if you need it.
 * **HTTP/2 and chunked transfer encoding.** The libraries underneath choose the protocol version and reassemble chunks themselves, and the caller sees the same bytes either way, so there is nothing for the SDK to set.

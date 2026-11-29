@@ -775,6 +775,20 @@ test('bhv serializationobject 025 applies defaults only for absent fields preser
     expect($defaults->label)->toBe('untitled');
 });
 
+test('bhv serializationobject 850 a boolean array or object default applies to an absent property', function (): void {
+    $filled = ObjectSerializer::deserialize('{}', Defaults::class);
+    \assert($filled instanceof Defaults);
+    expect($filled->enabled)->toBeTrue();
+    expect($filled->tags->toArray())->toBe(['alpha', 'beta']);
+    expect($filled->limits->toArray())->toBe(['low' => 1, 'high' => 9]);
+
+    $given = ObjectSerializer::deserialize('{"enabled":false,"tags":["x"],"limits":{"mid":5}}', Defaults::class);
+    \assert($given instanceof Defaults);
+    expect($given->enabled)->toBeFalse();
+    expect($given->tags->toArray())->toBe(['x']);
+    expect($given->limits->toArray())->toBe(['mid' => 5]);
+});
+
 test('bhv misc 122 a schema string default is applied as the exact literal quotes and template text included', function (): void {
     /** @var Defaults $defaults */
     $defaults = ObjectSerializer::deserialize('{}', Defaults::class);

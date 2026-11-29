@@ -12,6 +12,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 
 /** Defaults. */
@@ -118,6 +120,21 @@ public class Defaults {
   @Nullable
   public final Long ceiling;
 
+  /** The {@code enabled} property. */
+  @JsonProperty("enabled")
+  @Nullable
+  public final Boolean enabled;
+
+  /** The {@code tags} property. */
+  @JsonProperty("tags")
+  @Nullable
+  public final List<String> tags;
+
+  /** The {@code limits} property. */
+  @JsonProperty("limits")
+  @Nullable
+  public final Map<String, Integer> limits;
+
   /** Creates an instance with every property at its default. */
   public Defaults() {
     this(new Builder());
@@ -137,6 +154,15 @@ public class Defaults {
     this.scale = builder.scale;
     this.weight = builder.weight;
     this.ceiling = builder.ceiling;
+    this.enabled = builder.enabled;
+    this.tags =
+        builder.tags == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.tags));
+    this.limits =
+        builder.limits == null
+            ? null
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.limits));
   }
 
   /**
@@ -165,6 +191,9 @@ public class Defaults {
     builder.scale = this.scale;
     builder.weight = this.weight;
     builder.ceiling = this.ceiling;
+    builder.enabled = this.enabled;
+    builder.tags = this.tags;
+    builder.limits = this.limits;
     return builder;
   }
 
@@ -186,6 +215,15 @@ public class Defaults {
     @Nullable private Float scale = 0.25F;
     @Nullable private Double weight = 2D;
     @Nullable private Long ceiling = 9000000000L;
+    @Nullable private Boolean enabled = true;
+
+    @Nullable
+    private List<String> tags = new java.util.ArrayList<>(java.util.List.of("alpha", "beta"));
+
+    @Nullable
+    private Map<String, Integer> limits =
+        new java.util.HashMap<>(
+            java.util.Map.ofEntries(java.util.Map.entry("low", 1), java.util.Map.entry("high", 9)));
 
     private Builder() {}
 
@@ -297,6 +335,48 @@ public class Defaults {
       return this;
     }
 
+    /**
+     * Sets the "enabled" property.
+     *
+     * @param enabled the new value
+     * @return this builder
+     */
+    @JsonProperty("enabled")
+    public Builder enabled(@Nullable Boolean enabled) {
+      this.enabled = enabled;
+      return this;
+    }
+
+    /**
+     * Sets the "tags" property.
+     *
+     * @param tags the new value
+     * @return this builder
+     */
+    @JsonProperty("tags")
+    public Builder tags(@Nullable List<String> tags) {
+      this.tags =
+          tags == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(tags));
+      return this;
+    }
+
+    /**
+     * Sets the "limits" property.
+     *
+     * @param limits the new value
+     * @return this builder
+     */
+    @JsonProperty("limits")
+    public Builder limits(@Nullable Map<String, Integer> limits) {
+      this.limits =
+          limits == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(limits));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -333,7 +413,10 @@ public class Defaults {
         && com.example.petstore.ObjectSerializer.structuralEquals(this.ratio, other.ratio)
         && java.util.Objects.equals(this.scale, other.scale)
         && java.util.Objects.equals(this.weight, other.weight)
-        && java.util.Objects.equals(this.ceiling, other.ceiling);
+        && java.util.Objects.equals(this.ceiling, other.ceiling)
+        && java.util.Objects.equals(this.enabled, other.enabled)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.tags, other.tags)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits);
   }
 
   @Override
@@ -347,7 +430,10 @@ public class Defaults {
         com.example.petstore.ObjectSerializer.structuralHashCode(ratio),
         scale,
         weight,
-        ceiling);
+        ceiling,
+        enabled,
+        com.example.petstore.ObjectSerializer.structuralHashCode(tags),
+        com.example.petstore.ObjectSerializer.structuralHashCode(limits));
   }
 
   @Override
@@ -363,6 +449,9 @@ public class Defaults {
     sb.append(", scale=").append(scale);
     sb.append(", weight=").append(weight);
     sb.append(", ceiling=").append(ceiling);
+    sb.append(", enabled=").append(enabled);
+    sb.append(", tags=").append(com.example.petstore.ObjectSerializer.structuralToString(tags));
+    sb.append(", limits=").append(com.example.petstore.ObjectSerializer.structuralToString(limits));
     sb.append("}");
     return sb.toString();
   }

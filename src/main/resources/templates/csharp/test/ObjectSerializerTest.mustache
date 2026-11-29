@@ -1205,6 +1205,10 @@ public static class ObjectSerializerTest
     // type-level [JsonConverter] attribute). Canonical across all 12 SDKs.
     public class EnumWireValueTests
     {
+        private static readonly List<string> DefaultTags = ["alpha", "beta"];
+        private static readonly Dictionary<string, int> DefaultLimits = new() { ["low"] = 1, ["high"] = 9 };
+        private static readonly List<string> GivenTags = ["x"];
+        private static readonly Dictionary<string, int> GivenLimits = new() { ["mid"] = 5 };
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
@@ -1265,6 +1269,22 @@ public static class ObjectSerializerTest
             Assert.Equal(7, fromNull.Retries);
             // mode was absent, so it keeps the schema default.
             Assert.Equal(Defaults.ModeEnum.Medium, fromNull.Mode);
+        }
+
+        [Fact]
+        public void BhvSerializationobject850ABooleanArrayOrObjectDefaultAppliesToAnAbsentProperty()
+        {
+            var filled = _serializer.Deserialize<Defaults>("{}");
+            Assert.NotNull(filled);
+            Assert.True(filled!.Enabled);
+            Assert.Equal(DefaultTags, filled.Tags);
+            Assert.Equal(DefaultLimits, filled.Limits);
+
+            var given = _serializer.Deserialize<Defaults>("{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5}}");
+            Assert.NotNull(given);
+            Assert.False(given!.Enabled);
+            Assert.Equal(GivenTags, given.Tags);
+            Assert.Equal(GivenLimits, given.Limits);
         }
 
         [Fact]

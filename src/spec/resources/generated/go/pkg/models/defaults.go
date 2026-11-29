@@ -87,6 +87,9 @@ type Defaults struct {
 	Scale    *float32          `json:"scale,omitempty"`
 	Weight   *float64          `json:"weight,omitempty"`
 	Ceiling  *int64            `json:"ceiling,omitempty"`
+	Enabled  *bool             `json:"enabled,omitempty"`
+	Tags     *[]string         `json:"tags,omitempty"`
+	Limits   *map[string]int32 `json:"limits,omitempty"`
 }
 
 // Equal reports whether this Defaults is value-equal to other.
@@ -225,6 +228,42 @@ func (o Defaults) WithoutCeiling() Defaults {
 	return o
 }
 
+// WithEnabled returns a copy of the model with Enabled replaced; the receiver is unchanged.
+func (o Defaults) WithEnabled(value bool) Defaults {
+	o.Enabled = &value
+	return o
+}
+
+// WithoutEnabled returns a copy of the model with Enabled left unset; the receiver is unchanged.
+func (o Defaults) WithoutEnabled() Defaults {
+	o.Enabled = nil
+	return o
+}
+
+// WithTags returns a copy of the model with Tags replaced; the receiver is unchanged.
+func (o Defaults) WithTags(value []string) Defaults {
+	o.Tags = &value
+	return o
+}
+
+// WithoutTags returns a copy of the model with Tags left unset; the receiver is unchanged.
+func (o Defaults) WithoutTags() Defaults {
+	o.Tags = nil
+	return o
+}
+
+// WithLimits returns a copy of the model with Limits replaced; the receiver is unchanged.
+func (o Defaults) WithLimits(value map[string]int32) Defaults {
+	o.Limits = &value
+	return o
+}
+
+// WithoutLimits returns a copy of the model with Limits left unset; the receiver is unchanged.
+func (o Defaults) WithoutLimits() Defaults {
+	o.Limits = nil
+	return o
+}
+
 // NewDefaults creates a new Defaults instance.
 func NewDefaults() *Defaults {
 	var defaultRetries int32 = 3
@@ -236,6 +275,9 @@ func NewDefaults() *Defaults {
 	var defaultScale float32 = 0.25
 	var defaultWeight float64 = 2
 	var defaultCeiling int64 = 9000000000
+	var defaultEnabled bool = true
+	var defaultTags []string = []string{"alpha", "beta"}
+	var defaultLimits map[string]int32 = map[string]int32{"low": 1, "high": 9}
 	return &Defaults{
 		Retries:  &defaultRetries,
 		Mode:     &defaultMode,
@@ -246,6 +288,9 @@ func NewDefaults() *Defaults {
 		Scale:    &defaultScale,
 		Weight:   &defaultWeight,
 		Ceiling:  &defaultCeiling,
+		Enabled:  &defaultEnabled,
+		Tags:     &defaultTags,
+		Limits:   &defaultLimits,
 	}
 }
 
@@ -313,6 +358,21 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 			return err
 		}
 	}
+	if value, ok := members["enabled"]; ok {
+		if err := unmarshalValue(value, &out.Enabled); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["tags"]; ok {
+		if err := unmarshalValue(value, &out.Tags); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["limits"]; ok {
+		if err := unmarshalValue(value, &out.Limits); err != nil {
+			return err
+		}
+	}
 	/* Rather than pre-seed optional fields that declare a schema default
 	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
@@ -352,6 +412,18 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 	if _, ok := members["ceiling"]; !ok {
 		var defaultCeiling int64 = 9000000000
 		out.Ceiling = &defaultCeiling
+	}
+	if _, ok := members["enabled"]; !ok {
+		var defaultEnabled bool = true
+		out.Enabled = &defaultEnabled
+	}
+	if _, ok := members["tags"]; !ok {
+		var defaultTags []string = []string{"alpha", "beta"}
+		out.Tags = &defaultTags
+	}
+	if _, ok := members["limits"]; !ok {
+		var defaultLimits map[string]int32 = map[string]int32{"low": 1, "high": 9}
+		out.Limits = &defaultLimits
 	}
 	*o = out
 	return nil

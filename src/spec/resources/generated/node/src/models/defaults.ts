@@ -37,6 +37,9 @@ export class Defaults {
     "scale",
     "weight",
     "ceiling",
+    "enabled",
+    "tags",
+    "limits",
   ]);
 
   /**
@@ -85,6 +88,12 @@ export class Defaults {
   readonly weight?: number = 2;
   @Expose({ name: "ceiling" })
   readonly ceiling?: number = 9000000000;
+  @Expose({ name: "enabled" })
+  readonly enabled?: boolean = true;
+  @Expose({ name: "tags" })
+  readonly tags?: Array<string> = ["alpha", "beta"];
+  @Expose({ name: "limits" })
+  readonly limits?: { [key: string]: number } = { low: 1, high: 9 };
 
   constructor(data?: Partial<Defaults>) {
     Object.assign(
@@ -119,6 +128,21 @@ export class Defaults {
     }
     if (this.ceiling === undefined) {
       this.ceiling = 9000000000;
+    }
+    if (this.enabled === undefined) {
+      this.enabled = true;
+    }
+    if (this.tags === undefined) {
+      this.tags = ["alpha", "beta"];
+    }
+    if (this.limits === undefined) {
+      this.limits = { low: 1, high: 9 };
+    }
+    if (Array.isArray(this.tags)) {
+      this.tags = Object.freeze([...this.tags]) as typeof this.tags;
+    }
+    if (this.limits != null && typeof this.limits === "object") {
+      this.limits = Object.freeze({ ...this.limits }) as typeof this.limits;
     }
   }
 
@@ -195,6 +219,27 @@ export class Defaults {
     ) {
       throw new TypeError(`ceiling must be an integer, got ${this.ceiling}`);
     }
+    if (this.enabled != null && typeof this.enabled !== "boolean") {
+      throw new TypeError(
+        `enabled must be a boolean, got ${typeof this.enabled}`,
+      );
+    }
+    if (
+      this.tags != null &&
+      !Array.isArray(this.tags) &&
+      !((this.tags as unknown) instanceof Set)
+    ) {
+      throw new TypeError(`tags must be an array, got ${typeof this.tags}`);
+    }
+    if (this.tags != null) {
+      for (const __e of this.tags as Iterable<unknown>) {
+        if (__e != null && typeof __e !== "string") {
+          throw new TypeError(
+            `tags elements must be strings, got ${typeof __e}`,
+          );
+        }
+      }
+    }
     if (this.mode != null) {
       const modeValues = Object.values(DefaultsModeEnum);
       if (!(modeValues as readonly unknown[]).includes(this.mode)) {
@@ -269,6 +314,15 @@ export class Defaults {
       return false;
     }
     if (!Defaults.__deepEquals(this.ceiling, (other as Defaults).ceiling)) {
+      return false;
+    }
+    if (!Defaults.__deepEquals(this.enabled, (other as Defaults).enabled)) {
+      return false;
+    }
+    if (!Defaults.__deepEquals(this.tags, (other as Defaults).tags)) {
+      return false;
+    }
+    if (!Defaults.__deepEquals(this.limits, (other as Defaults).limits)) {
       return false;
     }
     return true;

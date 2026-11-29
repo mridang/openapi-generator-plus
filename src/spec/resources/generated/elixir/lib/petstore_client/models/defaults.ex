@@ -60,7 +60,10 @@ defmodule PetstoreClient.Models.Defaults do
           ratio: float() | nil,
           scale: float() | nil,
           weight: float() | nil,
-          ceiling: integer() | nil
+          ceiling: integer() | nil,
+          enabled: boolean() | nil,
+          tags: [String.t()] | nil,
+          limits: %{String.t() => integer()} | nil
         }
 
   defstruct retries: 3,
@@ -71,7 +74,10 @@ defmodule PetstoreClient.Models.Defaults do
             ratio: 1.5,
             scale: 0.25,
             weight: 2,
-            ceiling: 9_000_000_000
+            ceiling: 9_000_000_000,
+            enabled: true,
+            tags: ["alpha", "beta"],
+            limits: %{"low" => 1, "high" => 9}
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}
@@ -85,7 +91,10 @@ defmodule PetstoreClient.Models.Defaults do
       ratio: "ratio",
       scale: "scale",
       weight: "weight",
-      ceiling: "ceiling"
+      ceiling: "ceiling",
+      enabled: "enabled",
+      tags: "tags",
+      limits: "limits"
     }
   end
 
@@ -107,7 +116,10 @@ defmodule PetstoreClient.Models.Defaults do
       "ratio",
       "scale",
       "weight",
-      "ceiling"
+      "ceiling",
+      "enabled",
+      "tags",
+      "limits"
     ]
   end
 
@@ -166,7 +178,10 @@ defmodule PetstoreClient.Models.Defaults do
       ratio: "float()",
       scale: "float()",
       weight: "float()",
-      ceiling: "integer()"
+      ceiling: "integer()",
+      enabled: "boolean()",
+      tags: "[String.t()]",
+      limits: "%{String.t() => integer()}"
     }
   end
 end

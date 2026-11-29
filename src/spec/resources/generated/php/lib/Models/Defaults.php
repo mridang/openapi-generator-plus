@@ -64,7 +64,20 @@ class Defaults implements \Ds\Hashable, \Stringable
     #[SerializedName('ceiling')]
     public readonly int $ceiling;
 
+    #[SerializedName('enabled')]
+    public readonly bool $enabled;
+
+    /** @var \Ds\Vector<string> */
+    #[SerializedName('tags')]
+    public readonly \Ds\Vector $tags;
+
+    /** @var \Ds\Map<string, int> */
+    #[SerializedName('limits')]
+    public readonly \Ds\Map $limits;
+
     /**
+     * @param \Ds\Vector<string> $tags
+     * @param \Ds\Map<string, int> $limits
      */
     public function __construct(
         int $retries = 3,
@@ -76,6 +89,9 @@ class Defaults implements \Ds\Hashable, \Stringable
         float $scale = 0.25,
         float $weight = 2,
         int $ceiling = 9000000000,
+        bool $enabled = true,
+        \Ds\Vector $tags = new \Ds\Vector(['alpha', 'beta']),
+        \Ds\Map $limits = new \Ds\Map(['low' => 1, 'high' => 9]),
     ) {
         $this->swatch = $swatch;
         $this->retries = $retries;
@@ -86,6 +102,9 @@ class Defaults implements \Ds\Hashable, \Stringable
         $this->scale = $scale;
         $this->weight = $weight;
         $this->ceiling = $ceiling;
+        $this->enabled = $enabled;
+        $this->tags = $tags;
+        $this->limits = $limits;
     }
 
     /**
@@ -103,6 +122,9 @@ class Defaults implements \Ds\Hashable, \Stringable
             scale: $this->scale,
             weight: $this->weight,
             ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
         );
     }
 
@@ -121,6 +143,9 @@ class Defaults implements \Ds\Hashable, \Stringable
             scale: $this->scale,
             weight: $this->weight,
             ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
         );
     }
 
@@ -139,6 +164,9 @@ class Defaults implements \Ds\Hashable, \Stringable
             scale: $this->scale,
             weight: $this->weight,
             ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
         );
     }
 
@@ -157,6 +185,9 @@ class Defaults implements \Ds\Hashable, \Stringable
             scale: $this->scale,
             weight: $this->weight,
             ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
         );
     }
 
@@ -175,6 +206,9 @@ class Defaults implements \Ds\Hashable, \Stringable
             scale: $this->scale,
             weight: $this->weight,
             ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
         );
     }
 
@@ -193,6 +227,9 @@ class Defaults implements \Ds\Hashable, \Stringable
             scale: $this->scale,
             weight: $this->weight,
             ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
         );
     }
 
@@ -211,6 +248,9 @@ class Defaults implements \Ds\Hashable, \Stringable
             scale: $scale,
             weight: $this->weight,
             ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
         );
     }
 
@@ -229,6 +269,9 @@ class Defaults implements \Ds\Hashable, \Stringable
             scale: $this->scale,
             weight: $weight,
             ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
         );
     }
 
@@ -247,6 +290,76 @@ class Defaults implements \Ds\Hashable, \Stringable
             scale: $this->scale,
             weight: $this->weight,
             ceiling: $ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with enabled replaced. This model is not changed.
+     */
+    public function withEnabled(bool $enabled): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with tags replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<string> $tags
+     */
+    public function withTags(\Ds\Vector $tags): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $tags,
+            limits: $this->limits,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with limits replaced. This model is not changed.
+     *
+     * @param \Ds\Map<string, int> $limits
+     */
+    public function withLimits(\Ds\Map $limits): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $limits,
         );
     }
 
