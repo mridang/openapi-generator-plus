@@ -2363,6 +2363,18 @@ describe Petstore::Client::ObjectSerializer do
       _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got Float: 1.5')
     end
 
+    it 'bhv_misc_116 an int32 field accepts its bounds and refuses overflow and fractions' do
+      %w[2147483647 -2147483648].each do |wire|
+        order = Petstore::Client::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", 'Petstore::Client::Models::Order')
+        _(order.quantity).must_equal(Integer(wire))
+      end
+      %w[2147483648 -2147483649 1.5].each do |wire|
+        assert_raises(Petstore::Client::Errors::SerializationError) do
+          Petstore::Client::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", 'Petstore::Client::Models::Order')
+        end
+      end
+    end
+
     it 'bhv_serialization_029 refuses a quoted number for an int64 property' do
       err = assert_raises(Petstore::Client::Errors::SerializationError) do
         Petstore::Client::ObjectSerializer.deserialize('{"id":"7"}', 'Petstore::Client::Models::Order')
