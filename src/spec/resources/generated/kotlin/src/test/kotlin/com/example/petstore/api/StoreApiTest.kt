@@ -887,5 +887,24 @@ class StoreApiTest {
 
             assertEquals("Response header 'X-Revision' is not a valid integer: 'seven'", error.message)
         }
+
+        @Test
+        @DisplayName("bhvHeaders800 a date-time response header is read into the date-time type")
+        fun bhvHeaders800ADateTimeResponseHeaderIsReadIntoTheDateTimeType() {
+            val headers = GetMemoResponseHeaders.from(mapOf("x-expires-at" to "2024-05-06T07:08:09.123+02:00"))
+
+            assertEquals(java.time.Instant.parse("2024-05-06T05:08:09.123Z"), headers.xExpiresAt?.toInstant())
+        }
+
+        @Test
+        @DisplayName("bhvHeaders801 a date-time response header that is not RFC 3339 raises a serialization error")
+        fun bhvHeaders801ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError() {
+            val error =
+                assertThrows(SerializationException::class.java) {
+                    GetMemoResponseHeaders.from(mapOf("x-expires-at" to "soon"))
+                }
+
+            assertEquals("Response header 'X-Expires-At' is not a valid date-time: 'soon'", error.message)
+        }
     }
 }

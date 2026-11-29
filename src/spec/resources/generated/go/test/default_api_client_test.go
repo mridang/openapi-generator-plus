@@ -3019,9 +3019,9 @@ func TestBhvTransport092_DefaultApiClient_ACallerSuppliedHTTPClientOrConnectionP
 // A transport error reports the request target reduced to its path, without the scheme, host or query.
 func TestBhvMisc019_DefaultApiClient_ARequestTargetShownInAnErrorIsReducedToItsPathWithoutQueryOrFragment(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	url := server.URL
-	server.Close()
+	/* Port 1 refuses the connection; a closed test server's port can be taken by a
+	 * parallel test, which then answers this request. */
+	url := "http://127.0.0.1:1"
 	opts, err := NewTransportOptionsBuilder().Build()
 	if err != nil {
 		t.Fatal(err)
@@ -3137,9 +3137,9 @@ func TestBhvMisc032_DefaultApiClient_TheRawHTTPResponseExposesItsStatusCodeBodyA
 // A caller's body part remains readable after the request it was sent with fails.
 func TestBhvMisc036_DefaultApiClient_ACallersBodyPartStaysReadableAfterTheRequestItWasSentWithFails(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	url := server.URL
-	server.Close()
+	/* Port 1 refuses the connection; a closed test server's port can be taken by a
+	 * parallel test, which then answers this request. */
+	url := "http://127.0.0.1:1"
 	path := t.TempDir() + "/part.txt"
 	if err := os.WriteFile(path, []byte("content"), 0o600); err != nil {
 		t.Fatal(err)

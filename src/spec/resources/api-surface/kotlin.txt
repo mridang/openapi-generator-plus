@@ -97,7 +97,7 @@ com/example/petstore/Client$Companion: public final fun withAuthenticator (Lcom/
 com/example/petstore/Client$Companion: public final fun withToken (Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)Lcom/example/petstore/Client;
 com/example/petstore/Client: public fun <init> (Lcom/example/petstore/auth/Authenticator;)V
 com/example/petstore/Client: public fun <init> (Lcom/example/petstore/auth/Authenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)V
-com/example/petstore/Client: public fun <init> (Ljava/lang/String;Lcom/example/petstore/auth/PetStoreBasicAuthenticator;Lcom/example/petstore/auth/AdminBasicAuthenticator;Lcom/example/petstore/auth/ArchiveDigestAuthenticator;Lcom/example/petstore/auth/PetStoreBearerAuthenticator;Lcom/example/petstore/auth/ServiceTokenAuthenticator;Lcom/example/petstore/auth/ApiKeyHeaderAuthenticator;Lcom/example/petstore/auth/InternalApiKeyAuthenticator;Lcom/example/petstore/auth/ApiKeyQueryAuthenticator;Lcom/example/petstore/auth/SessionCookieAuthenticator;Lcom/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator;Lcom/example/petstore/auth/oauth/LegacyAuthPasswordAuthenticator;Lcom/example/petstore/auth/oauth/UserAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/BrowserAuthImplicitAuthenticator;Lcom/example/petstore/auth/oauth/DeviceAuthDeviceAuthorizationAuthenticator;Lcom/example/petstore/auth/oauth/SsoAuthAuthenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)V
+com/example/petstore/Client: public fun <init> (Ljava/lang/String;Lcom/example/petstore/auth/PetStoreBasicAuthenticator;Lcom/example/petstore/auth/AdminBasicAuthenticator;Lcom/example/petstore/auth/ArchiveDigestAuthenticator;Lcom/example/petstore/auth/PetStoreBearerAuthenticator;Lcom/example/petstore/auth/ServiceTokenAuthenticator;Lcom/example/petstore/auth/ApiKeyHeaderAuthenticator;Lcom/example/petstore/auth/InternalApiKeyAuthenticator;Lcom/example/petstore/auth/ApiKeyQueryAuthenticator;Lcom/example/petstore/auth/SessionCookieAuthenticator;Lcom/example/petstore/auth/ApiKeySchemeAuthenticator;Lcom/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator;Lcom/example/petstore/auth/oauth/LegacyAuthPasswordAuthenticator;Lcom/example/petstore/auth/oauth/UserAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/BrowserAuthImplicitAuthenticator;Lcom/example/petstore/auth/oauth/DeviceAuthDeviceAuthorizationAuthenticator;Lcom/example/petstore/auth/oauth/SsoAuthAuthenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)V
 com/example/petstore/Client: public fun close ()V
 com/example/petstore/Client: public fun getPet ()Lcom/example/petstore/api/PetApi;
 com/example/petstore/Client: public fun getProblems ()Lcom/example/petstore/api/ProblemsApi;
@@ -855,10 +855,11 @@ com/example/petstore/api/options/GetMemoOptions: public fun <init> ()V
 com/example/petstore/api/options/GetMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
 com/example/petstore/api/options/GetMemoResponseHeaders$Companion: public final fun from (Ljava/util/Map;)Lcom/example/petstore/api/options/GetMemoResponseHeaders;
 com/example/petstore/api/options/GetMemoResponseHeaders: public final fun getXArchived ()Ljava/lang/Boolean;
+com/example/petstore/api/options/GetMemoResponseHeaders: public final fun getXExpiresAt ()Ljava/time/OffsetDateTime;
 com/example/petstore/api/options/GetMemoResponseHeaders: public final fun getXLabels ()Ljava/util/List;
 com/example/petstore/api/options/GetMemoResponseHeaders: public final fun getXRevision ()Ljava/lang/Integer;
 com/example/petstore/api/options/GetMemoResponseHeaders: public fun <init> ()V
-com/example/petstore/api/options/GetMemoResponseHeaders: public fun <init> (Ljava/lang/Integer;Ljava/util/List;Ljava/lang/Boolean;)V
+com/example/petstore/api/options/GetMemoResponseHeaders: public fun <init> (Ljava/lang/Integer;Ljava/util/List;Ljava/lang/Boolean;Ljava/time/OffsetDateTime;)V
 com/example/petstore/api/options/GetMemoResponseHeaders: public static final field Companion Lcom/example/petstore/api/options/GetMemoResponseHeaders$Companion;
 com/example/petstore/api/options/GetMultiServerPetInfoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/GetMultiServerPetInfoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
@@ -1131,10 +1132,11 @@ com/example/petstore/api/options/PatchMemoOptions: public fun <init> ()V
 com/example/petstore/api/options/PatchMemoOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
 com/example/petstore/api/options/PatchMemoResponseHeaders$Companion: public final fun from (Ljava/util/Map;)Lcom/example/petstore/api/options/PatchMemoResponseHeaders;
 com/example/petstore/api/options/PatchMemoResponseHeaders: public final fun getXArchived ()Ljava/lang/Boolean;
+com/example/petstore/api/options/PatchMemoResponseHeaders: public final fun getXExpiresAt ()Ljava/time/OffsetDateTime;
 com/example/petstore/api/options/PatchMemoResponseHeaders: public final fun getXLabels ()Ljava/util/List;
 com/example/petstore/api/options/PatchMemoResponseHeaders: public final fun getXRevision ()Ljava/lang/Integer;
 com/example/petstore/api/options/PatchMemoResponseHeaders: public fun <init> ()V
-com/example/petstore/api/options/PatchMemoResponseHeaders: public fun <init> (Ljava/lang/Integer;Ljava/util/List;Ljava/lang/Boolean;)V
+com/example/petstore/api/options/PatchMemoResponseHeaders: public fun <init> (Ljava/lang/Integer;Ljava/util/List;Ljava/lang/Boolean;Ljava/time/OffsetDateTime;)V
 com/example/petstore/api/options/PatchMemoResponseHeaders: public static final field Companion Lcom/example/petstore/api/options/PatchMemoResponseHeaders$Companion;
 com/example/petstore/api/options/PlaceOrderOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/PlaceOrderOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
@@ -1262,6 +1264,7 @@ com/example/petstore/auth/ApiKeyLocation: public static fun getEntries ()Lkotlin
 com/example/petstore/auth/ApiKeyLocation: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/auth/ApiKeyLocation;
 com/example/petstore/auth/ApiKeyLocation: public static fun values ()[Lcom/example/petstore/auth/ApiKeyLocation;
 com/example/petstore/auth/ApiKeyQueryAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+com/example/petstore/auth/ApiKeySchemeAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 com/example/petstore/auth/ArchiveDigestAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/auth/Authenticator$DefaultImpls: public static fun getCookieParams (Lcom/example/petstore/auth/Authenticator;)Ljava/util/Map;
 com/example/petstore/auth/Authenticator$DefaultImpls: public static fun getQueryParams (Lcom/example/petstore/auth/Authenticator;)Ljava/util/Map;
@@ -3003,6 +3006,7 @@ public final class com/example/petstore/auth/AdminBasicAuthenticator : com/examp
 public final class com/example/petstore/auth/ApiKeyHeaderAuthenticator : com/example/petstore/auth/ApiKeyAuthenticator
 public final class com/example/petstore/auth/ApiKeyLocation : java/lang/Enum
 public final class com/example/petstore/auth/ApiKeyQueryAuthenticator : com/example/petstore/auth/ApiKeyAuthenticator
+public final class com/example/petstore/auth/ApiKeySchemeAuthenticator : com/example/petstore/auth/ApiKeyAuthenticator
 public final class com/example/petstore/auth/ArchiveDigestAuthenticator : com/example/petstore/auth/DigestAuthenticator
 public final class com/example/petstore/auth/Authenticator$DefaultImpls
 public final class com/example/petstore/auth/HttpAwareAuthenticator$DefaultImpls

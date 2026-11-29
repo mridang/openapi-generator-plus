@@ -65,6 +65,7 @@ class DefaultApiClient internal constructor(
                 "proxy-authorization",
                 "x-api-key",
                 "x-internal-key",
+                "x-legacy-key",
             )
 
         /**

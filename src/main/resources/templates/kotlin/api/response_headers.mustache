@@ -31,7 +31,7 @@ class {{className}}(
     /** The `{{{wireName}}}` response header; null when the response does not carry it. */
 {{/hasDescription}}
 {{/hasExample}}
-    val {{varName}}: {{{dataType}}}? = null,
+    val {{varName}}: {{{fieldType}}}? = null,
 {{/rows}}
 ) {
     companion object {
@@ -111,6 +111,18 @@ class {{className}}(
             value: String,
         ): BigDecimal = value.takeIf { DECIMAL.matches(it) }?.toBigDecimalOrNull() ?: throw invalid(name, "number", value)
 {{/parseDecimal}}
+{{#parseDateTime}}
+
+        private fun parseDateTime(
+            name: String,
+            value: String,
+        ): OffsetDateTime =
+            try {
+                OffsetDateTime.parse(value)
+            } catch (e: DateTimeParseException) {
+                throw SerializationException("Response header '$name' is not a valid date-time: '$value'", e)
+            }
+{{/parseDateTime}}
 {{#parseBoolean}}
 
         private fun parseBoolean(

@@ -1333,7 +1333,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             default:
                 flow = "";
         }
-        return NamingConvention.PASCAL_CASE.apply(schemeId) + flow + "Authenticator";
+        return schemeClassName(schemeId, flow) + flow + "Authenticator";
     }
 
     /** A Dart map literal that sets each variable of a scheme; {@code emptyName} is set to ''. */
@@ -2128,7 +2128,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * D168: writes the {@code <OperationId>ResponseHeaders} class of an operation whose success
      * response declares headers, next to its Options class under {@code lib/src/api/options/},
      * and records it for the package barrel. A field is typed by the header's value kind
-     * (String, int, double, bool, or a List of one), the type its parser returns.
+     * (String, int, double, bool, DateTime, or a List of one), the type its parser returns.
      */
     @SuppressWarnings("unchecked")
     private void writeResponseHeadersFile(CodegenOperation op, Map<String, Object> opDeco) {
@@ -2143,6 +2143,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         boolean usesInteger = false;
         boolean usesNumber = false;
         boolean usesBoolean = false;
+        boolean usesDateTime = false;
         for (final Map<String, Object> source : declared) {
             final Map<String, Object> row = new HashMap<>(source);
             final String kind = Objects.requireNonNull((String) row.get("kind"));
@@ -2165,6 +2166,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     parser = "_boolean";
                     usesBoolean = true;
                     break;
+                case "date-time":
+                    itemType = "DateTime";
+                    parser = "_dateTime";
+                    usesDateTime = true;
+                    break;
                 default:
                     itemType = "String";
                     parser = "";
@@ -2185,6 +2191,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("usesInteger", usesInteger);
         context.put("usesNumber", usesNumber);
         context.put("usesBoolean", usesBoolean);
+        context.put("usesDateTime", usesDateTime);
         final String filePath = getOptionsFilePath(op.operationId, className);
         writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
         postProcessFile(Path.of(filePath).toFile(), "source");

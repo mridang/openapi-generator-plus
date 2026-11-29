@@ -2754,6 +2754,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
 
         assert "x-api-key" in DefaultApiClient._SENSITIVE_HEADERS
         assert "x-internal-key" in DefaultApiClient._SENSITIVE_HEADERS
+        assert "x-legacy-key" in DefaultApiClient._SENSITIVE_HEADERS
 
     def test_bhv_lang_python_078_sensitive_header_comment_lists_names_without_a_dangling_separator(
         self,
@@ -2763,9 +2764,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
         assert client_module.__file__ is not None
         with open(client_module.__file__, "r", encoding="utf-8") as handle:
             source = handle.read()
-        expected = (
-            "# The spec-declared API-key header names (X-API-Key, X-Internal-Key)\n"
-        )
+        expected = "# The spec-declared API-key header names (X-API-Key, X-Internal-Key, X-Legacy-Key)\n"
         assert expected in source
 
     def test_bhv_redirects_011_api_key_header_stripped_on_cross_origin_redirect(
@@ -2775,6 +2774,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
         api_key_header_names = [
             "X-API-Key",
             "X-Internal-Key",
+            "X-Legacy-Key",
         ]
         api_key_header = api_key_header_names[0]
 

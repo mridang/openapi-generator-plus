@@ -996,6 +996,9 @@ import Testing
     #expect(
       lowered.contains("x-internal-key"),
       "spec apiKey header must be on the strip-list")
+    #expect(
+      lowered.contains("x-legacy-key"),
+      "spec apiKey header must be on the strip-list")
   }
 
   /* A header the SDK cannot list at generation time (a default header or a

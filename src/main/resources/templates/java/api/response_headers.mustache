@@ -6,6 +6,10 @@ import {{invokerPackage}}.errors.SerializationException;
 {{#hasBigDecimal}}
 import java.math.BigDecimal;
 {{/hasBigDecimal}}
+{{#usesOffsetDateTime}}
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
+{{/usesOffsetDateTime}}
 {{#hasArray}}
 import java.util.ArrayList;
 import java.util.List;
@@ -200,4 +204,14 @@ public final class {{className}} {
         return new BigDecimal(value);
     }
 {{/usesBigDecimal}}
+{{#usesOffsetDateTime}}
+
+    private static OffsetDateTime parseOffsetDateTime(String name, String value) {
+        try {
+            return OffsetDateTime.parse(value);
+        } catch (DateTimeParseException e) {
+            throw invalid(name, "date-time", value, e);
+        }
+    }
+{{/usesOffsetDateTime}}
 }

@@ -2601,6 +2601,11 @@ components:
       type: apiKey
       in: cookie
       name: SESSION_ID
+    # Named like the SDK's own ApiKeyAuthenticator: its authenticator is ApiKeySchemeAuthenticator.
+    api_key:
+      type: apiKey
+      in: header
+      name: X-Legacy-Key
     machineAuth:
       type: oauth2
       # OpenAPI 3.2 fields swagger-models has no field for (D190, #91): read from the raw document.
@@ -4044,6 +4049,12 @@ components:
           schema:
             type: boolean
           example: false
+        # headers800: a date-time header is read in the SDK's date-time type.
+        X-Expires-At:
+          description: When the memo expires
+          schema:
+            type: string
+            format: date-time
       content:
         application/json:
           schema:

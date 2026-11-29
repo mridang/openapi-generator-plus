@@ -52,6 +52,7 @@ The authenticator written for each security scheme takes every credential as an 
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
 | `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
+| `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
 | `archiveDigest` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME` |
 | `archiveDigest` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD` |
 | `browserAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID` |
@@ -85,7 +86,7 @@ Every operation takes `options: Option<&...Options>`, including one with no para
 
 ### Compression, logging and versioning
 
-Responses are decoded from gzip, deflate, br and zstd. The crate does not log; with the `opentelemetry` feature the W3C trace context is injected. The minimum supported Rust version is 1.85.
+Responses are decoded from gzip, deflate, br and zstd. The crate does not log; with the `opentelemetry` feature the W3C trace context is injected. The minimum supported Rust version is 1.89.
 
 ### Basic Auth
 

@@ -2225,13 +2225,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         boolean usesInteger = false;
         boolean usesNumber = false;
         boolean usesBoolean = false;
+        boolean usesDateTime = false;
         for (final Object row : rows) {
             final Map<String, Object> header = new HashMap<>();
             for (final Map.Entry<?, ?> entry : ((Map<?, ?>) row).entrySet()) {
                 header.put(String.valueOf(entry.getKey()), entry.getValue());
             }
             /* The field type follows the value kind: a header is text on the wire, so a
-             * format the kind does not parse (a date, a uuid) stays a string. */
+             * format the kind does not parse (a date, a uuid) stays a string; a date-time is a
+             * Date. */
             final String kind = String.valueOf(header.get("kind"));
             final String itemType;
             final String parser;
@@ -2247,6 +2249,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 itemType = "boolean";
                 parser = "parseBooleanHeader";
                 usesBoolean = true;
+            } else if ("date-time".equals(kind)) {
+                itemType = "Date";
+                parser = "parseDateTimeHeader";
+                usesDateTime = true;
             } else {
                 itemType = "string";
                 parser = null;
@@ -2265,7 +2271,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("usesInteger", usesInteger);
         context.put("usesNumber", usesNumber);
         context.put("usesBoolean", usesBoolean);
-        context.put("usesParser", usesInteger || usesNumber || usesBoolean);
+        context.put("usesDateTime", usesDateTime);
+        context.put("usesParser", usesInteger || usesNumber || usesBoolean || usesDateTime);
         final String content = renderOptionsTemplate("api/response_headers.mustache", context);
         final String fileName = NamingConvention.KEBAB_CASE.apply(className);
         final String filePath =

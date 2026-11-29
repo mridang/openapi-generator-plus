@@ -2000,7 +2000,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * D168: writes one {@code pkg/options/<op>_response_headers.go} per operation whose success
      * responses declare headers, next to that operation's Options struct. Each row of the shared
      * {@code responseHeaders} decorator gets its Go item type ({@code int32}, {@code int64},
-     * {@code float32} or {@code float64}, {@code bool}, else {@code string}: a header of any other
+     * {@code float32} or {@code float64}, {@code bool}, {@code models.DateTime}, else
+     * {@code string}: a header of any other
      * schema is read as a string), the unexported field and exported getter names, and the
      * lower-cased name it is looked up by.
      *
@@ -2031,6 +2032,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             boolean hasParsed = false;
             boolean hasNumeric = false;
             boolean hasArray = false;
+            boolean hasDateTime = false;
             final Object declared = d.get("responseHeaders");
             if (!(declared instanceof List)) {
                 continue;
@@ -2047,6 +2049,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     itemType = "float32".equals(source.get("itemDataType")) ? "float32" : "float64";
                 } else if ("boolean".equals(kind)) {
                     itemType = "bool";
+                } else if ("date-time".equals(kind)) {
+                    itemType = "models.DateTime";
+                    hasDateTime = true;
                 } else {
                     itemType = "string";
                 }
@@ -2066,7 +2071,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 row.put("goBitSize", "float32".equals(itemType) || "int32".equals(itemType) ? "32" : "64");
                 row.put("goItemIsString", "string".equals(itemType));
                 hasParsed |= !"string".equals(itemType);
-                hasNumeric |= !"string".equals(itemType) && !"bool".equals(itemType);
+                hasNumeric |= !"string".equals(itemType) && !"bool".equals(itemType)
+                        && !"models.DateTime".equals(itemType);
                 hasArray |= isArray;
                 rows.add(row);
             }
@@ -2078,6 +2084,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             context.put("hasParsedHeaders", hasParsed);
             context.put("hasNumericHeaders", hasNumeric);
             context.put("hasArrayHeaders", hasArray);
+            context.put("hasDateTimeHeaders", hasDateTime);
             context.put("moduleName", packageName);
             final String filePath = Path.of(
                     getOutputDir(), "pkg", "options",

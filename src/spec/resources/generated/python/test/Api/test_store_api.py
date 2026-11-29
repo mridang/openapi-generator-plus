@@ -809,3 +809,24 @@ class TestGetMemoResponseHeaders:
             excinfo.value.message
             == "Response header 'X-Revision' is not a valid integer: 'seven'"
         )
+
+    def test_bhv_headers_800_a_date_time_response_header_is_read_into_the_date_time_type(
+        self,
+    ) -> None:
+        headers = GetMemoResponseHeaders.from_headers(
+            {"x-expires-at": "2024-05-06T07:08:09.123+02:00"}
+        )
+
+        assert headers.x_expires_at is not None
+        assert round(headers.x_expires_at.timestamp() * 1000) == 1714972089123
+
+    def test_bhv_headers_801_a_date_time_response_header_that_is_not_rfc3339_raises_a_serialization_error(
+        self,
+    ) -> None:
+        with pytest.raises(SerializationException) as excinfo:
+            GetMemoResponseHeaders.from_headers({"x-expires-at": "soon"})
+
+        assert (
+            excinfo.value.message
+            == "Response header 'X-Expires-At' is not a valid date-time: 'soon'"
+        )

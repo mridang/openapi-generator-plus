@@ -1004,10 +1004,12 @@ test('bhv redirects 011 api key header stripped on cross origin redirect', funct
     $client->sendRequest('GET', 'https://api.example.com/start', [
         'X-API-Key' => 'secret-key',
         'X-Internal-Key' => 'secret-key',
+        'X-Legacy-Key' => 'secret-key',
     ], null);
 
     expect($capturedHeaders)->not->toHaveKey('x-api-key');
     expect($capturedHeaders)->not->toHaveKey('x-internal-key');
+    expect($capturedHeaders)->not->toHaveKey('x-legacy-key');
 });
 
 test('bhv redirects 025 strips default headers and credential named headers on a cross origin redirect', function (): void {

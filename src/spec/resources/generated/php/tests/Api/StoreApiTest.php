@@ -779,6 +779,17 @@ test('bhv headers 502 a response header that does not parse as its declared type
         ->toThrow(SerializationException::class, "Response header 'X-Revision' is not a valid integer: 'seven'");
 });
 
+test('bhv headers 800 a date-time response header is read into the date-time type', function (): void {
+    $headers = GetMemoResponseHeaders::from(['x-expires-at' => '2024-05-06T07:08:09.123+02:00']);
+
+    expect($headers->xExpiresAt?->format('Uv'))->toBe('1714972089123');
+});
+
+test('bhv headers 801 a date-time response header that is not rfc3339 raises a serialization error', function (): void {
+    expect(fn (): GetMemoResponseHeaders => GetMemoResponseHeaders::from(['x-expires-at' => 'soon']))
+        ->toThrow(SerializationException::class, "Response header 'X-Expires-At' is not a valid date-time: 'soon'");
+});
+
 test('bhv operations 166 a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method', function (): void {
     [$api, $recorded] = newMethodRecordingStoreApi();
 

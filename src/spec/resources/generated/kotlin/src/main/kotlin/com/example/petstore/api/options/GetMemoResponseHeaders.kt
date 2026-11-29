@@ -2,6 +2,8 @@
 package com.example.petstore.api.options
 
 import com.example.petstore.errors.SerializationException
+import java.time.OffsetDateTime
+import java.time.format.DateTimeParseException
 
 /**
  * The headers the success response of the getMemo operation declares, read in their
@@ -17,6 +19,8 @@ class GetMemoResponseHeaders(
      * Example: `false`
      */
     val xArchived: Boolean? = null,
+    /** When the memo expires */
+    val xExpiresAt: OffsetDateTime? = null,
 ) {
     companion object {
         private val INTEGER = Regex("[+-]?[0-9]+")
@@ -36,6 +40,7 @@ class GetMemoResponseHeaders(
                 xLabels =
                     header(headers, "X-Labels")?.split(',')?.map { it.trim() },
                 xArchived = header(headers, "X-Archived")?.let { parseBoolean("X-Archived", it) },
+                xExpiresAt = header(headers, "X-Expires-At")?.let { parseDateTime("X-Expires-At", it) },
             )
 
         private fun header(
@@ -53,6 +58,16 @@ class GetMemoResponseHeaders(
             name: String,
             value: String,
         ): Int = value.takeIf { INTEGER.matches(it) }?.toIntOrNull() ?: throw invalid(name, "integer", value)
+
+        private fun parseDateTime(
+            name: String,
+            value: String,
+        ): OffsetDateTime =
+            try {
+                OffsetDateTime.parse(value)
+            } catch (e: DateTimeParseException) {
+                throw SerializationException("Response header '$name' is not a valid date-time: '$value'", e)
+            }
 
         private fun parseBoolean(
             name: String,

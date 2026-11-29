@@ -13,26 +13,54 @@ export 'src/api_client.dart';
 export 'src/api_http_response.dart';
 export 'src/api_result.dart';
 export 'src/api_stream_response.dart';
+{{#hasApiKeyAuth}}
 export 'src/auth/api_key_authenticator.dart';
 export 'src/auth/api_key_location.dart';
+{{/hasApiKeyAuth}}
 export 'src/auth/authenticator.dart' hide NoAuthAuthenticator, noAuth;
 export 'src/auth/base_authenticator.dart';
+{{#hasBasicAuth}}
 export 'src/auth/basic_authenticator.dart';
+{{/hasBasicAuth}}
 export 'src/auth/bearer_authenticator.dart';
 {{#hasDigestAuth}}
 export 'src/auth/digest_authenticator.dart';
 {{/hasDigestAuth}}
 export 'src/auth/http_aware_authenticator.dart';
+{{#hasOAuth2ClientCredentials}}
 export 'src/auth/oauth/client_auth_method.dart';
+{{/hasOAuth2ClientCredentials}}
+{{^hasOAuth2ClientCredentials}}
+{{#hasOAuth2Password}}
+export 'src/auth/oauth/client_auth_method.dart';
+{{/hasOAuth2Password}}
+{{/hasOAuth2ClientCredentials}}
+{{#hasOAuth2AuthorizationCode}}
 export 'src/auth/oauth/oauth2_authorization_code_authenticator.dart';
+{{/hasOAuth2AuthorizationCode}}
+{{#hasOAuth2ClientCredentials}}
 export 'src/auth/oauth/oauth2_client_credentials_authenticator.dart';
+{{/hasOAuth2ClientCredentials}}
 {{#hasOAuth2DeviceAuthorization}}
 export 'src/auth/oauth/oauth2_device_authorization_authenticator.dart';
 {{/hasOAuth2DeviceAuthorization}}
+{{#hasOAuth2Implicit}}
 export 'src/auth/oauth/oauth2_implicit_authenticator.dart';
+{{/hasOAuth2Implicit}}
+{{#hasOAuth2Password}}
 export 'src/auth/oauth/oauth2_password_authenticator.dart';
+{{/hasOAuth2Password}}
+{{#hasAnyOAuth2}}
 export 'src/auth/oauth/oauth2_token_manager.dart';
+{{/hasAnyOAuth2}}
+{{^hasAnyOAuth2}}
+{{#hasOpenIdConnect}}
+export 'src/auth/oauth/oauth2_token_manager.dart';
+{{/hasOpenIdConnect}}
+{{/hasAnyOAuth2}}
+{{#hasOpenIdConnect}}
 export 'src/auth/oauth/openid_connect_authenticator.dart';
+{{/hasOpenIdConnect}}
 {{#perSchemeAuthModules}}
 export 'src/auth/{{module}}.dart';
 {{/perSchemeAuthModules}}

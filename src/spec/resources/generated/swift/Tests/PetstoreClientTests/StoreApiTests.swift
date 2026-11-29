@@ -397,6 +397,26 @@ import Testing
     }
   }
 
+  /* A date-time response header is read into Date, the SDK's date-time type. */
+  @Test func testBhvHeaders800ADateTimeResponseHeaderIsReadIntoTheDateTimeType() throws {
+    let headers = try GetMemoResponseHeaders.from(["x-expires-at": "2024-05-06T07:08:09.123+02:00"])
+
+    #expect(
+      headers.xExpiresAt.map { ($0.timeIntervalSince1970 * 1000).rounded() } == 1_714_972_089_123)
+  }
+
+  /* A date-time response header that is not RFC 3339 raises a SerializationError naming the header. */
+  @Test func testBhvHeaders801ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError()
+    throws
+  {
+    do {
+      _ = try GetMemoResponseHeaders.from(["x-expires-at": "soon"])
+      Issue.record("Expected a SerializationError")
+    } catch let error as SerializationError {
+      #expect(error.message == "Response header 'X-Expires-At' is not a valid date-time: 'soon'")
+    }
+  }
+
   /* A PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method. */
   @Test func testBhvOperations166APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod()
     async throws

@@ -91,6 +91,28 @@ describe("StoreApi", () => {
     );
   });
 
+  test("bhv headers 800 a date-time response header is read into the date-time type", () => {
+    const headers = GetMemoResponseHeaders.from({
+      "x-expires-at": "2024-05-06T07:08:09.123+02:00",
+    });
+
+    expect(headers.xExpiresAt?.getTime()).toBe(1714972089123);
+  });
+
+  test("bhv headers 801 a date-time response header that is not rfc3339 raises a serialization error", () => {
+    let failure: unknown;
+    try {
+      GetMemoResponseHeaders.from({ "x-expires-at": "soon" });
+    } catch (error: unknown) {
+      failure = error;
+    }
+
+    expect(failure).toBeInstanceOf(SerializationError);
+    expect((failure as SerializationError).message).toBe(
+      "Response header 'X-Expires-At' is not a valid date-time: 'soon'",
+    );
+  });
+
   test("bhv operations 102 getting the inventory returns the counts by status", async () => {
     const result = await api.getInventory();
 

@@ -1319,6 +1319,10 @@ class DefaultApiClientUnitTest {
                 names.contains("x-internal-key"),
                 "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-internal-key'",
             )
+            assertTrue(
+                names.contains("x-legacy-key"),
+                "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-legacy-key'",
+            )
         }
 
         @Test

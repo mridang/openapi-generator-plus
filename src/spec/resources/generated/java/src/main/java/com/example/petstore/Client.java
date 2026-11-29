@@ -14,6 +14,7 @@ import com.example.petstore.api.StoreApi;
 import com.example.petstore.auth.AdminBasicAuthenticator;
 import com.example.petstore.auth.ApiKeyHeaderAuthenticator;
 import com.example.petstore.auth.ApiKeyQueryAuthenticator;
+import com.example.petstore.auth.ApiKeySchemeAuthenticator;
 import com.example.petstore.auth.ArchiveDigestAuthenticator;
 import com.example.petstore.auth.Authenticator;
 import com.example.petstore.auth.BearerAuthenticator;
@@ -72,6 +73,7 @@ import javax.annotation.Nullable;
  *     .internalApiKey(...)
  *     .apiKeyQuery(...)
  *     .sessionCookie(...)
+ *     .apiKey(...)
  *     .machineAuth(...)
  *     .legacyAuth(...)
  *     .userAuth(...)
@@ -271,6 +273,16 @@ public final class Client implements ClientInterface {
      */
     public Builder sessionCookie(@Nullable SessionCookieAuthenticator authenticator) {
       return scheme("sessionCookie", authenticator);
+    }
+
+    /**
+     * Sets the credential for the {@code api_key} security scheme.
+     *
+     * @param authenticator the credential, or {@code null} for none
+     * @return this builder
+     */
+    public Builder apiKey(@Nullable ApiKeySchemeAuthenticator authenticator) {
+      return scheme("api_key", authenticator);
     }
 
     /**

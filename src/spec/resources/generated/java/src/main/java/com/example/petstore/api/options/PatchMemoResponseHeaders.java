@@ -1,6 +1,8 @@
 package com.example.petstore.api.options;
 
 import com.example.petstore.errors.SerializationException;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -28,10 +30,14 @@ public final class PatchMemoResponseHeaders {
   /** The {@code X-Archived} header. */
   @Nullable private final Boolean xArchived;
 
+  /** The {@code X-Expires-At} header. */
+  @Nullable private final OffsetDateTime xExpiresAt;
+
   private PatchMemoResponseHeaders(Map<String, String> headers) {
     this.xRevision = read(headers, "X-Revision", PatchMemoResponseHeaders::parseInteger);
     this.xLabels = readList(headers, "X-Labels", (name, value) -> value);
     this.xArchived = read(headers, "X-Archived", PatchMemoResponseHeaders::parseBoolean);
+    this.xExpiresAt = read(headers, "X-Expires-At", PatchMemoResponseHeaders::parseOffsetDateTime);
   }
 
   /**
@@ -82,6 +88,18 @@ public final class PatchMemoResponseHeaders {
   @Nullable
   public Boolean xArchived() {
     return xArchived;
+  }
+
+  /**
+   * Returns the {@code X-Expires-At} header.
+   *
+   * <p>When the memo expires.
+   *
+   * @return the value, or {@code null} when the response does not carry the header
+   */
+  @Nullable
+  public OffsetDateTime xExpiresAt() {
+    return xExpiresAt;
   }
 
   @Nullable
@@ -150,5 +168,13 @@ public final class PatchMemoResponseHeaders {
       return Boolean.FALSE;
     }
     throw invalid(name, "boolean", value);
+  }
+
+  private static OffsetDateTime parseOffsetDateTime(String name, String value) {
+    try {
+      return OffsetDateTime.parse(value);
+    } catch (DateTimeParseException e) {
+      throw invalid(name, "date-time", value, e);
+    }
   }
 }

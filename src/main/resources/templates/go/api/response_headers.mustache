@@ -14,6 +14,9 @@ import (
 
 	pkgerrors "{{moduleName}}/pkg/errors"
 {{/hasParsedHeaders}}
+{{#hasDateTimeHeaders}}
+	"{{moduleName}}/pkg/models"
+{{/hasDateTimeHeaders}}
 )
 
 // {{className}} holds the headers a successful {{operationId}} response
@@ -44,8 +47,8 @@ func (h *{{className}}) {{goGetterName}}() {{goFieldType}} {
 // New{{className}}From reads the declared headers from the raw response
 // headers, matching each name without regard to case. A string is kept as
 // sent, an integer is base 10 with an optional sign, a number is a decimal
-// float, a boolean is exactly true or false, and an array is split on commas
-// with each item trimmed. A value that does not parse is a
+// float, a boolean is exactly true or false, a date-time is RFC 3339 with an
+// offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
 func New{{className}}From(headers map[string]string) (*{{className}}, error) {
 	byName := make(map[string]string, len(headers))
@@ -125,6 +128,13 @@ func parse{{className}}{{goGetterName}}(raw string) ({{goItemType}}, error) {
 	}
 	return {{goItemType}}(value), nil
 {{/isNumber}}
+{{#isDateTime}}
+	var value models.DateTime
+	if err := value.UnmarshalText([]byte(raw)); err != nil {
+		return value, pkgerrors.NewSerializationError(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{wireName}}", "{{kind}}", raw), nil)
+	}
+	return value, nil
+{{/isDateTime}}
 }
 {{/goItemIsString}}
 {{/rows}}

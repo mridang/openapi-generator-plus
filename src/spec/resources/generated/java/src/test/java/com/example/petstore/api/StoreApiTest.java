@@ -834,4 +834,20 @@ class StoreApiTest {
         .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
         .hasMessage("Response header 'X-Revision' is not a valid integer: 'seven'");
   }
+
+  @Test
+  void bhvHeaders800ADateTimeResponseHeaderIsReadIntoTheDateTimeType() {
+    GetMemoResponseHeaders headers =
+        GetMemoResponseHeaders.from(Map.of("x-expires-at", "2024-05-06T07:08:09.123+02:00"));
+
+    assertThat(java.util.Objects.requireNonNull(headers.xExpiresAt()).toInstant())
+        .isEqualTo(java.time.Instant.parse("2024-05-06T05:08:09.123Z"));
+  }
+
+  @Test
+  void bhvHeaders801ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError() {
+    assertThatThrownBy(() -> GetMemoResponseHeaders.from(Map.of("x-expires-at", "soon")))
+        .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
+        .hasMessage("Response header 'X-Expires-At' is not a valid date-time: 'soon'");
+  }
 }

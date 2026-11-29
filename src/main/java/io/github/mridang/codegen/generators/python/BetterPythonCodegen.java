@@ -2383,6 +2383,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         context.put("className", className);
         context.put("operationId", op.operationId);
         context.put("responseHeaders", d.get("responseHeaders"));
+        final Object rows = d.get("responseHeaders");
+        context.put("hasDateTime", rows instanceof List && ((List<Map<String, Object>>) rows).stream()
+                .anyMatch(row -> Boolean.TRUE.equals(row.get("isDateTime"))));
         final String content = renderOptionsTemplate("api/response_headers.mustache", context);
         final String filePath = getOptionsFilePath(op.operationId, className);
         writeFile(filePath, content);

@@ -1,4 +1,5 @@
 import '../../errors/serialization_exception.dart';
+import '../../object_serializer.dart' show parseDateTime;
 
 /// The headers the success response of the patchMemo operation declares,
 /// read in their declared types from the raw response headers that a
@@ -15,11 +16,15 @@ class PatchMemoResponseHeaders {
   /// Example: `false`
   final bool? xArchived;
 
+  /// When the memo expires
+  final DateTime? xExpiresAt;
+
   /// Creates the headers from values already parsed.
   const PatchMemoResponseHeaders({
     this.xRevision,
     this.xLabels,
     this.xArchived,
+    this.xExpiresAt,
   });
 
   /// Reads each declared header from [headers] by name, in any case. An absent
@@ -37,6 +42,11 @@ class PatchMemoResponseHeaders {
           headers,
           'X-Archived',
           (value) => _boolean('X-Archived', value),
+        ),
+        xExpiresAt: _read(
+          headers,
+          'X-Expires-At',
+          (value) => _dateTime('X-Expires-At', value),
         ),
       );
 
@@ -85,5 +95,17 @@ class PatchMemoResponseHeaders {
     throw SerializationException(
       "Response header '$name' is not a valid boolean: '$value'",
     );
+  }
+
+  /// [value] read as an RFC 3339 date-time with an offset, as a date-time
+  /// property is read.
+  static DateTime _dateTime(String name, String value) {
+    try {
+      return parseDateTime(value);
+    } on SerializationException {
+      throw SerializationException(
+        "Response header '$name' is not a valid date-time: '$value'",
+      );
+    }
   }
 }

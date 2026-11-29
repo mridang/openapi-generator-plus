@@ -1,4 +1,7 @@
 import '../../errors/serialization_exception.dart';
+{{#usesDateTime}}
+import '../../object_serializer.dart' show parseDateTime;
+{{/usesDateTime}}
 
 /// The headers the success response of the {{operationId}} operation declares,
 /// read in their declared types from the raw response headers that a
@@ -126,4 +129,17 @@ class {{className}} {
         "Response header '$name' is not a valid boolean: '$value'");
   }
 {{/usesBoolean}}
+{{#usesDateTime}}
+
+  /// [value] read as an RFC 3339 date-time with an offset, as a date-time
+  /// property is read.
+  static DateTime _dateTime(String name, String value) {
+    try {
+      return parseDateTime(value);
+    } on SerializationException {
+      throw SerializationException(
+          "Response header '$name' is not a valid date-time: '$value'");
+    }
+  }
+{{/usesDateTime}}
 }

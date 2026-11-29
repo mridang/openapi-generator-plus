@@ -744,6 +744,24 @@ internal partial class ObjectSerializer
     }
 
     /// <summary>
+    /// Reads an RFC 3339 date-time with an offset exactly as a date-time property is read, or
+    /// returns null when the text is not one.
+    /// </summary>
+    /// <param name="text">The date-time text.</param>
+    /// <returns>The date-time, or null.</returns>
+    internal static DateTimeOffset? ParseDateTimeOrNull(string text)
+    {
+        try
+        {
+            return DateTimeOffsetJsonConverter.ParseRfc3339(text);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Serializes DateTimeOffset values as ISO 8601 strings with millisecond
     /// precision, matching the format used by all other language generators:
     /// yyyy-MM-dd'T'HH:mm:ss.fffzzz. Millisecond (3-digit) sub-second precision

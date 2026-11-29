@@ -1079,4 +1079,24 @@ defmodule PetstoreClient.Api.StoreApiTest do
 
     assert error.message == "Response header 'X-Revision' is not a valid integer: 'seven'"
   end
+
+  test "bhv headers 800 a date-time response header is read into the date-time type" do
+    headers =
+      PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers(%{
+        "x-expires-at" => "2024-05-06T07:08:09.123+02:00"
+      })
+
+    assert DateTime.to_unix(headers.x_expires_at, :millisecond) == 1_714_972_089_123
+  end
+
+  test "bhv headers 801 a date-time response header that is not rfc3339 raises a serialization error" do
+    error =
+      assert_raise PetstoreClient.Errors.SerializationError, fn ->
+        PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers(%{
+          "x-expires-at" => "soon"
+        })
+      end
+
+    assert error.message == "Response header 'X-Expires-At' is not a valid date-time: 'soon'"
+  end
 end

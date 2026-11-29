@@ -2449,6 +2449,7 @@ extension DefaultApiClient {
     "Proxy-Authorization",
     "X-API-Key",
     "X-Internal-Key",
+    "X-Legacy-Key",
   ]
 
   /// Whether a header must not leave the origin on a redirect: one named in

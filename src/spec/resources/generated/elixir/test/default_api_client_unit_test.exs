@@ -1226,7 +1226,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   # cross-origin sensitive-header allowlist at codegen time, so an API key
   # sent in a custom header (e.g. X-API-Key) is stripped on the hop too.
   test "bhv redirects 011 api key header stripped on cross origin redirect" do
-    api_key_header_names = ["X-API-Key", "X-Internal-Key"]
+    api_key_header_names = ["X-API-Key", "X-Internal-Key", "X-Legacy-Key"]
     api_key_header = List.first(api_key_header_names)
 
     {target_url, _} = start_header_capture_server()

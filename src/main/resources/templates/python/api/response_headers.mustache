@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+{{#hasDateTime}}
+import datetime
+{{/hasDateTime}}
 import re
 from dataclasses import dataclass
 from typing import Callable, List, Mapping, Optional, TypeVar
 
+{{#hasDateTime}}
+from pydantic import TypeAdapter
+
+from {{packageName}}._types import OffsetDateTime
+{{/hasDateTime}}
 from {{packageName}}.errors.serialization_exception import SerializationException
 
 _T = TypeVar('_T')
@@ -30,7 +38,7 @@ class {{className}}:
 {{#hasExample}}
     #: Example: >>> {{{example}}}
 {{/hasExample}}
-    {{varName}}: Optional[{{#isArray}}List[{{/isArray}}{{#isString}}str{{/isString}}{{#isInteger}}int{{/isInteger}}{{#isLong}}int{{/isLong}}{{#isNumber}}float{{/isNumber}}{{#isBoolean}}bool{{/isBoolean}}{{#isArray}}]{{/isArray}}] = None
+    {{varName}}: Optional[{{#isArray}}List[{{/isArray}}{{#isString}}str{{/isString}}{{#isInteger}}int{{/isInteger}}{{#isLong}}int{{/isLong}}{{#isNumber}}float{{/isNumber}}{{#isBoolean}}bool{{/isBoolean}}{{#isDateTime}}datetime.datetime{{/isDateTime}}{{#isArray}}]{{/isArray}}] = None
 {{/responseHeaders}}
 
     @classmethod
@@ -44,7 +52,7 @@ class {{className}}:
         lowered = {name.lower(): value for name, value in headers.items()}
         return cls(
 {{#responseHeaders}}
-            {{varName}}=_read{{#isArray}}_list{{/isArray}}(lowered, '{{{wireName}}}', '{{kind}}', {{#isString}}_to_str{{/isString}}{{#isInteger}}_to_int{{/isInteger}}{{#isLong}}_to_int{{/isLong}}{{#isNumber}}_to_float{{/isNumber}}{{#isBoolean}}_to_bool{{/isBoolean}}),
+            {{varName}}=_read{{#isArray}}_list{{/isArray}}(lowered, '{{{wireName}}}', '{{kind}}', {{#isString}}_to_str{{/isString}}{{#isInteger}}_to_int{{/isInteger}}{{#isLong}}_to_int{{/isLong}}{{#isNumber}}_to_float{{/isNumber}}{{#isBoolean}}_to_bool{{/isBoolean}}{{#isDateTime}}_to_datetime{{/isDateTime}}),
 {{/responseHeaders}}
         )
 
@@ -73,6 +81,15 @@ def _to_bool(value: str) -> bool:
     raise ValueError(value)
 
 
+{{#hasDateTime}}
+_DATE_TIME: TypeAdapter[datetime.datetime] = TypeAdapter(OffsetDateTime)
+
+
+def _to_datetime(value: str) -> datetime.datetime:
+    return _DATE_TIME.validate_python(value)
+
+
+{{/hasDateTime}}
 def _parse(name: str, kind: str, value: str, parse: Callable[[str], _T]) -> _T:
     try:
         return parse(value)

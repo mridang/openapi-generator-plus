@@ -19,6 +19,9 @@ public sealed class PatchMemoResponseHeaders
     /// <example>Example: false</example>
     public bool? XArchived { get; private init; }
 
+    /// <summary>When the memo expires</summary>
+    public DateTimeOffset? XExpiresAt { get; private init; }
+
     /// <summary>
     /// Reads the declared headers from the raw response headers, such as
     /// <see cref="ApiResult{T}.Headers"/>. A header name is matched whatever its case, and a
@@ -52,6 +55,10 @@ public sealed class PatchMemoResponseHeaders
                     "false" => false,
                     _ => throw Invalid("X-Archived", "boolean", header2),
                 }
+                : null,
+            XExpiresAt = Find(headers, "X-Expires-At") is string header3
+                ? PetstoreClient.ObjectSerializer.ParseDateTimeOrNull(header3)
+                    ?? throw Invalid("X-Expires-At", "date-time", header3)
                 : null,
         };
     }

@@ -121,6 +121,7 @@ describe 'scheme authenticators' do
     end
     _(emitted).must_include 'X-API-Key'
     _(emitted).must_include 'X-Internal-Key'
+    _(emitted).must_include 'X-Legacy-Key'
   end
 
   it 'bhv_authbearer_006 generated scheme wrapper emits a bearer header and masks the token' do
@@ -188,6 +189,7 @@ describe 'scheme authenticators' do
       ['InternalApiKeyAuthenticator', 'ApiKeyAuthenticator', { 'api_key' => 'SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY' }],
       ['ApiKeyQueryAuthenticator', 'ApiKeyAuthenticator', { 'api_key' => 'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY' }],
       ['SessionCookieAuthenticator', 'ApiKeyAuthenticator', { 'api_key' => 'SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY' }],
+      ['ApiKeySchemeAuthenticator', 'ApiKeyAuthenticator', { 'api_key' => 'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY' }],
       ['MachineAuthClientCredentialsAuthenticator', 'OAuth2ClientCredentialsAuthenticator', { 'client_id' => 'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID', 'client_secret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET' }],
       ['LegacyAuthPasswordAuthenticator', 'OAuth2PasswordAuthenticator', { 'client_id' => 'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID', 'client_secret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET', 'username' => 'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME', 'password' => 'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD' }],
       ['UserAuthAuthorizationCodeAuthenticator', 'OAuth2AuthorizationCodeAuthenticator', { 'client_id' => 'SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID', 'client_secret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET', 'redirect_uri' => 'SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI' }],

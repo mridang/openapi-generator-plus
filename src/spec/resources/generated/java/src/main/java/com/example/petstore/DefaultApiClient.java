@@ -387,6 +387,7 @@ public final class DefaultApiClient implements ApiClient {
     s.add("proxy-authorization");
     s.add("x-api-key");
     s.add("x-internal-key");
+    s.add("x-legacy-key");
     SENSITIVE_HEADER_NAMES = java.util.Collections.unmodifiableSet(s);
   }
 

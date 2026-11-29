@@ -68,6 +68,8 @@ export interface ClientCredentials {
   readonly apiKeyQuery?: Authenticator;
   /** Credential for the `sessionCookie` security scheme, for example a `SessionCookieAuthenticator`. */
   readonly sessionCookie?: Authenticator;
+  /** Credential for the `api_key` security scheme, for example a `ApiKeySchemeAuthenticator`. */
+  readonly apiKey?: Authenticator;
   /** Credential for the `machineAuth` security scheme, for example a `MachineAuthClientCredentialsAuthenticator`. */
   readonly machineAuth?: Authenticator;
   /** Credential for the `legacyAuth` security scheme, for example a `LegacyAuthPasswordAuthenticator`. */
@@ -98,6 +100,7 @@ const SCHEMES: ReadonlyArray<
   ["internalApiKey", "internalApiKey"],
   ["apiKeyQuery", "apiKeyQuery"],
   ["sessionCookie", "sessionCookie"],
+  ["apiKey", "api_key"],
   ["machineAuth", "machineAuth"],
   ["legacyAuth", "legacyAuth"],
   ["userAuth", "userAuth"],

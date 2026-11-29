@@ -1931,6 +1931,7 @@ describe 'DefaultApiClientUnit' do
     end
     _(names).must_include 'x-api-key'
     _(names).must_include 'x-internal-key'
+    _(names).must_include 'x-legacy-key'
   end
 
   it 'bhv_redirects_012 cross origin redirect strips sensitive headers' do
@@ -1988,7 +1989,8 @@ describe 'DefaultApiClientUnit' do
     client = Petstore::Client::DefaultApiClient.new(transport)
     headers = {
       'X-API-Key' => 'secret-api-key-value',
-      'X-Internal-Key' => 'secret-api-key-value'
+      'X-Internal-Key' => 'secret-api-key-value',
+      'X-Legacy-Key' => 'secret-api-key-value'
     }
     client.stub(:build_connection, stub_connection(stubs)) do
       client.send_request(:GET, 'http://localhost/start', headers, nil)
@@ -1997,6 +1999,7 @@ describe 'DefaultApiClientUnit' do
     lc = captured_followup_headers.transform_keys(&:downcase)
     _(lc.key?('x-api-key')).must_equal false
     _(lc.key?('x-internal-key')).must_equal false
+    _(lc.key?('x-legacy-key')).must_equal false
   end
 
   # ── Bucket T4: explicit CA cert that cannot be read fails fast ──

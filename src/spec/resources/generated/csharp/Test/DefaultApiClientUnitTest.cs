@@ -2152,13 +2152,14 @@ public class DefaultApiClientUnitTest
     {
         Assert.Contains("X-API-Key", DefaultApiClient.SensitiveHeaderNames);
         Assert.Contains("X-Internal-Key", DefaultApiClient.SensitiveHeaderNames);
+        Assert.Contains("X-Legacy-Key", DefaultApiClient.SensitiveHeaderNames);
     }
 
     [Fact]
     public async Task BhvRedirects011ApiKeyHeaderStrippedOnCrossOriginRedirect()
     {
         // Use the first spec-declared API-key header for the assertion.
-        string[] apiKeyHeaderNames = ["X-API-Key", "X-Internal-Key"];
+        string[] apiKeyHeaderNames = ["X-API-Key", "X-Internal-Key", "X-Legacy-Key"];
         string apiKeyHeader = apiKeyHeaderNames[0];
 
         var handler = new RedirectingHandler(
@@ -5324,7 +5325,7 @@ public class DefaultApiClientUnitTest
     [Fact]
     public async Task BhvMisc221ACredentialIsSentWithTheSecuritySchemeTheOperationDeclaresSuchAsAnAPIKeyHeader()
     {
-        string[] apiKeyHeaderNames = ["X-API-Key", "X-Internal-Key"];
+        string[] apiKeyHeaderNames = ["X-API-Key", "X-Internal-Key", "X-Legacy-Key"];
         string apiKeyHeader = apiKeyHeaderNames[0];
         HttpRequestMessage? sent = null;
         var handler = new CapturingHandler(req =>

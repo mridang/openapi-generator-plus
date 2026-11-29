@@ -60,6 +60,7 @@ module Petstore::Client
             when 'decimal' then BigDecimal(value) if value.match?(DECIMAL)
             when 'float' then Float(value) if value.match?(DECIMAL)
             when 'boolean' then { 'true' => true, 'false' => false }[value]
+            when 'date-time' then parse_date_time(value)
             else value
             end
           return parsed unless parsed.nil?
@@ -76,6 +77,17 @@ module Petstore::Client
           number if number >= -bound && number < bound
         end
         private_class_method :parse_integer
+
+        # An RFC 3339 date-time with an offset, read as a date-time property is
+        # read, or nil.
+        def self.parse_date_time(value)
+          return nil unless value.match?(::Petstore::Client::ObjectSerializer::RFC3339_DATETIME_REGEX)
+
+          Time.iso8601(value)
+        rescue ArgumentError
+          nil
+        end
+        private_class_method :parse_date_time
       end
     end
   end

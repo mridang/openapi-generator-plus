@@ -42,6 +42,7 @@ export 'src/auth/api_key_header_authenticator.dart';
 export 'src/auth/internal_api_key_authenticator.dart';
 export 'src/auth/api_key_query_authenticator.dart';
 export 'src/auth/session_cookie_authenticator.dart';
+export 'src/auth/api_key_scheme_authenticator.dart';
 export 'src/auth/oauth/machine_auth_client_credentials_authenticator.dart';
 export 'src/auth/oauth/legacy_auth_password_authenticator.dart';
 export 'src/auth/oauth/user_auth_authorization_code_authenticator.dart';

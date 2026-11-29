@@ -42,7 +42,7 @@ defmodule PetstoreClient.Client do
   discovery) use the same transport configuration as regular API calls.
 
   Each security scheme of the API also has one optional credential, named
-  after the scheme: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `sso_auth`. An operation uses the
+  after the scheme: `pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `sso_auth`. An operation uses the
   credential of the first scheme its own security requirement lists that the
   client holds. When it holds none of them, the operation uses the
   authenticator. There is no per-call credential.
@@ -96,6 +96,7 @@ defmodule PetstoreClient.Client do
     {:internal_api_key, "internalApiKey"},
     {:api_key_query, "apiKeyQuery"},
     {:session_cookie, "sessionCookie"},
+    {:api_key, "api_key"},
     {:machine_auth, "machineAuth"},
     {:legacy_auth, "legacyAuth"},
     {:user_auth, "userAuth"},
@@ -120,7 +121,7 @@ defmodule PetstoreClient.Client do
     * `transport_options` - HTTP transport configuration (proxy, TLS, timeouts,
       etc.).
     * `schemes` - A keyword list with one optional credential per security
-      scheme, named after the scheme (`pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `sso_auth`). An operation
+      scheme, named after the scheme (`pet_store_basic`, `admin_basic`, `archive_digest`, `pet_store_bearer`, `service_token`, `api_key_header`, `internal_api_key`, `api_key_query`, `session_cookie`, `api_key`, `machine_auth`, `legacy_auth`, `user_auth`, `browser_auth`, `device_auth`, `sso_auth`). An operation
       uses the credential of the first scheme its spec lists that is given
       here. A key that is not a scheme of this API raises `ArgumentError`. The
       base URL comes from the first credential given, `authenticator` first.

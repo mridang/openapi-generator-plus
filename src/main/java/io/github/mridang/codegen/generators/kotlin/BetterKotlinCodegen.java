@@ -1286,6 +1286,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 case "boolean":
                     parser = "parseBoolean";
                     break;
+                case "date-time":
+                    parser = "parseDateTime";
+                    break;
                 case "number":
                     parser = itemType.endsWith("BigDecimal")
                             ? "parseDecimal" : itemType.endsWith("Float") ? "parseFloat" : "parseDouble";
@@ -1301,11 +1304,20 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             if (source.get("description") != null) {
                 row.put("description", kdocLine(String.valueOf(source.get("description"))));
             }
+            /* A header read as a string is typed String whatever its format (a uuid, a date), so
+             * the value is assignable; a date-time is an OffsetDateTime. */
+            final String item = "date-time".equals(source.get("kind"))
+                    ? "OffsetDateTime"
+                    : parser == null ? "String" : itemType;
+            final String fieldType = Boolean.TRUE.equals(source.get("isArray")) ? "List<" + item + ">" : item;
+            row.put("fieldType", fieldType);
             for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
-                if (mapping.getValue().startsWith("java.")
-                        && typeReferencesName(String.valueOf(source.get("dataType")), mapping.getKey())) {
+                if (mapping.getValue().startsWith("java.") && typeReferencesName(fieldType, mapping.getKey())) {
                     extraImports.add(mapping.getValue());
                 }
+            }
+            if ("parseDateTime".equals(parser)) {
+                extraImports.add("java.time.format.DateTimeParseException");
             }
             rows.add(row);
         }
@@ -1314,7 +1326,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         context.put("className", className);
         context.put("operationId", op.operationId);
         context.put("rows", rows);
-        context.put("extraImports", new ArrayList<>(extraImports));
+        context.put("extraImports", new ArrayList<>(new java.util.TreeSet<>(extraImports)));
         for (final String parser : parsers) {
             context.put(parser, true);
         }

@@ -45,6 +45,7 @@ pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
     "proxy-authorization",
     "x-api-key",
     "x-internal-key",
+    "x-legacy-key",
 ];
 
 /// Default implementation of [`ApiClient`] using reqwest.
@@ -3062,6 +3063,11 @@ mod tests {
         assert!(
             names.contains(&"x-internal-key"),
             "expected spec apiKey header 'x-internal-key' in {:?}",
+            names
+        );
+        assert!(
+            names.contains(&"x-legacy-key"),
+            "expected spec apiKey header 'x-legacy-key' in {:?}",
             names
         );
     }

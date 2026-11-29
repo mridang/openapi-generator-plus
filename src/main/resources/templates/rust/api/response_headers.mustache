@@ -19,7 +19,7 @@ pub struct {{className}} {
     /// {{{example}}}
     /// ```
 {{/hasExample}}
-    {{varName}}: Option<{{{dataType}}}>,
+    {{varName}}: Option<{{{fieldType}}}>,
 {{/responseHeaders}}
 }
 
@@ -72,6 +72,9 @@ impl {{className}} {
                                 .filter(|value| value.is_finite())
                                 .ok_or_else(|| invalid("{{{wireName}}}", "{{kind}}", item))
 {{/isNumber}}
+{{#isDateTime}}
+                            item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
+{{/isDateTime}}
 {{#isBoolean}}
                             match item {
                                 "true" => Ok(true),
@@ -80,7 +83,7 @@ impl {{className}} {
                             }
 {{/isBoolean}}
                         })
-                        .collect::<Result<{{{dataType}}}, SerializationError>>()
+                        .collect::<Result<{{{fieldType}}}, SerializationError>>()
                 })
                 .transpose()?,
 {{/isString}}
@@ -104,6 +107,9 @@ impl {{className}} {
                         .filter(|value| value.is_finite())
                         .ok_or_else(|| invalid("{{{wireName}}}", "{{kind}}", item))
 {{/isNumber}}
+{{#isDateTime}}
+                    item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
+{{/isDateTime}}
 {{#isBoolean}}
                     match item {
                         "true" => Ok(true),
@@ -133,7 +139,7 @@ impl {{className}} {
     /// ```
 {{/hasExample}}
 {{#isArray}}
-    pub fn {{varName}}(&self) -> Option<&[{{{itemDataType}}}]> {
+    pub fn {{varName}}(&self) -> Option<&[{{{itemFieldType}}}]> {
         self.{{varName}}.as_deref()
     }
 {{/isArray}}
@@ -144,7 +150,7 @@ impl {{className}} {
     }
 {{/isString}}
 {{^isString}}
-    pub fn {{varName}}(&self) -> Option<{{{dataType}}}> {
+    pub fn {{varName}}(&self) -> Option<{{{fieldType}}}> {
         self.{{varName}}
     }
 {{/isString}}

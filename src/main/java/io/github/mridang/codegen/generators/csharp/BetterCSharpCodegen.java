@@ -1402,7 +1402,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final Map<String, Object> row = new HashMap<>(source);
             final boolean isString = Boolean.TRUE.equals(source.get("isString"));
             final boolean isArray = Boolean.TRUE.equals(source.get("isArray"));
-            final String itemType = isString ? "string" : String.valueOf(source.get("itemDataType"));
+            final String itemType = isString
+                    ? "string"
+                    : Boolean.TRUE.equals(source.get("isDateTime"))
+                            ? "DateTimeOffset" : String.valueOf(source.get("itemDataType"));
             row.put("itemType", itemType);
             row.put("fieldType", isArray ? "List<" + itemType + ">" : itemType);
             row.put("propertyName", NamingConvention.PASCAL_CASE.apply(String.valueOf(source.get("varName"))));

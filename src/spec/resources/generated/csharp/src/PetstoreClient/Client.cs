@@ -103,6 +103,7 @@ public sealed class Client : IClient
     /// <param name="internalApiKey">Credential for the <c>internalApiKey</c> security scheme, or null for none.</param>
     /// <param name="apiKeyQuery">Credential for the <c>apiKeyQuery</c> security scheme, or null for none.</param>
     /// <param name="sessionCookie">Credential for the <c>sessionCookie</c> security scheme, or null for none.</param>
+    /// <param name="apiKey">Credential for the <c>api_key</c> security scheme, or null for none.</param>
     /// <param name="machineAuth">Credential for the <c>machineAuth</c> security scheme, or null for none.</param>
     /// <param name="legacyAuth">Credential for the <c>legacyAuth</c> security scheme, or null for none.</param>
     /// <param name="userAuth">Credential for the <c>userAuth</c> security scheme, or null for none.</param>
@@ -122,6 +123,7 @@ public sealed class Client : IClient
         PetstoreClient.Auth.InternalApiKeyAuthenticator? internalApiKey = null,
         PetstoreClient.Auth.ApiKeyQueryAuthenticator? apiKeyQuery = null,
         PetstoreClient.Auth.SessionCookieAuthenticator? sessionCookie = null,
+        PetstoreClient.Auth.ApiKeySchemeAuthenticator? apiKey = null,
         PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator? machineAuth = null,
         PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator? legacyAuth = null,
         PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator? userAuth = null,
@@ -144,6 +146,7 @@ public sealed class Client : IClient
                 ("internalApiKey", internalApiKey),
                 ("apiKeyQuery", apiKeyQuery),
                 ("sessionCookie", sessionCookie),
+                ("api_key", apiKey),
                 ("machineAuth", machineAuth),
                 ("legacyAuth", legacyAuth),
                 ("userAuth", userAuth),

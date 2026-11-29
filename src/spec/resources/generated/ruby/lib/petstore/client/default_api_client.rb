@@ -142,7 +142,7 @@ module Petstore::Client
     end
     private_constant :StrictEof
 
-    EXTRA_SENSITIVE_HEADER_NAMES = %w[x-api-key x-internal-key].freeze
+    EXTRA_SENSITIVE_HEADER_NAMES = %w[x-api-key x-internal-key x-legacy-key].freeze
 
     # BaseApi builds the query string itself, with the per-parameter style,
     # explode and allowReserved rules already applied, and hands Faraday the

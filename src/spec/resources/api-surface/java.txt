@@ -71,6 +71,7 @@ com.example.petstore.CancellationToken: public synchronized boolean isCancelled(
 com.example.petstore.CancellationToken: public void cancel()
 com.example.petstore.Client$Builder: public com.example.petstore.Client build()
 com.example.petstore.Client$Builder: public com.example.petstore.Client$Builder adminBasic(com.example.petstore.auth.AdminBasicAuthenticator)
+com.example.petstore.Client$Builder: public com.example.petstore.Client$Builder apiKey(com.example.petstore.auth.ApiKeySchemeAuthenticator)
 com.example.petstore.Client$Builder: public com.example.petstore.Client$Builder apiKeyHeader(com.example.petstore.auth.ApiKeyHeaderAuthenticator)
 com.example.petstore.Client$Builder: public com.example.petstore.Client$Builder apiKeyQuery(com.example.petstore.auth.ApiKeyQueryAuthenticator)
 com.example.petstore.Client$Builder: public com.example.petstore.Client$Builder archiveDigest(com.example.petstore.auth.ArchiveDigestAuthenticator)
@@ -1227,6 +1228,7 @@ com.example.petstore.api.options.GetMemoOptions: public java.lang.String rawQuer
 com.example.petstore.api.options.GetMemoOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.GetMemoResponseHeaders: public java.lang.Boolean xArchived()
 com.example.petstore.api.options.GetMemoResponseHeaders: public java.lang.Integer xRevision()
+com.example.petstore.api.options.GetMemoResponseHeaders: public java.time.OffsetDateTime xExpiresAt()
 com.example.petstore.api.options.GetMemoResponseHeaders: public java.util.List<java.lang.String> xLabels()
 com.example.petstore.api.options.GetMemoResponseHeaders: public static com.example.petstore.api.options.GetMemoResponseHeaders from(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.GetMultiServerPetInfoOptions: public com.example.petstore.api.options.GetMultiServerPetInfoOptions headers(java.util.Map<java.lang.String, java.lang.String>)
@@ -1643,6 +1645,7 @@ com.example.petstore.api.options.PatchMemoOptions: public java.lang.String rawQu
 com.example.petstore.api.options.PatchMemoOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.PatchMemoResponseHeaders: public java.lang.Boolean xArchived()
 com.example.petstore.api.options.PatchMemoResponseHeaders: public java.lang.Integer xRevision()
+com.example.petstore.api.options.PatchMemoResponseHeaders: public java.time.OffsetDateTime xExpiresAt()
 com.example.petstore.api.options.PatchMemoResponseHeaders: public java.util.List<java.lang.String> xLabels()
 com.example.petstore.api.options.PatchMemoResponseHeaders: public static com.example.petstore.api.options.PatchMemoResponseHeaders from(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.PlaceOrderOptions: public com.example.petstore.api.options.PlaceOrderOptions headers(java.util.Map<java.lang.String, java.lang.String>)
@@ -1857,6 +1860,13 @@ com.example.petstore.auth.ApiKeyQueryAuthenticator: public java.lang.String toSt
 com.example.petstore.auth.ApiKeyQueryAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
 com.example.petstore.auth.ApiKeyQueryAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getCookieParams()
 com.example.petstore.auth.ApiKeyQueryAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getQueryParams()
+com.example.petstore.auth.ApiKeySchemeAuthenticator: public com.example.petstore.auth.ApiKeySchemeAuthenticator(java.lang.String)
+com.example.petstore.auth.ApiKeySchemeAuthenticator: public com.example.petstore.auth.ApiKeySchemeAuthenticator(java.lang.String, java.lang.String)
+com.example.petstore.auth.ApiKeySchemeAuthenticator: public java.lang.String getHost()
+com.example.petstore.auth.ApiKeySchemeAuthenticator: public java.lang.String toString()
+com.example.petstore.auth.ApiKeySchemeAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
+com.example.petstore.auth.ApiKeySchemeAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getCookieParams()
+com.example.petstore.auth.ApiKeySchemeAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getQueryParams()
 com.example.petstore.auth.ArchiveDigestAuthenticator: public boolean acceptChallenge(java.lang.String)
 com.example.petstore.auth.ArchiveDigestAuthenticator: public com.example.petstore.auth.ArchiveDigestAuthenticator(java.lang.String)
 com.example.petstore.auth.ArchiveDigestAuthenticator: public com.example.petstore.auth.ArchiveDigestAuthenticator(java.lang.String, java.lang.String, java.lang.String)
@@ -3607,6 +3617,7 @@ public final class com.example.petstore.auth.ApiKeyAuthenticator extends com.exa
 public final class com.example.petstore.auth.ApiKeyHeaderAuthenticator extends com.example.petstore.auth.BaseAuthenticator
 public final class com.example.petstore.auth.ApiKeyLocation extends java.lang.Enum<com.example.petstore.auth.ApiKeyLocation>
 public final class com.example.petstore.auth.ApiKeyQueryAuthenticator extends com.example.petstore.auth.BaseAuthenticator
+public final class com.example.petstore.auth.ApiKeySchemeAuthenticator extends com.example.petstore.auth.BaseAuthenticator
 public final class com.example.petstore.auth.ArchiveDigestAuthenticator extends com.example.petstore.auth.BaseAuthenticator implements com.example.petstore.auth.ChallengeAuthenticator
 public final class com.example.petstore.auth.BasicAuthenticator extends com.example.petstore.auth.BaseAuthenticator
 public final class com.example.petstore.auth.BearerAuthenticator extends com.example.petstore.auth.BaseAuthenticator

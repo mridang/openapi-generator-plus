@@ -895,10 +895,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
             header.put("parser", parser);
             // A header of any other schema (a date, a uuid) is read as the
-            // string it is on the wire, so its reader is typed String.
+            // string it is on the wire, so its reader is typed String; a
+            // date-time is a Time.
             if ("string".equals(kind)) {
                 header.put("dataType",
                         Boolean.TRUE.equals(row.get("isArray")) ? "Array<String>" : "String");
+            } else if ("date-time".equals(kind)) {
+                header.put("dataType",
+                        Boolean.TRUE.equals(row.get("isArray")) ? "Array<Time>" : "Time");
             }
             final String rbsType = toRbsType(String.valueOf(header.get("dataType")));
             header.put("rbsType", rbsType);
