@@ -433,9 +433,9 @@ import Testing
         mockClient.responseHeaders = ["Content-Type": "application/json"]
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = StoreApi(apiClient: mockClient, config: config)
-        _ = try await api.searchStore(options: SearchStoreOptions(at: "10:20:30.999"))
+        _ = try await api.searchStore(options: SearchStoreOptions(at: DateComponents(hour: 10, minute: 20, second: 30, nanosecond: 999_000_000)))
         #expect(mockClient.lastURL.contains("at=10%3A20%3A30.999"))
-        _ = try await api.searchStore(options: SearchStoreOptions(at: "10:20:30"))
+        _ = try await api.searchStore(options: SearchStoreOptions(at: DateComponents(hour: 10, minute: 20, second: 30)))
         #expect(mockClient.lastURL.contains("at=10%3A20%3A30"))
         #expect(!mockClient.lastURL.contains("30."))
     }
@@ -447,7 +447,7 @@ import Testing
         mockClient.responseHeaders = ["Content-Type": "application/json"]
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = StoreApi(apiClient: mockClient, config: config)
-        _ = try await api.searchStore(options: SearchStoreOptions(at: "10:30:00.123"))
+        _ = try await api.searchStore(options: SearchStoreOptions(at: DateComponents(hour: 10, minute: 30, second: 0, nanosecond: 123_000_000)))
         #expect(mockClient.lastURL.contains("at=10%3A30%3A00.123"))
     }
 

@@ -462,7 +462,7 @@ import Testing
     /* A time of day keeps its hours, minutes and seconds through decode. */
     @Test func testBhvSerialization041ATimeOfDayKeepsItsFieldsThroughDecode() throws {
         let value = try #require(try ObjectSerializer.deserialize("{\"cutoff\":\"23:59:58\"}", as: EdgeCases.self))
-        #expect(value.cutoff == "23:59:58")
+        #expect(value.cutoff == DateComponents(hour: 23, minute: 59, second: 58))
     }
 
     /* A uniqueItems collection is written in order: code point order for strings. */
@@ -1035,48 +1035,52 @@ import Testing
     func testBhvLangswift057EdgeCasesCutoffPassesThrough(time: String) throws {
         let json = "{\"cutoff\":\"\(time)\"}"
         let value = try #require(try ObjectSerializer.deserialize(json, as: EdgeCases.self))
-        #expect(value.cutoff == time)
+        #expect(value.cutoff == (try ObjectSerializer.decodeTime(time)))
         #expect(try ObjectSerializer.serialize(value) == json)
     }
 
     /* A time of day is written as hours, minutes and seconds, zero-padded, with a fractional part only when the value
-       has one, and never as a full date-time. A time is a plain string in Swift, so the wire carries the value as it
-       was given. */
+       has one, and never as a full date-time. A time is DateComponents holding the hour, minute, second and
+       nanosecond (D215). */
     @Test(arguments: [("09:05:03", "09:05:03"), ("09:05:03.250", "09:05:03.250")])
     func testBhvSerialization043ATimeOfDayIsWrittenAsHoursMinutesAndSecondsNeverAsADateTime(
         time: String, wire: String
     ) throws {
-        let json = try ObjectSerializer.serialize(EdgeCases(cutoff: time))
+        let json = try ObjectSerializer.serialize(EdgeCases(cutoff: try ObjectSerializer.decodeTime(time)))
         #expect(json.contains("\"cutoff\":\"\(wire)\""))
         #expect(!json.contains("T09"))
     }
 
     /* A time of day is zero-padded HH:MM:SS, with a fractional part only when it has a sub-second value. */
     @Test func testBhvSerialization078ATimeOfDayIsZeroPaddedAndHasAFractionOnlyWhenItHasOne() throws {
-        let whole = try ObjectSerializer.serialize(EdgeCases(cutoff: "00:00:00"))
+        let whole = try ObjectSerializer.serialize(EdgeCases(cutoff: DateComponents(hour: 0, minute: 0, second: 0)))
         #expect(whole.contains("\"cutoff\":\"00:00:00\""))
-        let fractional = try ObjectSerializer.serialize(EdgeCases(cutoff: "00:00:00.001"))
+        let fractional = try ObjectSerializer.serialize(
+            EdgeCases(cutoff: DateComponents(hour: 0, minute: 0, second: 0, nanosecond: 1_000_000)))
         #expect(fractional.contains("\"cutoff\":\"00:00:00.001\""))
     }
 
     /* A time stringifies as HH:mm:ss, with .SSS only for a non-zero millisecond part. */
     @Test func testBhvSerializationobject164ATimeStringifiesWithAFractionOnlyForANonZeroMillisecondPart() {
-        #expect(ObjectSerializer.stringify("10:30:00") == "10:30:00")
-        #expect(ObjectSerializer.stringify("10:30:00.123") == "10:30:00.123")
+        #expect(ObjectSerializer.stringify(DateComponents(hour: 10, minute: 30, second: 0)) == "10:30:00")
+        #expect(
+            ObjectSerializer.stringify(DateComponents(hour: 10, minute: 30, second: 0, nanosecond: 123_456_789))
+                == "10:30:00.123")
     }
 
     /* A time value survives a stringify and parse round trip. */
     @Test func testBhvSerializationobject230ATimeValueSurvivesAStringifyAndParseRoundTrip() throws {
-        let written = ObjectSerializer.stringify("10:30:00.123")
+        let time = DateComponents(hour: 10, minute: 30, second: 0, nanosecond: 123_000_000)
+        let written = ObjectSerializer.stringify(time)
         let json = "{\"cutoff\":\"\(written)\"}"
         let value = try #require(try ObjectSerializer.deserialize(json, as: EdgeCases.self))
-        #expect(value.cutoff == "10:30:00.123")
-        #expect(ObjectSerializer.stringify(value.cutoff ?? "") == written)
+        #expect(value.cutoff == time)
+        #expect(ObjectSerializer.stringify(value.cutoff ?? DateComponents()) == written)
     }
 
     /* A date-only value is written as an ISO 8601 date with no time component. */
     @Test func testBhvSerializationobject044ADateOnlyValueIsWrittenWithoutATimeComponent() throws {
-        let json = try ObjectSerializer.serialize(NativeValues(since: "2024-02-29"))
+        let json = try ObjectSerializer.serialize(NativeValues(since: DateComponents(year: 2024, month: 2, day: 29)))
         #expect(json.contains("\"since\":\"2024-02-29\""))
         #expect(!json.contains("2024-02-29T"))
     }
@@ -1809,14 +1813,14 @@ import Testing
         #expect(parsed == original)
     }
 
-    // MARK: - format:time (validated String)
+    // MARK: - format:time (DateComponents, D215)
 
     @Test func testBhvSerialization042TimeFormatStaysAsString() throws {
-        // format:time maps to String — round-trip the wire value unchanged.
-        struct Holder: Codable { let at: String }
-        let json = "{\"at\":\"14:30:00\"}"
-        let decoded = try ObjectSerializer.deserialize(json, as: Holder.self)
-        #expect(decoded?.at == "14:30:00")
+        // format:time is DateComponents; the wire value round-trips unchanged.
+        let json = "{\"cutoff\":\"14:30:00\"}"
+        let decoded = try #require(try ObjectSerializer.deserialize(json, as: EdgeCases.self))
+        #expect(decoded.cutoff == DateComponents(hour: 14, minute: 30, second: 0))
+        #expect(try ObjectSerializer.serialize(decoded) == json)
     }
 
     /* A time value keeps its milliseconds when it is written. */
@@ -3102,10 +3106,11 @@ import Testing
 
     /* A date-only value is written as yyyy-mm-dd with no time, in query, header, cookie and path locations. */
     @Test func testBhvMisc236ADateOnlyValueIsWrittenWithNoTimeInEveryLocation() throws {
-        #expect(ObjectSerializer.toQueryValue("2024-01-15") as? String == "2024-01-15")
-        #expect(ObjectSerializer.toHeaderValue("2024-01-15") == "2024-01-15")
-        #expect(ObjectSerializer.toCookieValue("2024-01-15") == "2024-01-15")
-        #expect(ObjectSerializer.toPathValue("2024-01-15") == "2024-01-15")
+        let date = DateComponents(year: 2024, month: 1, day: 15)
+        #expect(ObjectSerializer.toQueryValue(date) as? String == "2024-01-15")
+        #expect(ObjectSerializer.toHeaderValue(date) == "2024-01-15")
+        #expect(ObjectSerializer.toCookieValue(date) == "2024-01-15")
+        #expect(ObjectSerializer.toPathValue(date) == "2024-01-15")
     }
 
     /* A number query parameter is sent as a plain number. */
@@ -3146,9 +3151,8 @@ import Testing
 
     /* A time of day in a plain object is serialized as a JSON string. */
     @Test func testBhvMisc245ATimeOfDayInAPlainObjectIsSerializedAsAJsonString() throws {
-        struct TimeHolder: Codable { let at: String }
-        let json = try ObjectSerializer.serialize(TimeHolder(at: "10:30:15"))
-        #expect(json == "{\"at\":\"10:30:15\"}")
+        let json = try ObjectSerializer.serialize(EdgeCases(cutoff: DateComponents(hour: 10, minute: 30, second: 15)))
+        #expect(json == "{\"cutoff\":\"10:30:15\"}")
     }
 
     /* A UUID string with the wrong segment lengths is rejected. */
@@ -3331,9 +3335,10 @@ import Testing
 
     /* A time of day is carried as its string form and round-trips through that string unchanged. */
     @Test func testBhvSerialization092ATimeOfDayRoundTripsThroughItsStringForm() throws {
-        let json = try ObjectSerializer.serialize("13:45:30")
+        let time = DateComponents(hour: 13, minute: 45, second: 30)
 
-        #expect(try ObjectSerializer.deserialize(Data(json.utf8), as: String.self) == "13:45:30")
+        #expect(try ObjectSerializer.decodeTime(try ObjectSerializer.encodeTime(time)) == time)
+        #expect(try ObjectSerializer.encodeTime(time) == "13:45:30")
     }
 
     /* A date-time is written as ISO-8601 with a numeric UTC offset, never Z, and keeps its sub-second digits. */

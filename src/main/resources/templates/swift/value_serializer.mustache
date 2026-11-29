@@ -352,6 +352,19 @@ internal enum ValueSerializer {
         }
     }
 
+    /// A `format: date` or `format: time` path parameter is DateComponents
+    /// (D215); one with no field set is refused as missing, like an empty
+    /// string.
+    static func requirePathParam(
+        _ paramName: String, _ value: DateComponents, style: String = "simple", operation: String
+    ) throws {
+        if value.isEmpty {
+            throw ConfigurationError.invalidArgument(
+                "Missing the required parameter '\(paramName)' when calling \(operation)"
+            )
+        }
+    }
+
     /// A `format: uuid` path parameter is a `UUID`, which is never empty, so
     /// there is nothing to reject; the overload keeps the call sites uniform.
     static func requirePathParam(
@@ -503,7 +516,7 @@ internal enum ValueSerializer {
     /// encoded first.
     static func objectFields(_ value: Any) -> Result<[(name: String, value: String)], SerializationError>? {
         switch value {
-        case is String, is Bool, is Int, is Int32, is Int64, is Double, is Float, is Data, is Date, is UUID:
+        case is String, is Bool, is Int, is Int32, is Int64, is Double, is Float, is Data, is Date, is DateComponents, is UUID:
             return nil
         case is any RawRepresentable:
             return nil
