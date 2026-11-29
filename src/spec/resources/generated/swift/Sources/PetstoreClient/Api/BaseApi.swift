@@ -362,9 +362,20 @@ public class BaseApi: @unchecked Sendable {
   ) {
     try Self.validatePerCall(
       timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
+    let callStart = Date()
     let call = try await prepareCall(params, run: run)
     var headers = call.headers
     let requestURL = call.url
+    /* A deadline spent while the credential was being obtained is a timeout: the
+     * request never reaches the transport (misc030). */
+    if let timeout = params.timeout,
+      Date().timeIntervalSince(callStart) * 1000 >= Double(timeout)
+    {
+      throw NetworkTimeoutError(
+        message: "The call timed out after \(timeout) ms before it was sent",
+        requestMethod: params.method.uppercased(),
+        requestPath: ApiError.pathOfRequestURL(requestURL))
+    }
     let effectiveAuth = call.effectiveAuth
     let serializedBody = call.body
     let refresh = call.refresh

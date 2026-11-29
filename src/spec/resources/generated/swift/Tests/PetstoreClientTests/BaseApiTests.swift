@@ -2723,6 +2723,29 @@ import Testing
     #expect(mockClient.lastHeaders["Content-Type"] == "application/json")
   }
 
+  /// An authenticator whose credential lookup outlasts the call's timeout.
+  private final class DeadlineSpendingAuth: BaseAuthenticator, @unchecked Sendable {
+    override func host() -> String { return "" }
+    override func authHeaders() async -> [String: String] {
+      try? await Task.sleep(nanoseconds: 80_000_000)
+      return ["Authorization": "Bearer t"]
+    }
+  }
+
+  @Test func testBhvMisc030ADeadlineSpentWhileTheCredentialIsObtainedTimesOutBeforeTheTransport()
+    async throws
+  {
+    let mockClient = MockApiClient()
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = PetApi(apiClient: mockClient, config: config, authenticator: DeadlineSpendingAuth())
+
+    await #expect(throws: NetworkTimeoutError.self) {
+      _ = try await api.addPet(
+        pet: Pet(name: "test", photoUrls: []), options: AddPetOptions(timeout: 20))
+    }
+    #expect(mockClient.calls == 0)
+  }
+
   @Test func testBhvLangswift011PerCallTimeoutMustBePositive() async throws {
     let mockClient = MockApiClient()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()

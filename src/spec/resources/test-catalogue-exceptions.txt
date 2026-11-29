@@ -149,7 +149,6 @@ rust | misc098 | Rust multipart parts hold owned bytes (MultipartValue::Bytes(Ve
 php | misc283 | PHP has no package root module that could re-export names; each error class is declared once in the Errors namespace.
 elixir | misc098 | Elixir multipart parts take binary content only, so there is no caller-supplied stream for the SDK to read into the body or leave open
 kotlin | misc010 | Kotlin rejects at compile time a call that omits the addPetPhotos options argument, since the parameter has no default value, so no runtime call without it can be made
-swift | misc030 | the SDK takes only a relative timeout per call and has no absolute deadline argument, so a deadline cannot already have passed when a call starts
 swift | misc033 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
 python | misc036 | multipart parts are plain values the caller passes in and are read into the request before it is sent, so no caller-owned readable body part exists after a failure
 python | misc051 | operation Options objects are typed, so an option the operation cannot apply is refused by Python as an unknown keyword at construction
@@ -193,7 +192,7 @@ csharp | misc060 | the API key constructor takes one key string and has no provi
 csharp | misc065 | C# takes each scheme credential as its own named constructor parameter and the client builds its own dictionary from them, so the caller holds no map whose later changes could reach the API
 csharp | misc075 | C# takes each scheme credential as a named optional constructor parameter, so a credential keyed to an undeclared scheme is a compile-time error rather than a refusal at build
 go | misc149 | Go's typed With methods exist only for declared fields, so an undeclared attribute cannot be named and the compiler refuses the call before any copy is made
-swift | misc075 | A credential keyed to a scheme name the API does not declare is accepted and never used, because an operation reads only the schemes it names; no check refuses it when the client is built, and adding one is an API decision
+swift | misc075 | Swift's Client takes one optional labelled parameter per declared scheme, so a credential keyed to an undeclared scheme is a compile-time error and no refusal at build can be observed
 java | misc075 | Java's client Builder takes one typed setter per declared scheme, so naming an undeclared scheme is refused by the compiler and no construction-time error exists
 dart | misc085 | the trackingId field is typed UuidValue, which holds only a parsed canonical uuid, so a non-canonical value cannot be built into an Order or passed to the call; a malformed wire value is refused by the decoder (serializationobject048)
 kotlin | misc075 | The scheme constructor takes one optional parameter per declared scheme, so a credential cannot be keyed to an undeclared scheme; the compiler refuses it
@@ -272,7 +271,7 @@ swift | transport089 | URLSession decodes the body under its Content-Encoding it
 swift | transport074 | URLSession decodes gzip itself on every platform (libcurl on Linux, CFNetwork on Apple), so a gzip body never reaches the SDK still encoded with no codec to decode it
 swift | transport030 | libcurl on Linux decodes the body under its Content-Encoding itself and swift-corelibs-foundation reports the response only with the first decoded bytes, so a body that fails to decode fails the task with no response and the real status cannot be reported; the test runs on the Apple platforms
 swift | misc285 | libcurl on Linux refuses a Content-Encoding it does not know before swift-corelibs-foundation reports the response, so the SDK never sees the header to name the coding in its message; the test runs on the Apple platforms
-swift | transport801 | libcurl on Linux decodes gzip, deflate, br and zstd itself and refuses any other Content-Encoding before swift-corelibs-foundation reports the response, so a registered decoder for a custom encoding is never reached there; the test runs on the Apple platforms
+swift | transport801 | libcurl on Linux decodes gzip, deflate, br and zstd itself and refuses any other Content-Encoding before swift-corelibs-foundation reports the response, so a registered decoder (D205, forced for swift) is never reached there; the test runs on the Apple platforms
 swift | misc043 | URLSession adds its own User-Agent to every request that carries none (CFNetwork on Apple, swift-corelibs-foundation on Linux), so the SDK cannot send a request without one; an empty User-Agent is sent as an empty header (bhv transport 052)
 
 dart | misc241 | Dart has no time-of-day type: a format: time property is a String passed through unchanged (serializationobject114), so the SDK formats no milliseconds
