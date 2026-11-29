@@ -6292,7 +6292,7 @@ describe("DefaultApiClient streaming", () => {
     );
 
     expect(
-      Buffer.from(await asByteStream(response).readAll()).toString("utf8"),
+      new TextDecoder().decode(await asByteStream(response).readAll()),
     ).toBe("abcd");
   });
 
@@ -6375,7 +6375,7 @@ describe("DefaultApiClient streaming", () => {
 
     expect(response.statusCode).toBe(200);
     expect(
-      Buffer.from(await asByteStream(response).readAll()).toString("utf8"),
+      new TextDecoder().decode(await asByteStream(response).readAll()),
     ).toBe("hello");
     expect(server.hits).toBe(2);
   });
@@ -6425,7 +6425,7 @@ describe("DefaultApiClient streaming", () => {
     );
 
     expect(
-      Buffer.from(await asByteStream(response).readAll()).toString("utf8"),
+      new TextDecoder().decode(await asByteStream(response).readAll()),
     ).toBe("landed");
     const sentToOrigin = origin.heads[0]!.toLowerCase();
     const sentToTarget = target.heads[0]!.toLowerCase();
@@ -6576,7 +6576,7 @@ describe("DefaultApiClient streaming", () => {
 
     const stream = asByteStream(await streamOf(server, "/items/blob"));
 
-    expect(Buffer.from(await stream.readAll()).equals(payload)).toBe(true);
+    expect(await stream.readAll()).toEqual(new Uint8Array(payload));
     expect(String(stream)).toBe(
       "ByteStream{statusCode=200, bytesDelivered=100000}",
     );

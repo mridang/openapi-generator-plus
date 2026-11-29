@@ -672,7 +672,7 @@ describe("Client", () => {
       const client = new Client(new BearerAuthenticator(baseUrl, "test-token"));
       const open = await client.pet.getPetAvatar(1);
       const reader = open.getReader();
-      expect(Buffer.from((await reader.read()).value!).toString("utf8")).toBe(
+      expect(new TextDecoder().decode((await reader.read()).value!)).toBe(
         "tick",
       );
 

@@ -5631,11 +5631,12 @@ class DefaultApiClientUnitTest {
             (self, socket, hit, head) -> {
               rawHead(socket, 200, "Transfer-Encoding: chunked");
               rawChunk(socket, "part");
-              Thread.sleep(100);
+              self.awaitRelease();
               rawReset(socket);
             })) {
       ApiStreamResponse response = streamOf(server, "/items/blob");
       assertEquals("part", text(response.body().readNBytes(4)));
+      server.release.countDown();
       assertThrows(
           com.example.petstore.errors.NetworkException.class, () -> response.body().readAllBytes());
       Thread.sleep(300);
