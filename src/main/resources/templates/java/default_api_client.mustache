@@ -1412,7 +1412,9 @@ public final class DefaultApiClient implements ApiClient {
         /* A stream body is single-use and a multipart handle may wrap one, so
          * such a request is sent once and never retried. */
         final boolean replayable = isReplayableBody(body);
-        final boolean singleUseBody = body instanceof BodySource source && !source.isReplayable();
+        final boolean singleUseBody =
+                (body instanceof BodySource source && !source.isReplayable())
+                        || (body instanceof Map<?, ?> && !replayable);
         final List<InputStream> openedBody = new java.util.ArrayList<>();
 
         HttpRequest.BodyPublisher bodyPublisher;
@@ -1435,7 +1437,7 @@ public final class DefaultApiClient implements ApiClient {
             String subtype = multipartSubtype(mergedHeaders);
             mergedHeaders.keySet().removeIf(name -> name.equalsIgnoreCase("Content-Type"));
             mergedHeaders.put("Content-Type", "multipart/" + subtype + "; boundary=" + boundary);
-            bodyPublisher = buildMultipartBody(formMap, boundary);
+            bodyPublisher = buildMultipartBody(formMap, boundary, openedBody);
         } else if (body instanceof byte[] bytes) {
             bodyPublisher = HttpRequest.BodyPublishers.ofByteArray(bytes);
         } else if (body instanceof InputStream stream) {
@@ -1919,7 +1921,7 @@ public final class DefaultApiClient implements ApiClient {
         }
     }
 
-    /** A body that can be sent again: not a stream, and not a multipart map holding one. */
+    /** A body that can be sent again: not a single-use body source, nor a multipart map holding one. */
     static boolean isReplayableBody(@Nullable Object body) {
         if (body instanceof BodySource source) {
             return source.isReplayable();
@@ -1930,12 +1932,13 @@ public final class DefaultApiClient implements ApiClient {
         if (body instanceof Map<?, ?> parts) {
             for (Object field : parts.values()) {
                 Object part = ObjectSerializer.withoutPartEncoding(field);
-                if (part instanceof InputStream) {
+                if (part instanceof BodySource source && !source.isReplayable()) {
                     return false;
                 }
                 if (part instanceof Iterable<?> items) {
                     for (Object item : items) {
-                        if (item instanceof InputStream) {
+                        if (ObjectSerializer.withoutPartEncoding(item)
+                                instanceof BodySource source && !source.isReplayable()) {
                             return false;
                         }
                     }
@@ -2439,17 +2442,21 @@ public final class DefaultApiClient implements ApiClient {
     /**
      * Build a multipart/form-data request body from a map of form fields.
      *
-     * <p>Each entry value may be a {@link File}, {@code byte[]}, {@link java.util.List},
-     * or any other object (model objects are JSON-serialized, primitives are converted
-     * to string text parts).
+     * <p>Each entry value may be a {@link BodySource} (a file part, streamed), a {@link File},
+     * {@code byte[]}, {@link java.util.List}, or any other object (model objects are
+     * JSON-serialized, primitives are converted to string text parts).
+     *
+     * <p>A body with no {@link BodySource} is built whole in memory. A body with one is
+     * streamed: see {@link #streamedMultipart}.
      *
      * @param formFields the form field names and values
      * @param boundary   the multipart boundary string
+     * @param opened     the streams opened for the body's sources, closed when the call ends
      * @return a body publisher for the multipart content
      */
     private HttpRequest.BodyPublisher buildMultipartBody(
-            Map<?, ?> formFields, String boundary) {
-        var byteArrays = new java.util.ArrayList<byte[]>();
+            Map<?, ?> formFields, String boundary, List<InputStream> opened) {
+        var segments = new java.util.ArrayList<Object>();
 
         for (Map.Entry<?, ?> entry : formFields.entrySet()) {
             String fieldName = String.valueOf(entry.getKey());
@@ -2457,7 +2464,7 @@ public final class DefaultApiClient implements ApiClient {
 
             if (value instanceof java.util.List<?> list) {
                 for (Object item : list) {
-                    addMultipartField(byteArrays, boundary, fieldName, item);
+                    addMultipartField(segments, boundary, fieldName, item);
                 }
             } else if (value instanceof ObjectSerializer.EncodedPart encoded
                     && encoded.value() instanceof java.util.List<?> list) {
@@ -2465,24 +2472,28 @@ public final class DefaultApiClient implements ApiClient {
                  * headers carries them on every part it is sent as. */
                 for (Object item : list) {
                     addMultipartField(
-                            byteArrays,
+                            segments,
                             boundary,
                             fieldName,
                             new ObjectSerializer.EncodedPart(item, encoded.contentType(), encoded.headers()));
                 }
             } else {
-                addMultipartField(byteArrays, boundary, fieldName, value);
+                addMultipartField(segments, boundary, fieldName, value);
             }
         }
-        byteArrays.add(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+        segments.add(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
 
+        if (segments.stream().anyMatch(BodySource.class::isInstance)) {
+            return streamedMultipart(segments, opened);
+        }
         int totalLength = 0;
-        for (byte[] arr : byteArrays) {
-            totalLength += arr.length;
+        for (Object segment : segments) {
+            totalLength += ((byte[]) segment).length;
         }
         byte[] result = new byte[totalLength];
         int offset = 0;
-        for (byte[] arr : byteArrays) {
+        for (Object segment : segments) {
+            byte[] arr = (byte[]) segment;
             System.arraycopy(arr, 0, result, offset, arr.length);
             offset += arr.length;
         }
@@ -2490,13 +2501,99 @@ public final class DefaultApiClient implements ApiClient {
     }
 
     /**
+     * The publisher of a multipart body that holds a {@link BodySource}. The parts are sent in
+     * order: the bytes of every part are written as they are, and each source is opened when its
+     * turn comes and read as it is sent, so a file part is never held whole in memory. The JDK
+     * subscribes once per send, so a replayable source is opened again for every send, exactly as
+     * {@link #publisherOf} does. The length is the sum of the segments when every source knows
+     * its own length, which sends Content-Length; otherwise the body is chunked.
+     */
+    private static HttpRequest.BodyPublisher streamedMultipart(
+            List<Object> segments, List<InputStream> opened) {
+        long total = 0L;
+        boolean known = true;
+        for (Object segment : segments) {
+            if (segment instanceof byte[] bytes) {
+                total += bytes.length;
+            } else {
+                java.util.OptionalLong length = lengthOf((BodySource) segment);
+                if (length.isPresent()) {
+                    total += length.getAsLong();
+                } else {
+                    known = false;
+                }
+            }
+        }
+        HttpRequest.BodyPublisher publisher =
+                HttpRequest.BodyPublishers.ofInputStream(
+                        () -> {
+                            synchronized (opened) {
+                                for (InputStream previous : opened) {
+                                    closeStream(previous);
+                                }
+                                opened.clear();
+                                return new java.io.SequenceInputStream(
+                                        new PartStreams(segments, opened));
+                            }
+                        });
+        return known ? HttpRequest.BodyPublishers.fromPublisher(publisher, total) : publisher;
+    }
+
+    /** The segments of a multipart body as streams, one after another; a source opens when reached. */
+    private static final class PartStreams implements java.util.Enumeration<InputStream> {
+        private final List<Object> segments;
+        private final List<InputStream> opened;
+        private int next;
+
+        PartStreams(List<Object> segments, List<InputStream> opened) {
+            this.segments = segments;
+            this.opened = opened;
+        }
+
+        @Override
+        public boolean hasMoreElements() {
+            return next < segments.size();
+        }
+
+        @Override
+        public InputStream nextElement() {
+            Object segment = segments.get(next++);
+            if (segment instanceof byte[] bytes) {
+                return new java.io.ByteArrayInputStream(bytes);
+            }
+            try {
+                InputStream stream = ((BodySource) segment).open();
+                /* closing what a single use body hands out does nothing, because the stream
+                 * is the caller's */
+                opened.add(stream);
+                return stream;
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }
+    }
+
+    /**
+     * The length of a body source, or an absent length when it is not known. A file that cannot
+     * be read reports its failure as the request's {@link IllegalArgumentException}.
+     */
+    private static java.util.OptionalLong lengthOf(BodySource source) {
+        try {
+            return source.length();
+        } catch (java.io.UncheckedIOException e) {
+            throw new IllegalArgumentException("Failed to read request body file", e.getCause());
+        }
+    }
+
+    /**
      * Append one part: its Content-Disposition, its Content-Type (the one an
      * {@link ObjectSerializer.EncodedPart} declares, otherwise the type the SDK
      * chooses; a text part has none by default), each declared part header in
-     * order, then the content.
+     * order, then the content. A {@link BodySource} content is one segment of its own,
+     * streamed when the body is sent.
      */
     private void addMultipartField(
-            List<byte[]> byteArrays,
+            List<Object> segments,
             String boundary,
             String fieldName,
             Object part) {
@@ -2513,11 +2610,12 @@ public final class DefaultApiClient implements ApiClient {
         byte[] separator =
                 ("--" + boundary + "\r\nContent-Disposition: form-data; name=")
                         .getBytes(StandardCharsets.UTF_8);
-        byteArrays.add(separator);
+        segments.add(separator);
 
         String disposition;
         @Nullable String contentType;
-        byte[] content;
+        byte[] content = null;
+        BodySource source = null;
         if (value instanceof File file) {
             String fileName = file.getName();
             validateMultipartFilename(fileName);
@@ -2542,16 +2640,11 @@ public final class DefaultApiClient implements ApiClient {
             disposition = "\"" + safeName + "\"; " + buildFilenameDirective(fieldName);
             contentType = guessMimeTypeFromName(fieldName);
             content = bytes;
-        } else if (value instanceof InputStream stream) {
+        } else if (value instanceof BodySource file) {
             validateMultipartFilename(fieldName);
             disposition = "\"" + safeName + "\"; " + buildFilenameDirective(fieldName);
             contentType = guessMimeTypeFromName(fieldName);
-            /* The caller owns the stream: it is read but never closed here. */
-            try {
-                content = stream.readAllBytes();
-            } catch (IOException e) {
-                throw new IllegalArgumentException("Failed to read stream: " + fieldName, e);
-            }
+            source = file;
         } else if (value instanceof CharSequence
                 || value instanceof Number
                 || value instanceof Boolean
@@ -2591,9 +2684,13 @@ public final class DefaultApiClient implements ApiClient {
             head.append(header.getKey()).append(": ").append(header.getValue()).append("\r\n");
         }
         head.append("\r\n");
-        byteArrays.add(head.toString().getBytes(StandardCharsets.UTF_8));
-        byteArrays.add(content);
-        byteArrays.add("\r\n".getBytes(StandardCharsets.UTF_8));
+        segments.add(head.toString().getBytes(StandardCharsets.UTF_8));
+        if (source != null) {
+            segments.add(source);
+        } else {
+            segments.add(content);
+        }
+        segments.add("\r\n".getBytes(StandardCharsets.UTF_8));
     }
 
     /**

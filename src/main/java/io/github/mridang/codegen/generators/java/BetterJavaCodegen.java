@@ -123,7 +123,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                         Arrays.asList(
                                 "int", "long", "float", "double", "boolean", "byte", "short",
                                 "char", "Integer", "Long", "Float", "Double", "Boolean", "String",
-                                "Object", "byte[]", "void"));
+                                "Object", "byte[]", "void", "BodySource"));
 
         instantiationTypes.put("array", "ArrayList");
         instantiationTypes.put("set", "LinkedHashSet");
@@ -216,6 +216,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put("hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);
+                    markMultipartFiles(op);
                 }
             }
         }
@@ -421,6 +422,43 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             d.put("streamItemJava", item);
             op.returnType = (sse ? "SseStream<" : "JsonLinesStream<") + item + ">";
             op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
+        }
+    }
+
+    /**
+     * A multipart file parameter of an operation is a {@code BodySource} (a list of them for a
+     * multi-file field), in every signature, so a file is streamed rather than read whole. Only
+     * the operation's parameters change: a model keeps {@code InputStream} for the same property.
+     *
+     * @param op the operation to mark
+     */
+    static void markMultipartFiles(final CodegenOperation op) {
+        if (!op.isMultipart) {
+            return;
+        }
+        retypeFileParams(op.formParams);
+        retypeFileParams(op.allParams);
+    }
+
+    private static void retypeFileParams(@Nullable final List<CodegenParameter> params) {
+        if (params == null) {
+            return;
+        }
+        for (final CodegenParameter p : params) {
+            final boolean file =
+                    p.isFormParam
+                            && (p.isFile
+                                    || p.isBinary
+                                    || (p.isArray
+                                            && p.items != null
+                                            && (p.items.isFile || p.items.isBinary)));
+            if (!file) {
+                continue;
+            }
+            final String type = p.isArray ? "List<BodySource>" : "BodySource";
+            p.dataType = type;
+            p.baseType = "BodySource";
+            p.datatypeWithEnum = type;
         }
     }
 
@@ -1973,6 +2011,10 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
+        context.put(
+                "hasBodySource",
+                optionsParams.stream()
+                        .anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource")));
         return renderOptionsTemplate("api/options.mustache", context);
     }
 
