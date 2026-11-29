@@ -28,6 +28,16 @@ class Defaults implements \Ds\Hashable, \Stringable
     ];
 
     /**
+     * The wire names of the `format: date` properties: the serializer reads and
+     * writes them as a calendar day (YYYY-MM-DD), not as a date-time.
+     *
+     * @var list<string>
+     */
+    protected const array DATE_PROPERTIES = [
+        'since',
+    ];
+
+    /**
      * The nullable properties whose null is written as null (D222): the required ones, whose key is
      * always on the wire, and the optional ones with a schema default.
      *
@@ -75,9 +85,32 @@ class Defaults implements \Ds\Hashable, \Stringable
     #[SerializedName('limits')]
     public readonly \Ds\Map $limits;
 
+    #[SerializedName('since')]
+    public readonly \DateTime $since;
+
+    /** @var \Ds\Vector<\PetstoreClient\Models\Swatch> */
+    #[SerializedName('swatches')]
+    public readonly \Ds\Vector $swatches;
+
+    /** @var \Ds\Vector<\DateTime> */
+    #[SerializedName('dates')]
+    public readonly \Ds\Vector $dates;
+
+    /** @var \Ds\Vector<\DateTime> */
+    #[SerializedName('stamps')]
+    public readonly \Ds\Vector $stamps;
+
+    /** @var \Ds\Vector<\PetstoreClient\Models\Category> */
+    #[SerializedName('categories')]
+    public readonly \Ds\Vector $categories;
+
     /**
      * @param \Ds\Vector<string> $tags
      * @param \Ds\Map<string, int> $limits
+     * @param \Ds\Vector<\PetstoreClient\Models\Swatch> $swatches
+     * @param \Ds\Vector<\DateTime> $dates
+     * @param \Ds\Vector<\DateTime> $stamps
+     * @param \Ds\Vector<\PetstoreClient\Models\Category> $categories
      */
     public function __construct(
         int $retries = 3,
@@ -92,6 +125,11 @@ class Defaults implements \Ds\Hashable, \Stringable
         bool $enabled = true,
         \Ds\Vector $tags = new \Ds\Vector(['alpha', 'beta']),
         \Ds\Map $limits = new \Ds\Map(['low' => 1, 'high' => 9]),
+        \DateTime $since = new \DateTime('2024-01-02T00:00:00+00:00'),
+        \Ds\Vector $swatches = new \Ds\Vector([\PetstoreClient\Models\Swatch::RED, \PetstoreClient\Models\Swatch::BLUE]),
+        \Ds\Vector $dates = new \Ds\Vector([new \DateTime('2024-01-02T00:00:00+00:00'), new \DateTime('2024-03-04T00:00:00+00:00')]),
+        \Ds\Vector $stamps = new \Ds\Vector([new \DateTime('2024-01-02T03:04:05Z')]),
+        \Ds\Vector $categories = new \Ds\Vector([new \PetstoreClient\Models\Category(id: 1, name: 'first')]),
     ) {
         $this->swatch = $swatch;
         $this->retries = $retries;
@@ -105,6 +143,11 @@ class Defaults implements \Ds\Hashable, \Stringable
         $this->enabled = $enabled;
         $this->tags = $tags;
         $this->limits = $limits;
+        $this->since = $since;
+        $this->swatches = $swatches;
+        $this->dates = $dates;
+        $this->stamps = $stamps;
+        $this->categories = $categories;
     }
 
     /**
@@ -125,6 +168,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -146,6 +194,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -167,6 +220,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -188,6 +246,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -209,6 +272,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -230,6 +298,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -251,6 +324,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -272,6 +350,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -293,6 +376,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -314,6 +402,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $enabled,
             tags: $this->tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -337,6 +430,11 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $tags,
             limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
         );
     }
 
@@ -360,6 +458,149 @@ class Defaults implements \Ds\Hashable, \Stringable
             enabled: $this->enabled,
             tags: $this->tags,
             limits: $limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with since replaced. This model is not changed.
+     */
+    public function withSince(\DateTime $since): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with swatches replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\PetstoreClient\Models\Swatch> $swatches
+     */
+    public function withSwatches(\Ds\Vector $swatches): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with dates replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\DateTime> $dates
+     */
+    public function withDates(\Ds\Vector $dates): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $dates,
+            stamps: $this->stamps,
+            categories: $this->categories,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with stamps replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\DateTime> $stamps
+     */
+    public function withStamps(\Ds\Vector $stamps): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $stamps,
+            categories: $this->categories,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with categories replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\PetstoreClient\Models\Category> $categories
+     */
+    public function withCategories(\Ds\Vector $categories): self
+    {
+        return new self(
+            retries: $this->retries,
+            mode: $this->mode,
+            label: $this->label,
+            greeting: $this->greeting,
+            swatch: $this->swatch,
+            ratio: $this->ratio,
+            scale: $this->scale,
+            weight: $this->weight,
+            ceiling: $this->ceiling,
+            enabled: $this->enabled,
+            tags: $this->tags,
+            limits: $this->limits,
+            since: $this->since,
+            swatches: $this->swatches,
+            dates: $this->dates,
+            stamps: $this->stamps,
+            categories: $categories,
         );
     }
 

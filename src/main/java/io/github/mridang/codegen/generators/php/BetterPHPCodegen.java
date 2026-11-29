@@ -1312,6 +1312,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             /* A BigDecimal is an object and PHP allows no static call in a default. */
             return null;
         }
+        final String dateDefault = toDateDefaultValue(unaliased);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
             return toContainerDefaultValue(unaliased);
         }
@@ -1328,6 +1332,39 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     .orElse(null);
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return "\\" + modelPackage + "\\" + enumType + "::" + member;
+    }
+
+    /**
+     * Writes a date as a {@code new \DateTime} at midnight UTC, the value the decoder reads a
+     * full-date as; {@code new} is allowed in a parameter default since PHP 8.1 (D225).
+     */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return "new \\DateTime('" + date + "T00:00:00+00:00')";
+    }
+
+    /** Writes a date-time as a {@code new \DateTime} with its offset (D225). */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return "new \\DateTime('" + dateTime + "')";
+    }
+
+    /** Calls the model's constructor with a named argument per property the default sets. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> arguments = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            arguments.add(field.varName + ": " + field.literal);
+        }
+        return "new \\" + modelPackage + "\\" + modelType
+                + "(" + String.join(", ", arguments) + ")";
     }
 
     /**
