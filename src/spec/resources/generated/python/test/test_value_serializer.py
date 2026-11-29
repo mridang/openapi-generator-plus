@@ -25,6 +25,15 @@ class TestValueSerializerPath:
             == "a~b-._z%20%C3%A9"
         )
 
+    def test_bhv_misc_085_a_uuid_not_in_canonical_form_is_refused_when_written_as_a_parameter(
+        self,
+    ) -> None:
+        for text in ("0123456789abcdef0123456789abcdef", "not-a-uuid"):
+            with pytest.raises(ValueError, match="is not a canonical UUID"):
+                ValueSerializer.serialize_styled(
+                    "id", text, "path", "uuid.UUID", None, "simple", False
+                )
+
     def test_bhv_serialization_108_a_path_value_without_a_style_matches_the_simple_style(
         self,
     ) -> None:
