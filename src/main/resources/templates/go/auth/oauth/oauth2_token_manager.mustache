@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"{{packageName}}/pkg/auth"
+	"{{packageName}}/pkg/internal/clock"
 	errors_pkg "{{packageName}}/pkg/errors"
 )
 
@@ -40,6 +41,7 @@ var ErrApiClientNotInjected = errors.New("API client has not been injected; " +
 type OAuth2TokenManager struct {
 	mu           sync.Mutex
 	apiClient    auth.ApiClient
+	clock        clock.Clock
 	accessToken  string
 	refreshToken string
 	tokenExpiry  time.Time
@@ -75,6 +77,25 @@ func (m *OAuth2TokenManager) SetApiClient(client auth.ApiClient) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.apiClient = client
+	m.clock = clockOf(client)
+}
+
+// clockOf returns the clock the API client carries, or the system clock when it
+// carries none. The token manager, the OIDC discovery cache and the device flow
+// read time from it.
+func clockOf(client auth.ApiClient) clock.Clock {
+	if c, ok := client.(interface{ Clock() clock.Clock }); ok {
+		return c.Clock()
+	}
+	return clock.System{}
+}
+
+// now reads the wall clock the manager was given, the system clock until one is given.
+func (m *OAuth2TokenManager) now() time.Time {
+	if m.clock == nil {
+		return clock.System{}.Now()
+	}
+	return m.clock.Now()
 }
 
 // Stop ends the manager: the held tokens are dropped and every later token
@@ -154,7 +175,7 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Contex
 		return "", errors_pkg.NewOAuth2TokenError("The token manager has been stopped.")
 	}
 
-	if m.accessToken != "" && (m.tokenExpiry.IsZero() || time.Now().Before(m.tokenExpiry)) {
+	if m.accessToken != "" && (m.tokenExpiry.IsZero() || m.now().Before(m.tokenExpiry)) {
 		return m.accessToken, nil
 	}
 
@@ -356,12 +377,14 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 		expiresIn := parseExpiresIn(parsed.ExpiresIn)
 		if expiresIn > 0 {
 			lifetime := time.Duration(expiresIn) * time.Second
-			margin := min(expirySafetyMargin, lifetime/2)
-			m.tokenExpiry = time.Now().Add(lifetime - margin)
+			/* Half the lifetime rounded up to whole seconds, capped at the margin:
+			 * the rule every SDK shares. */
+			margin := min(expirySafetyMargin, time.Duration((expiresIn+1)/2)*time.Second)
+			m.tokenExpiry = m.now().Add(lifetime - margin)
 		} else {
 			// Unparseable or non-positive expires_in: mark the token as
 			// immediately stale so the next call refetches.
-			m.tokenExpiry = time.Now()
+			m.tokenExpiry = m.now()
 		}
 	}
 

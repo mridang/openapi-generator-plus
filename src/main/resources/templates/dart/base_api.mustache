@@ -22,6 +22,7 @@ import '../call_hook.dart';
 import '../call_info.dart';
 import '../call_outcome.dart';
 import '../cancellation_token.dart';
+import '../clock.dart';
 import '../configuration.dart';
 import '../constraint_validator.dart';
 import '../default_api_client.dart';
@@ -304,7 +305,10 @@ class BaseApi {
     final client = apiClient;
     final budgetMs =
         timeout ?? (client is RetryingApiClient ? client.timeoutMillis : null);
-    final clock = Stopwatch()..start();
+    final timeSource = _clock;
+    final jitter = apiClient is ClockedApiClient ? (apiClient as ClockedApiClient).jitter : true;
+    final started = timeSource.elapsed();
+    int elapsedMs() => (timeSource.elapsed() - started).inMilliseconds;
     /* One attempt: everything that depends on the credentials (query
      * parameters, headers, cookies) is built afresh, so a replay or a retry
      * is a new request that carries current authentication, never a copy of
@@ -410,7 +414,7 @@ class BaseApi {
 
       /* A deadline that passed while the credentials were being obtained is a
        * timeout, and the request never reaches the transport. */
-      if (budgetMs != null && clock.elapsedMilliseconds >= budgetMs) {
+      if (budgetMs != null && elapsedMs() >= budgetMs) {
         throw NetworkTimeoutException(message: 'The call timed out before it was sent');
       }
       if (stream) {
@@ -465,7 +469,7 @@ class BaseApi {
           );
           response = (first || budgetMs == null)
               ? await pending
-              : await pending.timeout(_budgetLeft(budgetMs, clock), onTimeout: () {
+              : await pending.timeout(_budgetLeft(budgetMs, elapsedMs), onTimeout: () {
                   /* A stream that opens after the budget is gone is never
                    * handed out, so its connection is dropped. */
                   unawaited(pending.then<void>((opened) {
@@ -534,8 +538,8 @@ class BaseApi {
           } else if (replayable &&
               retries < maxRetriesLeft &&
               _isRetryableStatus(response.statusCode)) {
-            final delay = _retryDelay(retries, response.headers);
-            if (_withinBudget(delay, budgetMs, clock)) {
+            final delay = _retryDelay(retries, response.headers, timeSource.now(), jitter);
+            if (_withinBudget(delay, budgetMs, elapsedMs)) {
               retries++;
               await raceCancellation(sleepBeforeRetry(delay), tokens);
               continue;
@@ -561,8 +565,8 @@ class BaseApi {
             retries < maxRetriesLeft &&
             failure is! NetworkTimeoutException &&
             !_isTlsFailure(failure!)) {
-          final delay = _retryDelay(retries, const {});
-          if (_withinBudget(delay, budgetMs, clock)) {
+          final delay = _retryDelay(retries, const {}, timeSource.now(), jitter);
+          if (_withinBudget(delay, budgetMs, elapsedMs)) {
             retries++;
             await raceCancellation(sleepBeforeRetry(delay), tokens);
             continue;
@@ -848,6 +852,8 @@ class BaseApi {
       singleUseBody: body is BodySource && !body.isReplayable,
       method: method,
       path: _requestPathOf(_urlFor(config.baseUrl, path)),
+      clock: _clock,
+      jitter: apiClient is ClockedApiClient ? (apiClient as ClockedApiClient).jitter : true,
     );
   }
 
@@ -909,7 +915,11 @@ class BaseApi {
 {{/hasDigestAuth}}
   /// Waits for [delay] before a retry. Overridable so a test does not have to
   /// wait for real time.
-  Future<void> sleepBeforeRetry(Duration delay) => Future<void>.delayed(delay);
+  Future<void> sleepBeforeRetry(Duration delay) => _clock.sleep(delay);
+
+  /// The clock of the client's transport: the system clock unless the transport carries another.
+  Clock get _clock =>
+      apiClient is ClockedApiClient ? (apiClient as ClockedApiClient).clock : const SystemClock();
 
   /// Merges [extra] into [headers]: a header replaces one of the same name in
   /// any letter case instead of being sent beside it.
@@ -942,27 +952,27 @@ class BaseApi {
 
   /// Time left of the end-to-end timeout of [budgetMs] milliseconds, never
   /// negative.
-  static Duration _budgetLeft(int budgetMs, Stopwatch clock) {
-    final left = budgetMs - clock.elapsedMilliseconds;
+  static Duration _budgetLeft(int budgetMs, int Function() elapsedMs) {
+    final left = budgetMs - elapsedMs();
     return Duration(milliseconds: left < 0 ? 0 : left);
   }
 
   /// Whether a retry after [delay] still fits in the end-to-end timeout of
   /// [budgetMs] milliseconds (null: no timeout). The retries never extend it.
-  static bool _withinBudget(Duration delay, int? budgetMs, Stopwatch clock) =>
+  static bool _withinBudget(Duration delay, int? budgetMs, int Function() elapsedMs) =>
       budgetMs == null ||
-      delay.inMilliseconds < _budgetLeft(budgetMs, clock).inMilliseconds;
+      delay.inMilliseconds < _budgetLeft(budgetMs, elapsedMs).inMilliseconds;
 
   /// The wait before retry number [retries] (0 for the first): the server's
   /// `Retry-After` (seconds or an HTTP date) capped at 60 s, else 0.5 s doubling
   /// to 8 s less up to 25% jitter.
-  static Duration _retryDelay(int retries, Map<String, String> headers) {
-    final retryAfter = retryAfterOf(headers);
+  static Duration _retryDelay(int retries, Map<String, String> headers, DateTime now, bool jitter) {
+    final retryAfter = retryAfterOf(headers, now);
     if (retryAfter != null) {
       return retryAfter;
     }
     final seconds = min(0.5 * pow(2, retries).toDouble(), 8.0);
-    final jittered = seconds * (1 - 0.25 * Random().nextDouble());
+    final jittered = seconds * (1 - 0.25 * (jitter ? Random().nextDouble() : 0));
     return Duration(milliseconds: (jittered * 1000).round());
   }
 

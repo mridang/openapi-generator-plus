@@ -814,6 +814,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         "pkg/internal/exactdecimal",
                         "exactdecimal.go"),
                 new SupportingFileSpec(
+                        "internal/clock.mustache",
+                        "pkg/internal/clock",
+                        "clock.go"),
+                new SupportingFileSpec(
                         "models/date_time.mustache", "pkg/models", "date_time.go"));
     }
 

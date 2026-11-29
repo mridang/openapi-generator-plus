@@ -8,6 +8,7 @@ import type { CredentialProvider } from './auth/credentials{{importFileExtension
 import { Configuration } from './configuration{{importFileExtension}}';
 import { DefaultApiClient } from '#transport';
 import { TransportOptions } from './transport-options{{importFileExtension}}';
+import { systemClock, type Clock } from './clock{{importFileExtension}}';
 {{#apiInfo}}
 {{#apis}}
 {{#operations}}
@@ -29,6 +30,11 @@ import type { {{classname}}Interface } from './api/{{classFilename}}{{importFile
  */
 export interface {{clientClassName}}Options {
   readonly callHook?: CallHook;
+  /**
+   * The clock the client reads time from and waits on: token expiry, OIDC discovery, the
+   * per-call deadline, retry backoff and event stream reconnects. The system clock by default.
+   */
+  readonly clock?: Clock;
 }
 
 /**
@@ -227,7 +233,7 @@ export class {{clientClassName}} implements {{clientClassName}}Interface {
     }
 
     const transport = transportOptions ?? TransportOptions.builder().build();
-    const apiClient: DefaultApiClient = new DefaultApiClient(transport);
+    const apiClient: DefaultApiClient = new DefaultApiClient(transport, clientOptions?.clock ?? systemClock);
     this.ownedClient = apiClient;
 
     for (const credential of held) {

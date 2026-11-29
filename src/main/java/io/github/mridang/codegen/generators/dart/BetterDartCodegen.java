@@ -495,6 +495,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             new SupportingFileSpec("server_sent_event.mustache", srcDir, "server_sent_event.dart"),
             new SupportingFileSpec("stream_options.mustache", srcDir, "stream_options.dart"),
             new SupportingFileSpec("cancellation_token.mustache", srcDir, "cancellation_token.dart"),
+            new SupportingFileSpec("clock.mustache", srcDir, "clock.dart"),
             new SupportingFileSpec("json_lines_stream.mustache", srcDir, "json_lines_stream.dart"),
             new SupportingFileSpec("sse_stream.mustache", srcDir, "sse_stream.dart"),
             new SupportingFileSpec("retry_after.mustache", srcDir, "retry_after.dart"),
@@ -596,6 +597,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             "test/testcontainers_helper.mustache",
                             "test",
                             "testcontainers_helper.dart"));
+            supportingFiles.add(
+                    new SupportingFile(
+                            "test/fake_clock.mustache",
+                            "test",
+                            "fake_clock.dart"));
             supportingFiles.add(
                     new SupportingFile(
                             "test/api/pet_api_test.mustache", "test", "pet_api_test.dart"));

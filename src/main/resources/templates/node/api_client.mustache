@@ -3,6 +3,7 @@
 import type { ApiHttpResponse } from './api-http-response{{importFileExtension}}';
 import type { ApiStreamResponse } from './api-stream-response{{importFileExtension}}';
 import type { BodySource } from './body-source{{importFileExtension}}';
+import type { Clock } from './clock{{importFileExtension}}';
 
 /**
  * Per-request transport overrides accepted by {@link ApiClient.sendRequest}.
@@ -101,6 +102,11 @@ export interface RequestOptions {
  * The default implementation uses the Fetch API.
  */
 export interface ApiClient {
+  /**
+   * The clock the client's time reads and waits use. Absent means the system clock.
+   */
+  readonly clock?: Clock;
+
   /**
    * Send an HTTP request and return the response.
    *

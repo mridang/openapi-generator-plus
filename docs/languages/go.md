@@ -93,6 +93,21 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 - Every model has `Equal(other *<Model>) bool`, a structural comparison of every field, nested models, slices, maps and additional properties included (D144). It never panics, a nil receiver equals only a nil argument, and there is no hash method, because a model with a slice or map field cannot be a Go map key.
 - With `generateExamples` on, the module ships `examples/quickstart/main.go`, a `package main` that builds a client from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, calls the example operation and closes the client; `make examples` vets and builds everything under `examples/` and `make examples-run` runs the quickstart. `go vet ./...` and `staticcheck ./...` cover it, and `make docs` skips it.
 
+### Clock
+
+Every SDK reads time and waits through one clock, the system clock by default. The clock gives the wall-clock time, the time elapsed since a point, and a wait that a cancellation can end. The SDK uses it for token expiry, OIDC discovery and id_token lifetimes, the per-call deadline, retry backoff, `Retry-After` dates, event stream reconnects and device-flow polling. Pass another clock to make those deterministic in tests: the test moves the clock by hand and nothing waits in real time. Retry jitter is a separate setting on the transport options: turning `jitter` off makes every retry wait exactly the computed delay.
+
+```go
+transport, err := petstore.NewTransportOptionsBuilder().Jitter(false).Build()
+if err != nil {
+	return err
+}
+client, err := petstore.NewClientWithToken("https://api.example.com", "your-token", transport, petstore.WithClock(fixedClock))
+```
+
+A clock is any value with the three methods `Now() time.Time`, `Since(t time.Time) time.Duration` and `Sleep(ctx context.Context, d time.Duration) error`; `petstore.Clock` names that interface.
+
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.
