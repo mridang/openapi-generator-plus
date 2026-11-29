@@ -1398,7 +1398,7 @@ class DefaultApiClientUnitTest {
         new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
     assertThrowsExactly(
         com.example.petstore.errors.NetworkException.class,
-        () -> client.sendRequest("POST", url, Map.of(), Map.of("file", part)));
+        () -> client.sendRequest("POST", url, Map.of(), Map.of("file", BodySource.once(part))));
     assertFalse(closed.get(), "a failed request must not close the caller's body part");
   }
 
@@ -1835,11 +1835,15 @@ class DefaultApiClientUnitTest {
         DefaultApiClient.class.getDeclaredMethod(
             "addMultipartField", List.class, String.class, String.class, Object.class);
     method.setAccessible(true);
-    List<byte[]> byteArrays = new java.util.ArrayList<>();
-    method.invoke(client, byteArrays, "BOUNDARY", fieldName, value);
+    List<Object> segments = new java.util.ArrayList<>();
+    method.invoke(client, segments, "BOUNDARY", fieldName, value);
     java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-    for (byte[] chunk : byteArrays) {
-      out.write(chunk);
+    for (Object segment : segments) {
+      if (segment instanceof BodySource source) {
+        out.write(source.open().readAllBytes());
+      } else {
+        out.write((byte[]) segment);
+      }
     }
     return out.toString(StandardCharsets.UTF_8);
   }
@@ -1870,7 +1874,7 @@ class DefaultApiClientUnitTest {
             super.close();
           }
         };
-    String part = renderMultipartPart("blob", stream);
+    String part = renderMultipartPart("blob", BodySource.once(stream));
     assertTrue(part.contains("name=\"blob\""), "stream part must be rendered, got: " + part);
     assertFalse(closed.get(), "the caller owns the stream; the SDK must not close it");
   }
@@ -3630,12 +3634,14 @@ class DefaultApiClientUnitTest {
         DefaultApiClient.isReplayableBody(
             BodySource.once(new java.io.ByteArrayInputStream(new byte[0]))));
     assertFalse(DefaultApiClient.isReplayableBody(new java.io.ByteArrayInputStream(new byte[0])));
+    assertTrue(DefaultApiClient.isReplayableBody(Map.of("file", BodySource.of(new byte[] {1}))));
     assertFalse(
         DefaultApiClient.isReplayableBody(
-            Map.of("file", new java.io.ByteArrayInputStream(new byte[0]))));
+            Map.of("file", BodySource.once(new java.io.ByteArrayInputStream(new byte[0])))));
     assertFalse(
         DefaultApiClient.isReplayableBody(
-            Map.of("files", List.of(new java.io.ByteArrayInputStream(new byte[0])))));
+            Map.of(
+                "files", List.of(BodySource.once(new java.io.ByteArrayInputStream(new byte[0]))))));
   }
 
   @Test

@@ -4298,15 +4298,32 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     }
   });
 
-  it("bhv retries 003 a multipart body is not retried", async () => {
+  it("bhv retries 003 a multipart body with a single-use file part is not retried", async () => {
+    const single = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(Uint8Array.from([0x89]));
+        controller.close();
+      },
+    });
     const response = await clientPlaying([reply(503), reply(200)]).sendRequest(
       "POST",
       "http://api.example/items",
       {},
-      { "avatar.png": Buffer.from([0x89]) },
+      { "avatar.png": BodySource.once(single) },
     );
     expect(response.statusCode).toBe(503);
     expect(calls).toHaveLength(1);
+  });
+
+  it("bhv retries 003 a multipart body whose file parts are replayable is retried", async () => {
+    const response = await clientPlaying([reply(503), reply(200)]).sendRequest(
+      "POST",
+      "http://api.example/items",
+      {},
+      { "avatar.png": BodySource.of(Uint8Array.from([0x89])) },
+    );
+    expect(response.statusCode).toBe(200);
+    expect(calls).toHaveLength(2);
   });
 
   it("bhv retries 019 psr18 timeout budget starts afresh for every call", async () => {

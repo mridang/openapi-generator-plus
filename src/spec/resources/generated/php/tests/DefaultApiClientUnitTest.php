@@ -2648,15 +2648,23 @@ test('bhv retries 042 a timeout is not retried', function (): void {
     expect(count($log))->toBe(1);
 });
 
-test('bhv retries 006 does not replay a multipart body', function (): void {
+test('bhv retries 006 does not replay a multipart body with a single-use file part', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
-    $client = retryTestClient([503], null, $log);
+    $client = retryTestClient([[307, ['Location' => 'http://example.com/moved']], 200], null, $log);
+    $stream = fopen('php://memory', 'r+');
+    assert($stream !== false);
+    fwrite($stream, 'file-bytes');
+    rewind($stream);
 
-    $response = $client->sendWithRetries('POST', 'http://example.com/upload', static fn (): array => [], ['note' => 'x']);
-
-    expect($response->statusCode)->toBe(503);
+    expect(fn (): mixed => $client->sendWithRetries(
+        'POST',
+        'http://example.com/upload',
+        static fn (): array => [],
+        ['note' => 'x', 'file' => BodySource::once($stream)]
+    ))->toThrow(ApiException::class, 'Refusing to replay a streamed request body');
     expect(count($log))->toBe(1);
+    fclose($stream);
 });
 
 test('bhv retries 034 a string body is sent again unchanged on every retry', function (): void {
@@ -2709,15 +2717,48 @@ test('bhv retries 038 a 503 is sent again until it succeeds', function (): void 
     expect($client->pauses)->toHaveCount(2);
 });
 
-test('bhv retries 003 a multipart body is not retried', function (): void {
+test('bhv retries 003 a multipart body with a single-use file part is not retried', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503, 200], null, $log);
+    $stream = fopen('php://memory', 'r+');
+    assert($stream !== false);
+    fwrite($stream, 'file-bytes');
+    rewind($stream);
 
-    $response = $client->sendWithRetries('POST', 'http://example.com/upload', static fn (): array => [], ['note' => 'x']);
+    $response = $client->sendWithRetries(
+        'POST',
+        'http://example.com/upload',
+        static fn (): array => [],
+        ['note' => 'x', 'file' => BodySource::once($stream)]
+    );
 
     expect($response->statusCode)->toBe(503);
     expect(count($log))->toBe(1);
+    fclose($stream);
+});
+
+test('bhv retries 003 a multipart body whose file parts are replayable is retried', function (): void {
+    /** @var list<string> $bodies */
+    $bodies = [];
+    $mock = new MockHttpClient(function (string $method, string $url, array $options) use (&$bodies): MockResponse {
+        $bodies[] = collectDefaultApiClientRequestBody($options['body'] ?? '');
+
+        return new MockResponse('{}', ['http_code' => count($bodies) < 2 ? 503 : 200]);
+    });
+    $client = new StubbedDefaultApiClient($mock);
+
+    $response = $client->sendWithRetries(
+        'POST',
+        'http://example.com/upload',
+        static fn (): array => [],
+        ['note' => 'x', 'file' => BodySource::of('file-bytes')]
+    );
+
+    expect($response->statusCode)->toBe(200);
+    expect($bodies)->toHaveCount(2);
+    expect($bodies[1])->toBe($bodies[0]);
+    expect($bodies[1])->toContain("\r\n\r\nfile-bytes\r\n");
 });
 
 test('bhv retries 014 a per call max Retries of 0 disables the retries the transport allows', function (): void {

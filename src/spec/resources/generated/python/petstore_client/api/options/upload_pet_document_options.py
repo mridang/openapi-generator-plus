@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from petstore_client.body_source import BodySource
 from petstore_client.models.swatch import Swatch
 from pydantic import AwareDatetime
 from pydantic import StrictBool
@@ -34,7 +35,7 @@ class UploadPetDocumentOptions:
     may hold only URL query characters and complete percent-encodings.
     """
 
-    file: bytes
+    file: BodySource
     document_type: Optional[StrictStr] = None
     notes: Optional[StrictStr] = None
     is_primary: Optional[StrictBool] = None

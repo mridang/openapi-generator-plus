@@ -17,10 +17,6 @@ use PetstoreClient\Errors\NetworkException;
 use PetstoreClient\Errors\NetworkTimeoutException;
 use PetstoreClient\Errors\StreamException;
 use Symfony\Component\HttpClient\HttpClient;
-use Symfony\Component\Mime\Header\Headers;
-use Symfony\Component\Mime\Part\DataPart;
-use Symfony\Component\Mime\Part\Multipart\FormDataPart;
-use Symfony\Component\Mime\Part\TextPart;
 use Symfony\Contracts\HttpClient\Exception\TimeoutExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -165,177 +161,6 @@ class DefaultApiClient extends AbstractApiClient
     }
 
     /**
-     * Reads a multipart stream part completely. The caller owns the stream, so
-     * it is read but never closed.
-     *
-     * @param resource|\Psr\Http\Message\StreamInterface $stream
-     * @throws \InvalidArgumentException when a stream resource cannot be read
-     */
-    private function readPartStream(mixed $stream): string
-    {
-        if (!is_resource($stream)) {
-            return (string) $stream;
-        }
-        $contents = stream_get_contents($stream);
-        if ($contents === false) {
-            throw new \InvalidArgumentException('Failed to read multipart stream');
-        }
-        return $contents;
-    }
-
-    /**
-     * Builds a file or raw-bytes form part without a Content-Transfer-Encoding
-     * header.
-     *
-     * DataPart forces a Content-Transfer-Encoding of 8bit onto every part,
-     * which the in-memory multipart encoder of {@see Psr18ApiClient} never
-     * sends. DataPart::fromPath() always returns a plain DataPart, so the part
-     * is built here from a {@see File} or a byte string instead, and the header
-     * is dropped from the prepared headers.
-     *
-     * @param string|\Symfony\Component\Mime\Part\File $body the file or the raw bytes
-     * @param (\Closure(Headers): Headers)|null $finish rewrites the prepared headers of an encoded part
-     */
-    private function binaryFormPart(
-        string|\Symfony\Component\Mime\Part\File $body,
-        string $filename,
-        string $mime,
-        ?string $extendedFilename = null,
-        ?\Closure $finish = null,
-    ): DataPart {
-        return new class ($body, $filename, $mime, $extendedFilename, $finish) extends DataPart {
-            /**
-             * @param (\Closure(Headers): Headers)|null $finish
-             */
-            public function __construct(
-                string|\Symfony\Component\Mime\Part\File $body,
-                string $filename,
-                string $mime,
-                private readonly ?string $extendedFilename,
-                private readonly ?\Closure $finish,
-            ) {
-                parent::__construct($body, $filename, $mime);
-            }
-
-            public function getPreparedHeaders(): Headers
-            {
-                $headers = parent::getPreparedHeaders();
-                $headers->remove('Content-Transfer-Encoding');
-                /* The extended parameter is written on every prepared header set, since
-                 * the part builds its headers afresh each time they are read. */
-                $disposition = $headers->get('content-disposition');
-                if ($this->extendedFilename !== null && $disposition instanceof \Symfony\Component\Mime\Header\ParameterizedHeader) {
-                    $disposition->setParameter('filename*', $this->extendedFilename);
-                }
-
-                return $this->finish instanceof \Closure ? ($this->finish)($headers) : $headers;
-            }
-        };
-    }
-
-    /**
-     * Builds a plain text form field part that carries only its
-     * Content-Disposition header.
-     *
-     * FormDataPart wraps a bare string in a text/plain part with a
-     * Content-Transfer-Encoding of 8bit, which the in-memory multipart encoder
-     * of {@see Psr18ApiClient} never sends; both headers are dropped so the two
-     * transports put the same bytes on the wire.
-     *
-     * @param (\Closure(Headers): Headers)|null $finish rewrites the prepared headers of an encoded part
-     */
-    private function plainFormPart(string $value, ?\Closure $finish = null): TextPart
-    {
-        return new class ($value, $finish) extends TextPart {
-            /**
-             * @param (\Closure(Headers): Headers)|null $finish
-             */
-            public function __construct(string $value, private readonly ?\Closure $finish)
-            {
-                parent::__construct($value);
-            }
-
-            public function getPreparedHeaders(): Headers
-            {
-                $headers = parent::getPreparedHeaders();
-                $headers->remove('Content-Type');
-                $headers->remove('Content-Transfer-Encoding');
-
-                return $this->finish instanceof \Closure ? ($this->finish)($headers) : $headers;
-            }
-        };
-    }
-
-    /**
-     * Builds a JSON form field part for a model or map value.
-     *
-     * The part carries exactly Content-Disposition then
-     * `Content-Type: application/json`, like the in-memory encoder of
-     * {@see Psr18ApiClient}. Symfony's DataPart would put Content-Type first
-     * and add a Content-Transfer-Encoding of 8bit.
-     *
-     * @param (\Closure(Headers): Headers)|null $finish rewrites the prepared headers of an encoded part
-     */
-    private function jsonFormPart(string $json, ?\Closure $finish = null): DataPart
-    {
-        return new class ($json, $finish) extends DataPart {
-            /**
-             * @param (\Closure(Headers): Headers)|null $finish
-             */
-            public function __construct(string $json, private readonly ?\Closure $finish)
-            {
-                parent::__construct($json, null, 'application/json');
-            }
-
-            public function getPreparedHeaders(): Headers
-            {
-                $prepared = parent::getPreparedHeaders();
-                $headers = new Headers();
-                $disposition = $prepared->get('Content-Disposition');
-                if ($disposition instanceof \Symfony\Component\Mime\Header\HeaderInterface) {
-                    $headers->add($disposition);
-                }
-                $headers->addTextHeader('Content-Type', 'application/json');
-
-                return $this->finish instanceof \Closure ? ($this->finish)($headers) : $headers;
-            }
-        };
-    }
-
-    /**
-     * Rewrites the prepared headers of a part whose Encoding Object declares a
-     * Content-Type or part headers: Content-Disposition first, then the declared
-     * Content-Type (or the one the part already had), then each declared header
-     * in declaration order. Null when the part has no declared encoding.
-     *
-     * @return (\Closure(Headers): Headers)|null
-     */
-    private function partEncoding(?EncodedPart $encoding): ?\Closure
-    {
-        if (!$encoding instanceof \PetstoreClient\EncodedPart) {
-            return null;
-        }
-
-        return static function (Headers $prepared) use ($encoding): Headers {
-            $headers = new Headers();
-            $headers->setMaxLineLength(\PHP_INT_MAX);
-            $disposition = $prepared->get('Content-Disposition');
-            if ($disposition instanceof \Symfony\Component\Mime\Header\HeaderInterface) {
-                $headers->add($disposition);
-            }
-            $contentType = $encoding->contentType ?? $prepared->get('Content-Type')?->getBodyAsString();
-            if ($contentType !== null) {
-                $headers->addTextHeader('Content-Type', $contentType);
-            }
-            foreach ($encoding->headers as $name => $value) {
-                $headers->addTextHeader($name, $value);
-            }
-
-            return $headers;
-        };
-    }
-
-    /**
      * The body of a request that is read as it is sent: a reader the client calls for each chunk,
      * or an empty string for a body of zero length.
      *
@@ -362,9 +187,8 @@ class DefaultApiClient extends AbstractApiClient
     }
 
     /**
-     * Builds the Symfony request options of one exchange: the headers and the body, with
-     * multipart/form-data encoding when $body is an array, in which case the boundary-bearing
-     * `Content-Type` header is owned here.
+     * Builds the Symfony request options of one exchange: the headers and the body. A multipart body
+     * arrives already encoded as a {@see BodySource}, with its boundary in the `Content-Type` header.
      *
      * @param array<string, string> $headers
      * @return array<string, mixed> the Symfony request options
@@ -374,114 +198,24 @@ class DefaultApiClient extends AbstractApiClient
         array $headers,
         mixed $body,
     ): array {
-        $mergedHeaders = $headers;
+        $options = [
+            'headers' => $headers,
+        ];
 
-        if (is_array($body)) {
-            /* A caller may declare another multipart subtype (multipart/related, say).
-             * Its subtype is kept and the boundary is added to it. */
-            $declaredType = null;
-            foreach (array_keys($mergedHeaders) as $headerName) {
-                if (strcasecmp((string) $headerName, 'Content-Type') === 0) {
-                    $declaredType = trim(explode(';', (string) $mergedHeaders[$headerName])[0]);
-                    unset($mergedHeaders[$headerName]);
-                }
-            }
-            $formFields = [];
-            foreach ($body as $name => $value) {
-                /* W-new-2: reject field-NAME CR/LF/NUL up-front to prevent
-                 * Content-Disposition header injection — Symfony's
-                 * FormDataPart trusts caller-supplied keys verbatim, so
-                 * we validate before it serialises the part. */
-                self::validateMultipartFieldName((string) $name);
-                $values = is_array($value) ? $value : [$value];
-                $parts = [];
-                foreach ($values as $v) {
-                    /* A part whose Encoding Object declares a Content-Type or part headers. */
-                    $finish = null;
-                    if ($v instanceof EncodedPart) {
-                        $finish = $this->partEncoding($v);
-                        $v = $v->value;
-                    }
-                    /* A primitive (scalar, date-time, enum, uuid, duration) is a plain
-                     * text part in its stringify form with no part Content-Type; only
-                     * a model or map is an application/json part. */
-                    if (ObjectSerializer::isPrimitiveValue($v)) {
-                        $parts[] = $this->plainFormPart(ObjectSerializer::stringify($v), $finish);
-                    } elseif (
-                        is_object($v)
-                        && !($v instanceof \SplFileObject)
-                        && !($v instanceof \Psr\Http\Message\StreamInterface)
-                    ) {
-                        $parts[] = $this->jsonFormPart(ObjectSerializer::serialize($v), $finish);
-                    } elseif ($v instanceof \SplFileObject) {
-                        $path = $v->getRealPath();
-                        $filename = $v->getFilename();
-                        self::validateMultipartFilename($filename);
-                        $mime = $this->guessMimeType($path !== false ? $path : null, $filename);
-                        /* For non-ASCII filenames we must emit an RFC 5987
-                           `filename*=UTF-8''<pct>` parameter alongside the
-                           sanitised ASCII fallback. Symfony's DataPart only
-                           emits a raw `filename=` parameter, so we construct
-                           the DataPart with the ASCII fallback then mutate
-                           the Content-Disposition header to add filename*. */
-                        $isAscii = preg_match('/^[\x00-\x7F]*$/u', $filename) === 1;
-                        $effectiveFilename = $isAscii
-                            ? $filename
-                            : preg_replace('/[^\x20-\x7E]/u', '_', $filename) ?? $filename;
-                        $parts[] = $this->binaryFormPart(new \Symfony\Component\Mime\Part\File($path !== false ? $path : $v->getPathname()), $effectiveFilename, $mime, $isAscii ? null : "UTF-8''" . self::rfc5987EncodeValue($filename), $finish);
-                    } elseif (
-                        is_resource($v)
-                        || $v instanceof \Psr\Http\Message\StreamInterface
-                    ) {
-                        /* A raw-bytes part has no explicit filename, so the
-                         * field NAME is reused as the filename and the
-                         * Content-Type is guessed from that filename's
-                         * extension (falling back to application/octet-stream),
-                         * matching the cross-language multipart contract. */
-                        $filename = (string) $name;
-                        self::validateMultipartFilename($filename);
-                        $mime = $this->guessMimeType(null, $filename);
-                        /* The caller owns the stream: it is read but never closed. */
-                        $parts[] = $this->binaryFormPart($this->readPartStream($v), $filename, $mime, null, $finish);
-                    } else {
-                        $parts[] = $this->plainFormPart('', $finish);
-                    }
-                }
-                $formFields[(string) $name] = count($parts) === 1 ? $parts[0] : $parts;
-            }
-            $formData = new FormDataPart($formFields);
-            $contentType = $formData->getPreparedHeaders()->get('Content-Type');
-            if ($contentType instanceof \Symfony\Component\Mime\Header\HeaderInterface) {
-                $headerLine = $contentType->getBodyAsString();
-                if ($declaredType !== null && preg_match('#^multipart/(?!form-data$)[A-Za-z0-9!\#$&^_.+-]+$#i', $declaredType) === 1) {
-                    $headerLine = preg_replace('#^multipart/form-data#', $declaredType, $headerLine, 1) ?? $headerLine;
-                }
-                $mergedHeaders['Content-Type'] = $headerLine;
-            }
-            $options = [
-                'headers' => $mergedHeaders,
-                'body' => $formData->bodyToIterable(),
-            ];
+        if ($body instanceof BodySource) {
+            /* Sent as it is read, never buffered: the body is read in chunks while the request
+             * goes out. A known length is the Content-Length header set by the base class, an
+             * unknown one makes the client send it chunked. */
+            $options['body'] = $this->sourceReader($body);
+        } elseif ($body !== null) {
+            $options['body'] = $body;
         } else {
-            $options = [
-                'headers' => $mergedHeaders,
-            ];
-
-            if ($body instanceof BodySource) {
-                /* Sent as it is read, never buffered: the body is read in chunks while the request
-                 * goes out. A known length is the Content-Length header set by the base class, an
-                 * unknown one makes the client send it chunked. */
-                $options['body'] = $this->sourceReader($body);
-            } elseif ($body !== null) {
-                $options['body'] = $body;
-            } else {
-                /* A null body on a body-bearing verb is sent as an explicit
-                 * empty body so Symfony emits Content-Length: 0 (the base
-                 * class already injected the header); GET/HEAD send nothing. */
-                $upperMethod = strtoupper($method);
-                if (in_array($upperMethod, ['POST', 'PUT', 'PATCH'], true)) {
-                    $options['body'] = '';
-                }
+            /* A null body on a body-bearing verb is sent as an explicit
+             * empty body so Symfony emits Content-Length: 0 (the base
+             * class already injected the header); GET/HEAD send nothing. */
+            $upperMethod = strtoupper($method);
+            if (in_array($upperMethod, ['POST', 'PUT', 'PATCH'], true)) {
+                $options['body'] = '';
             }
         }
 
@@ -491,9 +225,6 @@ class DefaultApiClient extends AbstractApiClient
     /**
      * Perform a single Symfony HTTP request with no automatic redirect
      * following, returning the raw status, body, and multi-value headers.
-     *
-     * Handles multipart/form-data encoding when $body is an array, owning the
-     * boundary-bearing `Content-Type` header in that case.
      *
      * The cancellation of the call ({@see CancellationScope::current()}) is checked before the
      * request is sent and, through the client's `on_progress` callback, while it is in flight: a

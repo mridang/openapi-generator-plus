@@ -498,12 +498,32 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>
-    /// Whether the body can be sent again: text, bytes and a replayable <see cref="BodySource"/>,
-    /// never a stream, a single-use <see cref="BodySource"/> or multipart.
+    /// Whether the body can be sent again: text, bytes, a replayable <see cref="BodySource"/>, or a
+    /// multipart form whose every file part is replayable. A bare stream and a single-use
+    /// <see cref="BodySource"/> never are.
     /// </summary>
-    private static bool IsReplayableBody(object? body)
+    internal static bool IsReplayableBody(object? body)
     {
-        return body is null or string or byte[] or BodySource { IsReplayable: true };
+        return body switch
+        {
+            null or string or byte[] => true,
+            BodySource source => source.IsReplayable,
+            Dictionary<string, object> parts => parts.Values.All(IsReplayablePart),
+            _ => false,
+        };
+    }
+
+    /// <summary>Whether a multipart part, or each item of a list part, can be sent again.</summary>
+    private static bool IsReplayablePart(object part)
+    {
+        object value = ValueSerializer.UnwrapFormValue(part) ?? part;
+        return value switch
+        {
+            BodySource source => source.IsReplayable,
+            System.Collections.IList list => list.Cast<object?>()
+                .All(item => item is not BodySource source || source.IsReplayable),
+            _ => true,
+        };
     }
 
     /// <summary>Whether a request may be sent again after the connection dropped before any response.</summary>
@@ -926,7 +946,8 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 Stream stream => new StreamContent(new CallerOwnedStream(stream)),
                 Dictionary<string, object> formParts => BuildMultipartContent(
                     formParts,
-                    _serializer
+                    _serializer,
+                    null
                 ),
                 string text => CreateStringContent(text, contentType ?? "application/json"),
                 _ => CreateStringContent(body.ToString() ?? "", contentType ?? "application/json"),
@@ -978,29 +999,6 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             request.Content = emptyContent;
         }
 
-        /* A 307/308 redirect replays the body, but a multipart (Dictionary) or
-         * Stream body is built lazily and read to the end by the first send, so
-         * it cannot be rebuilt for the follow-up hop. When redirects will be
-         * followed, buffer such a body once into bytes and keep its
-         * Content-Type (multipart carries its boundary there), then send that
-         * buffered copy on every hop so each hop carries identical bytes. */
-        byte[]? replayBytes = null;
-        System.Net.Http.Headers.MediaTypeHeaderValue? replayType = null;
-        if (
-            request.Content != null
-            && (body is Dictionary<string, object> || body is Stream)
-            && _transportOptions.FollowRedirects
-            && !noRedirect
-        )
-        {
-            replayBytes = await request
-                .Content.ReadAsByteArrayAsync(timeoutToken)
-                .ConfigureAwait(false);
-            replayType = request.Content.Headers.ContentType;
-            request.Content.Dispose();
-            request.Content = CreateReplayContent(replayBytes, replayType);
-        }
-
         HttpResponseMessage response;
         try
         {
@@ -1020,6 +1018,20 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                    explicit cap — unified across all 12 SDKs. */
                 int maxRedirects = _transportOptions.MaxRedirects ?? 20;
                 Uri currentUrl = url;
+                /* A multipart body rebuilt for a redirect hop keeps the boundary of the first send,
+                   so every hop carries the same Content-Type and the same bytes. */
+                string? multipartBoundary =
+                    body is Dictionary<string, object>
+                        ? request
+                            .Content?.Headers.ContentType?.Parameters.FirstOrDefault(parameter =>
+                                string.Equals(
+                                    parameter.Name,
+                                    "boundary",
+                                    StringComparison.OrdinalIgnoreCase
+                                )
+                            )
+                            ?.Value
+                        : null;
                 /* The headers carried from hop to hop. A credential header
                    dropped on a cross-origin hop stays dropped for every later
                    hop, even one that returns to the original origin. */
@@ -1129,7 +1141,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                         nextBody = statusCode == 303 ? null : currentBody;
                     }
 
-                    if (nextBody is BodySource { IsReplayable: false })
+                    if (nextBody is not null && !IsReplayableBody(nextBody))
                     {
                         /* The one stream was read to its end by the first request, so there is
                            nothing to send again, and it is never buffered to make that possible. */
@@ -1200,15 +1212,21 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                                 : System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType)
                         );
                     }
-                    else if (
-                        replayBytes != null
-                        && (nextBody is Dictionary<string, object> || nextBody is Stream)
-                    )
+                    else if (nextBody is Dictionary<string, object> formParts)
                     {
-                        /* Multipart and Stream bodies were buffered before the
-                           first send, so every hop replays the same bytes with
-                           the original Content-Type (and multipart boundary). */
-                        next.Content = CreateReplayContent(replayBytes, replayType);
+                        /* A multipart body is built again for every hop from its parts, so each
+                           file part reopens its source and every hop carries the same bytes. */
+                        next.Content = BuildMultipartContent(
+                            formParts,
+                            _serializer,
+                            multipartBoundary
+                        );
+                        if (contentType != null && next.Content.Headers.ContentType != null)
+                        {
+                            next.Content.Headers.ContentType.MediaType = System
+                                .Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType)
+                                .MediaType;
+                        }
                     }
                     else if (nextBody != null)
                     {
@@ -1945,10 +1963,11 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
 
     private static MultipartFormDataContent BuildMultipartContent(
         Dictionary<string, object> formParts,
-        ObjectSerializer serializer
+        ObjectSerializer serializer,
+        string? boundary
     )
     {
-        MultipartFormDataContent multipart = new();
+        MultipartFormDataContent multipart = boundary is null ? new() : new(boundary);
         foreach (KeyValuePair<string, object> wrappedPart in formParts)
         {
             /* A part whose Encoding Object declares a Content-Type or headers
@@ -1959,7 +1978,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 wrappedPart.Value as ValueSerializer.EncodedPart;
             object partValue =
                 ValueSerializer.UnwrapFormValue(wrappedPart.Value) ?? wrappedPart.Value;
-            if (partValue is byte[] || partValue is string || partValue is Stream)
+            if (partValue is byte[] || partValue is string || partValue is BodySource)
             {
                 AddMultipartField(multipart, wrappedPart.Key, partValue, serializer, encoding);
             }
@@ -2006,19 +2025,21 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 );
                 multipart.Add(ApplyPartEncoding(bytesContent, encoding));
                 break;
-            case Stream stream:
+            case BodySource source:
+                /* A file part is streamed from its source while the body is sent, never read whole. */
                 ValidateMultipartFilename(name);
-                StreamContent streamContent = new(new CallerOwnedStream(stream));
-                streamContent.Headers.ContentType =
-                    new System.Net.Http.Headers.MediaTypeHeaderValue(GetMimeType(name));
+                HttpContent fileContent = ContentOf(source);
+                fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+                    GetMimeType(name)
+                );
                 SetPartDisposition(
-                    streamContent,
+                    fileContent,
                     "form-data; name=\""
                         + EscapeQuotedString(name)
                         + "\"; "
                         + BuildFilenameDirective(name)
                 );
-                multipart.Add(ApplyPartEncoding(streamContent, encoding));
+                multipart.Add(ApplyPartEncoding(fileContent, encoding));
                 break;
             case string s:
                 ValidateMultipartFilename(name);

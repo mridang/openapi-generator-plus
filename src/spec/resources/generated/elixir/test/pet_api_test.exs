@@ -167,7 +167,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     pet_id = :rand.uniform(1_000_000_000)
 
     options = %PetstoreClient.Api.Options.UploadPetCertificateOptions{
-      file: "cert-data"
+      file: PetstoreClient.BodySource.of("cert-data")
     }
 
     assert {:ok, result} = PetstoreClient.Api.PetApi.upload_pet_certificate(api, pet_id, options)
@@ -180,7 +180,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     pet_id = :rand.uniform(1_000_000_000)
 
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: "doc-data",
+      file: PetstoreClient.BodySource.of("doc-data"),
       document_type: "vaccination_record",
       notes: "Annual checkup"
     }
@@ -194,7 +194,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     metadata = %PetstoreClient.Models.PhotoMetadata{caption: "Test photo", is_primary: true}
 
     options = %PetstoreClient.Api.Options.AddPetPhotosOptions{
-      files: [<<0xFF, 0xD8, 0xFF>>],
+      files: [PetstoreClient.BodySource.of(<<0xFF, 0xD8, 0xFF>>)],
       metadata: metadata
     }
 
@@ -820,7 +820,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     pet_id = :rand.uniform(1_000_000_000)
 
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: "doc-data",
+      file: PetstoreClient.BodySource.of("doc-data"),
       document_type: "vaccination_record",
       notes: "Annual checkup"
     }
@@ -1085,7 +1085,7 @@ defmodule PetstoreClient.Api.PetApiTest do
       )
 
     options = %PetstoreClient.Api.Options.UploadPetCertificateOptions{
-      file: "fake-cert-data"
+      file: PetstoreClient.BodySource.of("fake-cert-data")
     }
 
     assert {:ok, result} =
@@ -1605,7 +1605,9 @@ defmodule PetstoreClient.Api.PetApiTest do
                    PetstoreClient.Api.PetApi.upload_pet_document(
                      api,
                      5,
-                     %PetstoreClient.Api.Options.UploadPetDocumentOptions{file: <<1>>},
+                     %PetstoreClient.Api.Options.UploadPetDocumentOptions{
+                       file: PetstoreClient.BodySource.of(<<1>>)
+                     },
                      content_type: "application/unknown-type"
                    )
                  end
@@ -1761,7 +1763,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
       notes: "n",
       document_type: "vaccination_record",
-      file: "doc"
+      file: PetstoreClient.BodySource.of("doc")
     }
 
     _result = PetstoreClient.Api.PetApi.upload_pet_document(api, 5, options)
@@ -1991,7 +1993,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     raw_api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, raw_config)
 
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: payload,
+      file: PetstoreClient.BodySource.of(payload),
       document_type: "vaccination_record",
       notes: "Annual checkup"
     }
@@ -2058,7 +2060,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, config)
 
     options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: "doc",
+      file: PetstoreClient.BodySource.of("doc"),
       is_primary: true,
       page_count: 3,
       taken_at: ~U[2024-01-15 10:30:00Z],

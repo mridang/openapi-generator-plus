@@ -1,10 +1,11 @@
 import type { Swatch } from "../../models/index.js";
+import type { BodySource } from "../../body-source.js";
 
 /**
  * Options for the uploadPetDocument operation.
  */
 export interface UploadPetDocumentOptions {
-  readonly file: Buffer | Blob;
+  readonly file: BodySource;
   readonly documentType?: string;
   readonly notes?: string;
   readonly isPrimary?: boolean;

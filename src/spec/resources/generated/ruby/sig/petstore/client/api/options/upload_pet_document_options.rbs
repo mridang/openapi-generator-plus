@@ -6,7 +6,7 @@ module Petstore::Client
       # are nullable only for optional parameters.  Instances are
       # frozen after construction, so only readers are exposed.
       class UploadPetDocumentOptions
-        attr_reader file: (::IO | ::StringIO)
+        attr_reader file: ::Petstore::Client::BodySource
         attr_reader document_type: String?
         attr_reader notes: String?
         attr_reader is_primary: bool?
@@ -17,7 +17,7 @@ module Petstore::Client
         attr_reader headers: Hash[String, String]?
         attr_reader max_retries: Integer?
         attr_reader raw_query: String?
-        def initialize: (file: (::IO | ::StringIO), ?document_type: String?, ?notes: String?, ?is_primary: bool?, ?page_count: Integer?, ?taken_at: Time?, ?swatch: Models::Swatch?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?) -> void
+        def initialize: (file: ::Petstore::Client::BodySource, ?document_type: String?, ?notes: String?, ?is_primary: bool?, ?page_count: Integer?, ?taken_at: Time?, ?swatch: Models::Swatch?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?) -> void
       end
     end
   end

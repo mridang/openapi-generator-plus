@@ -39,6 +39,21 @@ from petstore_client.errors import (
 from petstore_client.transport_options import TransportOptions
 
 
+def _multipart_bytes(body: Any) -> bytes:
+    """The wire bytes of a multipart body the SDK built, read the way the transport reads them."""
+    if isinstance(body, bytes):
+        return body
+    with body.open() as stream:
+        return b"".join(stream)
+
+
+def _file_part(stream: Any) -> Any:
+    """A file part: a single-use body source over a binary stream, named after the stream when it has a name."""
+    source = BodySource.once(stream)
+    name = getattr(stream, "name", None)
+    return source if name is None else (name, source)
+
+
 class _EchoHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         self._respond()
@@ -940,7 +955,9 @@ class TestMultipartFilenameSanitization:
     def test_bhv_misc_096_a_multipart_part_has_no_content_transfer_encoding_and_a_text_part_only_its_disposition(
         self,
     ) -> None:
-        body = DefaultApiClient()._build_multipart_body({"title": "hello"}, "boundary")
+        body = _multipart_bytes(
+            DefaultApiClient()._build_multipart_body({"title": "hello"}, "boundary")
+        )
         assert (
             b'--boundary\r\nContent-Disposition: form-data; name="title"\r\n\r\nhello\r\n'
             in body
@@ -950,8 +967,10 @@ class TestMultipartFilenameSanitization:
     def test_bhv_misc_097_each_element_of_a_multipart_array_field_is_sent_as_its_own_part_in_order(
         self,
     ) -> None:
-        body = DefaultApiClient()._build_multipart_body(
-            {"tags": ["a", "b"], "name": "x"}, "boundary"
+        body = _multipart_bytes(
+            DefaultApiClient()._build_multipart_body(
+                {"tags": ["a", "b"], "name": "x"}, "boundary"
+            )
         )
         assert body.count(b'name="tags"') == 2
         assert body.index(b"\r\n\r\na\r\n") < body.index(b"\r\n\r\nb\r\n")
@@ -964,7 +983,9 @@ class TestMultipartFilenameSanitization:
 
         stream = io.BytesIO(b"hello")
         stream.name = "a.txt"
-        DefaultApiClient()._build_multipart_body({"upload": stream}, "boundary")
+        _multipart_bytes(
+            DefaultApiClient()._build_multipart_body({"upload": stream}, "boundary")
+        )
         assert not stream.closed
 
     def test_bhv_serialization_057_a_multipart_field_or_file_name_with_a_nul_byte_or_line_break_is_refused_before_sending(
@@ -976,7 +997,11 @@ class TestMultipartFilenameSanitization:
         file_like = io.BytesIO(b"hello")
         file_like.name = "a\r\nX-Injected: yes"
         with pytest.raises(ValueError):
-            client._build_multipart_body({"upload": file_like}, "boundary")
+            _multipart_bytes(
+                client._build_multipart_body(
+                    {"upload": _file_part(file_like)}, "boundary"
+                )
+            )
 
     def test_bhv_serializationwire_061_a_multipart_filename_with_an_embedded_quote_is_backslash_escaped(
         self,
@@ -986,7 +1011,9 @@ class TestMultipartFilenameSanitization:
         client = DefaultApiClient()
         file_like = io.BytesIO(b"hello")
         file_like.name = 'a"b.txt'
-        body = client._build_multipart_body({"upload": file_like}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"upload": _file_part(file_like)}, "boundary")
+        )
         assert b'filename="a\\"b.txt"' in body
 
     def test_bhv_serializationwire_041_multipart_filename_ascii_only_omits_filename_star(
@@ -997,7 +1024,9 @@ class TestMultipartFilenameSanitization:
         client = DefaultApiClient()
         file_like = io.BytesIO(b"hello")
         file_like.name = "日本.pdf"
-        body = client._build_multipart_body({"upload": file_like}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"upload": _file_part(file_like)}, "boundary")
+        )
         assert b"filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf" in body
 
     def test_bhv_transport_061_a_caller_supplied_stream_is_left_open_after_the_request_body_is_sent(
@@ -1008,8 +1037,11 @@ class TestMultipartFilenameSanitization:
         client = DefaultApiClient()
         bare = io.BytesIO(b"hello")
         named = io.BytesIO(b"world")
-        body = client._build_multipart_body(
-            {"a": bare, "b": ("b.txt", named)}, "boundary"
+        body = _multipart_bytes(
+            client._build_multipart_body(
+                {"a": _file_part(bare), "b": ("b.txt", BodySource.once(named))},
+                "boundary",
+            )
         )
         assert b"hello" in body
         assert b"world" in body
@@ -1023,8 +1055,10 @@ class TestMultipartFilenameSanitization:
 
         file_like = io.BytesIO(b"x")
         file_like.name = "résumé.pdf"
-        body = DefaultApiClient()._build_multipart_body(
-            {"upload": file_like}, "boundary"
+        body = _multipart_bytes(
+            DefaultApiClient()._build_multipart_body(
+                {"upload": _file_part(file_like)}, "boundary"
+            )
         )
         assert body.count(b"filename=") == 1
         assert b"filename*=UTF-8''r%C3%A9sum%C3%A9.pdf" in body
@@ -1039,8 +1073,10 @@ class TestMultipartFilenameSanitization:
                 raise OSError("source gone")
 
         with pytest.raises(Exception):
-            DefaultApiClient()._build_multipart_body(
-                {"upload": UnreadableSource()}, "boundary"
+            _multipart_bytes(
+                DefaultApiClient()._build_multipart_body(
+                    {"upload": UnreadableSource()}, "boundary"
+                )
             )
 
     def test_bhv_serialization_124_a_non_ascii_multipart_filename_is_sent_with_an_ascii_fallback_and_an_rfc_5987_encoded_form(
@@ -1079,7 +1115,9 @@ class TestMultipartFieldNameUtf8:
         self,
     ) -> None:
         client = DefaultApiClient()
-        body = client._build_multipart_body({"café": b"x"}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"café": b"x"}, "boundary")
+        )
         # The name directive must appear as raw UTF-8 bytes, never folded to '?'.
         # Anchor on '; name=' so the check targets the name directive and does
         # not collide with the filename fallback (a raw-bytes part reuses the
@@ -1122,7 +1160,9 @@ class TestMultipartContentType:
         client = DefaultApiClient()
         file_like = io.BytesIO(b"\x89PNG\r\n\x1a\n")
         file_like.name = "file.png"
-        body = client._build_multipart_body({"upload": file_like}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"upload": _file_part(file_like)}, "boundary")
+        )
         assert b"Content-Type: image/png" in body
 
     def test_bhv_transport_091_the_sdk_leaves_a_caller_supplied_file_or_upload_stream_open_after_sending_the_request(
@@ -1133,7 +1173,9 @@ class TestMultipartContentType:
         client = DefaultApiClient()
         file_like = io.BytesIO(b"data")
         file_like.name = "file.bin"
-        client._build_multipart_body({"upload": file_like}, "boundary")
+        _multipart_bytes(
+            client._build_multipart_body({"upload": _file_part(file_like)}, "boundary")
+        )
         assert not file_like.closed
 
     def test_bhv_serialization_120_a_multipart_file_part_takes_its_content_type_from_its_extension_or_octet_stream_if_unknown(
@@ -1144,28 +1186,34 @@ class TestMultipartContentType:
         client = DefaultApiClient()
         file_like = io.BytesIO(b"data")
         file_like.name = "file.xyzzy"
-        body = client._build_multipart_body({"upload": file_like}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"upload": _file_part(file_like)}, "boundary")
+        )
         assert b"Content-Type: application/octet-stream" in body
 
     def test_bhv_serialization_127_primitive_multipart_parts_are_sent_as_plain_text_and_only_model_parts_are_sent_as_json(
         self,
     ) -> None:
         client = DefaultApiClient()
-        body = client._build_multipart_body({"count": 3}, "boundary")
+        body = _multipart_bytes(client._build_multipart_body({"count": 3}, "boundary"))
         assert b"\r\n\r\n3\r\n" in body
 
     def test_bhv_serialization_126_a_non_ascii_multipart_field_name_is_preserved_as_utf_8_in_the_part_header(
         self,
     ) -> None:
         client = DefaultApiClient()
-        body = client._build_multipart_body({"nom\u00e9": b"x"}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"nom\u00e9": b"x"}, "boundary")
+        )
         assert 'name="nom\u00e9"'.encode("utf-8") in body
 
     def test_bhv_serializationwire_056_an_unknown_file_extension_falls_back_to_application_octet_stream(
         self,
     ) -> None:
         client = DefaultApiClient()
-        body = client._build_multipart_body({"upload": b"\x00\x01\x02"}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"upload": b"\x00\x01\x02"}, "boundary")
+        )
         assert b"Content-Type: application/octet-stream" in body
 
     def test_bhv_serializationwire_049_multipart_raw_bytes_part_reuses_field_name_as_filename_with_octet_stream(
@@ -1177,7 +1225,9 @@ class TestMultipartContentType:
         # the name has no/unknown extension), matching the go/node/java
         # cross-language contract.
         client = DefaultApiClient()
-        body = client._build_multipart_body({"file": b"\x00\x01\x02"}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"file": b"\x00\x01\x02"}, "boundary")
+        )
         assert b'name="file"' in body
         assert b'filename="file"' in body
         assert b"Content-Type: application/octet-stream" in body
@@ -1190,8 +1240,10 @@ class TestMultipartContentType:
         class MultipartNote(BaseModel):
             title: str
 
-        body = DefaultApiClient()._build_multipart_body(
-            {"note": MultipartNote(title="hello")}, "boundary"
+        body = _multipart_bytes(
+            DefaultApiClient()._build_multipart_body(
+                {"note": MultipartNote(title="hello")}, "boundary"
+            )
         )
         assert (
             b"--boundary\r\n"
@@ -1205,8 +1257,10 @@ class TestMultipartContentType:
         # A boolean companion field is the text `true`/`false`, as in the other
         # SDKs, not Python's `True`/`False`.
         client = DefaultApiClient()
-        body = client._build_multipart_body(
-            {"enabled": True, "hidden": False, "total": 3}, "b"
+        body = _multipart_bytes(
+            client._build_multipart_body(
+                {"enabled": True, "hidden": False, "total": 3}, "b"
+            )
         )
         assert body == (
             b'--b\r\nContent-Disposition: form-data; name="enabled"\r\n\r\ntrue\r\n'
@@ -1253,7 +1307,9 @@ class TestMultipartContentType:
         metadata = MultipartModelPart(isEnabled=True, recordedAt=instant)
 
         client = DefaultApiClient()
-        body = client._build_multipart_body({"metadata": metadata}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"metadata": metadata}, "boundary")
+        )
         text = body.decode("utf-8")
 
         # The model part is a JSON part.
@@ -1294,19 +1350,29 @@ class TestMultipartBinaryPreservation:
         text_file = io.StringIO("é")
         text_file.name = "note.txt"
         with pytest.raises(TypeError):
-            client._build_multipart_body({"upload": text_file}, "boundary")
+            _multipart_bytes(
+                client._build_multipart_body(
+                    {"upload": _file_part(text_file)}, "boundary"
+                )
+            )
 
     def test_bhv_lang_python_064_explicit_str_tuple_content_is_rejected(self) -> None:
         client = DefaultApiClient()
         with pytest.raises(TypeError):
-            client._build_multipart_body({"upload": ("file.bin", "hello")}, "boundary")
+            _multipart_bytes(
+                client._build_multipart_body(
+                    {"upload": ("file.bin", "hello")}, "boundary"
+                )
+            )
 
     def test_bhv_serialization_059_a_byte_stream_or_raw_binary_value_sent_as_a_multipart_part_is_a_file_part_with_exactly_its_bytes(
         self,
     ) -> None:
         client = DefaultApiClient()
         payload = bytes(range(256))
-        body = client._build_multipart_body({"upload": payload}, "boundary")
+        body = _multipart_bytes(
+            client._build_multipart_body({"upload": payload}, "boundary")
+        )
         # The payload must appear verbatim, as the whole content of a file part
         assert body == (
             b"--boundary\r\n"
@@ -1320,8 +1386,10 @@ class TestMultipartBinaryPreservation:
         self,
     ) -> None:
         client = DefaultApiClient()
-        body = client._build_multipart_body(
-            {"upload": ("file.pdf", b"%PDF-1.4")}, "boundary"
+        body = _multipart_bytes(
+            client._build_multipart_body(
+                {"upload": ("file.pdf", b"%PDF-1.4")}, "boundary"
+            )
         )
         assert b'filename="file.pdf"' in body
         assert b"Content-Type: application/pdf" in body
@@ -1331,8 +1399,10 @@ class TestMultipartBinaryPreservation:
         self,
     ) -> None:
         client = DefaultApiClient()
-        body = client._build_multipart_body(
-            {"upload": ("file.png", b"\x89PNG\r\n\x1a\n")}, "boundary"
+        body = _multipart_bytes(
+            client._build_multipart_body(
+                {"upload": ("file.png", b"\x89PNG\r\n\x1a\n")}, "boundary"
+            )
         )
         assert b"Content-Type: image/png" in body
 
@@ -1340,8 +1410,8 @@ class TestMultipartBinaryPreservation:
         self,
     ) -> None:
         client = DefaultApiClient()
-        body = client._build_multipart_body(
-            {"z": b"1", "a": b"2", "m": b"3"}, "boundary"
+        body = _multipart_bytes(
+            client._build_multipart_body({"z": b"1", "a": b"2", "m": b"3"}, "boundary")
         )
         first = body.index(b'; name="z"')
         second = body.index(b'; name="a"')

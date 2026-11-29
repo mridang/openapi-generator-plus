@@ -12,7 +12,7 @@ defmodule PetstoreClient.Api.Options.UploadPetCertificateOptions do
   """
 
   @type t :: %__MODULE__{
-          file: binary(),
+          file: PetstoreClient.BodySource.t(),
           timeout: pos_integer() | nil,
           headers: %{optional(String.t()) => String.t()} | nil,
           max_retries: non_neg_integer() | nil,

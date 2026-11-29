@@ -484,7 +484,7 @@ impl PetApi {
             MultipartValue::List(
                 opts.files
                     .iter()
-                    .map(|b| MultipartValue::Bytes(b.clone()))
+                    .map(|b| MultipartValue::File(b.clone()))
                     .collect(),
             ),
         ));
@@ -748,7 +748,7 @@ impl PetApi {
                 )),
             )
         })?;
-        multipart.push(("file".to_string(), MultipartValue::Bytes(opts.file.clone())));
+        multipart.push(("file".to_string(), MultipartValue::File(opts.file.clone())));
         if let Some(ref val) = opts.caption {
             multipart.push((
                 "caption".to_string(),
@@ -5666,7 +5666,7 @@ impl PetApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.upload_pet_certificate", "file")))
         })?;
-        multipart.push(("file".to_string(), MultipartValue::Bytes(opts.file.clone())));
+        multipart.push(("file".to_string(), MultipartValue::File(opts.file.clone())));
         let request_body: Option<Vec<u8>> = None;
         let multipart = Some(multipart);
 
@@ -5827,7 +5827,7 @@ impl PetApi {
                 )),
             )
         })?;
-        multipart.push(("file".to_string(), MultipartValue::Bytes(opts.file.clone())));
+        multipart.push(("file".to_string(), MultipartValue::File(opts.file.clone())));
         if let Some(ref val) = opts.document_type {
             multipart.push((
                 "documentType".to_string(),
@@ -5874,12 +5874,13 @@ impl PetApi {
          * otherwise discard it and stream the file part's raw octets so the
          * request body is NOT wrapped in a multipart boundary. */
         let mut request_body: Option<Vec<u8>> = None;
+        let mut request_source: Option<BodySource> = None;
         let mut multipart: Option<Vec<(String, MultipartValue)>> = Some(multipart);
         if request_content_type != "multipart/form-data" {
             /* A non-multipart binary content-type was selected: stream the single
              * required file part as the raw body and drop the multipart map so the
              * bytes are sent verbatim with the chosen Content-Type. */
-            request_body = Some(opts.file.clone());
+            request_source = Some(opts.file.clone());
             multipart = None;
         }
 
@@ -5892,7 +5893,7 @@ impl PetApi {
             query_params,
             header_params,
             body: request_body,
-            source: None,
+            source: request_source,
             multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,

@@ -1358,7 +1358,7 @@ test('bhv serializationwire 503 a multipart part whose encoding declares a conte
     file_put_contents($path, 'file-bytes');
     try {
         $api = new PetApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'));
-        $api->attachPetFiles(1, new AttachPetFilesOptions(file: new \SplFileObject($path), caption: 'hello'));
+        $api->attachPetFiles(1, new AttachPetFilesOptions(file: \PetstoreClient\BodySource::ofFile($path), caption: 'hello'));
     } catch (\Exception) {
         /* Response deserialization may fail; only the sent body matters. */
     } finally {

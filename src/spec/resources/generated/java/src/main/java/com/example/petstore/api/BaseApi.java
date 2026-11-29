@@ -763,7 +763,8 @@ public abstract class BaseApi {
         terminator,
         options,
         body != null,
-        body instanceof BodySource source && !source.isReplayable(),
+        (body instanceof BodySource source && !source.isReplayable())
+            || (body instanceof Map<?, ?> && !replayableBody(body)),
         method,
         requestPathOf(path));
   }
@@ -1069,7 +1070,7 @@ public abstract class BaseApi {
          * form-style Map keyed by the declared parts. When the caller
          * selects the raw-binary content-type we must NOT wrap the
          * payload in a multipart envelope: we extract the single binary
-         * part (InputStream / byte[] / File) and send its raw bytes so
+         * part (BodySource / byte[] / File) and send its raw bytes so
          * the wire Content-Type stays the selected binary type. Falling
          * through to the generic Map branch below would let the
          * transport see a Map and emit multipart/form-data instead. */
@@ -1362,7 +1363,7 @@ public abstract class BaseApi {
         requestBody == null
             || requestBody instanceof String
             || requestBody instanceof byte[]
-            || (requestBody instanceof BodySource source && source.isReplayable());
+            || replayableBody(requestBody);
     if (!replayable) {
       return response;
     }
@@ -1401,7 +1402,7 @@ public abstract class BaseApi {
    * <p>The API layer always builds a form Map keyed by the operation's declared parts. For a
    * raw-binary upload only the binary part travels on the wire — the auxiliary string parts
    * (classification, notes, ...) belong to the multipart variant and are dropped. This returns the
-   * first binary-typed value ({@link InputStream}, {@code byte[]}, or {@link java.io.File}) so the
+   * first binary-typed value ({@link BodySource}, {@code byte[]}, or {@link java.io.File}) so the
    * transport sends its raw bytes under the selected Content-Type rather than a multipart envelope.
    *
    * @param formBody the form-style body Map
@@ -1411,10 +1412,7 @@ public abstract class BaseApi {
   private static Object extractBinaryPart(Map<?, ?> formBody) {
     for (Object field : formBody.values()) {
       Object value = ObjectSerializer.withoutPartEncoding(field);
-      if (value instanceof InputStream
-          || value instanceof BodySource
-          || value instanceof byte[]
-          || value instanceof java.io.File) {
+      if (value instanceof BodySource || value instanceof byte[] || value instanceof java.io.File) {
         return value;
       }
     }
@@ -1423,16 +1421,49 @@ public abstract class BaseApi {
   }
 
   /**
+   * Whether a request body can be sent again: no body, text, bytes, a replayable body source, or a
+   * multipart form whose every file part is replayable. A single-use source is never sent twice.
+   * Mirrors {@code DefaultApiClient.isReplayableBody}, which is package-private to the transport
+   * package.
+   */
+  private static boolean replayableBody(@Nullable Object body) {
+    if (body == null || body instanceof String || body instanceof byte[]) {
+      return true;
+    }
+    if (body instanceof BodySource source) {
+      return source.isReplayable();
+    }
+    if (body instanceof Map<?, ?> parts) {
+      for (Object field : parts.values()) {
+        Object part = ObjectSerializer.withoutPartEncoding(field);
+        if (part instanceof BodySource source && !source.isReplayable()) {
+          return false;
+        }
+        if (part instanceof Iterable<?> items) {
+          for (Object item : items) {
+            if (ObjectSerializer.withoutPartEncoding(item) instanceof BodySource source
+                && !source.isReplayable()) {
+              return false;
+            }
+          }
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /**
    * Send the request, and when an OAuth2 or OpenID Connect authenticator was refused with {@code
    * 401}, drop its cached access token and send the request once more with the fresh authentication
    * headers.
    *
    * <p>A second {@code 401} is returned as is, so the caller sees the usual {@code
-   * UnauthorizedException}. The request is not sent again when its body is a stream or a multipart
-   * form (it cannot be replayed), or when the authenticator has no fresher credential to offer.
-   * Authenticators that are not {@link HttpAwareAuthenticator} (API key, basic, bearer) never
-   * replay, except a Digest authenticator, which answers the server's challenge and replays once
-   * under the same rules (D192).
+   * UnauthorizedException}. The request is not sent again when its body is single use, or a
+   * multipart form holding a single-use part (it cannot be replayed), or when the authenticator has
+   * no fresher credential to offer. Authenticators that are not {@link HttpAwareAuthenticator} (API
+   * key, basic, bearer) never replay, except a Digest authenticator, which answers the server's
+   * challenge and replays once under the same rules (D192).
    */
   private ApiHttpResponse sendReplayingOnUnauthorized(
       String method,
@@ -1461,7 +1492,7 @@ public abstract class BaseApi {
         requestBody == null
             || requestBody instanceof String
             || requestBody instanceof byte[]
-            || (requestBody instanceof BodySource source && source.isReplayable());
+            || replayableBody(requestBody);
     if (!replayable) {
       return response;
     }
@@ -1499,7 +1530,7 @@ public abstract class BaseApi {
         requestBody == null
             || requestBody instanceof String
             || requestBody instanceof byte[]
-            || (requestBody instanceof BodySource source && source.isReplayable());
+            || replayableBody(requestBody);
     if (!replayable) {
       return null;
     }

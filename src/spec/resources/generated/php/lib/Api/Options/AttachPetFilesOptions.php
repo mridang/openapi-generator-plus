@@ -28,7 +28,7 @@ class AttachPetFilesOptions
      * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
     public function __construct(
-        public readonly \SplFileObject $file,
+        public readonly \PetstoreClient\BodySource $file,
         public readonly ?string $caption = null,
         public readonly ?int $timeout = null,
         public readonly ?array $headers = null,

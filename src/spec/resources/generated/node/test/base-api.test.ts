@@ -1241,13 +1241,19 @@ describe("BaseApi", () => {
       expect(seen).toHaveLength(1);
     });
 
-    test("bhv retries 006 does not replay a multipart body", async () => {
+    test("bhv retries 006 does not replay a multipart body with a single-use file part", async () => {
       const { seen, stub } = renewingServer(() => 401);
       const testable = new TestableApi(
         stub,
         new Configuration({ baseUrl: "https://api.example.com" }),
         oauth(stub),
       );
+      const single = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("value"));
+          controller.close();
+        },
+      });
 
       const error = await testable
         .call(
@@ -1255,7 +1261,7 @@ describe("BaseApi", () => {
           "/items",
           {},
           {},
-          { field: "value" },
+          { field: BodySource.once(single) },
           ["application/json"],
           "multipart/form-data",
           null,
@@ -1997,7 +2003,7 @@ describe("BaseApi", () => {
     );
     await rawApi.uploadPetDocument(
       1,
-      { file: payload },
+      { file: BodySource.of(payload) },
       "application/octet-stream",
     );
     // The wire body is the raw Buffer, byte-for-byte — not a Record, not
@@ -2034,7 +2040,11 @@ describe("BaseApi", () => {
     );
     await multipartApi.uploadPetDocument(
       1,
-      { file: payload, documentType: "health_certificate", notes: "annual" },
+      {
+        file: BodySource.of(payload),
+        documentType: "health_certificate",
+        notes: "annual",
+      },
       "multipart/form-data",
     );
     expect(Buffer.isBuffer(multipartClient.capturedBody)).toBe(false);
@@ -2053,7 +2063,7 @@ describe("BaseApi", () => {
       defaultClient,
       new Configuration({ baseUrl: "http://localhost" }),
     );
-    await defaultApi.uploadPetDocument(1, { file: payload });
+    await defaultApi.uploadPetDocument(1, { file: BodySource.of(payload) });
     expect(Buffer.isBuffer(defaultClient.capturedBody)).toBe(false);
     expect(typeof defaultClient.capturedBody).toBe("object");
   });

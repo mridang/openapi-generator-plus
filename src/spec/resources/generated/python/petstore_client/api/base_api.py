@@ -685,9 +685,7 @@ class BaseApi:
                         binary_part = None
                         for _wrapped_part in body.values():
                             _part_value = _without_encoded_part(_wrapped_part)
-                            if isinstance(
-                                _part_value, (bytes, bytearray, BodySource)
-                            ) or hasattr(_part_value, "read"):
+                            if isinstance(_part_value, (bytes, bytearray, BodySource)):
                                 binary_part = _part_value
                                 break
                         serialized_body = (
@@ -1025,11 +1023,7 @@ class BaseApi:
         send: Callable[[Dict[str, str], Optional[float]], Awaitable[_Resp]],
     ) -> _Resp:
         client = self._api_client
-        replayable = (
-            body is None
-            or isinstance(body, (str, bytes, bytearray, memoryview))
-            or (isinstance(body, BodySource) and body.replayable)
-        )
+        replayable = _is_replayable(body)
         max_retries = 0
         timeout = call_timeout
         deadline: Optional[float] = None

@@ -1,14 +1,14 @@
 package com.example.petstore.api.options;
 
+import com.example.petstore.BodySource;
 import com.example.petstore.models.PhotoMetadata;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
 /** Options for the addPetPhotos operation. */
 public final class AddPetPhotosOptions {
-  private final List<InputStream> files;
+  private final List<BodySource> files;
   private final PhotoMetadata metadata;
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
@@ -21,7 +21,7 @@ public final class AddPetPhotosOptions {
    * @param files the {@code files} parameter
    * @param metadata the {@code metadata} parameter
    */
-  public AddPetPhotosOptions(List<InputStream> files, PhotoMetadata metadata) {
+  public AddPetPhotosOptions(List<BodySource> files, PhotoMetadata metadata) {
     this.files = java.util.List.copyOf(files);
     this.metadata = metadata;
   }
@@ -31,7 +31,7 @@ public final class AddPetPhotosOptions {
    *
    * @return the {@code files} parameter
    */
-  public List<InputStream> files() {
+  public List<BodySource> files() {
     return files;
   }
 

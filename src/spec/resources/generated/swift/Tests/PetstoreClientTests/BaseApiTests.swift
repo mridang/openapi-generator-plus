@@ -909,19 +909,23 @@ import Testing
     #expect(client.seenAuthorization.count == 1)
   }
 
-  /* A multipart body is held in memory but is never sent twice: after a 401 the
+  /* A multipart body with a single-use file part is never sent twice: after a 401 the
    * token is dropped, and the 401 is surfaced without a replay. */
   @Test func testBhvRetries006DoesNotReplayAMultipartBody() async throws {
     let client = ScriptedApiClient(statuses: [401, 200])
     let auth = RotatingAuth()
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: client, config: config, authenticator: auth)
+    let photo = AsyncStream<Data> { continuation in
+      continuation.yield(Data("photo".utf8))
+      continuation.finish()
+    }
 
     await #expect(throws: UnauthorizedError.self) {
       _ = try await api.addPetPhotos(
         petId: 1,
         options: AddPetPhotosOptions(
-          files: [Data("photo".utf8)], metadata: PhotoMetadata(caption: "test")))
+          files: [BodySource.once(photo, length: 5)], metadata: PhotoMetadata(caption: "test")))
     }
     #expect(auth.invalidations == 1)
     #expect(client.seenAuthorization.count == 1)
@@ -1955,7 +1959,7 @@ import Testing
     #expect(try ObjectSerializer.encodeDuration(.milliseconds(1100)) == "1.100s")
   }
 
-  @Test func testBhvRetries003AMultipartBodyIsNotRetried() throws {
+  @Test func testBhvOperations147MultipartPartsAreBuiltInDeclarationOrder() throws {
     var fields: OrderedParams<Any> = [:]
     let names = ["zulu", "alpha", "mike", "bravo", "yankee", "charlie", "x", "delta", "kilo"]
     for name in names {

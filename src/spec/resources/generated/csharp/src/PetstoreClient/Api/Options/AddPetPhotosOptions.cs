@@ -8,7 +8,7 @@ namespace PetstoreClient.Api.Options;
 /// </summary>
 public sealed class AddPetPhotosOptions
 {
-    public required List<System.IO.Stream> Files { get; init; }
+    public required List<BodySource> Files { get; init; }
 
     public required PhotoMetadata Metadata { get; init; }
 

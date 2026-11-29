@@ -30,7 +30,7 @@ class UploadPetDocumentOptions
      * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
     public function __construct(
-        public readonly \SplFileObject $file,
+        public readonly \PetstoreClient\BodySource $file,
         public readonly ?string $documentType = null,
         public readonly ?string $notes = null,
         public readonly ?bool $isPrimary = null,

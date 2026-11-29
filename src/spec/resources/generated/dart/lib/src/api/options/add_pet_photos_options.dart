@@ -1,12 +1,11 @@
-import 'dart:typed_data';
-
 import '../../cancellation_token.dart';
+import '../../body_source.dart';
 
 import '../../models/photo_metadata.dart';
 
 /// Options for the addPetPhotos operation.
 class AddPetPhotosOptions {
-  final List<Uint8List> files;
+  final List<BodySource> files;
 
   final PhotoMetadata metadata;
 

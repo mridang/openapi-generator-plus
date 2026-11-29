@@ -708,6 +708,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// by its first send.
   static func isReplayable(_ body: Any?) -> Bool {
     if let source = body as? BodySource { return source.isReplayable }
+    if let formParts = BaseApi.formFields(body) {
+      /* A form body is replayable when every file part in it is. */
+      return formParts.allSatisfy { entry in
+        let value = ValueSerializer.unwrapFormField(entry.1).value
+        let items: [Any] = (value as? [Any]) ?? [value]
+        return items.allSatisfy { item in (item as? BodySource)?.isReplayable ?? true }
+      }
+    }
     return !(body is InputStream)
   }
 
@@ -1181,6 +1189,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       request.timeoutInterval = timeout
     }
     var streamed: BodySource?
+    /* A multipart body and a raw body are both sent from one source, read as it is sent. */
+    var uploaded: BodySource?
 
     if let formParts = BaseApi.formFields(body) {
       let boundary = UUID().uuidString
@@ -1192,9 +1202,11 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         overriding: [
           "Content-Type": "\(BaseApi.multipartMediaType(declared)); boundary=\(boundary)"
         ])
-      request.httpBody = try DefaultApiClient.buildMultipartBody(
-        ordered: formParts, boundary: boundary)
+      uploaded = try DefaultApiClient.buildMultipartSource(ordered: formParts, boundary: boundary)
     } else if let source = body as? BodySource {
+      uploaded = source
+    }
+    if let source = uploaded {
       /* Sent as it is read, never buffered: a known length is the
        * Content-Length, an unknown one makes the transfer chunked. */
       let opened = try source.open()
@@ -1243,7 +1255,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
   /// Builds a multipart/form-data request body from a dictionary of form fields.
   ///
-  /// Each value may be `Data` (sent as a file part), `String`/number/bool (sent as
+  /// Each value may be a ``BodySource`` (sent as a file part, read as the body is
+  /// sent), `Data` (sent as an in-memory file part), `String`/number/bool (sent as
   /// a text part), `[Any]` (each element is added as a separate part with the same name),
   /// or any other Encodable type (JSON-serialized).
   ///
@@ -1255,10 +1268,21 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   }
 
   /// Builds a multipart body from form fields kept in the spec's declaration
-  /// order: the parts are written in that order.
+  /// order, in memory: the parts are written in that order. A streamed file part
+  /// must hold its bytes; a request sends the body with ``buildMultipartSource(ordered:boundary:)``.
   static func buildMultipartBody(ordered formParts: OrderedParams<Any>, boundary: String) throws
     -> Data
   {
+    return try buildMultipartSource(ordered: formParts, boundary: boundary).joinedInMemory()
+  }
+
+  /// Builds a multipart body from form fields kept in the spec's declaration
+  /// order: the parts are written in that order, and each ``BodySource`` file
+  /// part is read from its source as the body is sent.
+  static func buildMultipartSource(ordered formParts: OrderedParams<Any>, boundary: String) throws
+    -> BodySource
+  {
+    var pieces: [MultipartPiece] = []
     var body = Data()
     let crlf = "\r\n"
 
@@ -1267,24 +1291,39 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       let value = ValueSerializer.unwrapFormField(field).value
       if let list = value as? [Any] {
         for item in list {
-          try appendMultipartField(&body, name: name, value: item, boundary: boundary, crlf: crlf)
+          try appendMultipartField(
+            &pieces, &body, name: name, value: item, boundary: boundary, crlf: crlf)
         }
       } else {
-        try appendMultipartField(&body, name: name, value: value, boundary: boundary, crlf: crlf)
+        try appendMultipartField(
+          &pieces, &body, name: name, value: value, boundary: boundary, crlf: crlf)
       }
     }
 
     body.append(Data("--\(boundary)--\(crlf)".utf8))
-    return body
+    pieces.append(.bytes(body))
+    return BodySource.multipart(pieces)
   }
 
   private static func appendMultipartField(
-    _ body: inout Data, name: String, value: Any, boundary: String, crlf: String
+    _ pieces: inout [MultipartPiece], _ body: inout Data, name: String, value: Any,
+    boundary: String, crlf: String
   ) throws {
     let separator = "--\(boundary)\(crlf)Content-Disposition: form-data; name="
     let safeName = try sanitizeQuotedHeaderValue(name)
 
-    if let data = value as? Data {
+    if let source = value as? BodySource {
+      /* A file part: its head is written, then the file is read from its source
+       * as the body is sent. The bytes never enter the body buffer. */
+      let disposition = try buildContentDisposition(name: safeName, filename: name)
+      let mime = mimeTypeForFilename(name)
+      body.append(
+        Data("--\(boundary)\(crlf)\(disposition)\(crlf)Content-Type: \(mime)\(crlf)\(crlf)".utf8))
+      pieces.append(.bytes(body))
+      body = Data()
+      pieces.append(.source(source))
+      body.append(Data(crlf.utf8))
+    } else if let data = value as? Data {
       let disposition = try buildContentDisposition(name: safeName, filename: name)
       let mime = mimeTypeForFilename(name)
       body.append(

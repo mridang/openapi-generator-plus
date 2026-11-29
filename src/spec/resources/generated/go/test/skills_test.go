@@ -14,14 +14,14 @@ import (
 	"testing"
 )
 
-func TestBhvLanggo096_Skills_SkillsUploadParametersAreDocumentedAsIoReader(t *testing.T) {
+func TestBhvLanggo096_Skills_SkillsUploadParametersAreDocumentedAsBodySource(t *testing.T) {
 	t.Parallel()
 	skills := readSourceFile(t, "../SKILLS.md")
-	if !strings.Contains(skills, "Multipart file parameters are typed as `io.Reader`;") {
-		t.Errorf("expected SKILLS.md to document file upload parameters as io.Reader")
+	if !strings.Contains(skills, "Multipart file parameters are typed as `*BodySource` (`[]*BodySource` for a multi-file field)") {
+		t.Errorf("expected SKILLS.md to document file upload parameters as *BodySource")
 	}
-	if strings.Contains(skills, "typed as `*os.File`") {
-		t.Errorf("expected SKILLS.md not to document file upload parameters as *os.File")
+	if strings.Contains(skills, "Multipart file parameters are typed as `io.Reader`") {
+		t.Errorf("expected SKILLS.md not to document file upload parameters as io.Reader")
 	}
 }
 

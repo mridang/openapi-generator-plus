@@ -501,7 +501,7 @@ export abstract class BaseApi {
       terminator,
       streamOptions,
       body != null,
-      body instanceof BodySource && !body.replayable,
+      !AbstractApiClient.isReplayableRequestBody(body),
       method,
       BaseApi.pathOf(path),
       signal,
@@ -820,8 +820,8 @@ export abstract class BaseApi {
       /* A revoked or rotated token keeps failing while it is cached. An OAuth2
        * or OpenID Connect authenticator drops it on a 401, obtains a new one (a
        * refresh grant first) and the request is replayed once with fresh
-       * headers. A multipart body is not replayed, and a failed
-       * re-authentication leaves the 401 as it is. API key, basic and bearer
+       * headers. A multipart body is replayed only when every file part is
+       * replayable, and a failed re-authentication leaves the 401 as it is. API key, basic and bearer
        * authenticators have no token to drop and never replay. */
       const renewable = effectiveAuth as
         (Authenticator & { invalidateAccessToken?: () => void }) | null;
@@ -1017,12 +1017,7 @@ export abstract class BaseApi {
   private static isReplayableBody(
     body: string | Buffer | Record<string, unknown> | BodySource | null,
   ): boolean {
-    return (
-      body === null ||
-      typeof body === "string" ||
-      Buffer.isBuffer(body) ||
-      (body instanceof BodySource && body.replayable)
-    );
+    return AbstractApiClient.isReplayableRequestBody(body);
   }
 
   /** The most of an error body a stream call reads before it raises the error. */
@@ -1569,6 +1564,9 @@ export abstract class BaseApi {
         for (const field of Object.values(body as Record<string, unknown>)) {
           /* A part with a declared encoding is wrapped; its bytes are the value. */
           const value = EncodedPart.unwrap(field);
+          if (value instanceof BodySource) {
+            return value;
+          }
           if (
             Buffer.isBuffer(value) ||
             value instanceof Blob ||

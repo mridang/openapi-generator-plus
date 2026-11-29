@@ -10,6 +10,7 @@ namespace PetstoreClient\Test\Api;
 
 use PetstoreClient\Api\Options\AddPetOptions;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
+use PetstoreClient\Api\Options\AttachPetFilesOptions;
 use PetstoreClient\Api\Options\DeletePetOptions;
 use PetstoreClient\Api\Options\FindPetsByStatusOptions;
 use PetstoreClient\Api\Options\GetPetByNameOptions;
@@ -306,7 +307,7 @@ test('bhv operations 046 getting a pet avatar thumbnail returns the thumbnail by
 test('bhv operations 093 upload pet document rejects an undeclared request content type', function (): void {
     $tmpFile = tempnam(sys_get_temp_dir(), 'doc');
     file_put_contents($tmpFile, 'PDF');
-    $file = new \SplFileObject($tmpFile, 'r');
+    $file = BodySource::ofFile($tmpFile);
     $options = new UploadPetDocumentOptions($file, 'vaccination_record', 'Annual checkup');
 
     expect(fn () => $this->api->uploadPetDocument(1, $options, requestContentType: 'text/plain'))
@@ -347,7 +348,7 @@ test('bhv operations 074 setting a pet avatar thumbnail uploads the thumbnail by
 test('bhv operations 090 uploading a pet certificate sends the certificate and returns the result', function (): void {
     $tmpFile = tempnam(sys_get_temp_dir(), 'cert');
     file_put_contents($tmpFile, 'certificate-content');
-    $file = new \SplFileObject($tmpFile, 'r');
+    $file = BodySource::ofFile($tmpFile);
 
     $result = $this->api->uploadPetCertificate(1, new UploadPetCertificateOptions($file));
 
@@ -358,7 +359,7 @@ test('bhv operations 090 uploading a pet certificate sends the certificate and r
 test('bhv operations 091 uploading a pet document sends the document and returns the result', function (): void {
     $tmpFile = tempnam(sys_get_temp_dir(), 'doc');
     file_put_contents($tmpFile, 'document-content');
-    $file = new \SplFileObject($tmpFile, 'r');
+    $file = BodySource::ofFile($tmpFile);
 
     $options = new UploadPetDocumentOptions($file, 'vaccination_record', 'Annual checkup');
     $result = $this->api->uploadPetDocument(1, $options);
@@ -370,7 +371,7 @@ test('bhv operations 091 uploading a pet document sends the document and returns
 test('bhv operations 023 adding pet photos sends the photos and returns the pet', function (): void {
     $tmpFile = tempnam(sys_get_temp_dir(), 'photo');
     file_put_contents($tmpFile, 'photo-content');
-    $file = new \SplFileObject($tmpFile, 'r');
+    $file = BodySource::ofFile($tmpFile);
 
     $metadata = new PhotoMetadata(caption: 'Test photo', isPrimary: true);
     $result = $this->api->addPetPhotos(1, new AddPetPhotosOptions([$file], $metadata));
@@ -1172,24 +1173,25 @@ test('bhv operations 092 upload pet document octet stream selection sends raw by
     $rawBytes = "\x00\x01\x02PDF-bytes\xFF\xFE";
     $tmpFile = tempnam(sys_get_temp_dir(), 'doc');
     file_put_contents($tmpFile, $rawBytes);
-    $file = new \SplFileObject($tmpFile, 'r');
+    $file = BodySource::ofFile($tmpFile);
 
     [$api, $captured] = newRawBodyCapturingPetApi();
 
     $options = new UploadPetDocumentOptions($file, 'vaccination_record', 'Annual checkup');
     $api->uploadPetDocument(1, $options, 'application/octet-stream');
-    unlink($tmpFile);
 
-    // (1) The outbound body is the single binary part's RAW bytes, byte-for-byte
-    //     — a plain string, not the form-style array map, not base64.
-    expect($captured->body)->toBeString();
-    expect($captured->body)->toBe($rawBytes);
-    expect($captured->body)->not->toBe(base64_encode($rawBytes));
+    // (1) The outbound body is the single binary part, the body source itself, read
+    //     as it is sent: its bytes are the file's, byte-for-byte, not base64.
+    expect($captured->body)->toBe($file);
+    $sent = implode('', iterator_to_array($file->chunks(), false));
+    unlink($tmpFile);
+    expect($sent)->toBe($rawBytes);
+    expect($sent)->not->toBe(base64_encode($rawBytes));
     // (2) No multipart envelope leaked through: no boundary, no part headers,
     //     no Content-Disposition framing around the bytes.
-    expect($captured->body)->not->toContain('Content-Disposition');
-    expect($captured->body)->not->toContain('form-data');
-    expect($captured->body)->not->toContain('boundary');
+    expect($sent)->not->toContain('Content-Disposition');
+    expect($sent)->not->toContain('form-data');
+    expect($sent)->not->toContain('boundary');
     // (3) The outgoing Content-Type is exactly application/octet-stream — never
     //     multipart/form-data.
     expect($captured->headers['Content-Type'] ?? '')->toBe('application/octet-stream');
@@ -1210,7 +1212,7 @@ test('bhv operations 095 upload Pet Document sends primitive fields as plain tex
     );
 
     $api->uploadPetDocument(1, new UploadPetDocumentOptions(
-        new \SplFileObject($tmpFile, 'r'),
+        BodySource::ofFile($tmpFile),
         isPrimary: true,
         pageCount: 3,
         takenAt: new \DateTime('2024-01-15T10:30:00Z'),
@@ -1241,7 +1243,7 @@ test('bhv operations 147 multipart parts are sent in declaration order', functio
     );
 
     $api->uploadPetDocument(1, new UploadPetDocumentOptions(
-        new \SplFileObject($tmpFile, 'r'),
+        BodySource::ofFile($tmpFile),
         notes: 'declared second',
         isPrimary: true,
         pageCount: 3,
@@ -1272,7 +1274,7 @@ test('bhv operations 094 upload Pet Document default selection still sends a mul
     $rawBytes = 'document-content';
     $tmpFile = tempnam(sys_get_temp_dir(), 'doc');
     file_put_contents($tmpFile, $rawBytes);
-    $file = new \SplFileObject($tmpFile, 'r');
+    $file = BodySource::ofFile($tmpFile);
 
     [$api, $captured] = newRawBodyCapturingPetApi();
 
@@ -1283,7 +1285,7 @@ test('bhv operations 094 upload Pet Document default selection still sends a mul
     // The body is the unflattened form map, NOT a flattened raw-byte string.
     expect($captured->body)->toBeArray();
     expect($captured->body)->toHaveKey('file');
-    expect($captured->body['file'])->toBeInstanceOf(\SplFileObject::class);
+    expect($captured->body['file'])->toBeInstanceOf(BodySource::class);
     // BaseApi leaves Content-Type unset for multipart; the transport stamps the
     // boundary-bearing header. So it is never application/octet-stream here.
     expect($captured->headers['Content-Type'] ?? '')->not->toBe('application/octet-stream');
@@ -1440,13 +1442,37 @@ test('bhv operations 034 downloading a binary mock returns the bytes', function 
     expect($result->readAll())->toBe($binaryData);
 });
 
+test('bhv operations 900 a multipart file part is streamed from a single-use source', function (): void {
+    $size = 3 * 1024 * 1024;
+    $cycle = implode('', array_map(chr(...), range(0, 250)));
+    $file = substr(str_repeat($cycle, intdiv($size, strlen($cycle)) + 1), 0, $size);
+    $stream = fopen('php://temp', 'w+');
+    assert($stream !== false);
+    fwrite($stream, $file);
+    rewind($stream);
+    $server = \PetstoreClient\Test\RawServer::serve(<<<'PHP'
+        recordBody($socket, $head, $hit);
+        $reply = '{"code":200,"type":"","message":"ok"}';
+        reply($socket, 200, 'Content-Type: application/json', 'Content-Length: ' . strlen($reply));
+        @fwrite($socket, $reply);
+        PHP);
+    $api = new PetApi(config: Configuration::builder()->baseUrl($server->url(''))->build());
+
+    $api->attachPetFiles(1, new AttachPetFilesOptions(file: BodySource::once($stream), caption: 'hello'));
+
+    $body = $server->body();
+    expect(str_contains($body, $file))->toBeTrue();
+    expect($body)->toContain("\r\n\r\nhello\r\n");
+    fclose($stream);
+});
+
 test('bhv operations 089 uploading a multipart mock sends the parts and returns the result', function (): void {
     $apiResponse = '{"code":200,"type":"ok","message":"upload successful"}';
     $api = newPetApiForMock(200, 'application/json', $apiResponse);
 
     $tmpFile = tempnam(sys_get_temp_dir(), 'cert');
     file_put_contents($tmpFile, 'certificate-content');
-    $file = new \SplFileObject($tmpFile, 'r');
+    $file = BodySource::ofFile($tmpFile);
 
     $result = $api->uploadPetCertificate(1, new UploadPetCertificateOptions($file));
 

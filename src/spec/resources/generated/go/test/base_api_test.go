@@ -674,8 +674,24 @@ func (c *capturingApiClient) SendRequestWithOptions(method, url string, headers 
 		c.capturedHeaders[k] = v
 	}
 	c.capturedURL = url
-	c.capturedBody = body
+	c.capturedBody = capturedBytes(body)
 	return &petstore.ApiHttpResponse{StatusCode: 200, Body: c.body(), Headers: map[string]string{"content-type": "application/json"}}, nil
+}
+
+// capturedBytes is the body a capturing client records: a streamed body (a
+// multipart form, a raw upload) is read in full, so a test compares its bytes.
+func capturedBytes(body any) any {
+	source, ok := body.(*petstore.BodySource)
+	if !ok || source == nil {
+		return body
+	}
+	stream, _, err := source.Open()
+	if err != nil {
+		return body
+	}
+	defer func() { _ = stream.Close() }()
+	data, _ := io.ReadAll(stream)
+	return data
 }
 
 // body is the canned response text: "{}" unless a test sets responseBody.
@@ -1320,7 +1336,7 @@ func (c *bodyCapturingApiClient) SendRequest(method, url string, headers map[str
 
 func (c *bodyCapturingApiClient) SendRequestWithOptions(method, url string, headers map[string]string, body any, opts *petstore.RequestOptions) (*petstore.ApiHttpResponse, error) {
 	_ = opts
-	c.capturedBody = body
+	c.capturedBody = capturedBytes(body)
 	c.capturedHeaders = make(map[string]string)
 	for k, v := range headers {
 		c.capturedHeaders[k] = v
@@ -1587,7 +1603,7 @@ func TestBhvSerializationwire503_BaseApi_AMultipartPartWhoseEncodingDeclaresACon
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
 	caption := "hello"
-	_, _ = api.AttachPetFiles(context.Background(), 1, &options.AttachPetFilesOptions{File: strings.NewReader("data"), Caption: &caption})
+	_, _ = api.AttachPetFiles(context.Background(), 1, &options.AttachPetFilesOptions{File: petstore.BodyFromReader(strings.NewReader("data")), Caption: &caption})
 	body, ok := client.capturedBody.([]byte)
 	if !ok {
 		t.Fatalf("expected a serialized []byte body, got %T", client.capturedBody)
@@ -2262,7 +2278,7 @@ func TestBhvTransport069_BaseApi_CancellationAndContextValuesGivenToACallReachTh
 
 // Query pairs, form pairs and multipart parts go on the wire in the spec
 // declaration order, never in map iteration order.
-func TestBhvRetries003_BaseApi_AMultipartBodyIsNotRetried(t *testing.T) {
+func TestBhvOperations147_BaseApi_QueryFormAndMultipartPartsAreSentInDeclarationOrder(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2298,7 +2314,7 @@ func TestBhvRetries003_BaseApi_AMultipartBodyIsNotRetried(t *testing.T) {
 	_, _ = file.WriteString("data")
 	docType, notes := options.UploadPetDocumentDocumentType("passport"), "n"
 	_, _ = api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{
-		File: file, DocumentType: &docType, Notes: &notes,
+		File: petstore.BodyFromReader(file), DocumentType: &docType, Notes: &notes,
 	})
 	multipartBody := string(client.capturedBody.([]byte))
 	var parts []string
@@ -3372,14 +3388,15 @@ func TestBhvRetries021_BaseApi_RetriesExactlyTheRetryableStatuses(t *testing.T) 
 	}
 }
 
-// A 401 replays an OAuth2 request with a fresh token, but a multipart body is
-// never replayed: the first attempt may already have consumed its file part.
-func TestBhvRetries006_BaseApi_DoesNotReplayAMultipartBody(t *testing.T) {
+// A 401 replays an OAuth2 request with a fresh token, but a multipart body with a
+// single-use file part is never replayed: the first attempt may already have consumed it.
+func TestBhvRetries006_BaseApi_DoesNotReplayAMultipartBodyWithASingleUseFilePart(t *testing.T) {
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	client := replayClient(t, srv)
 
-	_, err := client.Pet.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: strings.NewReader("document-bytes")})
+	once := io.MultiReader(strings.NewReader("document-bytes"))
+	_, err := client.Pet.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(once)})
 	var unauthorized *apierrors.UnauthorizedError
 	if !errors.As(err, &unauthorized) {
 		t.Fatalf("expected *UnauthorizedError without a replay, got %T: %v", err, err)
@@ -4094,7 +4111,7 @@ func TestBhvMisc163_BaseApi_AOneShotStreamBodyIsNotReplayedOnRetryWhileTextBytes
 	srv := newScriptedServer(t, scriptedReply{status: 503}, scriptedReply{status: 200})
 	api := retryApi(t, srv, func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(2) }, nil)
 
-	_, _ = api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: strings.NewReader("document-bytes")})
+	_, _ = api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(strings.NewReader("document-bytes"))})
 	if got := srv.hits.Load(); got != 1 {
 		t.Errorf("expected the stream sent once, got %d", got)
 	}

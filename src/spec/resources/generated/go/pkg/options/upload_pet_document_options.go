@@ -3,7 +3,7 @@
 package options
 
 import (
-	"io"
+	. "petstore/pkg/internal/bodysource"
 	. "petstore/pkg/models"
 )
 
@@ -24,7 +24,7 @@ func (v UploadPetDocumentDocumentType) String() string {
 
 // UploadPetDocumentOptions carries the parameters for the UploadPetDocument operation.
 type UploadPetDocumentOptions struct {
-	File         io.Reader
+	File         *BodySource
 	DocumentType *UploadPetDocumentDocumentType
 	Notes        *string
 	IsPrimary    *bool

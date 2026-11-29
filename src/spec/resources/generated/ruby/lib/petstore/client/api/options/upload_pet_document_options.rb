@@ -23,7 +23,7 @@ module Petstore::Client
       # +raw_query+: Query text appended after the encoded query parameters
       # exactly as written, for a parameter the specification does not declare.
       # It may hold only URL query characters and complete percent-encodings.
-      # @param file [File]
+      # @param file [BodySource]
       # @param document_type [String]
       # @param notes [String]
       # @param is_primary [Boolean]

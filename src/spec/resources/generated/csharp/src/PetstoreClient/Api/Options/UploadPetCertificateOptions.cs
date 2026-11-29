@@ -7,7 +7,7 @@ namespace PetstoreClient.Api.Options;
 /// </summary>
 public sealed class UploadPetCertificateOptions
 {
-    public required System.IO.Stream File { get; init; }
+    public required BodySource File { get; init; }
 
     /// <summary>
     /// End-to-end timeout in milliseconds for this call only: it replaces

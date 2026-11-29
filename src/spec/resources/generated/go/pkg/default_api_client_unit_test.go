@@ -817,10 +817,11 @@ func TestBhvSerialization055_DefaultApiClientUnit_TheCharsetInAResponseContentTy
 func TestBhvSerialization056_DefaultApiClientUnit_QuotesAndBackslashesInMultipartNamesAreEscapedSoThePartHeaderStaysWellFormed(t *testing.T) {
 	t.Parallel()
 	name := `a"b\c`
-	body, err := buildMultipartBody(map[string]any{name: []byte{0x01}}, "escape-boundary")
+	source, err := buildMultipartBody(map[string]any{name: []byte{0x01}}, "escape-boundary")
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
 	}
+	body := multipartBytes(t, source)
 	reader := multipart.NewReader(bytes.NewReader(body), "escape-boundary")
 	part, err := reader.NextPart()
 	if err != nil {
@@ -887,13 +888,14 @@ func TestBhvSerialization058_DefaultApiClientUnit_AMultipartPartWithNoFilenameIs
 func TestBhvSerialization059_DefaultApiClientUnit_AByteStreamOrRawBinaryValueSentAsAMultipartPartIsAFilePartWithExactlyItsBytes(t *testing.T) {
 	t.Parallel()
 	payload := []byte{0x00, 0x0D, 0x0A, 0xFF, 0x2D, 0x2D}
-	body, err := buildMultipartBody(map[string]any{
+	source, err := buildMultipartBody(map[string]any{
 		"blob":   payload,
-		"stream": bytes.NewReader(payload),
+		"stream": BodyFromReader(bytes.NewReader(payload)),
 	}, "bytes-boundary")
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
 	}
+	body := multipartBytes(t, source)
 	reader := multipart.NewReader(bytes.NewReader(body), "bytes-boundary")
 	parts := map[string][]byte{}
 	for {
@@ -2096,10 +2098,11 @@ func TestBhvSerializationwire046_DefaultApiClientUnit_MultipartNonAsciiFieldName
 	t.Parallel()
 	const fieldName = "café"
 	boundary := "test-boundary-nonascii"
-	body, err := buildMultipartBody(map[string]any{fieldName: "value"}, boundary)
+	source, err := buildMultipartBody(map[string]any{fieldName: "value"}, boundary)
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
 	}
+	body := multipartBytes(t, source)
 
 	if !strings.Contains(string(body), fieldName) {
 		t.Errorf("expected raw multipart body to contain UTF-8 field name %q, got: %s", fieldName, string(body))
@@ -2131,7 +2134,7 @@ func TestBhvSerializationwire048_DefaultApiClientUnit_MultipartPrimitivePartsAre
 	t.Parallel()
 	boundary := "test-boundary-scalars"
 	moment := models.DateTime(time.Date(2024, 1, 15, 10, 30, 0, 0, time.UTC))
-	body, err := buildMultipartBody(map[string]any{
+	source, err := buildMultipartBody(map[string]any{
 		"flag":   true,
 		"count":  int64(3),
 		"moment": moment,
@@ -2141,6 +2144,7 @@ func TestBhvSerializationwire048_DefaultApiClientUnit_MultipartPrimitivePartsAre
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
 	}
+	body := multipartBytes(t, source)
 
 	want := map[string]string{
 		"flag":   "true",
@@ -3287,7 +3291,8 @@ func TestBhvRetries034_DefaultApiClientUnit_AStringBodyIsSentAgainUnchangedOnEve
 
 // A multipart body is a stream of file parts, so it is sent once and a 503 is
 // returned as it is.
-func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing.T) {
+// A multipart body with a single-use file part is sent once: the 503 is returned.
+func TestBhvRetries003_DefaultApiClientUnit_AMultipartBodyWithASingleUseFilePartIsNotRetried(t *testing.T) {
 	t.Parallel()
 	client := &retryScriptClient{maxRetries: 2, replies: []retryScriptReply{
 		{status: 503, retryAfter: "0"}, {status: 200},
@@ -3295,16 +3300,39 @@ func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing
 	params := retryScriptParams()
 	params.method = "POST"
 	params.contentType = "multipart/form-data"
-	params.body = map[string]any{"field": "value"}
-	params.order = []string{"field"}
+	params.body = map[string]any{"note": "x", "file": BodyFromReader(io.MultiReader(strings.NewReader("file-bytes")))}
+	params.order = []string{"note", "file"}
 
 	if err := retryScriptCall(client, nil, params); err == nil {
 		t.Fatal("expected the 503 to be returned, got nil")
 	}
 	if got := len(client.attempts); got != 1 {
-		t.Errorf("expected one attempt for a stream body, got %d", got)
+		t.Errorf("expected one attempt for a multipart body with a single-use file part, got %d", got)
 	}
+}
 
+// A multipart body whose file parts are all replayable is retried like any other body.
+func TestBhvRetries003_DefaultApiClientUnit_AMultipartBodyWhoseFilePartsAreReplayableIsRetried(t *testing.T) {
+	t.Parallel()
+	client := &retryScriptClient{maxRetries: 2, replies: []retryScriptReply{
+		{status: 503, retryAfter: "0"}, {status: 200},
+	}}
+	params := retryScriptParams()
+	params.method = "POST"
+	params.contentType = "multipart/form-data"
+	params.body = map[string]any{"note": "x", "file": BodyFromBytes([]byte("file-bytes"))}
+	params.order = []string{"note", "file"}
+
+	if err := retryScriptCall(client, nil, params); err != nil {
+		t.Fatalf("expected the retry to succeed, got %v", err)
+	}
+	if got := len(client.attempts); got != 2 {
+		t.Errorf("expected two attempts for a replayable multipart body, got %d", got)
+	}
+}
+
+func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing.T) {
+	t.Parallel()
 	once := &retryScriptClient{maxRetries: 2, replies: []retryScriptReply{
 		{status: 503, retryAfter: "0"},
 	}}
@@ -3485,7 +3513,7 @@ type multipartWireStamp struct {
 func TestBhvSerializationwire045_DefaultApiClientUnit_MultipartModelPartUsesWirePropertyNamesAndDateTimeFormat(t *testing.T) {
 	t.Parallel()
 	boundary := "test-boundary-model"
-	body, err := buildMultipartBody(map[string]any{
+	source, err := buildMultipartBody(map[string]any{
 		"stamp": multipartWireStamp{
 			Label:    "x",
 			FullName: "y",
@@ -3495,6 +3523,7 @@ func TestBhvSerializationwire045_DefaultApiClientUnit_MultipartModelPartUsesWire
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
 	}
+	body := multipartBytes(t, source)
 	mr := multipart.NewReader(strings.NewReader(string(body)), boundary)
 	part, err := mr.NextPart()
 	if err != nil {
@@ -3754,10 +3783,11 @@ func (s *bhvMisc098Stream) Close() error {
 
 func TestBhvMisc096_DefaultApiClientUnit_AMultipartPartHasNoContentTransferEncodingAndATextPartOnlyItsDisposition(t *testing.T) {
 	t.Parallel()
-	body, err := buildMultipartBody(map[string]any{"title": "hello"}, "b")
+	source, err := buildMultipartBody(map[string]any{"title": "hello"}, "b")
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
 	}
+	body := multipartBytes(t, source)
 	want := "--b\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nhello\r\n--b--"
 	if !strings.Contains(string(body), want) {
 		t.Errorf("expected the text part exactly, got %q", body)
@@ -3769,10 +3799,11 @@ func TestBhvMisc096_DefaultApiClientUnit_AMultipartPartHasNoContentTransferEncod
 
 func TestBhvMisc097_DefaultApiClientUnit_EachElementOfAMultipartArrayFieldIsSentAsItsOwnPartInOrder(t *testing.T) {
 	t.Parallel()
-	body, err := buildMultipartBody(map[string]any{"tags": []string{"a", "b"}, "name": "x"}, "b")
+	source, err := buildMultipartBody(map[string]any{"tags": []string{"a", "b"}, "name": "x"}, "b")
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
 	}
+	body := multipartBytes(t, source)
 	text := string(body)
 	if strings.Count(text, `name="tags"`) != 2 {
 		t.Errorf("expected two tags parts, got %q", text)
@@ -3788,10 +3819,11 @@ func TestBhvMisc097_DefaultApiClientUnit_EachElementOfAMultipartArrayFieldIsSent
 func TestBhvMisc098_DefaultApiClientUnit_ACallerStreamUsedAsAMultipartPartIsReadIntoTheBodyAndNeverClosedByTheSDK(t *testing.T) {
 	t.Parallel()
 	stream := &bhvMisc098Stream{Reader: strings.NewReader("data")}
-	body, err := buildMultipartBody(map[string]any{"upload": stream}, "b")
+	source, err := buildMultipartBody(map[string]any{"upload": BodyFromReader(stream)}, "b")
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
 	}
+	body := multipartBytes(t, source)
 	if !strings.Contains(string(body), "data") {
 		t.Errorf("expected the stream read into the body, got %q", body)
 	}
@@ -3802,10 +3834,11 @@ func TestBhvMisc098_DefaultApiClientUnit_ACallerStreamUsedAsAMultipartPartIsRead
 
 func TestBhvMisc099_DefaultApiClientUnit_EveryMultipartFilenameBecomesOneCanonicalContentDisposition(t *testing.T) {
 	t.Parallel()
-	body, err := buildMultipartBody(map[string]any{"résumé.pdf": strings.NewReader("x")}, "b")
+	source, err := buildMultipartBody(map[string]any{"résumé.pdf": BodyFromReader(strings.NewReader("x"))}, "b")
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
 	}
+	body := multipartBytes(t, source)
 	text := string(body)
 	if strings.Count(text, "filename=") != 1 {
 		t.Errorf("expected exactly one plain filename directive, got %q", text)
@@ -5671,4 +5704,20 @@ func TestBhvStreaming027_DefaultApiClientUnit_A307Or308WithASingleUseUploadIsRef
 		}
 		mu.Unlock()
 	}
+}
+
+// multipartBytes reads a multipart body built by buildMultipartBody or
+// buildMultipartBodyOrdered in full, as the transport sends it.
+func multipartBytes(t *testing.T, source *BodySource) []byte {
+	t.Helper()
+	stream, _, err := source.Open()
+	if err != nil {
+		t.Fatalf("opening the multipart body failed: %v", err)
+	}
+	defer func() { _ = stream.Close() }()
+	data, err := io.ReadAll(stream)
+	if err != nil {
+		t.Fatalf("reading the multipart body failed: %v", err)
+	}
+	return data
 }

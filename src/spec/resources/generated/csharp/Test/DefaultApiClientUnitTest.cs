@@ -884,7 +884,7 @@ public class DefaultApiClientUnitTest
             "POST",
             new Uri("http://example.com/upload"),
             new Dictionary<string, string>(),
-            new Dictionary<string, object> { { "data.bin", stream } }
+            new Dictionary<string, object> { { "data.bin", BodySource.Once(stream) } }
         );
 
         Assert.False(stream.WasDisposed);
@@ -1150,8 +1150,7 @@ public class DefaultApiClientUnitTest
             wire = await req.Content!.ReadAsByteArrayAsync();
         });
         var client = new DefaultApiClient(new HttpClient(handler));
-        using var stream = new MemoryStream(bytes);
-        var formData = new Dictionary<string, object> { { "data.bin", stream } };
+        var formData = new Dictionary<string, object> { { "data.bin", BodySource.Of(bytes) } };
         await client.SendRequestAsync(
             "POST",
             new Uri("http://example.com/upload"),
@@ -1466,7 +1465,7 @@ public class DefaultApiClientUnitTest
             "POST",
             new Uri("http://example.com/upload"),
             new Dictionary<string, string>(),
-            new Dictionary<string, object> { { "file", partStream } }
+            new Dictionary<string, object> { { "file", BodySource.Once(partStream) } }
         );
         Assert.True(partStream.CanRead);
     }
@@ -1488,7 +1487,7 @@ public class DefaultApiClientUnitTest
                 "POST",
                 new Uri("http://example.com/upload"),
                 new Dictionary<string, string>(),
-                new Dictionary<string, object> { { "file", partStream } }
+                new Dictionary<string, object> { { "file", BodySource.Once(partStream) } }
             )
         );
 
@@ -2227,7 +2226,7 @@ public class DefaultApiClientUnitTest
             "PUT",
             new Uri("http://origin.example.com/upload"),
             new Dictionary<string, string> { { "Content-Type", "application/octet-stream" } },
-            new MemoryStream(payload)
+            BodySource.Of(payload)
         );
 
         Assert.Equal(2, handler.Requests.Count);
@@ -6428,7 +6427,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact]
-    public async Task BhvRetries003AMultipartBodyIsNotRetried()
+    public async Task BhvRetries003AMultipartBodyWithASingleUseFilePartIsNotRetried()
     {
         var handler = new SequenceHandler(_ => Respond(503));
         var client = new DefaultApiClient(
@@ -6438,12 +6437,38 @@ public class DefaultApiClientUnitTest
 
         var response = await SendGet(
             client,
-            new Dictionary<string, object> { ["file"] = "text" },
+            new Dictionary<string, object>
+            {
+                ["file"] = BodySource.Once(new MemoryStream([1, 2, 3])),
+            },
             method: "POST"
         );
 
         Assert.Equal(503, response.StatusCode);
         Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task MultipartBodyOfReplayablePartsIsRetriedOn503()
+    {
+        var handler = new SequenceHandler(n => n == 0 ? Respond(503) : Respond(200, null));
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().Build()
+        );
+
+        var response = await SendGet(
+            client,
+            new Dictionary<string, object>
+            {
+                ["field"] = "text",
+                ["file"] = BodySource.Of([1, 2, 3]),
+            },
+            method: "POST"
+        );
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal(2, handler.Requests.Count);
     }
 
     [Fact]
@@ -6896,7 +6921,10 @@ public class DefaultApiClientUnitTest
             await req.Content!.ReadAsByteArrayAsync();
         });
         var client = new DefaultApiClient(new HttpClient(handler));
-        var formData = new Dictionary<string, object> { { "upload.bin", new UnreadableSource() } };
+        var formData = new Dictionary<string, object>
+        {
+            { "upload.bin", BodySource.Once(new UnreadableSource()) },
+        };
 
         await Assert.ThrowsAnyAsync<Exception>(() =>
             client.SendRequestAsync(
@@ -7159,7 +7187,7 @@ public class DefaultApiClientUnitTest
         var client = new DefaultApiClient(
             new HttpClient(new CapturingHandler(_ => Task.CompletedTask))
         );
-        var formData = new Dictionary<string, object> { { "upload.bin", stream } };
+        var formData = new Dictionary<string, object> { { "upload.bin", BodySource.Once(stream) } };
 
         await client.SendRequestAsync(
             "POST",

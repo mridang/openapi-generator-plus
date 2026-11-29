@@ -1965,12 +1965,13 @@ describe Petstore::Client::Api::BaseApi do
     _(client.api_requests.length).must_equal 1
   end
 
-  it 'bhv_retries_006 does not replay a multipart body' do
+  it 'bhv_retries_006 does not replay a multipart body with a single use file part' do
     client = ReplayApiClient.new([401, 200])
     api = replay_api(client, client_credentials_auth)
+    body = { 'a' => 'b', 'file' => Petstore::Client::BodySource.once(StringIO.new('file-bytes')) }
 
     assert_raises(Petstore::Client::Errors::UnauthorizedError) do
-      replay_call(api, content_type: 'multipart/form-data', body: { 'a' => 'b' })
+      replay_call(api, content_type: 'multipart/form-data', body: body)
     end
     _(client.api_requests.length).must_equal 1
   end

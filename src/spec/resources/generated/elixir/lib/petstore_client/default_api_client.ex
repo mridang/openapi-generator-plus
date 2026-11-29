@@ -1857,27 +1857,33 @@ defmodule PetstoreClient.DefaultApiClient do
         do: String.downcase(declared),
         else: "multipart/form-data"
 
-    {build_multipart_body(body, boundary),
+    {build_multipart_source(body, boundary),
      Map.put(headers, "Content-Type", "#{subtype}; boundary=#{boundary}")}
   end
 
   @doc false
-  # Public for testability: this is the exact serializer `prepare_body/2`
-  # uses for multipart request bodies. Exposed so the generated test suite
-  # can assert on per-part Content-Type derivation and field name
-  # preservation without reaching through the transport layer.
-  def build_multipart_body(form_parts, boundary) do
+  # Public for testability: the multipart body as a `BodySource`, the exact
+  # serializer `prepare_body/2` uses for multipart request bodies. Text parts are
+  # held in memory; each file part is read from its source as the body is sent.
+  def build_multipart_source(form_parts, boundary) do
     parts =
       Enum.flat_map(form_parts, fn {name, value} ->
         {value, encoding} = part_encoding(value)
         items = if is_list(value), do: value, else: [value]
 
-        Enum.map(items, fn item ->
+        Enum.flat_map(items, fn item ->
           name |> multipart_part(item) |> apply_part_encoding(encoding) |> render_part(boundary)
         end)
       end)
 
-    Enum.join(parts) <> "--#{boundary}--\r\n"
+    PetstoreClient.BodySource.multipart(parts ++ ["--#{boundary}--\r\n"])
+  end
+
+  @doc false
+  # Public for testability: the same body as a binary. Refused when a file part
+  # is streamed, since such a part is read only when it is sent.
+  def build_multipart_body(form_parts, boundary) do
+    form_parts |> build_multipart_source(boundary) |> PetstoreClient.BodySource.to_binary!()
   end
 
   # A value wrapped by ValueSerializer.encoded_part/3 carries the part
@@ -1893,6 +1899,9 @@ defmodule PetstoreClient.DefaultApiClient do
     {disposition, declared || content_type, headers, content}
   end
 
+  # A part is its head and its content and the line break that ends it. A file
+  # part given as a `BodySource` stays a piece of its own, so it is read as the
+  # body is sent; any other content is written in place.
   defp render_part({disposition, content_type, headers, content}, boundary) do
     type_line =
       if content_type, do: "Content-Type: #{part_header_text(content_type)}\r\n", else: ""
@@ -1902,7 +1911,12 @@ defmodule PetstoreClient.DefaultApiClient do
         "#{part_header_text(name)}: #{part_header_text(value)}\r\n"
       end)
 
-    "--#{boundary}\r\n#{disposition}\r\n#{type_line}#{header_lines}\r\n#{content}\r\n"
+    head = "--#{boundary}\r\n#{disposition}\r\n#{type_line}#{header_lines}\r\n"
+
+    case content do
+      %PetstoreClient.BodySource{} -> [head, content, "\r\n"]
+      _text -> ["#{head}#{content}\r\n"]
+    end
   end
 
   defp part_header_text(text) do
@@ -1940,6 +1954,11 @@ defmodule PetstoreClient.DefaultApiClient do
   # A date, date-time, time or duration is a primitive: a plain text part in
   # the canonical stringify form, like a boolean, number or enum, with no part
   # Content-Type. Only an object/model/map is an application/json part.
+  # A BodySource given as a part is a file part named by its field, as a raw one is.
+  defp multipart_part(name, %PetstoreClient.BodySource{} = source) do
+    multipart_file_part(name, to_string(name), source, nil)
+  end
+
   defp multipart_part(name, %struct{} = value)
        when struct in [DateTime, NaiveDateTime, Date, Time, Duration] do
     multipart_text_part(name, value)

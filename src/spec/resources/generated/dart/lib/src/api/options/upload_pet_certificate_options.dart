@@ -1,10 +1,11 @@
-import 'dart:typed_data';
-
 import '../../cancellation_token.dart';
+import '../../body_source.dart';
+
+import '../../models/body_source.dart';
 
 /// Options for the uploadPetCertificate operation.
 class UploadPetCertificateOptions {
-  final Uint8List file;
+  final BodySource file;
 
   /// End-to-end timeout in milliseconds for this call only. When non-null it
   /// replaces the transport's timeout; null keeps it. Must not be negative.

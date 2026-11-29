@@ -1,10 +1,11 @@
-import 'dart:typed_data';
-
 import '../../cancellation_token.dart';
+import '../../body_source.dart';
+
+import '../../models/body_source.dart';
 
 /// Options for the attachPetFiles operation.
 class AttachPetFilesOptions {
-  final Uint8List file;
+  final BodySource file;
 
   final String? caption;
 

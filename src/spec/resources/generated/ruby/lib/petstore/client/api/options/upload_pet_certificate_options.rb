@@ -21,7 +21,7 @@ module Petstore::Client
       # +raw_query+: Query text appended after the encoded query parameters
       # exactly as written, for a parameter the specification does not declare.
       # It may hold only URL query characters and complete percent-encodings.
-      # @param file [File]
+      # @param file [BodySource]
       class UploadPetCertificateOptions
         attr_reader :file, :timeout, :headers, :max_retries, :raw_query
 

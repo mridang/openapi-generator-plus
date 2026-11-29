@@ -2954,7 +2954,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvRetries006DoesNotReplayAMultipartBody()
+    public async Task BhvRetries006DoesNotReplayAMultipartBodyWithASingleUseFilePart()
     {
         var client = new StatusSequenceApiClient(401, 200);
         var auth = new RefreshableAuthenticator();
@@ -2963,13 +2963,33 @@ public class BaseApiTest
             CallWithAuth(
                 client,
                 auth,
-                new Dictionary<string, object> { ["a"] = "b" },
+                new Dictionary<string, object>
+                {
+                    ["a"] = BodySource.Once(new MemoryStream([1, 2, 3])),
+                },
                 "multipart/form-data"
             )
         );
 
         Assert.Equal(0, auth.Invalidations);
         Assert.Single(client.Authorizations);
+    }
+
+    [Fact]
+    public async Task BhvRetries006AMultipartBodyOfReplayablePartsIsReplayedAfter401()
+    {
+        var client = new StatusSequenceApiClient(401, 200);
+        var auth = new RefreshableAuthenticator();
+
+        await CallWithAuth(
+            client,
+            auth,
+            new Dictionary<string, object> { ["a"] = "b", ["file"] = BodySource.Of([1, 2, 3]) },
+            "multipart/form-data"
+        );
+
+        Assert.Equal(1, auth.Invalidations);
+        Assert.Equal(2, client.Authorizations.Count);
     }
 
     [Fact]

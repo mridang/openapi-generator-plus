@@ -27,8 +27,8 @@ PetstoreClient.AddPetOptions: let rawQuery: String?
 PetstoreClient.AddPetOptions: let timeout: Int?
 PetstoreClient.AddPetPhotosOptions: conforms to Swift.Sendable
 PetstoreClient.AddPetPhotosOptions: conforms to Swift.SendableMetatype
-PetstoreClient.AddPetPhotosOptions: init(files: [Data], metadata: PhotoMetadata, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
-PetstoreClient.AddPetPhotosOptions: let files: [Data]
+PetstoreClient.AddPetPhotosOptions: init(files: [BodySource], metadata: PhotoMetadata, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.AddPetPhotosOptions: let files: [BodySource]
 PetstoreClient.AddPetPhotosOptions: let headers: [String: String]?
 PetstoreClient.AddPetPhotosOptions: let maxRetries: Int?
 PetstoreClient.AddPetPhotosOptions: let metadata: PhotoMetadata
@@ -216,9 +216,9 @@ PetstoreClient.ArchiveDigestAuthenticator: inherits from PetstoreClient.DigestAu
 PetstoreClient.ArchiveDigestAuthenticator: override convenience init(host: String, username: String? = nil, password: String? = nil) throws
 PetstoreClient.AttachPetFilesOptions: conforms to Swift.Sendable
 PetstoreClient.AttachPetFilesOptions: conforms to Swift.SendableMetatype
-PetstoreClient.AttachPetFilesOptions: init(file: Data, caption: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.AttachPetFilesOptions: init(file: BodySource, caption: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.AttachPetFilesOptions: let caption: String?
-PetstoreClient.AttachPetFilesOptions: let file: Data
+PetstoreClient.AttachPetFilesOptions: let file: BodySource
 PetstoreClient.AttachPetFilesOptions: let headers: [String: String]?
 PetstoreClient.AttachPetFilesOptions: let maxRetries: Int?
 PetstoreClient.AttachPetFilesOptions: let rawQuery: String?
@@ -3427,17 +3427,17 @@ PetstoreClient.UpdatePetOptions: let rawQuery: String?
 PetstoreClient.UpdatePetOptions: let timeout: Int?
 PetstoreClient.UploadPetCertificateOptions: conforms to Swift.Sendable
 PetstoreClient.UploadPetCertificateOptions: conforms to Swift.SendableMetatype
-PetstoreClient.UploadPetCertificateOptions: init(file: Data, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
-PetstoreClient.UploadPetCertificateOptions: let file: Data
+PetstoreClient.UploadPetCertificateOptions: init(file: BodySource, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.UploadPetCertificateOptions: let file: BodySource
 PetstoreClient.UploadPetCertificateOptions: let headers: [String: String]?
 PetstoreClient.UploadPetCertificateOptions: let maxRetries: Int?
 PetstoreClient.UploadPetCertificateOptions: let rawQuery: String?
 PetstoreClient.UploadPetCertificateOptions: let timeout: Int?
 PetstoreClient.UploadPetDocumentOptions: conforms to Swift.Sendable
 PetstoreClient.UploadPetDocumentOptions: conforms to Swift.SendableMetatype
-PetstoreClient.UploadPetDocumentOptions: init(file: Data, documentType: String? = nil, notes: String? = nil, isPrimary: Bool? = nil, pageCount: Int64? = nil, takenAt: Date? = nil, swatch: Swatch? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.UploadPetDocumentOptions: init(file: BodySource, documentType: String? = nil, notes: String? = nil, isPrimary: Bool? = nil, pageCount: Int64? = nil, takenAt: Date? = nil, swatch: Swatch? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
 PetstoreClient.UploadPetDocumentOptions: let documentType: String?
-PetstoreClient.UploadPetDocumentOptions: let file: Data
+PetstoreClient.UploadPetDocumentOptions: let file: BodySource
 PetstoreClient.UploadPetDocumentOptions: let headers: [String: String]?
 PetstoreClient.UploadPetDocumentOptions: let isPrimary: Bool?
 PetstoreClient.UploadPetDocumentOptions: let maxRetries: Int?

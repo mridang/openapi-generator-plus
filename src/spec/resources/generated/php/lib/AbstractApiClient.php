@@ -146,10 +146,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * Perform a single HTTP exchange with NO automatic redirect following.
      *
      * Implementations build their transport's wire request from the given
-     * method, URL, headers, and body -- including multipart/form-data encoding
-     * when $body is an array (in which case the implementation owns the
-     * `Content-Type: multipart/form-data; boundary=...` header) -- send exactly
-     * one request, and return the raw status, undecoded body, and multi-value
+     * method, URL, headers, and body (a multipart body arrives already encoded
+     * as a {@see BodySource}, with its boundary in the `Content-Type` header),
+     * send exactly one request, and return the raw status, undecoded body, and multi-value
      * headers (keys lowercased) as a {@see RawHttpResponse}. The transport MUST
      * NOT follow 3xx redirects itself ({@see sendRequest()} runs the redirect
      * loop) and MUST wrap any transport-level failure in an {@see ApiException}.
@@ -157,7 +156,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * @param string                $method  HTTP method
      * @param string                $url     fully qualified URL
      * @param array<string, string> $headers request headers
-     * @param mixed                 $body    request body (string, multipart array, or null)
+     * @param mixed                 $body    request body (string, {@see BodySource}, or null)
      *
      * @return RawHttpResponse the raw, unprocessed response
      *
@@ -204,6 +203,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         bool $noRedirect = false,
         bool $noDefaultHeaders = false,
     ): ApiHttpResponse {
+        if (is_array($body)) {
+            [$boundary, $body] = $this->multipartSource($body);
+            $headers = self::multipartHeaders($headers, $boundary);
+        }
         $mergedHeaders = $this->prepareRequest(
             $method,
             $url,
@@ -629,8 +632,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * (seconds or an HTTP date, capped at 60 s) replaces it. The whole call,
      * waits included, stays inside the one request timeout: when the next wait
      * would outlast what is left, the last failure is returned or thrown. A body
-     * that is neither null, a string nor a replayable {@see BodySource} (a stream or multipart parts)
-     * is not replayable and is sent once. Every attempt calls $headers again, so a
+     * that is neither null, a string nor a replayable {@see BodySource} (a single-use stream, or a
+     * multipart body with a single-use file part) is not replayable and is sent once. Every attempt calls $headers again, so a
      * retry carries freshly built headers, authentication included.
      *
      * @param string                          $method  HTTP method
@@ -654,6 +657,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $timeoutMs = null,
         ?int $maxRetries = null,
     ): ApiHttpResponse {
+        if (is_array($body)) {
+            /* Encoded once, so every attempt sends the same parts behind the same boundary. */
+            [$boundary, $body] = $this->multipartSource($body);
+            $attemptHeaders = $headers;
+            $headers = static fn (): array => self::multipartHeaders($attemptHeaders(), $boundary);
+        }
         $this->callTimeoutMs = $timeoutMs;
         try {
             $response = $this->sendAndRetry(
@@ -727,6 +736,11 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         ?int $maxRetries = null,
         ?int $idleTimeoutMs = null,
     ): ByteStream {
+        if (is_array($body)) {
+            [$boundary, $body] = $this->multipartSource($body);
+            $attemptHeaders = $headers;
+            $headers = static fn (): array => self::multipartHeaders($attemptHeaders(), $boundary);
+        }
         $idle = $idleTimeoutMs ?? $this->transportOptions->idleTimeout;
         $this->callTimeoutMs = $timeoutMs;
         try {
@@ -887,7 +901,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      * body left unread. A transport that can stream overrides this; the default says it cannot.
      *
      * @param array<string, string> $headers     request headers
-     * @param mixed                 $body        request body (string, multipart array, or null)
+     * @param mixed                 $body        request body (string, {@see BodySource}, or null)
      * @param float|null            $idleSeconds the longest silence in the body, or null when disabled
      *
      * @throws \BadMethodCallException when this transport cannot stream
@@ -954,7 +968,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         int $retries,
         \Closure $send,
     ): ApiHttpResponse|ByteStream {
-        /* A body that is a stream or multipart parts cannot be sent again; a body source can unless it is single use. */
+        /* A body source, a multipart body among them, can be sent again unless it is single use. */
         $maxRetries = ($body === null || is_string($body) || ($body instanceof BodySource && $body->isReplayable()))
             ? $retries
             : 0;
@@ -1832,6 +1846,137 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * Encodes a multipart body as a {@see BodySource} that is read as it is sent: each text or JSON
+     * part is framed in memory and each file part is read from its own source in chunks, never held
+     * whole. A {@see BodySource} file part takes the field name as its filename; an
+     * {@see \SplFileObject} is read from its file again for every send and keeps its own filename;
+     * a stream resource or a PSR-7 stream is read once. The body is replayable only when every file
+     * part is, and its length is known only when every file part's length is.
+     *
+     * @param array<string|int, mixed> $body the multipart field map
+     *
+     * @return array{0: string, 1: BodySource} the boundary and the body
+     *
+     * @throws \InvalidArgumentException if a name or filename holds CR, LF or NUL, or a file cannot be read
+     */
+    protected function multipartSource(array $body): array
+    {
+        $boundary = '----OpenAPIPhp' . bin2hex(random_bytes(16));
+        $crlf = "\r\n";
+        /** @var list<string|BodySource> $pieces */
+        $pieces = [];
+        $text = '';
+        foreach ($body as $name => $value) {
+            /* W-new-2: reject field-NAME CR/LF/NUL up-front to prevent
+             * Content-Disposition header injection. */
+            self::validateMultipartFieldName((string) $name);
+            $quotedName = self::escapeMultipartFieldName((string) $name);
+            $values = is_array($value) ? $value : [$value];
+            foreach ($values as $v) {
+                /* A part whose Encoding Object declares a Content-Type or part headers. */
+                $encoding = null;
+                if ($v instanceof EncodedPart) {
+                    $encoding = $v;
+                    $v = $v->value;
+                }
+                $disposition = 'form-data; name="' . $quotedName . '"';
+                $partType = null;
+                $file = null;
+                $content = '';
+                /* A primitive (scalar, date-time, enum, uuid, duration) is a plain
+                 * text part in its stringify form with no part Content-Type; only
+                 * a model or map is an application/json part. */
+                if (ObjectSerializer::isPrimitiveValue($v)) {
+                    $content = ObjectSerializer::stringify($v);
+                } elseif ($v instanceof BodySource) {
+                    /* A file part has no filename of its own, so the field name is the filename and
+                     * the Content-Type is guessed from its extension. */
+                    $file = $v;
+                    $filename = (string) $name;
+                    self::validateMultipartFilename($filename);
+                    $partType = $this->guessMimeType(null, $filename);
+                    $disposition .= '; ' . self::buildFilenameDirective($filename);
+                } elseif ($v instanceof \SplFileObject) {
+                    $path = $v->getRealPath();
+                    $filename = $v->getFilename();
+                    self::validateMultipartFilename($filename);
+                    $source = $path !== false ? $path : $v->getPathname();
+                    if (!is_file($source) || !is_readable($source)) {
+                        throw new \InvalidArgumentException(
+                            sprintf('Failed to read multipart file "%s"', $source)
+                        );
+                    }
+                    $partType = $this->guessMimeType($path !== false ? $path : null, $filename);
+                    $file = BodySource::ofFile($source);
+                    $disposition .= '; ' . self::buildFilenameDirective($filename);
+                } elseif (is_resource($v) || $v instanceof \Psr\Http\Message\StreamInterface) {
+                    /* The caller owns the stream: it is read once as it is sent and never closed.
+                     * The field name is the filename, as for a body source. */
+                    $file = BodySource::once($v);
+                    $filename = (string) $name;
+                    self::validateMultipartFilename($filename);
+                    $partType = $this->guessMimeType(null, $filename);
+                    $disposition .= '; ' . self::buildFilenameDirective($filename);
+                } elseif (is_object($v)) {
+                    $partType = 'application/json';
+                    $content = ObjectSerializer::serialize($v);
+                }
+                /* A declared part Content-Type replaces the chosen one, and the declared
+                 * part headers follow it in declaration order. */
+                if ($encoding instanceof \PetstoreClient\EncodedPart && $encoding->contentType !== null) {
+                    $partType = $encoding->contentType;
+                }
+                $text .= '--' . $boundary . $crlf;
+                $text .= 'Content-Disposition: ' . $disposition . $crlf;
+                if ($partType !== null) {
+                    $text .= 'Content-Type: ' . $partType . $crlf;
+                }
+                foreach ($encoding->headers ?? [] as $headerName => $headerValue) {
+                    $text .= $headerName . ': ' . $headerValue . $crlf;
+                }
+                $text .= $crlf;
+                if (!$file instanceof \PetstoreClient\BodySource) {
+                    $text .= $content;
+                } else {
+                    $pieces[] = $text;
+                    $pieces[] = $file;
+                    $text = '';
+                }
+                $text .= $crlf;
+            }
+        }
+        $text .= '--' . $boundary . '--' . $crlf;
+        $pieces[] = $text;
+
+        return [$boundary, BodySource::composed($pieces)];
+    }
+
+    /**
+     * The headers of a multipart request: the declared Content-Type keeps its subtype (a
+     * multipart/related, say) and gains the boundary; any other is multipart/form-data.
+     *
+     * @param array<string, string> $headers the headers of one attempt
+     *
+     * @return array<string, string> the headers with the boundary-bearing Content-Type
+     */
+    private static function multipartHeaders(array $headers, string $boundary): array
+    {
+        $declaredType = null;
+        foreach (array_keys($headers) as $headerName) {
+            if (strcasecmp((string) $headerName, 'Content-Type') === 0) {
+                $declaredType = trim(explode(';', (string) $headers[$headerName])[0]);
+                unset($headers[$headerName]);
+            }
+        }
+        $type = $declaredType !== null && preg_match('#^multipart/[A-Za-z0-9!\#$&^_.+-]+$#i', $declaredType) === 1
+            ? $declaredType
+            : 'multipart/form-data';
+        $headers['Content-Type'] = $type . '; boundary=' . $boundary;
+
+        return $headers;
+    }
+
+    /**
      * Rejects multipart filenames that would allow Content-Disposition header
      * injection or smuggling. Throws InvalidArgumentException when the
      * filename contains CR, LF, or NUL characters.
@@ -1858,8 +2003,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     /**
      * Validates a multipart form field NAME. CR/LF/NUL in the name would
      * inject a forged header line into the `Content-Disposition: form-data;
-     * name="..."` segment. Symfony's FormDataPart trusts caller-supplied
-     * keys verbatim so we guard before handing them over (W-new-2).
+     * name="..."` segment, so it is refused before the part is built (W-new-2).
      *
      * @param string $name the field name to validate
      * @throws \InvalidArgumentException when the name contains CR/LF/NUL

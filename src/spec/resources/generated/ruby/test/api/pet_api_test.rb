@@ -681,7 +681,7 @@ describe Petstore::Client::Api::PetApi do
   describe '#upload_pet_certificate' do
     it 'bhv_operations_090 uploading a pet certificate sends the certificate and returns the result' do
       options = Petstore::Client::Api::Options::UploadPetCertificateOptions.new(
-        file: StringIO.new('cert-data')
+        file: Petstore::Client::BodySource.once(StringIO.new('cert-data'))
       )
       result = @api.upload_pet_certificate(1, options)
 
@@ -695,7 +695,7 @@ describe Petstore::Client::Api::PetApi do
         @api.upload_pet_document(
           1,
           Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-            file: StringIO.new('doc-data'),
+            file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
             document_type: 'vaccination_record',
             notes: 'Annual checkup'
           ),
@@ -711,7 +711,7 @@ describe Petstore::Client::Api::PetApi do
       result = @api.upload_pet_document(
         1,
         Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-          file: StringIO.new('doc-data'),
+          file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
           document_type: 'vaccination_record',
           notes: 'Annual checkup'
         )
@@ -726,7 +726,7 @@ describe Petstore::Client::Api::PetApi do
         api.upload_pet_document(
           1,
           Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-            file: StringIO.new('doc-data'),
+            file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
             document_type: 'vaccination_record',
             notes: 'Annual checkup'
           )
@@ -793,7 +793,7 @@ describe Petstore::Client::Api::PetApi do
         raw = "\x00\x01\x02PDFBYTES\xFF".b
         api.upload_pet_document(
           1,
-          Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file: StringIO.new(raw)),
+          Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file: Petstore::Client::BodySource.once(StringIO.new(raw))),
           request_content_type: 'application/octet-stream'
         )
 
@@ -826,7 +826,7 @@ describe Petstore::Client::Api::PetApi do
         api.upload_pet_document(
           1,
           Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-            file: StringIO.new('doc'), is_primary: true, page_count: 3,
+            file: Petstore::Client::BodySource.once(StringIO.new('doc')), is_primary: true, page_count: 3,
             taken_at: Time.utc(2024, 1, 2, 3, 4, 5), swatch: 'red' # steep:ignore ArgumentTypeMismatch
           )
         )
@@ -847,7 +847,7 @@ describe Petstore::Client::Api::PetApi do
       api, server, thread, captured_body, = capture_document_request
       begin
         io = StringIO.new('doc')
-        api.upload_pet_document(1, Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file: io))
+        api.upload_pet_document(1, Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file: Petstore::Client::BodySource.once(io)))
         captured_body.pop
 
         _(io.closed?).must_equal(false)
@@ -866,7 +866,7 @@ describe Petstore::Client::Api::PetApi do
           api.upload_pet_document(
             1,
             Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-              file: StringIO.new('doc-data'),
+              file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
               document_type: 'vaccination_record'
             ),
             request_content_type: selected
@@ -894,7 +894,7 @@ describe Petstore::Client::Api::PetApi do
       result = @api.add_pet_photos(
         1,
         Petstore::Client::Api::Options::AddPetPhotosOptions.new(
-          files: [StringIO.new('photo1')],
+          files: [Petstore::Client::BodySource.of('photo1')],
           metadata: metadata
         )
       )
@@ -1300,7 +1300,7 @@ describe Petstore::Client::Api::PetApi do
       api, server, thread = new_pet_api_for_mock(200, 'application/json', '{"code":200,"type":"","message":"success"}')
       begin
         options = Petstore::Client::Api::Options::UploadPetCertificateOptions.new(
-          file: StringIO.new('fake-cert-data')
+          file: Petstore::Client::BodySource.once(StringIO.new('fake-cert-data'))
         )
         result = api.upload_pet_certificate(1, options)
         _(result).wont_be_nil
@@ -1856,12 +1856,29 @@ describe Petstore::Client::Api::PetApi do
       api, server, thread, captured = capture_request_body
       begin
         options = Petstore::Client::Api::Options::AttachPetFilesOptions.new(
-          file: StringIO.new('bin'), caption: 'hello'
+          file: Petstore::Client::BodySource.once(StringIO.new('bin')), caption: 'hello'
         )
         api.attach_pet_files(1, options)
         sent = captured.pop
         _(sent).must_include "name=\"caption\"\r\nContent-Type: text/markdown\r\nX-Caption-Format: commonmark\r\n\r\nhello\r\n"
         _(sent).must_include "name=\"file\"; filename=\"file\"\r\nContent-Type: application/octet-stream\r\n\r\nbin\r\n"
+      ensure
+        server.close
+        thread.join(2)
+      end
+    end
+
+    it 'bhv_operations_900 a multipart file part is streamed from a single use source' do
+      api, server, thread, captured = capture_request_body
+      begin
+        payload = '0123456789abcdef' * (3 * 1024 * 1024 / 16)
+        options = Petstore::Client::Api::Options::AttachPetFilesOptions.new(
+          file: Petstore::Client::BodySource.once(StringIO.new(payload), length: payload.bytesize), caption: 'hello'
+        )
+        api.attach_pet_files(1, options)
+        sent = captured.pop
+        _(sent).must_include payload
+        _(sent).must_include "\r\n\r\nhello\r\n"
       ensure
         server.close
         thread.join(2)

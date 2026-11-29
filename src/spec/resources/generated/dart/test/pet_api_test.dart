@@ -506,7 +506,7 @@ void main() {
           api.uploadPetDocument(
             1,
             UploadPetDocumentOptions(
-              file: Uint8List.fromList(<int>[0xFF, 0xD8, 0xFF]),
+              file: BodySource.of(<int>[0xFF, 0xD8, 0xFF]),
             ),
             'application/unknown-type',
           ),
@@ -723,6 +723,53 @@ void main() {
       },
     );
 
+    test(
+      'bhv operations 900 a multipart file part is streamed from a single-use source',
+      () async {
+        const fileSize = 3 * 1024 * 1024;
+        final file = Uint8List(fileSize);
+        for (var i = 0; i < fileSize; i++) {
+          file[i] = i % 251;
+        }
+        const chunkSize = 256 * 1024;
+        final chunks = <Uint8List>[
+          for (var offset = 0; offset < fileSize; offset += chunkSize)
+            file.sublist(offset, offset + chunkSize),
+        ];
+        final received = BytesBuilder(copy: false);
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          await request.forEach(received.add);
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"code":200,"type":"","message":"ok"}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          await api.attachPetFiles(
+            1,
+            AttachPetFilesOptions(
+              file: BodySource.once(Stream<List<int>>.fromIterable(chunks)),
+              caption: 'hello',
+            ),
+          );
+
+          final body = latin1.decode(received.takeBytes());
+          expect(body, contains(latin1.decode(file)));
+          expect(body, contains('hello'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
     /* A format:binary body goes out verbatim under any selected content type,
      * including application/json; a format:byte JSON body stays base64. */
     test(
@@ -842,7 +889,7 @@ void main() {
         final result = await api.uploadPetCertificate(
           1,
           UploadPetCertificateOptions(
-            file: Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+            file: BodySource.of([0x25, 0x50, 0x44, 0x46]),
           ),
         );
         expect(result, isNotNull);
@@ -857,7 +904,7 @@ void main() {
         final result = await api.uploadPetDocument(
           1,
           UploadPetDocumentOptions(
-            file: Uint8List.fromList([0x66, 0x61, 0x6B, 0x65]),
+            file: BodySource.of([0x66, 0x61, 0x6B, 0x65]),
             documentType: 'vaccination_record',
             notes: 'Annual checkup',
           ),
@@ -895,7 +942,7 @@ void main() {
           await api.uploadPetDocument(
             1,
             UploadPetDocumentOptions(
-              file: Uint8List.fromList([0x66, 0x61, 0x6B, 0x65]),
+              file: BodySource.of([0x66, 0x61, 0x6B, 0x65]),
               isPrimary: true,
               pageCount: 3,
               takenAt: DateTime.utc(2024, 1, 15, 10, 30),
@@ -961,7 +1008,7 @@ void main() {
           await api.uploadPetDocument(
             1,
             UploadPetDocumentOptions(
-              file: Uint8List.fromList([0x66, 0x61, 0x6B, 0x65]),
+              file: BodySource.of([0x66, 0x61, 0x6B, 0x65]),
               notes: 'n',
               isPrimary: true,
               pageCount: 3,
@@ -1014,7 +1061,7 @@ void main() {
               .build();
           final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          final payload = Uint8List.fromList([0x66, 0x61, 0x6B, 0x65]);
+          final payload = BodySource.of([0x66, 0x61, 0x6B, 0x65]);
           await api.uploadPetDocument(
             1,
             UploadPetDocumentOptions(file: payload),
@@ -1065,7 +1112,7 @@ void main() {
               .build();
           final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          final payload = Uint8List.fromList([0x66, 0x61, 0x6B, 0x65]);
+          final payload = BodySource.of([0x66, 0x61, 0x6B, 0x65]);
           // No selector — defaults to the first declared type
           // (multipart/form-data).
           await api.uploadPetDocument(
@@ -1102,7 +1149,7 @@ void main() {
         final api = _newPetApiForIntegration();
         final options = AddPetPhotosOptions(
           files: [
-            Uint8List.fromList([1, 2, 3]),
+            BodySource.of(Uint8List.fromList([1, 2, 3])),
           ],
           metadata: PhotoMetadata(caption: 'test'),
         );
@@ -1246,7 +1293,7 @@ void main() {
 
           final result = await api.uploadPetCertificate(
             1,
-            UploadPetCertificateOptions(file: Uint8List.fromList([1, 2, 3])),
+            UploadPetCertificateOptions(file: BodySource.of([1, 2, 3])),
           );
           expect(result, isNotNull);
         } finally {

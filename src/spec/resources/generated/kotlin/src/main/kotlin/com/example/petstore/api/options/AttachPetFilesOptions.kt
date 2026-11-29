@@ -1,11 +1,13 @@
 
 package com.example.petstore.api.options
 
+import com.example.petstore.BodySource
+
 /**
  * Options for the attachPetFiles operation.
  */
 class AttachPetFilesOptions(
-    val _file: ByteArray,
+    val _file: BodySource,
     val caption: String? = null,
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's
