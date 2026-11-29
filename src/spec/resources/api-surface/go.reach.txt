@@ -1,0 +1,2 @@
+# Go types allowed to be unreachable or internal-but-exported: <type> | <reason>
+petstore/pkg/internal/clock.Clock | the public petstore.Clock is a type alias of it, so the root package and the auth package share one clock interface without an import cycle
