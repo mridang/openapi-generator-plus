@@ -773,7 +773,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 new SupportingFileSpec("api_result.mustache", "pkg", "api_result.go"),
                 new SupportingFileSpec(
                         "api_stream_response.mustache", "pkg", "api_stream_response.go"),
-                new SupportingFileSpec("body_source.mustache", "pkg", "body_source.go"),
+                new SupportingFileSpec("body_source_alias.mustache", "pkg", "body_source.go"),
+                new SupportingFileSpec(
+                        "body_source.mustache", "pkg/internal/bodysource", "body_source.go"),
                 new SupportingFileSpec("page.mustache", "pkg", "page.go"),
                 new SupportingFileSpec("paginator.mustache", "pkg", "paginator.go"),
                 new SupportingFileSpec("link_header.mustache", "pkg", "link_header.go"),
@@ -1117,6 +1119,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         "any", "byte", "[]byte");
         boolean hasModelImport = false;
         boolean hasIoImport = false;
+        boolean hasBodySourceImport = false;
         boolean hasUuidImport = false;
         boolean hasNetipImport = false;
         boolean hasCivilImport = false;
@@ -1130,7 +1133,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             param.put("dataType", p.dataType);
             param.put("required", p.required);
             param.put("requiredNullable", isRequiredNullableQuery(p));
-            param.put("isReader", "io.Reader".equals(p.dataType));
+            param.put("isReader", "io.Reader".equals(p.dataType) || "*BodySource".equals(p.dataType));
             // A parameter declared `deprecated: true` in the spec must carry that
             // signal onto its Options field. The native CodegenParameter.deprecated
             // flag is threaded here so the template can emit the Go deprecation doc
@@ -1196,11 +1199,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             // so this string modification never follows a validation of the same
             // value (avoids spotbugs MODIFICATION_AFTER_VALIDATION).
             final String dataType = p.dataType;
+            if (dataType != null && dataType.contains("BodySource")) {
+                hasBodySourceImport = true;
+            }
             final String baseType =
                     dataType == null ? "" : dataType.replace("[]", "").replace("*", "");
             if (dataType != null && WRAPPER_TYPE.matcher(dataType).find()) {
                 hasModelImport = true;
-            } else if (p.isFile || (dataType != null && dataType.contains("io.Reader"))) {
+            } else if ((p.isFile && dataType != null && !dataType.contains("BodySource"))
+                    || (dataType != null && dataType.contains("io.Reader"))) {
                 hasIoImport = true;
             } else if (dataType != null && dataType.contains("uuid.UUID")) {
                 hasUuidImport = true;
@@ -1219,7 +1226,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     && !baseType.equals("uuid.UUID")
                     && !baseType.equals("civil.Date")
                     && !baseType.equals("time.Duration")
-                    && !baseType.equals("decimal.Decimal")) {
+                    && !baseType.equals("decimal.Decimal")
+                    && !baseType.equals("BodySource")) {
                 hasModelImport = true;
             }
         }
@@ -1236,6 +1244,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
         if (hasIoImport) {
             context.put("hasIoImport", true);
+        }
+        if (hasBodySourceImport) {
+            context.put("hasBodySourceImport", true);
         }
         if (hasUuidImport) {
             context.put("hasUuidImport", true);
@@ -2014,6 +2025,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                             "hasMultipleConsumes", hasMultipleConsumes);
                     stampContentParams(op);
                     markBinaryUpload(op);
+                    markMultipartFiles(op);
                 }
             }
         }
@@ -2198,6 +2210,36 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     p.datatypeWithEnum = "*BodySource";
                 }
             }
+        }
+    }
+
+    /**
+     * A file part of a multipart body is a {@code *BodySource}, the type a raw binary body takes, so
+     * every file input is one type and is streamed, never read whole into memory. An array of files
+     * is a {@code []*BodySource}. Plain bytes are wrapped with {@code BodyFromBytes}. The field keeps
+     * its pointer type, so an optional file is a nil-able pointer and a required one is checked
+     * against nil.
+     *
+     * @param op the operation
+     */
+    static void markMultipartFiles(final CodegenOperation op) {
+        if (!op.isMultipart) {
+            return;
+        }
+        final List<CodegenParameter> params = new ArrayList<>();
+        if (op.formParams != null) {
+            params.addAll(op.formParams);
+        }
+        if (op.allParams != null) {
+            params.addAll(op.allParams);
+        }
+        for (final CodegenParameter p : params) {
+            if (p.dataType == null || !p.dataType.contains("io.Reader")) {
+                continue;
+            }
+            p.dataType = p.dataType.replace("io.Reader", "*BodySource");
+            p.datatypeWithEnum = p.dataType;
+            p.baseType = "BodySource";
         }
     }
 

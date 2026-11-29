@@ -27,7 +27,7 @@ The package compiles for the Dart VM, for Flutter, and for the web including Web
 | `string` with `format: uri` | `String` | Checked as an absolute RFC 3986 URI when decoded. Not `Uri`, because `dart:core` `Uri` rewrites `[`, `]` and the apostrophe, which would change the text on a round trip. |
 | `string` with `format: email`, `hostname` | `String` | |
 | `string` with `format: ipv4`, `ipv6` | `String` | `InternetAddress` is in `dart:io`, which the models cannot import when the SDK builds for the web. The text is kept as given and read strictly: a leading zero, a prefix length, a zone id, brackets, whitespace or the wrong family fails the decode (D146). |
-| `string` with `format: byte`, and a `format: binary` multipart file part | `Uint8List` | The body is held in memory. |
+| `string` with `format: byte`, and a `format: binary` multipart file part | `BodySource` | A file part is streamed as it is sent, see Uploads. |
 | `string` with `format: binary` as a raw request body | `BodySource` | The body is sent as it is read, see Streaming. |
 | `string` with `format: binary` in a success response | `ByteStream`, a `Stream<List<int>>` | The body is read as you consume it, see Streaming. |
 | `array` | `List<T>` | |
@@ -190,7 +190,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - The OpenID Connect authenticator checks the nonce, issuer, audience and expiry of the `id_token` but does not verify its signature, by decision D140. Signature verification can be added later without changing the public API, because the discovery document already names the provider's keys (`jwks_uri`).
 - Declared-charset decoding handles latin1, ascii, utf-16 and windows-1252 only. Other charsets such as `shift_jis` fall back to lenient UTF-8, because Dart has no multi-charset standard library.
 - Bare `number` is a lossy `double` (`format: decimal` is an exact `Decimal`), and `int64` beyond 2^53 is lossy on the web.
-- A multipart upload is fully buffered. A raw binary upload is sent as it is read, except in the browser, where `fetch` cannot stream a request body and the transport collects the body first, and where a file path is not available.
+- A multipart upload is streamed too: each file part is a `BodySource` read as it is sent, and it is replayed for a retry or a redirect only when every file part is replayable. A raw binary upload is sent as it is read, except in the browser, where `fetch` cannot stream a request body and the transport collects the body first, and where a file path is not available.
 - A union holding a value that is not one of its variants fails to serialize with a `SerializationException` naming the union. A string result under a binary content type is the decoded body. A deadline that passes while credentials are being obtained is a `NetworkTimeoutException` and the request is never sent.
 - SOCKS proxies are rejected.
 - Callbacks, webhooks, XML bodies, Link Objects and mutual TLS are out of scope; the generated README lists them under "Not supported". OpenAPI 3.1 support is tracked in epic #96, and 3.2 in epic #49.

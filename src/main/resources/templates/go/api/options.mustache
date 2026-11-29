@@ -18,6 +18,9 @@ import (
 {{#hasModelImport}}
 	. "{{moduleName}}/pkg/models"
 {{/hasModelImport}}
+{{#hasBodySourceImport}}
+	. "{{moduleName}}/pkg/internal/bodysource"
+{{/hasBodySourceImport}}
 {{#hasUuidImport}}
 
 	"github.com/google/uuid"
