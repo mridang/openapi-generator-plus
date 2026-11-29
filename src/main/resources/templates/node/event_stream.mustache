@@ -1,5 +1,7 @@
 {{>api_info}}
 
+import { utf8ByteLength } from './bytes{{importFileExtension}}';
+
 import { AbstractApiClient } from './abstract-api-client{{importFileExtension}}';
 import { ApiError } from './errors/api-error{{importFileExtension}}';
 
@@ -68,13 +70,13 @@ export class LineReader {
         this.skipLineFeed = this.text.charCodeAt(end) === 13;
         this.position = end + 1;
         this.compact();
-        if (Buffer.byteLength(line) > this.maxBytes) {
+        if (utf8ByteLength(line) > this.maxBytes) {
           throw new TooLongError(`A line is longer than ${this.maxBytes} bytes`);
         }
         this.terminated = true;
         return line;
       }
-      if (this.text.length - this.position > this.maxBytes && Buffer.byteLength(this.text.slice(this.position)) > this.maxBytes) {
+      if (this.text.length - this.position > this.maxBytes && utf8ByteLength(this.text.slice(this.position)) > this.maxBytes) {
         throw new TooLongError(`A line is longer than ${this.maxBytes} bytes`);
       }
       if (this.ended) {
@@ -189,7 +191,7 @@ export class SseParser {
       }
       switch (field) {
         case 'data':
-          dataBytes += Buffer.byteLength(value) + 1;
+          dataBytes += utf8ByteLength(value) + 1;
           if (dataBytes > this.maxEventBytes) {
             throw new TooLongError(`An event is longer than ${this.maxEventBytes} bytes`);
           }

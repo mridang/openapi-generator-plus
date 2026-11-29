@@ -4,6 +4,7 @@ import type { ClassConstructor } from 'class-transformer';
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
 import { SerializationError } from './serialization-error{{importFileExtension}}';
 import { {{errorPrefix}}Error } from './{{errorPrefixKebab}}-error{{importFileExtension}}';
+import { utf8ByteLength } from '../bytes{{importFileExtension}}';
 
 /**
  * Builds the error a response with a given status raises; see
@@ -360,7 +361,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
     if (kept.length === body.length) {
       return escaped;
     }
-    const more = Buffer.byteLength(body, 'utf8') - Buffer.byteLength(kept, 'utf8');
+    const more = utf8ByteLength(body) - utf8ByteLength(kept);
     return `${escaped}... (${more} more bytes)`;
   }
 }

@@ -71,6 +71,7 @@ export class DefaultApiClient extends AbstractApiClient {
      * If the caller explicitly asked for SSL pinning we must not pretend it
      * succeeded -- read and parse the PEM eagerly at construction. A CA file
      * that cannot be read or parsed is a configuration error: TypeError. */
+    /* Node's TLS options take a Buffer for `ca`; this file is the Node transport only. */
     let caCert: Buffer | undefined;
     if (transportOptions.caCertPath != null) {
       const caCertPath = transportOptions.caCertPath;
@@ -175,13 +176,13 @@ export class DefaultApiClient extends AbstractApiClient {
  * bytes and fails with `ERR_BUFFER_TOO_LARGE`, so a `maxResponseBytes` cap never
  * inflates the whole frame first. */
 if ('zstdDecompress' in zlib) {
-  AbstractApiClient.zstdDecoder = (buf: Buffer, maxOutputLength?: number) =>
-    new Promise<Buffer>((resolve, reject) => {
+  AbstractApiClient.zstdDecoder = (buf: Uint8Array, maxOutputLength?: number) =>
+    new Promise<Uint8Array>((resolve, reject) => {
       (zlib as unknown as {
         zstdDecompress(
-          input: Buffer,
+          input: Uint8Array,
           options: { maxOutputLength?: number },
-          callback: (error: Error | null, result: Buffer) => void
+          callback: (error: Error | null, result: Uint8Array) => void
         ): void;
       }).zstdDecompress(
         buf,

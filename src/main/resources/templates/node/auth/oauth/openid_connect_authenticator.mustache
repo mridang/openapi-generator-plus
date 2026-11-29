@@ -5,6 +5,7 @@ import { ApiError, OAuth2TokenError, SerializationError } from '../../errors/ind
 import type { HttpAwareAuthenticator } from '../http-aware-authenticator{{importFileExtension}}';
 import { OAuth2AuthorizationCodeAuthenticator, type PkceState } from './oauth2-authorization-code-authenticator{{importFileExtension}}';
 import { OAuth2TokenManager } from './oauth2-token-manager{{importFileExtension}}';
+import { base64UrlDecode, base64UrlEncode } from '../../bytes{{importFileExtension}}';
 
 /**
  * Authenticator for OpenID Connect.
@@ -295,7 +296,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     const url = delegate.buildAuthorizationUrl(state);
     /* OpenID Connect Core 3.1.2.1: a fresh nonce binds the id_token to this
      * request; the exchange checks it once. 32 random bytes, base64url. */
-    const nonce = Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
+    const nonce = base64UrlEncode(globalThis.crypto.getRandomValues(new Uint8Array(32)));
     this.pendingNonce = nonce;
     return `${url}&nonce=${nonce}`;
   }
@@ -360,7 +361,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     }
     let claims: unknown;
     try {
-      claims = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(parts[1], 'base64url')));
+      claims = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(base64UrlDecode(parts[1])));
     } catch {
       throw new OAuth2TokenError('The id_token is malformed');
     }

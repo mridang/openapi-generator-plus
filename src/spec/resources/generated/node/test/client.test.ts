@@ -911,7 +911,7 @@ describe("scheme authenticators the spec declares", () => {
         method: string,
         url: string,
         _headers: Record<string, string>,
-        body: string | Buffer | null,
+        body: string | Uint8Array | null,
       ): Promise<ApiHttpResponse> {
         calls.push({
           method,
