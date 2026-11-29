@@ -331,7 +331,7 @@ final class OAuth2TokenManager
                 /* One margin only, applied here and never again when the token
                  * is read: min(60 s, half the lifetime), so a 60 s token is
                  * reused for 30 s and not refetched on every call. */
-                $margin = min(60.0, $expiresIn / 2);
+                $margin = min(60, intdiv($expiresIn + 1, 2));
                 $this->tokenExpiry = $this->nowSeconds() + $expiresIn - $margin;
             } else {
                 $this->tokenExpiry = $this->nowSeconds();
