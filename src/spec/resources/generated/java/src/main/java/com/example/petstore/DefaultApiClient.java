@@ -593,6 +593,10 @@ public final class DefaultApiClient implements ApiClient {
       closeQuietly(response);
       throw new IllegalStateException(CLOSED_MESSAGE);
     }
+    CancellationToken token = transportOptions.getCancellationToken();
+    if (token != null) {
+      body.followToken(token);
+    }
     return new ApiStreamResponse(status, responseHeaders, body);
   }
 
@@ -776,9 +780,10 @@ public final class DefaultApiClient implements ApiClient {
   }
 
   /**
-   * An open streamed body, tracked by the client so {@link #close()} can cancel it. A read arms the
-   * idle timer and disarms it when it returns; a failure is raised as the SDK's own error, never as
-   * the raw I/O error of the JDK.
+   * An open streamed body, tracked by the client so {@link #close()} can cancel it, and by the
+   * client-level {@link CancellationToken} so cancelling it aborts the body for its whole life. A
+   * read arms the idle timer and disarms it when it returns; a failure is raised as the SDK's own
+   * error, never as the raw I/O error of the JDK.
    */
   private final class StreamBody extends InputStream {
     private final String method;
@@ -794,6 +799,8 @@ public final class DefaultApiClient implements ApiClient {
         new java.util.concurrent.atomic.AtomicBoolean();
     private volatile boolean closed;
     private volatile boolean cancelledByClient;
+    private volatile boolean cancelledByToken;
+    @Nullable private volatile Runnable tokenRegistration;
     private volatile boolean idleExpired;
     private boolean ended;
     @Nullable private java.util.concurrent.ScheduledFuture<?> timer;
@@ -833,6 +840,9 @@ public final class DefaultApiClient implements ApiClient {
       if (cancelledByClient) {
         throw new IllegalStateException(CLOSED_MESSAGE);
       }
+      if (cancelledByToken) {
+        throw new java.util.concurrent.CancellationException("The call was cancelled");
+      }
       if (closed) {
         throw new IOException("Stream closed");
       }
@@ -842,6 +852,10 @@ public final class DefaultApiClient implements ApiClient {
       arm();
       try {
         int n = chain.read(buffer, offset, length);
+        if (n < 0 && cancelledByToken) {
+          /* An aborted body can end quietly: a token cancellation is still one. */
+          throw new java.util.concurrent.CancellationException("The call was cancelled");
+        }
         if (n < 0) {
           ended = true;
           finish();
@@ -866,6 +880,12 @@ public final class DefaultApiClient implements ApiClient {
     private RuntimeException translate(IOException failure) {
       if (cancelledByClient) {
         return new IllegalStateException(CLOSED_MESSAGE);
+      }
+      if (cancelledByToken) {
+        java.util.concurrent.CancellationException cancelled =
+            new java.util.concurrent.CancellationException("The call was cancelled");
+        cancelled.initCause(failure);
+        return cancelled;
       }
       if (closed) {
         return null;
@@ -921,7 +941,7 @@ public final class DefaultApiClient implements ApiClient {
 
     /** The body stayed silent for the idle timeout: abort it so the blocked read fails. */
     private void expire() {
-      if (closed || cancelledByClient) {
+      if (closed || cancelledByClient || cancelledByToken) {
         return;
       }
       idleExpired = true;
@@ -940,11 +960,33 @@ public final class DefaultApiClient implements ApiClient {
     private void finish() {
       abort();
       if (released.compareAndSet(false, true)) {
+        Runnable registration = tokenRegistration;
+        if (registration != null) {
+          registration.run();
+        }
         synchronized (lifecycle) {
           openStreams.remove(this);
         }
         endRequest();
       }
+    }
+
+    /**
+     * Ties the body to the client-level token: cancelling it aborts the connection, and the next
+     * read raises a {@link java.util.concurrent.CancellationException}, never a timeout. The read
+     * runs on whichever thread the caller picks, so the body is aborted rather than a thread
+     * interrupted.
+     */
+    void followToken(CancellationToken token) {
+      tokenRegistration = token.onCancel(this::cancelByToken);
+      if (released.get()) {
+        tokenRegistration.run();
+      }
+    }
+
+    private void cancelByToken() {
+      cancelledByToken = true;
+      finish();
     }
 
     /** Called by {@link #close()} of the client: the next read raises the closed-client error. */

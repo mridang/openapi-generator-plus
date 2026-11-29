@@ -495,7 +495,7 @@ class DefaultApiClient extends AbstractApiClient
      * Handles multipart/form-data encoding when $body is an array, owning the
      * boundary-bearing `Content-Type` header in that case.
      *
-     * The cancellation of the call ({@see CancellationToken::current()}) is checked before the
+     * The cancellation of the call ({@see CancellationScope::current()}) is checked before the
      * request is sent and, through the client's `on_progress` callback, while it is in flight: a
      * cancelled token aborts the request and raises {@see CancelledException}.
      *
@@ -509,8 +509,8 @@ class DefaultApiClient extends AbstractApiClient
         array $headers,
         mixed $body,
     ): RawHttpResponse {
-        $cancellation = CancellationToken::current();
-        $cancellation?->throwIfCancelled();
+        $cancellation = CancellationScope::current();
+        CancellationScope::throwIfCancelled($cancellation);
         $options = $this->buildOptions($method, $headers, $body);
         if ($cancellation instanceof \PetstoreClient\CancellationToken) {
             $options['on_progress'] = $this->abortWhenCancelled($cancellation);
@@ -621,8 +621,8 @@ class DefaultApiClient extends AbstractApiClient
         mixed $body,
         ?float $idleSeconds,
     ): RawStreamResponse {
-        $cancellation = CancellationToken::current();
-        $cancellation?->throwIfCancelled();
+        $cancellation = CancellationScope::current();
+        CancellationScope::throwIfCancelled($cancellation);
         $options = $this->buildOptions($method, $headers, $body);
         if ($cancellation instanceof \PetstoreClient\CancellationToken) {
             $options['on_progress'] = $this->abortWhenCancelled($cancellation);
@@ -743,7 +743,7 @@ class DefaultApiClient extends AbstractApiClient
     private function abortWhenCancelled(CancellationToken $cancellation): \Closure
     {
         return static function () use ($cancellation): void {
-            $cancellation->throwIfCancelled();
+            CancellationScope::throwIfCancelled($cancellation);
         };
     }
 

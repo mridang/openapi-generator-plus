@@ -9,6 +9,7 @@ use PetstoreClient\Api\Options\ListPetFeedOptions;
 use PetstoreClient\Api\PetApi;
 use PetstoreClient\Api\StoreApi;
 use PetstoreClient\Auth\Authenticator;
+use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\CancelledException;
 use PetstoreClient\Configuration;
@@ -437,7 +438,7 @@ test('bhv pagination 019 cancelling mid-iteration aborts the in-flight page requ
     $items = pagedApi($server, 0)->listPetCatalogPages(new ListPetCatalogOptions(timeout: 20000, cancellationToken: $token))->items();
     $first = $items->current();
     expect($first->name)->toBe('p0-0');
-    $token->cancelAfter(300);
+    CancellationScope::cancelAfter($token, 300);
     $started = microtime(true);
     $caught = null;
 
@@ -496,7 +497,7 @@ test('bhv pagination 022 a refreshed credential is used for the next page', func
             return '';
         }
 
-        public function getAuthHeaders(): array
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
         {
             $this->issued->count++;
 

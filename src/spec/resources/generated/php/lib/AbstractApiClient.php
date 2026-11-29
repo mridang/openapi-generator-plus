@@ -315,7 +315,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
 
         /* A cancelled call sends nothing more: every attempt, the 401 replay and a token request
          * the authenticator makes for the call are refused here, whatever the transport. */
-        CancellationToken::current()?->throwIfCancelled();
+        CancellationScope::throwIfCancelled(CancellationScope::current());
 
         /* A malformed request URL is a caller mistake, not a network failure:
          * refuse it before any header is merged or the transport is touched. */
@@ -1018,7 +1018,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     protected function pause(float $seconds): void
     {
-        $cancellation = CancellationToken::current();
+        $cancellation = CancellationScope::current();
         if (!$cancellation instanceof \PetstoreClient\CancellationToken) {
             usleep((int) round($seconds * 1_000_000));
 
@@ -1026,10 +1026,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         }
         $until = hrtime(true) / 1e9 + $seconds;
         while (($left = $until - hrtime(true) / 1e9) > 0) {
-            $cancellation->throwIfCancelled();
+            CancellationScope::throwIfCancelled($cancellation);
             usleep((int) ceil(min(0.05, $left) * 1_000_000));
         }
-        $cancellation->throwIfCancelled();
+        CancellationScope::throwIfCancelled($cancellation);
     }
 
     /**

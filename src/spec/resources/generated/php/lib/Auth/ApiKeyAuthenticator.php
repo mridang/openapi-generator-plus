@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth;
 
+use PetstoreClient\CancellationToken;
+
 /**
  * Authenticator for API key authentication. Supports sending the key
  * as a header, query parameter, or cookie.
@@ -120,7 +122,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator
     }
 
     /** @return array<string, string> */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         if ($this->location === ApiKeyLocation::HEADER) {
             return [$this->keyParamName => $this->currentKey()];

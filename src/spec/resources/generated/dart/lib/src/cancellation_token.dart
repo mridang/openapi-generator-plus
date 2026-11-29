@@ -7,7 +7,7 @@
 
 import 'dart:async';
 
-import 'package:http/http.dart' as http;
+import 'errors/cancelled_exception.dart';
 
 /// Cancels the calls it is given.
 ///
@@ -16,10 +16,9 @@ import 'package:http/http.dart' as http;
 /// `TransportOptions.builder().cancellationToken(token)`; the two are merged,
 /// so either one cancels a call. [cancel] aborts the request in flight (the
 /// token request an authenticator started for it, a page of a paged list, the
-/// body of a stream) and the call raises `package:http`'s
-/// [http.RequestAbortedException], never `NetworkTimeoutException` and never
-/// wrapped in an SDK error. A call whose token is already cancelled raises it
-/// before any request is sent.
+/// body of a stream) and the call raises [CancelledException], never
+/// `NetworkTimeoutException` and never a network or API error. A call whose
+/// token is already cancelled raises it before any request is sent.
 ///
 /// ```dart
 /// final cancellation = CancellationToken();
@@ -78,12 +77,12 @@ void Function() onCancelled(CancellationToken token, void Function() callback) {
   return () => token._registrations.remove(registration);
 }
 
-/// Throws [http.RequestAbortedException] for [uri] when any of [tokens] is
-/// cancelled. Internal to the SDK.
-void throwIfCancelled(Iterable<CancellationToken?> tokens, Uri? uri) {
+/// Throws [CancelledException] when any of [tokens] is cancelled. Internal to
+/// the SDK.
+void throwIfCancelled(Iterable<CancellationToken?> tokens) {
   for (final token in tokens) {
     if (token != null && token.isCancelled) {
-      throw http.RequestAbortedException(uri);
+      throw const CancelledException();
     }
   }
 }
@@ -123,14 +122,13 @@ CancellationLink? linkCancellation(Iterable<CancellationToken?> sources) {
   return link;
 }
 
-/// Completes like [work], or with [http.RequestAbortedException] for [uri] as
-/// soon as one of [tokens] is cancelled, whichever comes first. A result of
+/// Completes like [work], or with [CancelledException] as soon as one of
+/// [tokens] is cancelled, whichever comes first. A result of
 /// [work] that arrives after the cancellation is handed to [release] (to drop
 /// a response nobody will read), and its error is ignored. Internal to the SDK.
 Future<T> raceCancellation<T>(
   Future<T> work,
-  Iterable<CancellationToken?> tokens,
-  Uri? uri, [
+  Iterable<CancellationToken?> tokens, [
   FutureOr<void> Function(T unread)? release,
 ]) {
   final active = tokens.whereType<CancellationToken>().toList();
@@ -175,7 +173,7 @@ Future<T> raceCancellation<T>(
           return;
         }
         stopWaiting();
-        done.completeError(http.RequestAbortedException(uri));
+        done.completeError(const CancelledException());
       }),
     );
     if (done.isCompleted) {

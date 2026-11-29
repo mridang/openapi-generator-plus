@@ -394,7 +394,7 @@ Failed calls are retried automatically: `TransportOptions.builder().maxRetries(n
 
 ### Cancellation
 
-Cancel the Swift `Task` that made the call and the call throws `CancellationError`; the SDK has no cancellation API of its own. `NetworkTimeoutError` is only for the SDK's own `TransportOptions` timeout.
+Cancel the Swift `Task` that made the call and the call throws `CancellationError`. A `CancellationToken` set with `TransportOptions.builder().cancellationToken(token)` cancels every call of the client: `token.cancel()` cancels the calls in flight, an open streamed body included, and refuses the later ones before anything is sent, with the same `CancellationError` (the standard library's type, which carries no message). `NetworkTimeoutError` is only for the SDK's own `TransportOptions` timeout.
 
 ### Per-call options
 

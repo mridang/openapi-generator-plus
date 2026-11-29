@@ -34,6 +34,7 @@ use PetstoreClient\Errors\InternalServerErrorException;
 use PetstoreClient\ApiClient;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\ByteStream;
+use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\CancelledException;
 use PetstoreClient\SseStream;
@@ -1923,7 +1924,7 @@ test('bhv retries 005 a transient failure is retried and the retry carries fresh
             return '';
         }
 
-        public function getAuthHeaders(): array
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
         {
             $this->issued++;
 
@@ -3195,7 +3196,7 @@ test('bhv transport 084 an in-flight call that is cancelled through its token or
 
     $server = cancellationSilentServer();
     $token = new CancellationToken();
-    $token->cancelAfter(300);
+    CancellationScope::cancelAfter($token, 300);
     $started = microtime(true);
 
     $caught = cancellationOutcome(
@@ -3211,7 +3212,7 @@ test('bhv transport 084 an in-flight call that is cancelled through its token or
 test('bhv transport 060 cancelling an in-flight call is not reported as a timeout', function (): void {
     $server = cancellationSilentServer();
     $token = new CancellationToken();
-    $token->cancelAfter(300);
+    CancellationScope::cancelAfter($token, 300);
 
     $caught = cancellationOutcome(
         static fn (): mixed => cancellableApi($server)->call('GET', '/items', [], [], null, ['application/json'], null, 'object', cancellationToken: $token)
@@ -3274,7 +3275,7 @@ test('bhv hooks 015 finish gets the cancellation and the call rethrows it, never
     $config = Configuration::builder()->baseUrl($server->url(''))->callHook($hook)->build();
     $api = new PetApi(new DefaultApiClient(TransportOptions::builder()->timeout(20000)->maxRetries(0)->build()), $config);
     $token = new CancellationToken();
-    $token->cancelAfter(300);
+    CancellationScope::cancelAfter($token, 300);
 
     $caught = cancellationOutcome(static function () use ($api, $token): void {
         $api->deletePet(7, new DeletePetOptions(cancellationToken: $token));
@@ -3305,7 +3306,7 @@ test('bhv transport 068 a call made with a cancellation that already happened ra
             return '';
         }
 
-        public function getAuthHeaders(): array
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
         {
             $this->asked->append('token request');
 
@@ -3385,7 +3386,7 @@ test('bhv misc 153 a token set on the transport or on the call cancels the same 
     $server = cancellationSilentServer();
     $token = new CancellationToken();
     $api = cancellableApi($server, $onClient ? $token : null);
-    $token->cancelAfter(300);
+    CancellationScope::cancelAfter($token, 300);
 
     $caught = cancellationOutcome(
         static fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', cancellationToken: $onClient ? null : $token)
@@ -3434,11 +3435,11 @@ function cancellationAwareTransport(\ArrayObject $tokens, \ArrayObject $values, 
             bool $noRedirect = false,
             bool $noDefaultHeaders = false,
         ): ApiHttpResponse {
-            $cancellation = CancellationToken::current();
+            $cancellation = CancellationScope::current();
             $this->tokens->append($cancellation);
             $this->values->append(($this->contextValue)());
             \Fiber::suspend('in flight');
-            $cancellation?->throwIfCancelled();
+            CancellationScope::throwIfCancelled($cancellation);
 
             return new ApiHttpResponse(200, '{}', ['Content-Type' => 'application/json']);
         }
@@ -3495,9 +3496,9 @@ test('bhv misc 061 an authenticator asked during a call receives the caller canc
             return '';
         }
 
-        public function getAuthHeaders(): array
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
         {
-            $this->seen->append(CancellationToken::current());
+            $this->seen->append($cancellationToken);
             $this->seen->append(($this->contextValue)());
 
             return ['X-Context' => 'from-context'];
@@ -3526,7 +3527,7 @@ test('bhv misc 061 an authenticator asked during a call receives the caller canc
     expect($seen[0] ?? null)->toBe($token);
     expect($seen[1] ?? null)->toBe('caller-value');
     expect($client->capturedHeaders['X-Context'] ?? null)->toBe('from-context');
-    expect(CancellationToken::current())->toBeNull();
+    expect(CancellationScope::current())->toBeNull();
 });
 
 test('bhv streaming 020 cancelling the call aborts its stream and is never raised as a timeout', function (): void {
@@ -3543,13 +3544,39 @@ test('bhv streaming 020 cancelling the call aborts its stream and is never raise
     $token = new CancellationToken();
     $stream = $api->stream('GET', '/items/blob', cancellationToken: $token)->data;
     expect($stream->read(4))->toBe('tick');
-    $token->cancelAfter(300);
+    CancellationScope::cancelAfter($token, 300);
     $started = microtime(true);
 
     $caught = cancellationOutcome(static fn (): string => $stream->read(1));
 
     expect($caught)->toBeInstanceOf(CancelledException::class);
     expect($caught)->not->toBeInstanceOf(NetworkTimeoutException::class);
+    expect(microtime(true) - $started)->toBeLessThan(10.0);
+    expect($server->awaitClientGone())->toBeTrue();
+});
+
+test('bhv streaming 800 cancelling the client level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        reply($socket, 200, 'Content-Type: application/octet-stream', 'Transfer-Encoding: chunked');
+        chunk($socket, 'tick');
+        holdUntilGone($socket);
+        gone();
+        PHP);
+    $token = new CancellationToken();
+    $api = new TestableApi(
+        new DefaultApiClient(TransportOptions::builder()->idleTimeout(20000)->maxRetries(0)->cancellationToken($token)->build()),
+        new Configuration($server->url(''))
+    );
+    $stream = $api->stream('GET', '/items/blob')->data;
+    expect($stream->read(4))->toBe('tick');
+    $token->cancel();
+    $started = microtime(true);
+
+    $caught = cancellationOutcome(static fn (): string => $stream->read(1));
+
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect($caught)->not->toBeInstanceOf(NetworkTimeoutException::class);
+    expect($caught?->getMessage())->toBe('The call was cancelled');
     expect(microtime(true) - $started)->toBeLessThan(10.0);
     expect($server->awaitClientGone())->toBeTrue();
 });
@@ -3564,7 +3591,7 @@ test('bhv tracing 014 the traceparent still reaches the request when building th
                 return '';
             }
 
-            public function getAuthHeaders(): array
+            public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
             {
                 \Fiber::suspend('waiting for the credentials');
 
@@ -3886,7 +3913,7 @@ test('bhv sse 013 an sse reconnect rebuilds the headers so a refreshed token is 
             return '';
         }
 
-        public function getAuthHeaders(): array
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
         {
             $this->issued++;
 

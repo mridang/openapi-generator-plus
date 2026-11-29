@@ -22,6 +22,7 @@ use PetstoreClient\ApiResult;
 use PetstoreClient\BodySource;
 use PetstoreClient\ByteStream;
 use PetstoreClient\CancellationToken;
+use PetstoreClient\CancellationScope;
 use PetstoreClient\CallInfo;
 use PetstoreClient\CallObserver;
 use PetstoreClient\CallOutcome;
@@ -631,7 +632,7 @@ class BaseApi
      * The one entry of every call: it refuses a call whose cancellation already fired, before
      * anything is built or sent (a token request of the authenticator included), and makes the
      * cancellation of the call, its own token linked with the transport's, the
-     * {@see CancellationToken::current()} one while the call runs, so the transport, the retry
+     * {@see CancellationScope::current()} one while the call runs, so the transport, the retry
      * waits and every token request honour it. The work is {@see runCall()}.
      *
      * @param array<string, mixed>  $queryParams
@@ -672,13 +673,13 @@ class BaseApi
         ?int $idleTimeoutMs = null,
         ?CancellationToken $cancellationToken = null
     ): ApiResult {
-        $cancellation = CancellationToken::any(
+        $cancellation = CancellationScope::any(
             $cancellationToken,
             $this->apiClient instanceof AbstractApiClient ? $this->apiClient->cancellationToken() : null,
-            CancellationToken::current()
+            CancellationScope::current()
         );
-        $cancellation?->throwIfCancelled();
-        $previous = CancellationToken::bind($cancellation);
+        CancellationScope::throwIfCancelled($cancellation);
+        $previous = CancellationScope::bind($cancellation);
         try {
             return $this->runCall(
                 $stream,
@@ -704,7 +705,7 @@ class BaseApi
                 $idleTimeoutMs
             );
         } finally {
-            CancellationToken::bind($previous);
+            CancellationScope::bind($previous);
         }
     }
 
@@ -881,7 +882,7 @@ class BaseApi
             $headers = $this->mergeHeaders($headers, $this->config->defaultHeaders);
             $headers = $this->mergeHeaders($headers, $headerParams);
             if ($effectiveAuth instanceof Authenticator) {
-                $headers = $this->mergeHeaders($headers, $effectiveAuth->getAuthHeaders());
+                $headers = $this->mergeHeaders($headers, $effectiveAuth->getAuthHeaders(CancellationScope::current()));
                 $cookies = $effectiveAuth->getCookieParams();
                 if ($cookies !== []) {
                     /* RFC 6265 — don't URL-encode cookie name/value; most cookie
@@ -1019,7 +1020,7 @@ class BaseApi
                      * retried, and a failed re-authentication leaves the 401 as is. */
                     $effectiveAuth->invalidateAccessToken();
                     try {
-                        $retryAuthHeaders = $effectiveAuth->getAuthHeaders();
+                        $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
                     } catch (\PetstoreClient\Errors\OpenAPIException) {
                         $retryAuthHeaders = null;
                     }
@@ -1135,7 +1136,7 @@ class BaseApi
              * the request once more. The refused response is closed unread. */
             $effectiveAuth->invalidateAccessToken();
             try {
-                $retryAuthHeaders = $effectiveAuth->getAuthHeaders();
+                $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
             } catch (\PetstoreClient\Errors\OpenAPIException) {
                 $retryAuthHeaders = null;
             }

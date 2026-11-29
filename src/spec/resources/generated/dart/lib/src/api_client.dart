@@ -38,9 +38,8 @@ abstract class ApiClient {
   ///     meant for the API never reaches another host.
   ///   - [cancellationToken]: cancels this request. A token that is already
   ///     cancelled sends nothing; one cancelled while the request is in
-  ///     flight aborts it. Either way `package:http`'s
-  ///     `RequestAbortedException` is thrown, never wrapped and never a
-  ///     timeout.
+  ///     flight aborts it. Either way `CancelledException` is thrown, never
+  ///     a network error and never a timeout.
   ///
   /// Returns an [ApiHttpResponse] containing status code, body, and headers.
   /// Throws on transport errors.
@@ -73,7 +72,7 @@ abstract class StreamingApiClient implements ApiClient {
   /// stops at the headers; [idleTimeout] bounds the gap between two reads of
   /// the body in milliseconds (0 disables it, null keeps the transport's own
   /// setting). [cancellationToken] aborts the request, and once the headers
-  /// arrived the body, whose next read raises `RequestAbortedException`. A
+  /// arrived the body, whose next read raises `CancelledException`. A
   /// non-2xx response is returned like any other, with its body
   /// open, and is never thrown. A failure after the headers surfaces from the
   /// body as a `StreamException`.

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth;
 
+use PetstoreClient\CancellationToken;
+
 /**
  * Interface for providing authentication credentials to the API client.
  * Implementations supply the API host URL and authorization headers.
@@ -30,13 +32,16 @@ interface Authenticator
     /**
      * Returns the authentication headers to include in every request.
      *
-     * It runs inside the call it authenticates, so the caller's cancellation is
-     * {@see \PetstoreClient\CancellationToken::current()}: a token request made through the
-     * client's transport honours it, and an implementation that waits on something else can check it.
+     * It runs inside the call it authenticates and receives that call's cancellation: a token
+     * request made through the client's transport honours it on its own, and an implementation
+     * that waits on something else checks {@see CancellationToken::isCancelled()}.
+     *
+     * @param CancellationToken|null $cancellationToken the cancellation of the call (its own token
+     *                                                  linked with the transport's), or null for none
      *
      * @return array<string, string>
      */
-    public function getAuthHeaders(): array;
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array;
 
     /**
      * Returns query parameters to include for authentication.

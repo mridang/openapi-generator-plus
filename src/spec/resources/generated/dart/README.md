@@ -141,14 +141,18 @@ matched case-insensitively). Quote it when you report a problem with a call.
 
 Every operation's options take a `cancellationToken`. Cancelling the
 `CancellationToken` aborts that call's request in flight (and the token request
-it started) and raises `package:http`'s `RequestAbortedException`, unwrapped,
-which is distinct from the `NetworkTimeoutException` raised when the request
-timeout elapses. A call whose token is already cancelled sends nothing.
+it started) and raises `CancelledException` with the message
+`The call was cancelled`. It is not an SDK API or network error and is never
+retried, so it is distinct from the `NetworkTimeoutException` raised when the
+request timeout elapses; a request that the `http.Client` aborts itself raises
+it too, with `package:http`'s `RequestAbortedException` as its `cause`. A call
+whose token is already cancelled sends nothing.
 `TransportOptions.builder().cancellationToken(...)` sets a client-level token
-that is merged with every call's token, so either one cancels the request.
+that is merged with every call's token, so either one cancels the request; it
+also covers a streamed body for as long as it is open, whose next read then
+raises `CancelledException`.
 
 ```dart file
-import 'package:http/http.dart' show RequestAbortedException;
 import 'package:petstore_client/petstore_client.dart';
 
 Future<void> getDefaultsCancelled(Client client) async {
@@ -159,7 +163,7 @@ Future<void> getDefaultsCancelled(Client client) async {
   cancellation.cancel();
   try {
     await pending;
-  } on RequestAbortedException {
+  } on CancelledException {
     /* The call was cancelled: nothing more was sent or read. */
   }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Test;
 
 use PetstoreClient\Auth\Authenticator;
+use PetstoreClient\CancellationToken;
 
 class TestAuthenticator implements Authenticator
 {
@@ -25,7 +26,7 @@ class TestAuthenticator implements Authenticator
         return '';
     }
 
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         return $this->headers;
     }

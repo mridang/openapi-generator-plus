@@ -235,7 +235,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
      * stops waiting for it without stopping it for the others. */
     final delegate = await raceCancellation(_resolveDelegate(), [
       cancellationToken,
-    ], Uri.tryParse(_openIdConnectUrl));
+    ]);
     return delegate.authHeadersAsync(cancellationToken: cancellationToken);
   }
 

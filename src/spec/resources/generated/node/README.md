@@ -273,11 +273,12 @@ async function getDefaultsCancelled(client: Client): Promise<void> {
 }
 ```
 
-Pass a client-level signal as the third constructor argument
-(`new Client(authenticator, undefined, { signal })`) to cancel every call made
-through the client. The client-level and the per-call signals are merged: either
-one cancels the call. Cancellation is distinct from the timeout, which still fails
-with `NetworkTimeoutError`.
+Set a client-level signal on the transport options
+(`new Client(authenticator, TransportOptions.builder().cancellationToken(controller.signal).build())`)
+to cancel every call of the client: a call in flight, a streamed body that is still open, and
+every later call, which then sends nothing. The client-level and the per-call signals are merged:
+either one cancels the call. Cancellation is distinct from the timeout, which still fails with
+`NetworkTimeoutError`.
 
 ### Streaming
 

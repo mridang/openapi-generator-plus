@@ -530,7 +530,10 @@ class _StreamBody:
     ends before its declared length, is a :class:`StreamException`; a silence longer
     than the idle timeout is a :class:`NetworkTimeoutException`, because the socket
     timeout is set to it once the headers have arrived. :meth:`close` aborts the
-    connection instead of draining it.
+    connection instead of draining it. The request's handle, and with it the
+    client-level cancellation token, stays bound until the body ends or is
+    closed: cancelling either while the body is open aborts the connection and
+    the next read raises :class:`RuntimeError` (``The call was cancelled``).
     """
 
     def __init__(
@@ -545,6 +548,8 @@ class _StreamBody:
         self._handle = handle
         self._cancelled = False
         self._aborted = False
+        self._call_cancelled = False
+        self._unbind: Callable[[], None] = lambda: None
         sock = handle.socket()
         if sock is not None:
             # The call timeout stopped at the headers; from here a recv that stays
@@ -555,6 +560,7 @@ class _StreamBody:
         """Return at most ``size`` bytes (the rest of the body when negative); ``b''`` at the end."""
         if self._cancelled:
             raise RuntimeError(_CLOSED_MESSAGE)
+        self._check_call_cancelled()
         if self._aborted:
             raise ValueError("I/O operation on a closed stream")
         try:
@@ -571,6 +577,7 @@ class _StreamBody:
         except Exception as error:
             if self._cancelled:
                 raise RuntimeError(_CLOSED_MESSAGE) from error
+            self._check_call_cancelled()
             if self._aborted:
                 raise ValueError("I/O operation on a closed stream") from error
             self._abort()
@@ -588,18 +595,37 @@ class _StreamBody:
             if isinstance(error, (urllib3.exceptions.TimeoutError, TimeoutError)):
                 raise NetworkTimeoutException(message=str(error)) from error
             raise StreamException(message=str(error)) from error
+        self._check_call_cancelled()
         if not data and size != 0:
             self._finish()
         return data
 
+    def bind_cancellation(self, unbind: Callable[[], None]) -> None:
+        """Keep the client-level cancellation bound to the request until the body ends."""
+        self._unbind = unbind
+
+    def _check_call_cancelled(self) -> None:
+        """Raise the cancellation error when the call was cancelled while the body was open.
+
+        The handle is cancelled by :meth:`_abort` too, so only a cancellation that
+        did not come from closing the stream counts.
+        """
+        if not self._call_cancelled and self._handle.cancelled and not self._aborted:
+            self._call_cancelled = True
+            self._abort()
+        if self._call_cancelled:
+            raise RuntimeError("The call was cancelled")
+
     def _finish(self) -> None:
         """The body ended: its connection has gone back to the pool, so nothing may touch it."""
+        self._unbind()
         self._handle.detach()
         self._client._forget(self)
 
     def _abort(self) -> None:
         """Drop the connection without draining the rest of the body."""
         self._aborted = True
+        self._unbind()
         if getattr(self._response, "connection", None) is not None:
             self._handle.cancel()
         else:
@@ -946,6 +972,7 @@ class DefaultApiClient:
                 self._inflight.add(handle)
             _ACTIVE.handle = handle
             unbind = self._bind_client_token(handle)
+            bound_to_body = False
             opened: Optional[_StreamBody] = None
             response: Any = None
             try:
@@ -967,6 +994,10 @@ class DefaultApiClient:
                     # caller receives, not the encoded bytes on the wire (D92).
                     response_headers.pop("content-encoding", None)
                     response_headers.pop("content-length", None)
+                # The body is part of the call: the client-level cancellation stays bound
+                # to the request until the body ends or is closed (D202).
+                opened.bind_cancellation(unbind)
+                bound_to_body = True
                 return ApiStreamResponse(
                     status_code=response.status, headers=response_headers, body=opened
                 )
@@ -980,7 +1011,8 @@ class DefaultApiClient:
                     raise RuntimeError("The call was cancelled") from error
                 raise
             finally:
-                unbind()
+                if not bound_to_body:
+                    unbind()
                 _ACTIVE.handle = None
                 with self._lock:
                     self._inflight.discard(handle)

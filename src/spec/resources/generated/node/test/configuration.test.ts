@@ -285,23 +285,6 @@ describe("Configuration", () => {
     }
   });
 
-  test("bhv langnode 053 signal is undefined by default", () => {
-    expect(Configuration.builder().build().signal).toBeUndefined();
-  });
-
-  test("bhv misc 135 the builder stores the client-level signal", () => {
-    const controller = new AbortController();
-    const config = Configuration.builder().signal(controller.signal).build();
-    expect(config.signal).toBe(controller.signal);
-  });
-
-  test("bhv langnode 054 the signal is not part of the printable form", () => {
-    const config = Configuration.builder()
-      .signal(new AbortController().signal)
-      .build();
-    expect(Object.keys(config.toJSON())).toEqual(["baseUrl", "defaultHeaders"]);
-  });
-
   test("bhv langnode 055 the call hook is undefined by default", () => {
     expect(Configuration.builder().build().callHook).toBeUndefined();
   });

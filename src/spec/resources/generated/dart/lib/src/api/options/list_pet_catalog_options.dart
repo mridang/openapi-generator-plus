@@ -23,8 +23,8 @@ class ListPetCatalogOptions {
 
   /// Cancels this call: a token that is already cancelled sends nothing, and
   /// one cancelled while the call runs aborts its request (and the token
-  /// request it started). Either way the call raises `package:http`'s
-  /// `RequestAbortedException`. Merged with the client-level token of
+  /// request it started). Either way the call raises `CancelledException`
+  /// (`The call was cancelled`). Merged with the client-level token of
   /// `TransportOptions`; null leaves only that one.
   final CancellationToken? cancellationToken;
 

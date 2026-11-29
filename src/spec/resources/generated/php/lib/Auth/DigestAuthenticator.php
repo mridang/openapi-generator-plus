@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth;
 
+use PetstoreClient\CancellationToken;
+
 /**
  * Authenticator for HTTP Digest authentication (RFC 7616).
  *
@@ -94,7 +96,7 @@ class DigestAuthenticator extends BaseAuthenticator
      *
      * @return array<string, string>
      */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         return [];
     }

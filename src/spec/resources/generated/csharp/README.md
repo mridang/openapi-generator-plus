@@ -262,9 +262,10 @@ Cancelling it aborts the in-flight request and raises
 `OperationCanceledException`, which is distinct from the
 `NetworkTimeoutException` raised when the request timeout elapses.
 `TransportOptionsBuilder.CancellationToken(...)` sets a client-level token that
-is linked with every call's token, so either one cancels the request. Pass
-the built options as the second constructor argument:
-`new Client(authenticator, transport)`.
+is linked with every call's token, so either one cancels the request. It covers
+a streamed body for its whole life: cancelling it while the body is open aborts
+the connection, and the next read raises the same error. Pass the built options
+as the second constructor argument: `new Client(authenticator, transport)`.
 
 ```csharp file
 using PetstoreClient;

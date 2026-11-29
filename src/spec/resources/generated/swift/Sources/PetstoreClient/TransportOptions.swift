@@ -135,6 +135,15 @@ public final class TransportOptions: Sendable {
   /// not bounded by it, because the caller reads that body itself.
   public let maxResponseBytes: Int?
 
+  /// The client-level cancellation, or `nil` (the default) for none.
+  ///
+  /// Cancelling the token cancels every call of the client that is in flight,
+  /// an open streamed body included, and refuses the calls that start
+  /// afterwards before anything is sent. It is merged with the cancellation of
+  /// the `Task` that awaits a call: either one cancels it, with
+  /// `CancellationError`, never ``NetworkTimeoutError``.
+  public let cancellationToken: CancellationToken?
+
   fileprivate init(
     verifySsl: Bool,
     caCertPath: String?,
@@ -148,7 +157,8 @@ public final class TransportOptions: Sendable {
     session: URLSession?,
     maxRetries: Int,
     idleTimeout: Int?,
-    maxResponseBytes: Int?
+    maxResponseBytes: Int?,
+    cancellationToken: CancellationToken?
   ) {
     self.verifySsl = verifySsl
     self.caCertPath = caCertPath
@@ -163,6 +173,7 @@ public final class TransportOptions: Sendable {
     self.maxRetries = maxRetries
     self.idleTimeout = idleTimeout
     self.maxResponseBytes = maxResponseBytes
+    self.cancellationToken = cancellationToken
   }
 
   /// Create a new builder for constructing ``TransportOptions`` instances.
@@ -189,6 +200,7 @@ public final class TransportOptions: Sendable {
 /// - `maxRetries`: `2`
 /// - `idleTimeout`: `60000` (60 seconds)
 /// - `maxResponseBytes`: `nil` (no limit)
+/// - `cancellationToken`: `nil` (no client-level cancellation)
 /// - `userAgent`: a package-specific default string
 /// - All other fields: `nil` or empty
 public final class TransportOptionsBuilder {
@@ -205,6 +217,7 @@ public final class TransportOptionsBuilder {
   private var maxRetries: Int = 2
   private var idleTimeout: Int? = 60000
   private var maxResponseBytes: Int? = nil
+  private var cancellationToken: CancellationToken? = nil
 
   public init() {}
 
@@ -329,6 +342,19 @@ public final class TransportOptionsBuilder {
     return self
   }
 
+  /// Set the client-level cancellation (`nil`, the default, for none).
+  ///
+  /// ``CancellationToken/cancel()`` cancels every call of the client in
+  /// flight, an open streamed body included, and refuses the later ones
+  /// before anything is sent; the cancellation of the `Task` that awaits a
+  /// call still cancels that call as well. A cancelled call throws
+  /// `CancellationError`.
+  @discardableResult
+  public func cancellationToken(_ val: CancellationToken?) -> TransportOptionsBuilder {
+    self.cancellationToken = val
+    return self
+  }
+
   /// Build and return an immutable ``TransportOptions`` instance.
   ///
   /// - Throws: ``ConfigurationError/invalidProxy(_:)`` if the proxy URL is
@@ -405,7 +431,8 @@ public final class TransportOptionsBuilder {
       session: session,
       maxRetries: maxRetries,
       idleTimeout: idleTimeout == 0 ? nil : idleTimeout,
-      maxResponseBytes: maxResponseBytes
+      maxResponseBytes: maxResponseBytes,
+      cancellationToken: cancellationToken
     )
   }
 }

@@ -9,7 +9,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' show RequestAbortedException;
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 
@@ -132,6 +131,12 @@ class _GatedApiClient implements ApiClient {
     return ApiHttpResponse(statusCode: 200, body: responseBody, headers: {});
   }
 }
+
+/// The cancellation the SDK raises: its own `CancelledException` with the
+/// message `The call was cancelled`, never a network or timeout error.
+final Matcher _cancelled = isA<CancelledException>()
+    .having((e) => e.message, 'message', 'The call was cancelled')
+    .having((e) => e.toString(), 'toString', 'The call was cancelled');
 
 void main() {
   group('OAuth2TokenManager', () {
@@ -1468,7 +1473,7 @@ void main() {
             await Future<void>.delayed(const Duration(milliseconds: 10));
           }
           cancellation.cancel();
-          expect(await outcome, isA<RequestAbortedException>());
+          expect(await outcome, _cancelled);
           await Future<void>.delayed(const Duration(milliseconds: 200));
           expect(grants, equals(['client_credentials', 'refresh_token']));
         } finally {

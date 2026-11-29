@@ -94,6 +94,19 @@ export abstract class BaseApi {
   }
 
   /**
+   * The client-level cancellation token of the transport, or `undefined` when
+   * it has none or is a caller-supplied {@link ApiClient} that is not an
+   * {@link AbstractApiClient}. It is merged with the per-call signal.
+   *
+   * @returns the client-level abort signal, or undefined
+   */
+  private clientCancellation(): AbortSignal | undefined {
+    return this.apiClient instanceof AbstractApiClient
+      ? this.apiClient.cancellationToken
+      : undefined;
+  }
+
+  /**
    * Returns the credential the client holds for the first of the given scheme
    * names that has one, or `undefined` when it holds none (the operation then
    * uses the client-level authenticator). An operation passes the schemes its
@@ -175,7 +188,7 @@ export abstract class BaseApi {
    *   string return, `binary` for a `format: binary` return, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
-   *   merged with the client-level signal of the {@link Configuration}; its
+   *   merged with the client-level `cancellationToken` of the transport options; its
    *   `timeout` and `maxRetries` replace the transport's for this call; its
    *   `headers` are sent in addition to the operation's own headers
    * @param errorSchemas the typed error schemas of the operation, by status
@@ -248,7 +261,7 @@ export abstract class BaseApi {
    * @param rawBody whether the body is `format: binary` bytes sent unchanged
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
-   *   merged with the client-level signal of the {@link Configuration}; its
+   *   merged with the client-level `cancellationToken` of the transport options; its
    *   `timeout` (which stops at the response headers) and `maxRetries` replace
    *   the transport's for this call; its `headers` are sent in addition to the
    *   operation's own headers
@@ -473,7 +486,7 @@ export abstract class BaseApi {
       decode === null
         ? null
         : (data: string): T => decode(ObjectSerializer.parseJson(data));
-    const signals = [this.config.signal, streamOptions?.signal].filter(
+    const signals = [this.clientCancellation(), streamOptions?.signal].filter(
       (s): s is AbortSignal => s != null,
     );
     const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
@@ -640,7 +653,7 @@ export abstract class BaseApi {
     ];
     /* The client-level signal and the per-call signal are merged: either one
      * cancels the request. */
-    const signals = [this.config.signal, requestOptions?.signal].filter(
+    const signals = [this.clientCancellation(), requestOptions?.signal].filter(
       (s): s is AbortSignal => s != null,
     );
     const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
@@ -716,9 +729,10 @@ export abstract class BaseApi {
 
       /* The client-level signal and the per-call signal are merged: either one
        * cancels the request. */
-      const signals = [this.config.signal, requestOptions?.signal].filter(
-        (s): s is AbortSignal => s != null,
-      );
+      const signals = [
+        this.clientCancellation(),
+        requestOptions?.signal,
+      ].filter((s): s is AbortSignal => s != null);
       const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
       const sendOptions = {
         ...(signal ? { signal } : {}),
@@ -926,7 +940,7 @@ export abstract class BaseApi {
    *   string return, `binary` for a `format: binary` return, `model` otherwise
    * @param operationName the operation name, used in error messages
    * @param requestOptions per-call options: its `signal` cancels this call and is
-   *   merged with the client-level signal of the {@link Configuration}; its
+   *   merged with the client-level `cancellationToken` of the transport options; its
    *   `timeout` and `maxRetries` replace the transport's for this call; its
    *   `headers` are sent in addition to the operation's own headers
    * @param errorSchemas the typed error schemas of the operation, by status

@@ -736,6 +736,12 @@ class _SlowAuth extends _BaseApiAuth {
 /// The ambient scope of the caller: a zone value the tracing hook reads.
 const Symbol _callerSpan = #callerSpan;
 
+/// The cancellation the SDK raises: its own `CancelledException` with the
+/// message `The call was cancelled`, never a network or timeout error.
+final Matcher _cancelled = isA<CancelledException>()
+    .having((e) => e.message, 'message', 'The call was cancelled')
+    .having((e) => e.toString(), 'toString', 'The call was cancelled');
+
 void main() {
   setUpAll(() async {
     await setUpContainers();
@@ -5873,7 +5879,7 @@ void main() {
           await _connections(server, 1);
           cancellation.cancel();
           final error = await outcome;
-          expect(error, isA<http.RequestAbortedException>());
+          expect(error, _cancelled);
           expect(error, isNot(isA<NetworkTimeoutException>()));
           await server.clientGone.timeout(
             const Duration(seconds: 10),
@@ -5898,7 +5904,7 @@ void main() {
               cancellationToken: CancellationToken()..cancel(),
             ),
           );
-          expect(error, isA<http.RequestAbortedException>());
+          expect(error, _cancelled);
           expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
           await Future<void>.delayed(const Duration(milliseconds: 100));
           expect(server.hits, equals(0));
@@ -5932,7 +5938,7 @@ void main() {
           );
           await _connections(server, 1);
           perCall.cancel();
-          expect(await byCall, isA<http.RequestAbortedException>());
+          expect(await byCall, _cancelled);
           expect(clientLevel.isCancelled, isFalse);
 
           final byClient = outcomeOf(
@@ -5944,7 +5950,7 @@ void main() {
           );
           await _connections(server, 2);
           clientLevel.cancel();
-          expect(await byClient, isA<http.RequestAbortedException>());
+          expect(await byClient, _cancelled);
         } finally {
           await server.close();
         }
@@ -5986,7 +5992,7 @@ void main() {
           final stopwatch = Stopwatch()..start();
           cancellation.cancel();
           final error = await outcome;
-          expect(error, isA<http.RequestAbortedException>());
+          expect(error, _cancelled);
           expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
           await tokenEndpoint.clientGone.timeout(
             const Duration(seconds: 10),
@@ -8636,7 +8642,7 @@ void main() {
           final stopwatch = Stopwatch()..start();
           cancellation.cancel();
           final failure = await next;
-          expect(failure, isA<http.RequestAbortedException>());
+          expect(failure, _cancelled);
           expect(failure, isNot(isA<NetworkTimeoutException>()));
           expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));
         } finally {
@@ -9547,7 +9553,7 @@ void main() {
           await _connections(server, 1);
           cancellation.cancel();
           final thrown = await outcome;
-          expect(thrown, isA<http.RequestAbortedException>());
+          expect(thrown, _cancelled);
           expect(thrown, isNot(isA<NetworkTimeoutException>()));
           expect(hook.outcomes, hasLength(1));
           expect(identical(hook.outcomes.single.error, thrown), isTrue);

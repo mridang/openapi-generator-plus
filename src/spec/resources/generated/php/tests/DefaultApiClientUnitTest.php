@@ -7,6 +7,7 @@ namespace PetstoreClient\Test;
 use PetstoreClient\Auth\ApiKeyLocation;
 use PetstoreClient\BodySource;
 use PetstoreClient\ByteStream;
+use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\CancelledException;
 use PetstoreClient\Errors\ApiException;
@@ -3261,7 +3262,8 @@ test('bhv retries 028 cancelling the caller during the retry wait stops the retr
         $token->cancel();
     };
 
-    expect(fn (): mixed => $token->run(
+    expect(fn (): mixed => CancellationScope::run(
+        $token,
         static fn (): mixed => $client->sendWithRetries('GET', 'http://example.com/flaky', static fn (): array => [], null)
     ))->toThrow(CancelledException::class);
     expect($sent)->toBe(1);

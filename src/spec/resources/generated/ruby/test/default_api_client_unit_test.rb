@@ -4201,6 +4201,25 @@ describe 'DefaultApiClientUnit' do
     server&.close
   end
 
+  it 'bhv_streaming_800 cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout' do
+    server = RawServer.serve do |self_server, socket, _hit, _head|
+      RawHttp.one_chunk_then_hold(self_server, socket, 1, '')
+    end
+    token = Petstore::Client::CancellationToken.new
+    options = Petstore::Client::TransportOptions.builder.cancellation_token(token).build
+    response = stream_of(server, '/items/events', Petstore::Client::DefaultApiClient.new(options))
+    _(response.body.read(4)).must_equal 'tick'
+    token.cancel
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    error = assert_raises(Petstore::Client::Errors::CancelledError) { response.body.read(4) }
+    _(error).must_be_instance_of Petstore::Client::Errors::CancelledError
+    _(error.message).must_equal 'The call was cancelled'
+    _(error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutError
+    _(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).must_be :<, 2
+  ensure
+    server&.close
+  end
+
   it 'bhv_streaming_032 a reset or truncation after the headers raises a stream error that is a network error' do
     reset = RawServer.serve do |_self_server, socket, _hit, _head|
       RawHttp.head(socket, 200, 'Transfer-Encoding: chunked')

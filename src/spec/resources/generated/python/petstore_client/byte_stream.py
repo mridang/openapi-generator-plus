@@ -73,7 +73,8 @@ class ByteStream:
 
         Raises:
             ValueError: If the stream was closed.
-            RuntimeError: If the client was closed, which cancels the stream.
+            RuntimeError: If the client was closed, which cancels the stream, or the
+                call was cancelled while the body was open (``The call was cancelled``).
             NetworkTimeoutException: If the body stayed silent longer than the idle timeout.
             StreamException: If the connection broke, or the body ended before its declared length.
         """

@@ -161,6 +161,12 @@ class _PendingClient extends http.BaseClient {
 Future<RawServer> _silentServer() =>
     RawServer.serve((self, socket, hit, head) => self.awaitRelease());
 
+/// The cancellation the SDK raises: its own `CancelledException` with the
+/// message `The call was cancelled`, never a network or timeout error.
+final Matcher _cancelled = isA<CancelledException>()
+    .having((e) => e.message, 'message', 'The call was cancelled')
+    .having((e) => e.toString(), 'toString', 'The call was cancelled');
+
 void main() {
   group('DefaultApiClientUnit', () {
     test(
@@ -6393,7 +6399,7 @@ void main() {
           }
           cancellation.cancel();
           final error = await outcome;
-          expect(error, isA<http.RequestAbortedException>());
+          expect(error, _cancelled);
           expect(error, isNot(isA<NetworkTimeoutException>()));
           expect(error, isNot(isA<NetworkException>()));
         } finally {
@@ -6425,7 +6431,7 @@ void main() {
                 cancellationToken: CancellationToken()..cancel(),
               )
               .then<Object?>((_) => null, onError: (Object e) => e);
-          expect(error, isA<http.RequestAbortedException>());
+          expect(error, _cancelled);
           await Future<void>.delayed(const Duration(milliseconds: 100));
           expect(hits, equals(0));
         } finally {
@@ -6474,7 +6480,7 @@ void main() {
             reason: 'the request is not aborted before the call is cancelled',
           );
           cancellation.cancel();
-          expect(await outcome, isA<http.RequestAbortedException>());
+          expect(await outcome, _cancelled);
           expect(fired, isTrue);
           await server.clientGone.timeout(
             const Duration(seconds: 10),
@@ -6510,7 +6516,7 @@ void main() {
           final stopwatch = Stopwatch()..start();
           cancellation.cancel();
           final error = await outcome;
-          expect(error, isA<http.RequestAbortedException>());
+          expect(error, _cancelled);
           expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
           await server.clientGone.timeout(
             const Duration(seconds: 10),
@@ -6552,7 +6558,7 @@ void main() {
     );
 
     test(
-      'bhv misc 262 cancelling pending requests on the underlying HTTP client surfaces the cancellation unwrapped',
+      'bhv misc 262 cancelling pending requests on the underlying HTTP client surfaces the cancellation to the caller without wrapping it',
       () async {
         final transport = _PendingClient();
         final client = DefaultApiClient(
@@ -6568,8 +6574,12 @@ void main() {
           await transport.sent;
           transport.cancelPending();
           final error = await outcome;
-          expect(error, isA<http.RequestAbortedException>());
+          expect(error, _cancelled);
           expect(error, isNot(isA<NetworkException>()));
+          expect(
+            (error! as CancelledException).cause,
+            isA<http.RequestAbortedException>(),
+          );
         } finally {
           client.close();
         }
@@ -6993,6 +7003,48 @@ void main() {
             onTimeout: () => fail('cancelling did not drop the connection'),
           );
         } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv streaming 800 cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout',
+      () async {
+        final server = await RawServer.serve((self, socket, hit, head) async {
+          await rawHead(socket, 200, ['Transfer-Encoding: chunked']);
+          await rawChunk(socket, 'ab');
+          await self.awaitRelease();
+        });
+        final cancellation = CancellationToken();
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .maxRetries(0)
+              .idleTimeout(60000)
+              .cancellationToken(cancellation)
+              .build(),
+        );
+        try {
+          final stream = wrap(
+            await open(server, '/items/blob', client: client),
+          );
+          final reader = StreamIterator(stream);
+          expect(utf8.decode(await take(reader, 2)), equals('ab'));
+          final clock = Stopwatch()..start();
+          cancellation.cancel();
+          final error = await reader.moveNext().then<Object?>(
+            (_) => null,
+            onError: (Object e) => e,
+          );
+          expect(error, _cancelled);
+          expect(error, isNot(isA<NetworkTimeoutException>()));
+          expect(clock.elapsed, lessThan(const Duration(seconds: 1)));
+          await server.clientGone.timeout(
+            const Duration(seconds: 10),
+            onTimeout: () => fail('cancelling did not drop the connection'),
+          );
+        } finally {
+          client.close();
           await server.close();
         }
       },

@@ -5191,6 +5191,8 @@ async fn test_bhv_transport_083_the_client_level_token_aborts_a_request_already_
     );
     assert!(err.downcast_ref::<NetworkTimeoutError>().is_none());
     assert_eq!("The call was cancelled", err.to_string());
+    /* Yield so the runtime can close the connection before the blocking wait. */
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
     assert!(
         closed
             .recv_timeout(std::time::Duration::from_secs(5))
@@ -5234,6 +5236,8 @@ async fn test_bhv_misc_153_a_token_on_the_client_or_on_the_call_cancels_the_same
             err
         );
         assert_eq!(1, accepted.load(std::sync::atomic::Ordering::SeqCst));
+        /* Yield so the runtime can close the connection before the blocking wait. */
+        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
         assert!(
             closed
                 .recv_timeout(std::time::Duration::from_secs(5))
@@ -5789,6 +5793,48 @@ async fn test_bhv_streaming_031_closing_a_live_endless_stream_returns_promptly_a
     assert!(
         started.elapsed() < std::time::Duration::from_secs(2),
         "close aborted the connection instead of waiting for the endless body"
+    );
+}
+
+#[tokio::test]
+async fn test_bhv_streaming_800_cancelling_the_client_level_cancellation_token_while_a_streamed_body_is_open_aborts_the_next_read_with_the_cancellation_error_never_a_timeout(
+) {
+    let server = RawServer::serve(RawServer::one_chunk_then_hold);
+    let token = CancellationToken::new();
+    let transport = TransportOptionsBuilder::new()
+        .cancellation_token(Some(token.clone()))
+        .build()
+        .expect("valid options");
+    let client = DefaultApiClient::new(Some(transport));
+
+    let mut stream = byte_stream_of(open_stream(&client, &server.url("/items/events")).await);
+    assert_eq!(
+        b"tick",
+        stream
+            .next()
+            .await
+            .expect("a chunk")
+            .expect("no failure")
+            .as_ref()
+    );
+    token.cancel();
+
+    let started = std::time::Instant::now();
+    let err = stream
+        .next()
+        .await
+        .expect("a read result")
+        .expect_err("the read was cancelled");
+    assert!(
+        err.downcast_ref::<CancelledError>().is_some(),
+        "got: {}",
+        err
+    );
+    assert!(err.downcast_ref::<NetworkTimeoutError>().is_none());
+    assert_eq!("The call was cancelled", err.to_string());
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(2),
+        "the read ended by the cancellation and not by the idle timeout"
     );
 }
 

@@ -18,7 +18,10 @@ defmodule PetstoreClient.StreamBody do
   and the client's `close/1` abort the connection from outside. The owner
   stops when the body is closed, when the client is closed (it keeps answering
   reads with the closed-client error until then) and when the process that
-  opened it exits, which releases the connection.
+  opened it exits, which releases the connection. A cancellation token of the
+  call (its own or the client's) covers the body for its whole life: once it is
+  cancelled, the connection is aborted and the next read answers
+  `#{inspect(PetstoreClient.Errors.CancelledError)}`.
 
   A body that arrives encoded with gzip or deflate is decoded as it arrives. The
   whole module is an internal detail of the transport; a custom transport
@@ -289,6 +292,7 @@ defmodule PetstoreClient.StreamBody do
       idle: spec.idle_timeout,
       monitor: monitor,
       owners: spec.owners,
+      tokens: Map.get(spec, :cancellation_token, []),
       terminal: nil
     }
   end
@@ -337,7 +341,15 @@ defmodule PetstoreClient.StreamBody do
     end
   end
 
-  defp read_request(%{terminal: nil} = state, ref, from), do: await(state, ref, from)
+  # A read of a body whose call was cancelled (through its own token or the
+  # client's) aborts the connection and answers the cancellation error.
+  defp read_request(%{terminal: nil} = state, ref, from) do
+    if PetstoreClient.CancellationToken.any_cancelled?(state.tokens) do
+      cancelled(state, ref, from)
+    else
+      await(state, ref, from)
+    end
+  end
 
   defp read_request(%{terminal: terminal} = state, ref, from) do
     send(from, {ref, terminal})
@@ -346,10 +358,16 @@ defmodule PetstoreClient.StreamBody do
 
   # Waits for the next piece of a body that is still arriving, for at most the
   # idle timeout, while still listening for a close, a cancel and the end of
-  # the process that opened the body.
+  # the process that opened the body. With a cancellation token it wakes every
+  # 10 ms to look at the tokens, so a cancel ends a read that is waiting.
   defp await(%{mode: :buffered} = state, ref, from), do: deliver_buffered(state, ref, from)
 
   defp await(state, ref, from) do
+    idle_at = if state.idle, do: System.monotonic_time(:millisecond) + state.idle
+    await_wire(state, ref, from, idle_at)
+  end
+
+  defp await_wire(state, ref, from, idle_at) do
     async_ref = state.response.body.ref
     monitor = state.monitor
 
@@ -369,11 +387,32 @@ defmodule PetstoreClient.StreamBody do
       {:DOWN, ^monitor, :process, _pid, _reason} ->
         stop(state, nil)
     after
-      state.idle || :infinity ->
+      wire_wait(idle_at, state.tokens) -> wire_waited(state, ref, from, idle_at)
+    end
+  end
+
+  defp wire_wait(idle_at, []), do: remaining(idle_at)
+  defp wire_wait(idle_at, _tokens), do: min(10, remaining(idle_at))
+
+  defp wire_waited(state, ref, from, idle_at) do
+    cond do
+      PetstoreClient.CancellationToken.any_cancelled?(state.tokens) ->
+        cancelled(state, ref, from)
+
+      idle_at == nil or System.monotonic_time(:millisecond) < idle_at ->
+        await_wire(state, ref, from, idle_at)
+
+      true ->
         state = finish(state, {:error, idle_error(state)})
         send(from, {ref, state.terminal})
         serve(state)
     end
+  end
+
+  defp cancelled(state, ref, from) do
+    state = finish(state, {:error, PetstoreClient.Errors.CancelledError.exception([])})
+    send(from, {ref, state.terminal})
+    serve(state)
   end
 
   defp deliver_buffered(%{pending: [chunk | rest]} = state, ref, from) do

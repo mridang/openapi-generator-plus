@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Test;
 
 use PetstoreClient\ApiHttpResponse;
+use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\CancelledException;
 use PetstoreClient\DefaultApiClient;
@@ -1200,12 +1201,12 @@ test('bhv auth 013 cancelling a call stops the token request it started without 
         PHP);
     $manager = cancellableTokenManager();
     $token = new CancellationToken();
-    $token->cancelAfter(300);
+    CancellationScope::cancelAfter($token, 300);
     $started = microtime(true);
     $caught = null;
 
     try {
-        $token->run(static fn (): string => $manager->getAccessToken($server->url('/token'), ['grant_type' => 'client_credentials']));
+        CancellationScope::run($token, static fn (): string => $manager->getAccessToken($server->url('/token'), ['grant_type' => 'client_credentials']));
     } catch (\Throwable $e) {
         $caught = $e;
     }
@@ -1229,11 +1230,11 @@ test('bhv auth 027 a cancelled token refresh is rethrown and the original grant 
     $manager = cancellableTokenManager();
     $manager->getAccessToken($server->url('/token'), ['grant_type' => 'password']);
     $token = new CancellationToken();
-    $token->cancelAfter(300);
+    CancellationScope::cancelAfter($token, 300);
     $caught = null;
 
     try {
-        $token->run(static fn (): string => $manager->getAccessToken($server->url('/token'), ['grant_type' => 'password']));
+        CancellationScope::run($token, static fn (): string => $manager->getAccessToken($server->url('/token'), ['grant_type' => 'password']));
     } catch (\Throwable $e) {
         $caught = $e;
     }

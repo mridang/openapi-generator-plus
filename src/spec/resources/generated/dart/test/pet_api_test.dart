@@ -9,7 +9,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:http/http.dart' show RequestAbortedException;
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 
@@ -144,6 +143,12 @@ Future<String> _classify(Future<Object?> Function() call) async {
   }
 }
 
+/// The cancellation the SDK raises: its own `CancelledException` with the
+/// message `The call was cancelled`, never a network or timeout error.
+final Matcher _cancelled = isA<CancelledException>()
+    .having((e) => e.message, 'message', 'The call was cancelled')
+    .having((e) => e.toString(), 'toString', 'The call was cancelled');
+
 void main() {
   setUpAll(() async {
     await setUpContainers();
@@ -266,7 +271,7 @@ void main() {
                 ),
               )
               .then<Object?>((_) => null, onError: (Object e) => e);
-          expect(error, isA<RequestAbortedException>());
+          expect(error, _cancelled);
           expect(error, isNot(isA<NetworkTimeoutException>()));
           expect(hits, equals(0));
         } finally {

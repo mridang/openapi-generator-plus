@@ -643,11 +643,13 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 				"", refusedResponseHeaders(resp.Header), nil, err,
 			)
 		}
-		if errors.Is(callCtx.Err(), context.Canceled) {
-			return nil, c.cancellationError()
-		}
+		/* The headers deadline cancels the request context, which also ends the
+		 * merge with the client-level context, so it is checked first. */
 		if headersTimedOut.Load() {
 			return nil, errors_pkg.NewNetworkTimeoutError("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
+		}
+		if errors.Is(callCtx.Err(), context.Canceled) {
+			return nil, c.cancellationError()
 		}
 		return nil, newTransportError(fmt.Sprintf("request failed: %s", redactedTransportMessage(err)), err)
 	}

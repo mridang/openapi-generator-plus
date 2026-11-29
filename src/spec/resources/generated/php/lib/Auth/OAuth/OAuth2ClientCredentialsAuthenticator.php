@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Auth\OAuth;
 
 use PetstoreClient\ApiClient;
+use PetstoreClient\CancellationToken;
 use PetstoreClient\Auth\BaseAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
 
@@ -113,7 +114,7 @@ class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator implements 
      *
      * @return array<string, string> the authorization headers
      */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         $params = ['grant_type' => 'client_credentials'];
         $extraHeaders = [];

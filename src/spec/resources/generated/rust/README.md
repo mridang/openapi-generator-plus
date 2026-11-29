@@ -113,7 +113,9 @@ by wrapping it in `tokio::time::timeout` or `tokio::select!`. A
 `CancellationToken` (re-exported from tokio-util) set with
 `TransportOptionsBuilder::cancellation_token` cancels every call of the client:
 a call in flight fails with `CancelledError` ("The call was cancelled") and a
-call that starts after the cancel sends nothing. To bound how long a call can take
+call that starts after the cancel sends nothing. It covers a streamed body for
+its whole life: cancelling it while the body is open aborts the connection, and
+the next read raises the same error. To bound how long a call can take
 without that, set the request timeout on `TransportOptions`; a call that
 exceeds it fails with `NetworkTimeoutError`. Cancellation is never reported as
 `NetworkTimeoutError`.

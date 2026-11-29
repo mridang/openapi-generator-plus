@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth;
 
+use PetstoreClient\CancellationToken;
+
 /**
  * Authenticator for HTTP Basic authentication.
  */
@@ -75,7 +77,7 @@ class BasicAuthenticator extends BaseAuthenticator
     }
 
     /** @return array<string, string> */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         $authHeader = 'Basic ' . base64_encode($this->username . ':' . $this->password);
         return ['Authorization' => $authHeader];

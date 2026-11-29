@@ -13,6 +13,7 @@ import 'package:http/http.dart' show RequestAbortedException;
 import '../../api_client.dart';
 import '../../api_http_response.dart';
 import '../../cancellation_token.dart';
+import '../../errors/cancelled_exception.dart';
 import '../../errors/oauth2_server_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
 import '../../value_serializer.dart';
@@ -99,7 +100,7 @@ class OAuth2TokenManager {
   ///
   /// [cancellationToken] is the token of the call that needs the access token.
   /// Cancelling it aborts the token request that call started and raises
-  /// `package:http`'s [RequestAbortedException]; a cancelled refresh grant is
+  /// [CancelledException]; a cancelled refresh grant is
   /// rethrown and the original grant is not run after it. A caller that joined
   /// a request another call started stops waiting when its own token is
   /// cancelled, and starts its own request when only the other call was.
@@ -111,8 +112,7 @@ class OAuth2TokenManager {
     CancellationToken? cancellationToken,
   ]) async {
     _throwIfStopped();
-    final target = Uri.tryParse(refreshUrl ?? tokenUrl);
-    throwIfCancelled([cancellationToken], target);
+    throwIfCancelled([cancellationToken]);
     while (true) {
       if (_accessToken.isNotEmpty &&
           (_tokenExpiry == null || DateTime.now().isBefore(_tokenExpiry!))) {
@@ -124,8 +124,8 @@ class OAuth2TokenManager {
         break;
       }
       try {
-        return await raceCancellation(existing, [cancellationToken], target);
-      } on RequestAbortedException {
+        return await raceCancellation(existing, [cancellationToken]);
+      } on CancelledException {
         if (cancellationToken != null && cancellationToken.isCancelled) {
           rethrow;
         }
@@ -184,7 +184,7 @@ class OAuth2TokenManager {
         if (_accessToken.isNotEmpty) {
           return _accessToken;
         }
-      } on RequestAbortedException {
+      } on CancelledException {
         /* A cancelled refresh is the caller's cancellation: it is rethrown and
          * the original grant is not run in its place. */
         rethrow;
@@ -330,15 +330,22 @@ class OAuth2TokenManager {
       ...extraHeaders,
     };
 
-    final response = await client.sendRequest(
-      'POST',
-      tokenUrl,
-      headers,
-      bodyBytes,
-      noRedirect: true,
-      noDefaultHeaders: true,
-      cancellationToken: cancellationToken,
-    );
+    final ApiHttpResponse response;
+    try {
+      response = await client.sendRequest(
+        'POST',
+        tokenUrl,
+        headers,
+        bodyBytes,
+        noRedirect: true,
+        noDefaultHeaders: true,
+        cancellationToken: cancellationToken,
+      );
+    } on RequestAbortedException catch (e) {
+      /* A transport that aborted the token request reports the cancellation:
+       * it is the SDK's cancellation, with the abort as its cause. */
+      throw CancelledException(cause: e);
+    }
 
     /* Gap 3.2: refuse ANY 3xx on OAuth2 token POSTs (RFC 6749 §3.2 forbids
      * redirects at the token endpoint). The transport layer normally

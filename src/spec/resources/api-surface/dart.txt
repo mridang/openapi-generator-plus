@@ -254,6 +254,10 @@ CancellationToken::Future<void> get whenCancelled
 CancellationToken::String toString()
 CancellationToken::bool get isCancelled
 CancellationToken::void cancel()
+CancelledException::CancelledException({Object? cause})
+CancelledException::String get message
+CancelledException::String toString()
+CancelledException::final Object? cause
 Car::Car copyWith({String? vehicleType, String? plate, int? doorCount})
 Car::Car({String vehicleType = 'car', required String plate, required int doorCount})
 Car::Car.fromJson(Map<String, dynamic> json)
@@ -2506,6 +2510,7 @@ export Decimal from package:decimal/decimal.dart
 final class BodySource
 final class ByteStream extends Stream<List<int>>
 final class CancellationToken
+final class CancelledException implements Exception
 final class JsonLinesStream<T> extends Stream<T>
 final class Page<T, C>
 final class Paginator<T, C>
