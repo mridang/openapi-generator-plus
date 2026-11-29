@@ -35,6 +35,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      */
     protected const array DATE_PROPERTIES = [
         'since',
+        'dates',
     ];
 
     /**

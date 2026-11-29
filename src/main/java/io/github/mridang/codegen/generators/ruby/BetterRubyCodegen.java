@@ -1216,13 +1216,13 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     /** A {@code Date}, as {@code ObjectSerializer} decodes a {@code date}. */
     @Override
     protected String formatDateDefault(final java.time.LocalDate date) {
-        return "Date.iso8601('" + date + "')";
+        return "Date.iso8601('" + date + "').freeze";
     }
 
     /** A {@code Time}, as {@code ObjectSerializer} decodes a {@code date-time}. */
     @Override
     protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "Time.iso8601('" + wireDateTime(dateTime) + "')";
+        return "Time.iso8601('" + wireDateTime(dateTime) + "').freeze";
     }
 
     /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */

@@ -2717,10 +2717,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
              * 64-bit, so the 32-bit bound is not a type check the language makes. */
             modelMap.put("hasInt32Vars", model.vars.stream().anyMatch(
                     var -> var.isInteger && !var.isContainer && !var.isEnum && !var.isEnumRef));
-            /* A scalar `format: date` property is a \DateTime like a date-time, so the
-             * serializer is told which ones carry a calendar day only (YYYY-MM-DD). */
+            /* A `format: date` property, or an array of them, is a \DateTime like a
+             * date-time, so the serializer is told which ones carry a calendar day only
+             * (YYYY-MM-DD). */
             modelMap.put("hasDateVars", model.vars.stream().anyMatch(
-                    var -> var.isDate && !var.isContainer));
+                    var -> (var.isDate && !var.isContainer)
+                            || (var.isArray && var.items != null && var.items.isDate)));
             addCopyArguments(model);
             modelMap.put("hasPasswordVars", model.vars.stream().anyMatch(
                     var -> var.isPassword));

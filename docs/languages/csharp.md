@@ -187,7 +187,6 @@ The generated test suite round-trips every model in the specification (D220). Ea
 ## Known limits
 
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
-- An array or object `default` is applied when the key is absent only when its elements are strings, numbers or booleans (D225); a default whose elements are enums, dates or models is left out and the property starts unset.
 - Native AOT is not supported, because the serialization layer relies on reflection and custom converters.
 - A request body and a JSON, text or form response body are read and sent whole. A binary response, a JSON Lines response and a server-sent events response are streams, and a raw binary request body is a `BodySource` that is sent as it is read; a multipart body is buffered.
 - A multipart request body keeps the subtype the spec declares (`multipart/mixed`) with a generated boundary; a declared value that is not a plain `multipart/<token>` is sent as `multipart/form-data`.

@@ -582,6 +582,11 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
         '{{baseName}}',
 {{/isDate}}
 {{/isContainer}}
+{{#isArray}}
+{{#items.isDate}}
+        '{{baseName}}',
+{{/items.isDate}}
+{{/isArray}}
 {{/vars}}
     ];
 

@@ -179,10 +179,10 @@ module Petstore::Client
       attribute :enabled, Types::Any.optional.meta(omittable: true).default(true)
       attribute :tags, Types::Any.optional.meta(omittable: true).default(['alpha', 'beta'].freeze)
       attribute :limits, Types::Any.optional.meta(omittable: true).default({ 'low' => 1, 'high' => 9 }.freeze)
-      attribute :since, Types::Any.optional.meta(omittable: true).default(Date.iso8601('2024-01-02'))
+      attribute :since, Types::Any.optional.meta(omittable: true).default(Date.iso8601('2024-01-02').freeze)
       attribute :swatches, Types::Any.optional.meta(omittable: true).default([Swatch::RED, Swatch::BLUE].freeze)
-      attribute :dates, Types::Any.optional.meta(omittable: true).default([Date.iso8601('2024-01-02'), Date.iso8601('2024-03-04')].freeze)
-      attribute :stamps, Types::Any.optional.meta(omittable: true).default([Time.iso8601('2024-01-02T03:04:05.000+00:00')].freeze)
+      attribute :dates, Types::Any.optional.meta(omittable: true).default([Date.iso8601('2024-01-02').freeze, Date.iso8601('2024-03-04').freeze].freeze)
+      attribute :stamps, Types::Any.optional.meta(omittable: true).default([Time.iso8601('2024-01-02T03:04:05.000+00:00').freeze].freeze)
       attribute :categories, Types::Any.optional.meta(omittable: true).default([Category.new(id: 1, name: 'first')].freeze)
     end
   end
