@@ -1226,6 +1226,54 @@ class PetApiTest {
     }
 
     @Test
+    void bhvOperations850UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange() throws Exception {
+        // uploadPetScan declares its request body under image/* and its
+        // response under */* (D216): the caller picks the concrete type inside
+        // the range, application/octet-stream is sent when it picks none, the
+        // Accept header is the declared */*, the bytes go out and come back
+        // verbatim, and a type outside the range or a range itself is refused.
+        java.util.List<String> contentTypes = new java.util.concurrent.CopyOnWriteArrayList<>();
+        java.util.List<String> accepts = new java.util.concurrent.CopyOnWriteArrayList<>();
+        java.util.List<byte[]> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+        server.createContext("/", exchange -> {
+            contentTypes.add(String.valueOf(exchange.getRequestHeaders().getFirst("Content-Type")));
+            accepts.add(String.valueOf(exchange.getRequestHeaders().getFirst("Accept")));
+            bodies.add(exchange.getRequestBody().readAllBytes());
+            byte[] scan = "processed-scan".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "image/png");
+            exchange.sendResponseHeaders(200, scan.length);
+            exchange.getResponseBody().write(scan);
+            exchange.getResponseBody().close();
+        });
+        server.start();
+        try {
+            PetApi scanApi = new PetApi(new DefaultApiClient(), Configuration.builder()
+                    .baseUrl("http://localhost:" + server.getAddress().getPort()).build());
+            byte[] payload = new byte[] {0x52, 0x49, 0x46, 0x46};
+
+            try (ByteStream scan = scanApi.uploadPetScan(1L, BodySource.of(payload), null, "image/webp")) {
+                assertThat(new String(scan.readAllBytes(), StandardCharsets.UTF_8)).isEqualTo("processed-scan");
+            }
+            try (ByteStream scan = scanApi.uploadPetScan(1L, BodySource.of(payload))) {
+                assertThat(new String(scan.readAllBytes(), StandardCharsets.UTF_8)).isEqualTo("processed-scan");
+            }
+            for (String refused : java.util.List.of("text/plain", "image/*")) {
+                assertThatThrownBy(() -> scanApi.uploadPetScan(1L, BodySource.of(payload), null, refused))
+                        .isExactlyInstanceOf(IllegalArgumentException.class)
+                        .hasMessage("Unsupported request content-type '" + refused
+                                + "' for uploadPetScan; declared types are [image/*]");
+            }
+
+            assertThat(contentTypes).containsExactly("image/webp", "application/octet-stream");
+            assertThat(accepts).containsExactly("*/*", "*/*");
+            assertThat(bodies.get(0)).isEqualTo(payload);
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void bhvOperations072SetPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector() throws Exception {
         // A format:binary body is never routed through the JSON serializer:
         // the application/json selector only changes the Content-Type.

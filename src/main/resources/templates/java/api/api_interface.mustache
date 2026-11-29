@@ -169,7 +169,7 @@ public interface {{classname}}Interface {
      * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Overload that selects the request content-type among the types this
-     * operation declares ({{#consumes}}{@code {{{mediaType}}}}{{^-last}}, {{/-last}}{{/consumes}}).
+     * operation declares ({{#consumes}}{@code {{{mediaTypeDoc}}}}{{^-last}}, {{/-last}}{{/consumes}}).
      * The selected value is sent as the {@code Content-Type} request header.
      * Passing {@code null} defaults to the first declared type, matching the
      * overload without a selector.
@@ -193,7 +193,7 @@ public interface {{classname}}Interface {
      * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
      *
      * <p>Overload that selects the request content-type among the types this
-     * operation declares ({{#consumes}}{@code {{{mediaType}}}}{{^-last}}, {{/-last}}{{/consumes}}).
+     * operation declares ({{#consumes}}{@code {{{mediaTypeDoc}}}}{{^-last}}, {{/-last}}{{/consumes}}).
      * The selected value is sent as the {@code Content-Type} request header.
      * Passing {@code null} defaults to the first declared type.
      *

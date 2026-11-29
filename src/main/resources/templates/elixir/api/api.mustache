@@ -206,7 +206,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.op.signatureArgsNoServer}}{{#isOptions}}
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.op.hasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.op.hasOptionsParam}}.
   {{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}
-    * `opts` - Keyword list.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#consumes.1}} Supports `:content_type` (select the request content-type among the declared types {{#consumes}}`{{mediaType}}`{{^-last}}, {{/-last}}{{/consumes}}; defaults to `{{vendorExtensions.op.effectiveConsumes}}`).{{/consumes.1}}
+    * `opts` - Keyword list.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.op.hasMultipleConsumes}} Supports `:content_type` (select the request content-type among the declared types {{#consumes}}`{{mediaType}}`{{^-last}}, {{/-last}}{{/consumes}}; defaults to `{{vendorExtensions.op.effectiveConsumes}}`).{{/vendorExtensions.op.hasMultipleConsumes}}
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `{{moduleName}}.CancellationToken`: cancelling it cancels this call, which returns `{:error, %{{moduleName}}.Errors.CancelledError{}}`.
 {{#vendorExtensions.op.hasOperationExamples}}
@@ -329,7 +329,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#consumes.1}}, :content_type{{/consumes.1}}])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.op.hasMultipleConsumes}}, :content_type{{/vendorExtensions.op.hasMultipleConsumes}}])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
@@ -602,7 +602,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     request_body = nil
 {{/bodyParam}}
 {{/hasFormParams}}
-{{#consumes.1}}
+{{#vendorExtensions.op.hasMultipleConsumes}}
     # multiple-declared-consumes: this operation declares more than one request
     # content-type ({{#consumes}}{{mediaType}}{{^-last}}, {{/-last}}{{/consumes}}). The caller MAY select among the declared
     # types via the optional `:content_type` key in `opts`; when omitted it
@@ -617,7 +617,24 @@ defmodule {{moduleName}}.Api.{{classname}} do
           "{{vendorExtensions.op.effectiveConsumes}}"
 
         selected ->
+{{^vendorExtensions.op.hasMediaRangeConsumes}}
           if selected in declared_content_types do
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{#vendorExtensions.op.hasMediaRangeConsumes}}
+          # D216: a concrete type inside a declared media range is accepted; a
+          # range itself is never sent as a Content-Type.
+          chosen = selected |> String.split(";", parts: 2) |> hd() |> String.trim() |> String.downcase()
+
+          chosen_concrete =
+            length(String.split(chosen, "/")) == 2 and not String.starts_with?(chosen, "/") and
+              not String.ends_with?(chosen, "/") and not String.contains?(chosen, ["*", " "])
+
+          in_declared_range =
+            chosen_concrete and Enum.any?([{{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}], &String.starts_with?(chosen, &1))
+
+          if not String.contains?(selected, "*") and
+               (selected in declared_content_types or in_declared_range) do
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
             selected
           else
             raise ArgumentError,
@@ -650,7 +667,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       end
 
 {{/hasFormParams}}
-{{/consumes.1}}
+{{/vendorExtensions.op.hasMultipleConsumes}}
 {{#vendorExtensions.op.pagination.isUrlPaged}}
     {path, query_params} = if page_url, do: {page_url, []}, else: {path, query_params}
     # A page URL from a Link header or the body is used as given: the raw query is not appended again.
@@ -660,7 +677,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.Api.BaseApi.invoke_api_for_result(
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
       [{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
-      {{#consumes.1}}content_type{{/consumes.1}}{{^consumes.1}}"{{vendorExtensions.op.effectiveConsumes}}"{{/consumes.1}},
+      {{#vendorExtensions.op.hasMultipleConsumes}}content_type{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.op.hasMultipleConsumes}},
       {{#vendorExtensions.op.streamsAny}}nil{{/vendorExtensions.op.streamsAny}}{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.op.hasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.op.successResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^isLast}}, {{/isLast}}{{/vendorExtensions.op.successResponses}}]}{{/vendorExtensions.op.hasMultiple2xx}}{{^vendorExtensions.op.hasMultiple2xx}}{{#returnType}}"{{{.}}}"{{/returnType}}{{^returnType}}nil{{/returnType}}{{/vendorExtensions.op.hasMultiple2xx}}{{/vendorExtensions.op.streamsAny}},
       auth,
       Keyword.put(call, :operation, {"{{#lambda.elixirString}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"}),
@@ -830,7 +847,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.op.signatureArgsNoServer}}{{#isOptions}}
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.op.hasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.op.hasOptionsParam}}.
   {{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.op.streamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.op.streamsSse}}, `:max_event_bytes`.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#consumes.1}} Supports `:content_type`.{{/consumes.1}}
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.op.streamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.op.streamsSse}}, `:max_event_bytes`.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.op.hasMultipleConsumes}} Supports `:content_type`.{{/vendorExtensions.op.hasMultipleConsumes}}
 {{#vendorExtensions.op.hasOperationExamples}}
 
 {{/vendorExtensions.op.hasOperationExamples}}
@@ -866,7 +883,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   @impl true
   def {{operationId}}_stream(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts \\ []) do
     _ =
-      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.op.streamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.op.streamsSse}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#consumes.1}}, :content_type{{/consumes.1}}])
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.op.streamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.op.streamsSse}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.op.hasMultipleConsumes}}, :content_type{{/vendorExtensions.op.hasMultipleConsumes}}])
 
 {{#vendorExtensions.op.streamsSse}}
     {{moduleName}}.SseStream.open(

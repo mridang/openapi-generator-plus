@@ -454,8 +454,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         }
                     }
                     addSchemeLiterals(op);
-                    final boolean hasMultipleConsumes =
-                            op.consumes != null && op.consumes.size() > 1;
+                    final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put(
                             "hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);

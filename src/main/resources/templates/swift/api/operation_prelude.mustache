@@ -324,7 +324,7 @@
 {{/formParams}}
 {{/hasFormParams}}
 
-{{#consumes}}{{#-last}}{{^-first}}
+{{#vendorExtensions.op.hasMultipleConsumes}}
         /* This operation declares more than one request content-type. The
          * optional `requestContentType` selector lets the caller pick one of
          * the declared types; a nil value defaults to the first declared type.
@@ -334,7 +334,20 @@
         let declaredRequestContentTypes = [{{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}}]
         let effectiveRequestContentType: String
         if let requestContentType {
+{{^vendorExtensions.op.hasMediaRangeConsumes}}
             guard declaredRequestContentTypes.contains(requestContentType) else {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{#vendorExtensions.op.hasMediaRangeConsumes}}
+            /* D216: a concrete type inside a declared media range is accepted; a
+             * range itself is never sent as a Content-Type. */
+            let chosen = (requestContentType.split(separator: ";", maxSplits: 1).first.map(String.init) ?? "")
+                .trimmingCharacters(in: .whitespaces).lowercased()
+            let chosenConcrete = chosen.filter { $0 == "/" }.count == 1 && !chosen.hasPrefix("/")
+                && !chosen.hasSuffix("/") && !chosen.contains("*") && !chosen.contains(" ")
+            let inDeclaredRange = chosenConcrete && [{{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}].contains { chosen.hasPrefix($0) }
+            guard !requestContentType.contains("*"),
+                  declaredRequestContentTypes.contains(requestContentType) || inDeclaredRange else {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
                 throw ConfigurationError.invalidArgument(
                     "Unsupported request content-type '\(requestContentType)' for {{operationId}}; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]")
             }
@@ -342,7 +355,7 @@
         } else {
             effectiveRequestContentType = "{{vendorExtensions.op.effectiveConsumes}}"
         }
-{{/-first}}{{/-last}}{{/consumes}}
+{{/vendorExtensions.op.hasMultipleConsumes}}
 {{#hasFormParams}}
 {{#vendorExtensions.op.hasMultipleConsumes}}
         /* This operation accepts multipart/form-data alongside a raw binary
@@ -376,7 +389,7 @@
             headerParams: headerParams,
             body: requestBody,
             accepts: [{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
-            contentType: {{#consumes}}{{#-last}}{{^-first}}effectiveRequestContentType{{/-first}}{{#-first}}"{{vendorExtensions.op.effectiveConsumes}}"{{/-first}}{{/-last}}{{/consumes}}{{^consumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/consumes}},
+            contentType: {{#vendorExtensions.op.hasMultipleConsumes}}effectiveRequestContentType{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.op.hasMultipleConsumes}},
             returnType: "{{#returnType}}{{{.}}}{{/returnType}}",
             auth: {{#vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.hasAllOfGroup}}requirementAuthenticator([{{#vendorExtensions.op.securityAlternatives}}[{{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.op.securityAlternatives}}]){{/vendorExtensions.op.hasAllOfGroup}}{{^vendorExtensions.op.hasAllOfGroup}}schemeAuthenticator([{{#vendorExtensions.op.securitySchemeOrder}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.securitySchemeOrder}}]){{/vendorExtensions.op.hasAllOfGroup}}{{/vendorExtensions.op.hasSecuritySchemes}}{{^vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.securityNone}}BaseApi.noAuthSentinel{{/vendorExtensions.op.securityNone}}{{^vendorExtensions.op.securityNone}}nil{{/vendorExtensions.op.securityNone}}{{/vendorExtensions.op.hasSecuritySchemes}},
             operation: "{{classname}}.{{operationId}}",

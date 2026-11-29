@@ -50,7 +50,7 @@ interface {{classname}}Interface {
 {{#isDeprecated}}
     @Deprecated("This operation is deprecated.")
 {{/isDeprecated}}
-    suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType: String? = null{{/-first}}{{/-last}}{{/consumes}}, streamOptions: StreamOptions? = null): {{{returnType}}}
+    suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.op.hasMultipleConsumes}}, streamOptions: StreamOptions? = null): {{{returnType}}}
 {{/vendorExtensions.op.streamOnly}}
 {{^vendorExtensions.op.streamOnly}}
 {{#servers}}{{#-first}}
@@ -59,16 +59,16 @@ interface {{classname}}Interface {
 {{#isDeprecated}}
     @Deprecated("This operation is deprecated.")
 {{/isDeprecated}}
-    suspend fun {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgsNoServer}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType: String? = null{{/-first}}{{/-last}}{{/consumes}}): {{{returnType}}}{{^returnType}}Unit{{/returnType}} {
-        {{#returnType}}return {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, server = null{{#consumes}}{{#-last}}{{^-first}}, requestContentType = requestContentType{{/-first}}{{/-last}}{{/consumes}}){{/returnType}}{{^returnType}}{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, server = null{{#consumes}}{{#-last}}{{^-first}}, requestContentType = requestContentType{{/-first}}{{/-last}}{{/consumes}}){{/returnType}}
+    suspend fun {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgsNoServer}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.op.hasMultipleConsumes}}): {{{returnType}}}{{^returnType}}Unit{{/returnType}} {
+        {{#returnType}}return {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, server = null{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType = requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}){{/returnType}}{{^returnType}}{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, server = null{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType = requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}){{/returnType}}
     }
 
     /** Same as [{{operationId}}WithHttpInfo] but sends the request to the default server. */
 {{#isDeprecated}}
     @Deprecated("This operation is deprecated.")
 {{/isDeprecated}}
-    suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgsNoServer}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType: String? = null{{/-first}}{{/-last}}{{/consumes}}): ApiResult<{{{returnType}}}{{^returnType}}Unit{{/returnType}}> {
-        return {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, server = null{{#consumes}}{{#-last}}{{^-first}}, requestContentType = requestContentType{{/-first}}{{/-last}}{{/consumes}})
+    suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgsNoServer}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.op.hasMultipleConsumes}}): ApiResult<{{{returnType}}}{{^returnType}}Unit{{/returnType}}> {
+        return {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, server = null{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType = requestContentType{{/vendorExtensions.op.hasMultipleConsumes}})
     }
 {{/-first}}{{/servers}}
 
@@ -76,13 +76,13 @@ interface {{classname}}Interface {
 {{#isDeprecated}}
     @Deprecated("This operation is deprecated.")
 {{/isDeprecated}}
-    suspend fun {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType: String? = null{{/-first}}{{/-last}}{{/consumes}}): {{{returnType}}}{{^returnType}}Unit{{/returnType}}
+    suspend fun {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.op.hasMultipleConsumes}}): {{{returnType}}}{{^returnType}}Unit{{/returnType}}
 
     /** The `{{operationId}}` operation with its status code, headers and body. */
 {{#isDeprecated}}
     @Deprecated("This operation is deprecated.")
 {{/isDeprecated}}
-    suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType: String? = null{{/-first}}{{/-last}}{{/consumes}}): ApiResult<{{{returnType}}}{{^returnType}}Unit{{/returnType}}>
+    suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.op.hasMultipleConsumes}}): ApiResult<{{{returnType}}}{{^returnType}}Unit{{/returnType}}>
 {{/vendorExtensions.op.streamOnly}}
 {{#vendorExtensions.op.hasPagesMethod}}
 {{>api/operation_pages_interface}}

@@ -358,7 +358,29 @@
          * the wire as an undeclared Content-Type (matching java/elixir and the
          * other SDKs); null defaults to the first declared type below. */
         $declaredConsumes = [{{#consumes}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/consumes}}];
+{{#vendorExtensions.op.hasMediaRangeConsumes}}
+        /* D216: a concrete type inside a declared media range is accepted;
+         * a range itself is never sent as a Content-Type. */
+        $inDeclaredRange = false;
+        if ($requestContentType !== null) {
+            $chosenEssence = strtolower(trim(explode(';', $requestContentType, 2)[0]));
+            $chosenSlash = strpos($chosenEssence, '/');
+            $chosenConcrete = $chosenSlash !== false && $chosenSlash > 0
+                && $chosenSlash === strrpos($chosenEssence, '/')
+                && $chosenSlash < strlen($chosenEssence) - 1
+                && !str_contains($chosenEssence, '*') && !str_contains($chosenEssence, ' ');
+            foreach ([{{#vendorExtensions.op.mediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}] as $rangePrefix) {
+                if ($chosenConcrete && str_starts_with($chosenEssence, $rangePrefix)) {
+                    $inDeclaredRange = true;
+                }
+            }
+        }
+        if ($requestContentType !== null && (str_contains($requestContentType, '*')
+            || (!in_array($requestContentType, $declaredConsumes, true) && !$inDeclaredRange))) {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{^vendorExtensions.op.hasMediaRangeConsumes}}
         if ($requestContentType !== null && !in_array($requestContentType, $declaredConsumes, true)) {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
             throw new \InvalidArgumentException(
                 "Unsupported request content-type '" . $requestContentType
                     . "' for {{operationId}}; declared types are [" . implode(', ', $declaredConsumes) . ']'

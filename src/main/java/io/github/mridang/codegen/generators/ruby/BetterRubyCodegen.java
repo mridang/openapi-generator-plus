@@ -841,7 +841,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             // unset it defaults to the first (current behaviour). Mustache cannot
             // count list elements, so the "two-or-more" decision is computed here
             // in the language-scoped codegen rather than in the template.
-            if (op.consumes != null && op.consumes.size() > 1) {
+            if (offersRequestContentTypeSelector(op)) {
                 if (op.vendorExtensions == null) {
                     op.vendorExtensions = new HashMap<>();
                 }

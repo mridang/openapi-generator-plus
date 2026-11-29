@@ -1980,8 +1980,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     // derive that boolean here, mirroring the hasRequiredOptionsParam
                     // pattern above. Existing call sites omit the variadic argument
                     // and keep sending the first declared type unchanged.
-                    final boolean hasMultipleConsumes =
-                            op.consumes != null && op.consumes.size() > 1;
+                    final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put(
                             "hasMultipleConsumes", hasMultipleConsumes);
                     stampContentParams(op);

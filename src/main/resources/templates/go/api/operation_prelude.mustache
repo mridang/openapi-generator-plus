@@ -442,10 +442,11 @@
 	 * byte-for-byte under any selected type, application/json included. The declared types are,
 	 * in order:
 {{#consumes}}
-	 *   - {{{mediaType}}}
+	 *   - {{{mediaTypeDoc}}}
 {{/consumes}}
 	 */
 	declaredConsumes := []string{ {{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}} }
+{{^vendorExtensions.op.hasMediaRangeConsumes}}
 	requestContentTypeValue := declaredConsumes[0]
 	if settings.contentType != nil {
 		matched := false
@@ -456,6 +457,33 @@
 				break
 			}
 		}
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{#vendorExtensions.op.hasMediaRangeConsumes}}
+	requestContentTypeValue := "{{vendorExtensions.op.effectiveConsumes}}"
+	if settings.contentType != nil {
+		/* D216: a concrete type inside a declared media range is accepted; a
+		 * range itself is never sent as a Content-Type. */
+		chosen, _, _ := strings.Cut(*settings.contentType, ";")
+		chosen = strings.ToLower(strings.TrimSpace(chosen))
+		chosenConcrete := strings.Count(chosen, "/") == 1 && !strings.HasPrefix(chosen, "/") &&
+			!strings.HasSuffix(chosen, "/") && !strings.Contains(chosen, "*") && !strings.Contains(chosen, " ")
+		matched := false
+		if !strings.Contains(*settings.contentType, "*") {
+			for _, declared := range declaredConsumes {
+				if declared == *settings.contentType {
+					matched = true
+				}
+			}
+			for _, prefix := range []string{ {{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}} } {
+				if chosenConcrete && strings.HasPrefix(chosen, prefix) {
+					matched = true
+				}
+			}
+		}
+		if matched {
+			requestContentTypeValue = *settings.contentType
+		}
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
 		if !matched {
 			return nil, fmt.Errorf(
 				"unsupported request content-type %q for {{operationId}}; declared types are %s",

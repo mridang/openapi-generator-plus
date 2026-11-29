@@ -358,8 +358,25 @@
      * rides the wire as an undeclared Content-Type (matching java/elixir and
      * the other SDKs); null defaults to the first declared type below. */
     const declaredConsumes = [{{#consumes}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/consumes}}];
+{{^vendorExtensions.op.hasMediaRangeConsumes}}
     if (requestContentType != null &&
         !declaredConsumes.contains(requestContentType)) {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{#vendorExtensions.op.hasMediaRangeConsumes}}
+    /* D216: a concrete type inside a declared media range is accepted; a
+     * range itself is never sent as a Content-Type. */
+    final chosen = (requestContentType ?? '').split(';').first.trim().toLowerCase();
+    final chosenConcrete = '/'.allMatches(chosen).length == 1 &&
+        !chosen.startsWith('/') &&
+        !chosen.endsWith('/') &&
+        !chosen.contains('*') &&
+        !chosen.contains(' ');
+    final inDeclaredRange = chosenConcrete &&
+        const <String>[{{#vendorExtensions.op.mediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}].any(chosen.startsWith);
+    if (requestContentType != null &&
+        (requestContentType.contains('*') ||
+            (!declaredConsumes.contains(requestContentType) && !inDeclaredRange))) {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
       throw ArgumentError(
           "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes");
     }

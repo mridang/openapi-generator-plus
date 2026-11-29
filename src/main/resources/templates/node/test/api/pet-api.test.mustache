@@ -229,6 +229,46 @@ describe('PetApi', () => {
     expect(capturedHeaders['Content-Type']).toBe('image/jpeg');
   });
 
+  // uploadPetScan declares its request body under image/* and its response
+  // under */* (D216): the caller picks the concrete type inside the range,
+  // application/octet-stream is sent when it picks none, the Accept header is
+  // the declared */*, the bytes go out and come back verbatim, and a type
+  // outside the range or a range itself is refused.
+  test('bhv operations 850 uploadPetScan sends the chosen type inside the declared media range', async () => {
+    const sent: { headers: Record<string, string>; body: unknown }[] = [];
+    const capturingClient: ApiClient = {
+      async sendRequest(): Promise<ApiHttpResponse> {
+        return { statusCode: 200, body: '', headers: {} };
+      },
+      async sendStreaming(_method: string, _url: string, headers: Record<string, string>, body: unknown): Promise<ApiStreamResponse> {
+        sent.push({ headers: { ...headers }, body });
+        return new ApiStreamResponse(200, { 'content-type': 'image/png' }, new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('processed-scan'));
+            controller.close();
+          },
+        }));
+      },
+    };
+    const scanApi = new PetApi(capturingClient, Configuration.builder().baseUrl('https://client-base.example.com').build());
+    const payload = Buffer.from([0x52, 0x49, 0x46, 0x46]);
+
+    const chosen = await scanApi.uploadPetScan(1, BodySource.of(payload), 'image/webp');
+    expect((await chosen.readAll()).toString('utf8')).toBe('processed-scan');
+    const fallback = await scanApi.uploadPetScan(1, BodySource.of(payload));
+    expect((await fallback.readAll()).toString('utf8')).toBe('processed-scan');
+    for (const refused of ['text/plain', 'image/*']) {
+      await expect(scanApi.uploadPetScan(1, BodySource.of(payload), refused)).rejects.toThrow(
+        new TypeError(`Unsupported request content-type '${refused}' for uploadPetScan; declared types are [image/*]`),
+      );
+    }
+
+    expect(sent.map((entry) => entry.headers['Content-Type'])).toEqual(['image/webp', 'application/octet-stream']);
+    expect(sent.map((entry) => entry.headers['Accept'])).toEqual(['*/*', '*/*']);
+    const opened = await (sent[0]!.body as BodySource).open();
+    expect(Buffer.from(opened.content as Uint8Array).equals(payload)).toBe(true);
+  });
+
   test('bhv operations 060 getPetTag sends styled parameters (matrix/label path styles)', async () => {
     const result = await api.getPetTag(5, 'cute', { colors: ['blue', 'black'], sizes: ['S', 'M'] });
 

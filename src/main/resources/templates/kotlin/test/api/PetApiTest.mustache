@@ -804,6 +804,58 @@ class PetApiTest {
         }
 
         @Test
+        @DisplayName("bhvOperations850 uploadPetScan sends the chosen type inside the declared media range")
+        fun testUploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange() {
+            // uploadPetScan declares its request body under image/* and its
+            // response under */* (D216): the caller picks the concrete type inside
+            // the range, application/octet-stream is sent when it picks none, the
+            // Accept header is the declared */*, the bytes go out and come back
+            // verbatim, and a type outside the range or a range itself is refused.
+            val contentTypes = mutableListOf<String?>()
+            val accepts = mutableListOf<String?>()
+            val bodies = mutableListOf<ByteArray>()
+            val engine =
+                MockEngine { request ->
+                    contentTypes.add(request.body.contentType?.toString() ?: request.headers["Content-Type"])
+                    accepts.add(request.headers["Accept"])
+                    bodies.add(request.body.toByteArray())
+                    respond(
+                        content = "processed-scan",
+                        status = HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "image/png"),
+                    )
+                }
+            val config =
+                Configuration
+                    .builder()
+                    .baseUrl("http://localhost")
+                    .build()
+            val scanApi = PetApi(DefaultApiClient(HttpClient(engine)), config)
+            val payload = byteArrayOf(0x52, 0x49, 0x46, 0x46)
+
+            runBlocking { scanApi.uploadPetScan(1L, BodySource.of(payload), requestContentType = "image/webp") }.use { scan ->
+                assertEquals("processed-scan", String(runBlocking { scan.readAll() }, Charsets.UTF_8))
+            }
+            runBlocking { scanApi.uploadPetScan(1L, BodySource.of(payload)) }.use { scan ->
+                assertEquals("processed-scan", String(runBlocking { scan.readAll() }, Charsets.UTF_8))
+            }
+            for (refused in listOf("text/plain", "image/*")) {
+                val ex =
+                    assertThrows(IllegalArgumentException::class.java) {
+                        runBlocking { scanApi.uploadPetScan(1L, BodySource.of(payload), requestContentType = refused) }
+                    }
+                assertEquals(
+                    "Unsupported request content-type '$refused' for uploadPetScan; declared types are [image/*]",
+                    ex.message,
+                )
+            }
+
+            assertEquals(listOf("image/webp", "application/octet-stream"), contentTypes)
+            assertEquals(listOf("*/*", "*/*"), accepts)
+            assertArrayEquals(payload, bodies[0])
+        }
+
+        @Test
         @DisplayName("bhvOperations089 uploadMultipartMock")
         fun testUploadMultipart() {
             var capturedMethod: String? = null

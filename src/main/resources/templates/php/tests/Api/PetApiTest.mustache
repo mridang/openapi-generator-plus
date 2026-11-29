@@ -990,6 +990,70 @@ test('bhv operations 071 setPetAvatar honours the selected request content type'
     unlink($tmpFile);
 });
 
+// uploadPetScan declares its request body under image/* and its response under
+// */* (D216): the caller picks the concrete type inside the range,
+// application/octet-stream is sent when it picks none, the Accept header is the
+// declared */*, the bytes go out and come back verbatim, and a type outside the
+// range or a range itself is refused.
+
+test('bhv operations 850 uploadPetScan sends the chosen type inside the declared media range', function (): void {
+    $captured = new \stdClass();
+    /** @var list<array{headers: array<string, string>, body: string}> $sent */
+    $sent = [];
+    $captured->sent = $sent;
+    $client = new class($captured) implements \{{invokerPackage}}\ApiClient, \{{invokerPackage}}\StreamingApiClient {
+        public function __construct(private readonly \stdClass $captured)
+        {
+        }
+
+        public function close(): void
+        {
+        }
+
+        public function sendRequest(string $method, string $url, array $headers, mixed $body, bool $noRedirect = false, bool $noDefaultHeaders = false): \{{invokerPackage}}\ApiHttpResponse
+        {
+            return new \{{invokerPackage}}\ApiHttpResponse(200, '', []);
+        }
+
+        public function sendStreaming(string $method, string $url, array $headers, mixed $body, ?int $timeoutMs = null, ?int $maxRetries = null, ?int $idleTimeoutMs = null): \{{invokerPackage}}\ByteStream
+        {
+            $this->captured->sent[] = [
+                'headers' => $headers,
+                'body' => $body instanceof BodySource ? implode('', iterator_to_array($body->chunks(), false)) : '',
+            ];
+            $chunks = ['processed-scan'];
+
+            return new \{{invokerPackage}}\ByteStream(
+                200,
+                ['content-type' => 'image/png'],
+                static function () use (&$chunks): ?string {
+                    return array_shift($chunks);
+                },
+                static function (): void {
+                },
+            );
+        }
+    };
+    $api = new PetApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost:9999')->build());
+    $payload = 'RIFF';
+
+    expect($api->uploadPetScan(1, BodySource::of($payload), requestContentType: 'image/webp')->readAll())->toBe('processed-scan');
+    expect($api->uploadPetScan(1, BodySource::of($payload))->readAll())->toBe('processed-scan');
+    foreach (['text/plain', 'image/*'] as $refused) {
+        expect(fn () => $api->uploadPetScan(1, BodySource::of($payload), requestContentType: $refused))
+            ->toThrow(
+                \InvalidArgumentException::class,
+                "Unsupported request content-type '" . $refused . "' for uploadPetScan; declared types are [image/*]"
+            );
+    }
+
+    expect(array_map(static fn (array $entry): string => $entry['headers']['Content-Type'] ?? '', $captured->sent))
+        ->toBe(['image/webp', 'application/octet-stream']);
+    expect(array_map(static fn (array $entry): string => $entry['headers']['Accept'] ?? '', $captured->sent))
+        ->toBe(['*/*', '*/*']);
+    expect($captured->sent[0]['body'])->toBe($payload);
+});
+
 test('bhv retries 032 a stream body is never retried', function (): void {
     $sent = 0;
     $http = new \Symfony\Component\HttpClient\MockHttpClient(
