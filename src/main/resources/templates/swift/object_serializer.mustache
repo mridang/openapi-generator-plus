@@ -494,7 +494,7 @@ internal enum ObjectSerializer {
 
     /// The shape of a JSON document as byte ranges of its original text, so
     /// a rewrite re-emits every string and number exactly as received.
-    private enum JsonShape {
+    private enum JsonShape: Sendable {
         case scalar(Range<Int>)
         case number(Range<Int>, integral: Bool)
         case array([JsonShape])
@@ -503,7 +503,7 @@ internal enum ObjectSerializer {
 
     /// One member of a JSON object: the decoded key, the key's raw text and
     /// the value.
-    private struct JsonMember {
+    private struct JsonMember: Sendable {
         let key: String
         let raw: Range<Int>
         let value: JsonShape

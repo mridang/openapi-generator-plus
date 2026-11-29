@@ -155,12 +155,6 @@ defmodule {{moduleName}}.ClientTest do
     assert_received :fake_client_closed
   end
 
-  test "bhv mocking 007 the real client implements the client behaviour" do
-    behaviours = Keyword.get_values({{moduleName}}.{{clientClassName}}.module_info(:attributes), :behaviour)
-
-    assert {{moduleName}}.{{clientClassName}}Behaviour in List.flatten(behaviours)
-  end
-
   # An authenticator that tells the test process each time the client releases it.
   defmodule ClosingAuthenticator do
     use {{moduleName}}.Auth.BaseAuthenticator
@@ -797,7 +791,10 @@ defmodule {{moduleName}}.ClientTest do
   end
 
   test "bhv mocking 007 the client holds every group and can be closed" do
+    behaviours = Keyword.get_values({{moduleName}}.{{clientClassName}}.module_info(:attributes), :behaviour)
     keys = Map.keys(struct({{moduleName}}.{{clientClassName}}))
+
+    assert {{moduleName}}.{{clientClassName}}Behaviour in List.flatten(behaviours)
 
 {{#apiInfo}}
 {{#apis}}
