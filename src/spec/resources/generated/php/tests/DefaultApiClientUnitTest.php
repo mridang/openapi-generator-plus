@@ -3264,7 +3264,7 @@ test('bhv misc 030 a request whose deadline has already passed raises a timeout 
     $client = new StubbedDefaultApiClient($mock);
 
     expect(fn (): mixed => $client->sendWithRetries('GET', 'http://example.com/late', static fn (): array => [], null, 0))
-        ->toThrow(\PetstoreClient\Errors\NetworkTimeoutException::class);
+        ->toThrow(\PetstoreClient\Errors\NetworkTimeoutException::class, 'The call timed out before it was sent');
     expect($sent)->toBe(0);
 });
 

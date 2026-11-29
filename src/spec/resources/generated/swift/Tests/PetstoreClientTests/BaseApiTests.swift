@@ -2739,10 +2739,11 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config, authenticator: DeadlineSpendingAuth())
 
-    await #expect(throws: NetworkTimeoutError.self) {
+    let error = await #expect(throws: NetworkTimeoutError.self) {
       _ = try await api.addPet(
         pet: Pet(name: "test", photoUrls: []), options: AddPetOptions(timeout: 20))
     }
+    #expect(error?.message == "The call timed out before it was sent")
     #expect(mockClient.calls == 0)
   }
 

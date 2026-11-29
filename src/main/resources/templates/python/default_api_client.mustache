@@ -1181,7 +1181,7 @@ class DefaultApiClient:
             remaining_seconds = deadline_at - time.monotonic()
             if remaining_seconds <= 0:
                 raise NetworkTimeoutException(
-                    message='Request timed out: the timeout budget was used up'
+                    message='The call timed out before it was sent'
                 )
             request_kwargs['timeout'] = urllib3.Timeout(total=remaining_seconds)
             deadline = deadline_at

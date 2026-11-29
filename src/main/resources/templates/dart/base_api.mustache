@@ -411,8 +411,7 @@ class BaseApi {
       /* A deadline that passed while the credentials were being obtained is a
        * timeout, and the request never reaches the transport. */
       if (budgetMs != null && clock.elapsedMilliseconds >= budgetMs) {
-        throw NetworkTimeoutException(
-            message: 'Request timed out after $budgetMs ms');
+        throw NetworkTimeoutException(message: 'The call timed out before it was sent');
       }
       if (stream) {
         return _openStream(

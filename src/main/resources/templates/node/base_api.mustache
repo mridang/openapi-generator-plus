@@ -604,7 +604,7 @@ export abstract class BaseApi {
     /* A deadline spent while the credential was being obtained is a timeout: the
      * request never reaches the transport (misc030). */
     if (typeof callTimeout === 'number' && Date.now() - callStart >= callTimeout) {
-      throw new NetworkTimeoutError(`The call timed out after ${callTimeout} ms before it was sent`, {
+      throw new NetworkTimeoutError('The call timed out before it was sent', {
         requestMethod: method.toUpperCase()
       });
     }

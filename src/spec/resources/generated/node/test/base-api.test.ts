@@ -4304,7 +4304,9 @@ describe("BaseApi per-call credentials and context", () => {
         undefined,
         { timeout: 20 },
       ),
-    ).rejects.toBeInstanceOf(NetworkTimeoutError);
+    ).rejects.toThrow(
+      new NetworkTimeoutError("The call timed out before it was sent"),
+    );
     expect(client.capturedUrl).toBe("");
   });
 

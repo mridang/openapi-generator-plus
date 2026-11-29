@@ -725,7 +725,7 @@ module Petstore::Client
         return call_options unless timeout
 
         elapsed_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).floor
-        raise ::Petstore::Client::Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout} ms") if elapsed_ms >= timeout
+        raise ::Petstore::Client::Errors::NetworkTimeoutError.new(message: 'The call timed out before it was sent') if elapsed_ms >= timeout
 
         call_options.merge(timeout: timeout - elapsed_ms)
       end

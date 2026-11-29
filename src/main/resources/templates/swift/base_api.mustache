@@ -365,7 +365,7 @@ public class BaseApi: @unchecked Sendable {
             Date().timeIntervalSince(callStart) * 1000 >= Double(timeout)
         {
             throw NetworkTimeoutError(
-                message: "The call timed out after \(timeout) ms before it was sent",
+                message: "The call timed out before it was sent",
                 requestMethod: params.method.uppercased(),
                 requestPath: ApiError.pathOfRequestURL(requestURL))
         }

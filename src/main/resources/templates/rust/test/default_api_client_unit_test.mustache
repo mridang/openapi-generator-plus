@@ -4589,7 +4589,8 @@ async fn test_bhv_misc_030_a_deadline_that_has_already_passed_is_a_timeout_that_
         )
         .await
         .expect_err("the budget is spent");
-    assert!(err.downcast_ref::<NetworkTimeoutError>().is_some(), "got: {}", err);
+    let timeout = err.downcast_ref::<NetworkTimeoutError>().expect("a NetworkTimeoutError");
+    assert_eq!("The call timed out before it was sent", timeout.network_error().api_error().message());
     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     assert_eq!(0, accepted.load(std::sync::atomic::Ordering::SeqCst));
 }

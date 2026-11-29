@@ -2612,7 +2612,7 @@ class TestPastDeadline:
             TransportOptions.builder().max_retries(0).build(), pool_manager=pool
         )
 
-        with pytest.raises(NetworkTimeoutException):
+        with pytest.raises(NetworkTimeoutException) as raised:
             client.send_request(
                 "GET",
                 "http://127.0.0.1:1/echo",
@@ -2621,6 +2621,8 @@ class TestPastDeadline:
                 False,
                 deadline=time.monotonic() - 1,
             )
+
+        assert raised.value.message == "The call timed out before it was sent"
 
         pool.request.assert_not_called()
 

@@ -1145,9 +1145,11 @@ class BaseApiTest {
                         return mapOf("Authorization" to "Bearer t")
                     }
                 }
-            assertThrows(NetworkTimeoutException::class.java) {
-                runBlocking { PerCallApi(client).call(callTimeout = 1L, auth = slowAuth) }
-            }
+            val timeout =
+                assertThrows(NetworkTimeoutException::class.java) {
+                    runBlocking { PerCallApi(client).call(callTimeout = 1L, auth = slowAuth) }
+                }
+            assertEquals("The call timed out before it was sent", timeout.message)
             assertTrue(seen.isEmpty())
         }
 

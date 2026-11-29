@@ -565,6 +565,12 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			}
 		}
 
+		/* A deadline spent while the credential was being obtained is a timeout: the
+		 * request never reaches the transport (misc030). */
+		if deadline, ok := ctx.Deadline(); ok && !time.Now().Before(deadline) {
+			return "", nil, errors_pkg.NewNetworkTimeoutError("the call timed out before it was sent", context.DeadlineExceeded)
+		}
+
 		/* Per-call headers replace a header of the same name from any layer. */
 		mergeHeaders(headers, callHeaders)
 

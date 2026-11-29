@@ -4732,8 +4732,11 @@ public class BaseApiTest {
             return Map.of();
           }
         };
-    assertThrows(
-        com.example.petstore.errors.NetworkTimeoutException.class, () -> testApi.timed(slow, 20));
+    var timeout =
+        assertThrows(
+            com.example.petstore.errors.NetworkTimeoutException.class,
+            () -> testApi.timed(slow, 20));
+    assertEquals("The call timed out before it was sent", timeout.getMessage());
     assertEquals("", client.capturedUrl);
   }
 

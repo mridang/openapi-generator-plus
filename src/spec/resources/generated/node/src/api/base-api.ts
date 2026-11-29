@@ -714,12 +714,9 @@ export abstract class BaseApi {
       typeof callTimeout === "number" &&
       Date.now() - callStart >= callTimeout
     ) {
-      throw new NetworkTimeoutError(
-        `The call timed out after ${callTimeout} ms before it was sent`,
-        {
-          requestMethod: method.toUpperCase(),
-        },
-      );
+      throw new NetworkTimeoutError("The call timed out before it was sent", {
+        requestMethod: method.toUpperCase(),
+      });
     }
     injectTraceContext(headers);
 

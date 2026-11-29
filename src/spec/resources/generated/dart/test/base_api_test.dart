@@ -4571,7 +4571,13 @@ void main() {
 
         await expectLater(
           api.invokeApi(method: 'GET', path: '/api/x', timeout: 1),
-          throwsA(isA<NetworkTimeoutException>()),
+          throwsA(
+            isA<NetworkTimeoutException>().having(
+              (e) => e.message,
+              'message',
+              'The call timed out before it was sent',
+            ),
+          ),
         );
         expect(client.sentHeaders, isEmpty);
       },
