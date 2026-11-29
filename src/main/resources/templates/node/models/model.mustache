@@ -724,7 +724,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/isMap}}
 {{/isDate}}
 {{/isDateTime}}
-  readonly {{name}}{{^required}}?{{/required}}{{#required}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}!{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/required}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#required}}{{#isNullable}} | null{{/isNullable}}{{/required}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}};
+  readonly {{name}}{{^required}}?{{/required}}{{#required}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}!{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/required}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}} | null{{/isNullable}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}};
 {{^-last}}
 {{/-last}}
 {{/vendorExtensions.x-skip-redeclare}}

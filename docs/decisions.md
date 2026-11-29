@@ -748,7 +748,7 @@ A query parameter that is required and nullable is kept the same way: when its v
 
 **Decision.** In all twelve SDKs a nullable property that has a schema default and holds null is written as an explicit JSON `null`, as a required nullable property already is (S5). Unset, such a property holds its default, so a null there was set by the caller or read from the wire, and it reads back as null. A nullable property with no default is still omitted when it is null, because null and unset are the same value (D112). The generator marks these properties once (`writesNull`, `AbstractBetterCodegen.markWritesNull`) and each SDK's encoder keeps their null: a Jackson `JsonInclude.ALWAYS` (Java), a `WritesNull` serial-info annotation (Kotlin), `JsonIgnoreCondition.Never` (C#), the model's always-written list (PHP, Ruby, Node.js, Elixir), the model serializer (Python), the `toJson` branch (Dart), no `omitempty` (Go), no `skip_serializing_if` (Rust) and `encode` instead of `encodeIfPresent` (Swift).
 
-**Consequences.** A Go model built as a struct literal instead of with its `New` function has a nil pointer there and writes it as null. Test: `serialization851` in all twelve.
+**Consequences.** Node.js types an optional nullable property as `T | null`, like every other nullable, so a caller sets null without a cast. A Go model built as a struct literal instead of with its `New` function has a nil pointer there and writes it as null. Test: `serialization851` in all twelve.
 
 ## Models are not validated when you build them
 

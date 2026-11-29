@@ -49,7 +49,7 @@ export class Defaults {
   @Expose({ name: "mode" })
   readonly mode?: DefaultsModeEnum = DefaultsModeEnum.Medium;
   @Expose({ name: "label" })
-  readonly label?: string = "untitled";
+  readonly label?: string | null = "untitled";
   @Expose({ name: "greeting" })
   readonly greeting?: string =
     'it\'s "quoted" \\ back\tslash\nnext $USD #{x} a*/b';

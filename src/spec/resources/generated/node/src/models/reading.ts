@@ -83,7 +83,7 @@ export class Reading {
   )
   readonly inlineLevel?: ReadingInlineLevel;
   @Expose({ name: "nothing" })
-  readonly nothing?: unknown;
+  readonly nothing?: unknown | null;
 
   constructor(data?: Partial<Reading>) {
     Object.assign(

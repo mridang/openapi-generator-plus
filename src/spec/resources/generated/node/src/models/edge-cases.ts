@@ -63,7 +63,7 @@ export class EdgeCases {
   };
 
   @Expose({ name: "freeFormAny" })
-  readonly freeFormAny?: unknown;
+  readonly freeFormAny?: unknown | null;
   @Expose({ name: "favoriteColor" })
   readonly favoriteColor?: Color;
   /**
