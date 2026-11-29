@@ -92,7 +92,7 @@ test('bhv serializationwire 052 sends post with json body', function (): void {
     expect($response->body)->toContain('key');
 });
 
-test('bhv transport 051 response headers are returned with the response', function (): void {
+test('bhv transport 051 returns response headers', function (): void {
     $mockResponse = new MockResponse('ok', [
         'http_code' => 200,
         'response_headers' => ['X-Test-Header' => 'test-value'],
@@ -117,7 +117,7 @@ test('bhv transport 050 returns non 2xx status code', function (): void {
     expect($response->body)->toBe('not found');
 });
 
-test('bhv transport 055 a PUT request is sent with the PUT method', function (): void {
+test('bhv transport 055 sends put request', function (): void {
     $mockResponse = new MockResponse('{"method":"PUT"}', [
         'http_code' => 200,
     ]);
@@ -129,7 +129,7 @@ test('bhv transport 055 a PUT request is sent with the PUT method', function ():
     expect($response->body)->toContain('PUT');
 });
 
-test('bhv transport 053 a DELETE request is sent with the DELETE method', function (): void {
+test('bhv transport 053 sends delete request', function (): void {
     $mockResponse = new MockResponse('{"method":"DELETE"}', [
         'http_code' => 200,
     ]);
@@ -169,7 +169,7 @@ test('bhv transport 044 joins multi value response headers', function (): void {
     expect($response->headers['x-custom-value'])->toContain('val2');
 });
 
-test('bhv options 061 a user agent set to none sends no User-Agent header and a given one is kept', function (): void {
+test('bhv options 061 a user agent set on transport options is kept as given and none sends no User Agent header', function (): void {
     $captured = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$captured): MockResponse {
@@ -191,7 +191,7 @@ test('bhv options 061 a user agent set to none sends no User-Agent header and a 
     expect($captured)->not->toHaveKey('user-agent');
 });
 
-test('bhv options 055 a call without per call options keeps the transport timeout, retry limit and headers', function (): void {
+test('bhv options 055 a call made without per call options keeps the client timeout retry limit and headers', function (): void {
     $seen = [];
     $responses = [
         new MockResponse('', ['http_code' => 503]),
@@ -222,7 +222,7 @@ test('bhv options 055 a call without per call options keeps the transport timeou
     expect((float) $seen[0]['duration'])->toBeLessThanOrEqual(5.0);
 });
 
-test('bhv retries 044 every retry carries a request id that differs from the attempts before it', function (): void {
+test('bhv retries 044 when request ids are supplied each retry is sent with an identifier that differs from earlier ones', function (): void {
     $ids = [];
     $responses = [
         new MockResponse('', ['http_code' => 503]),
@@ -291,7 +291,7 @@ test('bhv transport 042 injects default user agent when not explicitly set', fun
     expect($capturedHeaders['User-Agent'] ?? null)->not->toBeEmpty();
 });
 
-test('bhv transport 043 a request id is injected into the request headers', function (): void {
+test('bhv transport 043 injects request id', function (): void {
     $capturedHeaders = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$capturedHeaders): MockResponse {
@@ -399,7 +399,7 @@ test('bhv transport 038 generates unique request ids', function (): void {
     expect($capturedIds[1])->not->toBe($capturedIds[0]);
 });
 
-test('bhv transport 039 unit includes transport default headers', function (): void {
+test('bhv transport 039 includes transport default headers', function (): void {
     $capturedHeaders = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$capturedHeaders): MockResponse {
@@ -443,7 +443,7 @@ test('bhv options 005 caller headers override defaults', function (): void {
     expect($capturedHeaders['Accept'] ?? null)->toBe('application/json');
 });
 
-test('bhv misc 237 an iso 8859 1 error response body decodes to utf 8 text in the error', function (): void {
+test('bhv misc 237 an ISO 8859 1 error response body decodes to UTF 8 text in the error', function (): void {
     $mockResponse = new MockResponse("caf\xE9", [
         'http_code' => 404,
         'response_headers' => ['Content-Type' => 'application/json; charset=ISO-8859-1'],
@@ -470,7 +470,7 @@ test('bhv serializationwire 032 decodes iso 8859 1 body to utf 8 when charset de
     expect($response->body)->toBe("\xC3\xA9"); // UTF-8 'é'
 });
 
-test('bhv misc 095 a body with bytes invalid in its charset replaces each bad byte with U+FFFD', function (): void {
+test('bhv misc 095 a response body with bytes invalid in its charset decodes each bad byte to U FFFD', function (): void {
     $mockResponse = new MockResponse("a\xFFb\xFE", [
         'http_code' => 200,
         'response_headers' => ['Content-Type' => 'text/plain; charset=utf-8'],
@@ -496,7 +496,7 @@ test('bhv serializationwire 033 decodes response body using declared charset', f
     expect($response->body)->toBe("\xC3\xA9"); // UTF-8 'é'
 });
 
-test('bhv serializationwire 031 decodes bom-less utf-16 body as big endian', function (): void {
+test('bhv serializationwire 031 decodes bom less utf 16 body as big endian', function (): void {
     // "Tag" encoded as UTF-16 big-endian with no byte-order mark. Per
     // RFC 2781, a UTF-16 stream without a BOM defaults to big-endian, so
     // these bytes must decode to "Tag" — not to the garbage that a
@@ -517,7 +517,7 @@ test('bhv serializationwire 031 decodes bom-less utf-16 body as big endian', fun
     expect(mb_convert_encoding($body, 'UTF-8', 'UTF-16LE'))->not->toBe('Tag');
 });
 
-test('bhv serializationwire 054 decodes a little endian bom utf 16 body as little endian', function (): void {
+test('bhv serializationwire 054 decodes a little endian BOM utf 16 body as little endian', function (): void {
     // "Tag" encoded as UTF-16 little-endian behind a little-endian byte-order mark: the BOM
     // selects the byte order and is not part of the text.
     $body = "\xFF\xFE" . "T\x00a\x00g\x00";
@@ -533,7 +533,7 @@ test('bhv serializationwire 054 decodes a little endian bom utf 16 body as littl
     expect($response->body)->toBe('Tag');
 });
 
-test('bhv serializationwire 030 decodes a big endian bom utf 16 body as big endian', function (): void {
+test('bhv serializationwire 030 decodes a big endian BOM utf 16 body as big endian', function (): void {
     // "Tag" encoded as UTF-16 big-endian behind a big-endian byte-order mark: the BOM selects
     // the byte order and is not part of the text.
     $body = "\xFE\xFF\x00T\x00a\x00g";
@@ -549,7 +549,7 @@ test('bhv serializationwire 030 decodes a big endian bom utf 16 body as big endi
     expect($response->body)->toBe('Tag');
 });
 
-test('bhv serialization 119 treats absent charset as utf 8', function (): void {
+test('bhv serialization 119 a response body decodes with its declared charset falling back to UTF 8', function (): void {
     $body = "héllo"; // already UTF-8
     $mockResponse = new MockResponse($body, [
         'http_code' => 200,
@@ -562,7 +562,7 @@ test('bhv serialization 119 treats absent charset as utf 8', function (): void {
     expect($response->body)->toBe($body);
 });
 
-test('bhv serializationwire 035 falls back to utf 8 on unknown charset without throwing', function (): void {
+test('bhv serializationwire 035 falls back to utf8 when charset is unknown', function (): void {
     $body = "hello";
     $mockResponse = new MockResponse($body, [
         'http_code' => 200,
@@ -606,7 +606,7 @@ test('bhv serializationwire 047 multipart png file gets image png content type',
     }
 });
 
-test('bhv misc 096 multipart file part carries no content transfer encoding', function (): void {
+test('bhv misc 096 a multipart part has no Content Transfer Encoding and a text part only its disposition', function (): void {
     $tmp = tempnam(sys_get_temp_dir(), 'mp_');
     expect($tmp)->toBeString();
     file_put_contents($tmp, 'payload');
@@ -636,7 +636,7 @@ test('bhv misc 096 multipart file part carries no content transfer encoding', fu
     }
 });
 
-test('bhv serialization 059 multipart psr7 stream part is sent as a file part with its bytes', function (): void {
+test('bhv serialization 059 a byte stream or raw binary value sent as a multipart part is a file part with exactly its bytes', function (): void {
     $capturedBody = '';
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$capturedBody): MockResponse {
@@ -657,7 +657,7 @@ test('bhv serialization 059 multipart psr7 stream part is sent as a file part wi
     expect($capturedBody)->toContain('filename="file"');
 });
 
-test('bhv serializationwire 038 multipart pdf file gets application pdf content type', function (): void {
+test('bhv serializationwire 038 multipart file with pdf extension sets application pdf content type', function (): void {
     $tmp = tempnam(sys_get_temp_dir(), 'mp_');
     expect($tmp)->toBeString();
     $pdfPath = $tmp . '.pdf';
@@ -687,7 +687,7 @@ test('bhv serializationwire 038 multipart pdf file gets application pdf content 
     }
 });
 
-test('bhv serialization 058 multipart resource falls back to octet stream', function (): void {
+test('bhv serialization 058 a multipart part with no filename is sent as application octet stream', function (): void {
     $stream = fopen('php://temp', 'w+');
     expect($stream)->toBeResource();
     fwrite($stream, "\x00\xFF\x42 raw bytes");
@@ -743,7 +743,7 @@ test('bhv serializationwire 049 multipart raw bytes part reuses field name as fi
     expect($capturedBody)->toContain('Content-Type: application/octet-stream');
 });
 
-test('bhv transport 061 multipart leaves a caller supplied stream open', function (): void {
+test('bhv transport 061 a caller supplied stream is left open after the request body is sent', function (): void {
     $stream = fopen('php://temp', 'w+');
     expect($stream)->toBeResource();
     fwrite($stream, 'raw bytes');
@@ -773,7 +773,7 @@ test('bhv transport 061 multipart leaves a caller supplied stream open', functio
 
 // -- Canonical behavior #5: non-ASCII multipart field name preserved as UTF-8 --
 
-test('bhv serializationwire 046 multipart non ascii field name preserved as utf 8', function (): void {
+test('bhv serializationwire 046 multipart non ascii field name preserved as utf8', function (): void {
     /* A multipart form field whose NAME contains non-ASCII characters must
      * travel on the wire as raw UTF-8 in the Content-Disposition name=
      * directive — not transliterated to '?' and not stripped. This pins the
@@ -804,7 +804,7 @@ test('bhv serializationwire 046 multipart non ascii field name preserved as utf 
     expect($capturedBody)->not->toContain('name="cafMn"');
 });
 
-test('bhv langphp 034 multipart text parts carry only a content disposition like the psr18 client', function (): void {
+test('bhv langphp 034 a multipart text part carries only a Content Disposition header', function (): void {
     $capturedBody = '';
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$capturedBody): MockResponse {
@@ -828,7 +828,7 @@ test('bhv langphp 034 multipart text parts carry only a content disposition like
     expect($capturedBody)->not->toContain('Content-Type');
 });
 
-test('bhv serialization 055 decodes iso 8859 1 error body to utf 8', function (): void {
+test('bhv serialization 055 the charset in a response content type is honoured matched by parameter name only', function (): void {
     $body = "\xE9rreur"; // ISO-8859-1 'érreur'
     $mockResponse = new MockResponse($body, [
         'http_code' => 500,
@@ -844,7 +844,7 @@ test('bhv serialization 055 decodes iso 8859 1 error body to utf 8', function ()
 
 // -- Proxy auth (gap #29) --
 
-test('bhv transport 046 proxy with basic auth is accepted by builder', function (): void {
+test('bhv transport 046 leaves proxy auth header null when no proxy configured', function (): void {
     // Verify the transport accepts a proxy URL embedding user:pass and exposes it.
     // The actual proxy-auth header is constructed by Symfony's underlying CurlHttpClient.
     $opts = (new TransportOptionsBuilder())
@@ -867,7 +867,7 @@ test('bhv serializationwire 061 a multipart filename with an embedded quote is b
     expect(DefaultApiClient::buildFilenameDirective('a"b.txt'))->toBe('filename="a\\"b.txt"');
 });
 
-test('bhv serialization 056 a multipart file name escapes its quote and backslash', function (): void {
+test('bhv serialization 056 quotes and backslashes in multipart names are escaped so the part header stays well formed', function (): void {
     expect(DefaultApiClient::buildFilenameDirective('a"b\\c.txt'))->toBe('filename="a\\"b\\\\c.txt"');
 });
 
@@ -894,12 +894,12 @@ test('bhv serializationwire 041 multipart filename ascii only omits filename sta
     expect($directive)->not->toContain('filename*=');
 });
 
-test('bhv serializationwire 028 multipart filename outside the bmp gets one underscore in the ascii fallback', function (): void {
+test('bhv serializationwire 028 a non BMP character in a multipart filename becomes one underscore', function (): void {
     expect(DefaultApiClient::buildFilenameDirective("\u{1F600}.png"))
         ->toBe('filename="_.png"; filename*=UTF-8\'\'%F0%9F%98%80.png');
 });
 
-test('bhv serialization 124 multipart filename mixes ascii and a letter above ascii', function (): void {
+test('bhv serialization 124 a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form', function (): void {
     expect(DefaultApiClient::buildFilenameDirective("r\u{E9}sum\u{E9}.pdf"))
         ->toBe('filename="r_sum_.pdf"; filename*=UTF-8\'\'r%C3%A9sum%C3%A9.pdf');
 });
@@ -942,7 +942,7 @@ test('bhv serializationwire 043 multipart filename crlf rejected', function (): 
 
 // -- 3.1: sensitive-header allowlist includes API-key header names --
 
-test('bhv transport 057 sensitive header allowlist includes static set', function (): void {
+test('bhv transport 057 sensitive header names includes static triple', function (): void {
     $reflection = new \ReflectionClass(DefaultApiClient::class);
     /** @var list<string> $names */
     $names = $reflection->getConstant('SENSITIVE_HEADER_NAMES');
@@ -951,7 +951,7 @@ test('bhv transport 057 sensitive header allowlist includes static set', functio
     expect($names)->toContain('proxy-authorization');
 });
 
-test('bhv transport 056 sensitive header allowlist includes api key header names lowercased', function (): void {
+test('bhv transport 056 sensitive header names includes api key header names', function (): void {
     /* The codegen harvests every `apiKey, in=header` security scheme
      * from the spec and folds its header name (lowercased) into the
      * SENSITIVE_HEADER_NAMES constant. The fixture spec defines
@@ -965,7 +965,7 @@ test('bhv transport 056 sensitive header allowlist includes api key header names
 });
 
 {{#hasApiKeyHeaderNames}}
-test('bhv redirects 011 cross origin redirect strips api key header', function (): void {
+test('bhv redirects 011 api key header stripped on cross origin redirect', function (): void {
     /* End-to-end check: caller passes the spec-declared apiKey-in-header
      * names, server replies 302 to a different origin. Those headers must
      * NOT be present on the follow-up request (cross-origin sensitive-header
@@ -1014,7 +1014,7 @@ test('bhv redirects 011 cross origin redirect strips api key header', function (
 });
 {{/hasApiKeyHeaderNames}}
 
-test('bhv redirects 025 cross origin redirect strips credential looking and default headers but keeps the rest', function (): void {
+test('bhv redirects 025 strips default headers and credential named headers on a cross origin redirect', function (): void {
     $seen = [];
     $hop = 0;
     $mock = new MockHttpClient(function (string $method, string $url, array $options) use (&$seen, &$hop): MockResponse {
@@ -1053,7 +1053,7 @@ test('bhv redirects 025 cross origin redirect strips credential looking and defa
     expect($seen['x-trace'] ?? null)->toBe('keep-me');
 });
 
-test('bhv redirects 037 a redirect to the explicit default port of the same origin keeps the authorization header', function (): void {
+test('bhv redirects 037 a redirect to the explicit default port of the same origin keeps the Authorization header', function (): void {
     /* https://api.example.com and https://api.example.com:443 name the same origin, so the credential
      * must not be stripped as if the hop were cross origin. */
     $credential = 'Bearer ' . 'tok' . 'en-037';
@@ -1112,7 +1112,7 @@ test('bhv transport 064 the intermediate response of a refused redirect is relea
     expect($probe['released'])->toBeTrue();
 });
 
-test('bhv redirects 012 cross origin redirect strips authorization and cookie', function (): void {
+test('bhv redirects 012 cross origin redirect strips sensitive headers', function (): void {
     /* The classic credential carriers (Authorization, Cookie,
      * Proxy-Authorization) are ALWAYS stripped on a cross-origin hop,
      * regardless of whether the spec declared any apiKey-in-header schemes.
@@ -1155,7 +1155,7 @@ test('bhv redirects 012 cross origin redirect strips authorization and cookie', 
 
 // -- 3.2: noRedirect arg suppresses redirect following --
 
-test('bhv redirects 015 no redirect arg surfaces 302 to caller', function (): void {
+test('bhv redirects 015 no redirect returns307 response', function (): void {
     /* When the caller requests noRedirect=true the redirect loop must
      * be bypassed even if TransportOptions.followRedirects is true. The
      * Location-bearing 302 surfaces unchanged so callers (e.g.
@@ -1172,7 +1172,7 @@ test('bhv redirects 015 no redirect arg surfaces 302 to caller', function (): vo
     expect($response->statusCode)->toBe(302);
 });
 
-test('bhv redirects 014 no redirect false still follows redirects', function (): void {
+test('bhv redirects 014 no redirect false follows redirects as before', function (): void {
     $hop1 = new MockResponse('', [
         'http_code' => 302,
         'response_headers' => ['Location' => 'https://auth.example.com/final'],
@@ -1186,7 +1186,7 @@ test('bhv redirects 014 no redirect false still follows redirects', function ():
     expect($response->statusCode)->toBe(200);
 });
 
-test('bhv redirects 043 resolves a relative Location per RFC 3986', function (string $location, string $expected): void {
+test('bhv redirects 043 a relative Location is resolved against the URL of the request that received the redirect', function (string $location, string $expected): void {
     $urls = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url) use (&$urls, $location): MockResponse {
@@ -1241,7 +1241,7 @@ test('bhv retries 017 https to http downgrade refuses body replay on 307', funct
         });
 });
 
-test('bhv retries 020 https to http downgrade refuses body replay on 308', function (): void {
+test('bhv retries 020 refuses to replay POST body when redirected from HTTPS to HTTP', function (): void {
     $downgrade = new MockResponse('', [
         'http_code' => 308,
         'response_headers' => ['Location' => 'http://insecure.example.com/sink'],
@@ -1258,7 +1258,7 @@ test('bhv retries 020 https to http downgrade refuses body replay on 308', funct
         });
 });
 
-test('bhv redirects 039 https to http downgrade on get without body still follows', function (): void {
+test('bhv redirects 039 a bodyless request is followed across a redirect from https to http since no body is sent', function (): void {
     /* The downgrade guard only fires for body-bearing replays. A plain
      * GET (no body) is allowed to follow a 307/308 downgrade since
      * there's no body to leak. */
@@ -1275,7 +1275,7 @@ test('bhv redirects 039 https to http downgrade on get without body still follow
     expect($response->statusCode)->toBe(200);
 });
 
-test('bhv redirects 038 https to https with body still follows on 307', function (): void {
+test('bhv redirects 038 a 307 or 308 redirect keeps the method and resends the original body with its Content Type', function (): void {
     /* Same-scheme HTTPS redirects must still replay the body; the guard
      * only applies to the downgrade direction. */
     $hop = new MockResponse('', [
@@ -1297,7 +1297,7 @@ test('bhv redirects 038 https to https with body still follows on 307', function
 // refusal; 301/302 are refused too (misc124), so a 302 with a body throws
 // rather than being followed as a GET without the body.
 
-test('bhv redirects 040 N1: 302 https to http downgrade with body is refused', function (): void {
+test('bhv redirects 040 a 303 from https to http is followed while a 301 or 302 that carries a body is refused', function (): void {
     $downgrade = new MockResponse('', [
         'http_code' => 302,
         'response_headers' => ['Location' => 'http://insecure.example.com/final'],
@@ -1310,7 +1310,7 @@ test('bhv redirects 040 N1: 302 https to http downgrade with body is refused', f
         ->toThrow(ApiException::class);
 });
 
-test('bhv misc 124 a 301 or 302 from https to http with a body is refused and the body is not replayed', function (int $status): void {
+test('bhv misc 124 a request body is not replayed across a 301 from HTTPS to HTTP and the call fails', function (int $status): void {
     $seen = [];
     $redirect = new MockResponse('', [
         'http_code' => $status,
@@ -1328,7 +1328,7 @@ test('bhv misc 124 a 301 or 302 from https to http with a body is refused and th
     expect(count($seen))->toBe(1);
 })->with([301, 302]);
 
-test('bhv misc 125 a 307 that stays on one scheme or upgrades http to https is followed with its body', function (string $start, string $location): void {
+test('bhv misc 125 a 307 redirect that stays on one scheme or upgrades to HTTPS is not refused', function (string $start, string $location): void {
     $hop = new MockResponse('', ['http_code' => 307, 'response_headers' => ['Location' => $location]]);
     $final = new MockResponse('ok', ['http_code' => 200]);
     $transport = TransportOptions::builder()->followRedirects(true)->build();
@@ -1342,7 +1342,7 @@ test('bhv misc 125 a 307 that stays on one scheme or upgrades http to https is f
     'http upgraded to https' => ['http://api.example.com/start', 'https://api.example.com/final'],
 ]);
 
-test('bhv misc 127 a location that holds only a query keeps the redirected path and replaces its query', function (): void {
+test('bhv misc 127 a Location holding only a query keeps the redirected path and replaces its query', function (): void {
     $urls = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url) use (&$urls): MockResponse {
@@ -1361,7 +1361,7 @@ test('bhv misc 127 a location that holds only a query keeps the redirected path 
     expect($urls)->toBe(['https://api.example.com/a/b?x=1', 'https://api.example.com/a/b?y=2']);
 });
 
-test('bhv misc 130 a credential removed by a cross origin hop is not restored when a later hop returns to the origin', function (): void {
+test('bhv misc 130 credentials removed by a cross origin redirect are not restored on a later return', function (): void {
     $hopHeaders = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$hopHeaders): MockResponse {
@@ -1384,7 +1384,7 @@ test('bhv misc 130 a credential removed by a cross origin hop is not restored wh
     expect($last)->not->toContain('authorization');
 });
 
-test('bhv misc 132 a per call header whose name holds a credential word is dropped on a cross origin redirect', function (): void {
+test('bhv misc 132 a header set for a single call is treated as a credential header when a redirect is followed', function (): void {
     $hopHeaders = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$hopHeaders): MockResponse {
@@ -1404,7 +1404,7 @@ test('bhv misc 132 a per call header whose name holds a credential word is dropp
     expect($last)->not->toContain('x-call-token');
 });
 
-test('bhv misc 129 a proxy credential header is not resent when a redirect moves an https request to another origin', function (): void {
+test('bhv misc 129 a proxy credential the SDK adds is not sent again when a redirect changes origin', function (): void {
     $hopHeaders = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$hopHeaders): MockResponse {
@@ -1426,7 +1426,7 @@ test('bhv misc 129 a proxy credential header is not resent when a redirect moves
 
 // -- T-D1: redirect-exhaustion throws "too many redirects" --
 
-test('bhv redirects 018 exceeding max redirects throws too many redirects', function (): void {
+test('bhv redirects 018 raises Api Error when the redirect budget is exhausted', function (): void {
     /* When the response is still a 3xx after the redirect budget is
      * exhausted, the client must raise an SDK-typed ApiException rather
      * than silently returning the last 3xx as a normal response. */
@@ -1454,7 +1454,7 @@ test('bhv redirects 018 exceeding max redirects throws too many redirects', func
         });
 });
 
-test('bhv redirects 023 a final 3xx without a Location after the redirect budget is returned, not refused', function (): void {
+test('bhv redirects 023 returns the last 3xx without a Location when the redirect budget is used up', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient([
         new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => '/a']]),
         new MockResponse('', ['http_code' => 302]),
@@ -1486,7 +1486,7 @@ test('bhv redirects 010 a 3xx whose Location is absent or unparseable comes back
     'malformed location' => [['Location' => 'http://[bad']],
 ]);
 
-test('bhv auth 010 a token request does not carry the transport default headers', function (): void {
+test('bhv auth 010 the token endpoint request never carries the transports default headers', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen = $options['headers'];
@@ -1508,7 +1508,7 @@ test('bhv auth 010 a token request does not carry the transport default headers'
     expect($lines)->toContain('x-tenant: t1');
 });
 
-test('bhv redirects 016 a request that only leaves out the default headers still follows redirects', function (): void {
+test('bhv redirects 016 no Default Headers leaves the transport default headers off a request', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen[] = [$url, strtolower(implode("\n", $options['headers']))];
@@ -1530,7 +1530,7 @@ test('bhv redirects 016 a request that only leaves out the default headers still
     expect($seen[1][1])->not->toContain('authorization:');
 });
 
-test('bhv transport 026 a caller accept-encoding in any casing is not duplicated', function (): void {
+test('bhv transport 026 a callers lower case accept encoding suppresses the SDKs own', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen = $options['headers'];
@@ -1547,7 +1547,7 @@ test('bhv transport 026 a caller accept-encoding in any casing is not duplicated
 
 // -- T-D3: redirect to a non-http(s) scheme throws --
 
-test('bhv redirects 020 redirect to non http scheme throws', function (): void {
+test('bhv redirects 020 a redirect to a non http or https scheme raises an API exception', function (): void {
     /* A Location pointing at file:/javascript:/data: must be refused
      * loudly with an SDK-typed ApiException, not silently returned. */
     $redirect = new MockResponse('', [
@@ -1573,7 +1573,7 @@ test('bhv redirects 020 redirect to non http scheme throws', function (): void {
 
 // -- T-D4: use-after-close raises the built-in state error --
 
-test('bhv lifecycle 023 send after close throws logic exception', function (): void {
+test('bhv lifecycle 023 calling send after close throws the invalid state error', function (): void {
     /* Once close() is called the client must refuse further requests.
      * Using a client after close() is a wrong call order, so it raises
      * exactly \LogicException, not an SDK error. */
@@ -1589,7 +1589,7 @@ test('bhv lifecycle 023 send after close throws logic exception', function (): v
         });
 });
 
-test('bhv lifecycle 022 releases the transport at once and a second close is a no-op', function (): void {
+test('bhv lifecycle 022 closing releases the transport at once when idle and a second close is a no op', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient(new MockResponse('ok', ['http_code' => 200])));
     $client->close();
     $client->close();
@@ -1598,7 +1598,7 @@ test('bhv lifecycle 022 releases the transport at once and a second close is a n
         ->toThrow(\LogicException::class);
 });
 
-test('bhv errors 041 non-existent caCertPath throws invalid argument exception at construction', function (): void {
+test('bhv errors 041 non existent ca Cert Path throws Argument Error at construction', function (): void {
     /* ca-cert-fail-fast: an explicitly configured CA certificate path that
      * cannot be read or parsed must fail fast at construction rather than
      * silently falling back to the system trust store (security theater). It
@@ -1612,7 +1612,7 @@ test('bhv errors 041 non-existent caCertPath throws invalid argument exception a
         });
 });
 
-test('bhv errors 040 malformed request URL raises invalid argument exception', function (): void {
+test('bhv errors 040 malformed request URL raises Argument Error', function (): void {
     /* parse_url() accepts an unterminated IPv6 literal, so the SDK checks the host itself and refuses
      * the URL before any connection is attempted; a URL with no scheme is refused the same way. It is a
      * caller mistake, so the type is \InvalidArgumentException. */
@@ -1624,7 +1624,7 @@ test('bhv errors 040 malformed request URL raises invalid argument exception', f
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv errors 083 an unreadable caCertPath names the path and the cause', function (): void {
+test('bhv errors 083 an unreadable CA certificate path fails at construction with an error that names the path', function (): void {
     $transport = TransportOptions::builder()->caCertPath('/nonexistent/ca.pem')->build();
 
     expect(fn (): mixed => new DefaultApiClient($transport))
@@ -1634,14 +1634,14 @@ test('bhv errors 083 an unreadable caCertPath names the path and the cause', fun
         });
 });
 
-test('bhv transport 048 non-existent caCertPath throws even when verifySsl is false', function (): void {
+test('bhv transport 048 nonexistent ca cert path fails even when verify ssl is false', function (): void {
     $transport = TransportOptions::builder()->verifySsl(false)->caCertPath('/nonexistent/ca.pem')->build();
 
     expect(fn (): mixed => new DefaultApiClient($transport))
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv transport 065 a configured caCertPath replaces the system trust directory instead of adding to it', function (): void {
+test('bhv transport 065 a configured CA bundle replaces the system trust store instead of adding to it', function (): void {
     $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
     assert($key !== false);
     $csr = openssl_csr_new(['commonName' => 'only-ca'], $key);
@@ -1667,7 +1667,7 @@ test('bhv transport 065 a configured caCertPath replaces the system trust direct
     }
 });
 
-test('bhv misc 038 no caCertPath leaves the system trust store in place', function (): void {
+test('bhv misc 038 with no CA certificate configured certificates are verified against the platform store', function (): void {
     $client = new DefaultApiClient(TransportOptions::builder()->build());
     $http = (new \ReflectionProperty(DefaultApiClient::class, 'client'))->getValue($client);
     assert(is_object($http));
@@ -1678,7 +1678,7 @@ test('bhv misc 038 no caCertPath leaves the system trust store in place', functi
     expect($defaults['capath'])->toBeNull();
 });
 
-test('bhv misc 024 a transport failure keeps the underlying error as its cause', function (): void {
+test('bhv misc 024 a transport failure keeps the underlying transport error reachable as its cause', function (): void {
     $cause = new \Symfony\Component\HttpClient\Exception\TransportException('Connection refused');
     $client = new StubbedDefaultApiClient(new MockHttpClient(function () use ($cause): never {
         throw $cause;
@@ -1692,7 +1692,7 @@ test('bhv misc 024 a transport failure keeps the underlying error as its cause',
     }
 });
 
-test('bhv transport 032 transport failure raises NetworkException with status 0 and the cause kept', function (): void {
+test('bhv transport 032 connection refused raises Network Error', function (): void {
     $cause = new \Symfony\Component\HttpClient\Exception\TransportException('Connection refused');
     $client = new StubbedDefaultApiClient(new MockHttpClient(function () use ($cause): never {
         throw $cause;
@@ -1710,7 +1710,7 @@ test('bhv transport 032 transport failure raises NetworkException with status 0 
     }
 });
 
-test('bhv transport 058 transport timeout raises NetworkTimeoutException', function (): void {
+test('bhv transport 058 timeout raises Network Timeout Error', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient(function (): never {
         throw new \Symfony\Component\HttpClient\Exception\TimeoutException('Idle timeout reached');
     }));
@@ -1723,7 +1723,7 @@ test('bhv transport 058 transport timeout raises NetworkTimeoutException', funct
         });
 });
 
-test('bhv transport 029 exceeding the total duration budget raises NetworkTimeoutException', function (): void {
+test('bhv transport 029 a response body that stalls after the headers throws Network Timeout Exception', function (): void {
     /* The client sets both `timeout` (idle) and `max_duration` (total). Only
      * the idle timer throws Symfony's TimeoutException; blowing the total
      * budget throws a plain TransportException, so the same expired deadline
@@ -1743,7 +1743,7 @@ test('bhv transport 029 exceeding the total duration budget raises NetworkTimeou
         });
 });
 
-test('bhv transport 034 decompresses a valid gzip-encoded response body', function (): void {
+test('bhv transport 034 decompresses a valid gzip encoded response body', function (): void {
     /* Baseline for the decompression error-wrapping test below: a well-formed
      * gzip body declared via Content-Encoding is transparently inflated so the
      * caller sees the original payload. */
@@ -1766,7 +1766,7 @@ test('bhv transport 034 decompresses a valid gzip-encoded response body', functi
     expect($response->body)->toBe($payload);
 });
 
-test('bhv retries 015 a Set-Cookie response is never replayed on a later request', function (): void {
+test('bhv retries 015 does not replay a Set Cookie response header on the next request', function (): void {
     $seen = [];
     $calls = 0;
     $mock = new MockHttpClient(function (string $method, string $url, array $options) use (&$seen, &$calls): MockResponse {
@@ -1787,7 +1787,7 @@ test('bhv retries 015 a Set-Cookie response is never replayed on a later request
     expect($seen[2])->not->toContain('cookie:');
 });
 
-test('bhv transport 027 a decoded body drops the Content-Encoding and Content-Length headers', function (): void {
+test('bhv transport 027 a decoded body drops the Content Encoding and Content Length headers', function (): void {
     $gzipped = (string) gzencode('{"ok":true}');
     $mockResponse = new MockResponse($gzipped, [
         'http_code' => 200,
@@ -1806,7 +1806,7 @@ test('bhv transport 027 a decoded body drops the Content-Encoding and Content-Le
     expect($response->headers['content-type'] ?? null)->toBe('application/json');
 });
 
-test('bhv misc 037 an identity encoded body keeps its Content-Length', function (): void {
+test('bhv misc 037 a response body that is not decoded keeps its Content Length header', function (): void {
     $mockResponse = new MockResponse('{"ok":true}', [
         'http_code' => 200,
         'response_headers' => [
@@ -1821,7 +1821,7 @@ test('bhv misc 037 an identity encoded body keeps its Content-Length', function 
     expect($response->headers['content-length'] ?? null)->toBe('11');
 });
 
-test('bhv transport 033 a body declared identity encoded is passed through undecoded', function (string $declared): void {
+test('bhv transport 033 a content encoding of identity passes the body through undecoded', function (string $declared): void {
     $mockResponse = new MockResponse('{"ok":true}', [
         'http_code' => 200,
         'response_headers' => [
@@ -1841,7 +1841,7 @@ test('bhv transport 033 a body declared identity encoded is passed through undec
     'upper case' => ['IDENTITY'],
 ]);
 
-test('bhv errors 043 wraps a gzip decompression failure as api exception', function (): void {
+test('bhv errors 043 wraps a body read failure in Network Exception', function (): void {
     /* decompression-error-not-wrapped: a body advertised as Content-Encoding:
      * gzip but whose bytes are not valid gzip makes gzdecode() fail, which the
      * client raises as a plain \RuntimeException. The transport must wrap that
@@ -1874,7 +1874,7 @@ test('bhv errors 043 wraps a gzip decompression failure as api exception', funct
 // (GREEN here); the same test is added to all 12 SDKs to lock the behaviour
 // (red in dart/csharp/kotlin/node/swift/elixir, green elsewhere).
 
-test('bhv transport 030 AL: content-encoding gzip lie with plaintext body surfaces ApiException', function (): void {
+test('bhv transport 030 a gzip content encoding over a plaintext body surfaces an API error', function (): void {
     $mockResponse = new MockResponse('plain, not gzip', [
         'http_code' => 200,
         'response_headers' => [
@@ -1894,7 +1894,7 @@ test('bhv transport 030 AL: content-encoding gzip lie with plaintext body surfac
         });
 });
 
-test('bhv misc 285 a response with a content encoding the SDK cannot decode is refused with the exact unsupported-encoding message', function (): void {
+test('bhv misc 285 a response with an encoding the SDK cannot decode is refused with the unsupported message', function (): void {
     $mockResponse = new MockResponse('payload', [
         'http_code' => 200,
         'response_headers' => [
@@ -1910,7 +1910,7 @@ test('bhv misc 285 a response with a content encoding the SDK cannot decode is r
         });
 });
 
-test('bhv transport 037 AL: empty body declared gzip passes through as empty, never raises', function (): void {
+test('bhv transport 037 empty gzip body passes through as empty', function (): void {
     /* A zero-byte body still advertising `Content-Encoding: gzip` has nothing
      * to inflate. gzdecode('') must not make the client raise: the transport
      * returns the empty body unchanged with the real status. */
@@ -1929,7 +1929,7 @@ test('bhv transport 037 AL: empty body declared gzip passes through as empty, ne
     expect($response->body)->toBe('');
 });
 
-test('bhv errors 042 unsupported content-encoding surfaces ApiException, not the encoded body', function (): void {
+test('bhv errors 042 surfaces Api Error for an unsupported Content Encoding', function (): void {
     /* An unrecognised Content-Encoding the client cannot decode hits the
      * decompressor's default branch (RuntimeException) and surfaces as
      * ApiException carrying the real status (200), never a NetworkException and
@@ -1951,7 +1951,7 @@ test('bhv errors 042 unsupported content-encoding surfaces ApiException, not the
         });
 });
 
-test('bhv redirects 024 a redirect keeps credentials only when the target is the same origin', function (string $start, string $location, bool $kept): void {
+test('bhv redirects 024 same origin redirect keeps sensitive headers', function (string $start, string $location, bool $kept): void {
     /* Origin equality is scheme + host + effective port, so an explicit
      * default port or a differently cased host is still the same origin and
      * must not lose its credentials, while a different port, host or scheme
@@ -2004,7 +2004,7 @@ test('bhv redirects 024 a redirect keeps credentials only when the target is the
     'scheme upgrade changes the port' => ['http://api.example.com/start', 'https://api.example.com/final', false],
 ]);
 
-test('bhv transport 074 a response compressed with a codec whose library is missing raises an error', function (string $encoding, string $library): void {
+test('bhv transport 074 a response compressed with an uninstalled codec raises an error not the encoded body', function (string $encoding, string $library): void {
     if (function_exists($library)) {
         test()->markTestSkipped("$library is installed, so the $encoding body is decoded instead");
     }
@@ -2023,7 +2023,7 @@ test('bhv transport 074 a response compressed with a codec whose library is miss
     'zstd without ext-zstd' => ['zstd', 'zstd_uncompress'],
 ]);
 
-test('bhv transport 035 decompresses a zlib wrapped deflate response body', function (): void {
+test('bhv transport 035 decompresses a zlib wrapped deflate response', function (): void {
     $payload = '{"ok":true}';
     $deflated = gzcompress($payload);
     expect($deflated)->not->toBeFalse();
@@ -2043,7 +2043,7 @@ test('bhv transport 035 decompresses a zlib wrapped deflate response body', func
     expect($response->body)->toBe($payload);
 });
 
-test('bhv transport 049 raw headerless deflate surfaces ApiException with the real status', function (): void {
+test('bhv transport 049 raw headerless deflate surfaces Api Exception with the real status', function (): void {
     $raw = gzdeflate('{"ok":true}');
     expect($raw)->not->toBeFalse();
 
@@ -2064,7 +2064,7 @@ test('bhv transport 049 raw headerless deflate surfaces ApiException with the re
         });
 });
 
-test('bhv serializationwire 029 advertises the supported encodings by default and lets the caller override them', function (): void {
+test('bhv serializationwire 029 advertises the codecs it can decode in Accept Encoding by default', function (): void {
     $capturedHeaders = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$capturedHeaders): MockResponse {
@@ -2094,7 +2094,7 @@ test('bhv serializationwire 029 advertises the supported encodings by default an
     expect($capturedHeaders['Accept-Encoding'] ?? null)->toBe('identity');
 });
 
-test('bhv errors 039 garbage-PEM caCertPath throws invalid argument exception naming the path at construction', function (string $contents): void {
+test('bhv errors 039 garbage PEM ca Cert Path throws Argument Error at construction', function (string $contents): void {
     $path = tempnam(sys_get_temp_dir(), 'ca-');
     assert(is_string($path));
     file_put_contents($path, $contents);
@@ -2128,7 +2128,7 @@ test('bhv errors 039 garbage-PEM caCertPath throws invalid argument exception na
     'empty file' => [''],
 ]);
 
-test('bhv errors 038 a connection reset after the headers raises NetworkException with status 0', function (): void {
+test('bhv errors 038 a body truncated after the headers throws Network Error with status 0', function (): void {
     $body = (static function (): \Generator {
         yield 'partial';
         throw new \Symfony\Component\HttpClient\Exception\TransportException('Connection reset by peer');
@@ -2151,7 +2151,7 @@ test('bhv errors 038 a connection reset after the headers raises NetworkExceptio
     }
 });
 
-test('bhv misc 039 decompresses a valid stream whose content is falsy', function (string $payload, string $encoding): void {
+test('bhv misc 039 a well formed gzip or deflate stream of empty or zero content is returned as that content', function (string $payload, string $encoding): void {
     /* Only a false return from the decoder is a corrupt stream: a well
      * formed stream holding an empty string or "0" is a good body. */
     $compressed = $encoding === 'gzip' ? gzencode($payload) : gzcompress($payload);
@@ -2208,7 +2208,7 @@ test('bhv serializationwire 048 multipart primitive parts are plain text and onl
     expect(substr_count($capturedBody, 'Content-Type:'))->toBe(1);
 });
 
-test('bhv serializationparam 122 an allowReserved query value keeps its reserved characters literal on the wire', function (): void {
+test('bhv serializationparam 122 an allow Reserved query value keeps its reserved characters literal on the wire', function (): void {
     $capturedUrl = '';
     $mockClient = new MockHttpClient(
         function (string $method, string $url) use (&$capturedUrl): MockResponse {
@@ -2248,7 +2248,7 @@ function retryTestClient(array $outcomes, ?TransportOptions $options, \ArrayObje
     return new StubbedDefaultApiClient($mock, $options);
 }
 
-test('bhv misc 168 maxRetries defaults to 2: a failing request is attempted three times with a doubling backoff', function (): void {
+test('bhv misc 168 with no retry setting a failing request is sent three times with pauses between', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503], null, $log);
@@ -2260,7 +2260,7 @@ test('bhv misc 168 maxRetries defaults to 2: a failing request is attempted thre
     expect($client->pauses)->toBe([0.5, 1.0]);
 });
 
-test('bhv retries 021 a retried request that then succeeds returns the success', function (): void {
+test('bhv retries 021 retries exactly the retryable statuses', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([500, 502, 200], null, $log);
@@ -2271,7 +2271,7 @@ test('bhv retries 021 a retried request that then succeeds returns the success',
     expect(count($log))->toBe(3);
 });
 
-test('bhv retries 004 a per call maxRetries replaces the transport retry count for that call only', function (): void {
+test('bhv retries 004 a per call max retries replaces the transport setting for that call only', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503], null, $log);
@@ -2283,7 +2283,7 @@ test('bhv retries 004 a per call maxRetries replaces the transport retry count f
     expect(count($log))->toBe(4);
 });
 
-test('bhv transport 028 a per call timeout replaces the transport timeout for that call only', function (): void {
+test('bhv transport 028 a per call timeout replaces the transport timeout', function (): void {
     /** @var list<float> $seen */
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
@@ -2301,7 +2301,7 @@ test('bhv transport 028 a per call timeout replaces the transport timeout for th
     expect($seen[1])->toBeLessThanOrEqual(1.0);
 });
 
-test('bhv transport 094 a per call timeout bounds the whole call body included so a trickling body fails within the budget', function (): void {
+test('bhv transport 094 a per call timeout bounds the whole call including the body and a trickling body fails in budget', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Content-Type: application/octet-stream', 'Content-Length: 100000');
         for ($i = 0; $i < 300; $i++) {
@@ -2325,7 +2325,7 @@ test('bhv transport 094 a per call timeout bounds the whole call body included s
     expect(microtime(true) - $started)->toBeLessThan(3.0);
 });
 
-test('bhv transport 095 a buffered body over maxResponseBytes fails with the response too large error and without a limit it is read whole', function (): void {
+test('bhv transport 095 with a response size limit a larger buffered body fails with the too large error', function (): void {
     $server = RawServer::serve(<<<'PHP'
         if (str_contains($head, '/limited')) {
             reply($socket, 200, 'Content-Type: application/octet-stream', 'Transfer-Encoding: chunked');
@@ -2358,7 +2358,7 @@ test('bhv transport 095 a buffered body over maxResponseBytes fails with the res
     expect(strlen((string) base64_decode($response->body, true)))->toBe(4096);
 });
 
-test('bhv transport 096 a gzip body that inflates past maxResponseBytes fails with the response too large error', function (): void {
+test('bhv transport 096 with a response size limit a small compressed body that inflates past it fails the same way', function (): void {
     $compressed = (string) gzencode(str_repeat("\0", 100000));
     expect(strlen($compressed))->toBeLessThan(1024);
     $server = RawServer::serve(str_replace('PAYLOAD', base64_encode($compressed), <<<'PHP'
@@ -2415,7 +2415,7 @@ test('bhv transport 096 a gzip body that inflates past maxResponseBytes fails wi
     }
 });
 
-test('bhv retries 018 maxRetries 0 sends a failing request once', function (): void {
+test('bhv retries 018 max Retries 0 sends the request once', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503], TransportOptions::builder()->maxRetries(0)->build(), $log);
@@ -2427,7 +2427,7 @@ test('bhv retries 018 maxRetries 0 sends a failing request once', function (): v
     expect($client->pauses)->toBe([]);
 });
 
-test('bhv retries 009 timeout and maxRetries reach the transport', function (): void {
+test('bhv retries 009 timeout and max Retries reach the transport', function (): void {
     /** @var list<float> $seen */
     $seen = [];
     $calls = 0;
@@ -2446,7 +2446,7 @@ test('bhv retries 009 timeout and maxRetries reach the transport', function (): 
     expect($seen[0])->toBeGreaterThan(30.0);
 });
 
-test('bhv retries 007 does not replay other statuses: only 408, 409, 429 and 5xx other than 501 are retried', function (int $status, int $attempts): void {
+test('bhv retries 007 does not replay other statuses', function (int $status, int $attempts): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([$status], null, $log);
@@ -2468,7 +2468,7 @@ test('bhv retries 007 does not replay other statuses: only 408, 409, 429 and 5xx
     '599' => [599, 3],
 ]);
 
-test('bhv langphp 035 the backoff doubles from 0.5 s up to 8 s', function (): void {
+test('bhv langphp 035 the retry backoff doubles from half a second up to a cap of eight seconds', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $options = TransportOptions::builder()->maxRetries(6)->timeout(null)->build();
@@ -2479,7 +2479,7 @@ test('bhv langphp 035 the backoff doubles from 0.5 s up to 8 s', function (): vo
     expect($client->pauses)->toBe([0.5, 1.0, 2.0, 4.0, 8.0, 8.0]);
 });
 
-test('bhv retries 041 the backoff is shortened by up to 25 percent of jitter', function (): void {
+test('bhv retries 041 the retry backoff starts at half a second doubles up to eight seconds and has up to 25 percent jitter', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([500], TransportOptions::builder()->maxRetries(1)->build(), $log);
@@ -2515,7 +2515,7 @@ test('bhv retries 027 backoff doubles from half a second to eight seconds with q
     expect($client->pauses)->toBe([0.375, 0.75, 1.5, 3.0, 6.0, 6.0]);
 });
 
-test('bhv retries 023 Retry-After in seconds replaces the backoff and is capped at 60 s', function (
+test('bhv retries 023 retry After is capped at 60 seconds', function (
     string $header,
     float $expected
 ): void {
@@ -2534,7 +2534,7 @@ test('bhv retries 023 Retry-After in seconds replaces the backoff and is capped 
     'above the cap' => ['600', 60.0],
 ]);
 
-test('bhv retries 026 waits for a Retry-After given in seconds', function (): void {
+test('bhv retries 026 waits for a Retry After given in seconds', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $options = TransportOptions::builder()->maxRetries(1)->timeout(null)->build();
@@ -2546,7 +2546,7 @@ test('bhv retries 026 waits for a Retry-After given in seconds', function (): vo
     expect($client->pauses)->toBe([1.0]);
 });
 
-test('bhv retries 022 Retry-After as an HTTP date is honoured', function (): void {
+test('bhv retries 022 retry After as an HTTP date is honoured', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $options = TransportOptions::builder()->maxRetries(1)->timeout(null)->build();
@@ -2559,7 +2559,7 @@ test('bhv retries 022 Retry-After as an HTTP date is honoured', function (): voi
     expect($client->pauses[0])->toBeGreaterThan(25.0)->toBeLessThanOrEqual(30.0);
 });
 
-test('bhv retries 029 falls back to the backoff when Retry-After is not understood', function (): void {
+test('bhv retries 029 falls back to the backoff when Retry After is not understood', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([[503, ['Retry-After' => 'soon']], 200], null, $log);
@@ -2569,7 +2569,7 @@ test('bhv retries 029 falls back to the backoff when Retry-After is not understo
     expect($client->pauses)->toBe([0.5]);
 });
 
-test('bhv retries 025 retries never extend the request timeout', function (): void {
+test('bhv retries 025 the retries never extend the end to end timeout', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $options = TransportOptions::builder()->timeout(1000)->build();
@@ -2594,7 +2594,7 @@ test('bhv retries 013 a network error before a response is retried', function ()
     expect(count($log))->toBe(2);
 });
 
-test('bhv misc 161 a POST or PATCH whose connection drops before a response is sent once, and an idempotent request is retried', function (): void {
+test('bhv misc 161 after a dropped connection a POST or PATCH is sent once while QUERY is replayed', function (): void {
     foreach (['POST', 'PATCH'] as $method) {
         /** @var \ArrayObject<int, string> $log */
         $log = new \ArrayObject();
@@ -2619,7 +2619,7 @@ test('bhv misc 161 a POST or PATCH whose connection drops before a response is s
     }
 });
 
-test('bhv misc 170 a TLS failure is raised on the first attempt and never retried', function (): void {
+test('bhv misc 170 a TLS or certificate failure is a network error on the first attempt and is never retried', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $tls = new \Symfony\Component\HttpClient\Exception\TransportException('SSL certificate problem: unable to get local issuer certificate');
@@ -2630,7 +2630,7 @@ test('bhv misc 170 a TLS failure is raised on the first attempt and never retrie
     expect(count($log))->toBe(1);
 });
 
-test('bhv retries 033 the last network error is raised once the retries are spent', function (): void {
+test('bhv retries 033 the last network error is reported once the retries are spent', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $reset = new \Symfony\Component\HttpClient\Exception\TransportException('Connection refused');
@@ -2652,7 +2652,7 @@ test('bhv retries 042 a timeout is not retried', function (): void {
     expect(count($log))->toBe(1);
 });
 
-test('bhv retries 006 a multipart body is never replayed', function (): void {
+test('bhv retries 006 does not replay a multipart body', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503], null, $log);
@@ -2713,7 +2713,7 @@ test('bhv retries 038 a 503 is sent again until it succeeds', function (): void 
     expect($client->pauses)->toHaveCount(2);
 });
 
-test('bhv retries 003 a multipart body is not retried after a 503', function (): void {
+test('bhv retries 003 a multipart body is not retried', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503, 200], null, $log);
@@ -2724,7 +2724,7 @@ test('bhv retries 003 a multipart body is not retried after a 503', function ():
     expect(count($log))->toBe(1);
 });
 
-test('bhv retries 014 a per call maxRetries of 0 disables the retries the transport allows', function (): void {
+test('bhv retries 014 a per call max Retries of 0 disables the retries the transport allows', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503], TransportOptions::builder()->maxRetries(5)->build(), $log);
@@ -2746,7 +2746,7 @@ test('bhv retries 024 stops after max retries and returns the last response', fu
     expect(count($log))->toBe(3);
 });
 
-test('bhv retries 010 a 307 from https to http with a body throws without replaying it', function (): void {
+test('bhv retries 010 a 307 from https to http with a body raises an error since the body is never replayed', function (): void {
     $downgrade = new MockResponse('', [
         'http_code' => 307,
         'response_headers' => ['Location' => 'http://insecure.example.com/sink'],
@@ -2758,7 +2758,7 @@ test('bhv retries 010 a 307 from https to http with a body throws without replay
         ->toThrow(ApiException::class);
 });
 
-test('bhv retries 011 a 308 from https to http with a body throws without replaying it', function (): void {
+test('bhv retries 011 a 308 from https to http with a body raises an error since the body is never replayed', function (): void {
     foreach ([['PUT', 'k=v'], ['POST', 'sensitive=payload']] as [$method, $body]) {
         $downgrade = new MockResponse('', [
             'http_code' => 308,
@@ -2772,7 +2772,7 @@ test('bhv retries 011 a 308 from https to http with a body throws without replay
     }
 });
 
-test('bhv redirects 007 returns the redirect response when following is disabled', function (): void {
+test('bhv redirects 007 returns redirect response when disabled', function (): void {
     $redirect = new MockResponse('', [
         'http_code' => 302,
         'response_headers' => ['Location' => 'https://api.example.com/next'],
@@ -2808,7 +2808,7 @@ test('bhv redirects 019 redirect refusal messages never carry a query parameter 
         });
 });
 
-test('bhv redirects 001 a 302 from https to http with a body is refused, not followed as a GET', function (): void {
+test('bhv redirects 001 a 302 from https to http with a body is refused because the body is never replayed in plain text', function (): void {
     $redirect = new MockResponse('', [
         'http_code' => 302,
         'response_headers' => ['Location' => 'http://insecure.example.com/sink'],
@@ -2827,7 +2827,7 @@ test('bhv redirects 001 a 302 from https to http with a body is refused, not fol
     expect(count($seen))->toBe(1);
 });
 
-test('bhv redirects 031 a 3xx without a Location is returned unchanged when max redirects is zero', function (): void {
+test('bhv redirects 031 a 3xx response without a Location header is returned unchanged instead of failing', function (): void {
     $bare = new MockResponse('', ['http_code' => 302]);
     $transport = TransportOptions::builder()->followRedirects(true)->maxRedirects(0)->build();
     $client = new StubbedDefaultApiClient(new MockHttpClient([$bare]), $transport);
@@ -2837,7 +2837,7 @@ test('bhv redirects 031 a 3xx without a Location is returned unchanged when max 
     expect($response->statusCode)->toBe(302);
 });
 
-test('bhv redirects 041 a redirect that turns a POST into a GET sends no Content-Length or Content-Type', function (int $status): void {
+test('bhv redirects 041 a 301 302 or 303 that turns a POST into a GET sends no Content Length or Content Type', function (int $status): void {
     $seen = [];
     $redirect = new MockResponse('', [
         'http_code' => $status,
@@ -2863,7 +2863,7 @@ test('bhv redirects 041 a redirect that turns a POST into a GET sends no Content
     expect($seen[1]['headers'])->not->toHaveKey('content-length');
 })->with([303]);
 
-test('bhv redirects 042 a 307 redirect of a bodyless POST keeps the request a POST and sends a zero Content-Length', function (): void {
+test('bhv redirects 042 a 307 redirect of a bodyless POST stays a POST and sends Content Length zero', function (): void {
     $seen = [];
     $redirect = new MockResponse('', [
         'http_code' => 307,
@@ -2888,7 +2888,7 @@ test('bhv redirects 042 a 307 redirect of a bodyless POST keeps the request a PO
     expect($seen[1]['headers']['content-length'] ?? null)->toBe('0');
 });
 
-test('bhv redirects 044 a cross origin redirect drops the caller authorization and token headers', function (): void {
+test('bhv redirects 044 on a cross origin redirect the SDK keeps its own proxy credential and drops authorization headers', function (): void {
     $seen = [];
     $redirect = new MockResponse('', [
         'http_code' => 302,
@@ -2918,7 +2918,7 @@ test('bhv redirects 044 a cross origin redirect drops the caller authorization a
     expect($seen[1]['headers']['x-trace'] ?? null)->toBe('keep-me');
 });
 
-test('bhv redirects 036 a 303 turns every method except head into get', function (string $method): void {
+test('bhv redirects 036 a 303 redirect turns every method except HEAD into GET', function (string $method): void {
     $redirect = new MockResponse('', [
         'http_code' => 303,
         'response_headers' => ['Location' => 'https://api.example.com/landing'],
@@ -2994,7 +2994,7 @@ test('bhv redirects 033 a redirect to a different port is a different origin and
     'https to explicit port 80' => ['https://example.com/start', 'https://example.com:80/dest'],
 ]);
 
-test('bhv redirects 034 origin comparison separates a different scheme, host or port', function (string $start, string $location): void {
+test('bhv redirects 034 origin comparison separates a different scheme host or port', function (string $start, string $location): void {
     $redirect = new MockResponse('', [
         'http_code' => 302,
         'response_headers' => ['Location' => $location],
@@ -3023,7 +3023,7 @@ test('bhv redirects 034 origin comparison separates a different scheme, host or 
     'different port' => ['https://example.com/start', 'https://example.com:8443/dest'],
 ]);
 
-test('bhv redirects 022 a 308 comes back verbatim when no redirect is requested', function (): void {
+test('bhv redirects 022 a 308 is returned verbatim when redirects are turned off for the call', function (): void {
     $redirect = new MockResponse('', [
         'http_code' => 308,
         'response_headers' => ['Location' => 'https://api.example.com/moved'],
@@ -3037,7 +3037,7 @@ test('bhv redirects 022 a 308 comes back verbatim when no redirect is requested'
     expect($response->headers['location'] ?? null)->toBe('https://api.example.com/moved');
 });
 
-test('bhv transport 008 generates a unique X-Request-ID per request', function (): void {
+test('bhv transport 008 generates unique X Request ID per request', function (): void {
     $ids = [];
     $factory = function (string $method, string $url, array $options) use (&$ids): MockResponse {
         foreach ($options['normalized_headers'] ?? [] as $values) {
@@ -3057,7 +3057,7 @@ test('bhv transport 008 generates a unique X-Request-ID per request', function (
     expect($ids[0])->not->toBe($ids[1]);
 });
 
-test('bhv transport 014 injects an X-Request-ID header in UUID format', function (): void {
+test('bhv transport 014 injects X Request ID header with UUID format', function (): void {
     $seen = null;
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         foreach ($options['normalized_headers'] ?? [] as $values) {
@@ -3075,7 +3075,7 @@ test('bhv transport 014 injects an X-Request-ID header in UUID format', function
     expect($seen)->toMatch('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/');
 });
 
-test('bhv transport 011 includes the transport level default headers', function (): void {
+test('bhv transport 011 includes transport level default headers', function (): void {
     $lines = [];
     $factory = function (string $method, string $url, array $options) use (&$lines): MockResponse {
         $lines = $options['headers'];
@@ -3088,7 +3088,7 @@ test('bhv transport 011 includes the transport level default headers', function 
     expect($lines)->toContain('X-Custom: custom-value');
 });
 
-test('bhv transport 045 keeps a caller supplied Accept-Encoding', function (): void {
+test('bhv transport 045 keeps a caller supplied Accept Encoding', function (): void {
     $lines = [];
     $factory = function (string $method, string $url, array $options) use (&$lines): MockResponse {
         $lines = $options['headers'];
@@ -3116,33 +3116,33 @@ test('bhv transport 002 the timeout reaches the transport for this call only', f
     expect($seen[1])->toBeLessThanOrEqual(1.0);
 });
 
-test('bhv serializationwire 036 the extension is matched case insensitively', function (): void {
+test('bhv serializationwire 036 is case insensitive on the extension', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient());
     $guess = new \ReflectionMethod(DefaultApiClient::class, 'guessMimeType');
 
     expect($guess->invoke($client, null, 'PHOTO.JPG'))->toBe('image/jpeg');
 });
 
-test('bhv serializationwire 040 a multipart file without an extension defaults to octet stream', function (): void {
+test('bhv serializationwire 040 multipart file without extension defaults to octet stream', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient());
     $guess = new \ReflectionMethod(DefaultApiClient::class, 'guessMimeType');
 
     expect($guess->invoke($client, null, 'blob'))->toBe('application/octet-stream');
 });
 
-test('bhv serializationwire 056 a multipart file with an unknown extension falls back to octet stream', function (): void {
+test('bhv serializationwire 056 an unknown file extension falls back to application octet stream', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient());
     $guess = new \ReflectionMethod(DefaultApiClient::class, 'guessMimeType');
 
     expect($guess->invoke($client, null, 'blob.xyzzy'))->toBe('application/octet-stream');
 });
 
-test('bhv serializationwire 050 a multipart filename containing a NUL byte is rejected', function (): void {
+test('bhv serializationwire 050 rejects multipart filename containing NUL', function (): void {
     expect(fn () => DefaultApiClient::validateMultipartFilename("a\x00b.pdf"))
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv lifecycle 008 a closed client rejects further requests', function (): void {
+test('bhv lifecycle 008 closed client rejects further requests', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient(new MockResponse('ok', ['http_code' => 200])));
     $client->close();
 
@@ -3198,7 +3198,7 @@ test('bhv lifecycle 021 closing the client lets a running request finish', funct
     expect($closes)->toBe(1);
 });
 
-test('bhv lifecycle 037 closing while a request runs releases the client once and the request still completes', function (): void {
+test('bhv lifecycle 037 closing during in flight requests releases resources only after the last one finishes', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $closes = 0;
@@ -3213,7 +3213,7 @@ test('bhv lifecycle 037 closing while a request runs releases the client once an
         ->toThrow(\LogicException::class);
 });
 
-test('bhv misc 184 closing a client returns without waiting for the running request and does not cancel it', function (): void {
+test('bhv misc 184 closing a client returns without waiting for a running request and does not cancel it', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $closes = 0;
@@ -3228,7 +3228,7 @@ test('bhv misc 184 closing a client returns without waiting for the running requ
     expect($response->body)->toBe('{"done":true}');
 });
 
-test('bhv lifecycle 044 a request in flight when the client is closed still completes through its retries', function (): void {
+test('bhv lifecycle 044 a request in flight when the client is closed retries included still completes', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $closes = 0;
@@ -3240,7 +3240,7 @@ test('bhv lifecycle 044 a request in flight when the client is closed still comp
     expect(count($log))->toBe(2);
 });
 
-test('bhv retries 028 cancelling the caller during the retry wait stops the retrying', function (): void {
+test('bhv retries 028 cancelling the caller during the wait stops the retrying', function (): void {
     $sent = 0;
     $mock = new MockHttpClient(function () use (&$sent): MockResponse {
         $sent++;
@@ -3259,7 +3259,7 @@ test('bhv retries 028 cancelling the caller during the retry wait stops the retr
     expect($sent)->toBe(1);
 });
 
-test('bhv misc 030 a request whose deadline has already passed raises a timeout error and never reaches the transport', function (): void {
+test('bhv misc 030 a request whose deadline has already passed raises a timeout error and sends nothing', function (): void {
     $sent = 0;
     $mock = new MockHttpClient(function () use (&$sent): MockResponse {
         $sent++;
@@ -3273,7 +3273,7 @@ test('bhv misc 030 a request whose deadline has already passed raises a timeout 
     expect($sent)->toBe(0);
 });
 
-test('bhv errors 057 a network failure error carries the request method and the path without its query', function (): void {
+test('bhv errors 057 a network failure error carries the request method and path', function (): void {
     $refused = static function (): never {
         throw new \Symfony\Component\HttpClient\Exception\TransportException('Connection refused');
     };
@@ -3288,7 +3288,7 @@ test('bhv errors 057 a network failure error carries the request method and the 
     }
 });
 
-test('bhv errors 078 a network failure message never shows the query string of the request url', function (): void {
+test('bhv errors 078 a transport failure message never shows the query string of the request URL', function (): void {
     $refused = static function (): never {
         throw new \Symfony\Component\HttpClient\Exception\TransportException(
             'Could not resolve host for http://example.com/items?token=secret-value'
@@ -3314,7 +3314,7 @@ test('bhv transport 067 a successful response with no body is returned as a succ
     expect($response->body)->toBe('');
 });
 
-test('bhv transport 070 a per call timeout caps the request deadline at that call timeout', function (): void {
+test('bhv transport 070 a per call timeout is passed to the transport and never exceeded by the request deadline', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen[] = $options;
@@ -3328,7 +3328,7 @@ test('bhv transport 070 a per call timeout caps the request deadline at that cal
     expect((float) $seen[0]['max_duration'])->toBeLessThanOrEqual(5.0);
 });
 
-test('bhv transport 071 a single configured timeout is passed to every timed phase of the request', function (): void {
+test('bhv transport 071 a single configured timeout applies to every timed phase of a request and the overall deadline', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen[] = $options;
@@ -3344,7 +3344,7 @@ test('bhv transport 071 a single configured timeout is passed to every timed pha
     expect((float) $seen[0]['max_duration'])->toBeGreaterThan(0.0);
 });
 
-test('bhv transport 072 a deadline that expires while connecting raises the timeout error and a refused connection does not', function (): void {
+test('bhv transport 072 a deadline that expires during connection or body send raises the timeout error not a connection error', function (): void {
     $timedOut = new StubbedDefaultApiClient(new MockHttpClient(function (): never {
         throw new \Symfony\Component\HttpClient\Exception\TimeoutException('Connection timed out');
     }));
@@ -3366,7 +3366,7 @@ test('bhv transport 072 a deadline that expires while connecting raises the time
     }
 });
 
-test('bhv transport 073 a compressed response whose stream is cut short raises the api error, not the raw bytes', function (): void {
+test('bhv transport 073 a response claiming a compression encoding with a corrupt stream raises the API error', function (): void {
     $truncated = substr((string) gzencode('{"ok":true}'), 0, 8);
     $client = new StubbedDefaultApiClient(new MockHttpClient(new MockResponse($truncated, [
         'http_code' => 200,
@@ -3396,7 +3396,7 @@ test('bhv transport 075 a zstd body with no declared decoded size is decoded com
     expect(strlen($response->body))->toBe(strlen($payload));
 });
 
-test('bhv transport 801 a registered decoder is advertised and decodes its encoding', function (): void {
+test('bhv transport 801 a registered decoder is advertised in Accept Encoding after the built in codecs and decodes it', function (): void {
     $server = RawServer::serve(<<<'PHP'
         preg_match('/^accept-encoding:[ \t]*([^\r\n]*)/im', $head, $match);
         $body = strrev('{"ok":true}');
@@ -3423,7 +3423,7 @@ test('bhv transport 801 a registered decoder is advertised and decodes its encod
     expect($response->headers)->not->toHaveKey('content-encoding');
 });
 
-test('bhv transport 077 a ca certificate path that names a directory or holds no certificate fails at construction naming the path', function (): void {
+test('bhv transport 077 an unreadable directory or empty CA certificate path fails at build naming the file', function (): void {
     $directory = sys_get_temp_dir();
     expect(fn (): mixed => new DefaultApiClient(TransportOptions::builder()->caCertPath($directory)->build()))
         ->toThrow(\InvalidArgumentException::class, $directory);
@@ -3437,7 +3437,7 @@ test('bhv transport 077 a ca certificate path that names a directory or holds no
     }
 });
 
-test('bhv transport 082 a request made with default configuration completes and returns its response', function (): void {
+test('bhv transport 082 a client built with default configuration or only a timeout completes a request', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient(new MockResponse('ok', ['http_code' => 200])));
 
     $response = $client->sendRequest('GET', 'http://example.com/default', [], null);
@@ -3446,7 +3446,7 @@ test('bhv transport 082 a request made with default configuration completes and 
     expect($response->body)->toBe('ok');
 });
 
-test('bhv serialization 057 a multipart name holding a line break is refused before any request is sent', function (): void {
+test('bhv serialization 057 a multipart field or file name with a NUL byte or line break is refused before sending', function (): void {
     expect(fn () => DefaultApiClient::validateMultipartFilename("a\nb.pdf"))
         ->toThrow(\InvalidArgumentException::class);
     expect(fn () => DefaultApiClient::validateMultipartFilename("a\rb.pdf"))
@@ -3463,7 +3463,7 @@ test('bhv lifecycle 036 closing a client a second time raises no error and relea
         ->toThrow(\LogicException::class);
 });
 
-test('bhv headers 031 a header value with a carriage return or line feed is refused before the request is sent', function (string $value): void {
+test('bhv headers 031 a request header value with a carriage return or line feed is refused before sending', function (string $value): void {
     $client = new DefaultApiClient();
 
     expect(fn () => $client->sendRequest('GET', 'http://example.com/echo', ['X-Bad' => $value], null))
@@ -3473,7 +3473,7 @@ test('bhv headers 031 a header value with a carriage return or line feed is refu
     'a carriage return and line feed' => ["a\r\nInjected: yes"],
 ]);
 
-test('bhv errors 098 an unreadable caCertPath names the certificate and the underlying cause', function (): void {
+test('bhv errors 098 a CA certificate path that does not exist fails construction naming the certificate', function (): void {
     $transport = TransportOptions::builder()->caCertPath('/nonexistent/ca.pem')->build();
 
     expect(fn (): mixed => new DefaultApiClient($transport))
@@ -3485,7 +3485,7 @@ test('bhv errors 098 an unreadable caCertPath names the certificate and the unde
         });
 });
 
-test('bhv misc 027 a transport failure with no response is a network error that keeps its cause', function (): void {
+test('bhv misc 027 a transport failure with no response becomes a timeout or network error with its cause', function (): void {
     $cause = new \Symfony\Component\HttpClient\Exception\TransportException('Connection refused');
     $client = new StubbedDefaultApiClient(new MockHttpClient(function () use ($cause): never {
         throw $cause;
@@ -3499,7 +3499,7 @@ test('bhv misc 027 a transport failure with no response is a network error that 
     }
 });
 
-test('bhv misc 031 a proxy url with user information carries the credential to the proxy', function (): void {
+test('bhv misc 031 a proxy credential is sent to the proxy exactly when the proxy URL has user information', function (): void {
     $client = new DefaultApiClient(TransportOptions::builder()->proxy('http://user:pass@proxy.example:3128')->build());
     $http = (new \ReflectionProperty(DefaultApiClient::class, 'client'))->getValue($client);
     assert(is_object($http));
@@ -3509,7 +3509,7 @@ test('bhv misc 031 a proxy url with user information carries the credential to t
     expect($defaults['proxy'])->toBe('http://user:pass@proxy.example:3128');
 });
 
-test('bhv misc 032 the raw http response exposes its status code, body and headers', function (): void {
+test('bhv misc 032 the raw HTTP response exposes its status code body and headers under public names', function (): void {
     $response = new \{{invokerPackage}}\RawHttpResponse(201, '{"ok":true}', ['content-type' => ['application/json']]);
 
     expect($response->statusCode)->toBe(201);
@@ -3517,7 +3517,7 @@ test('bhv misc 032 the raw http response exposes its status code, body and heade
     expect($response->headers)->toBe(['content-type' => ['application/json']]);
 });
 
-test('bhv misc 036 a caller body part stays readable after the request it was sent with fails', function (): void {
+test('bhv misc 036 a callers body part stays readable after the request it was sent with fails', function (): void {
     $stream = fopen('php://temp', 'w+');
     assert(is_resource($stream));
     fwrite($stream, 'content');
@@ -3546,7 +3546,7 @@ test('bhv misc 040 response header names are returned in lower case', function (
     expect(array_keys($response->headers))->toContain('x-custom-header');
 });
 
-test('bhv misc 041 a request with a non standard method is sent with its body intact', function (): void {
+test('bhv misc 041 a request with an HTTP method outside the standard set is sent with its body intact', function (): void {
     $sent = ['method' => null, 'body' => null];
     $client = new StubbedDefaultApiClient(new MockHttpClient(
         function (string $method, string $url, array $options) use (&$sent): MockResponse {
@@ -3564,7 +3564,7 @@ test('bhv misc 041 a request with a non standard method is sent with its body in
     expect($sent['body'])->toBe('payload');
 });
 
-test('bhv misc 043 a user agent that is explicitly cleared is omitted from the request', function (): void {
+test('bhv misc 043 a user agent that is explicitly cleared is omitted from the request entirely', function (): void {
     $captured = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$captured): MockResponse {
@@ -3582,7 +3582,7 @@ test('bhv misc 043 a user agent that is explicitly cleared is omitted from the r
     expect($captured)->not->toHaveKey('user-agent');
 });
 
-test('bhv misc 097 each multipart array element is its own part in order', function (): void {
+test('bhv misc 097 each element of a multipart array field is sent as its own part in order', function (): void {
     $capturedBody = '';
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$capturedBody): MockResponse {
@@ -3606,7 +3606,7 @@ test('bhv misc 097 each multipart array element is its own part in order', funct
     expect($firstPart)->toBeLessThan($secondPart);
 });
 
-test('bhv misc 098 a caller supplied stream used as a part is read and never closed', function (): void {
+test('bhv misc 098 a caller stream used as a multipart part is read into the body and never closed by the SDK', function (): void {
     $stream = fopen('php://temp', 'w+');
     expect($stream)->toBeResource();
     fwrite($stream, 'stream bytes');
@@ -3629,7 +3629,7 @@ test('bhv misc 098 a caller supplied stream used as a part is read and never clo
     }
 });
 
-test('bhv misc 099 a non ascii multipart filename gets an extended filename parameter', function (): void {
+test('bhv misc 099 every multipart filename becomes one canonical content disposition', function (): void {
     $tmp = sys_get_temp_dir() . '/' . uniqid('mp_', true) . '_résumé.txt';
     file_put_contents($tmp, 'payload');
 
@@ -3655,7 +3655,7 @@ test('bhv misc 099 a non ascii multipart filename gets an extended filename para
     }
 });
 
-test('bhv misc 100 a multipart request declares the form data subtype with a boundary', function (): void {
+test('bhv misc 100 a multipart request keeps its declared subtype with a boundary or falls back to form data', function (): void {
     $capturedHeaders = [];
     $mockClient = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$capturedHeaders): MockResponse {
@@ -3670,7 +3670,7 @@ test('bhv misc 100 a multipart request declares the form data subtype with a bou
     expect($value)->toStartWith('multipart/form-data; boundary=');
 });
 
-test('bhv retries 047 retries never extend the request timeout', function (): void {
+test('bhv retries 047 all attempts and their waits stay within the callers timeout and an overrunning wait is skipped', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $options = TransportOptions::builder()->timeout(1000)->build();
@@ -3683,7 +3683,7 @@ test('bhv retries 047 retries never extend the request timeout', function (): vo
     expect($client->pauses)->toBe([]);
 });
 
-test('bhv retries 048 a 503 is sent again until it succeeds', function (): void {
+test('bhv retries 048 the default client retries a 503 over a real connection and returns the later success', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503, 503, 200], null, $log);
@@ -3695,7 +3695,7 @@ test('bhv retries 048 a 503 is sent again until it succeeds', function (): void 
     expect($client->pauses)->toHaveCount(2);
 });
 
-test('bhv retries 049 stops after max retries and returns the last response', function (): void {
+test('bhv retries 049 the max retries setting allows that many retries after the first attempt then the last failure', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503, 503, 503, 503], null, $log);
@@ -3706,7 +3706,7 @@ test('bhv retries 049 stops after max retries and returns the last response', fu
     expect(count($log))->toBe(3);
 });
 
-test('bhv retries 050 Retry-After as an HTTP date is honoured', function (): void {
+test('bhv retries 050 a Retry After header given as an HTTP date is honoured as the time left until that date', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $options = TransportOptions::builder()->maxRetries(1)->timeout(null)->build();
@@ -3719,7 +3719,7 @@ test('bhv retries 050 Retry-After as an HTTP date is honoured', function (): voi
     expect($client->pauses[0])->toBeGreaterThan(25.0)->toBeLessThanOrEqual(30.0);
 });
 
-test('bhv retries 051 https to http downgrade refuses body replay on 307', function (): void {
+test('bhv retries 051 a request with a body fails with status 307 when a redirect downgrades https to http', function (): void {
     /* Gap 3.3 / T-D2: a 307 from an HTTPS origin pointing at an HTTP URL
      * must NOT replay the body in plaintext. The downgrade is refused by
      * raising an SDK-typed ApiException (not by silently returning the
@@ -3748,7 +3748,7 @@ test('bhv retries 051 https to http downgrade refuses body replay on 307', funct
         });
 });
 
-test('bhv redirects 056 an opted out request sends no default header and the next normal request does', function (): void {
+test('bhv redirects 056 a request opting out of default headers sends none and the next request sends them again', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen[] = strtolower(implode("\n", $options['headers']));
@@ -3765,7 +3765,7 @@ test('bhv redirects 056 an opted out request sends no default header and the nex
     expect($seen[1])->toContain('x-default: d');
 });
 
-test('bhv retries 046 a request body is resent unchanged on a 307 that keeps the scheme', function (): void {
+test('bhv retries 046 a request body is resent unchanged when a 307 redirect keeps the same scheme', function (): void {
     /** @var list<string> $bodies */
     $bodies = [];
     $mock = new MockHttpClient(function (string $method, string $url, array $options) use (&$bodies): MockResponse {
@@ -3784,14 +3784,14 @@ test('bhv retries 046 a request body is resent unchanged on a 307 that keeps the
     expect($bodies)->toBe(['{"a":1}', '{"a":1}']);
 });
 
-test('bhv misc 225 a 3xx response without a location header is returned as the final response', function (): void {
+test('bhv misc 225 a 3xx response with no Location header is returned to the caller as the final response', function (): void {
     $mockResponse = new MockResponse('{}', ['http_code' => 302]);
     $client = new StubbedDefaultApiClient(new MockHttpClient($mockResponse));
     $response = $client->sendRequest('GET', 'http://example.com/x', [], null);
     expect($response->statusCode)->toBe(302);
 });
 
-test('bhv misc 227 a network error before any response is retried', function (): void {
+test('bhv misc 227 a network error before any response is retried so a dropped connection sends again', function (): void {
     $calls = 0;
     $http = new MockHttpClient(function () use (&$calls): MockResponse {
         $calls++;
@@ -3804,7 +3804,7 @@ test('bhv misc 227 a network error before any response is retried', function ():
     expect($response->statusCode)->toBe(200);
 });
 
-test('bhv misc 228 an unparseable retry after header falls back to the normal backoff', function (): void {
+test('bhv misc 228 an unparseable Retry After header is ignored and the retry uses the normal backoff delay', function (): void {
     $calls = 0;
     $http = new MockHttpClient(function () use (&$calls): MockResponse {
         $calls++;
@@ -3818,14 +3818,14 @@ test('bhv misc 228 an unparseable retry after header falls back to the normal ba
     expect($calls)->toBe(2);
     expect($client->pauses)->toHaveCount(1);
 });
-test('bhv serialization 120 a multipart file with an unknown extension falls back to octet stream', function (): void {
+test('bhv serialization 120 a multipart file part takes its content type from its extension or octet stream if unknown', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient());
     $guess = new \ReflectionMethod(DefaultApiClient::class, 'guessMimeType');
 
     expect($guess->invoke($client, null, 'blob.xyzzy'))->toBe('application/octet-stream');
 });
 
-test('bhv serialization 123 a multipart filename containing a NUL byte is rejected', function (): void {
+test('bhv serialization 123 a multipart name with a carriage return line feed or NUL is refused and a quote is escaped', function (): void {
     expect(fn () => DefaultApiClient::validateMultipartFilename("a\x00b.pdf"))
         ->toThrow(\InvalidArgumentException::class);
     $validate = new \ReflectionMethod(DefaultApiClient::class, 'validateMultipartFieldName');
@@ -3836,7 +3836,7 @@ test('bhv serialization 123 a multipart filename containing a NUL byte is reject
     expect($escape->invoke(null, 'a"b'))->toBe('a\\"b');
 });
 
-test('bhv transport 086 a timeout is not retried', function (): void {
+test('bhv transport 086 a request that exceeds its timeout fails with the network timeout error within the budget', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $timeout = new \Symfony\Component\HttpClient\Exception\TimeoutException('Idle timeout reached');
@@ -3847,7 +3847,7 @@ test('bhv transport 086 a timeout is not retried', function (): void {
     expect(count($log))->toBe(1);
 });
 
-test('bhv serialization 122 a form array repeats its key in order', function (): void {
+test('bhv serialization 122 a form urlencoded body repeats the key for each array element keeping the pairs order', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new \{{invokerPackage}}\Configuration('http://localhost'));
 
@@ -3856,7 +3856,7 @@ test('bhv serialization 122 a form array repeats its key in order', function ():
     expect($client->capturedBody)->toBe('ids=1&ids=2');
 });
 
-test('bhv transport 087 a connection that cannot be established raises the network error', function (): void {
+test('bhv transport 087 a connection that cannot be established raises the SDKs network error', function (): void {
     $socket = stream_socket_server('tcp://127.0.0.1:0');
     expect($socket)->toBeResource();
     assert(is_resource($socket));
@@ -3867,7 +3867,7 @@ test('bhv transport 087 a connection that cannot be established raises the netwo
         ->toThrow(\{{invokerPackage}}\Errors\NetworkException::class);
 });
 
-test('bhv transport 091 a caller supplied upload stream is left open after the send', function (): void {
+test('bhv transport 091 the SDK leaves a caller supplied file or upload stream open after sending the request', function (): void {
     $stream = fopen('php://temp', 'w+');
     expect($stream)->toBeResource();
     fwrite($stream, 'data');
@@ -3879,7 +3879,7 @@ test('bhv transport 091 a caller supplied upload stream is left open after the s
     expect(is_resource($stream))->toBeTrue();
 });
 
-test('bhv misc 265 a redirect to a non http scheme is an api error with the redirect status, not a network error', function (): void {
+test('bhv misc 265 a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status', function (): void {
     $redirect = new MockResponse('', [
         'http_code' => 302,
         'response_headers' => ['Location' => 'file:///etc/passwd'],
@@ -3895,7 +3895,7 @@ test('bhv misc 265 a redirect to a non http scheme is an api error with the redi
         });
 });
 
-test('bhv misc 270 a missing ca file is rejected even when certificate verification is disabled', function (): void {
+test('bhv misc 270 a missing CA certificate file is rejected even when verification is off naming the file', function (): void {
     $transport = TransportOptions::builder()->verifySsl(false)->caCertPath('/nonexistent/ca.pem')->build();
 
     expect(fn (): mixed => new DefaultApiClient($transport))
@@ -3904,7 +3904,7 @@ test('bhv misc 270 a missing ca file is rejected even when certificate verificat
         });
 });
 
-test('bhv misc 275 the request is sent with the intended http method and the response is returned', function (): void {
+test('bhv misc 275 the request is sent with the intended HTTP method and its response is returned', function (): void {
     $seen = [];
     $factory = function (string $method, string $url, array $options) use (&$seen): MockResponse {
         $seen[] = $method;
@@ -3925,13 +3925,13 @@ test('bhv misc 281 headers from a received response are copied onto the error ra
     expect($ex->getResponseHeaders())->toBe(['x-request-id' => 'abc']);
 });
 
-test('bhv misc 280 a rendered message that truncates the response body states how many bytes were left out', function (): void {
+test('bhv misc 280 when a rendered message truncates a response body it states how many bytes were left out', function (): void {
     $ex = new ApiException(500, 'boom', [], str_repeat('a', 1100));
 
     expect((string) $ex)->toContain('76 more bytes');
 });
 
-test('bhv misc 282 a network failure raised after the connection drops keeps the transport error as its cause', function (): void {
+test('bhv misc 282 a network failure after the connection drops keeps the transport error as its cause', function (): void {
     $cause = new \Symfony\Component\HttpClient\Exception\TransportException('Connection reset');
     $client = new StubbedDefaultApiClient(new MockHttpClient(function () use ($cause): never {
         throw $cause;
@@ -3956,7 +3956,7 @@ test('bhv misc 160 an error that is not a network failure is never retried', fun
     expect($client->pauses)->toBe([]);
 });
 
-test('bhv misc 162 an idempotent request whose connection drops before any response is sent again once', function (): void {
+test('bhv misc 162 after a dropped connection an idempotent request is sent again exactly once', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient(
@@ -3972,7 +3972,7 @@ test('bhv misc 162 an idempotent request whose connection drops before any respo
     expect($client->pauses)->toHaveCount(1);
 });
 
-test('bhv misc 163 a one-shot stream body is not replayed on retry, while text and an absent body are', function (): void {
+test('bhv misc 163 a one shot stream body is not replayed on retry while text bytes and absent bodies are', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503], null, $log);
@@ -4036,7 +4036,7 @@ test('bhv misc 166 a call that disables its deadline is not cut short while it w
     expect($client->pauses)->toBe([30.0]);
 });
 
-test('bhv misc 169 the pause between retries starts at half a second, doubles and never exceeds eight seconds', function (): void {
+test('bhv misc 169 the retry pause starts at half a second doubles each attempt and caps at eight seconds', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $options = TransportOptions::builder()->maxRetries(6)->timeout(300000)->build();
@@ -4047,7 +4047,7 @@ test('bhv misc 169 the pause between retries starts at half a second, doubles an
     expect($client->pauses)->toBe([0.5, 1.0, 2.0, 4.0, 8.0, 8.0]);
 });
 
-test('bhv misc 171 a per call maximum retry count larger than the transport limit applies to that call', function (): void {
+test('bhv misc 171 a per call retry count above the transport limit applies to that call and allows more', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $client = retryTestClient([503], TransportOptions::builder()->maxRetries(1)->build(), $log);
@@ -4076,7 +4076,7 @@ function downgradingRedirectClient(\ArrayObject $log): StubbedDefaultApiClient
     return new StubbedDefaultApiClient($mock, TransportOptions::builder()->followRedirects(true)->build());
 }
 
-test('bhv misc 173 a request body is replayed across an https to http redirect only when it is empty', function (): void {
+test('bhv misc 173 a body is replayed across a 307 or 308 from HTTPS to HTTP only when it is empty', function (): void {
     /** @var \ArrayObject<int, string> $emptyLog */
     $emptyLog = new \ArrayObject();
     $response = downgradingRedirectClient($emptyLog)->sendRequest('POST', 'https://example.com/start', [], '');
@@ -4095,7 +4095,7 @@ test('bhv misc 173 a request body is replayed across an https to http redirect o
     expect(count($bodyLog))->toBe(1);
 });
 
-test('bhv misc 174 a header value refused for a line break or NUL byte is never repeated in the error', function (): void {
+test('bhv misc 174 a header value refused for a line break or NUL byte is not repeated in the error', function (): void {
     $client = new StubbedDefaultApiClient(new MockHttpClient());
 
     foreach (["abc\r\nsecret-value", "abc\0secret-value"] as $value) {
@@ -4107,7 +4107,7 @@ test('bhv misc 174 a header value refused for a line break or NUL byte is never 
     }
 });
 
-test('bhv misc 177 a default content type header given in any letter case is not sent when the request has no body', function (): void {
+test('bhv misc 177 a default Content Type header in any letter case is not sent when the request has no body', function (): void {
     $headers = [];
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$headers): MockResponse {
@@ -4140,7 +4140,7 @@ test('bhv misc 178 a declared multipart content type other than form data reache
     expect($value)->toStartWith('multipart/related; boundary=');
 });
 
-test('bhv misc 179 a form urlencoded body sends the application x www form urlencoded content type', function (): void {
+test('bhv misc 179 an operation with a form urlencoded body sends the form urlencoded Content Type', function (): void {
     $headers = [];
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$headers): MockResponse {
@@ -4156,7 +4156,7 @@ test('bhv misc 179 a form urlencoded body sends the application x www form urlen
     expect($value)->toBe('application/x-www-form-urlencoded');
 });
 
-test('bhv misc 181 content placed in a header is sent exactly as serialised with no percent encoding', function (): void {
+test('bhv misc 181 content placed in a header is sent exactly as serialised with no percent encoding applied', function (): void {
     $headers = [];
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$headers): MockResponse {
@@ -4172,7 +4172,7 @@ test('bhv misc 181 content placed in a header is sent exactly as serialised with
     expect($value)->toBe('a%20b c/d');
 });
 
-test('bhv misc 182 a cross origin redirect removes the authorization header whatever its letter case', function (string $name): void {
+test('bhv misc 182 removing a header matches its name in any letter case so every spelling of it is removed', function (string $name): void {
     $followup = [];
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$followup): MockResponse {
@@ -4202,7 +4202,7 @@ test('bhv misc 183 closing a client whose credentials hold nothing that needs re
     })->not->toThrow(\Exception::class);
 });
 
-test('bhv misc 263 a per call timeout longer than the client timeout is handed to the transport unchanged', function (): void {
+test('bhv misc 263 a per call timeout longer than the client timeout lets a slow response complete', function (): void {
     $timeouts = [];
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$timeouts): MockResponse {
@@ -4220,7 +4220,7 @@ test('bhv misc 263 a per call timeout longer than the client timeout is handed t
     expect($timeouts[0])->toBeLessThanOrEqual(2.0);
 });
 
-test('bhv misc 299 a header the caller sets is sent with the caller value overriding the transport default', function (): void {
+test('bhv misc 299 a header set by the caller is sent with its own value overriding the transport default', function (): void {
     $headers = [];
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$headers): MockResponse {
@@ -4237,7 +4237,7 @@ test('bhv misc 299 a header the caller sets is sent with the caller value overri
     expect($value)->toBe('Caller/2.0');
 });
 
-test('bhv misc 133 a 300 or 305 response is returned as it is, even with a location header', function (int $status): void {
+test('bhv misc 133 a 300 or 305 response is returned as it is even when it carries a Location header', function (int $status): void {
     $redirect = new MockResponse('', [
         'http_code' => $status,
         'response_headers' => ['Location' => 'https://api.example.com/next'],
@@ -4274,7 +4274,7 @@ function rawStreamOf(RawServer $server, string $path): ByteStream
     return (new DefaultApiClient(TransportOptions::builder()->build()))->sendStreaming('GET', $server->url($path), [], null);
 }
 
-test('bhv streaming 001 a binary stream delivers the bytes in order and returns before the body has ended', function (): void {
+test('bhv streaming 001 a binary stream call delivers the bytes in order and returns before the body has ended', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Content-Type: application/octet-stream', 'Transfer-Encoding: chunked');
         chunk($socket, 'first-');
@@ -4297,7 +4297,7 @@ test('bhv streaming 001 a binary stream delivers the bytes in order and returns 
     expect($psr->readAll())->toBe('load');
 });
 
-test('bhv streaming 010 the call timeout bounds only the wait for the response headers, not the body', function (): void {
+test('bhv streaming 010 the call timeout bounds only the wait for the response headers not the body', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Transfer-Encoding: chunked');
         chunk($socket, 'ab');
@@ -4312,7 +4312,7 @@ test('bhv streaming 010 the call timeout bounds only the wait for the response h
     expect($stream->readAll())->toBe('abcd');
 });
 
-test('bhv streaming 011 the idle timeout raises a network timeout error when the server stalls in the middle of the body', function (): void {
+test('bhv streaming 011 the idle timeout raises a network timeout error when the server stalls mid body', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Transfer-Encoding: chunked');
         chunk($socket, 'ab');
@@ -4334,7 +4334,7 @@ test('bhv streaming 011 the idle timeout raises a network timeout error when the
     expect($server->hits())->toBe(1);
 });
 
-test('bhv streaming 012 a connection dropped in the middle of the body raises a network error and is not retried', function (): void {
+test('bhv streaming 012 a connection reset in the middle of the body raises a network error and is not retried', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Transfer-Encoding: chunked');
         chunk($socket, 'ab');
@@ -4346,7 +4346,7 @@ test('bhv streaming 012 a connection dropped in the middle of the body raises a 
     expect($server->hits())->toBe(1);
 });
 
-test('bhv streaming 013 a body shorter than its content length raises a network error and is never a short success', function (): void {
+test('bhv streaming 013 a body shorter than its Content Length raises a network error never a silent short success', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Content-Length: 10');
         fwrite($socket, 'abcd');
@@ -4437,7 +4437,7 @@ test('bhv streaming 019 closing a stream twice is safe and aborts the connection
     expect(fn (): string => $stream->read(1))->toThrow(\RuntimeException::class);
 });
 
-test('bhv streaming 022 the string form of a stream hides credentials, the query and the data', function (): void {
+test('bhv streaming 022 the string form of a stream hides credentials the query and the data', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Content-Length: 7', 'Set-Cookie: sid=secret-cookie');
         fwrite($socket, 'payload');
@@ -4459,7 +4459,7 @@ test('bhv streaming 022 the string form of a stream hides credentials, the query
     }
 });
 
-test('bhv streaming 031 closing a live endless stream returns promptly and does not wait for the server', function (): void {
+test('bhv streaming 031 closing a live endless stream returns promptly without waiting for the server to finish', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Transfer-Encoding: chunked');
         chunk($socket, 'tick');
@@ -4474,7 +4474,7 @@ test('bhv streaming 031 closing a live endless stream returns promptly and does 
     expect(microtime(true) - $started)->toBeLessThan(2.0);
 });
 
-test('bhv streaming 032 a reset or truncation after the headers raises a stream error that is a network error', function (string $script): void {
+test('bhv streaming 032 a reset or truncation after the headers raises a stream error which is a network error', function (string $script): void {
     $server = RawServer::serve($script);
     $stream = rawStreamOf($server, '/items/blob');
 
@@ -4513,7 +4513,7 @@ test('bhv streaming 033 stopping a stream early without reading it to the end re
     expect($server->awaitClientGone())->toBeTrue();
 });
 
-test('bhv streaming 029 the read all helper of a byte stream returns every byte in order and leaves it closed', function (): void {
+test('bhv streaming 029 the read all helper of a byte stream returns every byte in order and closes the stream', function (): void {
     $server = RawServer::serve(<<<'PHP'
         $payload = '';
         for ($i = 0; $i < 100000; $i++) {
@@ -4551,7 +4551,7 @@ function rawEventOpener(RawServer $server, TransportOptions $options): \Closure
     };
 }
 
-test('bhv streaming 006 a gzip encoded stream is decoded incrementally so the first item arrives before the body ends', function (): void {
+test('bhv streaming 006 a gzip encoded stream is decoded incrementally so the first item arrives early', function (): void {
     $server = RawServer::serve(<<<'PHP'
         $gzip = deflate_init(ZLIB_ENCODING_GZIP);
         reply($socket, 200, 'Content-Encoding: gzip', 'Transfer-Encoding: chunked');
@@ -4571,7 +4571,7 @@ test('bhv streaming 006 a gzip encoded stream is decoded incrementally so the fi
     expect($items->valid())->toBeFalse();
 });
 
-test('bhv streaming 007 a corrupt compressed stream raises an api error with the status and the decoder error and is not retried', function (): void {
+test('bhv streaming 007 a corrupt compressed stream raises an API error with the real status and is not retried', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Content-Encoding: gzip', 'Content-Length: 8');
         fwrite($socket, 'notgzip!');
@@ -4590,7 +4590,7 @@ test('bhv streaming 007 a corrupt compressed stream raises an api error with the
     expect($server->hits())->toBe(1);
 });
 
-test('bhv sse 007 an sse stream reconnects after the connection drops and sends the last event id in last event id', function (): void {
+test('bhv sse 007 an SSE stream reconnects after the connection drops and sends the last event id', function (): void {
     $server = RawServer::serve(<<<'PHP'
         if ($hit >= 3) {
             reply($socket, 204, 'Content-Length: 0');
@@ -4622,7 +4622,7 @@ test('bhv sse 007 an sse stream reconnects after the connection drops and sends 
     expect($heads[2])->toContain('last-event-id: 3');
 });
 
-test('bhv sse 015 an idle timeout on an sse stream counts as a lost connection and reconnects', function (): void {
+test('bhv sse 015 an idle timeout on an SSE stream counts as a lost connection and reconnects', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Content-Type: text/event-stream', 'Transfer-Encoding: chunked');
         if ($hit === 1) {
@@ -4650,7 +4650,7 @@ test('bhv sse 015 an idle timeout on an sse stream counts as a lost connection a
     expect(strtolower($server->heads()[1]))->toContain('last-event-id: 1');
 });
 
-test('bhv sse 018 an sse comment line such as a heartbeat is skipped and counts as activity for the idle timeout', function (): void {
+test('bhv sse 018 an SSE comment line such as a heartbeat is skipped but counts as idle timeout activity', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Content-Type: text/event-stream', 'Transfer-Encoding: chunked');
         for ($beat = 0; $beat < 8; $beat++) {
@@ -4734,7 +4734,7 @@ test('bhv streaming 023 a streamed upload of unknown length is sent chunked and 
     }
 });
 
-test('bhv streaming 024 a streamed upload with a known length sends content length', function (): void {
+test('bhv streaming 024 a streamed upload with a known length sends Content Length', function (): void {
     $payload = random_bytes(150_000);
     $path = (string) tempnam(sys_get_temp_dir(), 'upload');
     file_put_contents($path, $payload);
@@ -4854,7 +4854,7 @@ function closeCountingStream(string $bytes, int &$closes): \Psr\Http\Message\Str
     };
 }
 
-test('bhv streaming 025 a caller supplied upload stream is never closed by the sdk', function (): void {
+test('bhv streaming 025 a caller supplied upload stream is never closed by the SDK', function (): void {
     $payload = 'caller-owned-bytes';
     foreach (uploadTransports() as $client) {
         $server = RawServer::serve(<<<'PHP'
@@ -4891,7 +4891,7 @@ test('bhv streaming 025 a caller supplied upload stream is never closed by the s
     expect(is_resource($opened[0]))->toBeFalse();
 });
 
-test('bhv streaming 026 a replayable upload is rewound and retried after a 503, and a single use upload is not retried and surfaces the original error', function (): void {
+test('bhv streaming 026 a replayable upload is rewound and retried after a 503 and a single use upload is not', function (): void {
     $payload = random_bytes(70_000);
     $script = <<<'PHP'
         recordBody($socket, $head, $hit);

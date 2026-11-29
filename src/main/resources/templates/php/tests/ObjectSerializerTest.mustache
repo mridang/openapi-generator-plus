@@ -28,7 +28,7 @@ use {{invokerPackage}}\Models\TreeNode;
 
 // -- content cookie bytes --
 
-test('bhv serializationobject 224 content cookie value is the serializer JSON percent encoded keeping only the unreserved set', function (): void {
+test('bhv serializationobject 224 a content cookie value is JSON percent encoded keeping only unreserved characters literal', function (): void {
     $cookie = rawurlencode(ObjectSerializer::serialize(['k' => "a b~*\u{00E9}"]));
 
     expect($cookie)->toBe('%7B%22k%22%3A%22a%20b~%2A%C3%A9%22%7D');
@@ -37,73 +37,73 @@ test('bhv serializationobject 224 content cookie value is the serializer JSON pe
 
 // -- toPathValue --
 
-test('bhv serializationobject 130 to path value returns empty string for null', function (): void {
+test('bhv serializationobject 130 returns empty string for nil', function (): void {
     expect(ObjectSerializer::toPathValue(null))->toBe('');
 });
 
-test('bhv serializationobject 141 to path value returns the string for a string value', function (): void {
+test('bhv serializationobject 141 returns the string for a string value', function (): void {
     expect(ObjectSerializer::toPathValue('hello'))->toBe('hello');
 });
 
-test('bhv serializationobject 036 to path value converts integer to string', function (): void {
+test('bhv serializationobject 036 converts integer to string', function (): void {
     expect(ObjectSerializer::toPathValue(42))->toBe('42');
 });
 
-test('bhv serializationobject 043 to path value converts true to true', function (): void {
+test('bhv serializationobject 043 converts true to the text true', function (): void {
     expect(ObjectSerializer::toPathValue(true))->toBe('true');
 });
 
-test('bhv serializationobject 035 to path value converts false to false', function (): void {
+test('bhv serializationobject 035 converts false to the text false', function (): void {
     expect(ObjectSerializer::toPathValue(false))->toBe('false');
 });
 
 // -- toQueryValue --
 
-test('bhv serializationobject 137 to query value returns null for null', function (): void {
+test('bhv serializationobject 137 returns nil for nil', function (): void {
     expect(ObjectSerializer::toQueryValue(null))->toBeNull();
 });
 
-test('bhv serializationobject 139 to query value returns the string for a string value', function (): void {
+test('bhv serializationobject 139 returns the string for a string value', function (): void {
     expect(ObjectSerializer::toQueryValue('hello'))->toBe('hello');
 });
 
-test('bhv serializationobject 037 to query value converts integer to string', function (): void {
+test('bhv serializationobject 037 converts integer to string', function (): void {
     expect(ObjectSerializer::toQueryValue(42))->toBe('42');
 });
 
-test('bhv serializationobject 041 to query value converts true to true', function (): void {
+test('bhv serializationobject 041 converts true to the text true', function (): void {
     expect(ObjectSerializer::toQueryValue(true))->toBe('true');
 });
 
-test('bhv serializationobject 033 to query value converts false to false', function (): void {
+test('bhv serializationobject 033 converts false to the text false', function (): void {
     expect(ObjectSerializer::toQueryValue(false))->toBe('false');
 });
 
-test('bhv serializationobject 097 to query value joins array with comma by default', function (): void {
+test('bhv serializationobject 097 joins array with comma by default', function (): void {
     expect(ObjectSerializer::toQueryValue(['a', 'b', 'c']))->toBe('a,b,c');
 });
 
-test('bhv serializationobject 098 to query value joins array with comma for csv', function (): void {
+test('bhv serializationobject 098 joins array with comma for csv', function (): void {
     expect(ObjectSerializer::toQueryValue(['a', 'b', 'c'], 'csv'))->toBe('a,b,c');
 });
 
-test('bhv serializationobject 100 to query value joins array with space for ssv', function (): void {
+test('bhv serializationobject 100 joins array with space for ssv', function (): void {
     expect(ObjectSerializer::toQueryValue(['a', 'b', 'c'], 'ssv'))->toBe('a b c');
 });
 
-test('bhv serializationobject 101 to query value joins array with tab for tsv', function (): void {
+test('bhv serializationobject 101 joins array with tab for tsv', function (): void {
     expect(ObjectSerializer::toQueryValue(['a', 'b', 'c'], 'tsv'))->toBe("a\tb\tc");
 });
 
-test('bhv serializationobject 099 to query value joins array with pipe for pipes', function (): void {
+test('bhv serializationobject 099 joins array with pipe for pipes', function (): void {
     expect(ObjectSerializer::toQueryValue(['a', 'b', 'c'], 'pipes'))->toBe('a|b|c');
 });
 
-test('bhv serializationobject 135 to query value returns array for multi', function (): void {
+test('bhv serializationobject 135 returns list as is for multi', function (): void {
     expect(ObjectSerializer::toQueryValue(['a', 'b', 'c'], 'multi'))->toBe(['a', 'b', 'c']);
 });
 
-test('bhv serializationobject 168 to query value csv keeps slot for null element', function (): void {
+test('bhv serializationobject 168 to Query Value string slice CSV', function (): void {
     // Per N1/W1: a null element in a csv array becomes an empty slot, not skipped.
     expect(ObjectSerializer::toQueryValue([1, null, 3]))->toBe('1,,3');
 });
@@ -112,17 +112,17 @@ test('bhv serializationparam 115 a csv query array keeps an empty slot for a nul
     expect(ObjectSerializer::toQueryValue([1, null, 3], 'csv'))->toBe('1,,3');
 });
 
-test('bhv serializationobject 169 to query value ssv keeps slot for null element', function (): void {
+test('bhv serializationobject 169 to Query Value string slice SSV', function (): void {
     expect(ObjectSerializer::toQueryValue([1, null, 3], 'ssv'))->toBe('1  3');
 });
 
-test('bhv serializationobject 167 to query value multi keeps empty string for null element', function (): void {
+test('bhv serializationobject 167 to Query Value string', function (): void {
     expect(ObjectSerializer::toQueryValue([1, null, 3], 'multi'))->toBe(['1', '', '3']);
 });
 
 // -- UUID serialization --
 
-test('bhv serializationobject 175 stringify uuid returns rfc 4122', function (): void {
+test('bhv serializationobject 175 UUID returns string representation', function (): void {
     $uuid = \Symfony\Component\Uid\Uuid::fromString('550e8400-e29b-41d4-a716-446655440000');
     expect(ObjectSerializer::stringify($uuid))->toBe('550e8400-e29b-41d4-a716-446655440000');
 });
@@ -136,13 +136,13 @@ test('bhv serializationobject 065 deserialize uuid from string', function (): vo
     expect($result->toRfc4122())->toBe('550e8400-e29b-41d4-a716-446655440000');
 });
 
-test('bhv serializationobject 148 serialize uuid value roundtrips', function (): void {
+test('bhv serializationobject 148 serialize writes a uuid field in lowercase', function (): void {
     $uuid = \Symfony\Component\Uid\Uuid::fromString('550e8400-e29b-41d4-a716-446655440000');
     $serialized = ObjectSerializer::serialize($uuid);
     expect($serialized)->toBe('"550e8400-e29b-41d4-a716-446655440000"');
 });
 
-test('bhv serializationobject 176 a uuid round trip preserves its identity', function (): void {
+test('bhv serializationobject 176 UUID round trip preserves identity', function (): void {
     $uuid = \Symfony\Component\Uid\Uuid::fromString('550e8400-e29b-41d4-a716-446655440000');
 
     $back = ObjectSerializer::deserialize(ObjectSerializer::serialize($uuid), \Symfony\Component\Uid\Uuid::class);
@@ -152,7 +152,7 @@ test('bhv serializationobject 176 a uuid round trip preserves its identity', fun
     expect($back->equals($uuid))->toBeTrue();
 });
 
-test('bhv serializationobject 016 a uuid model property is decoded from uppercase and written lowercase', function (): void {
+test('bhv serializationobject 016 a uuid property is written lowercase and decoded from uppercase', function (): void {
     /** @var Order $order */
     $order = ObjectSerializer::deserialize('{"trackingId":"123E4567-E89B-12D3-A456-426614174000"}', Order::class);
     \assert($order instanceof Order);
@@ -161,7 +161,7 @@ test('bhv serializationobject 016 a uuid model property is decoded from uppercas
     expect(ObjectSerializer::serialize($order))->toContain('"trackingId":"123e4567-e89b-12d3-a456-426614174000"');
 });
 
-test('bhv serializationobject 048 a malformed uuid model property is rejected on decode', function (): void {
+test('bhv serializationobject 048 decode rejects a malformed uuid', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"trackingId":"not-a-uuid"}', Order::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
@@ -185,7 +185,7 @@ test('bhv serializationobject 104 models named Error and Result nest and round t
     expect($back->outcome?->ok)->toBeTrue();
 });
 
-test('bhv serializationobject 024 an inline enum keeps its mixed-case wire values, and an unknown value inside a container is rejected', function (): void {
+test('bhv serializationobject 024 an unknown inline enum value is rejected', function (): void {
     $cases = [
         [\{{modelPackage}}\EdgeCasesPhaseEnum::IN_STOCK, 'In-Stock'],
         [\{{modelPackage}}\EdgeCasesPhaseEnum::ON_HOLD, 'on-hold'],
@@ -206,7 +206,7 @@ test('bhv serializationobject 024 an inline enum keeps its mixed-case wire value
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 022 every member of the inline enum round trips its wire value', function (): void {
+test('bhv serializationobject 022 an inline enum round trips its non identifier wire values', function (): void {
     foreach (\{{modelPackage}}\EdgeCasesPhaseEnum::cases() as $case) {
         $json = ObjectSerializer::serialize(new EdgeCases(phase: $case));
 
@@ -217,7 +217,7 @@ test('bhv serializationobject 022 every member of the inline enum round trips it
     }
 });
 
-test('bhv serializationobject 069 an inline enum deserializes a known wire value to its member', function (): void {
+test('bhv serializationobject 069 deserializes an inline model enum with a known value', function (): void {
     /** @var EdgeCases $model */
     $model = ObjectSerializer::deserialize('{"phase":"on-hold"}', EdgeCases::class);
     \assert($model instanceof EdgeCases);
@@ -225,7 +225,7 @@ test('bhv serializationobject 069 an inline enum deserializes a known wire value
     expect($model->phase)->toBe(\{{modelPackage}}\EdgeCasesPhaseEnum::ON_HOLD);
 });
 
-test('bhv serializationobject 076 availability members with quotes, backslashes and template syntax round trip', function (
+test('bhv serializationobject 076 every Availability member hostile ones included round trips its wire value', function (
     Availability $case,
     string $wireJson
 ): void {
@@ -249,73 +249,73 @@ test('bhv serializationobject 210 a header value for a list of strings is joined
     expect(ObjectSerializer::toHeaderValue(['a', 'b', 'c']))->toBe('a,b,c');
 });
 
-test('bhv serializationobject 131 to header value returns empty string for null', function (): void {
+test('bhv serializationobject 131 returns empty string for nil', function (): void {
     expect(ObjectSerializer::toHeaderValue(null))->toBe('');
 });
 
-test('bhv serializationobject 142 to header value returns the string for a string value', function (): void {
+test('bhv serializationobject 142 returns the string for a string value', function (): void {
     expect(ObjectSerializer::toHeaderValue('hello'))->toBe('hello');
 });
 
-test('bhv serializationobject 038 to header value converts integer to string', function (): void {
+test('bhv serializationobject 038 converts integer to string', function (): void {
     expect(ObjectSerializer::toHeaderValue(42))->toBe('42');
 });
 
-test('bhv serializationobject 096 to header value joins array with comma', function (): void {
+test('bhv serializationobject 096 joins array with comma', function (): void {
     expect(ObjectSerializer::toHeaderValue(['a', 'b', 'c']))->toBe('a,b,c');
 });
 
 // -- toFormValue --
 
-test('bhv serializationobject 132 to form value returns empty string for null', function (): void {
+test('bhv serializationobject 132 returns empty string for nil', function (): void {
     expect(ObjectSerializer::toFormValue(null))->toBe('');
 });
 
-test('bhv serializationobject 140 to form value returns the string for a string value', function (): void {
+test('bhv serializationobject 140 returns the string for a string value', function (): void {
     expect(ObjectSerializer::toFormValue('hello'))->toBe('hello');
 });
 
-test('bhv serializationobject 039 to form value converts integer to string', function (): void {
+test('bhv serializationobject 039 converts integer to string', function (): void {
     expect(ObjectSerializer::toFormValue(42))->toBe('42');
 });
 
-test('bhv serializationobject 042 to form value converts true to true', function (): void {
+test('bhv serializationobject 042 converts true to the text true', function (): void {
     expect(ObjectSerializer::toFormValue(true))->toBe('true');
 });
 
-test('bhv serializationobject 034 to form value converts false to false', function (): void {
+test('bhv serializationobject 034 converts false to the text false', function (): void {
     expect(ObjectSerializer::toFormValue(false))->toBe('false');
 });
 
 // -- toCookieValue --
 
-test('bhv serializationobject 133 to cookie value returns empty string for null', function (): void {
+test('bhv serializationobject 133 returns empty string for nil', function (): void {
     expect(ObjectSerializer::toCookieValue(null))->toBe('');
 });
 
-test('bhv serializationobject 143 to cookie value returns the string for a string value', function (): void {
+test('bhv serializationobject 143 returns the string for a string value', function (): void {
     expect(ObjectSerializer::toCookieValue('hello'))->toBe('hello');
 });
 
-test('bhv serializationobject 040 to cookie value converts integer to string', function (): void {
+test('bhv serializationobject 040 converts integer to string', function (): void {
     expect(ObjectSerializer::toCookieValue(42))->toBe('42');
 });
 
 // -- stringify --
 
-test('bhv serializationobject 110 stringify null returns empty string', function (): void {
+test('bhv serializationobject 110 null returns empty string', function (): void {
     expect(ObjectSerializer::stringify(null))->toBe('');
 });
 
-test('bhv serializationobject 028 stringify boolean true returns lowercase string', function (): void {
+test('bhv serializationobject 028 boolean true is written as the text true', function (): void {
     expect(ObjectSerializer::stringify(true))->toBe('true');
 });
 
-test('bhv serializationobject 027 stringify boolean false returns lowercase string', function (): void {
+test('bhv serializationobject 027 boolean false is written as the text false', function (): void {
     expect(ObjectSerializer::stringify(false))->toBe('false');
 });
 
-test('bhv serializationobject 091 stringify integer returns string representation', function (): void {
+test('bhv serializationobject 091 integer returns string representation', function (): void {
     expect(ObjectSerializer::stringify(42))->toBe('42');
 });
 
@@ -325,15 +325,15 @@ test('bhv serializationobject 157 stringify date time returns iso 8601 string', 
     expect($result)->toStartWith('2024-01-15T10:30:00');
 });
 
-test('bhv serializationobject 114 stringify plain string passes through unchanged', function (): void {
+test('bhv serializationobject 114 passes through plain string unchanged', function (): void {
     expect(ObjectSerializer::stringify('hello'))->toBe('hello');
 });
 
-test('bhv serializationobject 078 stringify float returns string representation', function (): void {
+test('bhv serializationobject 078 float returns string representation', function (): void {
     expect(ObjectSerializer::stringify(3.14))->toBe('3.14');
 });
 
-test('bhv serialization 036 stringify keeps the fraction marker on a whole-number float', function (float $value, string $expected): void {
+test('bhv serialization 036 a whole number floating point value is written with a decimal point so one is written 1 0', function (float $value, string $expected): void {
     expect(ObjectSerializer::stringify($value))->toBe($expected);
 })->with([
     [1.0, '1.0'],
@@ -344,13 +344,13 @@ test('bhv serialization 036 stringify keeps the fraction marker on a whole-numbe
 ]);
 
 
-test('bhv serializationobject 159 stringify array fallback', function (): void {
+test('bhv serializationobject 159 stringify string', function (): void {
     $result = ObjectSerializer::stringify(['a', 'b', 'c']);
     expect($result)->not->toBe('');
     expect($result)->toBe('["a","b","c"]');
 });
 
-test('bhv langphp 001 an object without a string form is stringified through its fallback', function (): void {
+test('bhv langphp 001 an object without a string form is stringified through its fallback rather than failing', function (): void {
     $obj = new \stdClass();
     $obj->key = 'value';
     $result = ObjectSerializer::stringify($obj);
@@ -364,7 +364,7 @@ test('bhv serializationobject 211 an int64 is stringified to its decimal digits'
 
 // -- DateTimeOffsetPreservation --
 
-test('bhv serializationobject 174 utc date time serializes containing date time and offset', function (): void {
+test('bhv serializationobject 174 UTC datetime serializes containing date time and offset', function (): void {
     $dt = new \DateTimeImmutable('2024-01-01T12:30:45+00:00');
     $result = ObjectSerializer::stringify($dt);
     expect($result)->toContain('2024-01-01');
@@ -384,7 +384,7 @@ test('bhv serializationobject 107 negative offset preserved in serialized string
     expect($result)->toContain('-08:00');
 });
 
-test('bhv serializationobject 046 date-time serialization preserves sub-second precision', function (): void {
+test('bhv serializationobject 046 date time serialization preserves sub second precision', function (): void {
     /* H4: the encoder must emit the millisecond fraction the decoder accepts.
      * The canonical instant 2020-01-02T03:04:05.123Z (UTC) carries millisecond
      * sub-second precision — the cross-SDK common denominator every native
@@ -405,7 +405,7 @@ test('bhv serializationobject 199 subseconds are preserved in a serialized datet
     expect($result)->toContain('.123');
 });
 
-test('bhv serializationobject 044 date only serializes without time component', function (): void {
+test('bhv serializationobject 044 date only serializes as ISO 8601 date without time component', function (): void {
     $dt = new \DateTimeImmutable('2024-01-01T00:00:00+00:00');
     $dateStr = $dt->format('Y-m-d');
     expect($dateStr)->toBe('2024-01-01');
@@ -426,7 +426,7 @@ test('bhv serializationobject 144 round trip datetime yields equivalent instant'
 
 // -- NonAsciiSerialization --
 
-test('bhv serializationobject 019 accented character serializes and decodes correctly', function (): void {
+test('bhv serializationobject 019 accented character serializes without unicode escape', function (): void {
     $result = ObjectSerializer::serialize('café');
     expect($result)->toContain('café');
     $decoded = json_decode($result, true);
@@ -434,7 +434,7 @@ test('bhv serializationobject 019 accented character serializes and decodes corr
     expect($decoded)->toBe('café');
 });
 
-test('bhv serializationobject 031 cjk characters serialize and decode correctly', function (): void {
+test('bhv serializationobject 031 CJK characters serialize without unicode escape', function (): void {
     $result = ObjectSerializer::serialize('日本');
     expect($result)->toContain('日本');
     $decoded = json_decode($result, true);
@@ -442,25 +442,25 @@ test('bhv serializationobject 031 cjk characters serialize and decode correctly'
     expect($decoded)->toBe('日本');
 });
 
-test('bhv langphp 067 non ascii text is written literally not as unicode escapes', function (): void {
+test('bhv langphp 067 non ASCII text in a serialized string is written literally and never as unicode escapes', function (): void {
     expect(ObjectSerializer::serialize('café'))->toBe('"café"');
     expect(ObjectSerializer::serialize('日本'))->toBe('"日本"');
 });
 
-test('bhv serializationobject 124 line separator characters are written literally', function (): void {
+test('bhv serializationobject 124 request JSON writes U 2028 U 2029 and DEL literally and escapes only quote and backslash', function (): void {
     expect(ObjectSerializer::serialize("a\u{2028}b\u{2029}c"))->toBe("\"a\u{2028}b\u{2029}c\"");
 });
 
-test('bhv langphp 002 slash is not escaped in a serialized string', function (): void {
+test('bhv langphp 002 a forward slash in a serialized string is written without escaping', function (): void {
     expect(ObjectSerializer::serialize('a/b'))->toBe('"a/b"');
 });
 
-test('bhv serialization 061 slash and non ascii text in a model body are written literally', function (): void {
+test('bhv serialization 061 slash angle brackets ampersand and non ASCII text are written literally in serialized output', function (): void {
     $category = new Category(1, 'https://x/y café');
     expect(ObjectSerializer::serialize($category))->toBe('{"id":1,"name":"https://x/y café"}');
 });
 
-test('bhv serializationobject 186 request JSON escapes the quote, the backslash and each control character', function (): void {
+test('bhv serializationobject 186 request JSON escapes only the quote the backslash and controls', function (): void {
     expect(ObjectSerializer::serialize("\"\\\x01\x1f"))->toBe('"\\"\\\\\\u0001\\u001f"');
 });
 
@@ -477,7 +477,7 @@ test('bhv serializationobject 160 tab character escaped properly in json', funct
 // exception as the previous exception), matching the other 11 language SDKs
 // and keeping internal serde types off the public surface.
 
-test('bhv serializationobject 170 truncated json throws SerializationException', function (): void {
+test('bhv serializationobject 170 truncated JSON raises Serialization Error', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{', Category::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
@@ -485,7 +485,7 @@ test('bhv serializationobject 170 truncated json throws SerializationException',
         });
 });
 
-test('bhv serializationobject 095 invalid json structure throws SerializationException', function (): void {
+test('bhv serializationobject 095 invalid json structure throws Serialization Exception', function (): void {
     expect(fn () => ObjectSerializer::deserialize('"hello"', Category::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
@@ -493,7 +493,7 @@ test('bhv serializationobject 095 invalid json structure throws SerializationExc
         });
 });
 
-test('bhv serializationobject 180 wrong primitive type throws SerializationException', function (): void {
+test('bhv serializationobject 180 wrong primitive type throws Serialization Exception', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"id":"not-a-number","name":"Dogs"}', Category::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
@@ -501,7 +501,7 @@ test('bhv serializationobject 180 wrong primitive type throws SerializationExcep
         });
 });
 
-test('bhv serializationobject 102 malformed date-time throws SerializationException', function (): void {
+test('bhv serializationobject 102 malformed date time throws Serialization Exception', function (): void {
     // Order::$shipDate is format: date-time; a value that is not an RFC 3339
     // timestamp must fail with the SDK's SerializationException.
     expect(fn () => ObjectSerializer::deserialize('{"shipDate":"not-a-date"}', \{{modelPackage}}\Order::class))
@@ -511,7 +511,7 @@ test('bhv serializationobject 102 malformed date-time throws SerializationExcept
         });
 });
 
-test('bhv serialization 023 malformed json does not leak native exception', function (): void {
+test('bhv serialization 023 a payload that is not well formed JSON including trailing content fails with a serialization error', function (): void {
     // The native \JsonException must never escape the public entry point.
     try {
         ObjectSerializer::deserialize('{not valid json', Category::class);
@@ -538,7 +538,7 @@ test('bhv serializationobject 190 a long is stringified to its exact decimal dig
     expect(ObjectSerializer::stringify(9007199254740993))->toBe('9007199254740993');
 });
 
-test('bhv serializationobject 191 an int64 above 2^53 keeps every digit when decoded', function (): void {
+test('bhv serializationobject 191 an int64 above 2 53 keeps every digit when decoded', function (): void {
     $order = ObjectSerializer::deserialize('{"id":9007199254740993}', Order::class);
     \assert($order instanceof Order);
 
@@ -551,7 +551,7 @@ test('bhv serializationobject 192 an unknown enum string fails at decode', funct
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 172 unknown enum value on deserialize throws SerializationException', function (): void {
+test('bhv serializationobject 172 unknown enum value raises Serialization Error', function (): void {
     // Pet::$status is a PetStatusEnum; "teleporting" is not a declared case.
     $json = '{"id":1,"name":"Rex","photoUrls":[],"status":"teleporting"}';
 
@@ -567,7 +567,7 @@ test('bhv serializationobject 182 unknown enum value on deserialize throws', fun
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 004 unknown enum value does not silently fall back to a default member', function (): void {
+test('bhv serialization 004 a generated enum lists its members maps each to its wire value and refuses other values', function (): void {
     // Guard against a regression where the unknown value is swallowed and a
     // valid Pet (with some default/first enum case) is returned instead of
     // throwing. The deserialize call MUST raise — never return a Pet.
@@ -583,7 +583,7 @@ test('bhv serialization 004 unknown enum value does not silently fall back to a 
     expect($threw)->toBeTrue();
 });
 
-test('bhv serializationobject 162 thrown exception has message', function (): void {
+test('bhv serializationobject 162 thrown Serialization Error has a cause referencing original error', function (): void {
     $message = '';
     try {
         ObjectSerializer::deserialize('{', Category::class);
@@ -596,7 +596,7 @@ test('bhv serializationobject 162 thrown exception has message', function (): vo
 
 // -- serialize --
 
-test('bhv serializationobject 152 serialize serializes model to valid json', function (): void {
+test('bhv serializationobject 152 serializes a model to valid JSON', function (): void {
     $category = new Category(id: 1, name: 'Dogs');
     $json = ObjectSerializer::serialize($category);
     expect($json)->toBeJson();
@@ -613,7 +613,7 @@ test('bhv serializationobject 152 serialize serializes model to valid json', fun
 // quoted string ("1.5"). PHP models this as a native ?float, so json_encode
 // emits an unquoted number; this test pins that contract so a regression
 // (e.g. switching to a Decimal-as-string holder) would fail loudly.
-test('bhv serializationobject 171 type number field serializes as unquoted json number', function (): void {
+test('bhv serializationobject 171 a Big Decimal number field serializes as an unquoted JSON number', function (): void {
     $pet = (new Pet(name: 'Rex', photoUrls: new \Ds\Set()))->withWeightKg(1.5);
 
     $json = ObjectSerializer::serialize($pet);
@@ -629,7 +629,7 @@ test('bhv serializationobject 171 type number field serializes as unquoted json 
     expect($back->weightKg)->toBe(1.5);
 });
 
-test('bhv serializationobject 177 a weight of type number survives a serialize and deserialize round trip', function (): void {
+test('bhv serializationobject 177 a kilogram weight survives a serialize and deserialize round trip as a number', function (): void {
     $pet = (new Pet(name: 'Rex', photoUrls: new \Ds\Set()))->withWeightKg(2.25);
 
     /** @var Pet $back */
@@ -638,7 +638,7 @@ test('bhv serializationobject 177 a weight of type number survives a serialize a
     expect($back->weightKg)->toBe(2.25);
 });
 
-test('bhv serializationobject 087 serialize handles null', function (): void {
+test('bhv serializationobject 087 handles nil', function (): void {
     $json = ObjectSerializer::serialize(null);
     expect($json)->toBe('null');
 });
@@ -647,7 +647,7 @@ test('bhv serializationobject 183 handles null', function (): void {
     expect(ObjectSerializer::serialize(null))->toBe('null');
 });
 
-test('bhv serializationobject 189 mutually recursive models decode from nested json', function (): void {
+test('bhv serializationobject 189 mutually recursive models decode from nested JSON', function (): void {
     $json = '{"name":"Eng","lead":{"name":"Ann","department":{"name":"Eng"}}}';
 
     $department = ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\Department::class);
@@ -660,7 +660,7 @@ test('bhv serializationobject 189 mutually recursive models decode from nested j
     expect(json_decode(ObjectSerializer::serialize($department), true))->toBe(json_decode($json, true));
 });
 
-test('bhv serializationobject 188 serialize empty object body emits {} not []', function (): void {
+test('bhv serializationobject 188 an empty object serializes to an empty JSON object', function (): void {
     /* #3: an empty request body must go on the wire as a JSON object `{}`,
      * never an empty JSON array `[]`. PHP's json_encode([]) yields `[]`,
      * which protobuf-JSON servers reject; an empty stdClass / all-null model
@@ -669,7 +669,7 @@ test('bhv serializationobject 188 serialize empty object body emits {} not []', 
     expect(ObjectSerializer::serialize([]))->toBe('{}');
 });
 
-test('bhv serializationobject 088 serialize includes fields set to default values', function (): void {
+test('bhv serializationobject 088 includes fields explicitly set to default values', function (): void {
     $category = new Category(id: 0, name: '');
     $json = ObjectSerializer::serialize($category);
     expect($json)->toBeJson();
@@ -683,7 +683,7 @@ test('bhv serializationobject 088 serialize includes fields set to default value
 
 // -- deserialize --
 
-test('bhv serializationobject 070 deserialize deserializes json to typed model', function (): void {
+test('bhv serializationobject 070 deserializes JSON to typed model', function (): void {
     $json = '{"id":1,"name":"Dogs"}';
     $category = ObjectSerializer::deserialize($json, Category::class);
     \assert($category instanceof Category);
@@ -700,7 +700,7 @@ test('bhv serializationobject 070 deserialize deserializes json to typed model',
 // `child` field into a typed TreeNode instance (not a raw map), proving the
 // recursive deserializer descends a model that references itself.
 
-test('bhv serializationobject 068 deserialize decodes a self-referential model recursively', function (): void {
+test('bhv serializationobject 068 deserializes a self referential model preserving nesting', function (): void {
     $json = '{"value":"root","child":{"value":"leaf"}}';
     /** @var TreeNode $top */
     $top = ObjectSerializer::deserialize($json, TreeNode::class);
@@ -722,7 +722,7 @@ test('bhv serializationobject 068 deserialize decodes a self-referential model r
 // silently returns null on it, so ObjectSerializer strips it first. GREEN
 // everywhere (behaviour already correct); locked across all 12 SDKs.
 
-test('bhv serializationobject 060 deserialize tolerates utf-8 BOM prefix', function (): void {
+test('bhv serializationobject 060 deserialize strips a leading UTF 8 BOM before parsing into a model', function (): void {
     $json = "\xEF\xBB\xBF{\"id\":1,\"name\":\"Dogs\"}";
     $category = ObjectSerializer::deserialize($json, Category::class);
     \assert($category instanceof Category);
@@ -732,7 +732,7 @@ test('bhv serializationobject 060 deserialize tolerates utf-8 BOM prefix', funct
     expect($category->name)->toBe('Dogs');
 });
 
-test('bhv serializationobject 138 deserialize returns null for null input', function (): void {
+test('bhv serializationobject 138 returns nil for nil input', function (): void {
     expect(ObjectSerializer::deserialize(null, Category::class))->toBeNull();
 });
 
@@ -764,7 +764,7 @@ test('bhv serializationobject 053 deserialize applies schema default for absent 
 //   mode:    enum    default medium  (enum default, not the first variant)
 //   label:   string  nullable, default "untitled"
 
-test('bhv serializationobject 025 deserialize applies defaults only when fields are absent', function (): void {
+test('bhv serializationobject 025 applies defaults only for absent fields preserving explicit null', function (): void {
     $json = '{}';
     /** @var Defaults $defaults */
     $defaults = ObjectSerializer::deserialize($json, Defaults::class);
@@ -775,7 +775,7 @@ test('bhv serializationobject 025 deserialize applies defaults only when fields 
     expect($defaults->label)->toBe('untitled');
 });
 
-test('bhv misc 122 deserialize holds the exact string default literal for greeting', function (): void {
+test('bhv misc 122 a schema string default is applied as the exact literal quotes and template text included', function (): void {
     /** @var Defaults $defaults */
     $defaults = ObjectSerializer::deserialize('{}', Defaults::class);
     \assert($defaults instanceof Defaults);
@@ -783,7 +783,7 @@ test('bhv misc 122 deserialize holds the exact string default literal for greeti
     expect($defaults->greeting)->toBe("it's \"quoted\" \\ back\tslash\nnext \$USD #{x} a*/b");
 });
 
-test('bhv misc 214 an unserializable query content value raises a serialization error before any request is sent', function (): void {
+test('bhv misc 214 an unserializable query content value raises a serialization error before any request', function (): void {
     $cyclic = [];
     $cyclic['self'] = &$cyclic;
     expect(fn () => ObjectSerializer::serialize($cyclic))->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
@@ -817,7 +817,7 @@ test('bhv serializationobject 196 an explicit value on the wire replaces the dec
     expect($defaults->ceiling)->toBe(7);
 });
 
-test('bhv serializationobject 056 deserialize preserves explicit null over a defaulted field', function (): void {
+test('bhv serializationobject 056 deserialize preserves an explicit null over the default', function (): void {
     $json = '{"label":null,"retries":7}';
     /** @var Defaults $defaults */
     $defaults = ObjectSerializer::deserialize($json, Defaults::class);
@@ -829,7 +829,7 @@ test('bhv serializationobject 056 deserialize preserves explicit null over a def
     expect($defaults->retries)->toBe(7);
 });
 
-test('bhv serialization 031 deserialize roundtrips int 64 max exactly', function (): void {
+test('bhv serialization 031 a whole number within an integer range including the largest 32 and 64 bit values decodes exactly', function (): void {
     /* PHP_INT_MAX on 64-bit (9223372036854775807) survives via
      * JSON_BIGINT_AS_STRING; the str→int→str round-trip equality
      * check accepts it because it fits PHP's int range. */
@@ -837,7 +837,7 @@ test('bhv serialization 031 deserialize roundtrips int 64 max exactly', function
     expect($result)->toBe(PHP_INT_MAX);
 });
 
-test('bhv serializationobject 089 deserialize throws on int overflow', function (): void {
+test('bhv serializationobject 089 incomplete JSON object raises Serialization Error', function (): void {
     /* Int64 max + 1 (9223372036854775808) exceeds PHP_INT_MAX on every
      * supported platform. Without the overflow check, json_decode would
      * silently return a float and settype would truncate to PHP_INT_MAX
@@ -865,13 +865,13 @@ test('bhv serializationobject 229 deserializing a map of models returns a model 
     expect($result['b']->id)->toBe(2);
 });
 
-test('bhv serialization 026 deep deserialize map of primitive values still works', function (): void {
+test('bhv serialization 026 a JSON object decodes to a map of its typed values and an empty object to an empty map', function (): void {
     /** @var array<string, int> $result */
     $result = ObjectSerializer::deserialize('{"a":1,"b":2}', 'array<string,int>');
     expect($result)->toBe(['a' => 1, 'b' => 2]);
 });
 
-test('bhv serialization 025 enum leaves inside nested containers deserialize from valid values', function (): void {
+test('bhv serialization 025 typed leaves nested in arrays maps and models decode to their own typed values', function (): void {
     /** @var \Ds\Vector<\Ds\Map<string, Swatch>> $result */
     $result = ObjectSerializer::deserialize('[{"a":"red"},{"b":"blue","c":"green"}]', 'Ds\Vector<Ds\Map<Swatch>>');
     expect($result)->toBeInstanceOf(\Ds\Vector::class);
@@ -880,7 +880,7 @@ test('bhv serialization 025 enum leaves inside nested containers deserialize fro
     expect($result->get(1)->get('c'))->toBe(Swatch::GREEN);
 });
 
-test('bhv serializationobject 121 a null model element in a container is rejected', function (string $json, string $class): void {
+test('bhv serializationobject 121 rejects a null element in an array of models', function (string $json, string $class): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, $class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'Null is not a valid');
 })->with([
@@ -890,7 +890,7 @@ test('bhv serializationobject 121 a null model element in a container is rejecte
     'typed array' => ['[null]', 'Pet[]'],
 ]);
 
-test('bhv serializationobject 166 a null numeric or boolean element in a container is rejected', function (string $json, string $class): void {
+test('bhv serializationobject 166 to Path Value bool', function (string $json, string $class): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, $class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'Null is not a valid');
 })->with([
@@ -901,25 +901,25 @@ test('bhv serializationobject 166 a null numeric or boolean element in a contain
     'bool vector' => ['[null]', 'Ds\Vector<bool>'],
 ]);
 
-test('bhv serializationobject 123 a null value in a map of models is rejected', function (): void {
+test('bhv serializationobject 123 rejects a null value in a map of models', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"a":null}', 'Ds\Map<Pet>'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'Null is not a valid');
 });
 
-test('bhv serializationobject 118 a null scalar element in a container is kept', function (): void {
+test('bhv serializationobject 118 raises Serialization Error for a scalar where a nested model is expected', function (): void {
     expect(ObjectSerializer::deserialize('["a",null]', 'string[]'))->toBe(['a', null]);
 });
 
-test('bhv langphp 003 string leaves keep their text and are not parsed as json again', function (): void {
+test('bhv langphp 003 a string leaf inside a container keeps its text and is never parsed as JSON again', function (): void {
     expect(ObjectSerializer::deserialize('["true","null","5","1.5"]', 'string[]'))
         ->toBe(['true', 'null', '5', '1.5']);
 });
 
-test('bhv serializationobject 156 base64 string leaves in a container decode to bytes', function (): void {
+test('bhv serializationobject 156 stringify bytes is padded standard base64', function (): void {
     expect(ObjectSerializer::deserialize('["aGVsbG8="]', 'byte[]'))->toBe(['hello']);
 });
 
-test('bhv serializationobject 122 a wrong typed leaf in a container is rejected not coerced', function (string $json, string $class, string $leaf, string $actual): void {
+test('bhv serializationobject 122 a null element of a map of int32 or of a nested int32 array is rejected', function (string $json, string $class, string $leaf, string $actual): void {
     $expected = "Expected a JSON value of type '" . $leaf . "' but got " . $actual;
     expect(fn (): mixed => ObjectSerializer::deserialize($json, $class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, $expected);
@@ -958,7 +958,7 @@ test('bhv serializationobject 126 required nullable property rejects a missing k
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 057 a number that overflows to infinity is rejected wherever a float is decoded', function (string $json, string $class): void {
+test('bhv serializationobject 057 deserialize raises on a double literal that overflows to Infinity', function (string $json, string $class): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, $class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'finite');
 })->with([
@@ -968,7 +968,7 @@ test('bhv serializationobject 057 a number that overflows to infinity is rejecte
     'model field' => ['{"name":"n","photoUrls":[],"weightKg":1e400}', Pet::class],
 ]);
 
-test('bhv serialization 028 a wrong typed top level primitive body is rejected not coerced', function (string $json, string $class, string $actual): void {
+test('bhv serialization 028 a JSON value of the wrong kind for a model list or map is refused with a serialization error', function (string $json, string $class, string $actual): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, $class))
         ->toThrow(
             \{{invokerPackage}}\Errors\SerializationException::class,
@@ -985,12 +985,12 @@ test('bhv serialization 028 a wrong typed top level primitive body is rejected n
     'string for float' => ['"1.5"', 'float', 'string'],
 ]);
 
-test('bhv serialization 103 a top level primitive body that is not json is rejected', function (): void {
+test('bhv serialization 103 a body that is not well formed JSON is rejected with an error describing the document', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('abc', 'int'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 022 well typed top level primitive bodies decode', function (): void {
+test('bhv serialization 022 a top level body that is a JSON scalar decodes to a value of that scalars own type', function (): void {
     expect(ObjectSerializer::deserialize('7', 'int'))->toBe(7);
     expect(ObjectSerializer::deserialize('7', 'float'))->toBe(7.0);
     expect(ObjectSerializer::deserialize('1.5', 'float'))->toBe(1.5);
@@ -1001,7 +1001,7 @@ test('bhv serialization 022 well typed top level primitive bodies decode', funct
 
 // -- 4.8 format:time + format:duration --
 
-test('bhv serializationobject 064 deserialize time as DateTimeImmutable preserves time portion', function (): void {
+test('bhv serializationobject 064 deserialize time as Date Time Immutable preserves time portion', function (): void {
     /** @var \DateTimeImmutable|null $result */
     $result = ObjectSerializer::deserialize('"14:30:45"', 'DateTimeImmutable');
     expect($result)->toBeInstanceOf(\DateTimeImmutable::class);
@@ -1009,13 +1009,13 @@ test('bhv serializationobject 064 deserialize time as DateTimeImmutable preserve
     expect($result->format('H:i:s'))->toBe('14:30:45');
 });
 
-test('bhv serializationobject 151 serialize DateTimeImmutable round trip via stringify', function (): void {
+test('bhv serializationobject 151 serializes a Date Time in the canonical date time form', function (): void {
     $now = new \DateTimeImmutable('2024-01-15T10:20:30+00:00');
     $stringified = ObjectSerializer::stringify($now);
     expect($stringified)->toContain('2024-01-15T10:20:30');
 });
 
-test('bhv serializationobject 112 deserialize duration as DateInterval parses protobuf seconds', function (): void {
+test('bhv serializationobject 112 parse Protobuf Duration parses whole seconds', function (): void {
     /* google.protobuf.Duration wire form is "<seconds>s". The interval is
      * built as PT<seconds>S; PHP's DateInterval does not normalize seconds
      * into hours, so ->s carries the whole-second total verbatim. */
@@ -1029,7 +1029,7 @@ test('bhv serializationobject 112 deserialize duration as DateInterval parses pr
     expect(ObjectSerializer::formatProtobufDuration($result))->toBe('3600s');
 });
 
-test('bhv serializationobject 184 an ISO-8601 duration string is rejected', function (): void {
+test('bhv serializationobject 184 iso8601 duration string rejected', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('"PT1H"', 'DateInterval'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
@@ -1044,7 +1044,7 @@ test('bhv serializationobject 054 deserialize duration parses fractional protobu
     expect(ObjectSerializer::formatProtobufDuration($result))->toBe('3600.000000001s');
 });
 
-test('bhv serializationobject 113 deserialize negative protobuf duration sets invert', function (): void {
+test('bhv serializationobject 113 parses negative durations', function (): void {
     /** @var \DateInterval|null $result */
     $result = ObjectSerializer::deserialize('"-1.5s"', 'DateInterval');
     expect($result)->toBeInstanceOf(\DateInterval::class);
@@ -1055,25 +1055,25 @@ test('bhv serializationobject 113 deserialize negative protobuf duration sets in
     expect(ObjectSerializer::formatProtobufDuration($result))->toBe('-1.500s');
 });
 
-test('bhv serializationobject 081 serialize DateInterval formats whole protobuf seconds', function (): void {
+test('bhv serializationobject 081 format Protobuf Duration emits whole seconds', function (): void {
     $interval = new \DateInterval('PT1H30M');
     // 1h30m = 5400 seconds; protobuf-JSON has no h/m suffixes.
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('5400s');
 });
 
-test('bhv serialization 048 serialize DateInterval folds days into protobuf seconds', function (): void {
+test('bhv serialization 048 a duration written outside a model is written as its protobuf JSON seconds string', function (): void {
     // google.protobuf.Duration has no day/month/year components; days fold
     // into seconds and ->y/->m are ignored.
     $interval = new \DateInterval('P1DT2H');
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('93600s');
 });
 
-test('bhv serializationobject 181 serialize zero DateInterval emits 0s', function (): void {
+test('bhv serializationobject 181 zero Duration stringifies as 0s', function (): void {
     $interval = new \DateInterval('PT0S');
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('0s');
 });
 
-test('bhv serializationobject 045 serialize DateInterval keeps nanosecond precision', function (): void {
+test('bhv serializationobject 045 date time serialization preserves sub second precision', function (): void {
     /* PHP's native \DateInterval::$f truncates anything below 1e-6 to 0.0, so
      * nanosecond durations must be carried by the SDK's PreciseDuration (a
      * \DateInterval subclass whose ->f keeps full precision). */
@@ -1083,19 +1083,19 @@ test('bhv serializationobject 045 serialize DateInterval keeps nanosecond precis
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('3600.000000001s');
 });
 
-test('bhv serializationobject 179 serialize DateInterval trims fraction to three digits', function (): void {
+test('bhv serializationobject 179 whole second datetime serializes with a fixed three digit fraction', function (): void {
     $interval = new \DateInterval('PT0S');
     $interval->f = 0.5;
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('0.500s');
 });
 
-test('bhv misc 256 a duration fraction is never trimmed below three digits', function (): void {
+test('bhv misc 256 a duration fraction is never trimmed below three digits so 1 5 seconds is 1 500s', function (): void {
     $interval = new \DateInterval('PT1S');
     $interval->f = 0.5;
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('1.500s');
 });
 
-test('bhv serializationobject 212 a sub ten thousandth or negative duration is written without scientific notation', function (float $fraction, int $invert, string $wire): void {
+test('bhv serializationobject 212 a sub 0 0001 second or negative duration is written without scientific notation', function (float $fraction, int $invert, string $wire): void {
     $interval = new \{{invokerPackage}}\PreciseDuration();
     $interval->f = $fraction;
     $interval->invert = $invert;
@@ -1107,13 +1107,13 @@ test('bhv serializationobject 212 a sub ten thousandth or negative duration is w
     'one microsecond' => [0.000001, 0, '0.000001s'],
 ]);
 
-test('bhv serializationobject 105 serialize negative DateInterval prefixes minus', function (): void {
+test('bhv serializationobject 105 negative duration carries the sign', function (): void {
     $interval = new \DateInterval('PT1H');
     $interval->invert = 1;
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('-3600s');
 });
 
-test('bhv serializationobject 146 serialize model with DateInterval property emits protobuf seconds', function (): void {
+test('bhv serializationobject 146 serialize emits the protobuf JSON duration string inside a hash', function (): void {
     /* BUG 1 regression: a \DateInterval that lives on a MODEL routes through
      * the Symfony Serializer (sanitizeForSerialization delegates the
      * is_object branch to getSerializer()->normalize()). Symfony's built-in
@@ -1135,7 +1135,7 @@ test('bhv serializationobject 146 serialize model with DateInterval property emi
     expect($json)->not->toContain('P0Y');
 });
 
-test('bhv serialization 046 serialize model DateInterval property keeps fractional seconds', function (): void {
+test('bhv serialization 046 a durations fractional seconds use the shortest group of three six or nine digits', function (): void {
     /* Nanosecond precision requires PreciseDuration; a stock \DateInterval
      * would truncate ->f = 1e-9 to 0.0 before serialization ever runs. */
     $interval = new \{{invokerPackage}}\PreciseDuration();
@@ -1148,7 +1148,7 @@ test('bhv serialization 046 serialize model DateInterval property keeps fraction
     expect($decoded['retryAfter'])->toBe('3600.000000001s');
 });
 
-test('bhv serialization 117 deserialize model with DateInterval property parses protobuf seconds', function (): void {
+test('bhv serialization 117 a protobuf duration string decodes into a duration value as a property or standalone', function (): void {
     /** @var EdgeCases $model */
     $model = ObjectSerializer::deserialize('{"retryAfter":"3600s"}', EdgeCases::class);
     \assert($model instanceof EdgeCases);
@@ -1160,7 +1160,7 @@ test('bhv serialization 117 deserialize model with DateInterval property parses 
     expect(ObjectSerializer::formatProtobufDuration($retryAfter))->toBe('3600s');
 });
 
-test('bhv serializationobject 073 DateInterval round trips through stringify as protobuf duration', function (): void {
+test('bhv serializationobject 073 duration round trips through a model body', function (): void {
     $interval = new \DateInterval('PT45M');
     $stringified = ObjectSerializer::stringify($interval);
     // 45 minutes = 2700 seconds; protobuf-JSON carries only a seconds total.
@@ -1172,7 +1172,7 @@ test('bhv serializationobject 073 DateInterval round trips through stringify as 
     expect(ObjectSerializer::stringify($deserialized))->toBe('2700s');
 });
 
-test('bhv serializationobject 145 DateInterval fractional value round trips', function (): void {
+test('bhv serializationobject 145 round trip duration yields equivalent value', function (): void {
     /* PreciseDuration carries the nanosecond fraction that a stock
      * \DateInterval would truncate to 0.0 on assignment. */
     $interval = new \{{invokerPackage}}\PreciseDuration();
@@ -1185,7 +1185,7 @@ test('bhv serializationobject 145 DateInterval fractional value round trips', fu
     expect(ObjectSerializer::stringify($deserialized))->toBe('0.000000001s');
 });
 
-test('bhv serialization 045 DateInterval invalid string surfaces exception', function (): void {
+test('bhv serialization 045 a malformed time or duration string is refused with a serialization error not decoded wrongly', function (): void {
     // ISO-8601 "PT1H" is no longer accepted — protobuf-JSON only.
     expect(fn () => ObjectSerializer::deserialize('"PT1H"', 'DateInterval'))
         ->toThrow(function (\Exception $e): void {
@@ -1194,7 +1194,7 @@ test('bhv serialization 045 DateInterval invalid string surfaces exception', fun
         });
 });
 
-test('bhv serializationobject 013 a negative protobuf duration decodes, encodes back and keeps its sign', function (): void {
+test('bhv serializationobject 013 a protobuf JSON duration decodes encodes back and keeps its sign', function (): void {
     /** @var \DateInterval|null $result */
     $result = ObjectSerializer::deserialize('"-3600s"', 'DateInterval');
     expect($result)->toBeInstanceOf(\DateInterval::class);
@@ -1203,7 +1203,7 @@ test('bhv serializationobject 013 a negative protobuf duration decodes, encodes 
     expect(ObjectSerializer::stringify($result))->toBe('-3600s');
 });
 
-test('bhv serializationobject 106 a negative fractional duration carries the sign on the whole value', function (): void {
+test('bhv serializationobject 106 negative fractional duration', function (): void {
     $interval = new \DateInterval('PT1S');
     $interval->f = 0.5;
     $interval->invert = 1;
@@ -1211,16 +1211,16 @@ test('bhv serializationobject 106 a negative fractional duration carries the sig
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('-1.500s');
 });
 
-test('bhv serializationobject 158 stringify emits the canonical protobuf duration for a DateInterval', function (): void {
+test('bhv serializationobject 158 stringify emits canonical protobuf duration for a Duration', function (): void {
     expect(ObjectSerializer::stringify(new \DateInterval('PT1H30M')))->toBe('5400s');
 });
 
-test('bhv serializationobject 080 a duration whose seconds overflow the integer range raises SerializationException', function (): void {
+test('bhv serializationobject 080 a malformed duration or one that overflows raises the SDK serialization exception', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('"99999999999999999999s"', 'DateInterval'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 223 a protobuf duration at the bound is accepted and one past it is rejected', function (): void {
+test('bhv serializationobject 223 a protobuf duration at the plus or minus bound is accepted and one past it is rejected', function (): void {
     /** @var EdgeCases $edge */
     $edge = ObjectSerializer::deserialize('{"retryAfter":"315576000000s"}', EdgeCases::class);
     \assert($edge instanceof EdgeCases);
@@ -1232,7 +1232,7 @@ test('bhv serializationobject 223 a protobuf duration at the bound is accepted a
     }
 });
 
-test('bhv serializationobject 002 DateInterval bare number without suffix is rejected', function (): void {
+test('bhv serializationobject 002 a bare number type is exact and written in plain notation', function (): void {
     expect(fn () => ObjectSerializer::deserialize('"3600"', 'DateInterval'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
@@ -1251,7 +1251,7 @@ test('bhv serializationobject 063 deserialize throws when a required field is mi
         });
 });
 
-test('bhv serializationobject 084 deserialize throws when a required field is explicitly null', function (): void {
+test('bhv serializationobject 084 from Json throws when a required field is explicitly null', function (): void {
     /* DIVERGENCE #10: a required, non-nullable field present on the wire but
      * set to null is a contract violation just like an absent field. The key
      * exists so the missing-field check passes it through, but the constructor
@@ -1271,7 +1271,7 @@ test('bhv serializationobject 084 deserialize throws when a required field is ex
 // is GREEN here; the same test is added to all 12 SDKs to lock the behaviour
 // fleet-wide (red in go/python/kotlin, green elsewhere).
 
-test('bhv serializationobject 086 AJ: deserialize null on required non-nullable field throws', function (): void {
+test('bhv serializationobject 086 a null on a required non nullable field throws', function (): void {
     $json = '{"name":null,"photoUrls":["u"]}';
     expect(fn (): mixed => ObjectSerializer::deserialize($json, Pet::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
@@ -1293,7 +1293,7 @@ test('bhv serializationobject 061 deserialize succeeds when all required fields 
     expect($pet->name)->toBe('doggie');
 });
 
-test('bhv serialization 066 deserialize allows an optional nullable field set to null', function (): void {
+test('bhv serialization 066 a null is kept only where a property is declared nullable and a value decodes as given', function (): void {
     /* Pet's id is optional + nullable. An explicit null on an optional field
      * must NOT trip the required-null guard — only required non-nullable
      * fields are rejected. */
@@ -1307,7 +1307,7 @@ test('bhv serialization 066 deserialize allows an optional nullable field set to
 
 // -- Gap K: discriminator auto-injection on subtype serialize --
 
-test('bhv serializationobject 072 dry subtype serialize auto-emits discriminator', function (): void {
+test('bhv serializationobject 072 dry subtype serialize auto emits discriminator', function (): void {
     /* The generated DryFood model defaults foodType to "dry", so a caller
      * that omits it still gets the discriminator on the wire. */
     $dry = new \{{invokerPackage}}\Models\DryFood(2.5);
@@ -1318,7 +1318,7 @@ test('bhv serializationobject 072 dry subtype serialize auto-emits discriminator
     expect($data['weightKg'])->toBe(2.5);
 });
 
-test('bhv serializationobject 178 wet subtype serialize auto-emits discriminator', function (): void {
+test('bhv serializationobject 178 wet subtype serialize auto emits discriminator', function (): void {
     $wet = new \{{invokerPackage}}\Models\WetFood(350);
     $json = ObjectSerializer::serialize($wet);
     $data = json_decode($json, true);
@@ -1349,7 +1349,7 @@ test('bhv serializationobject 055 deserialize parent routes to subtype by discri
 // point. RED before the routing fix (the raw dict was wrapped and returned),
 // GREEN after.
 
-test('bhv serializationobject 085 deserialize PetFood missing discriminator throws', function (): void {
+test('bhv serializationobject 085 from Json throws when the discriminator property is missing', function (): void {
     $json = '{"weightKg":5.0}'; // no "foodType" discriminator property
     expect(fn (): mixed => ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\PetFood::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
@@ -1357,7 +1357,7 @@ test('bhv serializationobject 085 deserialize PetFood missing discriminator thro
 
 // -- Gap #13: null fields omitted on serialize --
 
-test('bhv serializationobject 023 serialize omits model fields that are null', function (): void {
+test('bhv serializationobject 023 an optional nullable field still drops its null', function (): void {
     /* Category's id/name are nullable. A field left null must be dropped
      * from the JSON payload (SKIP_NULL_VALUES), not emitted as "id":null. */
     $category = new Category(id: null, name: 'Dogs');
@@ -1368,7 +1368,7 @@ test('bhv serializationobject 023 serialize omits model fields that are null', f
     expect($data['name'])->toBe('Dogs');
 });
 
-test('bhv serializationobject 202 a null field is omitted on serialize while non-null fields are kept', function (): void {
+test('bhv serializationobject 202 a null field is omitted on serialize while non null fields are kept', function (): void {
     $json = ObjectSerializer::serialize(new Category(id: null, name: 'Dogs'));
 
     expect($json)->not->toContain('"id"');
@@ -1377,7 +1377,7 @@ test('bhv serializationobject 202 a null field is omitted on serialize while non
 
 // -- resolveOneOf / resolveAnyOf no-match --
 
-test('bhv serializationobject 128 resolveOneOf returns the first matching variant', function (): void {
+test('bhv serializationobject 128 resolve One Of returns first matching variant', function (): void {
     $candidates = [
         fn (mixed $data): mixed => throw new \RuntimeException('variant A does not match'),
         fn (mixed $data): mixed => 'matched',
@@ -1385,7 +1385,7 @@ test('bhv serializationobject 128 resolveOneOf returns the first matching varian
     expect(ObjectSerializer::resolveOneOf(['k' => 'v'], $candidates))->toBe('matched');
 });
 
-test('bhv serializationobject 129 resolveOneOf throws when no variant matches', function (): void {
+test('bhv serializationobject 129 resolve One Of throws when no variant matches', function (): void {
     /* A payload matching none of the declared variants is a contract violation
      * and must fail loudly rather than be silently returned as null. */
     $candidates = [
@@ -1396,7 +1396,7 @@ test('bhv serializationobject 129 resolveOneOf throws when no variant matches', 
         ->toThrow(\UnexpectedValueException::class);
 });
 
-test('bhv serializationobject 127 resolveAnyOf throws when no variant matches', function (): void {
+test('bhv serializationobject 127 resolve Any Of throws when no variant matches', function (): void {
     $candidates = [
         fn (mixed $data): mixed => throw new \RuntimeException('no match'),
     ];
@@ -1404,7 +1404,7 @@ test('bhv serializationobject 127 resolveAnyOf throws when no variant matches', 
         ->toThrow(\UnexpectedValueException::class);
 });
 
-test('bhv misc 293 resolveAnyOfAll collects every matching variant not just the first', function (): void {
+test('bhv misc 293 resolving an any Of value returns every matching variant and skips the others', function (): void {
     /* anyOf matches one OR MORE schemas: a payload co-satisfying several
      * variants must retain all of them so the round-trip is lossless. */
     $candidates = [
@@ -1415,7 +1415,7 @@ test('bhv misc 293 resolveAnyOfAll collects every matching variant not just the 
     expect(ObjectSerializer::resolveAnyOfAll(['k' => 'v'], $candidates))->toBe(['A', 'C']);
 });
 
-test('bhv langphp 004 resolveAnyOfAll throws when no variant matches', function (): void {
+test('bhv langphp 004 an any Of value that matches no variant raises an error', function (): void {
     $candidates = [
         fn (mixed $data): mixed => throw new \RuntimeException('no match'),
         fn (mixed $data): mixed => throw new \RuntimeException('still no match'),
@@ -1442,7 +1442,7 @@ test('bhv serializationobject 209 a model copy replaces the given fields and lea
 // case. StockItem carries a required Priority field, so the round-trip is
 // exercised through a real model rather than the bare enum.
 
-test('bhv serializationobject 093 integer-backed enum serializes as a JSON number not a string', function (): void {
+test('bhv serializationobject 093 integer backed enum serializes as a JSON number not a string', function (): void {
     $item = new StockItem(Priority::NUMBER_2);
     $json = ObjectSerializer::serialize($item);
     // The raw JSON text must contain the bare number, never the quoted form.
@@ -1454,7 +1454,7 @@ test('bhv serializationobject 093 integer-backed enum serializes as a JSON numbe
     expect($data['priority'])->toBe(2);
 });
 
-test('bhv serializationobject 092 integer-backed enum deserializes from a JSON number', function (): void {
+test('bhv serializationobject 092 integer backed enum deserializes from a JSON number to the member', function (): void {
     $json = '{"priority":2}';
     /** @var StockItem $item */
     $item = ObjectSerializer::deserialize($json, StockItem::class);
@@ -1463,20 +1463,20 @@ test('bhv serializationobject 092 integer-backed enum deserializes from a JSON n
     expect($item->priority)->toBe(Priority::NUMBER_2);
 });
 
-test('bhv serializationobject 029 constructing a model never validates the values it is given', function (): void {
+test('bhv serializationobject 029 building a model never validates the values it is given', function (): void {
     $item = new StockItem(Priority::NUMBER_1, null, new \Ds\Vector());
 
     expect($item->availability)->toBeNull();
     expect($item->matrix?->count())->toBe(0);
 });
 
-test('bhv serializationobject 001 a property with a default beside its reference starts at that default', function (): void {
+test('bhv serializationobject 001 a reference property with a sibling default starts at that default', function (): void {
     $item = new StockItem(Priority::NUMBER_2);
 
     expect($item->availability)->toBe(Availability::ON_HOLD);
 });
 
-test('bhv serializationobject 050 a decoded model without the property takes the default beside its reference', function (): void {
+test('bhv serializationobject 050 decoding a payload without the property gives the default', function (): void {
     /** @var StockItem $item */
     $item = ObjectSerializer::deserialize('{"priority":2}', StockItem::class);
     \assert($item instanceof StockItem);
@@ -1484,7 +1484,7 @@ test('bhv serializationobject 050 a decoded model without the property takes the
     expect($item->availability)->toBe(Availability::ON_HOLD);
 });
 
-test('bhv langphp 005 a decoded model with the property keeps the value on the wire over the default', function (): void {
+test('bhv langphp 005 a decoded property keeps the value received on the wire rather than the schema default', function (): void {
     /** @var StockItem $item */
     $item = ObjectSerializer::deserialize('{"priority":2,"availability":"Sold"}', StockItem::class);
     \assert($item instanceof StockItem);
@@ -1492,13 +1492,13 @@ test('bhv langphp 005 a decoded model with the property keeps the value on the w
     expect($item->availability)->toBe(Availability::SOLD);
 });
 
-test('bhv serializationobject 049 an explicit null for the property is kept and not replaced by the default', function (): void {
+test('bhv serializationobject 049 decodes an explicit null to nil', function (): void {
     $item = (new StockItem(Priority::NUMBER_2))->withAvailability(null);
 
     expect($item->availability)->toBeNull();
 });
 
-test('bhv serializationobject 193 an unknown integer enum value is rejected on deserialize', function (): void {
+test('bhv serializationobject 193 an unknown integer enum value is rejected on decode', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"priority":99}', StockItem::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
@@ -1512,7 +1512,7 @@ test('bhv serializationobject 193 an unknown integer enum value is rejected on d
 // rejected (the unknown-enum-on-deserialize contract, scenario #10, applied to
 // a non-lowercase string enum).
 
-test('bhv serializationobject 109 non-lowercase string enum round-trips with wire casing preserved', function (): void {
+test('bhv serializationobject 109 a non lowercase string enum round trips with its wire casing preserved', function (): void {
     foreach ([
         [Availability::AVAILABLE, 'Available'],
         [Availability::SOLD, 'Sold'],
@@ -1528,7 +1528,7 @@ test('bhv serializationobject 109 non-lowercase string enum round-trips with wir
     }
 });
 
-test('bhv serialization 003 non-lowercase string enum deserializes Available to the right member', function (): void {
+test('bhv serialization 003 a wire value an enum declares decodes to the member carrying exactly that value', function (): void {
     $json = '{"priority":1,"availability":"Available"}';
     /** @var StockItem $item */
     $item = ObjectSerializer::deserialize($json, StockItem::class);
@@ -1542,14 +1542,14 @@ test('bhv serializationobject 194 a hyphenated enum wire value is serialized exa
     expect($json)->toContain('"availability":"on-hold"');
 });
 
-test('bhv serializationobject 059 unknown availability wire value is rejected on deserialize', function (): void {
+test('bhv serializationobject 059 deserialize rejects an unknown availability wire value', function (): void {
     // "available" (lowercase) is NOT a declared case; only "Available" is.
     $json = '{"priority":1,"availability":"available"}';
     expect(fn (): mixed => ObjectSerializer::deserialize($json, StockItem::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 208 hostile availability wire strings are kept exactly through decode and serialize', function (string $wire, Availability $member): void {
+test('bhv serializationobject 208 hostile enum member wire strings are kept exactly through serialize and decode', function (string $wire, Availability $member): void {
     $quoted = (string) json_encode($wire);
     /** @var StockItem $item */
     $item = ObjectSerializer::deserialize('{"priority":1,"availability":' . $quoted . '}', StockItem::class);
@@ -1564,7 +1564,7 @@ test('bhv serializationobject 208 hostile availability wire strings are kept exa
     'hash brace' => ['#{x}', Availability::X],
 ]);
 
-test('bhv serializationobject 164 format time values are partial-times with milliseconds only when non zero', function (): void {
+test('bhv serializationobject 164 a time stringifies as HH mm ss with milliseconds only when they are non zero', function (): void {
     expect(ObjectSerializer::formatTime(new \DateTimeImmutable('2024-01-01T10:30:00+00:00')))->toBe('10:30:00');
     expect(ObjectSerializer::formatTime(new \DateTimeImmutable('2024-01-01T10:30:00.123456789+00:00')))->toBe('10:30:00.123');
     expect(ObjectSerializer::formatTime(new \DateTimeImmutable('2024-01-01T10:30:00.9996+00:00')))->toBe('10:30:00.999');
@@ -1578,7 +1578,7 @@ test('bhv serializationobject 219 a time value keeps its milliseconds when it is
     expect($data['cutoff'])->toBe('13:45:30.123');
 });
 
-test('bhv serializationobject 163 a format time model field is a partial-time on the wire and round trips', function (): void {
+test('bhv serializationobject 163 time body property uses the partial time form and round trips', function (): void {
     $model = new \{{modelPackage}}\EdgeCases(cutoff: new \DateTimeImmutable('2024-01-01T10:30:00.123+00:00'));
 
     $json = ObjectSerializer::serialize($model);
@@ -1598,7 +1598,7 @@ test('bhv serializationobject 163 a format time model field is a partial-time on
 // the DECODED binary strings; ObjectSerializer base64-encodes them when it
 // builds the wire value and base64-decodes them when it reads it.
 
-test('bhv serializationobject 079 byte fields hold raw bytes and are base64 only on the wire', function (): void {
+test('bhv serializationobject 079 byte scalar and array fields round trip through base64', function (): void {
     $scanA = "scan-A\x00\xff";
 
     /** @var \Ds\Vector<string> $scans */
@@ -1635,7 +1635,7 @@ test('bhv serializationobject 221 deserializing an array of base64 strings decod
     expect($passport->scans?->toArray())->toBe(["scan-A\x00\xff", 'scan-B']);
 });
 
-test('bhv serializationobject 222 serializing an array of byte values encodes each element to base64 in the wire array', function (): void {
+test('bhv serializationobject 222 an array of byte values encodes each element to base64 in the wire array', function (): void {
     $passport = new PetPassport(scans: new \Ds\Vector(["scan-A\x00\xff", 'scan-B']));
 
     $data = json_decode(ObjectSerializer::serialize($passport), true);
@@ -1643,22 +1643,22 @@ test('bhv serializationobject 222 serializing an array of byte values encodes ea
     expect($data['scans'])->toBe([base64_encode("scan-A\x00\xff"), base64_encode('scan-B')]);
 });
 
-test('bhv langphp 077 a format byte field holding malformed base64 throws SerializationException', function (): void {
+test('bhv langphp 077 a byte model field holding malformed base64 fails decoding with a serialization error', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"seal":"not*base64!"}', BinaryVault::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv langphp 078 a format byte list element holding malformed base64 throws SerializationException', function (): void {
+test('bhv langphp 078 a byte list element of a model holding malformed base64 fails decoding with a serialization error', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"shards":["aGVsbG8","****"]}', BinaryVault::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv langphp 079 a format byte field holding url-safe base64 throws SerializationException', function (): void {
+test('bhv langphp 079 a byte model field holding url safe base64 fails decoding with a serialization error', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"seal":"-_-_"}', BinaryVault::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 115 a contentEncoding base64 property holds raw bytes and is base64 on the wire', function (): void {
+test('bhv serializationobject 115 a content Encoding base64 field round trips as bytes', function (): void {
     $passport = new PetPassport(biometricChip: "chip\x00\xff");
 
     $json = ObjectSerializer::serialize($passport);
@@ -1672,7 +1672,7 @@ test('bhv serializationobject 115 a contentEncoding base64 property holds raw by
     expect($back->biometricChip)->toBe("chip\x00\xff");
 });
 
-test('bhv serializationobject 015 a uniqueItems array of strings keeps the Set insertion order', function (): void {
+test('bhv serializationobject 015 a unique items array of strings is written in sorted order as sets are', function (): void {
     /** @var Pet $pet */
     $pet = ObjectSerializer::deserialize('{"name":"n","photoUrls":["b","a","c"]}', Pet::class);
     \assert($pet instanceof Pet);
@@ -1681,7 +1681,7 @@ test('bhv serializationobject 015 a uniqueItems array of strings keeps the Set i
     expect(ObjectSerializer::serialize($pet))->toContain('"photoUrls":["b","a","c"]');
 });
 
-test('bhv serializationobject 012 a prefixItems array of mixed element types round trips in order', function (): void {
+test('bhv serializationobject 012 a tuple of prefix items keeps its mixed items in order', function (): void {
     /** @var Pet $pet */
     $pet = ObjectSerializer::deserialize(
         '{"name":"n","photoUrls":[],"location":[1.5,2.5,"here"]}',
@@ -1693,7 +1693,7 @@ test('bhv serializationobject 012 a prefixItems array of mixed element types rou
     expect(ObjectSerializer::serialize($pet))->toContain('"location":[1.5,2.5,"here"]');
 });
 
-test('bhv models 700 a type array of scalars decodes each type into its union and writes it back', function (): void {
+test('bhv models 700 an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged', function (): void {
     /** @var \{{modelPackage}}\Reading $text */
     $text = ObjectSerializer::deserialize('{"level":"high","inlineLevel":3}', \{{modelPackage}}\Reading::class);
     expect($text->level->getActualInstance())->toBe('high');
@@ -1706,7 +1706,7 @@ test('bhv models 700 a type array of scalars decodes each type into its union an
     expect(ObjectSerializer::serialize($number))->toContain('"level":7');
 });
 
-test('bhv models 701 a type array of array and object decodes both shapes and writes them back', function (): void {
+test('bhv models 701 an OAS 3 1 type array of array and object decodes both kinds and writes each back unchanged', function (): void {
     /** @var \{{modelPackage}}\Reading $list */
     $list = ObjectSerializer::deserialize('{"level":1,"shape":["a","b"]}', \{{modelPackage}}\Reading::class);
     expect($list->shape)->not->toBeNull();
@@ -1718,7 +1718,7 @@ test('bhv models 701 a type array of array and object decodes both shapes and wr
     expect(ObjectSerializer::serialize($map))->toContain('"shape":{"k":"v"}');
 });
 
-test('bhv unions 700 a missing or unlisted discriminator value decodes as the defaultMapping variant', function (): void {
+test('bhv unions 700 a discriminated union decodes a missing or unmapped discriminator as the default variant', function (): void {
     /** @var \{{modelPackage}}\Parcel $unlisted */
     $unlisted = ObjectSerializer::deserialize('{"kind":"postcard","pages":2}', \{{modelPackage}}\Parcel::class);
     $letter = $unlisted->getActualInstance();
@@ -1734,7 +1734,7 @@ test('bhv unions 700 a missing or unlisted discriminator value decodes as the de
     expect($box->getActualInstance())->toBeInstanceOf(\{{modelPackage}}\Packet::class);
 });
 
-test('bhv models 705 the properties of then and else are optional properties and the condition is not enforced', function (): void {
+test('bhv models 705 the then and else properties are optional and write back and the if condition is not enforced', function (): void {
     /** @var \{{modelPackage}}\Shipment $shipment */
     $shipment = ObjectSerializer::deserialize('{"kind":"domestic","customsCode":"C2","postcode":"2000"}', \{{modelPackage}}\Shipment::class);
     expect($shipment->customsCode)->toBe('C2');
@@ -1742,7 +1742,7 @@ test('bhv models 705 the properties of then and else are optional properties and
     expect(ObjectSerializer::serialize($shipment))->toContain('"customsCode":"C2"');
 });
 
-test('bhv models 703 the validation-only JSON Schema keywords are not enforced', function (): void {
+test('bhv models 703 validation only JSON Schema 2020 12 keywords are not enforced so the value decodes as given', function (): void {
     /** @var \{{modelPackage}}\Audit $audit */
     $audit = ObjectSerializer::deserialize('{"tags":["a","b"],"score":-5,"payload":"not json"}', \{{modelPackage}}\Audit::class);
     expect($audit->tags?->toArray())->toBe(['a', 'b']);
@@ -1751,13 +1751,13 @@ test('bhv models 703 the validation-only JSON Schema keywords are not enforced',
     expect(ObjectSerializer::serialize($audit))->toContain('"score":-5');
 });
 
-test('bhv models 702 a property of type null accepts null', function (): void {
+test('bhv models 702 a property of the OAS 3 1 null type accepts null', function (): void {
     /** @var \{{modelPackage}}\Reading $reading */
     $reading = ObjectSerializer::deserialize('{"level":1,"nothing":null}', \{{modelPackage}}\Reading::class);
     expect($reading->nothing)->toBeNull();
 });
 
-test('bhv serializationobject 161 every separator enum value decodes to its own case and re-encodes', function (): void {
+test('bhv serializationobject 161 the four Separator wire values decode to distinct constants and re encode', function (): void {
     $cases = [];
     foreach ([' ', '@@', 'a-b', 'a_b'] as $wire) {
         $case = ObjectSerializer::deserialize((string) json_encode($wire), \{{modelPackage}}\Separator::class);
@@ -1770,7 +1770,7 @@ test('bhv serializationobject 161 every separator enum value decodes to its own 
     expect(array_unique($cases))->toHaveCount(4);
 });
 
-test('bhv serializationobject 032 constraint keywords are not enforced: slug, nickname and quantity decode as given', function (): void {
+test('bhv serializationobject 032 constraint keywords are not enforced so the constrained fields decode as given', function (): void {
     /** @var Pet $pet */
     $pet = ObjectSerializer::deserialize('{"name":"n","photoUrls":[],"nickname":"x"}', Pet::class);
     \assert($pet instanceof Pet);
@@ -1787,7 +1787,7 @@ test('bhv serializationobject 032 constraint keywords are not enforced: slug, ni
     expect($model->slug)->toBe('abc');
 });
 
-test('bhv serializationobject 030 an out of range integer builds and is rejected when decoded', function (): void {
+test('bhv serializationobject 030 builds a model with an out of range integer and rejects it when decoded', function (): void {
     $built = new Order(quantity: 2147483647);
     expect($built->quantity)->toBe(2147483647);
 
@@ -1795,7 +1795,7 @@ test('bhv serializationobject 030 an out of range integer builds and is rejected
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 010 values beyond the schema constraints are accepted and round trip', function (): void {
+test('bhv serializationobject 010 a nickname longer than its declared maximum still decodes and round trips', function (): void {
     /** @var Pet $pet */
     $pet = ObjectSerializer::deserialize('{"name":"n","photoUrls":[],"nickname":"ZZZZZZZZZZ"}', Pet::class);
     \assert($pet instanceof Pet);
@@ -1808,7 +1808,7 @@ test('bhv serializationobject 010 values beyond the schema constraints are accep
     expect($order->quantity)->toBe(500);
 });
 
-test('bhv serializationobject 074 a pattern constrained property accepts and round trips a matching value', function (): void {
+test('bhv serializationobject 074 edge Cases slug accepts a value matching its pattern', function (): void {
     /** @var EdgeCases $model */
     $model = ObjectSerializer::deserialize('{"slug":"12/ab"}', EdgeCases::class);
     \assert($model instanceof EdgeCases);
@@ -1826,7 +1826,7 @@ test('bhv serializationobject 006 a duplicate object key resolves to the last va
     expect($category->name)->toBe('Dogs');
 });
 
-test('bhv serialization 050 a digit-leading property keeps its wire name', function (): void {
+test('bhv serialization 050 a property whose name begins with a digit reads and writes under its exact wire name', function (): void {
     $json = ObjectSerializer::serialize(new EdgeCases(n2fa: true));
 
     expect($json)->toContain('"2fa":true');
@@ -1836,7 +1836,7 @@ test('bhv serialization 050 a digit-leading property keeps its wire name', funct
     expect($back->n2fa)->toBeTrue();
 });
 
-test('bhv langphp 006 byte models expose no raw-bytes accessors', function (): void {
+test('bhv langphp 006 a byte model exposes only its encoded form and no raw bytes accessor', function (): void {
     foreach (['getThumbnailAsBytes', 'setThumbnailFromBytes', 'getScansAsBytes', 'setScansFromBytes'] as $method) {
         expect(method_exists(PetPassport::class, $method))->toBeFalse();
     }
@@ -1844,7 +1844,7 @@ test('bhv langphp 006 byte models expose no raw-bytes accessors', function (): v
     expect(method_exists(SetPetAvatarRequest::class, 'setDataFromBytes'))->toBeFalse();
 });
 
-test('bhv serializationobject 026 byte list and map fields round-trip raw bytes through base64', function (): void {
+test('bhv serializationobject 026 array of byte field round trips through base64', function (): void {
     /** @var \Ds\Vector<string> $shards */
     $shards = new \Ds\Vector(["\x02", "\x03"]);
     /** @var \Ds\Map<string, string> $labels */
@@ -1862,7 +1862,7 @@ test('bhv serializationobject 026 byte list and map fields round-trip raw bytes 
     expect($back->labels?->toArray())->toBe(['a' => "\x04"]);
 });
 
-test('bhv misc 113 a model string form shows the contents of its list, map and byte fields and masks a password property', function (): void {
+test('bhv misc 113 a models string form shows the contents of its list map and byte fields', function (): void {
     $vault = new BinaryVault(seal: 'abc', shards: new \Ds\Vector(['de', 'f']), labels: new \Ds\Map(['first' => 'gh']));
 
     $text = (string) $vault;
@@ -1876,7 +1876,7 @@ test('bhv misc 113 a model string form shows the contents of its list, map and b
     expect($text)->not->toContain('hunter2');
 });
 
-test('bhv serializationobject 075 byte array fields of two vaults built apart compare by content', function (): void {
+test('bhv serializationobject 075 equality compares byte arrays by content as bare values lists and maps', function (): void {
     $build = static fn (string $seal, string $shard, string $label): BinaryVault => new BinaryVault(
         seal: $seal,
         shards: new \Ds\Vector([$shard]),
@@ -1893,7 +1893,7 @@ test('bhv serializationobject 075 byte array fields of two vaults built apart co
     expect(ObjectSerializer::serialize($left))->toBe(ObjectSerializer::serialize($right));
 });
 
-test('bhv serializationobject 090 pets holding equal content are equal though their sets are distinct', function (): void {
+test('bhv serializationobject 090 instances holding equal content are equal though every array is distinct', function (): void {
     $left = new Pet(name: 'Rex', photoUrls: new \Ds\Set(['a.png']));
     $right = new Pet(name: 'Rex', photoUrls: new \Ds\Set(['a.png']));
 
@@ -1902,7 +1902,7 @@ test('bhv serializationobject 090 pets holding equal content are equal though th
     expect(ObjectSerializer::serialize($left))->toBe(ObjectSerializer::serialize($right));
 });
 
-test('bhv equality 001 two models built from the same values are equal and a change in any nested value makes them unequal', function (): void {
+test('bhv equality 001 models built from the same values are equal and a nested change makes them unequal', function (): void {
     $build = static fn (string $label, string $when): Pet => new Pet(
         name: 'Rex',
         photoUrls: new \Ds\Set(['a.png']),
@@ -1924,7 +1924,7 @@ test('bhv equality 001 two models built from the same values are equal and a cha
     ))->toBeTrue();
 });
 
-test('bhv equality 002 equality reaches nested models, lists and maps and never throws', function (): void {
+test('bhv equality 002 models decoded from the same JSON are equal and a nested change makes them unequal', function (): void {
     $pet = '{"name":"Rex","photoUrls":["a"],"category":{"id":1,"name":"Dogs"},"tags":[{"id":2,"name":"calm"}]}';
     $roster = '{"label":"l","a":{"id":1,"name":"x"}}';
     $decodePet = static function (string $json): Pet {
@@ -1953,7 +1953,7 @@ test('bhv equality 002 equality reaches nested models, lists and maps and never 
     expect($first->equals(null))->toBeFalse();
 });
 
-test('bhv serializationobject 005 vaults differing in one byte array are told apart on every shape', function (): void {
+test('bhv serializationobject 005 a differing byte inside a map VALUE makes them unequal', function (): void {
     $base = ObjectSerializer::serialize(
         new BinaryVault(seal: "\x01", shards: new \Ds\Vector(["\x02"]), labels: new \Ds\Map(['a' => "\x03"]))
     );
@@ -1975,14 +1975,14 @@ test('bhv serializationobject 206 a differing map key makes two models unequal',
     expect(ObjectSerializer::serialize($left))->not->toBe(ObjectSerializer::serialize($right));
 });
 
-test('bhv serializationobject 009 a list of byte arrays is not a map of them on the wire', function (): void {
+test('bhv serializationobject 009 a list of byte arrays is not equal to a map of them', function (): void {
     $asList = new BinaryVault(shards: new \Ds\Vector(["\x01"]));
     $asMap = new BinaryVault(labels: new \Ds\Map(['k' => "\x01"]));
 
     expect(ObjectSerializer::serialize($asList))->not->toBe(ObjectSerializer::serialize($asMap));
 });
 
-test('bhv serialization 063 byte property with a description serializes raw bytes as base64', function (): void {
+test('bhv serialization 063 raw bytes are written as padded standard base64 text as a property or a top level value', function (): void {
     $request = new SetPetAvatarRequest("\x01\x02", 'image/png');
 
     $json = ObjectSerializer::serialize($request);
@@ -1997,14 +1997,14 @@ test('bhv serialization 063 byte property with a description serializes raw byte
     expect($back->mimeType)->toBe('image/png');
 });
 
-test('bhv serialization 090 byte property with bad base64 on the wire is rejected', function (): void {
+test('bhv serialization 090 base64 byte values decode only as strict RFC 4648 text including inside arrays and maps', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"data":"!!!","mimeType":"image/png"}', SetPetAvatarRequest::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
 // -- unevaluatedProperties:false is enforced inside deserialize --
 
-test('bhv serializationobject 047 declared keys of a strict model decode', function (): void {
+test('bhv serializationobject 047 declared keys decode', function (): void {
     /** @var StrictTag $tag */
     $tag = ObjectSerializer::deserialize('{"id":1,"name":"x"}', StrictTag::class);
     \assert($tag instanceof StrictTag);
@@ -2013,7 +2013,7 @@ test('bhv serializationobject 047 declared keys of a strict model decode', funct
     expect($tag->name)->toBe('x');
 });
 
-test('bhv serializationobject 052 a strict model accepts its own serialized form when every key is declared', function (): void {
+test('bhv serializationobject 052 deserialize accepts a strict model when every key is declared', function (): void {
     $json = ObjectSerializer::serialize(new StrictTag(id: 7, name: 'x'));
 
     /** @var StrictTag $back */
@@ -2023,12 +2023,12 @@ test('bhv serializationobject 052 a strict model accepts its own serialized form
     expect($back->name)->toBe('x');
 });
 
-test('bhv serializationobject 120 a fractional number for an int32 field is rejected', function (): void {
+test('bhv serializationobject 120 rejects a fractional number for an int32 field', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"quantity":1.5}', Order::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 077 every wire-shape failure raises the SDK SerializationException', function (string $json, string $class): void {
+test('bhv serializationobject 077 every wire shape failure is a Serialization Error', function (string $json, string $class): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, $class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 })->with([
@@ -2050,7 +2050,7 @@ test('bhv serializationobject 154 strict model rejects an undeclared key through
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, '(unevaluatedProperties:false)');
 });
 
-test('bhv serializationobject 058 a plain model ignores an undeclared key and keeps the declared fields', function (): void {
+test('bhv serializationobject 058 deserialize rejects an undeclared key on a model that forbids unevaluated properties', function (): void {
     $category = ObjectSerializer::deserialize(
         '{"id":42,"name":"Dogs","unexpectedField":{"nested":[1,2]},"another":"x"}',
         Category::class
@@ -2063,7 +2063,7 @@ test('bhv serializationobject 058 a plain model ignores an undeclared key and ke
     expect(property_exists($category, 'unexpectedField'))->toBeFalse();
 });
 
-test('bhv serialization 051 strict model has no public unknown-property hook', function (): void {
+test('bhv serialization 051 a strict model exposes no separate public method for its unknown key check', function (): void {
     expect((new \ReflectionMethod(StrictTag::class, 'assertNoUnknownProperties'))->isPublic())->toBeFalse();
 });
 
@@ -2091,7 +2091,7 @@ test('bhv serializationobject 071 double field deserializes from an integral JSO
 // "additionalProperties"/"additional_properties" wrapper. (MetadataTest covers
 // the capture side; this pins the flatten-on-serialize half of the contract.)
 
-test('bhv serializationobject 020 additional property re-serializes at the top level not nested', function (): void {
+test('bhv serializationobject 020 additional property re serializes at the top level not nested', function (): void {
     $json = '{"createdAt":"2024-01-01T00:00:00+00:00","customField":"hello"}';
     /** @var Metadata $meta */
     $meta = ObjectSerializer::deserialize($json, Metadata::class);
@@ -2110,7 +2110,7 @@ test('bhv serializationobject 020 additional property re-serializes at the top l
     expect($data)->not->toHaveKey('additional_properties');
 });
 
-test('bhv serializationobject 205 an extra key survives a full deserialize then serialize round-trip', function (): void {
+test('bhv serializationobject 205 an extra key survives a full deserialize then serialize round trip', function (): void {
     /** @var Metadata $meta */
     $meta = ObjectSerializer::deserialize('{"region":"emea"}', Metadata::class);
     \assert($meta instanceof Metadata);
@@ -2122,14 +2122,14 @@ test('bhv serializationobject 205 an extra key survives a full deserialize then 
 });
 
 
-test('bhv langphp 007 a model with numeric and named fields keeps both as an object', function (): void {
+test('bhv langphp 007 numeric additional properties beside named fields stay members of the same object', function (): void {
     /** @var \Ds\Map<string, string> $extra */
     $extra = new \Ds\Map(['0' => 'x']);
     $meta = (new Metadata(new \DateTime('2024-01-01T00:00:00+00:00')))->withAdditionalProperties($extra);
     expect(ObjectSerializer::serialize($meta))->toBe('{"createdAt":"2024-01-01T00:00:00.000+00:00","0":"x"}');
 });
 
-test('bhv serialization 052 a list of models keeps each element\'s additional properties both ways', function (): void {
+test('bhv serialization 052 undeclared keys are kept as additional properties on every nested model read from the wire', function (): void {
     $json = '[{"createdAt":"2024-01-01T00:00:00.000+00:00","extra":"a"},{"other":"b"}]';
     /** @var \Ds\Vector<Metadata> $list */
     $list = ObjectSerializer::deserialize($json, '\Ds\Vector<Metadata>');
@@ -2139,7 +2139,7 @@ test('bhv serialization 052 a list of models keeps each element\'s additional pr
     expect(ObjectSerializer::serialize($list))->toBe($json);
 });
 
-test('bhv serialization 053 a model nested in another model keeps its additional properties both ways', function (): void {
+test('bhv serialization 053 undeclared keys held by a nested model are written back under that model when serialized', function (): void {
     $holder = new class () {
         #[\Symfony\Component\Serializer\Attribute\SerializedName('meta')]
         public ?Metadata $meta = null;
@@ -2161,7 +2161,7 @@ test('bhv serialization 053 a model nested in another model keeps its additional
 // are PHP ints (not raw arrays / not strings), and serialize must round-trip it
 // back to the same nested JSON shape.
 
-test('bhv serializationobject 108 nested array-of-array deep-round-trips to typed int leaves', function (): void {
+test('bhv serializationobject 108 nested array of array deep round trips to typed int leaves', function (): void {
     $json = '{"priority":1,"matrix":[[1,2,3],[4,5]]}';
     /** @var StockItem $item */
     $item = ObjectSerializer::deserialize($json, StockItem::class);
@@ -2198,13 +2198,13 @@ test('bhv serializationobject 200 a serialize failure carries the canonical pref
         });
 });
 
-test('bhv serialization 011 model keys follow the declaration order, never sorted', function (): void {
+test('bhv serialization 011 query parameters and model keys are written in the order given by the caller or schema', function (): void {
     $json = ObjectSerializer::serialize(new Pet(name: 'Rex', photoUrls: new \Ds\Set(), id: 7, category: new Category(id: 1, name: 'Dogs')));
 
     expect($json)->toBe('{"id":7,"name":"Rex","category":{"id":1,"name":"Dogs"},"photoUrls":[]}');
 });
 
-test('bhv serializationobject 153 serializing a non-finite float throws SerializationException', function (): void {
+test('bhv serializationobject 153 serializing a non finite double throws Serialization Exception', function (): void {
     // RFC 8259 §6 has no NaN/Infinity token; json_encode fails on a non-finite
     // float and serialize wraps that as the SDK's SerializationException.
     expect(fn () => ObjectSerializer::serialize(NAN))
@@ -2215,22 +2215,22 @@ test('bhv serializationobject 153 serializing a non-finite float throws Serializ
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 067 a literal null body deserializes to null', function (): void {
+test('bhv serializationobject 067 deserializes a literal null body to nil', function (): void {
     expect(ObjectSerializer::deserialize('null', Category::class))->toBeNull();
 });
 
-test('bhv serializationobject 136 an empty body deserializes to null', function (): void {
+test('bhv serializationobject 136 returns nil for empty input', function (): void {
     expect(ObjectSerializer::deserialize('', Category::class))->toBeNull();
 });
 
-test('bhv serializationobject 094 invalid base64 for a format:byte value throws', function (): void {
+test('bhv serializationobject 094 invalid base64 in a byte field throws Serialization Exception', function (): void {
     // The scalar `byte` deserialize path base64-decodes the JSON string literal;
     // invalid base64 must throw rather than return the raw undecoded string.
     expect(fn (): mixed => ObjectSerializer::deserialize('"!!!not-base64!!!"', 'byte'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 051 nesting exactly at the depth cap decodes and one level past it is rejected', function (): void {
+test('bhv serializationobject 051 deep JSON within the depth cap decodes but past it is rejected', function (): void {
     $atCap = str_repeat('[', ObjectSerializer::MAX_JSON_DEPTH) . str_repeat(']', ObjectSerializer::MAX_JSON_DEPTH);
     expect(ObjectSerializer::deserialize($atCap, 'object[]'))->toBeArray();
 
@@ -2243,7 +2243,7 @@ test('bhv serializationobject 051 nesting exactly at the depth cap decodes and o
         );
 });
 
-test('bhv serialization 024 brackets inside string literals do not count towards the nesting depth', function (): void {
+test('bhv serialization 024 brackets inside JSON strings never count toward the nesting depth limit', function (): void {
     $body = '["' . str_repeat('[', 1500) . '"]';
     expect(ObjectSerializer::deserialize($body, 'string[]'))->toBe([str_repeat('[', 1500)]);
 });
@@ -2256,7 +2256,7 @@ test('bhv serializationobject 004 a deserialize failure carries the canonical me
         });
 });
 
-test('bhv misc 086 a container leaf is not JSON-decoded a second time', function (string $leafType, string $literal): void {
+test('bhv misc 086 a container element holding JSON text is taken as its own value and never decoded twice', function (string $leafType, string $literal): void {
     // A decoded string element holding a quoted JSON literal is the value, not
     // JSON text to unwrap: only a raw body is parsed, never a container leaf.
     $body = json_encode(['"' . $literal . '"'], JSON_THROW_ON_ERROR);
@@ -2269,25 +2269,25 @@ test('bhv misc 086 a container leaf is not JSON-decoded a second time', function
     'Uuid' => ['Symfony\Component\Uid\Uuid', '123e4567-e89b-12d3-a456-426614174000'],
 ]);
 
-test('bhv langphp 008 a raw JSON string literal body still unwraps for a date-time', function (): void {
+test('bhv langphp 008 a date time body sent as a JSON string literal is unwrapped to its value', function (): void {
     expect(ObjectSerializer::deserialize('"2024-01-15T10:00:00Z"', 'DateTime'))->toBeInstanceOf(\DateTime::class);
 });
 
-test('bhv langphp 009 a composed-model container leaf given as JSON text is rejected, not parsed', function (): void {
+test('bhv langphp 009 a composed model container leaf given as JSON text is rejected and never parsed', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize(
         '["{\"foodType\":\"dry\",\"weightKg\":2.5}"]',
         \{{modelPackage}}\PetFood::class . '[]'
     ))->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv langphp 010 a model container leaf given as JSON text is rejected, not parsed', function (): void {
+test('bhv langphp 010 a model container leaf given as JSON text is rejected and never parsed', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize(
         '["{\"quantity\":3}"]',
         \{{modelPackage}}\Order::class . '[]'
     ))->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'Expected a JSON object, got string');
 });
 
-test('bhv langphp 011 a model container leaf that is an object still deserializes', function (): void {
+test('bhv langphp 011 a model container leaf given as an object deserializes into the model', function (): void {
     /** @var list<\{{modelPackage}}\Order> $orders */
     $orders = ObjectSerializer::deserialize('[{"quantity":3}]', \{{modelPackage}}\Order::class . '[]');
 
@@ -2303,7 +2303,7 @@ test('bhv langphp 011 a model container leaf that is an object still deserialize
 // which PHPStan honours. This matches the Ruby/Elixir language-bound half of
 // the finding. No runtime attribute assertion is possible here.
 
-test('bhv unions 035 deserialize PetFood rejects a malformed discriminator with SerializationException', function (string $json): void {
+test('bhv unions 035 a discriminator value not listed in the mapping fails to deserialize', function (string $json): void {
     /* The public entry point owns the error contract: the native
      * \InvalidArgumentException raised by the composed model's build() must
      * reach the caller wrapped as the SDK's SerializationException. */
@@ -2318,7 +2318,7 @@ test('bhv unions 035 deserialize PetFood rejects a malformed discriminator with 
     'non string value' => ['{"foodType":42,"weightKg":1.0}'],
 ]);
 
-test('bhv unions 033 an unknown, missing or empty discriminator fails with the SDK serialization error', function (string $json): void {
+test('bhv unions 033 an unknown missing or empty discriminator fails with the SDKs serialization error', function (string $json): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\PetFood::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 })->with([
@@ -2329,7 +2329,7 @@ test('bhv unions 033 an unknown, missing or empty discriminator fails with the S
 
 // -- format: byte parameters are standard base64 on the wire --
 
-test('bhv serialization 088 encode base64 param encodes strings and each list element', function (mixed $value, mixed $expected): void {
+test('bhv serialization 088 byte values are written as base64 strings including each element of a list of bytes', function (mixed $value, mixed $expected): void {
     expect(ObjectSerializer::encodeBase64Param($value))->toBe($expected);
 })->with([
     'ascii' => ['hi', 'aGk='],
@@ -2340,7 +2340,7 @@ test('bhv serialization 088 encode base64 param encodes strings and each list el
 
 // -- date-time decode accepts only RFC 3339 with an offset --
 
-test('bhv serializationobject 011 date-time decode rejects text that is not RFC 3339 with an offset', function (string $json): void {
+test('bhv serializationobject 011 a date time that is not RFC 3339 is rejected', function (string $json): void {
     expect(fn () => ObjectSerializer::deserialize('{"shipDate":' . $json . '}', Order::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
     expect(fn () => ObjectSerializer::deserialize($json, 'DateTime'))
@@ -2357,7 +2357,7 @@ test('bhv serializationobject 011 date-time decode rejects text that is not RFC 
     'space separator' => ['"2024-01-01 10:00:00Z"'],
 ]);
 
-test('bhv serializationobject 014 a readOnly property is decoded from a response', function (): void {
+test('bhv serializationobject 014 a read Only property is decoded', function (): void {
     $account = ObjectSerializer::deserialize('{"id":7,"username":"ada"}', Account::class);
     \assert($account instanceof Account);
 
@@ -2387,7 +2387,7 @@ test('bhv serializationobject 230 a time value survives a stringify and parse ro
     expect($restored->format('H:i:s'))->toBe('07:30:15');
 });
 
-test('bhv misc 242 a readOnly property is written and a writeOnly property is decoded like any other', function (): void {
+test('bhv misc 242 a read Only or write Only property has no wire effect and is read and written like others', function (): void {
     $json = ObjectSerializer::serialize(new Account('ada', 7, 'hunter2'));
     expect($json)->toContain('"id":7');
     expect($json)->toContain('"password":"hunter2"');
@@ -2398,13 +2398,13 @@ test('bhv misc 242 a readOnly property is written and a writeOnly property is de
     expect($account->password)->toBe('hunter2');
 });
 
-test('bhv serializationobject 018 a writeOnly property is serialized', function (): void {
+test('bhv serializationobject 018 a write Only property is serialized', function (): void {
     $json = ObjectSerializer::serialize(new Account('ada', null, 'hunter2'));
 
     expect($json)->toContain('"password":"hunter2"');
 });
 
-test('bhv serializationobject 007 a password property is masked in var_dump and print_r output', function (): void {
+test('bhv serializationobject 007 a password format property is masked in to String and kept on the wire', function (): void {
     $account = new Account('ada', 7, 'hunter2');
 
     expect(print_r($account, true))->not->toContain('hunter2');
@@ -2413,7 +2413,7 @@ test('bhv serializationobject 007 a password property is masked in var_dump and 
     expect($account->password)->toBe('hunter2');
 });
 
-test('bhv serializationobject 017 a writeOnly property is kept when decoded', function (): void {
+test('bhv serializationobject 017 a write Only property is decoded', function (): void {
     $account = ObjectSerializer::deserialize('{"username":"ada","password":"hunter2"}', Account::class);
     \assert($account instanceof Account);
 
@@ -2422,7 +2422,7 @@ test('bhv serializationobject 017 a writeOnly property is kept when decoded', fu
     expect($account->password)->toBe('hunter2');
 });
 
-test('bhv serialization 039 date-time decode accepts RFC 3339 with any fraction length', function (string $text, string $expected): void {
+test('bhv serialization 039 a date time is read from any RFC 3339 spelling to the same instant whatever its offset', function (string $text, string $expected): void {
     /** @var Order $order */
     $order = ObjectSerializer::deserialize('{"shipDate":"' . $text . '"}', Order::class);
     \assert($order instanceof Order);
@@ -2436,7 +2436,7 @@ test('bhv serialization 039 date-time decode accepts RFC 3339 with any fraction 
     'nanosecond fraction' => ['2024-01-01T10:00:00.123456789+05:30', '2024-01-01T10:00:00.123456+05:30'],
 ]);
 
-test('bhv serializationobject 003 offset-less date-time is rejected whatever the host time zone', function (string $zone): void {
+test('bhv serializationobject 003 a date time without an offset is rejected', function (string $zone): void {
     $previous = date_default_timezone_get();
     date_default_timezone_set($zone);
     try {
@@ -2449,7 +2449,7 @@ test('bhv serializationobject 003 offset-less date-time is rejected whatever the
 
 // -- format: byte decode is strict RFC 4648 --
 
-test('bhv langphp 012 byte field decode rejects base64 that is not strict RFC 4648', function (string $value): void {
+test('bhv langphp 012 a byte field rejects base64 that is not strict RFC 4648 text', function (string $value): void {
     $json = (string) json_encode(['thumbnail' => $value]);
     expect(fn () => ObjectSerializer::deserialize($json, PetPassport::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
@@ -2463,12 +2463,12 @@ test('bhv langphp 012 byte field decode rejects base64 that is not strict RFC 46
     'not base64' => ['!!!!'],
 ]);
 
-test('bhv langphp 013 byte list element decode rejects base64 that is not strict RFC 4648', function (): void {
+test('bhv langphp 013 a byte list element rejects base64 that is not strict RFC 4648 text', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"scans":["dGVzdA==","dGVzdA"]}', PetPassport::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 207 a non-standard base64 value is rejected on decode', function (string $value): void {
+test('bhv serializationobject 207 a non standard base64 value is rejected on decode', function (string $value): void {
     $json = (string) json_encode(['thumbnail' => $value]);
 
     expect(fn (): mixed => ObjectSerializer::deserialize($json, PetPassport::class))
@@ -2480,7 +2480,7 @@ test('bhv serializationobject 207 a non-standard base64 value is rejected on dec
     'not base64' => ['!!!!'],
 ]);
 
-test('bhv serializationobject 185 deserialize accepts canonical padded base64', function (): void {
+test('bhv serializationobject 185 canonical padded base64 is accepted on deserialize', function (): void {
     /** @var PetPassport $passport */
     $passport = ObjectSerializer::deserialize('{"thumbnail":"dGVzdA=="}', PetPassport::class);
     \assert($passport instanceof PetPassport);
@@ -2490,7 +2490,7 @@ test('bhv serializationobject 185 deserialize accepts canonical padded base64', 
 
 // -- format: uri is a plain string (the native URI type needs PHP 8.5), re-emitted verbatim --
 
-test('bhv serializationobject 021 uri field is a plain string that is re-emitted verbatim', function (string $uri): void {
+test('bhv serializationobject 021 an absolute URI is accepted verbatim', function (string $uri): void {
     $json = (string) json_encode(['name' => 'n', 'photoUrls' => [], 'homepageUrl' => $uri], JSON_UNESCAPED_SLASHES);
     /** @var Pet $item */
     $item = ObjectSerializer::deserialize($json, Pet::class);
@@ -2511,12 +2511,12 @@ test('bhv misc 104 a string field declared with the email format decodes to a pl
     expect($item->contact)->toBe('not-an-email');
 });
 
-test('bhv serializationobject 008 a format uri model field rejects a relative reference', function (): void {
+test('bhv serializationobject 008 a URI format model field rejects a relative reference', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"name":"n","photoUrls":[],"homepageUrl":"/pets/fido"}', Pet::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 049 a uri format value must be absolute and a relative, empty or non uri string is refused', function (string $value, bool $accepted): void {
+test('bhv serialization 049 a URI format value must be absolute and a relative empty or non URI string is refused', function (string $value, bool $accepted): void {
     $json = '{"name":"n","photoUrls":[],"homepageUrl":' . json_encode($value) . '}';
     if ($accepted) {
         /** @var Pet $pet */
@@ -2534,7 +2534,7 @@ test('bhv serialization 049 a uri format value must be absolute and a relative, 
     'not a uri' => ['not a uri', false],
 ]);
 
-test('bhv serializationobject 407 an ipv4 or ipv6 value with a leading zero, prefix, zone, brackets, whitespace or the wrong family fails decode', function (string $field, string $value, bool $accepted): void {
+test('bhv serializationobject 407 an ipv4 or ipv6 value with a leading zero prefix zone brackets or spaces fails decoding', function (string $field, string $value, bool $accepted): void {
     $json = '{"' . $field . '":' . json_encode($value) . '}';
     if ($accepted) {
         /** @var NativeValues $decoded */
@@ -2558,7 +2558,7 @@ test('bhv serializationobject 407 an ipv4 or ipv6 value with a leading zero, pre
     'ipv6 holding an ipv4 address' => ['address6', '192.0.2.1', false],
 ]);
 
-test('bhv serializationobject 173 uri-reference field still accepts a relative reference', function (): void {
+test('bhv serializationobject 173 uri reference field still accepts a relative reference', function (): void {
     $json = '{"name":"n","photoUrls":[],"thumbnailRef":"/assets/thumb.png"}';
     /** @var Pet $item */
     $item = ObjectSerializer::deserialize($json, Pet::class);
@@ -2566,12 +2566,12 @@ test('bhv serializationobject 173 uri-reference field still accepts a relative r
     expect($item->thumbnailRef)->toBe('/assets/thumb.png');
 });
 
-test('bhv serializationobject 227 a model externalDocs description is documented verbatim without html entities', function (): void {
+test('bhv serializationobject 227 a model external Docs description is documented verbatim without HTML entities', function (): void {
     $doc = (new \ReflectionClass(Account::class))->getDocComment();
     expect($doc)->toBe("/**\n * @see https://example.com/docs/account Account <docs> & \"notes\" it's here\n */");
 });
 
-test('bhv serializationobject 117 keyword-named properties keep their names and wire keys', function (): void {
+test('bhv serializationobject 117 properties named after keywords and literals keep their wire keys', function (): void {
     $model = new EdgeCases(and: true, or: false, not: true, class: 'c', return: 'r');
 
     expect($model->and)->toBeTrue();
@@ -2589,12 +2589,12 @@ test('bhv serializationobject 117 keyword-named properties keep their names and 
     expect($back->return)->toBe('v');
 });
 
-test('bhv serializationobject 066 deserialize rejects invalid JSON with the SDK serialization error', function (): void {
+test('bhv serializationobject 066 deserialize Raw invalid JSON', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"id":', Category::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 082 deserialize silently ignores unknown extra fields', function (): void {
+test('bhv serializationobject 082 from Json silently ignores unknown extra fields', function (): void {
     $category = ObjectSerializer::deserialize('{"id":1,"name":"Dogs","unexpected":"extra"}', Category::class);
     \assert($category instanceof Category);
     expect($category)->toBeInstanceOf(Category::class);
@@ -2603,41 +2603,41 @@ test('bhv serializationobject 082 deserialize silently ignores unknown extra fie
     expect($category->name)->toBe('Dogs');
 });
 
-test('bhv serializationobject 083 deserialize throws when a required field is absent', function (): void {
+test('bhv serializationobject 083 from Json throws when a required field is absent', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"id":5,"photoUrls":["http://example.com/rex.jpg"]}', Pet::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 103 a malformed uuid string raises SerializationException on decode', function (): void {
+test('bhv serializationobject 103 malformed UUID string raises Serialization Exception on decode', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"trackingId":"not-a-uuid"}', Order::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 119 a referenced enum field rejects an unknown wire value', function (): void {
+test('bhv serializationobject 119 referenced enum field rejects an unknown wire value', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"id":1,"petId":1,"quantity":1,"complete":false,"status":"bogus"}', Order::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 134 a date is stringified as an ISO 8601 date-time with a T separator', function (): void {
+test('bhv serializationobject 134 returns ISO 8601 date string for Date', function (): void {
     $result = ObjectSerializer::stringify(new \DateTimeImmutable('2024-01-01T00:00:00+00:00'));
     expect($result)->toContain('T');
 });
 
-test('bhv serializationobject 150 a serialized datetime ends with a numeric offset and never Z', function (): void {
+test('bhv serializationobject 150 serialized datetime string ends with a numeric offset never Z', function (): void {
     $result = ObjectSerializer::stringify(new \DateTimeImmutable('2024-01-01T12:30:45+00:00'));
     expect(str_ends_with($result, 'Z'))->toBeFalse();
     expect($result)->toMatch('/[+-]\d{2}:\d{2}$/');
 });
 
-test('bhv serializationobject 155 stringify of a boolean true is the lowercase word', function (): void {
+test('bhv serializationobject 155 stringify bool', function (): void {
     expect(ObjectSerializer::stringify(true))->toBe('true');
 });
 
-test('bhv serializationobject 165 to form value of null is an empty string', function (): void {
+test('bhv serializationobject 165 to Form Value null', function (): void {
     expect(ObjectSerializer::toFormValue(null))->toBe('');
 });
 
-test('bhv serializationobject 147 serialize writes a map as a JSON object', function (): void {
+test('bhv serializationobject 147 serialize map to JSON', function (): void {
     expect(ObjectSerializer::serialize(['a' => 1]))->toBe('{"a":1}');
 });
 
@@ -2651,7 +2651,7 @@ test('bhv serialization 002 an enum member held by a model is written as its exa
     expect($json)->toContain('"phase":"on-hold"');
 });
 
-test('bhv serialization 027 an empty json array decodes to an empty collection that is not absent', function (): void {
+test('bhv serialization 027 an empty JSON array decodes to an empty collection distinct from an absent value', function (): void {
     $decoded = ObjectSerializer::deserialize('[]', \Ds\Vector::class);
     \assert($decoded instanceof \Ds\Vector);
 
@@ -2659,30 +2659,30 @@ test('bhv serialization 027 an empty json array decodes to an empty collection t
     expect($decoded)->toHaveCount(0);
 });
 
-test('bhv serialization 034 a floating point field decodes a whole and a fractional number to its exact value', function (): void {
+test('bhv serialization 034 a floating point field decodes any finite JSON number to its exact numeric value', function (): void {
     expect(ObjectSerializer::deserialize('3', 'float'))->toBe(3.0);
     expect(ObjectSerializer::deserialize('2.5', 'float'))->toBe(2.5);
 });
 
-test('bhv serialization 035 the non standard nan literal is refused when a payload is decoded', function (): void {
+test('bhv serialization 035 the non standard Na N and Infinity literals are refused when a payload is decoded', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('NaN', 'float'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 041 a time string in hours, minutes and seconds parses into a time with those fields', function (): void {
+test('bhv serialization 041 a time string in hours minutes and seconds form parses into a time value with those fields', function (): void {
     expect(ObjectSerializer::parseTime('10:20:30')->format('H:i:s'))->toBe('10:20:30');
 });
 
-test('bhv serialization 064 a collection of unique values is written as a json array of its members', function (): void {
+test('bhv serialization 064 a collection of unique values is written as a JSON array of its members', function (): void {
     expect(ObjectSerializer::serialize(new \Ds\Set(['a', 'b'])))->toBe('["a","b"]');
 });
 
-test('bhv serialization 012 map keys are written in ascending order', function (): void {
+test('bhv serialization 012 keys of maps and additional properties are written in ascending order so output is stable', function (): void {
     expect(ObjectSerializer::serialize(['b' => 2, 'a' => 1]))->toBe('{"a":1,"b":2}');
     expect(ObjectSerializer::serialize(new \Ds\Map(['b' => 2, 'a' => 1])))->toBe('{"a":1,"b":2}');
 });
 
-test('bhv serialization 020 a field left unset is written with its schema default', function (): void {
+test('bhv serialization 020 a field the caller leaves unset is written with its schema default value', function (): void {
     $data = json_decode(ObjectSerializer::serialize(new Defaults()), true);
     \assert(is_array($data));
 
@@ -2690,7 +2690,7 @@ test('bhv serialization 020 a field left unset is written with its schema defaul
     expect($data['label'])->toBe('untitled');
 });
 
-test('bhv serialization 021 models with equal content are equal and serialize alike', function (): void {
+test('bhv serialization 021 values with equal content compare and hash equal and values with different content are distinct', function (): void {
     $left = new Category(id: 1, name: 'Dogs');
     $right = new Category(id: 1, name: 'Dogs');
 
@@ -2699,47 +2699,47 @@ test('bhv serialization 021 models with equal content are equal and serialize al
     expect($left == new Category(id: 1, name: 'Cats'))->toBeFalse();
 });
 
-test('bhv serialization 029 a quoted number for an integer field is refused', function (): void {
+test('bhv serialization 029 a JSON value of the wrong kind for a scalar or enum such as a quoted number is refused', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"id":"5","name":"Dogs"}', Category::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 030 a number for a date-time field is refused', function (): void {
+test('bhv serialization 030 a date time field accepts only a string so a number boolean or array there is refused', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"createdAt":1700000000}', Metadata::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 032 an integer field refuses a whole valued fraction or exponent', function (): void {
+test('bhv serialization 032 an integer field refuses any number written with a fraction or an exponent even when whole', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"id":1.0,"name":"Dogs"}', Category::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
     expect(fn (): mixed => ObjectSerializer::deserialize('{"id":1e2,"name":"Dogs"}', Category::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 033 an integer container refuses a leaf that is not a plain integer', function (): void {
+test('bhv serialization 033 each leaf of an integer map or nested integer array must be a plain integer in range', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('[1,"2"]', 'int[]'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 038 a time finer than a millisecond is truncated and never rounded up', function (): void {
+test('bhv serialization 038 a time with digits finer than a millisecond is truncated to milliseconds never rounded up', function (): void {
     $time = new \DateTimeImmutable('2024-01-01T10:30:00.999600+00:00');
 
     expect(ObjectSerializer::formatTime($time))->toBe('10:30:00.999');
 });
 
-test('bhv serialization 042 a date only or time string is passed through exactly as given', function (): void {
+test('bhv serialization 042 a date only or time string is passed through exactly as given without reformatting', function (): void {
     expect(ObjectSerializer::stringify('2024-01-15'))->toBe('2024-01-15');
     expect(ObjectSerializer::stringify('10:30:00'))->toBe('10:30:00');
 });
 
-test('bhv serialization 047 a duration at the bound round trips without overflow', function (): void {
+test('bhv serialization 047 a duration too large for a 64 bit nanosecond count round trips and an out of range one is refused', function (): void {
     $edge = ObjectSerializer::deserialize('{"retryAfter":"315576000000s"}', EdgeCases::class);
     \assert($edge instanceof EdgeCases);
 
     expect(ObjectSerializer::serialize($edge))->toContain('"retryAfter":"315576000000s"');
 });
 
-test('bhv serialization 054 a free form value keeps its json type', function (): void {
+test('bhv serialization 054 a free form value keeps its JSON type so a string stays a string and a null stays null', function (): void {
     $meta = ObjectSerializer::deserialize('{"s":"5","n":null}', \{{modelPackage}}\Freeform::class);
     \assert($meta instanceof \{{modelPackage}}\Freeform);
 
@@ -2748,14 +2748,14 @@ test('bhv serialization 054 a free form value keeps its json type', function ():
     expect($meta->additionalProperties->get('n'))->toBeNull();
 });
 
-test('bhv serialization 062 a base64 byte property decodes to the raw bytes it encodes', function (): void {
+test('bhv serialization 062 a base64 string for a byte typed value decodes to the raw bytes it encodes', function (): void {
     $vault = ObjectSerializer::deserialize('{"seal":"AQ=="}', BinaryVault::class);
     \assert($vault instanceof BinaryVault);
 
     expect($vault->seal)->toBe("\x01");
 });
 
-test('bhv serialization 065 a null element of a list is kept in its own position', function (): void {
+test('bhv serialization 065 a null inside an array or map of plain or timestamp values is kept in its own position', function (): void {
     expect(ObjectSerializer::deserialize('["a",null,"b"]', 'string[]'))->toBe(['a', null, 'b']);
     $dates = ObjectSerializer::deserialize('[null,"2024-01-15T10:30:00.000+00:00"]', '\DateTime[]');
     \assert(is_array($dates));
@@ -2765,7 +2765,7 @@ test('bhv serialization 065 a null element of a list is kept in its own position
 
 // -- native value formats --
 
-test('bhv serializationobject 403 a duration field is the native DateInterval', function (): void {
+test('bhv serializationobject 403 a duration field is the languages native duration type or the documented fallback', function (): void {
     $values = ObjectSerializer::deserialize('{"wait":"3600s"}', NativeValues::class);
     assert($values instanceof NativeValues);
     assert($values->wait instanceof \DateInterval);
@@ -2774,19 +2774,19 @@ test('bhv serializationobject 403 a duration field is the native DateInterval', 
     expect(ObjectSerializer::formatProtobufDuration($values->wait))->toBe('3600s');
 });
 
-test('bhv serializationobject 404 a duration keeps every nanosecond and is written in the shortest form', function (): void {
+test('bhv serializationobject 404 a duration finer than the native type keeps every digit it can hold and truncates the rest', function (): void {
     $values = ObjectSerializer::deserialize('{"wait":"-1.123456789s"}', NativeValues::class);
 
     expect(ObjectSerializer::serialize($values))->toBe('{"wait":"-1.123456789s"}');
 });
 
-test('bhv serializationobject 405 an ipv4 field is the address text and is kept unchanged', function (): void {
+test('bhv serializationobject 405 an ipv4 field decodes a dotted decimal address and writes it back the same way', function (): void {
     $values = ObjectSerializer::deserialize('{"address4":"192.0.2.1"}', NativeValues::class);
 
     expect(ObjectSerializer::serialize($values))->toBe('{"address4":"192.0.2.1"}');
 });
 
-test('bhv serializationobject 406 an ipv6 field keeps the address text unchanged', function (): void {
+test('bhv serializationobject 406 an ipv6 field accepts any RFC 4291 text and writes the RFC 5952 form', function (): void {
     foreach (['2001:0DB8:0:0:0:0:0:1', '2001:db8::1', '::1'] as $text) {
         $values = ObjectSerializer::deserialize('{"address6":"' . $text . '"}', NativeValues::class);
 
@@ -2794,7 +2794,7 @@ test('bhv serializationobject 406 an ipv6 field keeps the address text unchanged
     }
 });
 
-test('bhv serializationobject 408 every absolute URI of the corpus round-trips byte for byte', function (): void {
+test('bhv serializationobject 408 every absolute URI of the shared corpus round trips byte for byte through a uri field', function (): void {
     $corpus = [
         'https://example.com',
         'HTTP://EXAMPLE.com:80/a%2fb?x=1&x=2#frag',
@@ -2813,14 +2813,14 @@ test('bhv serializationobject 408 every absolute URI of the corpus round-trips b
     }
 });
 
-test('bhv serializationobject 409 a hostname and an email are kept as given', function (): void {
+test('bhv serializationobject 409 a hostname or email value is kept as given and never rejected', function (): void {
     $json = '{"host":"not a host!","contact":"x@"}';
     $values = ObjectSerializer::deserialize($json, NativeValues::class);
 
     expect(ObjectSerializer::serialize($values))->toBe($json);
 });
 
-test('bhv serializationobject 410 a number decimal keeps every digit and is written in plain notation', function (): void {
+test('bhv serializationobject 410 a number field keeps all 25 digits from decode to encode as a bare JSON number', function (): void {
     $json = '{"amount":12.345678901234567890123}';
     $values = ObjectSerializer::deserialize($json, NativeValues::class);
     assert($values instanceof NativeValues);
@@ -2829,7 +2829,7 @@ test('bhv serializationobject 410 a number decimal keeps every digit and is writ
     expect(ObjectSerializer::serialize($values))->toBe($json);
 });
 
-test('bhv serialization 037 a decimal number is written with every significant digit', function (): void {
+test('bhv serialization 037 a decimal number is written with every significant digit and is not rounded', function (): void {
     $json = '{"amount":0.1000000000000000055511151231}';
     $values = ObjectSerializer::deserialize($json, NativeValues::class);
     assert($values instanceof NativeValues);
@@ -2838,7 +2838,7 @@ test('bhv serialization 037 a decimal number is written with every significant d
     expect(ObjectSerializer::serialize($values))->toBe($json);
 });
 
-test('bhv serialization 114 numeric values in a list keep every digit when serialized', function (): void {
+test('bhv serialization 114 numeric values keep every digit when serialized including long decimals and 64 bit integers', function (): void {
     $json = '{"amounts":[12.345678901234567890123,0.1]}';
     $values = ObjectSerializer::deserialize($json, NativeValues::class);
     assert($values instanceof NativeValues);
@@ -2847,7 +2847,7 @@ test('bhv serialization 114 numeric values in a list keep every digit when seria
     expect(ObjectSerializer::serialize($values))->toBe($json);
 });
 
-test('bhv misc 088 a decimal decoded from text keeps the decimal places it was written with', function (): void {
+test('bhv misc 088 a decimal decoded from text keeps the number of decimal places it was written with', function (): void {
     $json = '{"amount":12.50,"ledger":"12.50"}';
     $values = ObjectSerializer::deserialize($json, NativeValues::class);
     assert($values instanceof NativeValues);
@@ -2856,7 +2856,7 @@ test('bhv misc 088 a decimal decoded from text keeps the decimal places it was w
     expect(ObjectSerializer::serialize($values))->toBe($json);
 });
 
-test('bhv serializationobject 411 a string decimal is written as a JSON string and rejects a bare number', function (): void {
+test('bhv serializationobject 411 a decimal string field decodes a quoted number and rejects a bare JSON number', function (): void {
     $values = ObjectSerializer::deserialize('{"ledger":"12.50"}', NativeValues::class);
     assert($values instanceof NativeValues);
 
@@ -2866,7 +2866,7 @@ test('bhv serializationobject 411 a string decimal is written as a JSON string a
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 412 a forty digit number is exact and never rounded', function (): void {
+test('bhv serializationobject 412 a number the native decimal cannot hold fails with the serialization error never rounded', function (): void {
     $digits = '1234567890123456789012345678901234567890';
     $values = ObjectSerializer::deserialize('{"amount":' . $digits . '}', NativeValues::class);
     assert($values instanceof NativeValues);
@@ -2875,7 +2875,7 @@ test('bhv serializationobject 412 a forty digit number is exact and never rounde
     expect(ObjectSerializer::serialize($values))->toBe('{"amount":' . $digits . '}');
 });
 
-test('bhv serializationobject 413 a number or string decimal field is the exact BigDecimal and never a float', function (): void {
+test('bhv serializationobject 413 a decimal field is the languages exact decimal type and never a binary float', function (): void {
     $values = ObjectSerializer::deserialize('{"amount":0.1,"ledger":"0.2"}', NativeValues::class);
     assert($values instanceof NativeValues);
 
@@ -2899,7 +2899,7 @@ function enumModelSource(string $name): string
     return (string) file_get_contents(dirname(__DIR__) . '/lib/Models/' . $name . '.php');
 }
 
-test('bhv enums 001 a string enum member named by an array exposes the given name and its wire value', function (): void {
+test('bhv enums 001 a string enum member named by an array of names exposes that name and keeps its wire value', function (): void {
     expect(\{{invokerPackage}}\Models\Tier::SMALL->value)->toBe('s');
     expect(\{{invokerPackage}}\Models\Tier::MEDIUM->value)->toBe('m');
     expect(\{{invokerPackage}}\Models\Tier::LARGE->value)->toBe('l');
@@ -2908,7 +2908,7 @@ test('bhv enums 001 a string enum member named by an array exposes the given nam
     expect($item->tier)->toBe(\{{invokerPackage}}\Models\Tier::MEDIUM);
 });
 
-test('bhv enums 002 an integer enum member named by an array exposes the given name and its number', function (): void {
+test('bhv enums 002 an integer enum member named by an array of names exposes that name and keeps its number', function (): void {
     expect(\{{invokerPackage}}\Models\Rank::LOW->value)->toBe(1);
     expect(\{{invokerPackage}}\Models\Rank::MEDIUM->value)->toBe(2);
     expect(\{{invokerPackage}}\Models\Rank::HIGH->value)->toBe(3);
@@ -2918,7 +2918,7 @@ test('bhv enums 002 an integer enum member named by an array exposes the given n
     expect(ObjectSerializer::serialize($item))->toContain('"rank":3');
 });
 
-test('bhv enums 003 an enum named by an object keyed by wire value names the members it lists', function (): void {
+test('bhv enums 003 an enum keyed by wire value names the listed members and derives the rest', function (): void {
     $paused = ObjectSerializer::deserialize('{"rank":1,"stage":"paused"}', \{{invokerPackage}}\Models\Subscription::class);
     \assert($paused instanceof \{{invokerPackage}}\Models\Subscription);
     $active = ObjectSerializer::deserialize('{"rank":1,"stage":"active"}', \{{invokerPackage}}\Models\Subscription::class);
@@ -2927,11 +2927,11 @@ test('bhv enums 003 an enum named by an object keyed by wire value names the mem
     expect($active->stage)->toBe(\{{invokerPackage}}\Models\Stage::ACTIVE);
 });
 
-test('bhv enums 004 a supplied name that is not a legal identifier is cleaned and cased', function (): void {
+test('bhv enums 004 a supplied enum name that is not a legal identifier is cleaned like a derived name', function (): void {
     expect(\{{invokerPackage}}\Models\Stage::ON_HOLD->value)->toBe('paused');
 });
 
-test('bhv enums 005 two supplied names that collide after casing keep distinct names and wires', function (): void {
+test('bhv enums 005 two members whose names collide after casing keep distinct names and their own wire values', function (): void {
     expect(\{{invokerPackage}}\Models\Stage::ACTIVE->value)->toBe('active');
     expect(\{{invokerPackage}}\Models\Stage::ACTIVE2->value)->toBe('live');
     $item = ObjectSerializer::deserialize('{"rank":1,"stage":"live"}', \{{invokerPackage}}\Models\Subscription::class);
@@ -2951,20 +2951,20 @@ test('bhv enums 007 a default on a referenced enum property starts at the member
     expect($item->tier)->toBe(\{{invokerPackage}}\Models\Tier::MEDIUM);
 });
 
-test('bhv enums 013 a referenced enum property whose enum component declares a default starts at that member when it is absent', function (): void {
+test('bhv enums 013 a referenced enum property with a default starts at that member when it is absent', function (): void {
     expect((new \{{invokerPackage}}\Models\Defaults())->swatch)->toBe(\{{invokerPackage}}\Models\Swatch::GREEN);
     $item = ObjectSerializer::deserialize('{}', \{{invokerPackage}}\Models\Defaults::class);
     \assert($item instanceof \{{invokerPackage}}\Models\Defaults);
     expect($item->swatch)->toBe(\{{invokerPackage}}\Models\Swatch::GREEN);
 });
 
-test('bhv enums 008 encoding writes the wire value and decoding rejects a supplied name', function (): void {
+test('bhv enums 008 encoding writes the wire value and decoding rejects a name with a serialization error', function (): void {
     expect(ObjectSerializer::serialize(\{{invokerPackage}}\Models\Tier::MEDIUM))->toBe('"m"');
     expect(fn () => ObjectSerializer::deserialize('{"rank":1,"tier":"Medium"}', \{{invokerPackage}}\Models\Subscription::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'Medium');
 });
 
-test('bhv enums 012 an unknown enum value fails the decode and the error names the enum and the value', function (): void {
+test('bhv enums 012 an enum value the spec does not list fails decoding and the message names it', function (): void {
     try {
         ObjectSerializer::deserialize('{"rank":1,"tier":"xl"}', \{{invokerPackage}}\Models\Subscription::class);
         throw new \LogicException('an unknown enum value must not decode');
@@ -2974,7 +2974,7 @@ test('bhv enums 012 an unknown enum value fails the decode and the error names t
     }
 });
 
-test('bhv enums 009 a member with a description carries it as the one-line comment directly above it', function (): void {
+test('bhv enums 009 a member with a description carries it as a one line doc comment directly above it', function (): void {
     expect(enumModelSource('Tier'))->toContain("/** The smallest tier. */\n    case SMALL");
     expect(enumModelSource('Tier'))->toContain("/** The medium tier. */\n    case MEDIUM");
 });
@@ -2983,11 +2983,11 @@ test('bhv enums 010 a member without a description keeps the comment it has toda
     expect(enumModelSource('Rank'))->toContain("case LOW = 1;\n    case MEDIUM = 2;");
 });
 
-test('bhv enums 011 a description with comment terminators still yields a compiling comment', function (): void {
+test('bhv enums 011 a description with comment terminators or interpolation sigils still compiles', function (): void {
     expect(enumModelSource('Tier'))->toContain("/** The largest tier. Ends with *_/ and #{x} and \$x. */\n    case LARGE");
 });
 
-test('bhv misc 093 additional properties with numeric names are written as object members, alone or beside named fields', function (): void {
+test('bhv misc 093 additional properties with numeric names are written as members beside the named fields', function (): void {
     $beside = ObjectSerializer::deserialize(
         '{"createdAt":"2024-01-01T00:00:00+00:00","404":"missing","7":"seven"}',
         \{{invokerPackage}}\Models\Metadata::class
@@ -3006,7 +3006,7 @@ test('bhv misc 093 additional properties with numeric names are written as objec
     expect($aloneData->{'1'})->toBe('y');
 });
 
-test('bhv misc 287 a wire key literally named additional_properties is kept as an undeclared extra', function (): void {
+test('bhv misc 287 a wire key named additional properties is kept as an extra rather than clashing with them', function (): void {
     $metadata = ObjectSerializer::deserialize(
         '{"createdAt":"2024-01-01T00:00:00Z","additional_properties":"x"}',
         \{{invokerPackage}}\Models\Metadata::class
@@ -3015,7 +3015,7 @@ test('bhv misc 287 a wire key literally named additional_properties is kept as a
     expect($metadata?->additionalProperties->toArray())->toBe(['additional_properties' => 'x']);
 });
 
-test('bhv misc 288 a snake case input key at the top level is captured as an undeclared extra', function (): void {
+test('bhv misc 288 a snake case input key at the top level of an object is captured as an undeclared extra', function (): void {
     $metadata = ObjectSerializer::deserialize(
         '{"createdAt":"2024-01-01T00:00:00Z","created_at":"x"}',
         \{{invokerPackage}}\Models\Metadata::class
@@ -3034,31 +3034,31 @@ test('bhv misc 289 a snake case input key inside a list element is captured as a
     expect($items[0]?->additionalProperties->toArray())->toBe(['created_at' => 'x']);
 });
 
-test('bhv misc 290 an undeclared key holding an object survives a full serialize and deserialize round trip', function (): void {
+test('bhv misc 290 an undeclared key whose value is a dictionary survives a serialize and deserialize round trip', function (): void {
     $json = '{"extra":{"k":{"n":1}}}';
     $freeform = ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\Freeform::class);
     $again = ObjectSerializer::deserialize(ObjectSerializer::serialize($freeform), \{{invokerPackage}}\Models\Freeform::class);
 
     expect($again?->additionalProperties->toArray())->toBe(['extra' => ['k' => ['n' => 1]]]);
 });
-test('bhv misc 087 a decimal in a loosely built body is written as a bare json number', function (): void {
+test('bhv misc 087 a decimal field in a loosely built request body is written as a bare JSON number', function (): void {
     expect(ObjectSerializer::serialize(['amount' => \Brick\Math\BigDecimal::of('12.5')]))->toBe('{"amount":12.5}');
 });
 
-test('bhv misc 089 a date time in a container is written in canonical form', function (): void {
+test('bhv misc 089 a date time is written in canonical form in a field and inside optional list set and map', function (): void {
     $at = new \DateTime('2026-01-02T03:04:05+00:00');
 
     expect(ObjectSerializer::serialize([$at]))->toBe('["2026-01-02T03:04:05.000+00:00"]');
 });
 
-test('bhv misc 090 a duration field writes its fractional seconds in the wire form', function (): void {
+test('bhv misc 090 a duration field of a record writes its fractional seconds in the wire form', function (): void {
     $interval = new \DateInterval('PT3600S');
     $interval->f = 0.000001;
 
     expect(ObjectSerializer::serialize(new EdgeCases(retryAfter: $interval)))->toContain('"retryAfter":"3600.000001s"');
 });
 
-test('bhv misc 092 a property is matched only by its wire name', function (): void {
+test('bhv misc 092 properties are read and matched only by their wire name never by the SDKs attribute name', function (): void {
     $edge = ObjectSerializer::deserialize('{"retry_after":"3600s"}', EdgeCases::class);
     \assert($edge instanceof EdgeCases);
 
@@ -3066,13 +3066,13 @@ test('bhv misc 092 a property is matched only by its wire name', function (): vo
 });
 
 
-test('bhv misc 094 a free form object is written with its members and values unchanged', function (): void {
+test('bhv misc 094 a free form JSON object is written with its members and their values unchanged', function (): void {
     $data = ['b' => [1, 'x'], 'a' => ['c' => true]];
 
     expect(json_decode(ObjectSerializer::serialize($data), true))->toEqual($data);
 });
 
-test('bhv misc 102 a binary field keeps exactly the bytes it was given through copying', function (): void {
+test('bhv misc 102 a binary field keeps exactly the bytes it was given through construction and copying', function (): void {
     $vault = ObjectSerializer::deserialize('{"seal":"AQ=="}', BinaryVault::class);
     \assert($vault instanceof BinaryVault);
     $copy = clone $vault;
@@ -3081,7 +3081,7 @@ test('bhv misc 102 a binary field keeps exactly the bytes it was given through c
     expect(ObjectSerializer::serialize($copy))->toContain('"seal":"AQ=="');
 });
 
-test('bhv misc 103 undeclared keys are rejected by a strict model and ignored by a loose one', function (): void {
+test('bhv misc 103 a strict model rejects undeclared keys while other models accept and ignore them', function (): void {
     $tag = ObjectSerializer::deserialize('{"id":1,"name":"x","extra":1}', Tag::class);
     \assert($tag instanceof Tag);
 
@@ -3090,7 +3090,7 @@ test('bhv misc 103 undeclared keys are rejected by a strict model and ignored by
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv misc 105 copying a model keeps every value it holds', function (): void {
+test('bhv misc 105 copying a model never validates the values it is given', function (): void {
     $tag = new Tag(id: 1, name: 'x');
     $copy = clone $tag;
 
@@ -3098,11 +3098,11 @@ test('bhv misc 105 copying a model keeps every value it holds', function (): voi
     expect($copy->name)->toBe('x');
 });
 
-test('bhv misc 106 a null element in an array body is kept in its position when serialized', function (): void {
+test('bhv misc 106 a null element in an array body is kept in its position when the body is serialized', function (): void {
     expect(ObjectSerializer::serialize(['a', null, 'b']))->toBe('["a",null,"b"]');
 });
 
-test('bhv misc 108 a model built with a valid integer enum member keeps that member\'s wire value', function (): void {
+test('bhv misc 108 a model built with a valid integer enum member keeps that members wire value', function (): void {
     $item = new StockItem(priority: Priority::NUMBER_2);
 
     /** @var array<string, mixed> $wireItem */
@@ -3110,40 +3110,40 @@ test('bhv misc 108 a model built with a valid integer enum member keeps that mem
     expect($wireItem['priority'])->toBe(2);
 });
 
-test('bhv misc 109 decoding an object validates its nested objects with the same rules that apply to the outer object', function (): void {
+test('bhv misc 109 decoding an object validates its nested objects with the same rules as the outer object', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"value":"a","child":{"value":null}}', TreeNode::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv misc 110 a list of dates is refused with a type error when an element is not a calendar date', function (): void {
+test('bhv misc 110 a list of dates is refused with a type error when any element is not a calendar date', function (): void {
     expect(fn () => ObjectSerializer::deserialize('["2020-01-01","nope"]', 'Ds\Vector<DateTime>'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv misc 111 a unique collection is written in code point order for strings and numeric order for numbers', function (): void {
+test('bhv misc 111 a collection of unique strings or numbers is written in sorted order', function (): void {
     expect(ObjectSerializer::serialize(new \Ds\Set(['b', 'B', 'a'])))->toBe('["B","a","b"]');
     expect(ObjectSerializer::serialize(new \Ds\Set([10, 9, 2])))->toBe('[2,9,10]');
 });
 
-test('bhv misc 112 a repeated element of a unique array keeps one copy of each', function (): void {
+test('bhv misc 112 decoding an array that must be unique drops repeated elements keeping one copy of each', function (): void {
     /** @var \Ds\Set<string> $set */
     $set = ObjectSerializer::deserialize('["a","b","a"]', 'Ds\Set<string>');
 
     expect($set->count())->toBe(2);
 });
 
-test('bhv misc 115 a bare string serializes as a quoted json string', function (): void {
+test('bhv misc 115 serializing a bare string value yields a quoted JSON string', function (): void {
     expect(ObjectSerializer::serialize('abc'))->toBe('"abc"');
 });
 
-test('bhv serialization 131 an integer with no format is 64-bit', function (): void {
+test('bhv serialization 131 an integer with no format is 64 bit so a value above 2 31 decodes exactly into its field', function (): void {
     $ledger = ObjectSerializer::deserialize('{"entryId":3000000000}', \{{invokerPackage}}\Models\Ledger::class);
     \assert($ledger instanceof \{{invokerPackage}}\Models\Ledger);
 
     expect($ledger->entryId)->toBe(3000000000);
 });
 
-test('bhv misc 116 an int32 additional property accepts its maximum and refuses one past it', function (): void {
+test('bhv misc 116 an int32 field accepts exactly its range and refuses overflow and fractions', function (): void {
     $counters = ObjectSerializer::deserialize('{"a":2147483647}', \{{invokerPackage}}\Models\Counters::class);
     \assert($counters instanceof \{{invokerPackage}}\Models\Counters);
 
@@ -3152,34 +3152,34 @@ test('bhv misc 116 an int32 additional property accepts its maximum and refuses 
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv misc 117 an absent value serializes as the json literal null', function (): void {
+test('bhv misc 117 serializing an absent value writes the JSON literal null', function (): void {
     expect(ObjectSerializer::serialize(null))->toBe('null');
 });
 
-test('bhv misc 118 when a payload carries a name and a differently cased duplicate, the exact case value is decoded', function (): void {
+test('bhv misc 118 when a payload has a property and a differently cased duplicate the exact case is decoded', function (): void {
     $defaults = ObjectSerializer::deserialize('{"Retries":1,"retries":2}', Defaults::class);
     \assert($defaults instanceof Defaults);
 
     expect($defaults->retries)->toBe(2);
 });
 
-test('bhv misc 119 two object keys that differ only by an escape sequence are one key and the last value wins', function (): void {
+test('bhv misc 119 object keys that differ only by an escape sequence are one key and the last value wins', function (): void {
     $defaults = ObjectSerializer::deserialize('{"retries":1,"\\u0072etries":2}', Defaults::class);
     \assert($defaults instanceof Defaults);
 
     expect($defaults->retries)->toBe(2);
 });
 
-test('bhv misc 121 an object with no declared schema is written as a json object of its properties', function (): void {
+test('bhv misc 121 an object with no declared schema is written as a JSON object of its properties', function (): void {
     expect(json_decode(ObjectSerializer::serialize(['name' => 'x', 'n' => 2]), true))->toEqual(['name' => 'x', 'n' => 2]);
     expect(ObjectSerializer::serialize(['name' => 'x', 'n' => 2]))->toStartWith('{');
 });
 
-test('bhv misc 123 a cookie value the caller has already percent encoded reaches the wire unchanged', function (): void {
+test('bhv misc 123 a cookie value already percent encoded by the caller reaches the wire unchanged', function (): void {
     expect(ObjectSerializer::toCookieValue('a%20b'))->toBe('a%20b');
 });
 
-test('bhv serialization 067 extra properties are written as top level keys beside the declared fields', function (): void {
+test('bhv serialization 067 extra properties set on a model are written as top level keys beside its declared fields', function (): void {
     $metadata = (new Metadata(createdAt: new \DateTime('2024-01-01T00:00:00+00:00')))
         ->withAdditionalProperties(new \Ds\Map(['region' => 'eu']));
 
@@ -3190,13 +3190,13 @@ test('bhv serialization 067 extra properties are written as top level keys besid
     expect($wire)->toHaveKey('createdAt');
 });
 
-test('bhv serialization 069 a value outside a schema bound is kept at construction', function (): void {
+test('bhv serialization 069 schema constraints such as maximum pattern and length are not enforced', function (): void {
     $long = str_repeat('a', 300);
 
     expect((new Category(name: $long))->name)->toBe($long);
 });
 
-test('bhv serialization 070 a json null for an optional field decodes to null', function (): void {
+test('bhv serialization 070 a JSON null is accepted where a field is optional or nullable and decodes to null', function (): void {
     /** @var Tag $tag */
     $tag = ObjectSerializer::deserialize('{"id":null,"name":"x"}', Tag::class);
 
@@ -3204,14 +3204,14 @@ test('bhv serialization 070 a json null for an optional field decodes to null', 
     expect($tag->name)->toBe('x');
 });
 
-test('bhv serialization 071 json nested beyond the depth cap is refused before parsing', function (): void {
+test('bhv serialization 071 JSON nested deeper than the allowed depth is refused before parsing begins', function (): void {
     $deep = str_repeat('[', 1001) . str_repeat(']', 1001);
 
     expect(fn (): mixed => ObjectSerializer::deserialize($deep, Tag::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'exceeds limit 1000');
 });
 
-test('bhv serialization 072 several undeclared keys of any shape are skipped', function (): void {
+test('bhv serialization 072 keys the model does not declare are skipped without error at any depth and in any number', function (): void {
     /** @var Category $category */
     $category = ObjectSerializer::deserialize('{"id":1,"name":"Dogs","a":1,"b":"x","c":{"d":[1,2]},"e":null}', Category::class);
 
@@ -3219,31 +3219,31 @@ test('bhv serialization 072 several undeclared keys of any shape are skipped', f
     expect($category->name)->toBe('Dogs');
 });
 
-test('bhv serialization 073 a null required field fails decoding with an error naming that field', function (): void {
+test('bhv serialization 073 a required field that is missing or null fails decoding with an error naming that field', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"child":null}', TreeNode::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'value');
 });
 
-test('bhv serialization 074 nested arrays serialize back to the same nested shape', function (): void {
+test('bhv serialization 074 nested arrays serialize back to the same nested shape they were decoded from', function (): void {
     expect(json_decode(ObjectSerializer::serialize([[1, 2], [3]]), true))->toBe([[1, 2], [3]]);
 });
 
-test('bhv serialization 075 an enum value decodes from its wire string to its member', function (): void {
+test('bhv serialization 075 an enum value decodes from its wire casing to the matching member', function (): void {
     expect(ObjectSerializer::deserialize('"placed"', OrderStatusEnum::class))->toBe(OrderStatusEnum::PLACED);
 });
 
-test('bhv serialization 077 a duration round trips for zero, negative, sub second, multi day and extreme values', function (): void {
+test('bhv serialization 077 a duration written to its wire string and decoded back is the same at every extreme', function (): void {
     foreach (['0s', '-90.250s', '259205s', '315576000000s'] as $wire) {
         expect(ObjectSerializer::formatProtobufDuration(ObjectSerializer::parseProtobufDuration($wire)))->toBe($wire);
     }
 });
 
-test('bhv serialization 078 a time of day is zero padded with a fraction only when it has a sub second value', function (): void {
+test('bhv serialization 078 a time of day is written as zero padded HH MM SS with a fraction only when non zero', function (): void {
     expect(ObjectSerializer::formatTime(ObjectSerializer::parseTime('09:05:03')))->toBe('09:05:03');
     expect(ObjectSerializer::formatTime(ObjectSerializer::parseTime('09:05:03.500')))->toBe('09:05:03.500');
 });
 
-test('bhv serialization 079 a copy with named changes leaves the original untouched and keeps the other fields', function (): void {
+test('bhv serialization 079 copying a model with named changes returns a new instance with only those fields changed', function (): void {
     $tag = new Tag(id: 1, name: 'Fido');
 
     $copy = $tag->withName('Rex');
@@ -3254,18 +3254,18 @@ test('bhv serialization 079 a copy with named changes leaves the original untouc
     expect($copy->id)->toBe(1);
 });
 
-test('bhv serialization 080 a protobuf duration spans the full range and rejects one second past it', function (): void {
+test('bhv serialization 080 protobuf duration strings are accepted across the full range and one past the bound is refused', function (): void {
     expect(ObjectSerializer::formatProtobufDuration(ObjectSerializer::parseProtobufDuration('315576000000s')))->toBe('315576000000s');
     expect(fn (): mixed => ObjectSerializer::parseProtobufDuration('315576000001s'))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 081 a value of the wrong json type raises an error and is never coerced', function (): void {
+test('bhv serialization 081 a value whose JSON type does not match the schema raises an error and is never coerced', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"id":"abc","name":"x"}', Tag::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 083 a serialization error is the library error type and carries a message', function (): void {
+test('bhv serialization 083 a serialization error can be caught as the librarys error type with a non empty message', function (): void {
     $caught = null;
     try {
         ObjectSerializer::deserialize('{', Tag::class);
@@ -3278,50 +3278,50 @@ test('bhv serialization 083 a serialization error is the library error type and 
     expect($caught->getMessage())->not->toBe('');
 });
 
-test('bhv serialization 084 protobuf fractions parse to their exact value and keep their padding', function (): void {
+test('bhv serialization 084 the fractional seconds of a protobuf duration string parse to their exact nanosecond value', function (): void {
     /* The fraction is written in the shortest group of 3, 6 or 9 digits that holds it (serialization046). */
     foreach (['1.5s' => '1.500s', '0.1s' => '0.100s', '1.000001s' => '1.000001s'] as $wire => $expected) {
         expect(ObjectSerializer::formatProtobufDuration(ObjectSerializer::parseProtobufDuration($wire)))->toBe($expected);
     }
 });
 
-test('bhv serialization 085 a date time field decodes from its iso string', function (): void {
+test('bhv serialization 085 a date time field in a model decodes from its ISO 8601 string into a date time value', function (): void {
     /** @var Metadata $metadata */
     $metadata = ObjectSerializer::deserialize('{"createdAt":"2024-01-01T00:00:00Z"}', Metadata::class);
 
     expect($metadata->createdAt)->toBeInstanceOf(\DateTime::class);
 });
 
-test('bhv serialization 086 a duration is written as protobuf seconds with days folded in', function (): void {
+test('bhv serialization 086 a duration is written as a protobuf seconds string with a fraction only when non zero', function (): void {
     expect(ObjectSerializer::formatProtobufDuration(ObjectSerializer::parseProtobufDuration('86405s')))->toBe('86405s');
     expect(ObjectSerializer::formatProtobufDuration(ObjectSerializer::parseProtobufDuration('2s')))->toBe('2s');
 });
 
-test('bhv serialization 087 a tiny duration is fixed point and never scientific', function (): void {
+test('bhv serialization 087 a very small or precise duration is written as fixed point digits never scientific notation', function (): void {
     $out = ObjectSerializer::formatProtobufDuration(ObjectSerializer::parseProtobufDuration('0.000001s'));
 
     expect($out)->toBe('0.000001s');
     expect(strtolower($out))->not->toContain('e');
 });
 
-test('bhv serialization 089 a base64 wire string decodes into bytes', function (): void {
+test('bhv serialization 089 a base64 string on the wire decodes into a byte value', function (): void {
     expect(ObjectSerializer::decodeByteOneOfScalar('aGk='))->toBe('hi');
 });
 
-test('bhv serialization 091 bytes with the high bit set survive an encode and decode round trip', function (): void {
+test('bhv serialization 091 byte values including bytes with the high bit set survive an encode and decode round trip', function (): void {
     $data = "\xff\x80\x00";
     $encoded = ObjectSerializer::encodeBase64Param($data);
 
     expect(ObjectSerializer::decodeByteOneOfScalar($encoded))->toBe($data);
 });
 
-test('bhv serialization 092 a time of day round trips through its string form', function (): void {
+test('bhv serialization 092 a time of day round trips through its string form back to the same time', function (): void {
     $original = '23:59:59';
 
     expect(ObjectSerializer::formatTime(ObjectSerializer::parseTime(ObjectSerializer::formatTime(ObjectSerializer::parseTime($original)))))->toBe($original);
 });
 
-test('bhv serialization 093 a date time keeps its sub seconds and a numeric utc offset and never a Z', function (): void {
+test('bhv serialization 093 a date time is written as ISO 8601 with a numeric UTC offset never Z', function (): void {
     $moment = new \DateTimeImmutable('2024-01-02T03:04:05.005+00:00');
 
     $out = ObjectSerializer::stringify($moment);
@@ -3330,7 +3330,7 @@ test('bhv serialization 093 a date time keeps its sub seconds and a numeric utc 
     expect($out)->toContain('.005');
 });
 
-test('bhv serialization 094 html characters ampersands and slashes in a model field are written verbatim', function (): void {
+test('bhv serialization 094 strings in models additional properties and sets are written without HTML escaping', function (): void {
     $text = ObjectSerializer::serialize(new Tag(name: '<a>&/b'));
 
     /** @var array<string, string> $decodedText */
@@ -3340,14 +3340,14 @@ test('bhv serialization 094 html characters ampersands and slashes in a model fi
     expect($text)->not->toContain('\\u0026');
 });
 
-test('bhv serialization 095 an explicit null on the wire replaces the schema default', function (): void {
+test('bhv serialization 095 a value present on the wire even an explicit null replaces the schema default', function (): void {
     /** @var Defaults $decoded */
     $decoded = ObjectSerializer::deserialize('{"label":null}', Defaults::class);
 
     expect($decoded->label)->toBeNull();
 });
 
-test('bhv serialization 099 undeclared keys are rejected by a strict model and ignored by a loose one', function (): void {
+test('bhv serialization 099 a strict model rejects an undeclared key with an error where a plain model discards it', function (): void {
     $tag = ObjectSerializer::deserialize('{"id":1,"name":"x","extra":1}', Tag::class);
     \assert($tag instanceof Tag);
 
@@ -3356,7 +3356,7 @@ test('bhv serialization 099 undeclared keys are rejected by a strict model and i
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 104 a uuid model property is decoded from uppercase and written lowercase', function (): void {
+test('bhv serialization 104 a UUID is written in lowercase canonical form and an uppercase one is read as lowercase', function (): void {
     /** @var Order $order */
     $order = ObjectSerializer::deserialize('{"trackingId":"123E4567-E89B-12D3-A456-426614174000"}', Order::class);
     \assert($order instanceof Order);
@@ -3365,7 +3365,7 @@ test('bhv serialization 104 a uuid model property is decoded from uppercase and 
     expect(ObjectSerializer::serialize($order))->toContain('"trackingId":"123e4567-e89b-12d3-a456-426614174000"');
 });
 
-test('bhv serialization 106 to query value joins array with comma by default', function (): void {
+test('bhv serialization 106 a non exploded array or set query parameter joins its values with commas', function (): void {
     expect(ObjectSerializer::toQueryValue(['a', 'b', 'c']))->toBe('a,b,c');
 });
 
@@ -3376,7 +3376,7 @@ test('bhv serialization 096 an absent field decodes to its declared schema defau
     expect($decoded->retries)->toBe(3);
 });
 
-test('bhv serialization 097 an enum field with a schema default is written with that default value', function (): void {
+test('bhv serialization 097 an enum field with a schema default is written with that default when serialized', function (): void {
     /** @var Order $order */
     $order = ObjectSerializer::deserialize('{"id":10,"petId":198772}', Order::class);
 
@@ -3393,7 +3393,7 @@ test('bhv serialization 098 an unset optional field is left out of the serialize
     expect($data['current']['name'])->toBe('Dogs');
 });
 
-test('bhv serialization 100 every declared field of a valid payload decodes through the typed decoder', function (): void {
+test('bhv serialization 100 a valid payload with several declared fields decodes every field through the typed decoder', function (): void {
     /** @var Order $order */
     $order = ObjectSerializer::deserialize('{"id":1,"petId":2,"quantity":3,"status":"placed","complete":true}', Order::class);
 
@@ -3404,53 +3404,53 @@ test('bhv serialization 100 every declared field of a valid payload decodes thro
     expect($order->complete)->toBeTrue();
 });
 
-test('bhv serialization 101 an integer backed enum is written as a json number and a json number decodes to its member', function (): void {
+test('bhv serialization 101 an integer backed enum is written as a JSON number and decodes back to its member', function (): void {
     expect(ObjectSerializer::serialize(Priority::NUMBER_2))->toBe('2');
     expect(ObjectSerializer::deserialize('2', Priority::class))->toBe(Priority::NUMBER_2);
 });
 
-test('bhv serialization 102 a zulu timestamp decodes to the same instant as its offset form', function (): void {
+test('bhv serialization 102 a date time keeps a non UTC offset on the wire and a Z timestamp decodes to the same instant', function (): void {
     /** @var Metadata $metadata */
     $metadata = ObjectSerializer::deserialize('{"createdAt":"2024-01-01T00:00:00Z"}', Metadata::class);
 
     expect($metadata->createdAt?->getTimestamp())->toBe(1704067200);
 });
 
-test('bhv serialization 105 an enum value with the wrong case raises a serialization error', function (): void {
+test('bhv serialization 105 an enum value outside the declared members including a wrong case match raises an error', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('"PLACED"', OrderStatusEnum::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
 
-test('bhv serialization 107 an exploded array query parameter repeats its key once per element', function (): void {
+test('bhv serialization 107 an exploded array or set query parameter repeats its key once for each element', function (): void {
     expect(ObjectSerializer::toQueryValue(['a', 'b'], 'multi'))->toBe(['a', 'b']);
 });
 
-test('bhv serialization 108 a path value without a declared style is encoded like the simple style', function (): void {
+test('bhv serialization 108 a parameter with no declared style uses the default style for its location', function (): void {
     expect(rawurlencode(ObjectSerializer::toPathValue('hello world')))->toBe('hello%20world');
 });
 
-test('bhv serialization 109 a string path value is percent encoded exactly once', function (): void {
+test('bhv serialization 109 a string path parameter is percent encoded exactly once in the final request URL', function (): void {
     expect(rawurlencode(ObjectSerializer::toPathValue('a%b')))->toBe('a%25b');
 });
 
-test('bhv serialization 110 an absent path value is empty and an absent query value is null', function (): void {
+test('bhv serialization 110 an absent or nil value is sent as null in the query and as an empty value elsewhere', function (): void {
     expect(ObjectSerializer::toPathValue(null))->toBe('');
     expect(ObjectSerializer::toQueryValue(null))->toBeNull();
 });
 
-test('bhv serialization 113 a string passes through unchanged without normalising its form', function (): void {
+test('bhv serialization 113 a string value passes through unchanged without normalising its form', function (): void {
     $decomposed = "e\u{0301}";
 
     expect(ObjectSerializer::stringify($decomposed))->toBe($decomposed);
 });
 
-test('bhv misc 230 a model with no extra properties writes exactly its declared keys', function (): void {
+test('bhv misc 230 a model with no extra properties writes exactly its declared keys with no nested data key', function (): void {
     $json = ObjectSerializer::serialize(new \{{modelPackage}}\Category(name: 'x'));
     expect($json)->not->toContain('"data"');
     expect($json)->not->toContain('additionalProperties');
 });
 
-test('bhv misc 234 a model in a list keeps its additional properties through a round trip', function (): void {
+test('bhv misc 234 a nested model or list of models keeps its additional properties through serialization', function (): void {
     $items = ObjectSerializer::deserialize('[{"label":"x","extra":"y"}]', 'Ds\Vector<Freeform>');
     /** @var \Ds\Vector<\{{modelPackage}}\Freeform> $restored */
     $restored = ObjectSerializer::deserialize(ObjectSerializer::serialize($items), 'Ds\Vector<Freeform>');
@@ -3458,18 +3458,18 @@ test('bhv misc 234 a model in a list keeps its additional properties through a r
     expect($restored->get(0)->additionalProperties->get('extra'))->toBe('y');
 });
 
-test('bhv misc 243 an absent optional array field decodes to null, not to an empty list', function (): void {
+test('bhv misc 243 an absent optional array field decodes to null not to an empty list', function (): void {
     $model = ObjectSerializer::deserialize('{}', \{{modelPackage}}\NativeValues::class);
     \assert($model instanceof \{{modelPackage}}\NativeValues);
     expect($model->addresses)->toBeNull();
 });
 
-test('bhv misc 235 a duration with fractional seconds keeps its fraction when serialized', function (): void {
+test('bhv misc 235 a duration field with fractional seconds keeps its fraction when serialized', function (): void {
     $interval = new \DateInterval('PT1S');
     $interval->f = 0.5;
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('1.500s');
 });
-test('bhv serialization 115 an integral json number decoded into a floating point field becomes a float', function (): void {
+test('bhv serialization 115 an integral JSON number decoded into a floating point field becomes a float', function (): void {
     /** @var \{{modelPackage}}\DryFood $food */
     $food = ObjectSerializer::deserialize('{"foodType":"dry","weightKg":5}', \{{modelPackage}}\DryFood::class);
 
@@ -3477,14 +3477,14 @@ test('bhv serialization 115 an integral json number decoded into a floating poin
     expect($food->weightKg)->toBe(5.0);
 });
 
-test('bhv serialization 116 a property named as a language keyword keeps its exact wire key', function (): void {
+test('bhv serialization 116 a property named after a language keyword keeps its exact wire key', function (): void {
     /** @var EdgeCases $model */
     $model = ObjectSerializer::deserialize('{"class":"x"}', EdgeCases::class);
 
     expect(json_decode(ObjectSerializer::serialize($model), true))->toHaveKey('class', 'x');
 });
 
-test('bhv serialization 121 a model sent as a part is serialized with its wire names and the sdk date time format', function (): void {
+test('bhv serialization 121 a model sent as a multipart part uses its wire property names and the SDK date format', function (): void {
     /** @var array<string, string> $out */
     $out = json_decode(ObjectSerializer::serialize(new Metadata(createdAt: new \DateTime('2024-01-02T03:04:05+00:00'))), true);
 
@@ -3512,7 +3512,7 @@ test('bhv misc 246 a negative whole second protobuf duration string parses to a 
     expect(ObjectSerializer::formatProtobufDuration($interval))->toBe('-5s');
 });
 
-test('bhv misc 247 a uuid string with the wrong segment lengths is rejected', function (): void {
+test('bhv misc 247 a UUID string with the wrong segment lengths is rejected', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize('{"trackingId":"1234567-1234-1234-1234-12345678901"}', Order::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 });
@@ -3521,7 +3521,7 @@ test('bhv misc 248 a duration with days is formatted as a duration string', func
     expect(ObjectSerializer::formatProtobufDuration(new \DateInterval('P3DT4H')))->toBe('273600s');
 });
 
-test('bhv misc 249 a free form object field keeps its object and integer entries through a json round trip', function (): void {
+test('bhv misc 249 a free form object field keeps its object and integer entries through a JSON round trip', function (): void {
     $model = ObjectSerializer::deserialize('{"extra":{"count":1,"nested":{"ok":true}}}', \{{modelPackage}}\Freeform::class);
     $back = ObjectSerializer::deserialize(ObjectSerializer::serialize($model), \{{modelPackage}}\Freeform::class);
     expect(json_decode((string) json_encode($back?->additionalProperties['extra']), true))

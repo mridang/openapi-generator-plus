@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use {{invokerPackage}}\ApiResult;
 
-test('bhv results 006 the headers of a result are a copy taken when it is built and cannot be modified', function (): void {
+test('bhv results 006 the headers of an API result are a read only copy taken when the result is built', function (): void {
     $source = ['X-Request-Id' => 'abc'];
     $result = new ApiResult(statusCode: 200, data: null, rawBody: '', headers: $source);
 
@@ -19,7 +19,7 @@ test('bhv results 006 the headers of a result are a copy taken when it is built 
     })->toThrow(\Error::class);
 });
 
-test('bhv results 003 exposes status code', function (): void {
+test('bhv results 003 exposes status Code data raw Body and headers', function (): void {
     $result = new ApiResult(statusCode: 200, data: null, rawBody: '', headers: []);
 
     expect($result->statusCode)->toBe(200);
@@ -32,7 +32,7 @@ test('bhv results 004 an API result exposes the deserialized data', function ():
     expect($result->data)->toBe($data);
 });
 
-test('bhv results 001 data may be null', function (): void {
+test('bhv results 001 allows nil data for empty responses', function (): void {
     $result = new ApiResult(statusCode: 204, data: null, rawBody: '', headers: []);
 
     expect($result->data)->toBeNull();
@@ -44,14 +44,14 @@ test('bhv results 005 a result exposes the raw response body', function (): void
     expect($result->rawBody)->toBe('{"id":1}');
 });
 
-test('bhv results 002 a result exposes the response headers', function (): void {
+test('bhv results 002 exposes headers', function (): void {
     $headers = ['Content-Type' => 'application/json', 'X-Request-Id' => 'abc'];
     $result = new ApiResult(statusCode: 200, data: null, rawBody: '', headers: $headers);
 
     expect($result->headers)->toBe($headers);
 });
 
-test('bhv langphp 063 carries all fields together', function (): void {
+test('bhv langphp 063 a result carries its payload headers and status together', function (): void {
     $result = new ApiResult(
         statusCode: 201,
         data: ['ok' => true],
@@ -65,7 +65,7 @@ test('bhv langphp 063 carries all fields together', function (): void {
     expect($result->headers)->toBe(['Location' => '/resources/1']);
 });
 
-test('bhv results 007 carries all fields together', function (): void {
+test('bhv results 007 a result returns the payload raw body and response headers together exactly as supplied', function (): void {
     $result = new ApiResult(
         statusCode: 201,
         data: ['ok' => true],
