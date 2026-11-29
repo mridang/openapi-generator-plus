@@ -651,7 +651,7 @@ abstract class AbstractApiClient
      * invalidValue, and from there into logs. */
     final Uri uri;
     try {
-      uri = Uri.parse(url);
+      uri = _ExactQueryUri.of(url, Uri.parse(url));
     } on FormatException catch (e) {
       throw ArgumentError('Invalid request URL: ${e.message}');
     }
@@ -1647,4 +1647,125 @@ final class _SourceRequest extends http.BaseRequest {
     super.finalize();
     return http.ByteStream(_source.open());
   }
+}
+
+/// A request URL whose query is sent exactly as the SDK wrote it.
+///
+/// `Uri.parse` normalises a percent-encoding in the query: an encoded
+/// unreserved character such as `%7E` becomes `~` and lower-case hex digits
+/// become upper case (`_Uri._normalizeEscape` in `dart:core`), and every other
+/// way of building a `Uri` does the same. dart:io writes the request target
+/// from `path` and `query`, so a raw query the caller wrote would reach the
+/// wire changed. This view keeps every part of the parsed URL and answers
+/// `query` with the text after `?` as written.
+final class _ExactQueryUri implements Uri {
+  _ExactQueryUri._(this._parsed, this._query);
+
+  /// [parsed] itself when its query already matches the text of [url],
+  /// otherwise a view that keeps the query of [url] as written.
+  static Uri of(String url, Uri parsed) {
+    final mark = url.indexOf('?');
+    if (mark == -1) return parsed;
+    final hash = url.indexOf('#', mark);
+    final written = url.substring(mark + 1, hash == -1 ? url.length : hash);
+    return written == parsed.query ? parsed : _ExactQueryUri._(parsed, written);
+  }
+
+  final Uri _parsed;
+  final String _query;
+
+  @override
+  String get scheme => _parsed.scheme;
+  @override
+  String get authority => _parsed.authority;
+  @override
+  String get userInfo => _parsed.userInfo;
+  @override
+  String get host => _parsed.host;
+  @override
+  int get port => _parsed.port;
+  @override
+  String get path => _parsed.path;
+  @override
+  String get query => _query;
+  @override
+  String get fragment => _parsed.fragment;
+  @override
+  List<String> get pathSegments => _parsed.pathSegments;
+  @override
+  Map<String, String> get queryParameters => _parsed.queryParameters;
+  @override
+  Map<String, List<String>> get queryParametersAll =>
+      _parsed.queryParametersAll;
+  @override
+  bool get isAbsolute => _parsed.isAbsolute;
+  @override
+  bool get hasScheme => _parsed.hasScheme;
+  @override
+  bool get hasAuthority => _parsed.hasAuthority;
+  @override
+  bool get hasPort => _parsed.hasPort;
+  @override
+  bool get hasQuery => true;
+  @override
+  bool get hasFragment => _parsed.hasFragment;
+  @override
+  bool get hasEmptyPath => _parsed.hasEmptyPath;
+  @override
+  bool get hasAbsolutePath => _parsed.hasAbsolutePath;
+  @override
+  String get origin => _parsed.origin;
+  @override
+  bool isScheme(String scheme) => _parsed.isScheme(scheme);
+  @override
+  String toFilePath({bool? windows}) => _parsed.toFilePath(windows: windows);
+  @override
+  UriData? get data => _parsed.data;
+  @override
+  Uri removeFragment() => _parsed.hasFragment
+      ? _ExactQueryUri._(_parsed.removeFragment(), _query)
+      : this;
+  @override
+  Uri resolve(String reference) => _parsed.resolve(reference);
+  @override
+  Uri resolveUri(Uri reference) => _parsed.resolveUri(reference);
+  @override
+  Uri normalizePath() => _ExactQueryUri._(_parsed.normalizePath(), _query);
+  @override
+  Uri replace({
+    String? scheme,
+    String? userInfo,
+    String? host,
+    int? port,
+    String? path,
+    Iterable<String>? pathSegments,
+    String? query,
+    Map<String, dynamic>? queryParameters,
+    String? fragment,
+  }) => _parsed.replace(
+    scheme: scheme,
+    userInfo: userInfo,
+    host: host,
+    port: port,
+    path: path,
+    pathSegments: pathSegments,
+    query: query ?? (queryParameters == null ? _query : null),
+    queryParameters: queryParameters,
+    fragment: fragment,
+  );
+
+  @override
+  String toString() {
+    final text = _parsed.toString();
+    final hash = text.indexOf('#');
+    final end = text.indexOf('?');
+    return '${text.substring(0, end)}?$_query${hash == -1 ? '' : text.substring(hash)}';
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Uri && other.toString() == toString();
+
+  @override
+  int get hashCode => toString().hashCode;
 }

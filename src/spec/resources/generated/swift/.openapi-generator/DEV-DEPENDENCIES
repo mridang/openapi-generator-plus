@@ -9,3 +9,5 @@
 # One entry per line: <name> <version-range>  # <which test needs it>
 testcontainers-swift 1.0.5  # Tests/PetstoreClientTests/TestContainersHelper.swift
 opentelemetry-swift 1.13.0  # Tests/PetstoreClientTests/TraceContextUtilTests.swift
+swift-nio 2.65.0  # Tests/PetstoreClientTests/TestContainersHelper.swift
+swift-nio-ssl 2.27.0  # Tests/PetstoreClientTests/TestContainersHelper.swift

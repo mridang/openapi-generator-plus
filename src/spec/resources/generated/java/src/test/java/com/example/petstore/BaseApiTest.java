@@ -4360,6 +4360,54 @@ public class BaseApiTest {
   }
 
   @Test
+  @DisplayName("bhvRetries032 a stream body is never retried")
+  void bhvRetries032AStreamBodyIsNeverRetried() throws Exception {
+    var requests = new java.util.concurrent.atomic.AtomicInteger();
+    var server =
+        com.sun.net.httpserver.HttpServer.create(
+            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          requests.incrementAndGet();
+          exchange.getRequestBody().readAllBytes();
+          byte[] reply = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.getResponseHeaders().add("Retry-After", "0");
+          exchange.sendResponseHeaders(503, reply.length);
+          exchange.getResponseBody().write(reply);
+          exchange.close();
+        });
+    server.start();
+    try {
+      var api =
+          new TestableApi(
+              new DefaultApiClient(TransportOptions.builder().maxRetries(2).build()),
+              "http://127.0.0.1:" + server.getAddress().getPort());
+      ApiException refused =
+          assertThrows(
+              ApiException.class,
+              () ->
+                  api.call(
+                      "PUT",
+                      "/items",
+                      new HashMap<>(),
+                      new HashMap<>(),
+                      BodySource.once(
+                          new java.io.ByteArrayInputStream(
+                              "payload".getBytes(java.nio.charset.StandardCharsets.UTF_8))),
+                      new String[] {"application/json"},
+                      "application/octet-stream",
+                      null,
+                      null));
+      assertEquals(503, refused.getStatusCode());
+      assertEquals(1, requests.get());
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
   @DisplayName(
       "bhvMisc217 a binary upload accepts in-memory bytes and a stream as input without writing a"
           + " temporary file")

@@ -3405,15 +3405,6 @@ describe 'DefaultApiClientUnit' do
     _(delays.first).must_equal 0.375
   end
 
-  it 'bhv_retries_032 a stream body is never retried' do
-    options = Petstore::Client::TransportOptions.builder.max_retries(2).build
-    body = Petstore::Client::BodySource.once(StringIO.new('payload'))
-    outcome, envs, = run_retry_probe(options: options, verb: :post, body: body) { [503, {}, 'busy'] }
-
-    _(outcome.status_code).must_equal 503
-    _(envs.length).must_equal 1
-  end
-
   it 'bhv_retries_039 sends every retry as a fresh request with the same authentication headers' do
     _outcome, envs, = run_retry_probe(headers: { 'Authorization' => 'Bearer token' }, &ok_after(2, [503, {}, 'busy']))
 

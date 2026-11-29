@@ -2373,6 +2373,32 @@ describe Petstore::Client::Api::BaseApi do
     client
   end
 
+  it 'bhv_retries_032 a stream body is never retried' do
+    sent = []
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      10.times do
+        stub.post('/items') do |env|
+          sent << env
+          [503, { 'content-type' => 'application/json' }, '{}']
+        end
+      end
+    end
+    connection = Faraday.new('https://api.example.com') { |f| f.adapter :test, stubs }
+    client = Petstore::Client::DefaultApiClient.new(
+      Petstore::Client::TransportOptions.builder.connection(connection).max_retries(2).build
+    )
+    client.define_singleton_method(:pause) { |_seconds| nil }
+    config = Petstore::Client::Configuration.builder.base_url('https://api.example.com').build
+    body = Petstore::Client::BodySource.once(StringIO.new('payload'))
+
+    error = assert_raises(Petstore::Client::Errors::ApiError) do
+      TestableApi.new(client, config).call('POST', '/items', {}, {}, body, ['application/json'],
+                                           'application/octet-stream', nil)
+    end
+    _(error.status_code).must_equal 503
+    _(sent.length).must_equal 1
+  end
+
   it 'bhv_hooks_001 sends the same headers and returns the same result without a hook' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('https://api.example.com').build

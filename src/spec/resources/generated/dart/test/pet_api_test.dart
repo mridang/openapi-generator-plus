@@ -148,8 +148,32 @@ class _UrlRecordingApiClient implements ApiClient {
   }
 }
 
-/// The query of [url] as sent: the text after `?`, not decoded.
-String _querySent(String url) => url.substring(url.indexOf('?') + 1);
+/// A loopback server that answers every request with an empty JSON list and
+/// keeps each request head exactly as it arrived on the wire.
+Future<RawServer> _listServer() =>
+    RawServer.serve((self, socket, hit, head) async {
+      await rawHead(socket, 200, [
+        'Content-Type: application/json',
+        'Content-Length: 2',
+      ]);
+      socket.add(latin1.encode('[]'));
+      await socket.flush();
+    });
+
+/// The group sending through the real transport to [server].
+PetApi _wireApi(RawServer server) => PetApi(
+  apiClient: DefaultApiClient(
+    transportOptions: TransportOptionsBuilder().maxRetries(0).build(),
+  ),
+  config: ConfigurationBuilder().baseUrl(server.url('')).build(),
+);
+
+/// The query of the request line in [head] as it was on the wire: the text
+/// after `?` of the request target, not decoded.
+String _wireQuery(String head) {
+  final target = head.substring(0, head.indexOf('\r\n')).split(' ')[1];
+  return target.substring(target.indexOf('?') + 1);
+}
 
 /// Code under test: it takes the group interface, never the generated class.
 Future<Pet> _lookUp(PetApiInterface group, int petId) =>
@@ -3301,19 +3325,22 @@ void main() {
     test(
       'bhv misc 083 a raw query is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written',
       () async {
-        final client = _UrlRecordingApiClient();
+        final server = await _listServer();
+        try {
+          await _wireApi(server).findPetsByStatus(
+            const FindPetsByStatusOptions(
+              status: 'sold',
+              rawQuery: 'a=1&a=2&b=%20x%2B&c=%7E',
+            ),
+          );
 
-        await recordingApi(client).findPetsByStatus(
-          const FindPetsByStatusOptions(
-            status: 'sold',
-            rawQuery: 'a=1&a=2&b=%20x%2B&c=%7E',
-          ),
-        );
-
-        expect(
-          _querySent(client.urls.single),
-          equals('status=sold&a=1&a=2&b=%20x%2B&c=%7E'),
-        );
+          expect(
+            _wireQuery(server.heads.single),
+            equals('status=sold&a=1&a=2&b=%20x%2B&c=%7E'),
+          );
+        } finally {
+          await server.close();
+        }
       },
     );
 
@@ -3343,18 +3370,22 @@ void main() {
     test(
       'bhv options 801 a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing',
       () async {
-        final client = _UrlRecordingApiClient();
-        final api = recordingApi(client);
+        final server = await _listServer();
+        try {
+          final api = _wireApi(server);
 
-        await api.findPetsByStatus(
-          const FindPetsByStatusOptions(rawQuery: 'a=1'),
-        );
-        await api.findPetsByStatus(
-          const FindPetsByStatusOptions(status: 'sold', rawQuery: ''),
-        );
+          await api.findPetsByStatus(
+            const FindPetsByStatusOptions(rawQuery: 'a=1'),
+          );
+          await api.findPetsByStatus(
+            const FindPetsByStatusOptions(status: 'sold', rawQuery: ''),
+          );
 
-        expect(_querySent(client.urls[0]), equals('a=1'));
-        expect(_querySent(client.urls[1]), equals('status=sold'));
+          expect(_wireQuery(server.heads[0]), equals('a=1'));
+          expect(_wireQuery(server.heads[1]), equals('status=sold'));
+        } finally {
+          await server.close();
+        }
       },
     );
   });

@@ -781,6 +781,40 @@ class BaseApiTest {
     }
 
     @Test
+    @DisplayName("bhvRetries032 a stream body is never retried")
+    fun bhvRetries032AStreamBodyIsNeverRetried() {
+        var requests = 0
+        val engine =
+            MockEngine { _ ->
+                requests++
+                respond("{}", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+            }
+        val transport = DefaultApiClient(HttpClient(engine) { followRedirects = false }, TransportOptions.builder().maxRetries(2).build())
+        val api =
+            object : com.example.petstore.api.BaseApi(transport, Configuration.builder().baseUrl("http://localhost").build()) {
+                suspend fun call(body: Any?) =
+                    invokeApi(
+                        "PUT",
+                        "/items",
+                        mutableMapOf(),
+                        mutableMapOf(),
+                        body,
+                        arrayOf("application/json"),
+                        "application/octet-stream",
+                        null,
+                    )
+            }
+
+        val refused =
+            assertThrows(ApiException::class.java) {
+                runBlocking { api.call(BodySource.once(java.io.ByteArrayInputStream("payload".toByteArray()))) }
+            }
+
+        assertEquals(503, refused.statusCode)
+        assertEquals(1, requests)
+    }
+
+    @Test
     @DisplayName("bhvMisc217 a binary upload accepts in-memory bytes and a stream as input without writing a temporary file")
     fun bhvMisc217BinaryUploadAcceptsInMemoryBytesAndAStreamWithoutATemporaryFile() =
         runBlocking<Unit> {

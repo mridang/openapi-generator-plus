@@ -1824,9 +1824,9 @@ mod tests {
     use super::{
         build_filename_directive, collect_headers, decode_text_body, is_credential_header,
         is_https_to_http_body_replay, mime_for_filename, non_http_redirect_message, parse_charset,
-        payload_carries_bytes, redacted_url, redirect_next_method, replay_refusal_message,
-        same_origin, serialize_multipart_body, validate_multipart_field_name,
-        validate_multipart_filename, BodySource, Payload, SENSITIVE_HEADER_NAMES,
+        redacted_url, redirect_next_method, replay_refusal_message, same_origin,
+        serialize_multipart_body, validate_multipart_field_name, validate_multipart_filename,
+        SENSITIVE_HEADER_NAMES,
     };
     use crate::api_client::MultipartValue;
     /* Model-typed cases below are fixture-spec specific and are emitted only
@@ -2177,36 +2177,6 @@ mod tests {
             source = cause.source();
         }
         assert!(!text.contains("SECRET"), "got: {}", text);
-    }
-
-    /* misc173: the redirect loop asks this of the body it would send on; the
-     * harness has no local TLS origin, so the HTTPS hop is exercised here. */
-    #[test]
-    fn test_bhv_misc_173_a_body_is_replayed_across_an_https_to_http_redirect_only_when_it_is_empty()
-    {
-        let https = reqwest::Url::parse("https://api.example.invalid/start").unwrap();
-        let http = reqwest::Url::parse("http://api.example.invalid/plain").unwrap();
-        for (payload, refused) in [
-            (Payload::Bytes(Vec::new()), false),
-            (Payload::Source(BodySource::from(Vec::new())), false),
-            (Payload::Bytes(b"payload".to_vec()), true),
-            (Payload::Source(BodySource::from(b"payload".to_vec())), true),
-        ] {
-            for status in [307u16, 308] {
-                assert_eq!(
-                    refused,
-                    is_https_to_http_body_replay(
-                        status,
-                        "POST",
-                        Some(&https),
-                        &http,
-                        payload_carries_bytes(&payload)
-                    )
-                );
-            }
-        }
-        assert!(replay_refusal_message(Some(&https), "", &http)
-            .starts_with("Refusing to replay request body across HTTPS->HTTP redirect"));
     }
 
     #[test]
