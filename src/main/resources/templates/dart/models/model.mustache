@@ -990,7 +990,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
       json['{{baseName}}'] = formatDateTimeOffset({{name}}!);
 {{/isDateTime}}
 {{#isDate}}
-      // RFC 3339 full-date: the first ten characters, YYYY-MM-DD.
+{{! RFC 3339 full-date: the first ten characters, YYYY-MM-DD. }}
       json['{{baseName}}'] = {{name}}!.toIso8601String().substring(0, 10);
 {{/isDate}}
 {{#isUuid}}

@@ -134,7 +134,6 @@ class NativeValues {
       json['wait'] = formatProtobufDuration(wait!);
     }
     if (since != null) {
-      // RFC 3339 full-date: the first ten characters, YYYY-MM-DD.
       json['since'] = since!.toIso8601String().substring(0, 10);
     }
     if (host != null) {
