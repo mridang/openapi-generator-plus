@@ -39,7 +39,7 @@ The node generator (`node-plus`) emits a TypeScript SDK that runs on Node 22 or 
 | Construction | `Configuration` and `TransportOptions` take one options object plus a fluent builder | named-argument idiom of TypeScript |
 | Error construction | every `*Error` takes the ES2022 `{ cause }` bag as its last argument | that is the signature of `Error` itself |
 | Auth header accessor | a distinct `...Async` method beside the sync one; `isNoAuth` and `isHttpAwareAuthenticator` type guards | value-wrapped async (`Promise`) like csharp and dart; no interface check at runtime |
-| Cancellation | trailing per-call options object `{ signal?: AbortSignal }` plus an optional client-level signal on `Configuration` | see S7; it is what the OpenAI and Stripe SDKs take |
+| Cancellation | trailing per-call options object `{ signal?: AbortSignal }` plus an optional client-level `AbortSignal` set with `TransportOptions.builder().cancellationToken(signal)` | see S7; it is what the OpenAI and Stripe SDKs take |
 | Transport swap | `#transport` conditional import: Node gets undici, other runtimes get a fetch-only client that throws `TypeError` for proxy, custom CA or disabled TLS verification | non-Node runtimes have no dispatcher |
 | Content-Encoding | pass-through when the name is unknown; fetch already decoded gzip, deflate, br and zstd | forced, see D-FORCED-1 |
 | Helper visibility | extra helpers on `ObjectSerializer`, `ValueSerializer`, `HeaderSelector`, `AbstractApiClient`, `DefaultApiClient`, `NO_AUTH`, `markExchanged` and the token-manager hand-over | no package-private visibility across files |
@@ -51,11 +51,11 @@ The node generator (`node-plus`) emits a TypeScript SDK that runs on Node 22 or 
 
 ## Settled decisions (do not re-open in review)
 
-### Cancellation is a per-call `{ signal }` plus a client-level signal (S7, 2026-11-16)
-Rule: every operation takes a trailing options object `{ signal?: AbortSignal }` and `Configuration` takes an optional client-level `signal`; the two are merged and either cancels the call. Cancellation raises the caller's own abort reason (an `AbortError` by default), never `NetworkTimeoutError`; the timeout is a separate `AbortSignal.timeout`.
+### Cancellation is a per-call `{ signal }` plus a client-level token (S7, D202, 2026-11-29)
+Rule: every operation takes a trailing options object `{ signal?: AbortSignal }` and `TransportOptions.builder().cancellationToken(signal)` takes an optional client-level `AbortSignal` (the native token; the name follows the shared shape), stored as `transportOptions.cancellationToken`; `Configuration` has no signal. The two are merged in `AbstractApiClient` (`withClientCancellation`, so a stream's body stays covered for its whole life and a token request is cancelled too) and in `BaseApi` (`clientCancellation`, for the authenticator wait and the SSE reconnect wait); either cancels the call, and a pre-cancelled token sends nothing. Cancellation raises the caller's own abort reason (an `AbortError` by default), never `NetworkTimeoutError`; the timeout is a separate `AbortSignal.timeout`.
 Why: this is what the OpenAI and Stripe SDKs take; a shared `RequestOptions` wrapper would be less natural than the native handle. The owner approved it.
-Where: `abstract_api_client.mustache` (`isCallerAbort`, merged signals), `configuration.mustache` (`signal`), `api/apis.mustache`.
-Test: `test/default-api-client*.test.mustache`, `test/configuration.test.mustache`, `test/base-api.test.mustache`.
+Where: `abstract_api_client.mustache` (`isCallerAbort`, `withClientCancellation`), `transport_options.mustache` (`cancellationToken`), `base_api.mustache` (`clientCancellation`), `api/apis.mustache`.
+Test: `test/default-api-client*.test.mustache` (streaming800), `test/transport-options.test.mustache` (misc135), `test/base-api.test.mustache`.
 
 ### Injected transport is `fetch` plus `fetchOptions` (S9, 2026-11-16)
 Rule: the client builder accepts the standard `fetch` function and `fetchOptions`, keeps the SDK defaults applied, never closes a caller-supplied client, and fails fast when it conflicts with the SDK's own proxy, TLS or pool settings.

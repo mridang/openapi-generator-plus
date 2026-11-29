@@ -444,7 +444,7 @@ A cookie parameter is sent raw when every character is an RFC 6265 cookie-octet 
 
 ### Cancellation
 
-Every operation takes a trailing `RequestOptions` object (`{ signal?: AbortSignal }` plus the per-call options above). A client-level signal goes in the third constructor argument and is merged with the per-call signal; either one cancels the call. Cancellation rejects with the signal's reason (an `AbortError` by default), never `NetworkTimeoutError`.
+Every operation takes a trailing `RequestOptions` object (`{ signal?: AbortSignal }` plus the per-call options above). A client-level signal goes on the transport options (`TransportOptions.builder().cancellationToken(controller.signal)`) and is merged with the per-call signal; either one cancels the call, a streamed body that is still open included. Cancellation rejects with the signal's reason (an `AbortError` by default), never `NetworkTimeoutError`.
 
 An operation with optional parameters takes them before the signal: pass `undefined` to skip them.
 
