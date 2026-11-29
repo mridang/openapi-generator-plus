@@ -797,6 +797,11 @@ test('bhv serializationobject 850 a boolean array or object default applies to a
     expect($given->limits->toArray())->toBe(['mid' => 5]);
     expect($given->swatches->toArray())->toBe([Swatch::GREEN]);
     expect($given->categories->toArray())->toBe([]);
+
+    $dated = ObjectSerializer::deserialize('{"dates":["2024-05-06"],"stamps":["2024-05-06T07:08:09Z"]}', Defaults::class);
+    \assert($dated instanceof Defaults);
+    expect($dated->dates->first())->toBeInstanceOf(\DateTimeInterface::class);
+    expect($dated->stamps->first())->toBeInstanceOf(\DateTimeInterface::class);
 });
 
 test('bhv misc 122 a schema string default is applied as the exact literal quotes and template text included', function (): void {

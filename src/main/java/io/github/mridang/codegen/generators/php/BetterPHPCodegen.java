@@ -2723,6 +2723,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             modelMap.put("hasDateVars", model.vars.stream().anyMatch(
                     var -> (var.isDate && !var.isContainer)
                             || (var.isArray && var.items != null && var.items.isDate)));
+            /* An array of `format: date-time` properties: each element is read as a \DateTime. */
+            modelMap.put("hasDateTimeItemVars", model.vars.stream().anyMatch(
+                    var -> var.isArray && var.items != null && var.items.isDateTime));
             addCopyArguments(model);
             modelMap.put("hasPasswordVars", model.vars.stream().anyMatch(
                     var -> var.isPassword));

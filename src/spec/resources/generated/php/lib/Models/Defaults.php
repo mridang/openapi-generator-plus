@@ -39,6 +39,16 @@ class Defaults implements \Ds\Hashable, \Stringable
     ];
 
     /**
+     * The wire names of the arrays of `format: date-time` properties: the serializer reads
+     * each element as a \DateTime, so an element decoded from the wire matches a default.
+     *
+     * @var list<string>
+     */
+    protected const array DATE_TIME_ITEM_PROPERTIES = [
+        'stamps',
+    ];
+
+    /**
      * The nullable properties whose null is written as null (D222): the required ones, whose key is
      * always on the wire, and the optional ones with a schema default.
      *
@@ -142,13 +152,25 @@ class Defaults implements \Ds\Hashable, \Stringable
         $this->weight = $weight;
         $this->ceiling = $ceiling;
         $this->enabled = $enabled;
-        $this->tags = $tags ?? new \Ds\Vector(['alpha', 'beta']);
-        $this->limits = $limits ?? new \Ds\Map(['low' => 1, 'high' => 9]);
+        /** @var \Ds\Vector<string> $tagsDefault */
+        $tagsDefault = new \Ds\Vector(['alpha', 'beta']);
+        $this->tags = $tags ?? $tagsDefault;
+        /** @var \Ds\Map<string, int> $limitsDefault */
+        $limitsDefault = new \Ds\Map(['low' => 1, 'high' => 9]);
+        $this->limits = $limits ?? $limitsDefault;
         $this->since = $since;
-        $this->swatches = $swatches ?? new \Ds\Vector([\PetstoreClient\Models\Swatch::RED, \PetstoreClient\Models\Swatch::BLUE]);
-        $this->dates = $dates ?? new \Ds\Vector([new \DateTime('2024-01-02T00:00:00+00:00'), new \DateTime('2024-03-04T00:00:00+00:00')]);
-        $this->stamps = $stamps ?? new \Ds\Vector([new \DateTime('2024-01-02T03:04:05Z')]);
-        $this->categories = $categories ?? new \Ds\Vector([new \PetstoreClient\Models\Category(id: 1, name: 'first')]);
+        /** @var \Ds\Vector<\PetstoreClient\Models\Swatch> $swatchesDefault */
+        $swatchesDefault = new \Ds\Vector([\PetstoreClient\Models\Swatch::RED, \PetstoreClient\Models\Swatch::BLUE]);
+        $this->swatches = $swatches ?? $swatchesDefault;
+        /** @var \Ds\Vector<\DateTime> $datesDefault */
+        $datesDefault = new \Ds\Vector([new \DateTime('2024-01-02T00:00:00+00:00'), new \DateTime('2024-03-04T00:00:00+00:00')]);
+        $this->dates = $dates ?? $datesDefault;
+        /** @var \Ds\Vector<\DateTime> $stampsDefault */
+        $stampsDefault = new \Ds\Vector([new \DateTime('2024-01-02T03:04:05Z')]);
+        $this->stamps = $stamps ?? $stampsDefault;
+        /** @var \Ds\Vector<\PetstoreClient\Models\Category> $categoriesDefault */
+        $categoriesDefault = new \Ds\Vector([new \PetstoreClient\Models\Category(id: 1, name: 'first')]);
+        $this->categories = $categories ?? $categoriesDefault;
     }
 
     /**

@@ -1882,7 +1882,7 @@ class ObjectSerializer
      *
      * @return list<string>
      */
-    private static function dateProperties(string $class): array
+    private static function dateProperties(string $class, string $constantName = 'DATE_PROPERTIES'): array
     {
         if (!class_exists($class)) {
             return [];
@@ -1890,7 +1890,7 @@ class ObjectSerializer
         $found = [];
         $reflection = new \ReflectionClass($class);
         while ($reflection !== false) {
-            $constant = $reflection->getReflectionConstant('DATE_PROPERTIES');
+            $constant = $reflection->getReflectionConstant($constantName);
             if ($constant !== false && $constant->getDeclaringClass()->getName() === $reflection->getName()) {
                 $names = $constant->getValue();
                 if (is_array($names)) {
@@ -1924,13 +1924,26 @@ class ObjectSerializer
             }
             $value = $data[$wireName];
             if (is_array($value) && array_is_list($value)) {
-                /* An array of `format: date` reads each element as a calendar day. */
+                /* An array of `format: date` reads each element as a calendar day, as a \DateTime. */
                 $data[$wireName] = array_map(
-                    static fn (mixed $each): mixed => is_string($each) ? self::readDay($each) : $each,
+                    static fn (mixed $each): mixed => is_string($each)
+                        ? self::parseRfc3339(self::readDay($each))
+                        : $each,
                     $value
                 );
             } elseif (is_string($value)) {
                 $data[$wireName] = self::readDay($value);
+            }
+        }
+        /* An array of `format: date-time` reads each element as a \DateTime, so the elements are
+         * the same type a default of that array is built from. */
+        foreach (self::dateProperties($class, 'DATE_TIME_ITEM_PROPERTIES') as $wireName) {
+            $value = $data[$wireName] ?? null;
+            if (is_array($value) && array_is_list($value)) {
+                $data[$wireName] = array_map(
+                    static fn (mixed $each): mixed => is_string($each) ? self::parseRfc3339($each) : $each,
+                    $value
+                );
             }
         }
 

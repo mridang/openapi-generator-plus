@@ -591,6 +591,24 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
     ];
 
 {{/hasDateVars}}
+{{#hasDateTimeItemVars}}
+    /**
+     * The wire names of the arrays of `format: date-time` properties: the serializer reads
+     * each element as a \DateTime, so an element decoded from the wire matches a default.
+     *
+     * @var list<string>
+     */
+    protected const array DATE_TIME_ITEM_PROPERTIES = [
+{{#vars}}
+{{#isArray}}
+{{#items.isDateTime}}
+        '{{baseName}}',
+{{/items.isDateTime}}
+{{/isArray}}
+{{/vars}}
+    ];
+
+{{/hasDateTimeItemVars}}
 {{#vendorExtensions.hasTypedAdditionalProperties}}
     /**
      * The decode type of an additional property value: the serializer decodes each extra
@@ -891,7 +909,9 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{#vars}}
 {{#isContainer}}
 {{#defaultValue}}
-        $this->{{name}} = ${{name}} ?? {{{.}}};
+        /** @var {{>phpdoc_type}} ${{name}}Default */
+        ${{name}}Default = {{{.}}};
+        $this->{{name}} = ${{name}} ?? ${{name}}Default;
 {{/defaultValue}}
 {{^defaultValue}}
         $this->{{name}} = ${{name}};
