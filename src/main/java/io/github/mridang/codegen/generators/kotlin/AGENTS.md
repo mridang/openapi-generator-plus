@@ -38,7 +38,7 @@ The codegen class `BetterKotlinCodegen.java` owns type mapping, reserved words, 
 | Async model | every operation is `suspend`; cancellation is coroutine cancellation | Kotlin's native concurrency; see S7 |
 | Transport | Ktor `HttpClient` with the CIO engine | the Ktor ecosystem standard; the client type is what S9 accepts |
 | Models | `@Serializable` data classes; a model needing value semantics for `ByteArray`, `BigDecimal` or the additionalProperties bucket gets a hand-written `equals`/`hashCode` | a data class compares arrays by identity and `BigDecimal` by scale; see D24, D23 |
-| `format: binary` | `BodySource` for a raw request body (D121), `ByteArray` for a multipart file part, `ByteStream` for a success response (D119): `suspend fun read(buffer)`, a cold `chunks(): Flow<ByteArray>`, `suspend fun readAll()` that reads everything and closes, an idempotent `close()` | the response is read as consumed; the carrier is coroutine-native, which is what design 6.1 asks for kotlin |
+| `format: binary` | `BodySource` for a raw request body (D121) and for a multipart file part, `ByteStream` for a success response (D119): `suspend fun read(buffer)`, a cold `chunks(): Flow<ByteArray>`, `suspend fun readAll()` that reads everything and closes, an idempotent `close()` | the response is read as consumed; the carrier is coroutine-native, which is what design 6.1 asks for kotlin |
 | allOf with a discriminator | sealed interface plus flattened data classes | a data class cannot be `open`; see S4 |
 | Required and nullable | `T?` with no default | the absence of a default is what makes the key required; see S5 |
 | Decimals | bare `format: number` is `java.math.BigDecimal`, precision-preserving | root AGENTS.md "format: number" entry; java and csharp do the same |
@@ -48,7 +48,7 @@ The codegen class `BetterKotlinCodegen.java` owns type mapping, reserved words, 
 | Soft keywords | `file` is escaped to `_file` | repository policy, see AGENTS:file-keyword |
 | Resource management | `AutoCloseable`, used with `use { }` | JVM idiom for `close()` |
 | Scheme credentials | one `Client(host, <scheme>: <Authenticator>? = null, ..., transportOptions)` constructor, a scheme named like a Kotlin hard keyword back-quoted | named and default arguments give one argument per scheme without an overload per combination; see F857 |
-| Multipart | a hand-written `MultipartWriter` buffers the body | Ktor's `formData()` injects a per-part `Content-Length`; see D89 |
+| Multipart | a hand-written `MultipartWriter` writes the body; a file part is streamed from its `BodySource` | Ktor's `formData()` injects a per-part `Content-Length`; see D89 |
 
 ## Settled decisions (do not re-open in review)
 
@@ -146,9 +146,14 @@ Test: the spec run itself.
 
 ### Multipart parts carry only Content-Disposition and Content-Type (D89)
 Rule: no `Content-Transfer-Encoding` and no per-part `Content-Length`; the field name is `name="..."` with `\` and `"` backslash-escaped; filename directive follows the one rule of D90 and iterates code points. A field whose Encoding Object declares a part Content-Type or fixed part headers (D166) arrives as `ValueSerializer.EncodedPart`; `MultipartWriter` writes the declared Content-Type in place of its own and then each declared header in order. A form-urlencoded field whose Encoding Object sets `style` or `explode` (D165) is written through `ValueSerializer.serializeStyled` and `putQuery` like a query parameter, then encoded with the form rules.
-Why: Ktor's `formData()` and `FormBuilder.append` inject a per-part Content-Length, so kotlin writes the body itself in `MultipartWriter` and buffers it so the request has one Content-Length. This replaces the earlier D38 plan to declare the Content-Length forced; it is not a forced divergence any more.
-Where: `default_api_client.mustache` (`MultipartWriter`, `buildFilenameDirective`).
+Why: Ktor's `formData()` and `FormBuilder.append` inject a per-part Content-Length, so kotlin writes the body itself in `MultipartWriter`, with one Content-Length for the whole body. This replaces the earlier D38 plan to declare the Content-Length forced; it is not a forced divergence any more.
+Where: `default_api_client.mustache` (`MultipartWriter`, `MultipartBodyContent`, `buildFilenameDirective`).
 Test: generated `DefaultApiClientTest`. The test sees the body structurally, not byte for byte, because Ktor's multipart object is opaque; this depth limit is accepted (root AGENTS.md second audit tail).
+
+### A multipart file part is a BodySource and is streamed
+Rule: `BetterKotlinCodegen.markMultipartFiles` retypes a multipart file parameter (a binary field, or an array of them) of the operation to `BodySource` or `List<BodySource>` in every signature, and only the operation: a model keeps `ByteArray`, which its serializer and equality need. `MultipartWriter` keeps the body as segments, bytes or a `BodySource`; a body with no source is one `ByteArrayContent`, and a body with one is a `MultipartBodyContent`, a `WriteChannelContent` that writes each part in order and reads each file as it is sent. `Content-Length` is the sum of the segments when every source knows its length, chunked otherwise. `isReplayableRequestBody` is `false` as soon as one file part is single use, which sets the retry count to 0, refuses a redirect that needs the body with `Refusing to replay a streamed request body`, and stops the 401 replay; `BaseApi` and the SSE opener use the same helper.
+Where: `BetterKotlinCodegen` (`markMultipartFiles`, `generateOptionsFileContent`), `default_api_client.mustache` (`MultipartWriter`, `MultipartBodyContent`, `isReplayableRequestBody`), `base_api.mustache`, `api/options.mustache`.
+Test: `PetApiTest` (`bhvOperations900`), `BaseApiTest` (`bhvRetries003`, `bhvRetries006`).
 
 ### Multipart scalar parts and form values (D36, D39)
 Rule: every primitive multipart part is a plain text part using `objectSerializer.stringify`; only objects and models are `application/json` parts. Form-urlencoded values use the same stringify; nested objects and maps are rejected.
@@ -304,7 +309,7 @@ Rule: every API group has an interface and the client has one where the language
 - **Ambient proxy (D74) is a forced divergence on the JVM.** Ktor's CIO engine falls back to `ProxySelector.getDefault()` (the `http.proxyHost` and `https.proxyHost` JVM properties, and the OS proxy) whenever `TransportOptions.proxy` is null, and `HttpClientEngineConfig` has no way to switch that off per client (a `DIRECT` proxy is rejected by `CIOEngine`). The SDK therefore cannot ignore ambient proxy settings; a test that sets the properties and expects a direct connection fails, so none is generated.
 - **TLS host name check is a forced divergence on the JVM (transport062).** `verifySsl=false` turns off certificate validation, but the Ktor CIO engine (`TLSClientHandshake.handleCertificatesAndKeys`) still calls `verifyHostnameInCertificate` whenever `serverName` is set, and CIO always sets it, so a certificate whose host name does not match is refused. No trust manager or `TLSConfigBuilder` setting skips that check, so the `transport062` test is not generated and `test-catalogue-exceptions.txt` records it.
 - Strict-key `unevaluatedProperties` is not on the production deserialize path (second audit tail).
-- Multipart tests are structural, not byte-level, because Ktor's body is opaque to the test.
+- Multipart tests are structural, not byte-level, because Ktor's body is opaque to the test; the streaming test reads the body with `toByteArray()` and checks the file bytes as a sequence.
 - Overflowing double literals such as `1e400` decode to Infinity in kotlin (parked: the stated no-non-finite contract is unmet in java, kotlin, python, node, ruby, php, dart).
 - OAuth percent-encoding of `~ * ! ' ( )` in the token body, the Basic header and the authorize URL still follows the stdlib encoder in kotlin (D52 covers query and form bodies only); that is a latent, deferred item.
 - The per-model oneOf/anyOf no-match message for kotlin is `No anyOf variant of <X> matched the response body`; it differs from the other eleven and is documented, not harmonised.

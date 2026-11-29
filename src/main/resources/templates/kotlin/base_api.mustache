@@ -559,8 +559,7 @@ abstract class BaseApi {
                         .lastOrNull { it.key.equals("WWW-Authenticate", ignoreCase = true) }?.value
                 if (challenge != null &&
                     effectiveAuth.acceptChallenge(challenge) &&
-                    requestBody !is Map<*, *> &&
-                    !(requestBody is BodySource && !requestBody.isReplayable)
+                    isReplayableRequestBody(requestBody)
                 ) {
                     val answer = effectiveAuth.authorization(method.uppercase(java.util.Locale.ROOT), requestTargetOf(url))
                     if (answer != null) {
@@ -577,11 +576,11 @@ abstract class BaseApi {
                 // A cached OAuth2 token the API no longer accepts must not outlive this answer.
                 effectiveAuth.invalidateAccessToken()
                 /* The request is replayed once with a freshly obtained token (a refresh grant first when
-                 * a refresh token is held). A multipart body and a single-use body source are not replayed, and a re-authentication
-                 * that fails leaves the 401 as the answer. A second 401 is reported as usual. Only the
-                 * OAuth2 and OpenID Connect authenticators take part: API key, basic and bearer
-                 * credentials are static, so a new attempt could not change the outcome. */
-                if (requestBody !is Map<*, *> && !(requestBody is BodySource && !requestBody.isReplayable)) {
+                 * a refresh token is held). A single-use body, or a multipart body holding one, is not
+                 * replayed, and a re-authentication that fails leaves the 401 as the answer. A second 401
+                 * is reported as usual. Only the OAuth2 and OpenID Connect authenticators take part: API
+                 * key, basic and bearer credentials are static, so a new attempt could not change the outcome. */
+                if (isReplayableRequestBody(requestBody)) {
                     val freshAuthHeaders =
                         try {
                             effectiveAuth.getAuthHeaders()
@@ -1051,7 +1050,7 @@ abstract class BaseApi {
             ).data!!
         }
         return SseStream.open(
-            opener, decoder, terminator, options, body != null, body is BodySource && !body.isReplayable,
+            opener, decoder, terminator, options, body != null, !isReplayableRequestBody(body),
             method, requestPathOf(resolveUrl(path)),
         )
     }
