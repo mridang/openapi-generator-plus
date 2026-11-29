@@ -8,7 +8,7 @@ The node generator (`node-plus`) emits a TypeScript SDK that runs on Node 22 or 
 - [Repository root rules](../../../../../../../../../AGENTS.md).
 - Codegen class: [BetterNodeCodegen.java](BetterNodeCodegen.java).
 - Templates: `src/main/resources/templates/node/` (the pointer file there leads back to this one).
-- Spec classes: `src/spec/java/io/github/mridang/codegen/spec/node/` (`NodeSpec`, `NodeClientSpec`, `NodeFormattingSpec`, `NodeLintingSpec`, `NodeTypeCheckSpec`, `NodeReservedWordsSpec`, `NodeExamplesSpec`).
+- Spec classes: `src/spec/java/io/github/mridang/codegen/spec/node/` (`NodeSpec`, `NodeClientSpec`, `NodeFormattingSpec`, `NodeLintingSpec`, `NodeTypeCheckSpec`, `NodeReservedWordsSpec`, `NodeExamplesSpec`, and `NodeBrowserSpec`, which bundles the package for the browser with esbuild-wasm and runs a request through the portable client in headless Chromium against the mock server; it extends the shared `AbstractBrowserSpec` and its page and runner live in `src/spec/resources/browser/node/`). No module the package entry point loads may import a Node built-in: reach one at run time through `require` or `process.getBuiltinModule`, as `digest-authenticator.ts`, `body-source.ts` and `trace-context-util.ts` do.
 - Golden: `src/spec/resources/generated/node/` (never hand-edit; regenerate).
 
 ## Layout

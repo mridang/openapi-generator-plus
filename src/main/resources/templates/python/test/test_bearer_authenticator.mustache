@@ -1,4 +1,6 @@
 {{>api_info}}
+from typing import Any
+
 import pytest
 
 from {{packageName}}.auth.bearer_authenticator import BearerAuthenticator
@@ -184,11 +186,11 @@ class TestBearerTokenProvider:
             auth.get_auth_headers()
 
     def test_bhv_authbearer_010_reads_the_token_from_the_environment_when_none_is_passed(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, environment: Any
     ) -> None:
         import importlib
 
-        monkeypatch.setenv('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN', 'env-token')
+        environment.set('SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN', 'env-token')
         cls = getattr(importlib.import_module('{{packageName}}.auth.pet_store_bearer_authenticator'), 'PetStoreBearerAuthenticator')
 
         auth = cls('https://api.example.com')
