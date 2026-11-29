@@ -9,8 +9,7 @@ These pages compare this project with other generators for the same language, so
 | [orval.md](orval.md) | Orval | Node (TypeScript) |
 | [progenitor.md](progenitor.md) | [progenitor](https://github.com/oxidecomputer/progenitor) | Rust |
 | [progenitor-source-review.md](progenitor-source-review.md) | progenitor, at source level | Rust |
-
-Not written yet: swift-openapi-generator for Swift (issue #153).
+| [swift-openapi-generator.md](swift-openapi-generator.md) | [swift-openapi-generator](https://github.com/apple/swift-openapi-generator) | Swift |
 
 Each comparison ends in a verdict per feature. The Orval comparison uses these words:
 
@@ -22,3 +21,5 @@ Each comparison ends in a verdict per feature. The Orval comparison uses these w
 * `already-covered`: this project already has the feature.
 
 The progenitor pages use the same words as the Orval comparison. The ogen comparison uses `BETTER`, `EQUAL`, `DIFFERENT` and `N/A` for the same purpose, and the ogen source review uses `yes`, `partly` and `no` for whether the feature exists here.
+
+How a comparison is run, where its evidence goes and the shared feature table every comparison fills in are in [AGENTS.md](AGENTS.md).
