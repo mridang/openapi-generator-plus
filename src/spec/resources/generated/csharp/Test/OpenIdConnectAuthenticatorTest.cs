@@ -83,7 +83,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth001SyncAuthHeadersThrowsTheCanonicalAsyncExchangeError()
+    public void BhvAuth001ASynchronousHeaderCallOnACredentialThatNeedsAnAsyncStepRaisesAnError()
     {
         OpenIdConnectAuthenticator auth = CreateAuthenticator();
 
@@ -119,7 +119,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc018OmitsEmptyStateFromAuthorizationUrl()
+    public async Task BhvAuthoidc018OmitsAnEmptyStateFromTheAuthorizationUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -136,7 +136,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc010TheDiscoveryDocumentIsFetchedFromTheIssuer()
+    public async Task BhvAuthoidc010FetchesDiscoveryDocument()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -248,7 +248,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc024RejectsADiscoveryDocumentWhoseIssuerDiffersFromTheDiscoveryUrl()
+    public async Task BhvAuthoidc024ThrowsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -267,7 +267,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc004AcceptsAnIssuerWithATrailingSlash()
+    public async Task BhvAuthoidc004DiscoveryAcceptsAMatchingIssuerWithATrailingSlash()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -290,7 +290,7 @@ public class OpenIdConnectAuthenticatorTest
     [Theory]
     [InlineData("http://auth.example.com/token", "https://auth.example.com/authorize")]
     [InlineData("https://auth.example.com/token", "http://auth.example.com/authorize")]
-    public async Task BhvAuthoidc032RejectsADiscoveredEndpointThatIsNotHttps(
+    public async Task BhvAuthoidc032ADiscoveredEndpointThatIsNotHttpsIsRejected(
         string tokenEndpoint,
         string authorizationEndpoint
     )
@@ -315,7 +315,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc005AcceptsAPlainHttpEndpointOnALoopbackHost()
+    public async Task BhvAuthoidc005DiscoveryRejectsAClearTextEndpointUnlessItIsLoopback()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -365,7 +365,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc199DiscoveryRunsAgainWhenTheCachedDocumentHasAZeroMaxAge()
+    public async Task BhvMisc199OIDCDiscoveryRunsAgainWhenTheCachedDocumentExpiresOrItsMaxAgeIsZero()
     {
         var client = new CacheControlApiClient("max-age=0");
         var auth = CreateAuthenticator();
@@ -394,7 +394,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc201AFailedDiscoveryRequestReportsItsPathWithoutTheQueryString()
+    public async Task BhvMisc201AFailedOIDCDiscoveryRequestReportsItsRequestPathWithoutTheQueryString()
     {
         var client = new FakeApiClient();
         client.Enqueue("down", statusCode: 503);
@@ -409,7 +409,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc033DiscoveryFailureNamesTheRequestMethodAndPath()
+    public async Task BhvAuthoidc033AFailedDiscoveryRequestReportsItsMethodAndPathInTheError()
     {
         var client = new FakeApiClient();
         client.Enqueue("down", statusCode: 503);
@@ -452,7 +452,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc008DiscoveryDoesNotSendTheTransportDefaultHeaders()
+    public async Task BhvAuthoidc008DoesNotSendTheTransportDefaultHeadersToTheDiscoveryEndpoint()
     {
         using var handler = new HeaderRecordingHandler();
         var transport = TransportOptions
@@ -498,7 +498,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc027ThrowsWhenDiscoveryReturnsNon2xxStatus()
+    public async Task BhvAuthoidc027ThrowsWhenDiscoveryReturnsANon2xxStatus()
     {
         var client = new FakeApiClient();
         // A non-2xx discovery response (e.g. a 500 HTML error page) must
@@ -517,7 +517,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuth011DiscoveryWithoutMaxAgeIsCachedForTheDefaultLifetime()
+    public async Task BhvAuth011ADiscoveryResponseWithoutAUsableMaxAgeIsCachedForTheDefaultLifetime()
     {
         var client = new CacheControlApiClient("public");
         var auth = CreateAuthenticator();
@@ -601,7 +601,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthoidc023ReprShowsTheNonSecretFields()
+    public void BhvAuthoidc023TheRedactedReprShowsTheNonSecretFields()
     {
         Assert.Equal(
             "OpenIdConnectAuthenticator(Host=https://api.example.com, "
@@ -612,7 +612,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvLangcsharp048RejectsAClearTextEndpointThatIsNotLoopback()
+    public async Task BhvLangcsharp048ADiscoveryEndpointServedInClearTextIsRejectedUnlessItIsALoopbackAddress()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -645,7 +645,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc022TheAuthorizationUrlRequestsTheOpenIdScopeExactlyOnce()
+    public async Task BhvAuthoidc022TheAuthorizationUrlAlwaysRequestsTheOpenidScopeOnce()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -693,7 +693,7 @@ public class OpenIdConnectAuthenticatorTest
     [InlineData("no-store", 1)]
     [InlineData("max-age=9000000000000000000", 1)]
     [InlineData("max-age=99999999999999999999", 1)]
-    public async Task BhvAuthoidc003DiscoveryIsReusedOnlyWhileItsMaxAgeHolds(
+    public async Task BhvAuthoidc003CachesTheDiscoveryDocumentForTheCacheControlMaxAge(
         string cacheControl,
         int expectedFetches
     )
@@ -715,7 +715,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc020RediscoveryAfterExpiryKeepsTheExchangedSession()
+    public async Task BhvAuthoidc020RediscoveryAfterMaxAgeExpiryKeepsTheExchangedSession()
     {
         /* max-age=0 expires the cached document at once, so the call after the code
            exchange fetches it again; the exchange made before must still count. */
@@ -731,7 +731,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc021RediscoveryKeepsThePkceVerifierOfTheBuiltAuthorizationUrl()
+    public async Task BhvAuthoidc021RediscoveryKeepsThePkceVerifierOfTheAuthorizationUrl()
     {
         /* Every discovery names a different token endpoint, so the second one
            builds a new delegate around the previous session; the verifier of
@@ -768,7 +768,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuth029RediscoveryAfterExpirySendsTheRefreshToEndpointsOfTheNewDocument()
+    public async Task BhvAuth029AfterTheCachedDiscoveryDocumentExpiresLaterCallsUseTheNewlyFetchedEndpoints()
     {
         /* max-age=0 expires the discovery document at once. The second discovery
            names a new token endpoint, so the refresh made after it must go to that
@@ -786,7 +786,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc015InvalidatingTheAccessTokenRefreshesWithTheHeldRefreshToken()
+    public async Task BhvAuthoidc015InvalidateAccessTokenKeepsTheSessionAndTheRefreshToken()
     {
         var client = new RotatingDiscoveryApiClient();
         var auth = CreateAuthenticator();
@@ -810,7 +810,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth002InvalidatingBeforeAnyDiscoveryIsHarmless()
+    public void BhvAuth002InvalidatingTheTokenBeforeAnyExchangeRaisesNothingAndSendsNoRequest()
     {
         CreateAuthenticator().InvalidateAccessToken();
     }
@@ -990,7 +990,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc030DiscoveryServedWithMaxAgeZeroIsFetchedAgainOnEveryUse()
+    public async Task BhvAuthoidc030ADiscoveryDocumentServedWithMaxAgeOfZeroIsFetchedAgainOnEveryUse()
     {
         var client = new FakeApiClient();
         client.EnqueueWithCacheControl(Discovery("authorize-1"), "max-age=0");
@@ -1010,7 +1010,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc031CachedDiscoveryIsFetchedAgainOnceItsMaxAgeHasElapsed()
+    public async Task BhvAuthoidc031ACachedDiscoveryDocumentIsFetchedAgainOnceItsMaxAgeHasElapsed()
     {
         var client = new FakeApiClient();
         client.EnqueueWithCacheControl(Discovery("authorize-1"), "max-age=1");
@@ -1031,7 +1031,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc070ADiscoveryDocumentThatIsNotAnObjectKeepsNoCauseAndHidesItsBody()
+    public async Task BhvMisc070ADiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody()
     {
         var client = new FakeApiClient();
         client.Enqueue("[\"leaked-body\"]");
@@ -1090,7 +1090,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc076ACallDuringTheCodeExchangeReusesTheDiscoveredConfiguration()
+    public async Task BhvMisc076ACallMadeDuringACodeExchangeReusesTheDiscoveredConfiguration()
     {
         var client = new GatedExchangeApiClient();
         var auth = CreateAuthenticator();
@@ -1111,7 +1111,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc078TheAuthorizationUrlCarriesAnS256ChallengeAndANonce()
+    public async Task BhvMisc078AnOpenIDConnectAuthorizationURLCarriesAnS256PKCEChallengeAndANonce()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -1209,7 +1209,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc035AnIdTokenWithValidClaimsIsAccepted()
+    public async Task BhvAuthoidc035AnIdTokenWithTheRightNonceIssuerAudienceAndAFutureExpiryIsAccepted()
     {
         OpenIdConnectAuthenticator auth = await AuthenticatorReturning(nonce =>
             IdToken(Claims(nonce, "aud", "[\"other\",\"my-client-id\"]"))
@@ -1224,7 +1224,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc036AnIdTokenWithAnotherNonceIsRejected()
+    public async Task BhvAuthoidc036AnIdTokenWithADifferentNonceFromTheAuthorizationURLIsRejected()
     {
         OpenIdConnectAuthenticator auth = await AuthenticatorReturning(nonce =>
             IdToken(Claims(nonce, "nonce", "\"replayed\""))
@@ -1238,7 +1238,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc037AnIdTokenFromAnotherIssuerIsRejected()
+    public async Task BhvAuthoidc037AnIdTokenWithADifferentIssuerFromTheDiscoveredIssuerIsRejected()
     {
         OpenIdConnectAuthenticator auth = await AuthenticatorReturning(nonce =>
             IdToken(Claims(nonce, "iss", "\"https://evil.example.com\""))
@@ -1252,7 +1252,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc038AnIdTokenForAnotherAudienceIsRejected()
+    public async Task BhvAuthoidc038AnIdTokenWhoseAudienceLacksTheClientIdIsRejectedWithTheOAuth2TokenError()
     {
         OpenIdConnectAuthenticator auth = await AuthenticatorReturning(nonce =>
             IdToken(Claims(nonce, "aud", "\"other-client\""))
@@ -1266,7 +1266,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc039AnExpiredIdTokenIsRejected()
+    public async Task BhvAuthoidc039AnIdTokenExpiredBeyondTheClockSkewIsRejectedWithTheOAuth2TokenError()
     {
         string expired = (DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 120).ToString(
             System.Globalization.CultureInfo.InvariantCulture
@@ -1283,7 +1283,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc040AMalformedIdTokenIsRejected()
+    public async Task BhvAuthoidc040AnIdTokenThatIsNotADecodableJWTIsRejectedWithTheOAuth2TokenError()
     {
         OpenIdConnectAuthenticator auth = await AuthenticatorReturning(_ => "not-a-jwt");
 
@@ -1295,7 +1295,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoidc041ARejectedIdTokenLeavesNoSession()
+    public async Task BhvAuthoidc041ARejectedIdTokenLeavesNoSessionBehind()
     {
         OpenIdConnectAuthenticator auth = await AuthenticatorReturning(nonce =>
             IdToken(Claims(nonce, "nonce", "\"replayed\""))

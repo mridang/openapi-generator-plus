@@ -60,7 +60,7 @@ OAuth2ClientCredentialsAuthenticator _createAuthenticator() {
 void main() {
   group('OAuth2ClientCredentialsAuthenticator', () {
     test(
-      'bhv langdart 059 the synchronous authHeaders raises instead of returning no credentials',
+      'bhv langdart 059 the synchronous header accessor raises instead of returning no credentials',
       () {
         expect(
           () => _createAuthenticator().authHeaders(),
@@ -92,7 +92,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoclientcred 016 the client credentials token body uses a fixed parameter order',
+      'bhv authoauthtwoclientcred 016 the client credentials token request body uses a fixed parameter order',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -124,21 +124,18 @@ void main() {
       expect(client.lastBody!, contains('client_secret=my-client-secret'));
     });
 
-    test(
-      'bhv authoauthtwoclientcred 013 the configured scopes are sent in the token request',
-      () async {
-        final client = _FakeApiClient();
-        client.enqueue('{"access_token":"tok1","expires_in":3600}');
+    test('bhv authoauthtwoclientcred 013 sends scopes', () async {
+      final client = _FakeApiClient();
+      client.enqueue('{"access_token":"tok1","expires_in":3600}');
 
-        final auth = _createAuthenticator();
-        auth.setApiClient(client);
+      final auth = _createAuthenticator();
+      auth.setApiClient(client);
 
-        await auth.authHeadersAsync();
+      await auth.authHeadersAsync();
 
-        expect(client.lastBody!, contains('scope=read'));
-        expect(client.lastBody!, contains('write'));
-      },
-    );
+      expect(client.lastBody!, contains('scope=read'));
+      expect(client.lastBody!, contains('write'));
+    });
 
     test(
       'bhv authoauthtwoclientcred 008 returns authorization bearer header',
@@ -156,7 +153,7 @@ void main() {
     );
 
     test(
-      'bhv misc 063 a per-scheme wrapper posts its token request to the declared token URL',
+      'bhv misc 063 a per scheme wrapper sends its token request to the token URL its security scheme declares',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -173,7 +170,7 @@ void main() {
       },
     );
 
-    test('bhv authoauthtwoclientcred 012 sends request to token URL', () async {
+    test('bhv authoauthtwoclientcred 012 sends request to token url', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","expires_in":3600}');
 
@@ -185,7 +182,7 @@ void main() {
       expect(client.lastUrl, equals('https://auth.example.com/token'));
     });
 
-    test('bhv authoauthtwoclientcred 004 getHost returns configured host', () {
+    test('bhv authoauthtwoclientcred 004 get host returns configured host', () {
       final auth = _createAuthenticator();
 
       expect(auth.host(), equals('https://api.example.com'));
@@ -235,7 +232,7 @@ void main() {
     });
 
     test(
-      'bhv authoauthtwoclientcred 002 basic auth url-encodes client id and secret',
+      'bhv authoauthtwoclientcred 002 basic auth url encodes client id and secret',
       () async {
         // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
         // client_id and client_secret MUST be application/x-www-form-
@@ -266,7 +263,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoclientcred 005 invalidateAccessToken drops the cached token so the next call fetches a new one',
+      'bhv authoauthtwoclientcred 005 invalidate Access Token drops the cached token so the next call fetches a new one',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -303,7 +300,7 @@ void main() {
 
   group('OAuth2ClientCredentialsAuthenticator wire format', () {
     test(
-      'bhv misc 172 a request to a token endpoint is sent once and not retried, even when the server answers 503',
+      'bhv misc 172 a token endpoint request is sent once and not retried even when the server answers 503',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{}', statusCode: 503);
@@ -317,7 +314,7 @@ void main() {
     );
 
     test(
-      'bhv auth 056 an expires_in that is not a decimal number marks the token stale so the next call fetches again',
+      'bhv auth 056 an expires in value is honoured only as a decimal number otherwise the token is stale',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":"soon"}');
@@ -333,7 +330,7 @@ void main() {
     );
 
     test(
-      'bhv misc 198 a new grant without expires_in clears the expiry of the previous token',
+      'bhv misc 198 a new client credentials grant without expires in clears the expiry of the previous token',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":0}');
@@ -351,7 +348,7 @@ void main() {
     );
 
     test(
-      'bhv auth 050 the token body carries the scopes joined with a plus',
+      'bhv auth 050 the client credentials grant posts the declared scopes joined by a plus to the token URL',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -370,7 +367,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoclientcred 006 the token body keeps ~ literal and percent-encodes * ! \' ( )',
+      'bhv authoauthtwoclientcred 006 the token request body keeps tilde literal and percent encodes reserved punctuation',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -394,7 +391,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoclientcred 001 the Basic header keeps ~ literal and percent-encodes * ! \' ( )',
+      'bhv authoauthtwoclientcred 001 basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');
@@ -418,7 +415,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 060 a server error without a JSON body keeps the raw body',
+      'bhv langdart 060 a server error without a JSON body keeps the raw body in the error',
       () async {
         final client = _FakeApiClient();
         client.enqueue('oops', statusCode: 500);
@@ -438,7 +435,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoclientcred 014 the redacted repr shows the non-secret fields',
+      'bhv authoauthtwoclientcred 014 the redacted repr shows the non secret fields',
       () {
         expect(
           _createAuthenticator().toString(),
@@ -452,7 +449,7 @@ void main() {
 
   group('OAuth2ClientCredentialsAuthenticator scheme wrapper', () {
     test(
-      'bhv authoauthtwoclientcred 009 MachineAuthClientCredentialsAuthenticator posts the declared token URL and scopes',
+      'bhv authoauthtwoclientcred 009 scheme wrapper sends the spec scopes to the spec token url',
       () async {
         final client = _FakeApiClient();
         client.enqueue('{"access_token":"tok1","expires_in":3600}');

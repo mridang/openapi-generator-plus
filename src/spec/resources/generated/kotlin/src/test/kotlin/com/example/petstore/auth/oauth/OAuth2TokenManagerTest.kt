@@ -88,8 +88,8 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvMisc185 stopping twice is a no-op and a later token request fails with a fixed message")
-    fun bhvMisc185StoppingTwiceIsANoOpAndALaterTokenRequestFailsWithAFixedMessage() {
+    @DisplayName("bhvMisc185 stopping a token manager twice is a no op and a later token request fails with a typed error")
+    fun bhvMisc185StoppingATokenManagerTwiceIsANoOpAndALaterTokenRequestFailsWithATypedError() {
         var attempts = 0
         val engine =
             MockEngine { _ ->
@@ -119,8 +119,8 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvMisc172 a token request is sent once and not retried when the server answers 503")
-    fun bhvMisc172TokenRequestIsNotRetriedOn503() {
+    @DisplayName("bhvMisc172 a token endpoint request is sent once and not retried even when the server answers 503")
+    fun bhvMisc172ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503() {
         var attempts = 0
         val engine =
             MockEngine { _ ->
@@ -150,8 +150,8 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvAuth010 the token request carries only its own headers, never the transport's defaults")
-    fun bhvAuth010TheTokenRequestCarriesOnlyItsOwnHeaders() {
+    @DisplayName("bhvAuth010 the token endpoint request never carries the transports default headers")
+    fun bhvAuth010TheTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok","expires_in":3600}""")
         val manager = OAuth2TokenManager()
@@ -163,8 +163,8 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvAuth013 cancelling a call stops its token request and reports the cancellation without waiting for the endpoint")
-    fun bhvAuth013CancellingStopsTheTokenRequest() {
+    @DisplayName("bhvAuth013 cancelling a call stops the token request it started")
+    fun bhvAuth013CancellingACallStopsTheTokenRequestItStarted() {
         val client = HangingApiClient()
         val manager = OAuth2TokenManager()
         manager.apiClient = client
@@ -179,8 +179,8 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvAuth026 when the refresh and the fallback grant both fail, the caller gets the fallback's error and its status")
-    fun bhvAuth026TheFallbackErrorReachesTheCaller() {
+    @DisplayName("bhvAuth026 when refresh and the fallback grant both fail the caller gets the fallback grants error")
+    fun bhvAuth026WhenRefreshAndTheFallbackGrantBothFailTheCallerGetsTheFallbackGrantsError() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok","refresh_token":"ref","expires_in":0}""")
         client.enqueue("""{"error":"invalid_grant"}""", statusCode = 400)
@@ -198,8 +198,8 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvAuth030 concurrent sets and reads of the token state never observe a value that was not set")
-    fun bhvAuth030ConcurrentTokenStateIsNeverTorn() {
+    @DisplayName("bhvAuth030 token state set and read from several threads never shows a value that was not set")
+    fun bhvAuth030TokenStateSetAndReadFromSeveralThreadsNeverShowsAValueThatWasNotSet() {
         val manager = OAuth2TokenManager()
         val allowed = (0 until 50).map { "tok-$it" }.toSet()
         val seen =
@@ -232,7 +232,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr034FetchTokenPassesNoRedirectTrue() {
+    fun bhvAuthoauthtwotokenmgr034TokenPostRequestsNoRedirectFromTransport() {
         // Gap 3.2: token endpoint POSTs must refuse 307/308 redirects so
         // credentials in the form body can't be silently replayed.
         val client = FakeApiClient()
@@ -298,7 +298,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr028TheRefreshTokenFromTheTokenResponseIsStored() {
+    fun bhvAuthoauthtwotokenmgr028StoresRefreshToken() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}""")
 
@@ -316,7 +316,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr023RefreshIsSentToTheRefreshUrlAndARefreshGrantIsPostedOnce() {
+    fun bhvAuthoauthtwotokenmgr023RefreshGrantInTheParamsIsPostedExactlyOnce() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -355,7 +355,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr003RefreshResponseWithoutExpiresInClearsTheStaleExpiry() {
+    fun bhvAuthoauthtwotokenmgr003ARefreshResponseWithoutExpiresInClearsTheStaleExpiry() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2"}""")
@@ -427,7 +427,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr006ExchangeBypassesTheCacheAndRestoresTheSessionOnFailure() {
+    fun bhvAuthoauthtwotokenmgr006ExchangeBypassesTheCachedTokenAndTheRefreshToken() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -681,7 +681,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr005HugeExpiresInIsClampedAndTheTokenStaysCached() {
+    fun bhvAuthoauthtwotokenmgr005AnExpiresInBeyondOneYearIsClampedToOneYear() {
         for (expiresIn in listOf("1e20", "9223372036854775807", "\"99999999999999999999\"")) {
             val client = FakeApiClient()
             client.enqueue("""{"access_token":"big1","expires_in":$expiresIn}""")
@@ -702,8 +702,8 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvAuth056 an expires_in value is honoured only as a decimal number and any other value marks the token stale")
-    fun bhvAuth056NonDecimalExpiresInMarksTheTokenStale() {
+    @DisplayName("bhvAuth056 an expires in value is honoured only as a decimal number otherwise the token is stale")
+    fun bhvAuth056AnExpiresInValueIsHonouredOnlyAsADecimalNumberOtherwiseTheTokenIsStale() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"inf1","expires_in":"Infinity"}""")
         client.enqueue("""{"access_token":"inf2","expires_in":3600}""")
@@ -719,7 +719,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvLangkotlin036NonFiniteExpiresInMarksTheTokenStale() {
+    fun bhvLangkotlin036ANonFiniteExpiresInValueLeavesTheTokenStale() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"inf1","expires_in":"Infinity"}""")
         client.enqueue("""{"access_token":"inf2","expires_in":3600}""")
@@ -735,8 +735,8 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvMisc059 a token whose lifetime is not finite, including one that overflows, is not cached")
-    fun bhvMisc059NonFiniteLifetimeIsNotCached() {
+    @DisplayName("bhvMisc059 a token whose lifetime is not a finite number is not cached so the next call fetches one")
+    fun bhvMisc059ATokenWhoseLifetimeIsNotAFiniteNumberIsNotCachedSoTheNextCallFetchesOne() {
         for (raw in listOf("Infinity", "-Infinity", "NaN", "1e400")) {
             val client = FakeApiClient()
             client.enqueue("""{"access_token":"first","expires_in":"$raw"}""")
@@ -797,7 +797,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr001MalformedTokenResponseRaisesOAuth2TokenException() {
+    fun bhvAuthoauthtwotokenmgr001A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError() {
         // A 2xx answer whose body is not JSON is unusable: OAuth2TokenException.
         val client = FakeApiClient()
         client.enqueue("<html>not json</html>")
@@ -815,7 +815,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr041NonJsonTokenResponseDoesNotEchoTheBody() {
+    fun bhvAuthoauthtwotokenmgr041A2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed() {
         // A form-encoded 2xx answer carries the token in its body; the parser's
         // own message quotes an excerpt of its input, so it must not be kept.
         val client = FakeApiClient()
@@ -837,7 +837,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr040UnusableTokenBodiesGetTheirFixedMessages() {
+    fun bhvAuthoauthtwotokenmgr040UnusableTokenResponseHasTheCanonicalMessageAndNoCause() {
         val cases =
             listOf(
                 "not json at all" to "Token response is not valid JSON",
@@ -961,7 +961,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr020TokenEndpointErrorWithNonStringErrorCodeIsNotCoerced() {
+    fun bhvAuthoauthtwotokenmgr020NonStringRefreshTokenIsIgnored() {
         // RFC 6749 §5.2: error is a string. A numeric error must not be coerced
         // into the code "400"; the code stays null and the raw body is reported.
         val ex = oauth2ErrorFor("""{"error":400}""")
@@ -970,7 +970,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvErrors082TokenEndpointErrorWithNonStringDescriptionKeepsTheCode() {
+    fun bhvErrors082ATokenErrorKeepsAValidErrorCodeWhenItsOptionalFieldsAreMalformed() {
         // A non-string error_description or error_uri is dropped independently
         // and must not discard a valid error code.
         val ex =
@@ -1068,7 +1068,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr002TokenTypeBearerInAnyCaseOrMissingIsAccepted() {
+    fun bhvAuthoauthtwotokenmgr002ABearerOrAbsentTokenTypeIsAccepted() {
         for (body in listOf(
             """{"access_token":"tok","token_type":"Bearer","expires_in":3600}""",
             """{"access_token":"tok","token_type":"bearer","expires_in":3600}""",
@@ -1087,7 +1087,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr007ExpiresInSixtySecondsIsServedFromCacheOnTheSecondCall() {
+    fun bhvAuthoauthtwotokenmgr007ExpiresInAppliesOneMarginCappedAtHalfTheLifetime() {
         // One safety margin only: a token valid for 60s is reused for 30s, so two
         // back-to-back calls make exactly one token request.
         val networkCalls = AtomicInteger(0)
@@ -1118,7 +1118,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr004ExpiresInNinetySecondsIsServedFromCacheOnTheSecondCall() {
+    fun bhvAuthoauthtwotokenmgr004ATokenWithA60SecondLifetimeIsReusedAndNotFetchedOnEveryCall() {
         // F854/F895: the margin is min(60 s, expires_in / 2) and is applied once, at store, so a
         // token valid for 90 s (which two stacked margins used to make permanently stale) is reused.
         val networkCalls = AtomicInteger(0)
@@ -1149,7 +1149,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr012ExpiresInZeroCollapsesExpiryToNow() {
+    fun bhvAuthoauthtwotokenmgr012ExpiresInOfZeroIsStaleAtOnce() {
         // Gap CM: expires_in == 0 collapses expiry to now, forcing the next
         // getAccessToken call to refetch.
         val networkCalls = AtomicInteger(0)
@@ -1269,7 +1269,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuth027CancelledRefreshIsNotTreatedAsRefreshFailure() {
+    fun bhvAuth027ACancelledTokenRefreshIsRethrownAndTheOriginalGrantIsNotRunAsAFallback() {
         // Coroutine cancellation during the refresh grant must reach the caller;
         // it is not a rejected refresh, so the original grant is not re-run.
         val calls = AtomicInteger(0)
@@ -1331,7 +1331,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuth017TokenBodyEncodesSpacesAsPlusAndKeepsOnlyRfc3986UnreservedLiteral() {
+    fun bhvAuth017AFormTokenRequestWritesASpaceAsPlusAndEncodesOtherReservedPunctuation() {
         // application/x-www-form-urlencoded body: a space is '+', '-._~' stay
         // literal and '*' '!' ''' '(' ')' are percent-encoded.
         val client = FakeApiClient()
@@ -1359,14 +1359,14 @@ class OAuth2TokenManagerTest {
 
     @Test
     @DisplayName("bhvAuthoauthtwotokenmgr047 an OAuth2 server error without an error code names the status and the raw body")
-    fun bhvAuthoauthtwotokenmgr047WithoutAnErrorCodeNamesTheStatusAndTheRawBody() {
+    fun bhvAuthoauthtwotokenmgr047AnOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody() {
         val raw = oauth2ErrorFor("upstream exploded")
 
         assertEquals("Token request failed with status 400: upstream exploded", raw.message)
     }
 
     @Test
-    fun bhvErrors046ServerErrorMessageHasThreeForms() {
+    fun bhvErrors046Oauth2ServerExceptionMessageHasThreeForms() {
         // Three message forms: raw body when the answer is not an OAuth2 error
         // object, the code alone, and the code with its description.
         val raw = oauth2ErrorFor("upstream exploded")
@@ -1395,12 +1395,13 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvAuth054 a non-success token response surfaces as an OAuth2 server error naming status and body")
-    fun bhvAuth054TokenServerErrorNamesStatusAndBody() = tokenServerErrorMessageNamesTheStatusCodeAndDescription()
+    @DisplayName("bhvAuth054 a non success token response surfaces as an OAuth2 server error with status and body")
+    fun bhvAuth054ANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody() =
+        tokenServerErrorMessageNamesTheStatusCodeAndDescription()
 
     @Test
-    @DisplayName("bhvAuth057 a refresh that is rejected or returns a malformed response falls back to the original grant")
-    fun bhvAuth057RefreshFailureFallsBackToTheOriginalGrant() {
+    @DisplayName("bhvAuth057 a rejected unreachable or malformed refresh falls back to the original grant")
+    fun bhvAuth057ARejectedUnreachableOrMalformedRefreshFallsBackToTheOriginalGrant() {
         val params = mapOf("grant_type" to "password", "username" to "u", "password" to "p")
         for ((refreshStatus, refreshBody) in listOf(400 to """{"error":"invalid_grant"}""", 200 to "not json")) {
             val client = FakeApiClient()
@@ -1424,7 +1425,7 @@ class OAuth2TokenManagerTest {
 
     @Test
     @DisplayName("bhvAuth055 a network failure during a token request reaches the caller unchanged")
-    fun bhvAuth055NetworkFailureReachesTheCallerUnchanged() {
+    fun bhvAuth055ANetworkFailureDuringATokenRequestReachesTheCallerUnchanged() {
         val manager = OAuth2TokenManager()
         manager.apiClient = FakeApiClient()
         val ex =
@@ -1437,9 +1438,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvAuthoauthtwotokenmgr042 a token server error message names the status and, when present, the error code and description",
-    )
+    @DisplayName("bhvAuthoauthtwotokenmgr042 a token server error names the status and any error code and description")
     fun tokenServerErrorMessageNamesTheStatusCodeAndDescription() {
         val withDescription =
             oauth2ErrorFor(
@@ -1454,7 +1453,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoauthtwotokenmgr043 the token request body is serialised with the parameters in a fixed shared key order")
+    @DisplayName("bhvAuthoauthtwotokenmgr043 the token request body is serialised with its parameters in one fixed key order")
     fun tokenBodyIsSerialisedInTheSharedKeyOrder() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
@@ -1486,7 +1485,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoauthtwotokenmgr045 a padded decimal string expires_in is accepted as a lifetime so the token is cached")
+    @DisplayName("bhvAuthoauthtwotokenmgr045 a padded decimal expires in string is accepted as a lifetime")
     fun paddedDecimalExpiresInIsAcceptedAndCached() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"padded","expires_in":" 3600.5\n"}""")
@@ -1499,7 +1498,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoauthtwotokenmgr046 a string expires_in outside the plain decimal grammar leaves the token stale")
+    @DisplayName("bhvAuthoauthtwotokenmgr046 an expires in string outside the plain decimal grammar leaves the token stale")
     fun expiresInOutsideThePlainDecimalGrammarLeavesTheTokenStale() {
         for (raw in listOf("0x1000", "1e4", "1_000_000", "3600d", "-5")) {
             val client = FakeApiClient()
@@ -1515,7 +1514,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvMisc286ServerErrorMessageNamesHttpStatusAndOauthCode() =
+    fun bhvMisc286AnOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode() =
         runBlocking<Unit> {
             val ex = oauth2ErrorFor("""{"error":"invalid_client"}""")
             assertEquals(400, ex.statusCode)
@@ -1524,8 +1523,8 @@ class OAuth2TokenManagerTest {
         }
 
     @Test
-    @DisplayName("bhvMisc198 a new client-credentials grant without expires_in clears the expiry of the previous token")
-    fun bhvMisc198GrantWithoutExpiresInClearsThePreviousExpiry() {
+    @DisplayName("bhvMisc198 a new client credentials grant without expires in clears the expiry of the previous token")
+    fun bhvMisc198ANewClientCredentialsGrantWithoutExpiresInClearsTheExpiryOfThePreviousToken() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"a1","expires_in":60}""")
         client.enqueue("""{"access_token":"a2"}""")
@@ -1570,7 +1569,7 @@ class OAuth2TokenManagerTest {
     )
 
     @Test
-    fun bhvAuthoauthtwodevice700RequestDeviceAuthorizationPostsTheClientAndScopesAndReturnsTheFields() =
+    fun bhvAuthoauthtwodevice700TheDeviceAuthorizationRequestPostsTheClientIdAndSpaceSeparatedScopes() =
         runBlocking<Unit> {
             val client = FakeApiClient()
             client.enqueue(
@@ -1658,7 +1657,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwodevice702PollForTokenPostsTheDeviceCodeGrantAndKeepsPollingWhilePending() =
+    fun bhvAuthoauthtwodevice702PollingPostsTheDeviceCodeGrantAndKeepsPollingWhileAuthorizationIsPending() =
         runBlocking<Unit> {
             val client = FakeApiClient()
             client.enqueue("""{"error":"authorization_pending"}""", statusCode = 400)
@@ -1676,7 +1675,7 @@ class OAuth2TokenManagerTest {
         }
 
     @Test
-    fun bhvAuthoauthtwodevice703ASlowDownAnswerAddsFiveSecondsToTheInterval() =
+    fun bhvAuthoauthtwodevice703ASlowDownAnswerAddsFiveSecondsToThePollingInterval() =
         runBlocking<Unit> {
             val client = FakeApiClient()
             client.enqueue("""{"error":"slow_down"}""", statusCode = 400)
@@ -1727,7 +1726,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwodevice705TheBearerHeaderNeedsAPolledToken() =
+    fun bhvAuthoauthtwodevice705BeforePollingCompletesTheAuthenticatorRefusesAndAfterwardsSendsTheToken() =
         runBlocking<Unit> {
             val client = FakeApiClient()
             client.enqueue("""{"access_token":"device-token","expires_in":3600}""")
@@ -1744,7 +1743,7 @@ class OAuth2TokenManagerTest {
         }
 
     @Test
-    fun bhvAuthoauthtwodevice706TheSchemeWrapperPassesTheSpecUrlsAndScopes() =
+    fun bhvAuthoauthtwodevice706TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndScopesInDeclaredOrder() =
         runBlocking<Unit> {
             val client = FakeApiClient()
             client.enqueue(

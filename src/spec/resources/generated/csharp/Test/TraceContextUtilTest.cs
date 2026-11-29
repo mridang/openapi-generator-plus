@@ -15,7 +15,7 @@ namespace Test;
 public class TraceContextUtilTest
 {
     [Fact]
-    public void BhvMisc002ACallerRegisteredPropagatorIsUsedAndExistingHeadersAreKept()
+    public void BhvMisc002ATracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders()
     {
         using var listener = new ActivityListener
         {
@@ -50,7 +50,7 @@ public class TraceContextUtilTest
     }
 
     [Fact]
-    public void BhvTracing007ShouldNotModifyHeadersWhenNoActiveActivity()
+    public void BhvTracing007NoOpWithoutTracer()
     {
         Activity.Current = null;
 
@@ -61,7 +61,7 @@ public class TraceContextUtilTest
     }
 
     [Fact]
-    public void BhvTracing006ShouldInjectTraceparentWhenActivityIsActive()
+    public void BhvTracing006InjectsTraceparentWhenASpanIsActive()
     {
         using var listener = new ActivityListener
         {
@@ -112,7 +112,7 @@ public class TraceContextUtilTest
     }
 
     [Fact]
-    public void BhvTracing008ShouldNotIncludeTracestateWhenEmpty()
+    public void BhvTracing008OmitsTracestateWhenEmptyOnTheActiveSpan()
     {
         using var listener = new ActivityListener
         {
@@ -160,7 +160,7 @@ public class TraceContextUtilTest
     // Universal "no active trace" scenarios — verify existing headers pass through unmodified
 
     [Fact]
-    public void BhvTracing003ShouldNotThrowWithEmptyHeadersWhenNoActiveActivity()
+    public void BhvTracing003EmptyHeadersDoNotCauseException()
     {
         Activity.Current = null;
 
@@ -172,7 +172,7 @@ public class TraceContextUtilTest
     }
 
     [Fact]
-    public void BhvTracing001ShouldNotInjectTraceparentWhenNoActiveActivity()
+    public void BhvTracing001DoesNotInjectTraceparentWithoutOTel()
     {
         Activity.Current = null;
 
@@ -183,7 +183,7 @@ public class TraceContextUtilTest
     }
 
     [Fact]
-    public void BhvTracing002ShouldNotInjectTracestateWhenNoActiveActivity()
+    public void BhvTracing002DoesNotInjectTracestateWithoutOTel()
     {
         Activity.Current = null;
 
@@ -194,7 +194,7 @@ public class TraceContextUtilTest
     }
 
     [Fact]
-    public void BhvTracing010ShouldPreserveAuthorizationHeaderWhenNoActiveActivity()
+    public void BhvTracing010PreservesAuthorizationHeader()
     {
         Activity.Current = null;
 
@@ -205,7 +205,7 @@ public class TraceContextUtilTest
     }
 
     [Fact]
-    public void BhvTracing011ShouldPreserveContentTypeHeaderWhenNoActiveActivity()
+    public void BhvTracing011PreservesContentTypeHeader()
     {
         Activity.Current = null;
 
@@ -216,7 +216,7 @@ public class TraceContextUtilTest
     }
 
     [Fact]
-    public void BhvTracing012ShouldPreserveXRequestIdHeaderWhenNoActiveActivity()
+    public void BhvTracing012PreservesXRequestIDHeader()
     {
         Activity.Current = null;
 
@@ -227,7 +227,7 @@ public class TraceContextUtilTest
     }
 
     [Fact]
-    public void BhvTracing009ShouldPreserveAllExistingHeadersWhenNoActiveActivity()
+    public void BhvTracing009PreservesAllExistingHeaders()
     {
         Activity.Current = null;
 

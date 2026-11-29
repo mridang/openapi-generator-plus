@@ -122,19 +122,19 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvStreaming002AJsonLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
+    public async Task BhvStreaming002AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
     {
         Assert.Equal(["a", "b", "c"], await LinesAsync("a\n\n  \nb\nc\n"));
     }
 
     [Fact]
-    public async Task BhvStreaming003AJsonLinesStreamAcceptsCrlfLineEndsAndALastLineWithoutANewline()
+    public async Task BhvStreaming003AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline()
     {
         Assert.Equal(["a", "b", "c"], await LinesAsync("a\r\nb\r\nc"));
     }
 
     [Fact]
-    public async Task BhvStreaming004AJsonLinesLineThatDoesNotDecodeNamesItsLineAndEndsTheStream()
+    public async Task BhvStreaming004AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine()
     {
         using JsonLinesStream<int> stream = new(
             Bytes("1\n2\nnope\n4\n"),
@@ -193,7 +193,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse001AnSseStreamYieldsTheIdEventDataAndRetryFieldsOfEachEventWithMessageAsTheDefault()
+    public async Task BhvSse001AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault()
     {
         List<EventStream.RawEvent> events = await ParseAsync(
             "id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n"
@@ -217,7 +217,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse002AnSseStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines()
+    public async Task BhvSse002AnSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines()
     {
         List<EventStream.RawEvent> events = await ParseAsync(
             ": a comment\ndata: one\n: another\ndata: two\n\n"
@@ -228,7 +228,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse003AnSseStreamDropsAByteOrderMarkAcceptsEveryLineEndAndRemovesOneSpaceAfterTheColon()
+    public async Task BhvSse003AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds()
     {
         foreach (string end in new[] { "\n", "\r", "\r\n" })
         {
@@ -243,7 +243,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse004AnSseEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept()
+    public async Task BhvSse004AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept()
     {
         EventStream.SseParser parser = new(
             new MemoryStream(Encoding.UTF8.GetBytes("id: 9\n\n")),
@@ -256,7 +256,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse005AnSseDataPayloadIsDecodedAndAPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream()
+    public async Task BhvSse005AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream()
     {
         Script script = new("data: 1\n\ndata: oops\n\ndata: 3\n\n");
         await using SseStream<int> stream = await SseStream<int>.OpenAsync(
@@ -290,7 +290,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public void BhvSse008AnSseReconnectWaitsTheServerRetryValueElseTheReconnectDelayDoublingToACap()
+    public void BhvSse008AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap()
     {
         Assert.Equal(250L, SseStream<string>.ReconnectWaitMilliseconds(3, 1000, 250L, null, 0.0));
         Assert.Equal(1000L, SseStream<string>.ReconnectWaitMilliseconds(1, 1000, null, null, 0.0));
@@ -305,7 +305,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse009AnSseGetStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
+    public async Task BhvSse009AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
     {
         Script script = new("");
         await using SseStream<string> stream = await SseAsync(script, Fast());
@@ -316,7 +316,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse010AnSseReconnectCounterResetsAfterAnEventIsReceived()
+    public async Task BhvSse010AnSSEReconnectCounterResetsAfterAnEventIsReceived()
     {
         Script script = new("data: a\n\n", "data: b\n\n", "data: c\n\n", "");
         await using SseStream<string> stream = await SseAsync(
@@ -337,7 +337,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse011AnSseStreamDoesNotReconnectAfterA204A4xxStatusOrAResponseThatIsNotAnEventStream()
+    public async Task BhvSse011AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse()
     {
         Script none = new(NoContent());
         await using (SseStream<string> stream = await SseAsync(none, Fast()))
@@ -374,7 +374,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse014AnSseRetryFieldThatIsNotDigitsAndAnIdContainingNulAreIgnored()
+    public async Task BhvSse014AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored()
     {
         EventStream.SseParser parser = new(
             new MemoryStream(Encoding.UTF8.GetBytes("retry: 12x\nid: a\0b\ndata: x\n\n")),
@@ -391,7 +391,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse016AnSseRequestWithABodyIsNotReconnectedUnlessTheCallerTurnsReconnectOn()
+    public async Task BhvSse016AnSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody()
     {
         Script off = new("data: a\n\n", "data: b\n\n");
         await using (SseStream<string> stream = await SseAsync(off, Fast(), hasBody: true))
@@ -428,7 +428,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse017AnSseEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventIdAndAReconnectResumesFromIt()
+    public async Task BhvSse017AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId()
     {
         Script script = new("data: a\nid: 1\n\nid: 2\n\n", "data: b\nid: 3\n\n", NoContent());
         await using SseStream<string> stream = await SseAsync(script, Fast());
@@ -439,7 +439,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse019AnSseEventCutOffByTheEndOfTheConnectionIsDiscarded()
+    public async Task BhvSse019AnSSEEventCutOffByTheEndOfTheConnectionIsDiscarded()
     {
         List<EventStream.RawEvent> events = await ParseAsync("data: whole\n\ndata: cut off\n");
 
@@ -449,7 +449,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse021TheConfiguredSseTerminatorEndsTheStreamAndIsNotDelivered()
+    public async Task BhvSse021TheConfiguredSSETerminatorEndsTheStreamAndIsNotDelivered()
     {
         Script script = new("data: a\n\ndata: [DONE]\n\ndata: b\n\n");
         await using SseStream<string> stream = await SseStream<string>.OpenAsync(
@@ -468,7 +468,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse022AnSseEventNamedErrorRaisesTheApiErrorWithTheStatusAndDataAndAnyOtherNameIsAnItem()
+    public async Task BhvSse022AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected()
     {
         Script script = new(
             "event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n",
@@ -488,7 +488,7 @@ public class EventStreamTest
     }
 
     [Fact]
-    public async Task BhvSse023AnUnknownSseFieldIsIgnored()
+    public async Task BhvSse023AnUnknownSSEFieldIsIgnored()
     {
         List<EventStream.RawEvent> events = await ParseAsync("mystery: 1\ndata: x\nanother\n\n");
 

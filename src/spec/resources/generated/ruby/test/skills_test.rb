@@ -12,16 +12,16 @@ describe 'SKILLS' do
     section.match(/```ruby file\n(.*?)```/m)&.captures&.first.to_s
   end
 
-  it 'bhv_langruby_080 defines the Error Handling example as a method taking the operation arguments' do
+  it 'bhv_langruby_080 the skills document defines the error handling example as a method taking the operation' do
     _(error_handling_example).must_include 'def add_pet_or_report(client, pet)'
     _(error_handling_example).must_include '  client.pet.add_pet(pet)'
   end
 
-  it 'bhv_langruby_081 leaves no undefined variable in the Error Handling example' do
+  it 'bhv_langruby_081 the Error Handling example in the skills document leaves no undefined variable' do
     _(error_handling_example).wont_include '(request)'
   end
 
-  it 'bhv_skills_001 names the root error type and the non-HTTP error classes' do
+  it 'bhv_skills_001 the skills guide names the root error and the error types that are siblings of the API error' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
     section = skills.split('## Error Handling', 2).last.to_s.split('## Configuration', 2).first.to_s
     %w[SerializationError OAuth2ServerError OAuth2TokenError].each do |name|
@@ -30,12 +30,12 @@ describe 'SKILLS' do
     _(section).must_include '::Petstore::Client::Errors::OpenAPIError'
   end
 
-  it 'bhv_langruby_082 ends the Error Handling example with a rescue of the root error type' do
+  it 'bhv_langruby_082 the error handling example in the skills document rescues the root error type' do
     _(error_handling_example).must_include 'rescue Petstore::Client::Errors::SerializationError => e'
     _(error_handling_example).must_include 'rescue ::Petstore::Client::Errors::OpenAPIError => e'
   end
 
-  it 'bhv_skills_002 documents the retry option in the Configuration section' do
+  it 'bhv_skills_002 the skills guide documents the retries in its configuration section' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
     section = skills.split('## Configuration', 2).last.to_s
     _(section).must_include '### Retries'
@@ -43,7 +43,7 @@ describe 'SKILLS' do
     _(section).must_include '`Retry-After`'
   end
 
-  it 'bhv_langruby_083 lists the transport subsections in the canonical order' do
+  it 'bhv_langruby_083 the skills document lists transport subsections in canonical order' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
     section = skills.split('## Configuration', 2).last.to_s.split('## API Methods', 2).first.to_s
     headings = section.scan(/^### (.+)$/).flatten
@@ -51,11 +51,11 @@ describe 'SKILLS' do
     _(headings.select { |heading| wanted.include?(heading) }).must_equal wanted
   end
 
-  it 'bhv_langruby_084 parses the Error Handling example' do
+  it 'bhv_langruby_084 the Error Handling example in the skills document parses' do
     _(RubyVM::InstructionSequence.compile(error_handling_example)).wont_be_nil
   end
 
-  it 'bhv_langruby_085 documents the environment variable of every credential and the per-call options' do
+  it 'bhv_langruby_085 the skills document names the environment variable of every credential and option' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
     _(skills).must_include '| `adminBasic` | `USERNAME` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |'
     _(skills).must_include '| `adminBasic` | `PASSWORD` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |'
@@ -87,7 +87,7 @@ describe 'SKILLS' do
     _(skills).must_include '### Per-call options'
   end
 
-  it 'bhv_langruby_086 documents the credential per security scheme, closing the client and cookie parameters' do
+  it 'bhv_langruby_086 the skills document documents credentials per security scheme closing the client and cookies' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
     _(skills).must_include '### Credentials per security scheme'
     _(skills).must_include '`pet_store_basic:`'

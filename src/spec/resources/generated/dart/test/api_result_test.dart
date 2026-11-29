@@ -10,24 +10,21 @@ import 'package:petstore_client/petstore_client.dart';
 
 void main() {
   group('ApiResult', () {
-    test(
-      'bhv results 003 exposes data, status code, raw body, and headers',
-      () {
-        final result = ApiResult<String>(
-          statusCode: 200,
-          data: 'payload',
-          rawBody: '{"value":"payload"}',
-          headers: {'content-type': 'application/json'},
-        );
+    test('bhv results 003 exposes status Code data raw Body and headers', () {
+      final result = ApiResult<String>(
+        statusCode: 200,
+        data: 'payload',
+        rawBody: '{"value":"payload"}',
+        headers: {'content-type': 'application/json'},
+      );
 
-        expect(result.statusCode, equals(200));
-        expect(result.data, equals('payload'));
-        expect(result.rawBody, equals('{"value":"payload"}'));
-        expect(result.headers, equals({'content-type': 'application/json'}));
-      },
-    );
+      expect(result.statusCode, equals(200));
+      expect(result.data, equals('payload'));
+      expect(result.rawBody, equals('{"value":"payload"}'));
+      expect(result.headers, equals({'content-type': 'application/json'}));
+    });
 
-    test('bhv results 001 data is null when the response body was empty', () {
+    test('bhv results 001 allows nil data for empty responses', () {
       final result = ApiResult<String>(
         statusCode: 204,
         data: null,
@@ -41,7 +38,7 @@ void main() {
       expect(result.headers, isEmpty);
     });
 
-    test('bhv results 004 exposes the deserialized data', () {
+    test('bhv results 004 an API result exposes the deserialized data', () {
       final data = {'id': 1, 'name': 'example'};
       final result = ApiResult<Map<String, Object?>>(
         statusCode: 200,
@@ -53,7 +50,7 @@ void main() {
       expect(result.data, equals(data));
     });
 
-    test('bhv results 005 exposes the raw response body', () {
+    test('bhv results 005 a result exposes the raw response body', () {
       final result = ApiResult<String>(
         statusCode: 200,
         data: 'payload',
@@ -65,7 +62,7 @@ void main() {
     });
 
     test(
-      'bhv results 006 ApiHttpResponse headers are an unmodifiable copy',
+      'bhv results 006 the headers of an API result are a read only copy taken when the result is built',
       () {
         final source = {'content-type': 'text/plain'};
         final response = ApiHttpResponse(
@@ -79,25 +76,22 @@ void main() {
       },
     );
 
-    test(
-      'bhv results 002 headers are an unmodifiable copy of the supplied map',
-      () {
-        final source = {'content-type': 'application/json'};
-        final result = ApiResult<String>(
-          statusCode: 200,
-          data: 'payload',
-          rawBody: '',
-          headers: source,
-        );
+    test('bhv results 002 exposes headers', () {
+      final source = {'content-type': 'application/json'};
+      final result = ApiResult<String>(
+        statusCode: 200,
+        data: 'payload',
+        rawBody: '',
+        headers: source,
+      );
 
-        source['x-added'] = 'late';
+      source['x-added'] = 'late';
 
-        expect(result.headers, equals({'content-type': 'application/json'}));
-        expect(() => result.headers['x-other'] = 'v', throwsUnsupportedError);
-      },
-    );
+      expect(result.headers, equals({'content-type': 'application/json'}));
+      expect(() => result.headers['x-other'] = 'v', throwsUnsupportedError);
+    });
     test(
-      'bhv results 007 Data, raw body and headers are returned exactly as they were supplied',
+      'bhv results 007 a result returns the payload raw body and response headers together exactly as supplied',
       () {
         final result = ApiResult<Map<String, dynamic>>(
           statusCode: 200,

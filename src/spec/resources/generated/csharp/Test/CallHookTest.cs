@@ -49,7 +49,7 @@ public class CallHookTest
     }
 
     [Fact]
-    public void BhvHooks020ChainStartsTheHooksInOrderAndFinishesTheirObserversInReverseOrderAndSkipsAHookThatReturnsNothing()
+    public void BhvHooks020ChainedHooksStartInOrderFinishTheirObserversInReverseAndSkipANoOpHook()
     {
         var log = new List<string>();
         var headers = new Dictionary<string, string>();
@@ -67,7 +67,7 @@ public class CallHookTest
     }
 
     [Fact]
-    public void BhvLangcsharp051AChainOfHooksThatReturnNothingReturnsNoObserver()
+    public void BhvLangcsharp051AChainOfHooksThatObserveNothingReturnsNoObserver()
     {
         ICallHook chain = ICallHook.Chain(
             new Probe("a", [], observes: false),
@@ -96,7 +96,7 @@ public class CallHookTest
     }
 
     [Fact]
-    public void BhvLangcsharp053ChainRejectsANullHookList()
+    public void BhvLangcsharp053ACallHookChainRefusesANullHookList()
     {
         _ = Assert.Throws<ArgumentNullException>(() => ICallHook.Chain(null!));
     }

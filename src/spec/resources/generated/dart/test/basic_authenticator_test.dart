@@ -30,7 +30,7 @@ void main() {
     });
 
     test(
-      'bhv authbasic 001 the credentials fall back to the environment, read once',
+      'bhv authbasic 001 basic credentials are read from the environment when none are passed',
       () {
         final environment = {
           BasicAuthenticator.defaultUsernameVariable: 'alice',
@@ -48,7 +48,7 @@ void main() {
     );
 
     test(
-      'bhv misc 207 A credential that is not passed to the constructor or with_token call is read from the matching environment variable.',
+      'bhv misc 207 a credential not passed to the constructor is read from the matching environment variable',
       () {
         final environment = {
           BasicAuthenticator.defaultUsernameVariable: 'alice',
@@ -79,7 +79,7 @@ void main() {
     });
 
     test(
-      'bhv misc 208 An environment variable set to an empty value is treated the same as an unset one when the implicit authenticator looks up its credential.',
+      'bhv misc 208 an environment variable set to an empty value is treated as unset by the implicit authenticator',
       () {
         expect(
           () => BasicAuthenticator(
@@ -95,7 +95,7 @@ void main() {
     );
 
     test(
-      'bhv misc 205 when a credential is found nowhere, the missing-credential error names the variable that should supply it',
+      'bhv misc 205 when a credential is found nowhere the error names the variable that should supply it',
       () {
         expect(
           () => BearerAuthenticator(
@@ -142,16 +142,19 @@ void main() {
       },
     );
 
-    test('bhv auth 037 the provider is asked on every request', () {
-      var calls = 0;
-      final auth = BasicAuthenticator(
-        host: 'https://api.example.com',
-        credentialsProvider: () => ('alice', 'pw${++calls}'),
-      );
+    test(
+      'bhv auth 037 a token or credentials provider is asked again for each request',
+      () {
+        var calls = 0;
+        final auth = BasicAuthenticator(
+          host: 'https://api.example.com',
+          credentialsProvider: () => ('alice', 'pw${++calls}'),
+        );
 
-      expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
-      expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw2')));
-    });
+        expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
+        expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw2')));
+      },
+    );
 
     test('bhv authbasic 018 a basic password may contain a colon', () {
       final secret = ['pa', 'ss'].join(':');
@@ -211,7 +214,7 @@ void main() {
     });
 
     test(
-      'bhv misc 017 a rejected password never appears in the ArgumentError',
+      'bhv misc 017 a construction error for rejected credentials never includes the rejected value',
       () {
         Object? thrown;
         try {
@@ -236,7 +239,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 021 a rejected username never appears in the ArgumentError',
+      'bhv langdart 021 a rejected username never appears in the construction error',
       () {
         Object? thrown;
         try {
@@ -258,7 +261,7 @@ void main() {
       },
     );
 
-    test('bhv authbasic 005 password is not leaked in default toString', () {
+    test('bhv authbasic 005 password is not leaked in default to string', () {
       // authenticator-secret-in-default-string-repr: the default toString()
       // must never expose the stored password.
       final auth = BasicAuthenticator(
@@ -281,21 +284,18 @@ void main() {
   });
 
   group('BasicAuthenticator encoding', () {
-    test(
-      'bhv authbasic 004 non-ASCII credentials are base64-encoded as UTF-8',
-      () {
-        final auth = BasicAuthenticator(
-          host: 'https://api.example.com',
-          username: 'ünïcødé',
-          password: 'pässwörd',
-        );
+    test('bhv authbasic 004 non ascii credentials are encoded as utf8', () {
+      final auth = BasicAuthenticator(
+        host: 'https://api.example.com',
+        username: 'ünïcødé',
+        password: 'pässwörd',
+      );
 
-        expect(
-          auth.authHeaders()['Authorization'],
-          equals(basic('ünïcødé:pässwörd')),
-        );
-      },
-    );
+      expect(
+        auth.authHeaders()['Authorization'],
+        equals(basic('ünïcødé:pässwörd')),
+      );
+    });
 
     test(
       'bhv authbasic 010 the redacted repr shows host and username and masks the password',
@@ -331,7 +331,7 @@ void main() {
     };
 
     test(
-      'bhv authbasic 002 every wrapper sends the credentials as a Basic header',
+      'bhv authbasic 002 generated scheme wrapper emits a basic header and masks the password',
       () {
         builders.forEach((name, build) {
           expect(
@@ -344,7 +344,7 @@ void main() {
     );
 
     test(
-      'bhv auth 036 every wrapper still rejects a colon in the username',
+      'bhv auth 036 a Basic authenticator rejects a username containing a colon with an error',
       () {
         builders.forEach((name, build) {
           expect(
@@ -356,23 +356,20 @@ void main() {
       },
     );
 
-    test(
-      'bhv misc 190 every wrapper prints its own name with the password masked',
-      () {
-        builders.forEach((name, build) {
-          expect(
-            build('alice', 's3cret').toString(),
-            equals(
-              '$name(host: https://api.example.com, username: alice, password: ***)',
-            ),
-            reason: name,
-          );
-        });
-      },
-    );
+    test('bhv misc 190 printed output of the authenticator hides the secret', () {
+      builders.forEach((name, build) {
+        expect(
+          build('alice', 's3cret').toString(),
+          equals(
+            '$name(host: https://api.example.com, username: alice, password: ***)',
+          ),
+          reason: name,
+        );
+      });
+    });
 
     test(
-      'bhv authscheme 004 the AdminBasic scheme authenticator treats an empty environment variable as unset and names it',
+      'bhv authscheme 004 an empty environment variable for the Admin Basic scheme counts as unset',
       () {
         expect(
           () => AdminBasicAuthenticator(
@@ -393,7 +390,7 @@ void main() {
     );
 
     test(
-      'bhv misc 196 A scheme wrapper with no token from its argument or environment fails with an error.',
+      'bhv misc 196 a scheme wrapper with no token from its argument or environment fails with an error',
       () {
         expect(
           () => AdminBasicAuthenticator(
@@ -432,7 +429,7 @@ void main() {
     );
 
     test(
-      'bhv misc 193 The Basic and Bearer scheme authenticators send the same header as their base authenticators and reject invalid input the same way.',
+      'bhv misc 193 the Basic and Bearer scheme authenticators send the same header as their base authenticators',
       () {
         final secret = ['s3', 'cret'].join();
         final base = BasicAuthenticator(
@@ -510,7 +507,7 @@ void main() {
         'cnonce="$cnonce", opaque="$opaque"';
 
     test(
-      'bhv authdigest 700 the RFC 7616 MD5 example challenge is answered with the exact header',
+      'bhv authdigest 700 the MD5 answer to the RFC 7616 example challenge has the expected response and field order',
       () {
         final auth = rfcDigest();
 
@@ -525,7 +522,7 @@ void main() {
     );
 
     test(
-      'bhv authdigest 701 the RFC 7616 SHA-256 example is answered and a -sess variant hashes the first value with the nonces',
+      'bhv authdigest 701 the SHA 256 digest answer to the RFC 7616 example challenge has the expected response',
       () {
         final expected = {
           'SHA-256':
@@ -546,7 +543,7 @@ void main() {
     );
 
     test(
-      'bhv authdigest 704 a challenge without qop is answered in the RFC 2069 form, echoing only what was sent',
+      'bhv authdigest 704 a challenge without qop is answered in the RFC 2069 form',
       () {
         final auth = rfcDigest();
 
@@ -567,7 +564,7 @@ void main() {
     );
 
     test(
-      'bhv authdigest 705 a challenge offering only auth-int or naming an unknown algorithm is not accepted',
+      'bhv authdigest 705 a challenge offering only qop auth int or an unknown algorithm is not answered',
       () {
         final auth = rfcDigest();
 

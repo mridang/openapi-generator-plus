@@ -17,8 +17,8 @@ import org.junit.jupiter.api.Test
 
 class OAuth2ImplicitAuthenticatorTest {
     @Test
-    @DisplayName("bhvMisc001 replacing the token while other callers read the headers never yields a token that was not set")
-    fun bhvMisc001ReplacingTheTokenIsRaceFree() {
+    @DisplayName("bhvMisc001 replacing the access token while others read headers is race free and each read sees one token")
+    fun bhvMisc001ReplacingTheAccessTokenWhileOthersReadHeadersIsRaceFreeAndEachReadSeesOneToken() {
         val auth = createAuthenticator()
         auth.setAccessToken("tok-0")
         val seen =
@@ -56,8 +56,8 @@ class OAuth2ImplicitAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth049 the implicit flow builds the exact authorize URL with response_type token and scopes as percent 20")
-    fun bhvAuth049ImplicitAuthorizeUrlIsExact() {
+    @DisplayName("bhvAuth049 the implicit flow builds an exact authorize URL with response type token and 20 scopes")
+    fun bhvAuth049TheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes() {
         val auth = createAuthenticator()
 
         assertEquals(
@@ -95,7 +95,7 @@ class OAuth2ImplicitAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoimplicit009EmptyStateIsOmittedFromTheAuthorizationUrl() {
+    fun bhvAuthoauthtwoimplicit009OmitsAnEmptyStateFromTheAuthorizationUrl() {
         val auth = createAuthenticator()
 
         val url = auth.buildAuthorizationUrl("")
@@ -105,7 +105,7 @@ class OAuth2ImplicitAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoauthtwoimplicit013 an empty access token is treated as unset and throws")
+    @DisplayName("bhvAuthoauthtwoimplicit013 throws when access token set to empty")
     fun emptyAccessTokenIsTreatedAsUnset() {
         val auth = createAuthenticator()
         auth.setAccessToken("")
@@ -155,7 +155,7 @@ class OAuth2ImplicitAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoimplicit011RedactedReprShowsExactlyTheNonSecretFields() {
+    fun bhvAuthoauthtwoimplicit011TheRedactedReprShowsTheNonSecretFields() {
         val auth = createAuthenticator()
         assertEquals(
             "OAuth2ImplicitAuthenticator(host=https://api.example.com, clientId=my-client-id, " +
@@ -171,7 +171,7 @@ class OAuth2ImplicitAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoimplicit014SetAccessTokenRejectsControlAndNonAsciiCharacters() {
+    fun bhvAuthoauthtwoimplicit014RejectsANonASCIIAccessTokenWithTheRFC7230Message() {
         // The token comes from a redirect fragment: CR/LF, other control
         // characters and non-ASCII are refused so they cannot reach the
         // Authorization header, and nothing is stored.
@@ -189,7 +189,7 @@ class OAuth2ImplicitAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoimplicit001AuthorizationUrlKeepsUnreservedCharactersLiteralAndEncodesTheRest() {
+    fun bhvAuthoauthtwoimplicit001TheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde() {
         val auth =
             OAuth2ImplicitAuthenticator(
                 host = "https://api.example.com",
@@ -215,10 +215,8 @@ class OAuth2ImplicitAuthenticatorTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvAuthscheme016 an empty environment variable for the implicit scheme credential is treated as unset and fails naming the variable",
-    )
-    fun bhvAuthscheme016EmptyImplicitSchemeVariableIsUnsetAndNamed() {
+    @DisplayName("bhvAuthscheme016 an empty implicit scheme environment variable counts as unset and fails naming it")
+    fun bhvAuthscheme016AnEmptyImplicitSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
         val saved = CredentialEnvironment.lookup
         CredentialEnvironment.lookup = { name -> if (name == "SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID") "" else null }
         try {

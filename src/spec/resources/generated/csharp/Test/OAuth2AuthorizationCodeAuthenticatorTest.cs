@@ -75,7 +75,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvLangcsharp049TokenExchangedFieldIsVolatile()
+    public void BhvLangcsharp049TheFieldHoldingTheExchangedTokenCanBeReadSafelyAcrossThreads()
     {
         FieldInfo field = typeof(OAuth2AuthorizationCodeAuthenticator).GetField(
             "_tokenExchanged",
@@ -111,7 +111,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthoauthtwoauthcode018OmitsEmptyStateFromAuthorizationUrl()
+    public void BhvAuthoauthtwoauthcode018OmitsAnEmptyStateFromTheAuthorizationUrl()
     {
         var auth = CreateAuthenticator();
 
@@ -134,7 +134,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth008S256ChallengeMatchesTheRfc7636AppendixBVector()
+    public void BhvAuth008ThePKCES256ChallengeMatchesTheRFC7636AppendixBValue()
     {
         Assert.Equal(
             "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
@@ -145,7 +145,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth014AuthorizeUrlEncodesScopeSpacesAsPercent20()
+    public void BhvAuth014TheAuthorizationURLEncodesSpacesBetweenScopesAs20NeverAsAPlusSign()
     {
         string url = CreateAuthenticator().BuildAuthorizationUrl().OriginalString;
 
@@ -154,7 +154,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuth020VerifierIsSentOnlyWithTheFirstExchange()
+    public async Task BhvAuth020APKCECodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -190,7 +190,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode023AuthorizationUrlCarriesAPkceS256ChallengeThatTheCodeExchangeProves()
+    public async Task BhvAuthoauthtwoauthcode023TheAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -212,7 +212,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode001ACodeExchangeWithoutAnAuthorizationUrlSendsNoCodeVerifier()
+    public async Task BhvAuthoauthtwoauthcode001ACodeExchangeWithoutABuiltAuthorizationUrlSendsNoCodeVerifier()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -225,7 +225,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode009EveryAuthorizationUrlGetsAFreshVerifierAndAnExchangeSpendsIt()
+    public async Task BhvAuthoauthtwoauthcode009EveryAuthorizationURLStartsANewVerifier()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -252,7 +252,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode016InvalidatingTheAccessTokenKeepsTheRefreshTokenAndRefreshesNext()
+    public async Task BhvAuthoauthtwoauthcode016InvalidateAccessTokenDropsTheAccessTokenAndKeepsTheRefreshToken()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -277,7 +277,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuth053ExchangingACodeDiscardsARefreshTokenHeldBefore()
+    public async Task BhvAuth053ExchangingACodeDiscardsAnyRefreshTokenPreviouslyHeld()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -391,7 +391,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuth028AFailedFirstExchangeRecordsNoSessionAndStillReportsUnexchanged()
+    public async Task BhvAuth028WhenTheFirstCodeExchangeFailsNoSessionIsRecorded()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"invalid_grant\"}", statusCode: 400);
@@ -410,7 +410,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc028ATransportFailureDuringTheCodeExchangeReachesTheCallerUnchanged()
+    public async Task BhvMisc028ATransportFailureDuringTheCodeExchangeReachesTheCallerAsTheSameError()
     {
         var failure = new NetworkException("connection reset");
         var auth = CreateAuthenticator();
@@ -504,7 +504,10 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         "https://App.Example.com:443/cb",
         "redirect_uri=https%3A%2F%2FApp.Example.com%3A443%2Fcb&"
     )]
-    public void BhvMisc058AuthorizationUrlSendsRedirectUriVerbatim(string redirect, string expected)
+    public void BhvMisc058TheConfiguredAuthorizationEndpointAndRedirectURIReachTheURLExactlyAsConfigured(
+        string redirect,
+        string expected
+    )
     {
         var auth = CreateAuthenticatorWithRedirect(new Uri(redirect));
 
@@ -518,7 +521,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     /// configured: no default port dropped and no host lower-casing.
     /// </summary>
     [Fact]
-    public void BhvLangcsharp050AuthorizationUrlKeepsConfiguredEndpointVerbatim()
+    public void BhvLangcsharp050TheConfiguredAuthorizationEndpointIsKeptVerbatimInTheAuthorizationUrl()
     {
         var auth = new OAuth2AuthorizationCodeAuthenticator(
             "https://api.example.com",
@@ -549,7 +552,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         "https://App.Example.com:443/cb",
         "redirect_uri=https%3A%2F%2FApp.Example.com%3A443%2Fcb"
     )]
-    public async Task BhvAuthoauthtwoauthcode008CodeExchangeSendsRedirectUriVerbatim(
+    public async Task BhvAuthoauthtwoauthcode008CodeExchangeProvesTheChallengeOfTheAuthorizationUrl(
         string redirect,
         string expected
     )
@@ -580,7 +583,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthoauthtwoauthcode025ReprShowsTheNonSecretFields()
+    public void BhvAuthoauthtwoauthcode025TheRedactedReprShowsTheNonSecretFields()
     {
         var auth = CreateAuthenticator();
         Assert.Equal(
@@ -594,7 +597,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthoauthtwoauthcode004AuthorizationUrlPercentEncodesEverythingButTheUnreservedSet()
+    public void BhvAuthoauthtwoauthcode004TheAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTildeLiteral()
     {
         var auth = new OAuth2AuthorizationCodeAuthenticator(
             "https://api.example.com",
@@ -614,7 +617,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode017CodeExchangeBodyPercentEncodesEverythingButTheUnreservedSet()
+    public async Task BhvAuthoauthtwoauthcode017TheCodeExchangeBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -641,7 +644,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode024RefreshGrantGoesToTheOptionalTrailingRefreshUrl()
+    public async Task BhvAuthoauthtwoauthcode024TheCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -667,7 +670,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwopassword020RefreshGrantFallsBackToTheTokenUrlWithoutARefreshUrl()
+    public async Task BhvAuthoauthtwopassword020WithoutARefreshUrlTheRefreshGrantAlsoGoesToTokenUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -683,7 +686,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode026RefreshBodyCarriesTheClientCredentials()
+    public async Task BhvAuthoauthtwoauthcode026TheRefreshGrantCarriesTheClientCredentials()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -701,7 +704,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode002RejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePost()
+    public async Task BhvAuthoauthtwoauthcode002ARejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -789,7 +792,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode030HeadersBeforeTheExchangeNameTheExchangeCall()
+    public async Task BhvAuthoauthtwoauthcode030AuthHeadersBeforeTheCodeExchangeFailNamingTheExchangeCallToMakeFirst()
     {
         var auth = CreateAuthenticator();
 
@@ -801,7 +804,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoauthcode032CodeExchangeBodyUsesTheFixedParameterOrder()
+    public async Task BhvAuthoauthtwoauthcode032TheAuthorizationCodeExchangeBodyUsesAFixedParameterOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -819,7 +822,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvMisc062TheDeclaredScopesReachTheAuthorizationUrl()
+    public void BhvMisc062TheAuthorizationURLFromAPerSchemeWrapperCarriesThatSchemesDeclaredScopes()
     {
         string url = CreateAuthenticator().BuildAuthorizationUrl().OriginalString;
 
@@ -840,7 +843,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc077AGeneratedPkceVerifierIs43UnreservedCharactersAndDiffersPerCall()
+    public async Task BhvMisc077AGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEveryCall()
     {
         string first = await ExchangedVerifierAsync();
         string second = await ExchangedVerifierAsync();

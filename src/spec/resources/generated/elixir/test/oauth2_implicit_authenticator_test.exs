@@ -11,7 +11,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
   end
 
   describe "OAuth2ImplicitAuthenticator" do
-    test "bhv authscheme 016 an empty environment variable for the implicit scheme credential is treated as unset and fails naming the variable" do
+    test "bhv authscheme 016 an empty implicit scheme environment variable counts as unset and fails naming it" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"
       on_exit(fn -> System.delete_env(name) end)
       System.put_env(name, "")
@@ -28,7 +28,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
                    end
     end
 
-    test "bhv authoauthtwoimplicit 006 scheme authenticator keeps the declared scopes in the authorization URL" do
+    test "bhv authoauthtwoimplicit 006 generated scheme wrapper uses its spec url and scopes" do
       auth =
         PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator.new(
           "https://api.example.com",
@@ -42,7 +42,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert String.contains?(url, "scope=read")
     end
 
-    test "bhv authoauthtwoimplicit 003 builds authorization URL with response type token" do
+    test "bhv authoauthtwoimplicit 003 builds authorization url with response type token" do
       auth = create_authenticator()
 
       url = PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.build_authorization_url(auth)
@@ -51,7 +51,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert String.contains?(url, "response_type=token")
     end
 
-    test "bhv authoauthtwoimplicit 002 builds authorization URL with client id" do
+    test "bhv authoauthtwoimplicit 002 builds authorization url with client id" do
       auth = create_authenticator()
 
       url = PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.build_authorization_url(auth)
@@ -59,7 +59,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert String.contains?(url, "client_id=my-client-id")
     end
 
-    test "bhv authoauthtwoimplicit 004 builds authorization URL with scopes" do
+    test "bhv authoauthtwoimplicit 004 builds authorization url with scopes" do
       auth = create_authenticator()
 
       url = PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.build_authorization_url(auth)
@@ -68,7 +68,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       refute String.contains?(url, "scope=read+write")
     end
 
-    test "bhv authoauthtwoimplicit 005 builds authorization URL with state" do
+    test "bhv authoauthtwoimplicit 005 builds authorization url with state" do
       auth = create_authenticator()
 
       url =
@@ -80,7 +80,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert String.contains?(url, "state=my-state")
     end
 
-    test "bhv langelixir 045 authorization URL parameters are in the fixed order" do
+    test "bhv langelixir 045 the parameters of an authorization URL are written in a fixed order" do
       auth = create_authenticator()
 
       url =
@@ -90,7 +90,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
                "https://auth.example.com/authorize?response_type=token&client_id=my-client-id&scope=read%20write&state=s"
     end
 
-    test "bhv authoauthtwoimplicit 009 empty state is omitted" do
+    test "bhv authoauthtwoimplicit 009 omits an empty state from the authorization url" do
       auth = create_authenticator()
 
       url =
@@ -102,7 +102,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
                PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.build_authorization_url(auth)
     end
 
-    test "bhv authoauthtwoimplicit 007 get_auth_headers returns Bearer after set_access_token" do
+    test "bhv authoauthtwoimplicit 007 get auth headers returns bearer after set access token" do
       auth = create_authenticator()
 
       auth =
@@ -124,7 +124,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       end
     end
 
-    test "bhv authoauthtwoimplicit 013 throws when access token was set to empty" do
+    test "bhv authoauthtwoimplicit 013 throws when access token set to empty" do
       auth = create_authenticator()
       auth = PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.set_access_token(auth, "")
 
@@ -133,7 +133,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       end
     end
 
-    test "bhv authoauthtwoimplicit 014 set_access_token rejects a token that is not printable ASCII" do
+    test "bhv authoauthtwoimplicit 014 rejects a non ASCII access token with the RFC 7230 message" do
       auth = create_authenticator()
 
       for token <- ["tok\r\nX-Injected: 1", "tok\nX", "tok\rX", "tok\0X", "t\u00F6k", "tok\u007F"] do
@@ -148,7 +148,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       end
     end
 
-    test "bhv authoauthtwoimplicit 016 a tab is allowed inside the access token" do
+    test "bhv authoauthtwoimplicit 016 an implicit access token may contain a tab" do
       auth = create_authenticator()
 
       auth =
@@ -159,7 +159,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert headers["Authorization"] == "Bearer tok\tX"
     end
 
-    test "bhv authoauthtwoimplicit 001 authorization URL percent-encodes * ! ' ( ) and keeps ~ literal" do
+    test "bhv authoauthtwoimplicit 001 the implicit authorization URL percent encodes reserved punctuation and keeps tilde" do
       auth =
         PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.new(
           "https://api.example.com",
@@ -179,7 +179,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert String.contains?(url, "state=s%20t%27a%21te")
     end
 
-    test "bhv authoauthtwoimplicit 008 get_host returns configured host" do
+    test "bhv authoauthtwoimplicit 008 get host returns configured host" do
       auth = create_authenticator()
 
       assert PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.host(auth) ==
@@ -199,7 +199,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert inspect(auth) =~ ~s(access_token: "***")
     end
 
-    test "bhv authoauthtwoimplicit 011 the redacted repr shows the non-secret fields" do
+    test "bhv authoauthtwoimplicit 011 the redacted repr shows the non secret fields" do
       shown = create_authenticator() |> inspect()
 
       assert shown =~ ~s(host: "https://api.example.com")
@@ -207,7 +207,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
       assert shown =~ ~s(authorization_url: "https://auth.example.com/authorize")
     end
 
-    test "bhv auth 049 the implicit flow builds an authorize URL with response_type token and %20 scopes" do
+    test "bhv auth 049 the implicit flow builds an exact authorize URL with response type token and 20 scopes" do
       auth = create_authenticator()
 
       url = PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.build_authorization_url(auth)

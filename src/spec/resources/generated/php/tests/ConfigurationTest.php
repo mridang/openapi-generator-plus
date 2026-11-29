@@ -9,14 +9,14 @@ use PetstoreClient\ServerConfiguration;
 use PetstoreClient\ServerVariable;
 use PetstoreClient\Test\RecordingCallHook;
 
-test('bhv config 018 default constructor uses spec base url', function (): void {
+test('bhv config 018 a default constructed or built configuration uses the base URL from the spec', function (): void {
     $config = new Configuration();
 
     expect($config->baseUrl)->toBe('/api/v3');
     expect($config->defaultHeaders)->toBe([]);
 });
 
-test('bhv config 005 the builder produces the default values when nothing is set', function (): void {
+test('bhv config 005 builder produces correct defaults', function (): void {
     $config = Configuration::builder()->build();
 
     expect($config->baseUrl)->toBe('/api/v3');
@@ -37,7 +37,7 @@ test('bhv config 011 builder sets base url', function (): void {
     expect($config->baseUrl)->toBe('https://custom.example.com');
 });
 
-test('bhv config 020 a builder chain sets the base url and default headers in one configuration', function (): void {
+test('bhv config 020 a configuration builder chain sets the base URL and default headers in one configuration', function (): void {
     $config = Configuration::builder()
         ->baseUrl('https://custom.example.com')
         ->defaultHeader('Authorization', 'Bearer token123')
@@ -51,7 +51,7 @@ test('bhv config 020 a builder chain sets the base url and default headers in on
     ]);
 });
 
-test('bhv config 021 a server url template resolves its variables to their defaults', function (): void {
+test('bhv config 021 a server URL template resolves its variables to their defaults', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com/api/{version}',
         description: 'Test server',
@@ -96,7 +96,7 @@ test('bhv config 012 builder sets multiple default headers', function (): void {
     ]);
 });
 
-test('bhv config 002 the builder accumulates headers across calls', function (): void {
+test('bhv config 002 builder accumulates headers', function (): void {
     $config = Configuration::builder()
         ->defaultHeader('X-First', 'one')
         ->defaultHeader('X-Second', 'two')
@@ -194,7 +194,7 @@ test('bhv config 006 builder produces independent instances', function (): void 
     expect($first->baseUrl)->toBe($second->baseUrl);
 });
 
-test('bhv config 001 builder base url overrides server', function (): void {
+test('bhv config 001 base Url overrides server', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://api.example.com',
     );
@@ -207,7 +207,7 @@ test('bhv config 001 builder base url overrides server', function (): void {
     expect($config->baseUrl)->toBe('https://override.example.com');
 });
 
-test('bhv config 019 default configuration uses spec base url', function (): void {
+test('bhv config 019 the default configuration factory returns the spec base URL', function (): void {
     $config = Configuration::defaultConfiguration();
 
     expect($config)->toBeInstanceOf(Configuration::class);
@@ -225,7 +225,7 @@ test('bhv config 014 default configuration is stateless', function (): void {
     expect($second->baseUrl)->toBe($first->baseUrl);
 });
 
-test('bhv config 023 repeated default configuration calls return an equal configuration with the same base url', function (): void {
+test('bhv config 023 repeated calls to the default configuration factory return the same base URL', function (): void {
     $first = Configuration::defaultConfiguration();
     $second = Configuration::defaultConfiguration();
 
@@ -245,7 +245,7 @@ test('bhv config 022 mutating the returned default headers does not change the c
     expect($config->defaultHeaders)->toBe(['X-Key' => 'value']);
 });
 
-test('bhv config 017 a built configuration cannot be changed', function (): void {
+test('bhv config 017 configuration is immutable', function (): void {
     $config = Configuration::builder()
         ->defaultHeader('X-Key', 'value')
         ->build();
@@ -259,7 +259,7 @@ test('bhv config 017 a built configuration cannot be changed', function (): void
         ->setValue($config, ['X-Other' => 'value']))->toThrow(\Error::class);
 });
 
-test('bhv options 044 the README names the builder setter that rejects a SOCKS proxy', function (): void {
+test('bhv options 044 README names the builder setter that rejects a SOCKS proxy', function (): void {
     $readme = (string) file_get_contents(__DIR__ . '/../README.md');
     $section = strpos($readme, '### SOCKS proxies');
 
@@ -267,13 +267,13 @@ test('bhv options 044 the README names the builder setter that rejects a SOCKS p
     expect(substr($readme, (int) $section, 400))->toContain('`TransportOptions::builder()->proxy()`');
 });
 
-test('bhv metadata 001 the README has an API information section for the spec metadata', function (): void {
+test('bhv metadata 001 the README carries an API information section with the spec metadata', function (): void {
     $readme = (string) file_get_contents(__DIR__ . '/../README.md');
 
     expect($readme)->toContain("\n## API information\n");
 });
 
-test('bhv mocking 009 the README has a Testing your code section naming both interfaces and showing a fake', function (): void {
+test('bhv mocking 009 the README has a Testing your code section that names the interfaces and shows a fake', function (): void {
     $readme = (string) file_get_contents(__DIR__ . '/../README.md');
     $section = strpos($readme, '### Testing your code');
 
@@ -284,7 +284,7 @@ test('bhv mocking 009 the README has a Testing your code section naming both int
     expect($text)->toContain('function fake(');
 });
 
-test('bhv config 015 debug output masks credential default headers', function (): void {
+test('bhv config 015 inspect masks sensitive default headers', function (): void {
     $config = Configuration::builder()
         ->defaultHeader('Authorization', 'Bearer s3cr3t')
         ->defaultHeader('Proxy-Authorization', 'Basic s3cr3t')
@@ -302,7 +302,7 @@ test('bhv config 015 debug output masks credential default headers', function ()
     expect($config->defaultHeaders['Authorization'])->toBe('Bearer s3cr3t');
 });
 
-test('bhv config 003 every builder setter returns the same builder', function (): void {
+test('bhv config 003 builder is fluent', function (): void {
     $builder = Configuration::builder();
 
     expect($builder->baseUrl('https://example.com'))->toBe($builder);
@@ -313,7 +313,7 @@ test('bhv config 003 every builder setter returns the same builder', function ()
     expect($builder->server($server))->toBe($builder);
 });
 
-test('bhv langphp 041 every SDK class autoloads cold from its own file', function (): void {
+test('bhv langphp 041 every SDK class autoloads from its own file in a fresh process', function (): void {
     /* PSR-4 loads a class only from a file named after it. A class declared
      * in another class's file (an inline enum next to its model, a server
      * variant next to its API group) works only once that other file happens
@@ -346,7 +346,7 @@ test('bhv langphp 041 every SDK class autoloads cold from its own file', functio
     expect($checked)->toBeGreaterThan(0);
 });
 
-test('bhv langphp 042 the README names the composer package and the real proxy setter', function (): void {
+test('bhv langphp 042 the README names the published package and the proxy setter that exists', function (): void {
     $root = dirname(__DIR__);
     /** @var array{name: string} $composer */
     $composer = json_decode((string) file_get_contents($root . '/composer.json'), true);
@@ -358,14 +358,14 @@ test('bhv langphp 042 the README names the composer package and the real proxy s
     expect($readme)->not->toContain('dead code');
 });
 
-test('bhv langphp 043 SKILLS types file upload parameters as the SplFileObject the options require', function (): void {
+test('bhv langphp 043 file upload parameters are typed as the file object the options require', function (): void {
     $skills = (string) file_get_contents(__DIR__ . '/../SKILLS.md');
 
     expect($skills)->toContain('A multipart file field is a `\SplFileObject`');
     expect($skills)->not->toContain('SplFileInfo');
 });
 
-test('bhv langphp 044 phpunit.xml runs the hand written spec directory as well as tests', function (): void {
+test('bhv langphp 044 the test runner configuration runs the hand written spec directory as well as the tests', function (): void {
     $root = dirname(__DIR__);
     if (!is_file($root . '/phpunit.xml') || !is_dir($root . '/spec')) {
         test()->markTestSkipped('No phpunit.xml or no spec directory in this project');
@@ -378,7 +378,7 @@ test('bhv langphp 044 phpunit.xml runs the hand written spec directory as well a
     expect($directories)->toContain('spec');
 });
 
-test('bhv skills 001 SKILLS names the root exception and the error types that are siblings of ApiException', function (): void {
+test('bhv skills 001 the skills guide names the root error and the error types that are siblings of the API error', function (): void {
     $skills = (string) file_get_contents(__DIR__ . '/../SKILLS.md');
 
     expect(preg_match('/- `[A-Za-z0-9]+Exception` \(root\)/', $skills))->toBe(1);
@@ -389,7 +389,7 @@ test('bhv skills 001 SKILLS names the root exception and the error types that ar
     expect($skills)->toContain('Every failure the SDK raises derives from');
 });
 
-test('bhv skills 002 SKILLS documents the retries in the configuration section', function (): void {
+test('bhv skills 002 the skills guide documents the retries in its configuration section', function (): void {
     $skills = (string) file_get_contents(__DIR__ . '/../SKILLS.md');
     $start = strpos($skills, "\n## Configuration\n");
     $end = strpos($skills, "\n## API Methods\n");
@@ -402,7 +402,7 @@ test('bhv skills 002 SKILLS documents the retries in the configuration section',
     expect($section)->toContain('`Retry-After`');
 });
 
-test('bhv config 004 builder merges single and bulk default headers', function (): void {
+test('bhv config 004 builder merges single and bulk headers', function (): void {
     $config = Configuration::builder()
         ->defaultHeader('X-First', 'one')
         ->defaultHeaders(['X-Second' => 'two'])
@@ -420,25 +420,25 @@ test('bhv langphp 045 a call hook set on the builder is returned by the configur
     expect($config->callHook)->toBeInstanceOf(CallHook::class);
 });
 
-test('bhv langphp 046 a configuration has no call hook unless one is set', function (): void {
+test('bhv langphp 046 a configuration has no call hook unless one was set', function (): void {
     expect(Configuration::builder()->build()->getCallHook())->toBeNull();
     expect((new Configuration())->getCallHook())->toBeNull();
     expect(Configuration::builder()->callHook(new RecordingCallHook())->callHook(null)->build()->getCallHook())->toBeNull();
 });
 
-test('bhv langphp 047 the debug output of a configuration does not show the call hook', function (): void {
+test('bhv langphp 047 the debug output of a configuration omits its call hook', function (): void {
     $config = Configuration::builder()->callHook(new RecordingCallHook())->build();
 
     expect(print_r($config, true))->not->toContain('RecordingCallHook');
 });
 
-test('bhv config 026 a configuration built through the builder entry point returns the base url set on it', function (): void {
+test('bhv config 026 a configuration built through the builder returns the base URL set on the builder', function (): void {
     $config = Configuration::builder()->baseUrl('https://api.example.test')->build();
 
     expect($config->baseUrl)->toBe('https://api.example.test');
 });
 
-test('bhv misc 276 the default configuration and the default builder both use the spec base url', function (): void {
+test('bhv misc 276 the default configuration and builder both use the base URL declared in the specification', function (): void {
     expect((new Configuration())->baseUrl)->toBe('/api/v3');
     expect(Configuration::builder()->build()->baseUrl)->toBe('/api/v3');
 });
@@ -447,7 +447,7 @@ test('bhv misc 277 each call to the default configuration returns a distinct con
     expect(new Configuration())->not->toBe(new Configuration());
 });
 
-test('bhv misc 278 a server url with templated variables resolves to its default values when no overrides are given', function (): void {
+test('bhv misc 278 a templated server URL resolves from each variables default when no overrides are given', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com/api/{version}',
         description: 'Test server',
@@ -479,7 +479,7 @@ test('bhv misc 279 changing the headers returned from a configuration does not c
     expect($config->defaultHeaders)->toBe(['X-Custom' => 'value']);
 });
 
-test('bhv misc 136 the debug output shows the base url and the non sensitive default headers', function (): void {
+test('bhv misc 136 the configurations debug text shows the base URL and the non sensitive default headers', function (): void {
     $config = Configuration::builder()
         ->baseUrl('https://api.example.com/v2')
         ->defaultHeader('X-Trace', 'visible')
@@ -492,7 +492,7 @@ test('bhv misc 136 the debug output shows the base url and the non sensitive def
     expect($dump)->toContain('visible');
 });
 
-test('bhv config 024 there is no process-wide default to set and the default lookup returns a fresh configuration', function (): void {
+test('bhv config 024 no process wide default configuration exists so each lookup returns a fresh configuration', function (): void {
     expect(Configuration::defaultConfiguration())->not->toBe(Configuration::defaultConfiguration());
     $reflection = new \ReflectionClass(Configuration::class);
     expect($reflection->hasMethod('setDefaultConfiguration'))->toBeFalse();
@@ -520,7 +520,7 @@ function examplesRootFile(string $name): string
     return (string) file_get_contents(__DIR__ . '/../' . $name);
 }
 
-test('bhv langphp 071 the quickstart builds a client, calls an operation and closes it', function (): void {
+test('bhv langphp 071 a generated SDK ships a quickstart example that builds a client and calls one operation', function (): void {
     $quickstart = examplesRootFile('examples/quickstart.php');
 
     expect($quickstart)->toContain("require __DIR__ . '/../vendor/autoload.php';");
@@ -529,7 +529,7 @@ test('bhv langphp 071 the quickstart builds a client, calls an operation and clo
     expect($quickstart)->toContain('$client->close();');
 });
 
-test('bhv langphp 072 the quickstart reads the host and the token from the environment the README names', function (): void {
+test('bhv langphp 072 the quickstart reads the host and token from the environment and holds no literal credential', function (): void {
     $quickstart = examplesRootFile('examples/quickstart.php');
     $readme = examplesRootFile('README.md');
 
@@ -540,7 +540,7 @@ test('bhv langphp 072 the quickstart reads the host and the token from the envir
     expect($quickstart)->not->toContain('your-token');
 });
 
-test('bhv langphp 073 the README usage fence and the quickstart hold the same statements', function (): void {
+test('bhv langphp 073 the README usage fence and the quickstart hold the same statements line for line', function (): void {
     $readme = examplesRootFile('README.md');
     $start = strpos($readme, "\n## Usage\n");
     expect($start)->toBeInt();
@@ -564,7 +564,7 @@ test('bhv langphp 073 the README usage fence and the quickstart hold the same st
     }
 });
 
-test('bhv langphp 074 every php fence of the README and SKILLS declares its kind', function (): void {
+test('bhv langphp 074 every fence in the README and SKILLS tagged with the SDK language declares its kind', function (): void {
     foreach (['README.md', 'SKILLS.md'] as $name) {
         $fences = examplesPhpFences(examplesRootFile($name));
         expect($fences)->not->toBeEmpty();
@@ -574,7 +574,7 @@ test('bhv langphp 074 every php fence of the README and SKILLS declares its kind
     }
 });
 
-test('bhv langphp 075 no php fence holds a placeholder or an undeclared value', function (): void {
+test('bhv langphp 075 no fence tagged with the SDK language holds a placeholder line', function (): void {
     foreach (['README.md', 'SKILLS.md'] as $name) {
         foreach (examplesPhpFences(examplesRootFile($name)) as [, $body]) {
             foreach (explode("\n", $body) as $line) {
@@ -589,7 +589,7 @@ test('bhv langphp 075 no php fence holds a placeholder or an undeclared value', 
     }
 });
 
-test('bhv langphp 076 the Makefile has an examples target that checks the examples directory', function (): void {
+test('bhv langphp 076 the SDK Makefile has an examples target that builds every file under examples', function (): void {
     $makefile = examplesRootFile('Makefile');
 
     expect($makefile)->toContain("\nexamples: install\n");

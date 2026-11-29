@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 
 class ApiResultTest {
     @Test
-    @DisplayName("bhvResults003 exposes statusCode, data, rawBody and headers")
+    @DisplayName("bhvResults003 exposes status Code data raw Body and headers")
     fun exposesAllFields() {
         val result =
             ApiResult(
@@ -30,7 +30,7 @@ class ApiResultTest {
     }
 
     @Test
-    @DisplayName("bhvResults001 allows null data for an empty-body response")
+    @DisplayName("bhvResults001 allows nil data for empty responses")
     fun allowsNullData() {
         val result =
             ApiResult<String>(
@@ -46,7 +46,7 @@ class ApiResultTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin004 value equality holds for identical results")
+    @DisplayName("bhvLangkotlin004 two result values with equal fields compare equal and hash alike")
     fun bhvLangkotlin004TwoResultValuesWithEqualFieldsCompareEqualAndHashAlike() {
         val a = ApiResult(200, "x", "raw", mapOf("h" to "v"))
         val b = ApiResult(200, "x", "raw", mapOf("h" to "v"))
@@ -55,8 +55,8 @@ class ApiResultTest {
     }
 
     @Test
-    @DisplayName("bhvSerialization079 copy overrides a single field and leaves the rest intact")
-    fun bhvSerialization079CopyOverridesSingleField() {
+    @DisplayName("bhvSerialization079 copying a model with named changes returns a new instance with only those fields changed")
+    fun bhvSerialization079CopyingAModelWithNamedChangesReturnsANewInstanceWithOnlyThoseFieldsChanged() {
         val original = ApiResult(200, "x", "raw", mapOf("h" to "v"))
         val copied = original.copy(statusCode = 201)
         assertEquals(201, copied.statusCode)
@@ -87,7 +87,7 @@ class ApiResultTest {
     }
 
     @Test
-    fun bhvResults007ResultCarriesDataRawBodyAndHeadersTogether() =
+    fun bhvResults007AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied() =
         runBlocking<Unit> {
             val result =
                 ApiResult(

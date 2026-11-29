@@ -289,7 +289,7 @@ describe("BaseApi", () => {
     [502, BadGatewayError],
   ];
 
-  test("bhv errors 037 every listed status throws the correct exception", async () => {
+  test("bhv errors 037 throws correct exception", async () => {
     for (const [status, ErrorClass] of cases) {
       try {
         await api().call(
@@ -312,7 +312,7 @@ describe("BaseApi", () => {
     }
   });
 
-  test("bhv errors 071 a 401 response surfaces as an UnauthorizedError", async () => {
+  test("bhv errors 071 a 401 response surfaces as an unauthorized error", async () => {
     const error = await api()
       .call(
         "GET",
@@ -356,7 +356,7 @@ describe("BaseApi", () => {
 });
 
 describe("BaseApi exception hierarchy", () => {
-  test("bhv errors 033 NotFoundError is ClientError is ApiError", async () => {
+  test("bhv errors 033 not Found Error is Client Error is Api Error", async () => {
     try {
       await api().call(
         "GET",
@@ -377,7 +377,7 @@ describe("BaseApi exception hierarchy", () => {
     }
   });
 
-  test("bhv errors 031 InternalServerError is ServerError is ApiError", async () => {
+  test("bhv errors 031 internal Server Error Exception is a Server Exception", async () => {
     try {
       await api().call(
         "GET",
@@ -400,7 +400,7 @@ describe("BaseApi exception hierarchy", () => {
 });
 
 describe("BaseApi", () => {
-  test("bhv serializationwire 004 a JSON response is deserialized into the declared type", async () => {
+  test("bhv serializationwire 004 deserializes JSON response", async () => {
     const result = await api().call(
       "GET",
       "/test/echo",
@@ -415,7 +415,7 @@ describe("BaseApi", () => {
     expect((result as { method: string }).method).toBe("GET");
   });
 
-  test("bhv serializationwire 019 returns raw string for non-JSON response", async () => {
+  test("bhv serializationwire 019 returns raw string for non JSON response", async () => {
     const result = await api().call(
       "GET",
       "/test/text-plain",
@@ -432,7 +432,7 @@ describe("BaseApi", () => {
     expect(result).toContain("hello world");
   });
 
-  test("bhv operations 015 returns void when returnType is null", async () => {
+  test("bhv operations 015 returns nil when the return type is nil", async () => {
     const result = await api().call(
       "GET",
       "/test/echo",
@@ -456,7 +456,7 @@ describe("BaseApi config default Accept", () => {
    * first and then merges config.defaultHeaders OVER it, so the
    * outgoing request must carry the config default.
    */
-  test("bhv operations 008 config.defaultHeaders Accept wins over the operation-negotiated Accept", async () => {
+  test("bhv operations 008 a default Accept header from the configuration wins over the operation negotiated Accept", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({
       baseUrl: "http://localhost",
@@ -476,7 +476,7 @@ describe("BaseApi config default Accept", () => {
     expect(client.capturedHeaders["Accept"]).toBe("application/xml");
   });
 
-  test("bhv options 001 config default Accept overrides negotiated Accept", async () => {
+  test("bhv options 001 config default header overrides operation negotiated Accept", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({
       baseUrl: "http://localhost",
@@ -496,7 +496,7 @@ describe("BaseApi config default Accept", () => {
     expect(client.capturedHeaders["Accept"]).toBe("application/xml");
   });
 
-  test("bhv headers 030 a default header in another case replaces the negotiated one, never sits beside it", async () => {
+  test("bhv headers 030 a default header in another case replaces the negotiated one instead of joining it", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({
       baseUrl: "http://localhost",
@@ -520,7 +520,7 @@ describe("BaseApi config default Accept", () => {
     expect(client.capturedHeaders["accept"]).toBe("application/vnd.x+json");
   });
 
-  test("bhv operations 163 a body-less request drops a Content-Type written in any case", async () => {
+  test("bhv operations 163 a request with no body sends no Content Type header whatever the default headers case", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({
       baseUrl: "http://localhost",
@@ -551,7 +551,7 @@ describe("BaseApi BOM tolerance", () => {
    * JSON.parse rejects it, so base_api strips a leading BOM before
    * parsing for parity with Jackson / System.Text.Json.
    */
-  test("bhv misc 244 deserializes a BOM-prefixed JSON body into a Category", async () => {
+  test("bhv misc 244 a body with a leading byte order mark decodes into the model", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '﻿{"id":1,"name":"Dogs"}';
     const config = new Configuration({ baseUrl: "http://localhost" });
@@ -589,7 +589,7 @@ describe("BaseApi query parameters", () => {
 });
 
 describe("BaseApi", () => {
-  test("bhv serializationwire 001 a query param whose value is null is omitted from the URL", async () => {
+  test("bhv serializationwire 001 allow Empty Value param omitted when value is null in options", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -606,7 +606,7 @@ describe("BaseApi", () => {
     expect(client.capturedUrl).toBe("http://localhost/test/echo");
   });
 
-  test("bhv options 002 null options omits allowEmptyValue param", async () => {
+  test("bhv options 002 null options omits allow Empty Value param", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const petApi = new PetApi(client, config);
@@ -618,7 +618,7 @@ describe("BaseApi", () => {
     expect(client.capturedUrl).not.toContain("status=");
   });
 
-  test("bhv operations 041 findPetsByStatus omitting status sends no status key in query", async () => {
+  test("bhv operations 041 find pets by status omitting status sends no status key in query", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const petApi = new PetApi(client, config);
@@ -630,7 +630,7 @@ describe("BaseApi", () => {
     expect(new URL(client.capturedUrl).searchParams.has("status")).toBe(false);
   });
 
-  test("bhv serializationwire 010 findPetsByStatus omitting status sends no status= in query", async () => {
+  test("bhv serializationwire 010 omitting an optional status array sends no status key in the query", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const petApi = new PetApi(client, config);
@@ -643,7 +643,7 @@ describe("BaseApi", () => {
     expect(client.capturedUrl).not.toContain("status=");
   });
 
-  test("bhv operations 040 findPetsByStatus with explicit empty status sends status= in query", async () => {
+  test("bhv operations 040 find pets by status explicit empty status sends status key in query", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const petApi = new PetApi(client, config);
@@ -656,7 +656,7 @@ describe("BaseApi", () => {
     expect(client.capturedUrl).toContain("status=");
   });
 
-  test("bhv operations 003 AllowEmptyValue param is included in the query when its value is empty string", async () => {
+  test("bhv operations 003 allow Empty Value param included when value is empty string", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -676,7 +676,7 @@ describe("BaseApi", () => {
     expect(new URL(client.capturedUrl).searchParams.get("filter")).toBe("");
   });
 
-  test("bhv serialization 006 a query name or value with reserved or space characters cannot add a parameter", async () => {
+  test("bhv serialization 006 query names and values percent encode reserved and space characters so a value cannot add a parameter", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -697,7 +697,7 @@ describe("BaseApi", () => {
     expect(params.get("a&b=c")).toBe("x&admin=1 y");
   });
 
-  test("bhv serialization 011 query parameters are written in the order the caller gives them", async () => {
+  test("bhv serialization 011 query parameters and model keys are written in the order given by the caller or schema", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -718,7 +718,7 @@ describe("BaseApi", () => {
     );
   });
 
-  test("bhv serialization 014 a query parameter left unset produces no query entry", async () => {
+  test("bhv serialization 014 a query parameter whose value is empty or unset produces no query entry at all", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -805,7 +805,7 @@ describe("BaseApi", () => {
     expect(client.capturedUrl).not.toContain("limit=10.0");
   });
 
-  test("bhv serializationparam 107 query keys and values escape ! * ' ( ) and keep ~ literal", async () => {
+  test("bhv serializationparam 107 a query value keeps only unreserved characters literal and percent encodes sub delimiters", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -841,7 +841,7 @@ describe("BaseApi", () => {
     expect(client.capturedUrl).not.toContain("?");
   });
 
-  test("bhv operations 007 collapses double-slash when baseUrl has trailing slash", async () => {
+  test("bhv operations 007 collapses double slash when base Url has trailing slash", async () => {
     // Gap Z — baseUrl='http://x/' + path='/y' must produce
     // 'http://x/y', not 'http://x//y' which most servers route to 404.
     const client = new CapturingApiClient();
@@ -862,7 +862,7 @@ describe("BaseApi", () => {
 });
 
 describe("BaseApi", () => {
-  test("bhv authintegration 010 auth headers are forwarded on the request", async () => {
+  test("bhv authintegration 010 forwards auth headers", async () => {
     const auth = new TestAuthenticator({ "X-Custom": "auth-value" });
     const result = await api().call(
       "GET",
@@ -931,7 +931,7 @@ describe("BaseApi", () => {
     );
   });
 
-  test("bhv operations 004 an explicit per-call Accept header wins over the default Accept and the negotiated Accept", async () => {
+  test("bhv operations 004 an explicit Accept header parameter beats the config default and the negotiated Accept", async () => {
     const capturing = new CapturingApiClient();
     const config = Configuration.builder()
       .baseUrl("https://api.example.com")
@@ -955,7 +955,7 @@ describe("BaseApi", () => {
     expect(accepts).toEqual([["Accept", "application/xml"]]);
   });
 
-  test("bhv authintegration 002 a per-call OAuth2 authenticator is given the API client of the call", async () => {
+  test("bhv authintegration 002 a per call HTTP aware authenticator is given the APIs client", async () => {
     const seen: Array<{ url: string; headers: Record<string, string> }> = [];
     const stub: ApiClient = {
       async sendRequest(_method, url, headers) {
@@ -1093,7 +1093,7 @@ describe("BaseApi", () => {
       return authenticator;
     };
 
-    test("bhv retries 001 drops the cached token and replays the request once with the new one", async () => {
+    test("bhv retries 001 a 401 drops the token and replays the request once with fresh headers", async () => {
       const { seen, stub } = renewingServer((authorization) =>
         authorization === "Bearer tok-1" ? 401 : 200,
       );
@@ -1122,7 +1122,7 @@ describe("BaseApi", () => {
       ]);
     });
 
-    test("bhvMisc159 a 401 is replayed once with fresh credentials even when retries are turned off", async () => {
+    test("bhvMisc159 a 401 is replayed once even with retries off when an authenticator can refresh", async () => {
       const { seen, stub } = renewingServer((authorization) =>
         authorization === "Bearer tok-1" ? 401 : 200,
       );
@@ -1148,7 +1148,7 @@ describe("BaseApi", () => {
       ).toHaveLength(2);
     });
 
-    test("bhvMisc191 an auth cookie with a character RFC 6265 forbids is refused with an OpenAPI error", async () => {
+    test("bhvMisc191 an auth cookie with a character RFC 6265 forbids raises an argument error not an API error", async () => {
       const { stub } = renewingServer(() => 200);
       const cookieAuth = new ApiKeyAuthenticator(
         "https://api.example.com",
@@ -1179,7 +1179,7 @@ describe("BaseApi", () => {
       expect(error).not.toBeInstanceOf(ApiError);
     });
 
-    test("bhv retries 008 reports a second 401 as the usual Unauthorized error after exactly one replay", async () => {
+    test("bhv retries 008 reports a second 401 as Unauthorized after exactly one replay", async () => {
       const { seen, stub } = renewingServer(() => 401);
       const testable = new TestableApi(
         stub,
@@ -1206,7 +1206,7 @@ describe("BaseApi", () => {
       );
     });
 
-    test("bhv retries 002 a bearer authenticator never replays a 401", async () => {
+    test("bhv retries 002 a bearer authenticator never replays", async () => {
       const seen: Array<string | undefined> = [];
       const stub: ApiClient = {
         async sendRequest(_method, _url, headers): Promise<ApiHttpResponse> {
@@ -1269,7 +1269,7 @@ describe("BaseApi", () => {
       ]);
     });
 
-    test("bhv retries 045 a streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed", async () => {
+    test("bhv retries 045 a streamed request body is sent once so after a 401 that invalidates the token it is not replayed", async () => {
       const { seen, stub } = renewingServer(() => 401);
       const testable = new TestableApi(
         stub,
@@ -1303,7 +1303,7 @@ describe("BaseApi", () => {
       );
     });
 
-    test("bhv authintegration 001 keeps the 401 when the new token cannot be obtained", async () => {
+    test("bhv authintegration 001 a failed re authentication leaves the 401 as it is", async () => {
       let tokenCalls = 0;
       const stub: ApiClient = {
         async sendRequest(_method, url): Promise<ApiHttpResponse> {
@@ -1353,7 +1353,7 @@ describe("BaseApi", () => {
       expect((error as Error).constructor).toBe(UnauthorizedError);
     });
 
-    test("bhv langnode 027 is never replayed for an api key or bearer authenticator", async () => {
+    test("bhv langnode 027 a request is never replayed for a scheme that has no replay support", async () => {
       for (const [, make] of [
         [
           "bearer",
@@ -1449,7 +1449,7 @@ describe("BaseApi", () => {
           `response="[0-9a-f]{32}", qop=auth, nc=${nc}, cnonce="c"$`,
       );
 
-    test("bhv authdigest 702 a request goes without credentials, the challenge is answered and the request replayed once, and a second 401 stands", async () => {
+    test("bhv authdigest 702 a Digest 401 is answered once and a second 401 is returned as is", async () => {
       const { seen, stub } = digestServer(true);
       const testable = new TestableApi(
         stub,
@@ -1540,7 +1540,7 @@ describe("BaseApi", () => {
    * reflects the received request headers back in its JSON body. We assert
    * the echoed Authorization header carries the exact Bearer credential.
    */
-  test("bhv authintegration 006 configured Bearer authenticator credential reaches the outbound request", async () => {
+  test("bhv authintegration 006 configured bearer authenticator is applied to a secured operation", async () => {
     const auth = new BearerAuthenticator(chasmUrl, "secret-token-123");
     const result = await api().call(
       "GET",
@@ -1646,7 +1646,7 @@ describe("BaseApi", () => {
     ).not.toContain("content-type");
   });
 
-  test("bhv operations 131 a request with a null body sends no body and no Content-Type header", async () => {
+  test("bhv operations 131 a request with no body sends no Content Type header", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -1668,7 +1668,7 @@ describe("BaseApi", () => {
     ).not.toContain("content-type");
   });
 
-  test("bhv serializationwire 024 a text plain body is written as plain text", async () => {
+  test("bhv serializationwire 024 a text plain body is serialized as text", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -1685,7 +1685,7 @@ describe("BaseApi", () => {
     expect(client.capturedBody).toBe("hello world");
   });
 
-  test("bhv serializationwire 021 a form-urlencoded body is serialized as form fields", async () => {
+  test("bhv serializationwire 021 serializes form urlencoded body", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -1702,7 +1702,7 @@ describe("BaseApi", () => {
     expect(client.capturedBody).toContain("name=alice");
   });
 
-  test("bhv serializationwire 012 form-urlencoded body encodes space as + not %20", async () => {
+  test("bhv serializationwire 012 a form urlencoded body encodes a space as plus not 20", async () => {
     // form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
     // mandates '+' for a space (WHATWG/HTML form-encoding), not '%20'.
     // URLSearchParams.toString() emits '+', matching the other SDKs.
@@ -1723,7 +1723,7 @@ describe("BaseApi", () => {
     expect(client.capturedBody).not.toContain("%20");
   });
 
-  test("bhv serialization 040 a form-encoded body writes each date-time, duration, number, integer and boolean in canonical text", async () => {
+  test("bhv serialization 040 a form encoded body writes date times durations numbers and booleans in canonical text", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -1750,7 +1750,7 @@ describe("BaseApi", () => {
     );
   });
 
-  test("bhv serialization 007 a literal plus sign is sent as %2B and non-ASCII text as UTF-8 bytes", async () => {
+  test("bhv serialization 007 a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -1769,7 +1769,7 @@ describe("BaseApi", () => {
     expect(client.capturedBody).toBe("q=a%2Bb%C3%A9");
   });
 
-  test("bhv serialization 009 a value that cannot be serialized raises SerializationError before any request", async () => {
+  test("bhv serialization 009 a value that cannot be serialized raises the serialization error before any output is produced", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -1790,7 +1790,7 @@ describe("BaseApi", () => {
     expect(client.capturedUrl).toBe("");
   });
 
-  test("bhv serialization 010 a body is sent with exactly the declared content type and no charset", async () => {
+  test("bhv serialization 010 a body is sent with exactly the content type the caller declared with no charset added", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -1812,7 +1812,7 @@ describe("BaseApi", () => {
     expect(contentType).toBe("text/plain");
   });
 
-  test("bhv serializationwire 057 form-urlencoded body keeps ~ literal and escapes * ! ' ( )", async () => {
+  test("bhv serializationwire 057 a form urlencoded body keeps only the unreserved set literal and escapes the rest", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -1829,7 +1829,7 @@ describe("BaseApi", () => {
     expect(client.capturedBody).toBe("nickname=a~b%2Ac%21d%27e%28f%29g");
   });
 
-  test("bhv langnode 028 form-urlencoded body rejects a lone surrogate in a key or a value with URIError", async () => {
+  test("bhv langnode 028 a form urlencoded body rejects a lone surrogate with a URI error", async () => {
     for (const [, body] of [
       ["a value", { name: "a\uD800b" }],
       ["a key", { "k\uDC00": "v" }],
@@ -1854,7 +1854,7 @@ describe("BaseApi", () => {
     }
   });
 
-  test("bhv serializationwire 014 form-urlencoded body rejects a nested object field with SerializationError", async () => {
+  test("bhv serializationwire 014 form urlencoded body rejects a nested object field", async () => {
     const bodies: Array<[string, unknown]> = [
       ["a nested map", { location: { lat: 1.5 } }],
       ["an array of objects", { location: [{ lat: 1.5 }] }],
@@ -1883,7 +1883,7 @@ describe("BaseApi", () => {
     }
   });
 
-  test("bhv serializationwire 011 a null optional form field is omitted", async () => {
+  test("bhv serializationwire 011 form optional null field is omitted", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -1900,7 +1900,7 @@ describe("BaseApi", () => {
     expect(client.capturedBody).toBe("name=a");
   });
 
-  test("bhv serializationwire 013 form-urlencoded body keeps a well-formed surrogate pair", async () => {
+  test("bhv serializationwire 013 form urlencoded body keeps a well formed surrogate pair", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -1917,7 +1917,7 @@ describe("BaseApi", () => {
     expect(client.capturedBody).toBe("name=%F0%9F%98%80");
   });
 
-  test("bhv operations 014 passes binary body as-is", async () => {
+  test("bhv operations 014 passes binary body as is", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -1942,7 +1942,7 @@ describe("BaseApi", () => {
   // caller pick among the declared types; omitting it keeps the first declared
   // type (image/jpeg) for backward compatibility. image/jpeg and image/png
   // share the same raw-binary body, so the same payload is reused for both.
-  test("bhv operations 071 setPetAvatar honours the selected request content type", async () => {
+  test("bhv operations 071 set pet avatar honours the selected request content type", async () => {
     const payload = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
 
     // (1) No selector -> first declared content-type (image/jpeg), unchanged.
@@ -1986,7 +1986,7 @@ describe("BaseApi", () => {
   // octet-stream selection silently degraded to multipart/form-data. The
   // CapturingApiClient records exactly what BaseApi hands the transport, so we
   // assert on the body's runtime type (Buffer vs Record) and the header.
-  test("bhv langnode 019 uploadPetDocument sends raw bytes when application/octet-stream is selected", async () => {
+  test("bhv langnode 019 binary request content is sent as raw bytes under the octet stream media type", async () => {
     const payload = Buffer.from([0x25, 0x50, 0x44, 0x46, 0x2d]); // "%PDF-"
 
     // (1) application/octet-stream -> RAW bytes, octet-stream Content-Type.
@@ -2060,7 +2060,7 @@ describe("BaseApi", () => {
 });
 
 describe("BaseApi content-type deserialization guard", () => {
-  test("bhv serializationwire 025 skips JSON deserialization when Content-Type is text/plain", async () => {
+  test("bhv serializationwire 025 skips deserialization for non json content type", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "hello";
     client.responseHeaders = { "content-type": "text/plain" };
@@ -2081,7 +2081,7 @@ describe("BaseApi content-type deserialization guard", () => {
     expect(result).toBe("hello");
   });
 
-  test("bhv errors 035 rejects a text/plain body for a model return with a SerializationError naming the Content-Type", async () => {
+  test("bhv errors 035 a text plain body for a model return is rejected naming the content type", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "hello";
     client.responseHeaders = { "content-type": "text/plain" };
@@ -2133,7 +2133,7 @@ describe("BaseApi content-type deserialization guard", () => {
     expect((error as Error).message).not.toContain("GET");
   });
 
-  test("bhv errors 205 a response body that cannot be decoded raises an error carrying the status, headers, raw body and request", async () => {
+  test("bhv errors 205 a decode failure of a response carries the status the headers and the raw body", async () => {
     const client = new CapturingApiClient();
     client.responseStatus = 203;
     client.responseBody = "hello";
@@ -2172,7 +2172,7 @@ describe("BaseApi content-type deserialization guard", () => {
     );
   });
 
-  test("bhv serializationwire 005 deserializes vendor JSON MIME types like application/problem+json", async () => {
+  test("bhv serializationwire 005 vendor JSON media types such as application problem json are parsed as JSON", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"title":"Not Found"}';
     client.responseHeaders = { "content-type": "application/problem+json" };
@@ -2194,7 +2194,7 @@ describe("BaseApi content-type deserialization guard", () => {
 });
 
 describe("BaseApi", () => {
-  test("bhv serializationwire 007 empty content-type defaults to application/json", async () => {
+  test("bhv serializationwire 007 an empty content type defaults to application json", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -2211,7 +2211,7 @@ describe("BaseApi", () => {
     expect(client.capturedHeaders["Content-Type"]).toBe("application/json");
   });
 
-  test("bhv operations 002 all headers flow through", async () => {
+  test("bhv operations 002 all headers from selector flow through", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -2244,14 +2244,14 @@ describe("BaseApi", () => {
     },
   );
 
-  test("bhv options 003 server variable overrides resolve in the base URL", () => {
+  test("bhv options 003 server variable overrides resolve in base URL", () => {
     const config = Configuration.builder()
       .server(variableServer, { environment: "staging" })
       .build();
     expect(config.baseUrl).toBe("https://staging.example.com/api/v3");
   });
 
-  test("bhv operations 009 default server variables produce the correct base URL", () => {
+  test("bhv operations 009 default server variables produce correct base URL", () => {
     const config = Configuration.builder().server(variableServer).build();
     expect(config.baseUrl).toBe("https://api.example.com/api/v3");
   });
@@ -2299,7 +2299,7 @@ describe("BaseApi", () => {
     );
   });
 
-  test("bhv serializationwire 018 an octet-stream response is carried as base64 and decodes to its bytes", async () => {
+  test("bhv serializationwire 018 octet stream response decoded as base64 bytes", async () => {
     const original = new Uint8Array([0xde, 0xad, 0xbe, 0xef]);
     const client = new CapturingApiClient();
     client.responseBody = Buffer.from(original).toString("base64");
@@ -2321,7 +2321,7 @@ describe("BaseApi", () => {
     );
   });
 
-  test("bhv serializationwire 017 octet-stream response roundtrips bytes exactly", async () => {
+  test("bhv serializationwire 017 octet stream binary response roundtrips exactly via base64 decode", async () => {
     const original = new Uint8Array([0x00, 0xff, 0x42, 0x7f, 0x80, 0xc3, 0xa9]);
     const client = new CapturingApiClient();
     client.responseBody = Buffer.from(original).toString("base64");
@@ -2342,7 +2342,7 @@ describe("BaseApi", () => {
     expect(Array.from(decoded)).toEqual(Array.from(original));
   });
 
-  test("bhv operations 012 image/png response roundtrips bytes exactly", async () => {
+  test("bhv operations 012 image png response decoded as bytes", async () => {
     const original = new Uint8Array([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
     ]);
@@ -2365,7 +2365,7 @@ describe("BaseApi", () => {
     expect(Array.from(decoded)).toEqual(Array.from(original));
   });
 
-  test("bhv serializationwire 003 application/json response parsed to object", async () => {
+  test("bhv serializationwire 003 an application json response is parsed to an object", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"id":42,"name":"test"}';
     client.responseHeaders = { "content-type": "application/json" };
@@ -2385,7 +2385,7 @@ describe("BaseApi", () => {
     expect((result as { id: number; name: string }).id).toBe(42);
   });
 
-  test("bhv operations 017 text/plain response returns string", async () => {
+  test("bhv operations 017 a text plain response returns a string", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "hello world";
     client.responseHeaders = { "content-type": "text/plain" };
@@ -2407,7 +2407,7 @@ describe("BaseApi", () => {
     expect(result).toBe("hello world");
   });
 
-  test("bhv serializationwire 006 an empty binary response body yields no value and never reaches the decoder", async () => {
+  test("bhv serializationwire 006 empty binary body yields null", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "";
     client.responseHeaders = { "content-type": "application/octet-stream" };
@@ -2431,7 +2431,7 @@ describe("BaseApi", () => {
     expect(result).toBeUndefined();
   });
 
-  test("bhv operations 010 empty body yields undefined", async () => {
+  test("bhv operations 010 empty body yields null", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "";
     client.responseHeaders = { "content-type": "application/octet-stream" };
@@ -2452,7 +2452,7 @@ describe("BaseApi", () => {
 });
 
 describe("BaseApi", () => {
-  test("bhv operations 013 null body POST does not send Content-Type", async () => {
+  test("bhv operations 013 null body POST does not send Content Type", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -2469,7 +2469,7 @@ describe("BaseApi", () => {
     expect(client.capturedHeaders["Content-Type"]).toBeUndefined();
   });
 
-  test("bhv operations 011 empty string body includes Content-Type", async () => {
+  test("bhv operations 011 empty string body includes content type", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -2486,7 +2486,7 @@ describe("BaseApi", () => {
     expect(client.capturedHeaders["Content-Type"]).toBeDefined();
   });
 
-  test("bhv serializationwire 008 empty JSON object body includes Content-Type", async () => {
+  test("bhv serializationwire 008 empty json object body includes content type", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -2505,7 +2505,7 @@ describe("BaseApi", () => {
 });
 
 describe("BaseApi WithHTTPInfo variant", () => {
-  test("bhv operations 006 ApiResult rawBody is a non-null string even for an empty body", async () => {
+  test("bhv operations 006 the raw body is a non nil string even for an empty body", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "";
     const testApi = new TestableApi(
@@ -2526,7 +2526,7 @@ describe("BaseApi WithHTTPInfo variant", () => {
     expect(result.rawBody).toBe("");
   });
 
-  test("bhv operations 018 returns ApiResult with status, data, headers, and rawBody", async () => {
+  test("bhv operations 018 the with http info variant returns a result with status data headers and raw body", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"id":7,"name":"WithInfoPet"}';
     client.responseHeaders = { "content-type": "application/json" };
@@ -2550,7 +2550,7 @@ describe("BaseApi WithHTTPInfo variant", () => {
     expect(result.rawBody).toBe('{"id":7,"name":"WithInfoPet"}');
   });
 
-  test("bhv results 006 the headers are a frozen copy of the response map", async () => {
+  test("bhv results 006 the headers of an API result are a read only copy taken when the result is built", async () => {
     const client = new CapturingApiClient();
     client.responseHeaders = {
       "content-type": "application/json",
@@ -2593,18 +2593,18 @@ describe("BaseApi scheme credentials", () => {
     expect(testApi.resolve(["bearer", "apiKey"])).toBe(bearer);
   });
 
-  test("bhv auth 021 resolves nothing when the client holds none of the listed schemes", () => {
+  test("bhv auth 021 a request with no credential is sent with no Authorization header and is not refused", () => {
     const testApi = new TestableApi(undefined, undefined, null, { bearer });
 
     expect(testApi.resolve(["basic", "apiKey"])).toBeUndefined();
     expect(testApi.resolve([])).toBeUndefined();
   });
 
-  test("bhv authintegration 016 resolves nothing for a client built with no scheme credentials", () => {
+  test("bhv authintegration 016 an operation with empty security sends no scheme credential", () => {
     expect(new TestableApi().resolve(["bearer"])).toBeUndefined();
   });
 
-  test("bhv langnode 029 a scheme named after an Object.prototype member never resolves to it", () => {
+  test("bhv langnode 029 a scheme name never resolves to an Object prototype member", () => {
     for (const name of [
       "constructor",
       "toString",
@@ -2617,7 +2617,7 @@ describe("BaseApi scheme credentials", () => {
     }
   });
 
-  test("bhv authintegration 003 a resolved scheme credential is the one the request carries, not the client-level authenticator", async () => {
+  test("bhv authintegration 003 a scheme credential wins over the client authenticator which is the fallback", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -2679,7 +2679,7 @@ describe("BaseApi scheme credentials", () => {
     expect(client.capturedHeaders["Authorization"]).toBeUndefined();
   });
 
-  test("bhv authintegration 008 a call with no scheme credential falls back to the client-level authenticator", async () => {
+  test("bhv authintegration 008 a call with no scheme credential falls back to the client level authenticator", async () => {
     const client = new CapturingApiClient();
     const clientAuth = new TestAuthenticator({
       "X-Client-Auth": "client-level-token",
@@ -2706,7 +2706,7 @@ describe("BaseApi scheme credentials", () => {
     expect(client.capturedHeaders["X-Client-Auth"]).toBe("client-level-token");
   });
 
-  test("bhv authintegration 009 falls back to client-level authenticator when no scheme credential resolved", async () => {
+  test("bhv authintegration 009 falls back to client level authenticator when no per call auth is supplied", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const clientAuth = new TestAuthenticator({
@@ -2727,7 +2727,7 @@ describe("BaseApi scheme credentials", () => {
     expect(client.capturedHeaders["X-Client-Auth"]).toBe("client-level-token");
   });
 
-  test("bhv authintegration 013 a resolved authenticator replaces the client-level authenticator", async () => {
+  test("bhv authintegration 013 a per call auth option overrides the client level authenticator", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const clientAuth = new TestAuthenticator({
@@ -2767,7 +2767,7 @@ describe("SecurityNoneSuppressesClientAuth", () => {
    * BaseApi hands to the transport, so we assert against the real outgoing
    * request of the real operation.
    */
-  test("bhv authintegration 005 security:[] op suppresses a configured Bearer authenticator", async () => {
+  test("bhv authintegration 005 the client authenticator is suppressed on an operation with empty security", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "{}";
     const config = new Configuration({ baseUrl: "http://localhost" });
@@ -2793,7 +2793,7 @@ describe("SecurityNoneSuppressesClientAuth", () => {
     }
   });
 
-  test("bhv misc 074 an alternative naming two schemes sends both credentials", async () => {
+  test("bhv misc 074 an alternative whose requirement names two schemes sends the credentials of both", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "{}";
     const config = new Configuration({ baseUrl: "http://localhost" });
@@ -2813,7 +2813,7 @@ describe("SecurityNoneSuppressesClientAuth", () => {
     expect(client.capturedHeaders["X-Key"]).toBe("api-key-cred");
   });
 
-  test("bhv authintegration 015 security:[] op suppresses a configured api-key (header, query, cookie)", async () => {
+  test("bhv authintegration 015 an operation with empty security suppresses a configured API key authenticator", async () => {
     // Header-located api key.
     const headerClient = new CapturingApiClient();
     headerClient.responseBody = "{}";
@@ -2893,7 +2893,7 @@ describe("SecurityNoneSuppressesClientAuth", () => {
    * must suppress auth ONLY for security:[] operations, never for secured
    * ones. `addPet` is a secured operation.
    */
-  test("bhv langnode 020 secured op still sends the configured authenticator credential", async () => {
+  test("bhv langnode 020 an operation that requires security still sends the configured credential", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"id":1,"name":"Fido"}';
     const config = new Configuration({ baseUrl: "http://localhost" });
@@ -2917,7 +2917,7 @@ describe("SecurityNoneSuppressesClientAuth", () => {
    * `@ts-expect-error` below fails the type check if DeepInput ever makes
    * every property optional again.
    */
-  test("bhv langnode 021 a request body missing a required field is a compile error", async () => {
+  test("bhv langnode 021 a request body missing a required field does not compile", async () => {
     const petApi = new PetApi(
       new CapturingApiClient(),
       new Configuration({ baseUrl: "http://localhost" }),
@@ -2936,7 +2936,7 @@ describe("SecurityNoneSuppressesClientAuth", () => {
    * A configured client credential MUST reach the wire — the regression that
    * silently dropped auth on every inherited-security operation.
    */
-  test("bhv authintegration 012 inherited-security op applies the configured authenticator credential", async () => {
+  test("bhv authintegration 012 inherited security operation applies the configured client authenticator", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"id":1,"name":"Fido","photoUrls":[]}';
     const config = new Configuration({ baseUrl: "http://localhost" });
@@ -2957,7 +2957,7 @@ describe("SecurityNoneSuppressesClientAuth", () => {
 });
 
 describe("Container response leaves are type-checked", () => {
-  test("bhv langnode 022 getInventory rejects a quoted number in the integer map", async () => {
+  test("bhv langnode 022 a quoted number in an integer map is rejected", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"available":"5"}';
     const storeApi = new StoreApi(
@@ -2969,7 +2969,7 @@ describe("Container response leaves are type-checked", () => {
     );
   });
 
-  test("bhv langnode 023 getInventory rejects a fractional number in the integer map", async () => {
+  test("bhv langnode 023 a fractional number in an integer map is rejected", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"available":7.5}';
     const storeApi = new StoreApi(
@@ -2981,7 +2981,7 @@ describe("Container response leaves are type-checked", () => {
     );
   });
 
-  test("bhv misc 116 getInventory rejects an out-of-range number in the integer map", async () => {
+  test("bhv misc 116 an int32 field accepts exactly its range and refuses overflow and fractions", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"available":3000000000}';
     const storeApi = new StoreApi(
@@ -2991,7 +2991,7 @@ describe("Container response leaves are type-checked", () => {
     await expect(storeApi.getInventory()).rejects.toThrow(SerializationError);
   });
 
-  test("bhv langnode 024 getInventory still decodes integer values", async () => {
+  test("bhv langnode 024 integer map values still decode as integers", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"available":5,"sold":2}';
     const storeApi = new StoreApi(
@@ -3006,7 +3006,7 @@ describe("Container response leaves are type-checked", () => {
 });
 
 describe("TypedErrorBodyTests", () => {
-  test("bhv errors 029 getTypedErrorBody deserializes the raw body into the requested class", () => {
+  test("bhv errors 029 get Typed Error Body deserializes the raw body into the requested type", () => {
     const err = new BadRequestError("boom", {}, '{"id":42,"name":"Dogs"}');
     const typed = err.getTypedErrorBody(Category);
     expect(typed).not.toBeNull();
@@ -3015,12 +3015,12 @@ describe("TypedErrorBodyTests", () => {
     expect(typed!.name).toBe("Dogs");
   });
 
-  test("bhv errors 030 getTypedErrorBody returns null when there is no response body", () => {
+  test("bhv errors 030 get Typed Error Body returns null when there is no response body", () => {
     const err = new BadRequestError("boom", {}, null);
     expect(err.getTypedErrorBody(Category)).toBeNull();
   });
 
-  test("bhv errors 028 getTypedErrorBody returns null for an empty-string response body", () => {
+  test("bhv errors 028 get typed error body returns null for empty body", () => {
     const err = new BadRequestError("boom", {}, "");
     expect(err.getTypedErrorBody(Category)).toBeNull();
   });
@@ -3046,7 +3046,7 @@ describe("request cancellation against the slow endpoint", () => {
       )
       .catch((e: unknown) => e);
 
-  test("bhv misc 153 a per-call signal aborts the in-flight request with an AbortError", async () => {
+  test("bhv misc 153 a cancel signal set on the client or on a call cancels the same in flight request", async () => {
     const controller = new AbortController();
     const testApi = new TestableApi(
       new DefaultApiClient(),
@@ -3059,7 +3059,7 @@ describe("request cancellation against the slow endpoint", () => {
     expect(error).not.toBeInstanceOf(NetworkTimeoutError);
   }, 15000);
 
-  test("bhv auth 013 cancelling a call reports the cancellation without waiting for the token endpoint", async () => {
+  test("bhv auth 013 cancelling a call stops the token request it started", async () => {
     class StalledBearer extends BearerAuthenticator {
       override getAuthHeadersAsync(): Promise<Record<string, string>> {
         return new Promise<Record<string, string>>(() => undefined);
@@ -3077,7 +3077,7 @@ describe("request cancellation against the slow endpoint", () => {
     expect((error as Error).name).toBe("AbortError");
   }, 15000);
 
-  test("bhv misc 152 an already aborted per-call signal rejects without waiting", async () => {
+  test("bhv misc 152 a call whose cancel signal is already aborted rejects at once and sends nothing", async () => {
     const testApi = new TestableApi(
       new DefaultApiClient(),
       Configuration.defaultConfiguration(),
@@ -3086,7 +3086,7 @@ describe("request cancellation against the slow endpoint", () => {
     expect((error as Error).name).toBe("AbortError");
   });
 
-  test("bhv transport 083 a client-level cancellation token aborts the in-flight request with an AbortError", async () => {
+  test("bhv transport 083 a cancellation supplied at client level aborts a request that is already in flight", async () => {
     const controller = new AbortController();
     const transport = TransportOptions.builder()
       .cancellationToken(controller.signal)
@@ -3102,7 +3102,7 @@ describe("request cancellation against the slow endpoint", () => {
     expect(error).not.toBeInstanceOf(NetworkTimeoutError);
   }, 15000);
 
-  test("bhv langnode 025 either the client-level token or the per-call signal cancels the merged request", async () => {
+  test("bhv langnode 025 either the client level or the per call signal cancels the merged request", async () => {
     const clientController = new AbortController();
     const callController = new AbortController();
     const transport = TransportOptions.builder()
@@ -3119,7 +3119,7 @@ describe("request cancellation against the slow endpoint", () => {
     expect(clientController.signal.aborted).toBe(false);
   }, 15000);
 
-  test("bhv transport 086 the timeout still raises NetworkTimeoutError when no signal fires", async () => {
+  test("bhv transport 086 a request that exceeds its timeout fails with the network timeout error within the budget", async () => {
     const transport = TransportOptions.builder().timeout(300).build();
     const testApi = new TestableApi(
       new DefaultApiClient(transport),
@@ -3190,7 +3190,7 @@ describe("BaseApi error request context", () => {
     expect(client.url).toBe("http://localhost/items/7?page=2");
   });
 
-  test("bhv errors 027 the path keeps the base path of the server and drops the host", async () => {
+  test("bhv errors 027 an absolute URL in a path bypasses the client base URL", async () => {
     const client = new RecordingApiClient();
     client.statusCode = 500;
     const err = await fail(
@@ -3203,7 +3203,7 @@ describe("BaseApi error request context", () => {
     expect(err.requestPath).toBe("/v3/items");
   });
 
-  test("bhv errors 026 the rendered request line never carries the query string", async () => {
+  test("bhv errors 026 the request method and path appear on their own line and never carry the query string", async () => {
     const client = new RecordingApiClient();
     client.statusCode = 404;
     const err = await fail(client, "GET", "/items/7");
@@ -3212,14 +3212,14 @@ describe("BaseApi error request context", () => {
     expect(err.toString()).not.toContain("page=2");
   });
 
-  test("bhv misc 021 a relative base URL gives the path without the query string", async () => {
+  test("bhv misc 021 the request path an error reports keeps the base URL path prefix and drops the query", async () => {
     const client = new RecordingApiClient();
     client.statusCode = 418;
     const err = await fail(client, "PUT", "/items/7", "/api/v3");
     expect(err.requestPath).toBe("/api/v3/items/7");
   });
 
-  test("bhv errors 091 the rendered message names the request", async () => {
+  test("bhv errors 091 the rendered error message includes the method and path with path parameters substituted", async () => {
     const client = new RecordingApiClient();
     client.statusCode = 503;
     const err = await fail(client, "DELETE", "/items/7");
@@ -3254,21 +3254,21 @@ describe("BaseApi per-call request options", () => {
     );
   };
 
-  test("bhv langnode 026 without per-call options the transport defaults apply", async () => {
+  test("bhv langnode 026 without per call options the transport defaults apply", async () => {
     const client = new RecordingApiClient();
     await send(client);
     expect(client.sendOptions?.timeout).toBeUndefined();
     expect(client.sendOptions?.maxRetries).toBeUndefined();
   });
 
-  test("bhv retries 009 timeout and maxRetries reach the transport", async () => {
+  test("bhv retries 009 timeout and max Retries reach the transport", async () => {
     const client = new RecordingApiClient();
     await send(client, { timeout: 250, maxRetries: 0 });
     expect(client.sendOptions?.timeout).toBe(250);
     expect(client.sendOptions?.maxRetries).toBe(0);
   });
 
-  test("bhv options 053 per-call options take effect on that one call only", async () => {
+  test("bhv options 053 per call options such as timeout retry limit and headers take effect on that one call only", async () => {
     const client = new RecordingApiClient();
     await send(client, { timeout: 250, maxRetries: 0 });
     expect(client.sendOptions?.timeout).toBe(250);
@@ -3277,7 +3277,7 @@ describe("BaseApi per-call request options", () => {
     expect(client.sendOptions?.maxRetries).toBeUndefined();
   });
 
-  test("bhv options 055 a call without per-call options leaves the client default headers in force", async () => {
+  test("bhv options 055 a call made without per call options keeps the client timeout retry limit and headers", async () => {
     const client = new RecordingApiClient();
     const config = new Configuration({
       baseUrl: "http://localhost",
@@ -3288,7 +3288,7 @@ describe("BaseApi per-call request options", () => {
     expect(client.sendOptions?.timeout).toBeUndefined();
   });
 
-  test("bhv misc 050 per-call headers are added to the client default headers, which still apply", async () => {
+  test("bhv misc 050 per call options override the options object and unset ones fall through to its value", async () => {
     const client = new RecordingApiClient();
     const config = new Configuration({
       baseUrl: "http://localhost",
@@ -3299,7 +3299,7 @@ describe("BaseApi per-call request options", () => {
     expect(client.headers["X-Client"]).toBe("kept");
   });
 
-  test("bhv options 056 a per-call timeout of zero or less, or a negative retry count, is refused before any request is sent", async () => {
+  test("bhv options 056 a per call timeout of zero or less or a negative retry count is refused before sending", async () => {
     const client = new RecordingApiClient();
     await expect(send(client, { timeout: 0 })).rejects.toThrow(
       /Invalid timeout/,
@@ -3310,19 +3310,19 @@ describe("BaseApi per-call request options", () => {
     expect(client.url).toBe("");
   });
 
-  test("bhv options 057 a per-call timeout below one millisecond is refused", async () => {
+  test("bhv options 057 a per call timeout below one millisecond is refused", async () => {
     await expect(
       send(new RecordingApiClient(), { timeout: 0.5 }),
     ).rejects.toThrow(/Invalid timeout/);
   });
 
-  test("bhv transport 002 a null timeout reaches the transport as no timeout", async () => {
+  test("bhv transport 002 the timeout reaches the transport for this call only", async () => {
     const client = new RecordingApiClient();
     await send(client, { timeout: null });
     expect(client.sendOptions?.timeout).toBeNull();
   });
 
-  test("bhv misc 134 a timeout of zero, a negative number or NaN is refused", async () => {
+  test("bhv misc 134 a zero timeout is refused when the configuration is built with an argument error", async () => {
     for (const [timeout] of [[0], [-1], [Number.NaN]]) {
       await expect(send(new RecordingApiClient(), { timeout })).rejects.toThrow(
         /Invalid timeout/,
@@ -3330,7 +3330,7 @@ describe("BaseApi per-call request options", () => {
     }
   });
 
-  test("bhv misc 053 maxRetries of a negative, fractional or NaN value is refused", async () => {
+  test("bhv misc 053 a per call retry budget of zero is accepted and a negative or fractional budget is refused", async () => {
     for (const [maxRetries] of [[-1], [1.5], [Number.NaN]]) {
       await expect(
         send(new RecordingApiClient(), { maxRetries }),
@@ -3338,13 +3338,13 @@ describe("BaseApi per-call request options", () => {
     }
   });
 
-  test("bhv authintegration 011 the call is not sent when an option is refused", async () => {
+  test("bhv authintegration 011 has no per call authenticator on any Options object", async () => {
     const client = new RecordingApiClient();
     await expect(send(client, { maxRetries: -1 })).rejects.toThrow(TypeError);
     expect(client.url).toBe("");
   });
 
-  test("bhv operations 001 a per-call header replaces a default or operation header of the same name, whatever its case", async () => {
+  test("bhv operations 001 a per call header replaces a default header of the same name", async () => {
     const client = new RecordingApiClient();
     const config = new Configuration({
       baseUrl: "http://localhost",
@@ -3362,7 +3362,7 @@ describe("BaseApi per-call request options", () => {
     expect(client.headers["X-Op"]).toBeUndefined();
   });
 
-  test("bhv retries 005 per-call headers never replace the authentication headers", async () => {
+  test("bhv retries 005 a retry asks the authenticator for the headers again", async () => {
     const client = new RecordingApiClient();
     const testApi = new TestableApi(
       client,
@@ -3384,13 +3384,13 @@ describe("BaseApi per-call request options", () => {
     expect(client.headers["Authorization"]).toBe("Bearer real");
   });
 
-  test("bhv misc 132 per-call header names are treated as credential headers on a redirect", async () => {
+  test("bhv misc 132 a header set for a single call is treated as a credential header when a redirect is followed", async () => {
     const client = new RecordingApiClient();
     await send(client, { headers: { "X-Call-Token": "abc" } });
     expect(client.sendOptions?.credentialHeaderNames).toContain("X-Call-Token");
   });
 
-  test("bhv misc 055 a per-call header with a non-string value is refused", async () => {
+  test("bhv misc 055 an invalid per call timeout retry count or header set is refused with an argument error", async () => {
     const headers = { "X-Count": 3 } as unknown as Record<string, string>;
     await expect(send(new RecordingApiClient(), { headers })).rejects.toThrow(
       /Invalid per-call header/,
@@ -3481,7 +3481,7 @@ describe("BaseApi trace context", () => {
     );
   };
 
-  test("bhv tracing 013 an operation sends the traceparent of the span active in the caller context", async () => {
+  test("bhv tracing 013 an operation sends the traceparent of the span active in the callers context", async () => {
     const client = new CapturingApiClient();
     await tracer.startActiveSpan("caller", async (span) => {
       await callEcho(client);
@@ -3490,7 +3490,7 @@ describe("BaseApi trace context", () => {
     });
   });
 
-  test("bhv tracing 014 the span still reaches traceparent when building the headers first waits on the credentials", async () => {
+  test("bhv tracing 014 the span still reaches the traceparent when headers are built before credentials are waited on", async () => {
     const client = new CapturingApiClient();
     await tracer.startActiveSpan("caller", async (span) => {
       await callEcho(client, new SlowAuthenticator());
@@ -3499,7 +3499,7 @@ describe("BaseApi trace context", () => {
     });
   });
 
-  test("bhv tracing 015 concurrent operations each send the traceparent of their own caller span", async () => {
+  test("bhv tracing 015 concurrent operations each send the traceparent of their own callers span", async () => {
     const results = await Promise.all(
       [0, 1, 2, 3].map((index) =>
         tracer.startActiveSpan(`caller-${index}`, async (span) => {
@@ -3519,7 +3519,7 @@ describe("BaseApi trace context", () => {
     expect(new Set(results.map((result) => result.sent)).size).toBe(4);
   });
 
-  test("bhv tracing 016 an operation with no active span sends no traceparent after an earlier call had one", async () => {
+  test("bhv tracing 016 an operation called with no active span sends no traceparent even with a propagator set", async () => {
     const client = new CapturingApiClient();
     await tracer.startActiveSpan("caller", async (span) => {
       await callEcho(client);
@@ -3628,7 +3628,7 @@ describe("BaseApi call hook", () => {
       "/items/{id}",
     );
 
-  test("bhv hooks 001 without a hook a call sends the same headers and returns the same result", async () => {
+  test("bhv hooks 001 without a hook set a call sends the same headers and returns the same result as before", async () => {
     const { client, sent } = scripted({ status: 200, body: '{"n":1}' });
 
     const result = await get(
@@ -3643,7 +3643,7 @@ describe("BaseApi call hook", () => {
     expect(result.data).toEqual({ n: 1 });
   });
 
-  test("bhv hooks 002 start gets the spec operation id, the upper-case method, the url template and the url", async () => {
+  test("bhv hooks 002 start is called once per call with the operation id method and URL without its query", async () => {
     const { client } = scripted({ status: 200 });
     const { hook, seen } = recording();
 
@@ -3674,7 +3674,7 @@ describe("BaseApi call hook", () => {
     expect(seen.order).toEqual(["start", "finish"]);
   });
 
-  test("bhv hooks 003 serverAddress of every listed base URL is the host without port or brackets", async () => {
+  test("bhv hooks 003 server Address is the host without port and without the brackets of an IPv6 literal", async () => {
     for (const [baseUrl, expected] of [
       ["https://API.Example.com:8443", "api.example.com"],
       ["http://[::1]:8080", "::1"],
@@ -3689,7 +3689,7 @@ describe("BaseApi call hook", () => {
     }
   });
 
-  test("bhv hooks 004 a header the hook sets reaches the transport", async () => {
+  test("bhv hooks 004 a header the hook sets reaches the server", async () => {
     const { client, sent } = scripted({ status: 200 });
     const { hook } = recording((headers) => {
       headers["X-Hook"] = "one";
@@ -3700,7 +3700,7 @@ describe("BaseApi call hook", () => {
     expect(sent[0]!.headers["X-Hook"]).toBe("one");
   });
 
-  test("bhv hooks 005 start sees the final header set and can replace one", async () => {
+  test("bhv hooks 005 start sees the final header set and can replace one of its headers", async () => {
     const { client, sent } = scripted({ status: 200 });
     const { hook, seen } = recording((headers) => {
       headers["Authorization"] = "Bearer swapped";
@@ -3726,7 +3726,7 @@ describe("BaseApi call hook", () => {
     expect(sent[0]!.headers["Authorization"]).toBe("Bearer swapped");
   });
 
-  test("bhv hooks 011 finish gets the status, the lower-cased headers and no error on a 2xx", async () => {
+  test("bhv hooks 011 finish gets the status and lower cased response headers with no error on a 2xx", async () => {
     const { client } = scripted({
       status: 204,
       headers: { "X-Request-Id": "abc" },
@@ -3741,7 +3741,7 @@ describe("BaseApi call hook", () => {
     expect(Object.isFrozen(seen.outcomes[0]!.headers)).toBe(true);
   });
 
-  test("bhv hooks 012 finish gets the status, the headers and the same typed error the caller receives", async () => {
+  test("bhv hooks 012 finish gets the status headers and the same typed API error the caller receives", async () => {
     const { client } = scripted({ status: 404, headers: { "X-Trace": "t" } });
     const { hook, seen } = recording();
 
@@ -3754,7 +3754,7 @@ describe("BaseApi call hook", () => {
     expect(seen.outcomes[0]!.error).toBe(error);
   });
 
-  test("bhv hooks 013 finish gets status 0, null headers and the network error when no response arrived", async () => {
+  test("bhv hooks 013 finish gets status 0 null headers and the network error when no response arrived", async () => {
     const failure = new NetworkError("connection refused");
     const { client } = scripted(failure);
     const { hook, seen } = recording();
@@ -3766,7 +3766,7 @@ describe("BaseApi call hook", () => {
     ]);
   });
 
-  test("bhv hooks 014 finish gets the timeout error, never the cancellation error", async () => {
+  test("bhv hooks 014 finish gets the timeout error when the end to end budget runs out", async () => {
     const failure = new NetworkTimeoutError("timed out");
     const { client } = scripted(failure);
     const { hook, seen } = recording();
@@ -3777,7 +3777,7 @@ describe("BaseApi call hook", () => {
     expect(seen.outcomes[0]!.error).toBeInstanceOf(NetworkTimeoutError);
   });
 
-  test("bhv hooks 015 finish gets the cancellation and the call rethrows it, never as the timeout error", async () => {
+  test("bhv hooks 015 finish gets the cancellation and the call rethrows it never as the timeout error", async () => {
     const controller = new AbortController();
     const client: ApiClient = {
       sendRequest: (_method, _url, _headers, _body, options) =>
@@ -3801,7 +3801,7 @@ describe("BaseApi call hook", () => {
     expect(seen.outcomes[0]!.statusCode).toBe(0);
   });
 
-  test("bhv hooks 016 finish gets the SerializationError, with the status that arrived, when the response cannot be decoded", async () => {
+  test("bhv hooks 016 finish gets the serialization error with the status that arrived when decoding fails", async () => {
     const { client } = scripted({ status: 200, body: "not json" });
     const { hook, seen } = recording();
 
@@ -3840,7 +3840,7 @@ describe("BaseApi call hook", () => {
     expect(seen.outcomes).toEqual([{ statusCode: 0, headers: null, error }]);
   });
 
-  test("bhv hooks 018 an error thrown by start reaches the caller unchanged, nothing is sent and finish is not called", async () => {
+  test("bhv hooks 018 an error thrown by start reaches the caller unchanged with nothing sent", async () => {
     const { client, sent } = scripted({ status: 200 });
     const failure = new Error("refused by the hook");
     let finished = 0;
@@ -3861,7 +3861,7 @@ describe("BaseApi call hook", () => {
     expect(finished).toBe(0);
   });
 
-  test("bhv hooks 019 an error thrown by finish is swallowed and the caller still gets its result or its own error", async () => {
+  test("bhv hooks 019 an error thrown by finish is swallowed and the caller still gets its own result or error", async () => {
     const throwing: CallHook = {
       start: () => ({
         finish() {
@@ -3979,7 +3979,7 @@ describe("BaseApi call hook", () => {
       };
     }
 
-    test("bhv hooks 006 a header the hook sets is on every send of the call, retries and the replay after a 401 included", async () => {
+    test("bhv hooks 006 a header set by a hook is sent on every attempt of the call including retries and replays", async () => {
       const { client, requests } = playing(503, 503, 200);
       const { hook } = recording((headers) => {
         headers["X-Hook"] = "one";
@@ -4010,7 +4010,7 @@ describe("BaseApi call hook", () => {
       expect(calls.order).toEqual(["start", "finish"]);
     });
 
-    test("bhv hooks 008 a call retried by the transport calls start once and finish once", async () => {
+    test("bhv hooks 008 a call that is retried by the transport calls start once and finish once", async () => {
       const { client, requests } = playing(503, 200);
       const { hook, seen } = recording();
 
@@ -4021,7 +4021,7 @@ describe("BaseApi call hook", () => {
       expect(seen.outcomes[0]!.statusCode).toBe(200);
     });
 
-    test("bhv hooks 010 a hook on the configuration fires when the caller supplied the transport", async () => {
+    test("bhv hooks 010 a hook set on the configuration still fires when the caller supplied the transport", async () => {
       const supplied = TransportOptions.builder()
         .fetch(
           (async () =>
@@ -4040,7 +4040,7 @@ describe("BaseApi call hook", () => {
   });
 
   describe("a 401 on an OAuth2 call", () => {
-    test("bhv hooks 007 the fresh authentication headers of a replay still replace a hook header of the same name", async () => {
+    test("bhv hooks 007 fresh authentication headers of a replay replace a hook header of the same name", async () => {
       const { stub, seen, oauth } = renewing();
       const { hook } = recording((headers) => {
         headers["Authorization"] = "Bearer from-hook";
@@ -4054,7 +4054,7 @@ describe("BaseApi call hook", () => {
     });
   });
 
-  test("bhv hooks 009 the plain and the WithHttpInfo variant of an operation call the hook once each", async () => {
+  test("bhv hooks 009 the plain and the With Http Info variant of an operation call the hook once each", async () => {
     const { client } = scripted({
       status: 200,
       body: '{"id":1,"name":"x","photoUrls":[]}',
@@ -4080,7 +4080,7 @@ describe("BaseApi call hook", () => {
 });
 
 describe("BaseApi misc behaviours", () => {
-  test("bhv misc 014 a null success body for an operation that must return a body raises an ApiError", async () => {
+  test("bhv misc 014 a success response with a literal null body for an operation that must return one raises an error", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "null";
     const testApi = new TestableApi(
@@ -4102,7 +4102,7 @@ describe("BaseApi misc behaviours", () => {
     expect(error).toBeInstanceOf(ApiError);
   });
 
-  test("bhv misc 019 a request target in an error is reduced to its path", async () => {
+  test("bhv misc 019 a request target shown in an error is reduced to its path without query or fragment", async () => {
     const client = new RecordingApiClient();
     client.statusCode = 404;
     const testApi = new TestableApi(
@@ -4124,7 +4124,7 @@ describe("BaseApi misc behaviours", () => {
     expect((error as ApiError).requestPath).toBe("/v1/items/7");
   });
 
-  test("bhv misc 024 a transport failure keeps the underlying error reachable as its cause", async () => {
+  test("bhv misc 024 a transport failure keeps the underlying transport error reachable as its cause", async () => {
     const testApi = new TestableApi(
       new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
       new Configuration({ baseUrl: "http://127.0.0.1:1" }),
@@ -4145,7 +4145,7 @@ describe("BaseApi misc behaviours", () => {
     expect((error as Error).cause).toBeDefined();
   });
 
-  test("bhv misc 025 a typed call fails when the server answers with a client error status", async () => {
+  test("bhv misc 025 a typed operation call fails when the server answers with a client error status", async () => {
     const client = new CapturingApiClient();
     client.responseStatus = 404;
     client.responseBody = "{}";
@@ -4167,7 +4167,7 @@ describe("BaseApi misc behaviours", () => {
     ).rejects.toBeInstanceOf(NotFoundError);
   });
 
-  test("bhv misc 027 a transport failure without a response is a network or timeout error that keeps its cause", async () => {
+  test("bhv misc 027 a transport failure with no response becomes a timeout or network error with its cause", async () => {
     const testApi = new TestableApi(
       new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
       new Configuration({ baseUrl: "http://127.0.0.1:1" }),
@@ -4190,7 +4190,7 @@ describe("BaseApi misc behaviours", () => {
     expect((error as Error).cause).toBeDefined();
   });
 
-  test("bhv misc 029 a caller abort surfaces the caller AbortError and is never wrapped in an SDK error", async () => {
+  test("bhv misc 029 a cancellation or deadline set by the caller surfaces as the callers own error", async () => {
     const controller = new AbortController();
     const testApi = new TestableApi(
       new DefaultApiClient(),
@@ -4218,7 +4218,7 @@ describe("BaseApi misc behaviours", () => {
 });
 
 describe("BaseApi per-call credentials and context", () => {
-  it("bhv misc 064 an operation that declares no security never sends the client credential", async () => {
+  it("bhv misc 064 an operation that declares no security never sends the clients default credential", async () => {
     const client = new CapturingApiClient();
     const clientAuth = new TestAuthenticator({
       "X-Client-Auth": "client-level-token",
@@ -4244,7 +4244,7 @@ describe("BaseApi per-call credentials and context", () => {
     expect(client.capturedHeaders["X-Client-Auth"]).toBeUndefined();
   });
 
-  it("bhv misc 061 an authenticator asked during a call sees the caller context", async () => {
+  it("bhv misc 061 an authenticator that makes a request receives the callers cancellation and context values", async () => {
     const marker = new AsyncLocalStorage<string>();
     const seen: Array<string | undefined> = [];
     class ContextAuth extends TestAuthenticator {
@@ -4277,7 +4277,7 @@ describe("BaseApi per-call credentials and context", () => {
     expect(client.capturedHeaders["X-Context"]).toBe("from-context");
   });
 
-  it("bhv misc 054 per-call headers are a read-only copy that later changes to the caller map do not reach", async () => {
+  it("bhv misc 054 per call headers are a read only copy that later changes to the callers map do not reach", async () => {
     const client = new CapturingApiClient();
     const api = new TestableApi(
       client,
@@ -4305,7 +4305,7 @@ describe("BaseApi per-call credentials and context", () => {
 });
 
 describe("BaseApi body and response encoding behaviours", () => {
-  it("bhv serialization 122 a form-urlencoded body repeats the key for each array element and keeps the order of its pairs", async () => {
+  it("bhv serialization 122 a form urlencoded body repeats the key for each array element keeping the pairs order", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -4324,7 +4324,7 @@ describe("BaseApi body and response encoding behaviours", () => {
     expect(client.capturedBody).toBe("tags=a&tags=b&z=last");
   });
 
-  it("bhv serialization 125 form-urlencoded keys and values percent-encode reserved characters, and a plus sign is sent as %2B", async () => {
+  it("bhv serialization 125 form keys and values percent encode reserved characters and a literal plus sign is encoded", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -4343,7 +4343,7 @@ describe("BaseApi body and response encoding behaviours", () => {
     expect(client.capturedBody).toBe("q=a%2Bb%26c");
   });
 
-  it("bhv serialization 128 a response whose declared type is a string is returned unchanged whatever its content type", async () => {
+  it("bhv serialization 128 a response declared as bytes or string is returned unchanged whatever its content type", async () => {
     const client = new CapturingApiClient();
     client.responseBody = '{"a":1}';
     const testApi = new TestableApi(
@@ -4367,7 +4367,7 @@ describe("BaseApi body and response encoding behaviours", () => {
 });
 
 describe("BaseApi misc response behaviours", () => {
-  test("bhv misc 081 a string result under a binary content type is the decoded body, not the transport base64 text", async () => {
+  test("bhv misc 081 a string result under a binary content type is the decoded body never base64 text", async () => {
     const client = new CapturingApiClient();
     client.responseBody = Buffer.from("hello").toString("base64");
     client.responseHeaders = { "content-type": "application/pdf" };
@@ -4405,7 +4405,7 @@ describe("BaseApi misc response behaviours", () => {
     expect(result.rawBody).toBe("AQI=");
   });
 
-  test("bhv misc 218 a per-call header is sent and takes precedence over a configured header of the same name, without a duplicate key", async () => {
+  test("bhv misc 218 a per call header is sent and takes precedence over a configured header of the same name", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({
       baseUrl: "http://localhost",
@@ -4429,7 +4429,7 @@ describe("BaseApi misc response behaviours", () => {
     expect(client.capturedHeaders["X-Trace"]).toBe("per-call");
   });
 
-  test("bhv misc 220 a call returning the full response keeps the status code and decodes the body type", async () => {
+  test("bhv misc 220 a call returning the full response keeps the status code and decodes the bodys union type", async () => {
     const client = new CapturingApiClient();
     client.responseStatus = 201;
     client.responseBody = '{"id":2,"name":"b"}';
@@ -4453,7 +4453,7 @@ describe("BaseApi misc response behaviours", () => {
     expect(result.data?.name).toBe("b");
   });
 
-  test("bhv misc 222 a success response with a 201 status and an empty body returns no data, without an error", async () => {
+  test("bhv misc 222 a success response with a 201 status and an empty body returns no data without an error", async () => {
     const client = new CapturingApiClient();
     client.responseStatus = 201;
     client.responseBody = "";
@@ -4477,7 +4477,7 @@ describe("BaseApi misc response behaviours", () => {
 });
 
 describe("BaseApi misc query and status behaviours", () => {
-  test("bhv misc 239 an operation query parameter is serialized when no authenticator is configured", async () => {
+  test("bhv misc 239 an operations query parameter is serialized when no authenticator is configured", async () => {
     const client = new CapturingApiClient();
     const api = new TestableApi(
       client,
@@ -4496,7 +4496,7 @@ describe("BaseApi misc query and status behaviours", () => {
     expect(client.capturedUrl).toContain("limit=5");
   });
 
-  test("bhv misc 264 every listed error status from the server raises the SDK error carrying that status code", async () => {
+  test("bhv misc 264 each listed error status from the server raises the SDK API error with that status", async () => {
     for (const status of [400, 401, 403, 404, 409, 422, 429, 500, 502, 503]) {
       const client = new CapturingApiClient();
       client.responseStatus = status;
@@ -4522,7 +4522,7 @@ describe("BaseApi misc query and status behaviours", () => {
 });
 
 describe("BaseApi misc truncation behaviours", () => {
-  test("bhv misc 280 when the rendered message truncates a response body it states how many bytes were left out", async () => {
+  test("bhv misc 280 when a rendered message truncates a response body it states how many bytes were left out", async () => {
     const client = new CapturingApiClient();
     client.responseStatus = 500;
     client.responseBody = "x".repeat(1500);
@@ -4663,7 +4663,7 @@ describe("BaseApi binary streams", () => {
       authenticator ?? null,
     );
 
-  test("bhv streaming 008 a non-2xx streaming call raises the typed error with the status and the error body and never returns a stream", async () => {
+  test("bhv streaming 008 a non 2xx streaming call raises the typed error with the status and body never a stream", async () => {
     const client = new ScriptedStreamingClient(
       "application/json",
       Buffer.from('{"message":"gone"}'),
@@ -4710,7 +4710,7 @@ describe("BaseApi binary streams", () => {
     expect(endless.cancelled).toBe(true);
   });
 
-  test("bhv streaming 017 a streaming call sends the same user agent, request id, trace context and authentication as a buffered call", async () => {
+  test("bhv streaming 017 a streaming call sends the same User Agent request id trace and auth headers as buffered", async () => {
     const seen: Array<http.IncomingHttpHeaders> = [];
     const server = http.createServer((request, response) => {
       seen.push(request.headers);
@@ -4778,7 +4778,7 @@ describe("BaseApi binary streams", () => {
     }
   });
 
-  test("bhv streaming 018 a 401 on a streaming call authenticated by OAuth2 refreshes the token and replays once before the stream is returned", async () => {
+  test("bhv streaming 018 a 401 on a streaming call refreshes the OAuth2 token and replays once before the stream returns", async () => {
     const client = new ScriptedStreamingClient(
       "application/octet-stream",
       Buffer.from("ok"),
@@ -4807,7 +4807,7 @@ describe("BaseApi binary streams", () => {
     expect(refused.streamHeaders).toHaveLength(2);
   });
 
-  test("bhv streaming 030 a transport that does not implement the streaming method makes a stream call fail with the unsupported error that names the transport, and buffered calls on it keep working", async () => {
+  test("bhv streaming 030 a transport without a streaming method fails a stream call as unsupported buffered calls work", async () => {
     class BufferedOnlyClient implements ApiClient {
       sentUrl = "";
       async sendRequest(
@@ -4934,7 +4934,7 @@ describe("BaseApi event streams", () => {
       authenticator ?? null,
     );
 
-  test("bhv streaming 028 an operation with a streaming media type gets a stream method, and an SSE or JSON Lines only operation gets no buffered method", async () => {
+  test("bhv streaming 028 a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one", async () => {
     const names = Object.getOwnPropertyNames(StoreApi.prototype);
     for (const operation of ["exportOrders", "watchOrders", "watchNotices"]) {
       expect(names).toContain(`${operation}Stream`);
@@ -4954,7 +4954,7 @@ describe("BaseApi event streams", () => {
     await orders.close();
   });
 
-  test("bhv sse 006 an SSE request sends Accept text/event-stream, Cache-Control no-cache and identity encoding unless the caller set them", async () => {
+  test("bhv sse 006 an SSE request sends the event stream Accept header no cache and identity encoding", async () => {
     const client = new EventStreamClient("data: a\n\n", "");
     await drain(await apiFor(client).events({}));
     const sent = client.sentHeaders[0]!;
@@ -5016,7 +5016,7 @@ describe("BaseApi event streams", () => {
     expect(headerOf(client.sentHeaders[1]!, "Authorization")).toBe("Bearer t2");
   });
 
-  test("bhv sse 020 an SSE reconnect sends Last-Event-ID only when the last event id is not empty", async () => {
+  test("bhv sse 020 an SSE reconnect sends Last Event ID only when the last event id is not empty", async () => {
     const client = new EventStreamClient(
       "data: a\n\n",
       "id: 5\ndata: b\n\n",
@@ -5274,7 +5274,7 @@ describe("BaseApi paged lists", () => {
     await pages.return(undefined);
   });
 
-  test("bhv pagination 002 a token-cursor operation yields every item of every page in order and sends the next page cursor", async () => {
+  test("bhv pagination 002 a token cursor operation yields every item of every page in order sending each next cursor", async () => {
     const server = await catalogServer(3, 2);
 
     expect(await names(petApi(server).listPetCatalogPages())).toEqual([
@@ -5301,7 +5301,7 @@ describe("BaseApi paged lists", () => {
     await items.return(undefined);
   });
 
-  test("bhv pagination 004 an offset-and-limit operation advances the offset by the items received and ends on an empty page", async () => {
+  test("bhv pagination 004 an offset and limit operation advances the offset by the items received and ends on an empty page", async () => {
     const server = await offsetServer();
 
     expect(await names(petApi(server).listPetOffsetsPages())).toEqual([
@@ -5315,7 +5315,7 @@ describe("BaseApi paged lists", () => {
     expect(paramsSeen(server, "offset")).toEqual([undefined, "2", "4", "5"]);
   });
 
-  test("bhv pagination 005 a page-number operation starts at the supplied page and increments it", async () => {
+  test("bhv pagination 005 a page number operation starts at the supplied page and increments it", async () => {
     const server = await pageNumberServer();
 
     expect(await names(petApi(server).listPetPageNumbersPages())).toEqual([
@@ -5329,7 +5329,7 @@ describe("BaseApi paged lists", () => {
     expect(paramsSeen(server, "page")).toEqual([undefined, "2", "3", "4"]);
   });
 
-  test("bhv pagination 006 an id-cursor operation ends when has_more is false", async () => {
+  test("bhv pagination 006 an id cursor operation ends when has more is false", async () => {
     const server = await afterServer();
 
     expect(await names(petApi(server).listPetsAfterPages())).toEqual([
@@ -5348,7 +5348,7 @@ describe("BaseApi paged lists", () => {
     expect(server.seen).toHaveLength(3);
   });
 
-  test("bhv pagination 007 a Link-header operation follows rel=next and ends when it is absent", async () => {
+  test("bhv pagination 007 a Link header operation follows rel next and ends when it is absent", async () => {
     const server = await sameOriginFeed(3);
 
     expect(await names(petApi(server).listPetFeedPages())).toEqual([
@@ -5387,7 +5387,7 @@ describe("BaseApi paged lists", () => {
     expect(origin.seen).toHaveLength(1);
   });
 
-  test("bhv pagination 009 an empty page with a next cursor continues and an absent, null or empty cursor ends", async () => {
+  test("bhv pagination 009 an empty page with a next cursor continues and an absent null or empty cursor ends iteration", async () => {
     for (const end of ["", ',"next_cursor":null', ',"next_cursor":""']) {
       const server = await start((request) =>
         replyOk(
@@ -5404,7 +5404,7 @@ describe("BaseApi paged lists", () => {
     }
   });
 
-  test("bhv pagination 010 pages yields one page per response with its items, status, headers, decoded body and next cursor", async () => {
+  test("bhv pagination 010 pages yield one page per response with its items status headers body and next cursor", async () => {
     const server = await start((request) => {
       const page = pageOf(request);
       return replyOk(catalogBody(page, 2, 2), { "X-Page": String(page) });
@@ -5451,7 +5451,7 @@ describe("BaseApi paged lists", () => {
     ).toEqual(["p1-0", "p2-0"]);
   });
 
-  test("bhv pagination 013 every other parameter, including the page size, is repeated unchanged on each page request", async () => {
+  test("bhv pagination 013 every other parameter including the page size is repeated unchanged on each page request", async () => {
     const server = await catalogServer(3, 1);
 
     await names(
@@ -5469,7 +5469,7 @@ describe("BaseApi paged lists", () => {
     expect(paramsSeen(server, "cursor")).toEqual([undefined, "c1", "c2"]);
   });
 
-  test("bhv pagination 014 a cursor equal to the one just sent raises a PaginationError instead of looping", async () => {
+  test("bhv pagination 014 a repeated cursor or an offset that does not advance raises a pagination error not a loop", async () => {
     const server = await start((_request, number) =>
       replyOk(`{"items":[${petJson(`p${number}`)}],"next_cursor":"c1"}`),
     );
@@ -5485,7 +5485,7 @@ describe("BaseApi paged lists", () => {
     expect((await items.next()).done).toBe(true);
   });
 
-  test("bhv pagination 015 an error on a later page is raised after the earlier pages items were delivered and ends iteration", async () => {
+  test("bhv pagination 015 an error on a later page is raised after the earlier items are delivered and ends iteration", async () => {
     const server = await start((request) =>
       request.query["cursor"] === undefined
         ? replyOk(catalogBody(0, 2, 3))
@@ -5518,7 +5518,7 @@ describe("BaseApi paged lists", () => {
     expect(paramsSeen(server, "cursor")).toEqual([undefined, "c1", "c1"]);
   });
 
-  test("bhv pagination 017 the per-call timeout, headers and retry count apply to each page request", async () => {
+  test("bhv pagination 017 the per call timeout headers and retry count apply to each page request", async () => {
     const flaky = await start((request, number) =>
       number % 2 === 1
         ? replyStatus(503)
@@ -5573,7 +5573,7 @@ describe("BaseApi paged lists", () => {
     ).toBe("undefined");
   });
 
-  test("bhv pagination 019 cancelling mid-iteration aborts the in-flight page request and is not reported as a timeout", async () => {
+  test("bhv pagination 019 cancelling mid iteration aborts the in flight page request and is not a timeout", async () => {
     const server = await start((request) =>
       request.query["cursor"] === undefined
         ? replyOk(catalogBody(0, 1, 2))
@@ -5621,7 +5621,7 @@ describe("BaseApi paged lists", () => {
     ]);
   });
 
-  test("bhv pagination 021 a page that does not decode on a later page fails with the serialization error after the earlier items were delivered", async () => {
+  test("bhv pagination 021 a page that does not decode fails with a serialization error after the earlier items", async () => {
     const server = await start((_request, number) =>
       number === 1
         ? replyOk(catalogBody(0, 1, 2))
@@ -5650,7 +5650,7 @@ describe("BaseApi paged lists", () => {
     ).toEqual(["Bearer token-1", "Bearer token-2", "Bearer token-3"]);
   });
 
-  test("bhv pagination 023 an error from a Link-driven page request carries the path without the query", async () => {
+  test("bhv pagination 023 an error from a Link driven page request carries the path without the query", async () => {
     const server = await start((request) =>
       request.query["page"] !== undefined
         ? { status: 500, body: "{}", headers: {}, delayMs: 0 }
@@ -5674,7 +5674,7 @@ describe("BaseApi paged lists", () => {
       .filter((name) => name.endsWith("Pages"))
       .sort();
 
-  test("bhv pagination 024 an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method", async () => {
+  test("bhv pagination 024 an operation with ambiguous cursors several arrays or a non GET method gets no paged method", async () => {
     const api = petApi(await catalogServer(1, 1));
 
     expect(pagedMethods(api)).toEqual([
@@ -5690,7 +5690,7 @@ describe("BaseApi paged lists", () => {
     expect(typeof api.listPetMatches).toBe("function");
   });
 
-  test("bhv pagination 025 a paged method has the same parameters in the same order as the base method and the base method is unchanged", async () => {
+  test("bhv pagination 025 a paged method has the same parameters in the same order as the base method", async () => {
     const server = await catalogServer(1, 1);
     const api = petApi(server);
 
@@ -5705,7 +5705,7 @@ describe("BaseApi paged lists", () => {
     expect(await api.listPetCatalog()).toBeInstanceOf(PetCatalogPage);
   });
 
-  test("bhv pagination 026 the generator option overrides inference and can switch an operation or the whole feature off", async () => {
+  test("bhv pagination 026 the generator option overrides inference and can switch an operation or the feature off", async () => {
     const api = petApi(await catalogServer(1, 1));
     const names = Object.getOwnPropertyNames(Object.getPrototypeOf(api));
 
@@ -5731,7 +5731,7 @@ describe("BaseApi paged lists", () => {
     expect(server.seen[0]!.query["limit"]).toBe("1");
   });
 
-  test("bhv pagination 028 the cursor for the next page is taken from the accepted response, never from a retried attempt", async () => {
+  test("bhv pagination 028 the next pages cursor comes from the accepted response never from a retried attempt", async () => {
     const server = await start((request, number) =>
       number === 1
         ? {
@@ -5786,7 +5786,7 @@ describe("BaseApi paged lists", () => {
     expect(elsewhere.seen).toHaveLength(0);
   });
 
-  test("bhv pagination 030 a vendor extension on an operation is read as a hint, and the override option wins over it", async () => {
+  test("bhv pagination 030 a vendor extension on an operation is read as a hint and the override option wins over it", async () => {
     const api = petApi(await catalogServer(1, 1));
 
     expect(Object.getOwnPropertyNames(Object.getPrototypeOf(api))).toContain(
@@ -5794,7 +5794,7 @@ describe("BaseApi paged lists", () => {
     );
   });
 
-  test("bhv pagination 031 the repeated-cursor failure is a PaginationError and is not a network error or an API error", async () => {
+  test("bhv pagination 031 a repeated cursor failure is a pagination error and is not a network error or an API error", async () => {
     expect(Object.getPrototypeOf(PaginationError.prototype)).toBe(
       OpenAPIError.prototype,
     );
@@ -5872,7 +5872,7 @@ describe("BaseApi constraint validation", () => {
     return { error, sends: transport.sends() };
   };
 
-  test("bhv models 706 constraint validation is off by default and an invalid body is sent unchanged", async () => {
+  test("bhv models 706 constraint validation is off by default so a body breaking a keyword is sent unchanged", async () => {
     const transport = countingClient();
 
     await new StoreApi(

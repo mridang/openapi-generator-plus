@@ -149,7 +149,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 002 a 2xx sets the request attributes and the status and leaves the span status unset',
+      'bhv telemetry 002 a 2xx response sets the method URL template server address and status code span unset',
       () async {
         final setup = _Setup();
 
@@ -169,7 +169,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 003 a 4xx or 5xx sets error.type to the status code and marks the span as an error',
+      'bhv telemetry 003 a 4xx or 5xx response sets the error type to the status code and marks the span as an error',
       () async {
         final setup = _Setup(status: 404);
 
@@ -183,7 +183,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 004 error.type is timeout, network_error, serialization_error or _OTHER by the error',
+      'bhv telemetry 004 the error type is timeout network error serialization error cancelled or OTHER as matched',
       () {
         final setup = _Setup();
         final errors = <Object, String>{
@@ -206,24 +206,27 @@ void main() {
       },
     );
 
-    test('bhv telemetry 005 a call with no response sets no status code', () {
-      final setup = _Setup();
+    test(
+      'bhv telemetry 005 a call with no response sets no status code on the span',
+      () {
+        final setup = _Setup();
 
-      setup.finishWith(
-        CallOutcome(
-          statusCode: 0,
-          headers: null,
-          error: const NetworkException(message: 'refused'),
-        ),
-      );
+        setup.finishWith(
+          CallOutcome(
+            statusCode: 0,
+            headers: null,
+            error: const NetworkException(message: 'refused'),
+          ),
+        );
 
-      final span = setup.exporter.spans.single;
-      expect(span.attributes.get('http.response.status_code'), isNull);
-      expect(span.status.code, equals(otel.StatusCode.error));
-    });
+        final span = setup.exporter.spans.single;
+        expect(span.attributes.get('http.response.status_code'), isNull);
+        expect(span.status.code, equals(otel.StatusCode.error));
+      },
+    );
 
     test(
-      'bhv telemetry 006 the span is a child of the active span and the traceparent sent names the client span',
+      'bhv telemetry 006 the span is a child of the callers active span and the traceparent names it as parent',
       () async {
         final setup = _Setup();
         final parent = setup.tracer.startSpan('caller');
@@ -271,7 +274,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 008 the request count is recorded once per call with the attributes of the span',
+      'bhv telemetry 008 the request count is incremented once per call with the same attributes as the span',
       () async {
         final setup = _Setup();
 
@@ -302,7 +305,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 009 the duration is recorded once per call in seconds with the attributes of the span',
+      'bhv telemetry 009 the duration histogram records one value in seconds per call with the spans attributes',
       () async {
         final setup = _Setup();
 
@@ -319,7 +322,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 010 the instrumentation scope is named after the package and carries the version',
+      'bhv telemetry 010 the instrumentation scope is named after the published package and carries the SDK version',
       () async {
         final setup = _Setup();
 
@@ -332,7 +335,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 011 a provider handed to the recipe is used instead of the global one',
+      'bhv telemetry 011 a provider handed to the adapter is used instead of the global one',
       () async {
         final setup = _Setup();
 
@@ -346,7 +349,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 012 with no provider configured the recipe does nothing and the call is unchanged',
+      'bhv telemetry 012 with no provider configured the adapter does nothing and the call is unchanged',
       () async {
         final sent = <Map<String, String>>[];
         final api = _Api(
@@ -370,7 +373,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 013 the span ends exactly once, also when the call throws',
+      'bhv telemetry 013 the span ends exactly once also when the call throws',
       () async {
         final setup = _Setup(status: 500, maxRetries: 0);
 
@@ -385,7 +388,7 @@ void main() {
     );
 
     test(
-      'bhv telemetry 014 no attribute carries a query string, a header value or a credential',
+      'bhv telemetry 014 no attribute carries a query string a header value or a credential',
       () async {
         final setup = _Setup();
 

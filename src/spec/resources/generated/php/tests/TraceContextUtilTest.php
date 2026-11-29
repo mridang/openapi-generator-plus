@@ -33,31 +33,31 @@ test('bhv tracing 003 empty headers do not cause exception', function (): void {
 /**
  * Test that injectTraceContext does not inject traceparent when OTel is not installed.
  */
-test('bhv tracing 001 does not inject traceparent without o tel', function (): void {
+test('bhv tracing 001 does not inject traceparent without OTel', function (): void {
     $headers = [];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers)->not->toHaveKey('traceparent');
 });
 
-test('bhv tracing 002 does not inject tracestate without o tel', function (): void {
+test('bhv tracing 002 does not inject tracestate without OTel', function (): void {
     $headers = [];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers)->not->toHaveKey('tracestate');
 });
 
-test('bhv tracing 010 the Authorization header is preserved on the traced request', function (): void {
+test('bhv tracing 010 preserves Authorization header', function (): void {
     $headers = ['Authorization' => 'Bearer token123'];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers['Authorization'])->toEqual('Bearer token123');
 });
 
-test('bhv tracing 011 preserves content type header', function (): void {
+test('bhv tracing 011 preserves Content Type header', function (): void {
     $headers = ['Content-Type' => 'application/json'];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers['Content-Type'])->toEqual('application/json');
 });
 
-test('bhv tracing 012 preserves x request id header', function (): void {
+test('bhv tracing 012 preserves X Request ID header', function (): void {
     $headers = ['X-Request-ID' => 'req-12345'];
     TraceContextUtil::injectTraceContext($headers);
     expect($headers['X-Request-ID'])->toEqual('req-12345');
@@ -178,7 +178,7 @@ test('bhv tracing 004 formats trace flags correctly on the active span', functio
     });
 });
 
-test('bhv misc 002 a trace propagator the caller registers is the one used and headers already present are kept', function (): void {
+test('bhv misc 002 a trace propagator the caller registers injects trace context and keeps existing headers', function (): void {
     $propagator = new class implements TextMapPropagatorInterface {
         /** @param mixed $carrier */
         public function inject(&$carrier, ?PropagationSetterInterface $setter = null, ?ContextInterface $context = null): void

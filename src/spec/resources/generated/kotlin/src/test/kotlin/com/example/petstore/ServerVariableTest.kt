@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test
 
 class ServerVariableTest {
     @Test
-    @DisplayName("bhvServers017 exposes the default value, description and enum values")
+    @DisplayName("bhvServers017 exposes the default value description and enum values")
     fun exposesFields() {
         val variable = ServerVariable("v3", "API version", listOf("v2", "v3"))
         assertEquals("v3", variable.defaultValue)
@@ -44,7 +44,7 @@ class ServerVariableTest {
     }
 
     @Test
-    @DisplayName("bhvServers027 value equality holds for identical variables")
+    @DisplayName("bhvServers027 two server variables built with the same default description and allowed values are equal")
     fun valueEquality() {
         val a = ServerVariable("v3", null, listOf("v2", "v3"))
         val b = ServerVariable("v3", null, listOf("v2", "v3"))
@@ -53,8 +53,8 @@ class ServerVariableTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin047 the default value substitutes when no override is supplied")
-    fun bhvLangkotlin047DefaultValueDrivesSubstitution() {
+    @DisplayName("bhvLangkotlin047 a variable default value drives the substituted server URL")
+    fun bhvLangkotlin047AVariableDefaultValueDrivesTheSubstitutedServerURL() {
         val server =
             ServerConfiguration(
                 "https://example.com/{version}",
@@ -65,7 +65,7 @@ class ServerVariableTest {
     }
 
     @Test
-    @DisplayName("bhvServers018 enumValues are exposed for validation")
+    @DisplayName("bhvServers018 enum Values are exposed for validation")
     fun enumValuesAreExposedForValidation() {
         val variable = ServerVariable("prod", "deployment environment", listOf("prod", "staging"))
         assertEquals(listOf("prod", "staging"), variable.enumValues)

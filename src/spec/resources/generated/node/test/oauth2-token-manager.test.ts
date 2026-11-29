@@ -79,7 +79,7 @@ describe("OAuth2TokenManager", () => {
     expect(token).toBe("my-access-token");
   });
 
-  test("bhvMisc172 a token request is sent once and not retried when the server answers 503", async () => {
+  test("bhvMisc172 a token endpoint request is sent once and not retried even when the server answers 503", async () => {
     mockClient.responseStatus = 503;
     mockClient.responseBody = "{}";
 
@@ -93,7 +93,7 @@ describe("OAuth2TokenManager", () => {
     expect(mockClient.callCount).toBe(1);
   });
 
-  test("bhvMisc185 stopping the token manager twice is a no-op and a later token request fails with a fixed ApiError", async () => {
+  test("bhvMisc185 stopping a token manager twice is a no op and a later token request fails with a typed error", async () => {
     tokenManager.stop();
     tokenManager.stop();
 
@@ -110,7 +110,7 @@ describe("OAuth2TokenManager", () => {
     expect(mockClient.callCount).toBe(0);
   });
 
-  test("bhv authoauthtwotokenmgr 028 the refresh token from the token response is stored", async () => {
+  test("bhv authoauthtwotokenmgr 028 stores refresh token", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "access-123",
       refresh_token: "refresh-456",
@@ -179,7 +179,7 @@ describe("OAuth2TokenManager", () => {
     expect(token).toBe("token-2");
   });
 
-  test("bhv authoauthtwotokenmgr 026 setAccessToken bypasses endpoint", async () => {
+  test("bhv authoauthtwotokenmgr 026 set access token bypasses endpoint", async () => {
     tokenManager.setAccessToken("manual-token");
 
     const token = await tokenManager.getAccessToken(
@@ -193,7 +193,7 @@ describe("OAuth2TokenManager", () => {
     expect(mockClient.callCount).toBe(0);
   });
 
-  test("bhv authoauthtwotokenmgr 030 throws when no ApiClient injected", async () => {
+  test("bhv authoauthtwotokenmgr 030 throws when no api client injected", async () => {
     // A wrong call order is a programming error: the invalid-state built-in
     // Error, not an SDK error.
     const manager = new OAuth2TokenManager();
@@ -207,7 +207,7 @@ describe("OAuth2TokenManager", () => {
     expect(error).not.toBeInstanceOf(OpenAPIError);
   });
 
-  test("bhv authoauthtwotokenmgr 018 invalidateAccessToken forces refetch", async () => {
+  test("bhv authoauthtwotokenmgr 018 invalidate access token forces refetch", async () => {
     // After invalidate the cached token must be discarded so the next call
     // performs a fresh network round-trip.
     let n = 0;
@@ -243,7 +243,7 @@ describe("OAuth2TokenManager", () => {
     expect(n).toBe(2);
   });
 
-  test("bhv authoauthtwotokenmgr 017 a non-string refresh_token keeps the cached one on a refresh", async () => {
+  test("bhv authoauthtwotokenmgr 017 ignores non string refresh token", async () => {
     let n = 0;
     const stepClient: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -282,7 +282,7 @@ describe("OAuth2TokenManager", () => {
     expect(manager.getRefreshToken()).toBe("old_refresh");
   });
 
-  test("bhv authoauthtwotokenmgr 024 refresh_token empty string preserves existing", async () => {
+  test("bhv authoauthtwotokenmgr 024 refresh token empty string preserves existing", async () => {
     // Gap A3 (RFC 6749 §6): an empty refresh_token in a refresh response
     // MUST NOT clobber the cached refresh_token.
     let n = 0;
@@ -328,7 +328,7 @@ describe("OAuth2TokenManager", () => {
     expect(manager.getRefreshToken()).toBe("old_refresh");
   });
 
-  test("bhv authoauthtwotokenmgr 009 expires_in as JSON string is accepted", async () => {
+  test("bhv authoauthtwotokenmgr 009 expires in as json string is accepted", async () => {
     // D1: RFC 6749 §5.1 — providers like Salesforce send expires_in as a
     // quoted string. The manager must accept it and cache the token; a
     // second call within the buffer window must serve from cache.
@@ -355,7 +355,7 @@ describe("OAuth2TokenManager", () => {
     expect(mockClient.callCount).toBe(1);
   });
 
-  test("bhv authoauthtwotokenmgr 008 expires_in as float is floored", async () => {
+  test("bhv authoauthtwotokenmgr 008 expires in as float is floored", async () => {
     // D1: some providers send expires_in as a JSON float (e.g. 3600.5).
     // The manager must floor it and cache the token.
     mockClient.responseBody = JSON.stringify({
@@ -381,7 +381,7 @@ describe("OAuth2TokenManager", () => {
     expect(mockClient.callCount).toBe(1);
   });
 
-  test("bhv authoauthtwotokenmgr 011 expires_in negative skips caching", async () => {
+  test("bhv authoauthtwotokenmgr 011 expires in negative skips caching", async () => {
     // D1: a negative expires_in (e.g. -1) must mark the token as
     // immediately stale so the very next call refetches.
     let n = 0;
@@ -423,7 +423,7 @@ describe("OAuth2TokenManager", () => {
     expect(n).toBe(2);
   });
 
-  test("bhv auth 056 an expires_in that is not a plain decimal number marks the token stale, and a padded decimal is honoured", async () => {
+  test("bhv auth 056 an expires in value is honoured only as a decimal number otherwise the token is stale", async () => {
     const grant = { grant_type: "client_credentials" };
     mockClient.responseBody = JSON.stringify({
       access_token: "at",
@@ -445,7 +445,7 @@ describe("OAuth2TokenManager", () => {
     expect(mockClient.callCount).toBe(1);
   });
 
-  test("bhv auth 057 a refresh that is rejected, unreachable or malformed falls back to the original grant", async () => {
+  test("bhv auth 057 a rejected unreachable or malformed refresh falls back to the original grant", async () => {
     const replies: ApiHttpResponse[] = [
       {
         statusCode: 200,
@@ -528,7 +528,7 @@ describe("OAuth2TokenManager", () => {
     );
   });
 
-  test("bhv auth 054 a non-success token response surfaces as OAuth2ServerError naming the status and the body", async () => {
+  test("bhv auth 054 a non success token response surfaces as an OAuth2 server error with status and body", async () => {
     mockClient.responseStatus = 500;
     mockClient.responseBody = "upstream exploded";
 
@@ -569,7 +569,7 @@ describe("OAuth2TokenManager", () => {
     ).rejects.toBeInstanceOf(OAuth2ServerError);
   });
 
-  test("bhv authoauthtwotokenmgr 001 a 2xx token response that is not JSON throws OAuth2TokenError", async () => {
+  test("bhv authoauthtwotokenmgr 001 a 2xx token response that is not JSON raises OAuth2 Token Error", async () => {
     mockClient.responseStatus = 200;
     mockClient.responseBody = "<html>not json</html>";
 
@@ -581,7 +581,7 @@ describe("OAuth2TokenManager", () => {
     expect((error as Error).constructor).toBe(OAuth2TokenError);
   });
 
-  test("bhv authoauthtwotokenmgr 041 a non-JSON 2xx token body is not echoed into the error message", async () => {
+  test("bhv authoauthtwotokenmgr 041 a 2xx token response that is not a JSON object is refused and its body is not echoed", async () => {
     mockClient.responseStatus = 200;
     mockClient.responseBody = "access_token=gho_SECRET123&token_type=bearer";
 
@@ -593,7 +593,7 @@ describe("OAuth2TokenManager", () => {
     expect((error as Error).message).toBe("Token response is not valid JSON");
   });
 
-  test("bhv authoauthtwotokenmgr 040 a 2xx token response that is malformed has the canonical message and no cause", async () => {
+  test("bhv authoauthtwotokenmgr 040 unusable token response has the canonical message and no cause", async () => {
     const malformed: Array<[string, string, string]> = [
       [
         "is not valid JSON",
@@ -637,7 +637,7 @@ describe("OAuth2TokenManager", () => {
     }
   });
 
-  test("bhv authoauthtwotokenmgr 012 an expires_in of zero is stale at once and refetched on the next call", async () => {
+  test("bhv authoauthtwotokenmgr 012 expires in of zero is stale at once", async () => {
     let n = 0;
     const stepClient: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -670,7 +670,7 @@ describe("OAuth2TokenManager", () => {
     expect(n).toBe(2);
   });
 
-  test("bhv authoauthtwotokenmgr 046 an expires_in that is not a plain decimal number marks the token stale", async () => {
+  test("bhv authoauthtwotokenmgr 046 an expires in string outside the plain decimal grammar leaves the token stale", async () => {
     for (const raw of ["0x10", "1e3", "3600d", "Infinity", "+3600"]) {
       let calls = 0;
       const stepClient: ApiClient = {
@@ -697,7 +697,7 @@ describe("OAuth2TokenManager", () => {
     }
   });
 
-  test("bhv authoauthtwotokenmgr 045 expires_in as a padded decimal string with a fraction and a trailing newline is accepted", async () => {
+  test("bhv authoauthtwotokenmgr 045 a padded decimal expires in string is accepted as a lifetime", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "pad-tok",
       expires_in: " 3600.5\n",
@@ -713,7 +713,7 @@ describe("OAuth2TokenManager", () => {
     expect(mockClient.callCount).toBe(1);
   });
 
-  test("bhv authoauthtwotokenmgr 042 a token server error names the status, the error code and the description", async () => {
+  test("bhv authoauthtwotokenmgr 042 a token server error names the status and any error code and description", async () => {
     mockClient.responseStatus = 400;
     mockClient.responseBody = JSON.stringify({
       error: "invalid_grant",
@@ -729,7 +729,7 @@ describe("OAuth2TokenManager", () => {
     );
   });
 
-  test("bhv errors 082 a malformed optional field is dropped and a non-string error is not taken as a code", async () => {
+  test("bhv errors 082 a token error keeps a valid error code when its optional fields are malformed", async () => {
     mockClient.responseStatus = 400;
     mockClient.responseBody = JSON.stringify({
       error: "invalid_grant",
@@ -756,7 +756,7 @@ describe("OAuth2TokenManager", () => {
     ).rejects.toMatchObject({ code: null });
   });
 
-  test("bhv authoauthtwotokenmgr 043 the token request body is serialised with the parameters in a fixed shared key order", async () => {
+  test("bhv authoauthtwotokenmgr 043 the token request body is serialised with its parameters in one fixed key order", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "order-tok",
       expires_in: 3600,
@@ -776,7 +776,7 @@ describe("OAuth2TokenManager", () => {
     );
   });
 
-  test("bhv authoauthtwotokenmgr 036 missing access_token in 2xx response throws typed OAuth2TokenError", async () => {
+  test("bhv authoauthtwotokenmgr 036 token response missing access token throws typed error", async () => {
     // A 2xx response whose body omits access_token must surface as the typed
     // OAuth2TokenError, not silently cache an empty token.
     mockClient.responseStatus = 200;
@@ -812,7 +812,7 @@ describe("OAuth2TokenManager", () => {
     });
   });
 
-  test("bhv authoauthtwotokenmgr 032 server error response parsed to typed OAuth2ServerError", async () => {
+  test("bhv authoauthtwotokenmgr 032 token endpoint error response parsed to typed error", async () => {
     // RFC 6749 §5.2: a 4xx response with a JSON error object must surface as a
     // typed OAuth2ServerError carrying code/description/uri.
     mockClient.responseStatus = 400;
@@ -877,7 +877,7 @@ describe("OAuth2TokenManager", () => {
     client_secret: "csecret",
   };
 
-  test("bhv authoauthtwotokenmgr 022 the refresh grant sends the cached refresh token and carries over the client credentials", async () => {
+  test("bhv authoauthtwotokenmgr 022 refresh grant carries the refresh token and the client credentials only", async () => {
     const { client, bodies } = scripted([
       {
         status: 200,
@@ -907,7 +907,7 @@ describe("OAuth2TokenManager", () => {
     expect(bodies).toHaveLength(2);
   });
 
-  test("bhv langnode 092 every token request is form-encoded and asks for JSON", async () => {
+  test("bhv langnode 092 the token request is form encoded and asks for JSON", async () => {
     for (const [, params] of [
       ["authorization_code", { grant_type: "authorization_code", code: "abc" }],
       ["client_credentials", { grant_type: "client_credentials" }],
@@ -933,7 +933,7 @@ describe("OAuth2TokenManager", () => {
     }
   });
 
-  test("bhv authoauthtwotokenmgr 035 the refresh grant request is form-encoded and asks for JSON", async () => {
+  test("bhv authoauthtwotokenmgr 035 token request is a form post accepting json", async () => {
     const headers: Array<Record<string, string>> = [];
     const stepClient: ApiClient = {
       async sendRequest(
@@ -972,7 +972,7 @@ describe("OAuth2TokenManager", () => {
     expect(headers[1]!["Accept"]).toBe("application/json");
   });
 
-  test("bhv authoauthtwotokenmgr 016 a rejected refresh falls back to the original grant", async () => {
+  test("bhv authoauthtwotokenmgr 016 failed refresh falls back to the original grant", async () => {
     const { client, bodies } = scripted([
       {
         status: 200,
@@ -999,7 +999,7 @@ describe("OAuth2TokenManager", () => {
     expect(Object.fromEntries(bodies[2]!)).toEqual(originalParams);
   });
 
-  test("bhv authoauthtwotokenmgr 029 the refresh grant goes to the refresh URL and the fallback to the token URL", async () => {
+  test("bhv authoauthtwotokenmgr 029 the refresh grant goes to the refresh Url", async () => {
     const { client, urls } = scripted([
       {
         status: 200,
@@ -1031,7 +1031,7 @@ describe("OAuth2TokenManager", () => {
     ]);
   });
 
-  test("bhv authoauthtwotokenmgr 023 a grant that already is a refresh grant is sent exactly once", async () => {
+  test("bhv authoauthtwotokenmgr 023 refresh grant in the params is posted exactly once", async () => {
     const { client, bodies } = scripted([
       {
         status: 200,
@@ -1059,7 +1059,7 @@ describe("OAuth2TokenManager", () => {
     expect(bodies).toHaveLength(2);
   });
 
-  test("bhv authoauthtwotokenmgr 006 exchange bypasses the cached token and the refresh grant", async () => {
+  test("bhv authoauthtwotokenmgr 006 exchange bypasses the cached token and the refresh token", async () => {
     const { client, bodies } = scripted([
       {
         status: 200,
@@ -1089,7 +1089,7 @@ describe("OAuth2TokenManager", () => {
     expect(manager.isExchanged()).toBe(true);
   });
 
-  test("bhv authoauthtwotokenmgr 015 a failed exchange restores the previous session", async () => {
+  test("bhv authoauthtwotokenmgr 015 failed exchange restores the previous session", async () => {
     const { client } = scripted([
       {
         status: 200,
@@ -1120,7 +1120,7 @@ describe("OAuth2TokenManager", () => {
     expect(manager.isExchanged()).toBe(true);
   });
 
-  test("bhv authoauthtwotokenmgr 039 a token response without expires_in is cached indefinitely", async () => {
+  test("bhv authoauthtwotokenmgr 039 token without expires in is cached indefinitely", async () => {
     mockClient.responseBody = JSON.stringify({ access_token: "forever" });
     const originalNow = Date.now;
 
@@ -1143,7 +1143,7 @@ describe("OAuth2TokenManager", () => {
     }
   });
 
-  test("bhv authoauthtwotokenmgr 003 a refresh response without expires_in clears the stale expiry", async () => {
+  test("bhv authoauthtwotokenmgr 003 a refresh response without expires in clears the stale expiry", async () => {
     const { client, bodies } = scripted([
       {
         status: 200,
@@ -1187,7 +1187,7 @@ describe("OAuth2TokenManager", () => {
     ]);
   });
 
-  test("bhv authoauthtwotokenmgr 020 a non-string refresh_token is ignored", async () => {
+  test("bhv authoauthtwotokenmgr 020 non string refresh token is ignored", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "num-ref",
       refresh_token: 12345,
@@ -1205,7 +1205,7 @@ describe("OAuth2TokenManager", () => {
     expect(tokenManager.getRefreshToken()).toBeNull();
   });
 
-  test("bhv authoauthtwotokenmgr 037 a transport failure reaches the caller unchanged", async () => {
+  test("bhv authoauthtwotokenmgr 037 token transport failure propagates network exception", async () => {
     const failure = new NetworkError("connection refused");
     const failing: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -1222,7 +1222,7 @@ describe("OAuth2TokenManager", () => {
     ).rejects.toBe(failure);
   });
 
-  test("bhv authoauthtwotokenmgr 013 expires_in short-lived token does not storm", async () => {
+  test("bhv authoauthtwotokenmgr 013 expires in short lived token does not storm", async () => {
     // Gap CM: short-lived token (expires_in < buffer) must produce exactly
     // one network call from a single getAccessToken invocation.
     mockClient.responseBody = JSON.stringify({
@@ -1241,7 +1241,7 @@ describe("OAuth2TokenManager", () => {
     expect(mockClient.callCount).toBe(1);
   });
 
-  test("bhv authoauthtwotokenmgr 010 expires_in long-lived token applies full buffer", async () => {
+  test("bhv authoauthtwotokenmgr 010 expires in long lived token applies full buffer", async () => {
     // Gap CM: long-lived token gets the full 30s buffer; second call serves
     // from cache.
     mockClient.responseBody = JSON.stringify({
@@ -1305,13 +1305,13 @@ describe("OAuth2TokenManager", () => {
     expect(n).toBe(1);
   };
 
-  test("bhv authoauthtwotokenmgr 004 a token with expires_in of 30, 60 or 90 is reused once and not refetched on every call", async () => {
+  test("bhv authoauthtwotokenmgr 004 a token with a 60 second lifetime is reused and not fetched on every call", async () => {
     for (const expiresIn of [30, 60, 90]) {
       await reusedOnce(expiresIn);
     }
   });
 
-  test("bhv authoauthtwotokenmgr 007 a token is re-fetched once less than half its lifetime remains", async () => {
+  test("bhv authoauthtwotokenmgr 007 expires in applies one margin capped at half the lifetime", async () => {
     let n = 0;
     const stepClient: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -1344,7 +1344,7 @@ describe("OAuth2TokenManager", () => {
     }
   });
 
-  test("bhv authoauthtwotokenmgr 005 an expires_in beyond one year is clamped to one year", async () => {
+  test("bhv authoauthtwotokenmgr 005 an expires in beyond one year is clamped to one year", async () => {
     let n = 0;
     const stepClient: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -1398,13 +1398,13 @@ describe("OAuth2TokenManager", () => {
     );
   };
 
-  test("bhv authoauthtwotokenmgr 038 token_type DPoP, MAC or 42 is refused without echoing it", async () => {
+  test("bhv authoauthtwotokenmgr 038 token type other than bearer is refused without echoing it", async () => {
     for (const tokenType of ["DPoP", "MAC", 42]) {
       await refusedWithoutEcho(tokenType);
     }
   });
 
-  test("bhv authoauthtwotokenmgr 002 a token response with no token_type is accepted", async () => {
+  test("bhv authoauthtwotokenmgr 002 a bearer or absent token type is accepted", async () => {
     mockClient.responseBody = JSON.stringify({ access_token: "no-type" });
 
     expect(
@@ -1414,7 +1414,7 @@ describe("OAuth2TokenManager", () => {
     ).toBe("no-type");
   });
 
-  test("bhv langnode 093 token_type is accepted in any letter case", async () => {
+  test("bhv langnode 093 a token type value is accepted", async () => {
     for (const [tokenType] of [["bearer"], ["Bearer"], ["BEARER"]]) {
       mockClient.responseBody = JSON.stringify({
         access_token: "tok",
@@ -1429,7 +1429,7 @@ describe("OAuth2TokenManager", () => {
     }
   });
 
-  test("bhv authoauthtwotokenmgr 027 coalesces concurrent refresh calls into single token request", async () => {
+  test("bhv authoauthtwotokenmgr 027 single flight refresh coalesces concurrent callers", async () => {
     let pendingResolve: ((value: ApiHttpResponse) => void) | null = null;
     let networkCalls = 0;
 
@@ -1470,7 +1470,7 @@ describe("OAuth2TokenManager", () => {
     expect(networkCalls).toBe(1);
   });
 
-  test("bhv authoauthtwotokenmgr 019 invalidateAccessToken triggers a single refetch under concurrency", async () => {
+  test("bhv authoauthtwotokenmgr 019 invalidate access token triggers single refetch under concurrency", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "first-token",
       expires_in: 3600,
@@ -1506,7 +1506,7 @@ describe("OAuth2TokenManager", () => {
    * silent "missing access_token" fall-through.
    */
   describe("redirect refusal on token endpoint", () => {
-    test("bhv authoauthtwotokenmgr 034 passes noRedirect=true to the transport on every token POST", async () => {
+    test("bhv authoauthtwotokenmgr 034 token post requests no redirect from transport", async () => {
       mockClient.responseBody = JSON.stringify({
         access_token: "tok",
         expires_in: 3600,
@@ -1552,12 +1552,12 @@ describe("OAuth2TokenManager", () => {
       }
     });
   });
-  test("bhv auth 002 invalidating the access token before any exchange raises nothing and sends no request", () => {
+  test("bhv auth 002 invalidating the token before any exchange raises nothing and sends no request", () => {
     expect(() => tokenManager.invalidateAccessToken()).not.toThrow();
     expect(mockClient.callCount).toBe(0);
   });
 
-  test("bhv auth 010 the token request never carries the transport default headers", async () => {
+  test("bhv auth 010 the token endpoint request never carries the transports default headers", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "tok",
       expires_in: 3600,
@@ -1572,7 +1572,7 @@ describe("OAuth2TokenManager", () => {
     );
   });
 
-  test("bhv auth 017 a form token body writes a space as plus and percent-encodes other reserved punctuation", async () => {
+  test("bhv auth 017 a form token request writes a space as plus and encodes other reserved punctuation", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "tok",
       expires_in: 3600,
@@ -1589,7 +1589,7 @@ describe("OAuth2TokenManager", () => {
     );
   });
 
-  test("bhv auth 026 when a refresh and the fallback grant both fail, the caller gets the fallback error with its status", async () => {
+  test("bhv auth 026 when refresh and the fallback grant both fail the caller gets the fallback grants error", async () => {
     const queued: ApiHttpResponse[] = [
       {
         statusCode: 200,
@@ -1632,7 +1632,7 @@ describe("OAuth2TokenManager", () => {
     expect((error as OAuth2ServerError).statusCode).toBe(401);
   });
 
-  test("bhv auth 027 a cancelled refresh is rethrown and the original grant is not run as a fallback", async () => {
+  test("bhv auth 027 a cancelled token refresh is rethrown and the original grant is not run as a fallback", async () => {
     let calls = 0;
     const client: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -1667,7 +1667,7 @@ describe("OAuth2TokenManager", () => {
     expect(calls).toBe(2);
   });
 
-  test("bhv auth 030 concurrent token requests share one fetch and every caller sees the same token", async () => {
+  test("bhv auth 030 token state set and read from several threads never shows a value that was not set", async () => {
     let calls = 0;
     const client: ApiClient = {
       async sendRequest(): Promise<ApiHttpResponse> {
@@ -1699,7 +1699,7 @@ describe("OAuth2TokenManager", () => {
 });
 
 describe("OAuth2TokenManager misc behaviours", () => {
-  it("bhv misc 059 a token whose lifetime is not finite is not cached", async () => {
+  it("bhv misc 059 a token whose lifetime is not a finite number is not cached so the next call fetches one", async () => {
     const client = new MockApiClient();
     client.responseBody = '{"access_token":"at","expires_in":1e400}';
     const manager = new OAuth2TokenManager();
@@ -1715,7 +1715,7 @@ describe("OAuth2TokenManager misc behaviours", () => {
     expect(client.callCount).toBe(2);
   });
 
-  it("bhv misc 069 an access token that is empty or not a string is refused naming the field", async () => {
+  it("bhv misc 069 a token response with an empty or non string access token or a non object body is refused", async () => {
     for (const body of ['{"access_token":""}', '{"access_token":7}']) {
       const client = new MockApiClient();
       client.responseBody = body;
@@ -1810,7 +1810,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     interval,
   });
 
-  test("bhv authoauthtwodevice 700 requestDeviceAuthorization posts the client id and scopes and returns the device authorization", async () => {
+  test("bhv authoauthtwodevice 700 the device authorization request posts the client id and space separated scopes", async () => {
     const sent: Sent[] = [];
     const auth = authenticator(
       [
@@ -1882,7 +1882,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     expect((refused as OAuth2ServerError).code).toBe("invalid_client");
   });
 
-  test("bhv authoauthtwodevice 702 pollForToken posts the device code grant to the token URL and keeps polling while authorization is pending", async () => {
+  test("bhv authoauthtwodevice 702 polling posts the device code grant and keeps polling while authorization is pending", async () => {
     const sent: Sent[] = [];
     const auth = authenticator([pending, pending, granted], sent);
     fakeTime(auth);
@@ -1900,7 +1900,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     });
   });
 
-  test("bhv authoauthtwodevice 703 a slow_down answer adds five seconds to the polling interval", async () => {
+  test("bhv authoauthtwodevice 703 a slow down answer adds five seconds to the polling interval", async () => {
     const auth = authenticator([
       { status: 400, body: '{"error":"slow_down"}' },
       pending,
@@ -1940,7 +1940,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     expect(sent).toHaveLength(2);
   });
 
-  test("bhv authoauthtwodevice 705 the authenticator refuses to authenticate before a token is polled and sends the bearer token after", async () => {
+  test("bhv authoauthtwodevice 705 before polling completes the authenticator refuses and afterwards sends the token", async () => {
     const auth = authenticator([granted]);
     fakeTime(auth);
 
@@ -1957,7 +1957,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     );
   });
 
-  test("bhv authoauthtwodevice 706 the DeviceAuthDeviceAuthorizationAuthenticator wrapper passes the spec device authorization URL, token URL and scopes", async () => {
+  test("bhv authoauthtwodevice 706 the generated device scheme wrapper passes the spec URLs and scopes in declared order", async () => {
     const sent: Sent[] = [];
     const auth = new DeviceAuthDeviceAuthorizationAuthenticator(
       "https://api.example.com",

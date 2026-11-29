@@ -166,7 +166,7 @@ describe("the line splitter and the JSON Lines stream", () => {
     expect(read).toEqual(["a", "b", "c"]);
   });
 
-  test("bhv streaming 004 a JSON Lines line that does not decode raises a serialization error naming its line and ends the stream", async () => {
+  test("bhv streaming 004 a JSON Lines line that does not decode raises a serialization error naming its line", async () => {
     const stream = new JsonLinesStream<number>(
       bytes("1\n2\nnope\n4\n"),
       numberOf,
@@ -205,7 +205,7 @@ describe("the line splitter and the JSON Lines stream", () => {
 });
 
 describe("the server-sent events parser and stream", () => {
-  test("bhv sse 001 an SSE stream yields the id, event, data and retry fields of each event with message as the default event", async () => {
+  test("bhv sse 001 an SSE stream yields the id event data and retry of each event with message as default", async () => {
     const events = await parse(
       "id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n",
     );
@@ -240,7 +240,7 @@ describe("the server-sent events parser and stream", () => {
     expect(events[0]!.data).toBe("one\ntwo");
   });
 
-  test("bhv sse 003 an SSE stream drops a byte order mark, accepts every line end and removes one space after the colon", async () => {
+  test("bhv sse 003 an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends", async () => {
     for (const end of ["\n", "\r", "\r\n"]) {
       const events = await parse(
         `${String.fromCharCode(0xfeff)}data: a${end}data:  b${end}${end}`,
@@ -257,7 +257,7 @@ describe("the server-sent events parser and stream", () => {
     expect(parser.lastEventId).toBe("9");
   });
 
-  test("bhv sse 005 an SSE data payload is decoded and a payload that does not decode raises a serialization error and ends the stream", async () => {
+  test("bhv sse 005 an SSE data payload that does not decode raises a serialization error and ends the stream", async () => {
     const stream = await sse<number>(
       new Script("data: 1\n\ndata: oops\n\ndata: 3\n\n"),
       fast,
@@ -270,7 +270,7 @@ describe("the server-sent events parser and stream", () => {
     expect((await stream.next()).done).toBe(true);
   });
 
-  test("bhv sse 008 an SSE reconnect waits the server retry value, else the reconnect delay doubling to a cap", () => {
+  test("bhv sse 008 an SSE reconnect waits the server retry value else a delay that doubles up to a cap", () => {
     expect(reconnectWaitMillis(3, 1000, 250, null, 0)).toBe(250);
     expect(reconnectWaitMillis(1, 1000, null, null, 0)).toBe(1000);
     expect(reconnectWaitMillis(2, 1000, null, null, 0)).toBe(2000);
@@ -304,7 +304,7 @@ describe("the server-sent events parser and stream", () => {
     expect(seen).toEqual(["a", "b", "c"]);
   });
 
-  test("bhv sse 011 an SSE stream does not reconnect after a 204, a 4xx status or a response that is not an event stream", async () => {
+  test("bhv sse 011 an SSE stream does not reconnect after a 204 a 4xx or a non event stream response", async () => {
     const none = new Script(noContent());
     expect(await dataOf(await sse(none, fast))).toEqual([]);
     expect(none.lastIds).toHaveLength(1);
@@ -341,7 +341,7 @@ describe("the server-sent events parser and stream", () => {
     expect(parser.retry).toBeNull();
   });
 
-  test("bhv sse 016 an SSE request with a body is not reconnected unless the caller turns reconnect on", async () => {
+  test("bhv sse 016 an SSE request with a body is reconnected only when reconnect is on never a single use body", async () => {
     const off = new Script("data: a\n\n", "data: b\n\n");
     expect(await dataOf(await sse(off, fast, true))).toEqual(["a"]);
     expect(off.lastIds).toHaveLength(1);
@@ -369,7 +369,7 @@ describe("the server-sent events parser and stream", () => {
     expect(onceBody.lastIds).toHaveLength(1);
   });
 
-  test("bhv sse 017 an SSE event with an id and no data is not dispatched but updates the last event id and a reconnect resumes from it", async () => {
+  test("bhv sse 017 an SSE event with an id and no data is not dispatched but updates the last event id", async () => {
     const script = new Script(
       "data: a\nid: 1\n\nid: 2\n\n",
       "data: b\nid: 3\n\n",
@@ -400,7 +400,7 @@ describe("the server-sent events parser and stream", () => {
     expect(await dataOf(stream)).toEqual(["a"]);
   });
 
-  test("bhv sse 022 an SSE event named error raises the API error with the status and data and any other name is an item", async () => {
+  test("bhv sse 022 an SSE error event raises the API error with the status and data and is not reconnected", async () => {
     const script = new Script(
       'event: update\ndata: fine\n\nevent: error\ndata: {"why":"bad"}\n\n',
       "data: again\n\n",

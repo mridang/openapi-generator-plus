@@ -17,7 +17,7 @@ public class ServerConfigurationTest
     private static readonly string[] ExpectedHostileValues = ["o'neil", "a&b"];
 
     [Fact]
-    public void BhvMisc278AServerUrlTemplateWithNoOverridesResolvesToTheDefaultOfEachVariable()
+    public void BhvMisc278ATemplatedServerURLResolvesFromEachVariablesDefaultWhenNoOverridesAreGiven()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -33,7 +33,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers010GetUrlSubstitutesDefaultValues()
+    public void BhvServers010SubstitutesVariablesWithTheirDefaultValues()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -49,7 +49,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers009GetUrlAppliesOverrides()
+    public void BhvServers009ResolvesUrlTemplateUsingDefaultVariableValues()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -69,7 +69,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers001GetUrlOverridesFallBackToDefaultForUnspecifiedVariables()
+    public void BhvServers001APartialOverrideKeepsTheOtherVariablesDefaults()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -87,7 +87,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers008GetUrlRejectsValueOutsideEnum()
+    public void BhvServers008RejectsOverrideValueOutsideTheVariableEnum()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -108,7 +108,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers501AServerKeepsItsNameAndAServerWithoutOneHasNone()
+    public void BhvServers501AServerKeepsTheNameItWasBuiltWithAndAServerBuiltWithoutANameHasNone()
     {
         var named = new ServerConfiguration("https://api.example.com", null, null, "primary");
         var unnamed = new ServerConfiguration("https://api.example.com");
@@ -118,7 +118,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers502AnUnknownServerNameIsRejectedWithTheKnownNames()
+    public void BhvServers502LookingUpAServerByANameThatNoServerHasFailsListingTheKnownNames()
     {
         var ex = Assert.Throws<ArgumentException>(() => Servers.ByName("missing"));
 
@@ -126,7 +126,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers012GetUrlRejectionMessageNamesTheValueTheVariableAndTheAllowedValues()
+    public void BhvServers012TheRejectionNamesTheValueTheVariableAndTheAllowedValues()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -148,7 +148,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers004GetUrlRejectsADefaultOutsideTheEnum()
+    public void BhvServers004DefaultValueOutsideTheEnumIsRejected()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -169,7 +169,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers003GetUrlAcceptsAnOverrideThatIsInTheVariableEnum()
+    public void BhvServers003AcceptsAnOverrideValueThatIsInTheVariableEnum()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -187,7 +187,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers014GetUrlAcceptsAnyOverrideWhenVariableHasNoEnum()
+    public void BhvServers014VariableWithoutAnEnumAcceptsAnyOverride()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -202,7 +202,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers011GetUrlLeavesATemplateWithoutVariablesUnchanged()
+    public void BhvServers011TemplateWithoutVariablesIsReturnedUnchanged()
     {
         var server = new ServerConfiguration(
             "https://api.example.com/v1",
@@ -218,7 +218,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc297GetUrlReplacesEveryVariableWhenSeveralArePresent()
+    public void BhvMisc297ServerURLTemplateVariablesAreReplacedWithTheSuppliedValuesWhenTheURLIsBuilt()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com:{port}/{version}",
@@ -244,7 +244,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc258AVariableWithNoOverrideUsesItsDefaultInTheUrl()
+    public void BhvMisc258WhenNoOverrideIsSuppliedForAVariableItsDefaultValueIsUsedInTheURL()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/{path}",
@@ -260,7 +260,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc259APlaceholderWithNoDeclaredVariableStaysInTheUrlAsWritten()
+    public void BhvMisc259APlaceholderWithNoDeclaredVariableStaysInTheURLExactlyAsWritten()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/{unknown}",
@@ -275,7 +275,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc260ANullOverrideForAnEnumVariableIsRejectedNotSubstituted()
+    public void BhvMisc260PassingNilForAnEnumVariableIsRejectedWithAnErrorInsteadOfBeingSubstituted()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -292,7 +292,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc261ABackslashSequenceInAValueIsInsertedLiterally()
+    public void BhvMisc261AValueContainingBackslashSequencesIsInsertedIntoTheURLExactlyAsGiven()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -307,7 +307,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers002GetUrlSubstitutesARepeatedVariableEverywhere()
+    public void BhvServers002AVariableRepeatedInTheTemplateIsReplacedEverywhere()
     {
         var server = new ServerConfiguration(
             "https://{region}.example.com/{region}/api",
@@ -325,7 +325,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers005GetUrlDoesNotExpandAPlaceholderThatASubstitutedValueIntroduces()
+    public void BhvServers005DoesNotExpandAPlaceholderThatASubstitutedValueIntroduces()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/{version}",
@@ -341,7 +341,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers007GetUrlLeavesAnUnknownPlaceholderAndUnbalancedBraceAsWritten()
+    public void BhvServers007LeavesAnUnknownPlaceholderInTheTemplateUntouched()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/{other}/{",
@@ -353,7 +353,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers025ServerConfigurationCopiesTheCallersVariablesAtConstruction()
+    public void BhvServers025ChangingTheVariablesMapAServerConfigurationWasBuiltFromDoesNotChangeIt()
     {
         var variables = new Dictionary<string, ServerVariable>
         {
@@ -369,7 +369,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc257GetUrlAcceptsAnyValueWhenEnumIsEmpty()
+    public void BhvMisc257AVariableDeclaredWithAnEmptyEnumAcceptsAnyValueAndTheURLUsesIt()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -383,7 +383,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers020RejectsAServerVariableValueOutsideItsEnum()
+    public void BhvServers020APerOperationServerVariableValueOutsideItsEnumIsRejected()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -400,7 +400,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers021ResolvesSpecialCharactersInDefaultAndEnumValuesRaw()
+    public void BhvServers021AServerURLWithSpecialCharactersInItsDefaultsAndEnumValuesResolvesThemRaw()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api",
@@ -419,7 +419,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers023ReplacementPatternsInAValueAreSubstitutedLiterally()
+    public void BhvServers023AServerVariableValueContainingReplacementPatternsIsSubstitutedLiterally()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -434,7 +434,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvLangcsharp070GetUrlNullOverridesThrows()
+    public void BhvLangcsharp070NullServerVariableOverridesAreRefusedWhenTheUrlIsBuilt()
     {
         var server = new ServerConfiguration(
             "https://api.example.com",
@@ -446,7 +446,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers013ThirdGeneratedServerKeepsItsHostileTextVerbatim()
+    public void BhvServers013TheThirdGlobalServerKeepsItsHostileTextUnchanged()
     {
         ServerConfiguration server = Servers.All[2];
 
@@ -464,7 +464,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers006ExposesRawTemplateAndDescription()
+    public void BhvServers006ExposesTheRawTemplateAndDescription()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",
@@ -482,7 +482,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers028GeneratedServersAndTheirVariablesCannotBeChanged()
+    public void BhvServers028TheGeneratedServerListAndItsVariablesCannotBeChangedAfterCreation()
     {
         var servers = Assert.IsAssignableFrom<IList<ServerConfiguration>>(Servers.All);
         Assert.Throws<NotSupportedException>(() => servers.Add(Servers.All[0]));
@@ -505,7 +505,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc139ACollectionPassedInIsCopiedAndTheConfigurationCannotChangeIt()
+    public void BhvMisc139ACollectionPassedIntoAModelIsCopiedSoLaterSourceChangesDoNotReachIt()
     {
         var source = new Dictionary<string, ServerVariable>
         {
@@ -521,7 +521,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc154TheVariablesMapReturnedByTheAccessorCannotBeEdited()
+    public void BhvMisc154EditingTheVariablesMapFromAServerConfigurationDoesNotChangeTheConfiguration()
     {
         var server = new ServerConfiguration(
             "https://{region}.example.com",
@@ -539,7 +539,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc155AnUnsetEnumVariableWhoseDefaultIsNotAllowedIsRefusedNamingIt()
+    public void BhvMisc155AServerURLWithAnUnsetEnumVariableIsRefusedNamingTheVariableAndItsValues()
     {
         var server = new ServerConfiguration(
             "https://{region}.example.com",
@@ -555,7 +555,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc156TheListOfAllServersKeepsTheDeclaredOrder()
+    public void BhvMisc156TheListOfAllGeneratedServersKeepsTheOrderInWhichTheyAreDeclared()
     {
         Assert.Same(Servers.Server0, Servers.All[0]);
         Assert.Same(Servers.Server1, Servers.All[1]);
@@ -563,7 +563,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc157ExplicitVariableValuesAreResolvedIntoTheUrl()
+    public void BhvMisc157AServerBuiltWithExplicitVariableValuesResolvesThoseValuesIntoItsURL()
     {
         var server = new ServerConfiguration(
             "https://{env}.api.example.com/v{version}",
@@ -582,7 +582,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc158AServerWithAFixedUrlReportsExactlyThatUrl()
+    public void BhvMisc158AServerBuiltWithAFixedURLReportsExactlyThatURLUnchanged()
     {
         var server = new ServerConfiguration("https://fixed.example.com/v1/items");
 
@@ -590,7 +590,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers029APlaceholderFromADefaultStaysLiteralInTheUrl()
+    public void BhvServers029APlaceholderIntroducedByASubstitutedValueStaysLiteralAndIsNeverExpandedAgain()
     {
         var server = new ServerConfiguration(
             "https://{env}.api.example.com/{version}",
@@ -606,7 +606,7 @@ public class ServerConfigurationTest
     }
 
     [Fact]
-    public void BhvServers030AValueOutsideTheDeclaredEnumIsRejectedWithAnError()
+    public void BhvServers030AValueOutsideAServerVariablesDeclaredEnumValuesIsRejectedWithAnError()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com",

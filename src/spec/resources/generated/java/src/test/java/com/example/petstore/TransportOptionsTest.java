@@ -30,18 +30,16 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
-      "bhvMisc135 a client-level cancellation token given to the builder is stored on the options")
-  void bhvMisc135TheBuilderStoresTheClientLevelCancellationToken() {
+      "bhvMisc135 a cancellation handle given to the builder is stored on the built configuration")
+  void bhvMisc135ACancellationHandleGivenToTheBuilderIsStoredOnTheBuiltConfiguration() {
     CancellationToken token = new CancellationToken();
     assertSame(
         token, TransportOptions.builder().cancellationToken(token).build().getCancellationToken());
   }
 
   @Test
-  @DisplayName(
-      "bhvLifecycle024 a caller-supplied HttpClient conflicts with proxy, CA certificate and"
-          + " verifySsl(false)")
-  void bhvLifecycle024SuppliedHttpClientConflictsWithSdkProxyAndTlsSettings() {
+  @DisplayName("bhvLifecycle024 a supplied HTTP client conflicts with sdk proxy and tls settings")
+  void bhvLifecycle024ASuppliedHTTPClientConflictsWithSdkProxyAndTlsSettings() {
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     try {
       org.junit.jupiter.api.Assertions.assertThrows(
@@ -61,7 +59,7 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName("a caller-supplied HttpClient that follows redirects is rejected")
-  void bhvRedirects045SuppliedHttpClientThatFollowsRedirectsIsRejected() {
+  void bhvRedirects045ATransportThatFollowsRedirectsOnItsOwnIsRefusedSinceTheSDKManagesRedirects() {
     java.net.http.HttpClient supplied =
         java.net.http.HttpClient.newBuilder()
             .followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
@@ -77,8 +75,10 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
-      "bhvTransport078 a caller-supplied HttpClient refuses a proxy setting at construction")
-  void bhvTransport078SuppliedHttpClientRefusesAProxySettingAtConstruction() {
+      "bhvTransport078 a caller HTTP client or connection is refused at construction when a proxy"
+          + " is also configured")
+  void
+      bhvTransport078ACallerHTTPClientOrConnectionIsRefusedAtConstructionWhenAProxyIsAlsoConfigured() {
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     try {
       org.junit.jupiter.api.Assertions.assertThrows(
@@ -91,8 +91,10 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
-      "bhvTransport079 turning off certificate verification fails on a supplied HttpClient")
-  void bhvTransport079VerifySslOffFailsOnASuppliedHttpClient() {
+      "bhvTransport079 turning off certificate verification fails at construction on a client that"
+          + " cannot honour it")
+  void
+      bhvTransport079TurningOffCertificateVerificationFailsAtConstructionOnAClientThatCannotHonourIt() {
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     try {
       org.junit.jupiter.api.Assertions.assertThrows(
@@ -105,8 +107,10 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvTransport080 a proxy URL the client cannot apply fails at construction")
-  void bhvTransport080UnusableProxySettingFailsAtConstruction() {
+  @DisplayName(
+      "bhvTransport080 a proxy setting the client cannot apply fails construction rather than being"
+          + " dropped")
+  void bhvTransport080AProxySettingTheClientCannotApplyFailsConstructionRatherThanBeingDropped() {
     org.junit.jupiter.api.Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> TransportOptions.builder().proxy("socks5://proxy:1080").build());
@@ -118,16 +122,18 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions057 a per-call timeout below one millisecond is refused")
-  void bhvOptions057TimeoutBelowOneMillisecondIsRefused() {
+  @DisplayName("bhvOptions057 a per call timeout below one millisecond is refused")
+  void bhvOptions057APerCallTimeoutBelowOneMillisecondIsRefused() {
     org.junit.jupiter.api.Assertions.assertThrows(
         IllegalArgumentException.class, () -> TransportOptions.builder().timeout(0).build());
   }
 
   @Test
   @DisplayName(
-      "bhvOptions058 no HttpClient is injected unless one is supplied, and a supplied one is kept")
-  void bhvOptions058InjectedHttpClientIsNoneUnlessSuppliedAndKeptWhenSupplied() {
+      "bhvOptions058 an injected HTTP client is none unless supplied and a supplied one is kept as"
+          + " the same instance")
+  void
+      bhvOptions058AnInjectedHTTPClientIsNoneUnlessSuppliedAndASuppliedOneIsKeptAsTheSameInstance() {
     assertNull(TransportOptions.builder().build().getHttpClient());
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     try {
@@ -138,24 +144,31 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions060 the builder entry point carries the same defaults as a direct build")
-  void bhvOptions060BuilderEntryPointHasTheSameDefaultsAsADirectBuild() {
+  @DisplayName(
+      "bhvOptions060 the transport options builder entry point carries the values set on it and the"
+          + " same defaults")
+  void
+      bhvOptions060TheTransportOptionsBuilderEntryPointCarriesTheValuesSetOnItAndTheSameDefaults() {
     TransportOptions viaBuilder = TransportOptions.builder().build();
     assertEquals(viaBuilder.toString(), TransportOptions.builder().build().toString());
     assertEquals(2, viaBuilder.getMaxRetries());
   }
 
   @Test
-  @DisplayName("bhvOptions061 a user agent set on the options is kept as given")
-  void bhvOptions061UserAgentSetOnTheOptionsIsKeptAsGiven() {
+  @DisplayName(
+      "bhvOptions061 a user agent set on transport options is kept as given and none sends no User"
+          + " Agent header")
+  void bhvOptions061AUserAgentSetOnTransportOptionsIsKeptAsGivenAndNoneSendsNoUserAgentHeader() {
     assertEquals(
         "custom-agent/1.0",
         TransportOptions.builder().userAgent("custom-agent/1.0").build().getUserAgent());
   }
 
   @Test
-  @DisplayName("bhvOptions062 unset fields of an options object read back as absent")
-  void bhvOptions062UnsetFieldsReadBackAsAbsent() {
+  @DisplayName(
+      "bhvOptions062 an options object reports the values it was built with and unset fields read"
+          + " back as absent")
+  void bhvOptions062AnOptionsObjectReportsTheValuesItWasBuiltWithAndUnsetFieldsReadBackAsAbsent() {
     TransportOptions empty = TransportOptions.builder().build();
     assertNull(empty.getProxy());
     assertNull(empty.getCaCertPath());
@@ -163,8 +176,8 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions063 a built options object has no field that can be changed")
-  void bhvOptions063BuiltOptionsHasNoMutableField() {
+  @DisplayName("bhvOptions063 a built per call options object cannot have its fields changed")
+  void bhvOptions063ABuiltPerCallOptionsObjectCannotHaveItsFieldsChanged() {
     for (java.lang.reflect.Field field : TransportOptions.class.getDeclaredFields()) {
       if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
         assertTrue(
@@ -175,15 +188,20 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions064 the printable form shows the configured maximum number of retries")
-  void bhvOptions064PrintableFormShowsTheMaximumNumberOfRetries() {
+  @DisplayName(
+      "bhvOptions064 the printable form of transport options shows the configured maximum number of"
+          + " retries")
+  void bhvOptions064ThePrintableFormOfTransportOptionsShowsTheConfiguredMaximumNumberOfRetries() {
     assertTrue(
         TransportOptions.builder().maxRetries(3).build().toString().contains("maxRetries=3"));
   }
 
   @Test
-  @DisplayName("bhvOptions065 the printable form never shows a proxy password")
-  void bhvOptions065PrintableFormNeverShowsAProxyPassword() {
+  @DisplayName(
+      "bhvOptions065 the printable transport options never show a proxy password or caller supplied"
+          + " hook values")
+  void
+      bhvOptions065ThePrintableTransportOptionsNeverShowAProxyPasswordOrCallerSuppliedHookValues() {
     String printed =
         TransportOptions.builder().proxy("http://user:s3cret-pass@proxy:3128").build().toString();
     assertFalse(printed.contains("s3cret-pass"), printed);
@@ -191,9 +209,10 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
-      "bhvOptions066 the printable form shows a proxy URL with no credentials exactly as"
-          + " configured")
-  void bhvOptions066PrintableFormShowsAProxyUrlWithoutCredentialsExactly() {
+      "bhvOptions066 the printable transport options show a proxy URL with no credentials exactly"
+          + " as configured")
+  void
+      bhvOptions066ThePrintableTransportOptionsShowAProxyURLWithNoCredentialsExactlyAsConfigured() {
     assertTrue(
         TransportOptions.builder()
             .proxy("http://proxy:3128")
@@ -203,8 +222,10 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions067 a valid proxy URL is kept, and no proxy leaves it unset")
-  void bhvOptions067ValidProxyIsKeptAndNoProxyLeavesItUnset() {
+  @DisplayName(
+      "bhvOptions067 transport options built with a valid proxy URL keep it and with no proxy it is"
+          + " unset")
+  void bhvOptions067TransportOptionsBuiltWithAValidProxyURLKeepItAndWithNoProxyItIsUnset() {
     assertEquals(
         "http://proxy:3128",
         TransportOptions.builder().proxy("http://proxy:3128").build().getProxy());
@@ -212,14 +233,14 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions043 verifySsl defaults to true")
+  @DisplayName("bhvOptions043 verify Ssl defaults to true")
   void bhvOptions043VerifySslDefaultsToTrue() {
     TransportOptions opts = TransportOptions.builder().build();
     assertTrue(opts.isVerifySsl());
   }
 
   @Test
-  @DisplayName("bhvOptions018 caCertPath defaults to null")
+  @DisplayName("bhvOptions018 ca Cert Path defaults to null")
   void bhvOptions018CaCertPathDefaultsToNull() {
     TransportOptions opts = TransportOptions.builder().build();
     assertNull(opts.getCaCertPath());
@@ -233,38 +254,38 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions038 timeout defaults to 60000 ms (60 seconds)")
-  void bhvOptions038TimeoutDefaultsTo60Seconds() {
+  @DisplayName("bhvOptions038 the timeout defaults to 60 seconds")
+  void bhvOptions038TheTimeoutDefaultsTo60Seconds() {
     TransportOptions opts = TransportOptions.builder().build();
     assertNotNull(opts.getTimeout());
     assertEquals(60000, opts.getTimeout());
   }
 
   @Test
-  @DisplayName("bhvOptions020 followRedirects defaults to true")
+  @DisplayName("bhvOptions020 follow Redirects defaults to true")
   void bhvOptions020FollowRedirectsDefaultsToTrue() {
     TransportOptions opts = TransportOptions.builder().build();
     assertTrue(opts.isFollowRedirects());
   }
 
   @Test
-  @DisplayName("bhvOptions025 maxRedirects defaults to null")
+  @DisplayName("bhvOptions025 max Redirects defaults to null")
   void bhvOptions025MaxRedirectsDefaultsToNull() {
     TransportOptions opts = TransportOptions.builder().build();
     assertNull(opts.getMaxRedirects());
   }
 
   @Test
-  @DisplayName("bhvOptions026 maxRetries defaults to 2 and 0 disables retries")
-  void bhvOptions026MaxRetriesDefaultsToTwo() {
+  @DisplayName("bhvOptions026 max Retries defaults to 2")
+  void bhvOptions026MaxRetriesDefaultsTo2() {
     assertEquals(2, TransportOptions.builder().build().getMaxRetries());
     assertEquals(0, TransportOptions.builder().maxRetries(0).build().getMaxRetries());
     assertEquals(5, TransportOptions.builder().maxRetries(5).build().getMaxRetries());
   }
 
   @Test
-  @DisplayName("bhvOptions007 a negative maxRetries is rejected")
-  void bhvOptions007NegativeMaxRetriesIsRejected() {
+  @DisplayName("bhvOptions007 a negative max Retries is rejected")
+  void bhvOptions007ANegativeMaxRetriesIsRejected() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().maxRetries(-1));
@@ -272,7 +293,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions041 userAgent defaults to non-empty string")
+  @DisplayName("bhvOptions041 user Agent defaults to non empty string")
   void bhvOptions041UserAgentDefaultsToNonEmptyString() {
     TransportOptions opts = TransportOptions.builder().build();
     assertNotNull(opts.getUserAgent());
@@ -280,21 +301,22 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions042 userAgent defaults to the published artifact name")
-  void bhvOptions042UserAgentDefaultsToThePublishedArtifactName() {
+  @DisplayName(
+      "bhvOptions042 user Agent defaults to the published artifact name version and language")
+  void bhvOptions042UserAgentDefaultsToThePublishedArtifactNameVersionAndLanguage() {
     TransportOptions opts = TransportOptions.builder().build();
     assertEquals("petstore-client/1.0.0 (java)", opts.getUserAgent());
   }
 
   @Test
-  @DisplayName("bhvOptions019 defaultHeaders defaults to empty map")
-  void bhvOptions019DefaultHeadersDefaultsToEmpty() {
+  @DisplayName("bhvOptions019 default Headers defaults to empty map")
+  void bhvOptions019DefaultHeadersDefaultsToEmptyMap() {
     TransportOptions opts = TransportOptions.builder().build();
     assertTrue(opts.getDefaultHeaders().isEmpty());
   }
 
   @Test
-  @DisplayName("bhvOptions022 injectRequestId defaults to false")
+  @DisplayName("bhvOptions022 inject Request Id defaults to false")
   void bhvOptions022InjectRequestIdDefaultsToFalse() {
     TransportOptions opts = TransportOptions.builder().build();
     assertFalse(opts.isInjectRequestId());
@@ -328,7 +350,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions021 follow redirects defaults to true with null max redirects")
+  @DisplayName("bhvOptions021 follow Redirects defaults to true with null max Redirects")
   void bhvOptions021FollowRedirectsDefaultsToTrueWithNullMaxRedirects() {
     TransportOptions opts = TransportOptions.builder().followRedirects(true).build();
 
@@ -338,8 +360,8 @@ class TransportOptionsTest {
 
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.ValueSource(ints = {-1, 0})
-  @DisplayName("bhvOptions033 a non-positive timeout is rejected with the canonical message")
-  void bhvOptions033NonPositiveTimeoutIsRejected(int timeout) {
+  @DisplayName("bhvOptions033 rejects a non positive timeout with the canonical message")
+  void bhvOptions033RejectsANonPositiveTimeoutWithTheCanonicalMessage(int timeout) {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().timeout(timeout));
@@ -351,8 +373,8 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions045 a negative maxRedirects is rejected")
-  void bhvOptions045NegativeMaxRedirectsIsRejected() {
+  @DisplayName("bhvOptions045 a negative max Redirects is rejected at configuration")
+  void bhvOptions045ANegativeMaxRedirectsIsRejectedAtConfiguration() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().maxRedirects(-1));
@@ -362,8 +384,9 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
-      "bhvTransport802 a content decoder name that is not an HTTP token or is identity is refused")
-  void bhvTransport802AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused() {
+      "bhvTransport802 a decoder registered under a non token name or under identity is refused"
+          + " naming the name")
+  void bhvTransport802ADecoderRegisteredUnderANonTokenNameOrUnderIdentityIsRefusedNamingTheName() {
     for (String name : new String[] {"", "x reverse", "x,reverse", "identity", "Identity"}) {
       IllegalArgumentException ex =
           assertThrowsExactly(
@@ -379,9 +402,9 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
-      "bhvOptions046 constructing transport options directly with a non-http proxy scheme is"
+      "bhvOptions046 constructing transport options directly with a non http proxy scheme is"
           + " rejected")
-  void bhvOptions046DirectConstructionRejectsANonHttpProxyScheme() {
+  void bhvOptions046ConstructingTransportOptionsDirectlyWithANonHttpProxySchemeIsRejected() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class,
@@ -408,7 +431,7 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName("bhvOptions047 a negative timeout is rejected at configuration")
-  void bhvOptions047NegativeTimeoutIsRejectedAtConfiguration() {
+  void bhvOptions047ANegativeTimeoutIsRejectedAtConfiguration() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().timeout(-1));
@@ -418,7 +441,7 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName("bhvOptions051 a proxy URL with a scheme other than http or https is rejected")
-  void bhvOptions051ProxyUrlWithAnotherSchemeIsRejected() {
+  void bhvOptions051AProxyURLWithASchemeOtherThanHttpOrHttpsIsRejected() {
     for (String proxy :
         new String[] {"ftp://proxy.example.com:21", "socks5://proxy.example.com:1080"}) {
       IllegalArgumentException ex =
@@ -430,8 +453,8 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions024 invalid proxy URL throws IllegalArgumentException")
-  void bhvOptions024InvalidProxyUrlThrowsException() {
+  @DisplayName("bhvOptions024 invalid proxy URL throws error")
+  void bhvOptions024InvalidProxyURLThrowsError() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class,
@@ -460,7 +483,7 @@ class TransportOptionsTest {
         "http://[::1:3128|Invalid proxy URL: http://[::1:3128"
       })
   @DisplayName("an unusable proxy URL is rejected with the exact message")
-  void bhvOptions010UnusableProxyUrlIsRejectedWithTheExactMessage(String proxy, String message) {
+  void bhvOptions010AProxyURLWithAnUnterminatedIPv6LiteralIsRejected(String proxy, String message) {
     {
       IllegalArgumentException ex =
           assertThrowsExactly(
@@ -478,8 +501,8 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions008 a proxy URL error never carries the user-info")
-  void bhvOptions008ProxyUrlErrorNeverCarriesTheUserInfo() {
+  @DisplayName("bhvOptions008 a proxy URL error never carries the user info")
+  void bhvOptions008AProxyURLErrorNeverCarriesTheUserInfo() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class,
@@ -493,7 +516,7 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName("bhvOptions011 a proxy URL with no host is rejected")
-  void bhvOptions011ProxyUrlWithNoHostIsRejected() {
+  void bhvOptions011AProxyURLWithNoHostIsRejected() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class,
@@ -502,15 +525,15 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions013 an invalid proxy URL is rejected at build, not in the setter")
-  void bhvOptions013InvalidProxyUrlIsRejectedAtBuild() {
+  @DisplayName("bhvOptions013 an invalid proxy URL is rejected at build not in the setter")
+  void bhvOptions013AnInvalidProxyURLIsRejectedAtBuildNotInTheSetter() {
     TransportOptions.Builder builder = TransportOptions.builder().proxy("not a valid url ^%$");
     assertThrowsExactly(IllegalArgumentException.class, builder::build);
   }
 
   @Test
   @DisplayName("bhvOptions023 inspect masks the proxy password and sensitive default headers")
-  void bhvOptions023InspectMasksTheProxyPasswordAndSensitiveHeaders() {
+  void bhvOptions023InspectMasksTheProxyPasswordAndSensitiveDefaultHeaders() {
     String text =
         TransportOptions.builder()
             .proxy("http://svc:s3cret@proxy.example.com:8080")
@@ -525,8 +548,8 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
-      "bhvOptions027 maxRetries is set by the builder and by the constructor, 0 disabling retries")
-  void bhvOptions027MaxRetriesIsSetByTheBuilderAndTheConstructor() {
+      "bhvOptions027 max Retries is set by the builder and by the constructor 0 disabling retries")
+  void bhvOptions027MaxRetriesIsSetByTheBuilderAndByTheConstructor0DisablingRetries() {
     assertEquals(0, TransportOptions.builder().maxRetries(0).build().getMaxRetries());
     assertEquals(
         0,
@@ -543,8 +566,8 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions031 an empty proxy URL is rejected as a missing scheme")
-  void bhvOptions031EmptyProxyUrlIsRejected() {
+  @DisplayName("bhvOptions031 a proxy URL is rejected with the canonical message")
+  void bhvOptions031AProxyURLIsRejectedWithTheCanonicalMessage() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().proxy("").build());
@@ -552,8 +575,8 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions014 an upper-case http or https proxy scheme is accepted")
-  void bhvOptions014UpperCaseProxySchemeIsAccepted() {
+  @DisplayName("bhvOptions014 an upper case proxy scheme is accepted")
+  void bhvOptions014AnUpperCaseProxySchemeIsAccepted() {
     assertEquals(
         "HTTP://proxy.example.com:8080",
         TransportOptions.builder().proxy("HTTP://proxy.example.com:8080").build().getProxy());
@@ -564,7 +587,7 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName("bhvOptions009 a proxy URL with an IPv6 literal host is accepted and kept verbatim")
-  void bhvOptions009Ipv6LiteralProxyUrlIsAcceptedAndKeptVerbatim() {
+  void bhvOptions009AProxyURLWithAnIPv6LiteralHostIsAcceptedAndKeptVerbatim() {
     assertEquals(
         "http://[::1]:3128",
         TransportOptions.builder().proxy("http://[::1]:3128").build().getProxy());
@@ -574,14 +597,14 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions030 null proxy URL is accepted")
+  @DisplayName("bhvOptions030 null proxy url is accepted")
   void bhvOptions030NullProxyUrlIsAccepted() {
     TransportOptions opts = TransportOptions.builder().proxy(null).build();
     assertNull(opts.getProxy());
   }
 
   @Test
-  @DisplayName("bhvOptions015 builder methods return the same builder instance")
+  @DisplayName("bhvOptions015 builder methods return same instance")
   void bhvOptions015BuilderMethodsReturnSameInstance() {
     TransportOptions.Builder builder = TransportOptions.builder();
 
@@ -599,7 +622,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions012 accumulates headers from defaultHeader calls")
+  @DisplayName("bhvOptions012 accumulates headers from default Header calls")
   void bhvOptions012AccumulatesHeadersFromDefaultHeaderCalls() {
     TransportOptions opts =
         TransportOptions.builder()
@@ -613,7 +636,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions028 merges headers from defaultHeaders call")
+  @DisplayName("bhvOptions028 merges headers from default Headers call")
   void bhvOptions028MergesHeadersFromDefaultHeadersCall() {
     TransportOptions opts =
         TransportOptions.builder()
@@ -656,8 +679,8 @@ class TransportOptionsTest {
   // TimeoutConfigTests
 
   @Test
-  @DisplayName("bhvOptions039 timeout defaults to 60000 ms (60 seconds)")
-  void bhvOptions039TimeoutDefaultsTo60SecondsInTimeoutGroup() {
+  @DisplayName("bhvOptions039 the timeout defaults to 60000 ms which is 60 seconds")
+  void bhvOptions039TheTimeoutDefaultsTo60000MsWhichIs60Seconds() {
     // Default TransportOptions has a 60s timeout; matches cross-language parity.
     TransportOptions opts = TransportOptions.builder().build();
     assertNotNull(opts.getTimeout());
@@ -666,14 +689,14 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName("bhvOptions036 setting timeout to 5000 is accessible")
-  void bhvOptions036SettingTimeoutIsAccessible() {
+  void bhvOptions036SettingTimeoutTo5000IsAccessible() {
     TransportOptions opts = TransportOptions.builder().timeout(5000).build();
     assertEquals(5000, opts.getTimeout());
   }
 
   @Test
-  @DisplayName("bhvOptions040 timeout field is named exactly 'timeout'")
-  void bhvOptions040TimeoutFieldIsNamedTimeout() {
+  @DisplayName("bhvOptions040 timeout field is named exactly timeout")
+  void bhvOptions040TimeoutFieldIsNamedExactlyTimeout() {
     // Verify via the getter that the field is named 'timeout' (not e.g. 'connectionTimeout').
     TransportOptions opts = TransportOptions.builder().timeout(1000).build();
     assertNotNull(opts.getTimeout());
@@ -681,7 +704,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions037 explicitly setting timeout to null disables timeout")
+  @DisplayName("bhvOptions037 timeout can be explicitly disabled")
   void bhvOptions037TimeoutCanBeExplicitlyDisabled() {
     TransportOptions opts = TransportOptions.builder().timeout(null).build();
     assertNull(opts.getTimeout());
@@ -690,8 +713,8 @@ class TransportOptionsTest {
   // ProxyConfigTests
 
   @Test
-  @DisplayName("bhvOptions035 setting proxy URL is preserved on read-back")
-  void bhvOptions035ProxyUrlIsPreservedOnReadBack() {
+  @DisplayName("bhvOptions035 setting proxy URL is preserved on read back")
+  void bhvOptions035SettingProxyURLIsPreservedOnReadBack() {
     TransportOptions opts =
         TransportOptions.builder().proxy("http://proxy.example.com:8080").build();
     assertEquals("http://proxy.example.com:8080", opts.getProxy());
@@ -699,7 +722,7 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName("bhvOptions052 a proxy URL carrying credentials is accepted")
-  void bhvOptions052ProxyUrlCarryingCredentialsIsAccepted() {
+  void bhvOptions052AProxyURLCarryingCredentialsIsAccepted() {
     TransportOptions opts =
         TransportOptions.builder().proxy("http://user:pass@proxy.example.com:8080").build();
     assertEquals("http://user:pass@proxy.example.com:8080", opts.getProxy());
@@ -714,7 +737,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  void bhvLifecycle041SuppliedHttpClientRejectsAnSdkProxyOrTlsSetting() {
+  void bhvLifecycle041SupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() {
     {
       java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
       try {
@@ -739,7 +762,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  void bhvMisc026AConfigurationMistakeIsAnIllegalArgumentNotAnApiError() {
+  void bhvMisc026ConfigurationMistakesAndWrongCallOrderProduceErrorsThatAreNotAPIErrors() {
     IllegalArgumentException ex =
         org.junit.jupiter.api.Assertions.assertThrows(
             IllegalArgumentException.class, () -> TransportOptions.builder().timeout(-1).build());
@@ -748,13 +771,13 @@ class TransportOptionsTest {
   }
 
   @Test
-  void bhvMisc056SettingTheProxyToNullRemovesAProxySetEarlier() {
+  void bhvMisc056ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused() {
     assertNull(
         TransportOptions.builder().proxy("http://proxy:3128").proxy(null).build().getProxy());
   }
 
   @Test
-  void bhvMisc134AZeroTimeoutIsAnArgumentErrorAndNotAnSdkError() {
+  void bhvMisc134AZeroTimeoutIsRefusedWhenTheConfigurationIsBuiltWithAnArgumentError() {
     IllegalArgumentException thrown =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().timeout(0));
@@ -762,7 +785,7 @@ class TransportOptionsTest {
   }
 
   @Test
-  void bhvMisc186AReadyMadeConnectionWithACaBundleIsRejectedWhenBuilt() {
+  void bhvMisc186ANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
     assertThrowsExactly(
         IllegalArgumentException.class,
         () ->
@@ -773,8 +796,9 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvMisc298 a malformed proxy URL is rejected with an invalid proxy error")
-  void bhvMisc298AMalformedProxyUrlIsRejectedWithAnInvalidProxyError() {
+  @DisplayName(
+      "bhvMisc298 a malformed proxy URL fails construction with an invalid proxy URL error")
+  void bhvMisc298AMalformedProxyURLFailsConstructionWithAnInvalidProxyURLError() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -783,8 +807,9 @@ class TransportOptionsTest {
   }
 
   @Test
-  @DisplayName("bhvOptions068 a SOCKS proxy is refused at construction with the documented message")
-  void bhvOptions068ASocksProxyIsRefusedAtConstructionWithTheDocumentedMessage() {
+  @DisplayName(
+      "bhvOptions068 a SOCKS proxy scheme fails at construction with the documented error message")
+  void bhvOptions068ASOCKSProxySchemeFailsAtConstructionWithTheDocumentedErrorMessage() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -796,9 +821,9 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
-      "bhvOptions069 maxResponseBytes is off by default, round-trips and refuses a non-positive"
+      "bhvOptions069 the maximum response size is off by default and refuses zero or a negative"
           + " value")
-  void bhvOptions069MaxResponseBytesIsOffByDefaultRoundTripsAndRefusesANonPositiveValue() {
+  void bhvOptions069TheMaximumResponseSizeIsOffByDefaultAndRefusesZeroOrANegativeValue() {
     assertNull(TransportOptions.builder().build().getMaxResponseBytes());
     assertEquals(
         1024L, TransportOptions.builder().maxResponseBytes(1024L).build().getMaxResponseBytes());

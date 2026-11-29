@@ -72,7 +72,7 @@ class TestOAuth2ImplicitAuthenticator:
 
         assert params["state"] == ["my-state"]
 
-    def test_bhv_misc_001_replacing_the_token_while_others_read_the_headers_is_race_free(
+    def test_bhv_misc_001_replacing_the_access_token_while_others_read_headers_is_race_free_and_each_read_sees_one_token(
         self,
     ) -> None:
         auth = _create_authenticator()
@@ -124,7 +124,7 @@ class TestOAuth2ImplicitAuthenticator:
             auth.get_auth_headers()
         assert type(exc_info.value) is RuntimeError
 
-    def test_bhv_authoauthtwoimplicit_013_throws_when_access_token_set_to_empty_string(
+    def test_bhv_authoauthtwoimplicit_013_throws_when_access_token_set_to_empty(
         self,
     ) -> None:
         auth = _create_authenticator()
@@ -153,7 +153,9 @@ class TestOAuth2ImplicitAuthenticator:
 
 
 class TestImplicitAuthorizationUrl:
-    def test_bhv_auth_049_authorize_url_separates_scopes_with_percent_20(self) -> None:
+    def test_bhv_auth_049_the_implicit_flow_builds_an_exact_authorize_url_with_response_type_token_and_20_scopes(
+        self,
+    ) -> None:
         url = _create_authenticator().build_authorization_url(state="a b")
 
         assert url == (
@@ -161,7 +163,7 @@ class TestImplicitAuthorizationUrl:
             "&client_id=my_implicit_client_id&scope=read%20write&state=a%20b"
         )
 
-    def test_bhv_authoauthtwoimplicit_001_authorization_url_percent_encodes_sub_delimiters_and_keeps_tilde(
+    def test_bhv_authoauthtwoimplicit_001_the_implicit_authorization_url_percent_encodes_reserved_punctuation_and_keeps_tilde(
         self,
     ) -> None:
         auth = OAuth2ImplicitAuthenticator(
@@ -179,7 +181,7 @@ class TestImplicitAuthorizationUrl:
             "&scope=a%2Ab%20c%21d&state=s%20t~%281%29"
         )
 
-    def test_bhv_authoauthtwoimplicit_009_an_empty_state_is_omitted_from_the_authorization_url(
+    def test_bhv_authoauthtwoimplicit_009_omits_an_empty_state_from_the_authorization_url(
         self,
     ) -> None:
         url = _create_authenticator().build_authorization_url(state="")
@@ -192,7 +194,7 @@ class TestSetAccessTokenValidation:
         "token",
         ["abc\r\nInjected: yes", "abc\ndef", "abc\x00def", "abc\x7fdef", "töken"],
     )
-    def test_bhv_authoauthtwoimplicit_014_a_token_outside_printable_ascii_is_rejected(
+    def test_bhv_authoauthtwoimplicit_014_rejects_a_non_ascii_access_token_with_the_rfc_7230_message(
         self, token: str
     ) -> None:
         auth = _create_authenticator()
@@ -207,7 +209,9 @@ class TestSetAccessTokenValidation:
         )
         assert auth.get_auth_headers() == {"Authorization": "Bearer kept"}
 
-    def test_bhv_authoauthtwoimplicit_016_a_tab_is_allowed_inside_a_token(self) -> None:
+    def test_bhv_authoauthtwoimplicit_016_an_implicit_access_token_may_contain_a_tab(
+        self,
+    ) -> None:
         auth = _create_authenticator()
 
         auth.set_access_token("a\tb")
@@ -216,7 +220,7 @@ class TestSetAccessTokenValidation:
 
 
 class TestBrowserAuthWrapper:
-    def test_bhv_authoauthtwoimplicit_006_uses_the_spec_authorization_url_and_scope(
+    def test_bhv_authoauthtwoimplicit_006_generated_scheme_wrapper_uses_its_spec_url_and_scopes(
         self,
     ) -> None:
         from petstore_client.auth.oauth.browser_auth_implicit_authenticator import (
@@ -233,7 +237,7 @@ class TestBrowserAuthWrapper:
 
 
 class TestImplicitRedactedRepr:
-    def test_bhv_authoauthtwoimplicit_011_repr_lists_the_non_secret_fields_and_masks_the_token(
+    def test_bhv_authoauthtwoimplicit_011_the_redacted_repr_shows_the_non_secret_fields(
         self,
     ) -> None:
         auth = _create_authenticator()

@@ -13,28 +13,28 @@ import (
 	"testing"
 )
 
-func TestBhvHeaders019_HeaderSelector_IsJSONMIMETrueForApplicationJSON(t *testing.T) {
+func TestBhvHeaders019_HeaderSelector_ReturnsTrueForApplicationJson(t *testing.T) {
 	t.Parallel()
 	if !newHeaderSelector().isJSONMIME("application/json") {
 		t.Error("expected application/json to be a JSON MIME type")
 	}
 }
 
-func TestBhvHeaders020_HeaderSelector_IsJSONMIMETrueForApplicationJSONWithCharset(t *testing.T) {
+func TestBhvHeaders020_HeaderSelector_ReturnsTrueForApplicationJsonWithACharset(t *testing.T) {
 	t.Parallel()
 	if !newHeaderSelector().isJSONMIME("application/json; charset=UTF-8") {
 		t.Error("expected application/json with a charset to be a JSON MIME type")
 	}
 }
 
-func TestBhvHeaders021_HeaderSelector_IsJSONMIMEIsCaseInsensitive(t *testing.T) {
+func TestBhvHeaders021_HeaderSelector_ReturnsTrueForAPPLICATIONJSONInAnyCase(t *testing.T) {
 	t.Parallel()
 	if !newHeaderSelector().isJSONMIME("APPLICATION/JSON") {
 		t.Error("expected APPLICATION/JSON to be a JSON MIME type")
 	}
 }
 
-func TestBhvHeaders022_HeaderSelector_IsJSONMIMETrueForVendorJSONTypes(t *testing.T) {
+func TestBhvHeaders022_HeaderSelector_ReturnsTrueForVendorJSONTypes(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 	for _, mime := range []string{"application/vnd.api+json", "application/hal+json"} {
@@ -44,35 +44,35 @@ func TestBhvHeaders022_HeaderSelector_IsJSONMIMETrueForVendorJSONTypes(t *testin
 	}
 }
 
-func TestBhvHeaders012_HeaderSelector_IsJSONMIMEFalseForOctetStream(t *testing.T) {
+func TestBhvHeaders012_HeaderSelector_ReturnsFalseForApplicationOctetStream(t *testing.T) {
 	t.Parallel()
 	if newHeaderSelector().isJSONMIME("application/octet-stream") {
 		t.Error("expected application/octet-stream not to be a JSON MIME type")
 	}
 }
 
-func TestBhvHeaders013_HeaderSelector_IsJSONMIMEFalseForApplicationXML(t *testing.T) {
+func TestBhvHeaders013_HeaderSelector_ReturnsFalseForApplicationXml(t *testing.T) {
 	t.Parallel()
 	if newHeaderSelector().isJSONMIME("application/xml") {
 		t.Error("expected application/xml not to be a JSON MIME type")
 	}
 }
 
-func TestBhvHeaders014_HeaderSelector_IsJSONMIMEFalseForEmptyString(t *testing.T) {
+func TestBhvHeaders014_HeaderSelector_ReturnsFalseForEmptyString(t *testing.T) {
 	t.Parallel()
 	if newHeaderSelector().isJSONMIME("") {
 		t.Error("expected the empty string not to be a JSON MIME type")
 	}
 }
 
-func TestBhvHeaders016_HeaderSelector_IsJSONMIMEFalseForTextHTML(t *testing.T) {
+func TestBhvHeaders016_HeaderSelector_ReturnsFalseForTextHtml(t *testing.T) {
 	t.Parallel()
 	if newHeaderSelector().isJSONMIME("text/html") {
 		t.Error("expected text/html not to be a JSON MIME type")
 	}
 }
 
-func TestBhvHeaders003_HeaderSelector_SelectAcceptHeaderDoesNotReorderOrWeightJSONTypes(t *testing.T) {
+func TestBhvHeaders003_HeaderSelector_DoesNotReorderOrPrioritizeJSONTypes(t *testing.T) {
 	t.Parallel()
 	accept := newHeaderSelector().selectAcceptHeader([]string{"text/html", "application/vnd.api+json", "application/json"})
 
@@ -81,7 +81,7 @@ func TestBhvHeaders003_HeaderSelector_SelectAcceptHeaderDoesNotReorderOrWeightJS
 	}
 }
 
-func TestBhvHeaders026_HeaderSelector_SelectHeadersJoinsNonJSONTypesInDeclarationOrder(t *testing.T) {
+func TestBhvHeaders026_HeaderSelector_ShouldJoinNonJSONTypesInDeclarationOrder(t *testing.T) {
 	t.Parallel()
 	headers := newHeaderSelector().selectHeaders([]string{"text/html", "text/plain"}, "application/json", false)
 
@@ -90,7 +90,7 @@ func TestBhvHeaders026_HeaderSelector_SelectHeadersJoinsNonJSONTypesInDeclaratio
 	}
 }
 
-func TestBhvHeaders006_HeaderSelector_SelectHeadersOmitsAcceptWhenAllEntriesAreBlank(t *testing.T) {
+func TestBhvHeaders006_HeaderSelector_DoesNotSetAcceptHeaderWhenAllEntriesAreBlank(t *testing.T) {
 	t.Parallel()
 	headers := newHeaderSelector().selectHeaders([]string{"", "   "}, "application/json", false)
 
@@ -99,7 +99,7 @@ func TestBhvHeaders006_HeaderSelector_SelectHeadersOmitsAcceptWhenAllEntriesAreB
 	}
 }
 
-func TestBhvHeaders025_HeaderSelector_SelectHeadersSetsContentTypeWhenNotMultipart(t *testing.T) {
+func TestBhvHeaders025_HeaderSelector_SetsContentTypeHeaderWhenNotMultipart(t *testing.T) {
 	t.Parallel()
 	headers := newHeaderSelector().selectHeaders([]string{"application/json"}, "text/plain", false)
 
@@ -108,7 +108,7 @@ func TestBhvHeaders025_HeaderSelector_SelectHeadersSetsContentTypeWhenNotMultipa
 	}
 }
 
-func TestBhvHeaders011_HeaderSelector_SelectAcceptHeaderJoinsInDeclarationOrder(t *testing.T) {
+func TestBhvHeaders011_HeaderSelector_JoinsMediaTypesInDeclarationOrderWithAComma(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -119,7 +119,7 @@ func TestBhvHeaders011_HeaderSelector_SelectAcceptHeaderJoinsInDeclarationOrder(
 	}
 }
 
-func TestBhvHeaders017_HeaderSelector_SelectAcceptHeaderSingleElement(t *testing.T) {
+func TestBhvHeaders017_HeaderSelector_ReturnsSingleAcceptAsIs(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -130,7 +130,7 @@ func TestBhvHeaders017_HeaderSelector_SelectAcceptHeaderSingleElement(t *testing
 	}
 }
 
-func TestBhvHeaders009_HeaderSelector_SelectAcceptHeaderFiltersEmptyEntries(t *testing.T) {
+func TestBhvHeaders009_HeaderSelector_FiltersOutEmptyAndBlankEntries(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -141,7 +141,7 @@ func TestBhvHeaders009_HeaderSelector_SelectAcceptHeaderFiltersEmptyEntries(t *t
 	}
 }
 
-func TestBhvHeaders008_HeaderSelector_SelectAcceptHeaderDropsWhitespaceOnlyEntries(t *testing.T) {
+func TestBhvHeaders008_HeaderSelector_DropsWhitespaceOnlyEntries(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -152,7 +152,7 @@ func TestBhvHeaders008_HeaderSelector_SelectAcceptHeaderDropsWhitespaceOnlyEntri
 	}
 }
 
-func TestBhvHeaders027_HeaderSelector_SelectAcceptHeaderOfAnEmptyArrayIsEmptyString(t *testing.T) {
+func TestBhvHeaders027_HeaderSelector_ReturnsEmptyStringForEmptyAcceptArray(t *testing.T) {
 	t.Parallel()
 	if accept := newHeaderSelector().selectAcceptHeader([]string{}); accept != "" {
 		t.Errorf("expected an empty Accept header, got %q", accept)
@@ -161,14 +161,14 @@ func TestBhvHeaders027_HeaderSelector_SelectAcceptHeaderOfAnEmptyArrayIsEmptyStr
 
 // TestBhvHeaders029 pins that the Accept header is empty when every entry is blank,
 // whether empty or made only of whitespace.
-func TestBhvHeaders029_HeaderSelector_SelectAcceptHeaderIsEmptyWhenEveryEntryIsBlank(t *testing.T) {
+func TestBhvHeaders029_HeaderSelector_TheAcceptHeaderIsEmptyWhenEveryEntryIsBlank(t *testing.T) {
 	t.Parallel()
 	if accept := newHeaderSelector().selectAcceptHeader([]string{"", "   ", ""}); accept != "" {
 		t.Errorf("expected an empty Accept header, got %q", accept)
 	}
 }
 
-func TestBhvHeaders005_HeaderSelector_SelectAcceptHeaderEmptyWhenNothingRemains(t *testing.T) {
+func TestBhvHeaders005_HeaderSelector_DoesNotSetAcceptHeaderForNullAccepts(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -194,7 +194,7 @@ func TestBhvHeaders023_HeaderSelector_SelectHeadersWithSingleAccept(t *testing.T
 	}
 }
 
-func TestBhvHeaders024_HeaderSelector_SelectHeadersWithMultipleAccepts(t *testing.T) {
+func TestBhvHeaders024_HeaderSelector_SetsAcceptHeaderWhenAcceptsProvided(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -205,7 +205,7 @@ func TestBhvHeaders024_HeaderSelector_SelectHeadersWithMultipleAccepts(t *testin
 	}
 }
 
-func TestBhvHeaders004_HeaderSelector_SelectHeadersWithEmptyAccepts(t *testing.T) {
+func TestBhvHeaders004_HeaderSelector_DoesNotSetAcceptHeaderForEmptyAccepts(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -216,7 +216,7 @@ func TestBhvHeaders004_HeaderSelector_SelectHeadersWithEmptyAccepts(t *testing.T
 	}
 }
 
-func TestBhvHeaders007_HeaderSelector_SelectHeadersMultipartOmitsContentType(t *testing.T) {
+func TestBhvHeaders007_HeaderSelector_DoesNotSetContentTypeHeaderWhenMultipart(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -227,7 +227,7 @@ func TestBhvHeaders007_HeaderSelector_SelectHeadersMultipartOmitsContentType(t *
 	}
 }
 
-func TestBhvHeaders001_HeaderSelector_SelectHeadersDefaultContentType(t *testing.T) {
+func TestBhvHeaders001_HeaderSelector_DefaultsContentTypeToApplicationJsonWhenEmpty(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -238,7 +238,7 @@ func TestBhvHeaders001_HeaderSelector_SelectHeadersDefaultContentType(t *testing
 	}
 }
 
-func TestBhvHeaders018_HeaderSelector_SelectHeadersSingleNonJSONAcceptAsIs(t *testing.T) {
+func TestBhvHeaders018_HeaderSelector_ReturnsSingleNonJSONAcceptAsIs(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -249,7 +249,7 @@ func TestBhvHeaders018_HeaderSelector_SelectHeadersSingleNonJSONAcceptAsIs(t *te
 	}
 }
 
-func TestBhvHeaders010_HeaderSelector_SelectHeadersFiltersOutEmptyEntries(t *testing.T) {
+func TestBhvHeaders010_HeaderSelector_FiltersOutEmptyEntries(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -260,7 +260,7 @@ func TestBhvHeaders010_HeaderSelector_SelectHeadersFiltersOutEmptyEntries(t *tes
 	}
 }
 
-func TestBhvLanggo036_HeaderSelector_IsTextMIME(t *testing.T) {
+func TestBhvLanggo036_HeaderSelector_HeaderSelectorIsTextMime(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -287,7 +287,7 @@ func TestBhvLanggo036_HeaderSelector_IsTextMIME(t *testing.T) {
 	}
 }
 
-func TestBhvLanggo037_HeaderSelector_MediaTypeStripsParametersAndLowercases(t *testing.T) {
+func TestBhvLanggo037_HeaderSelector_HeaderSelectorMediaTypeStripsParametersAndLowercases(t *testing.T) {
 	t.Parallel()
 	hs := newHeaderSelector()
 
@@ -296,7 +296,7 @@ func TestBhvLanggo037_HeaderSelector_MediaTypeStripsParametersAndLowercases(t *t
 	}
 }
 
-func TestBhvHeaders032_HeaderSelector_AcceptHeaderListsMediaTypesWithoutQualityWeights(t *testing.T) {
+func TestBhvHeaders032_HeaderSelector_TheAcceptHeaderListsMediaTypesWithoutQualityWeights(t *testing.T) {
 	t.Parallel()
 	got := newHeaderSelector().selectAcceptHeader([]string{"application/json", "text/plain"})
 	if got != "application/json, text/plain" {

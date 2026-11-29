@@ -32,7 +32,8 @@ class SkillsTest {
   }
 
   @Test
-  void bhvSkills001ErrorHandlingNamesTheRootAndTheSiblingsOfApiException() throws IOException {
+  void bhvSkills001TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError()
+      throws IOException {
     String section = section("## Error Handling", "## Configuration");
     assertTrue(section.contains("`OpenAPIException` (root)"));
     assertTrue(section.contains("`SerializationException`"));
@@ -40,7 +41,8 @@ class SkillsTest {
   }
 
   @Test
-  void bhvLangjava047ErrorHandlingExampleEndsWithTheApiExceptionArm() throws IOException {
+  void bhvLangjava047TheErrorHandlingExampleInTheSkillEndsWithTheAPIExceptionArm()
+      throws IOException {
     String section = section("## Error Handling", "## Configuration");
     int example = section.indexOf("```java");
     assertTrue(example >= 0, "expected a java example in the Error Handling section");
@@ -53,7 +55,7 @@ class SkillsTest {
   }
 
   @Test
-  void bhvSkills002ConfigurationDocumentsTheRetries() throws IOException {
+  void bhvSkills002TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection() throws IOException {
     String section = section("## Configuration", "## API Methods");
     assertTrue(section.contains("### Retries"));
     assertTrue(section.contains("`maxRetries`"));
@@ -61,7 +63,8 @@ class SkillsTest {
   }
 
   @Test
-  void bhvLangjava048ConfigurationHasTheSharedSubsectionsInTheSharedOrder() throws IOException {
+  void bhvLangjava048TheConfigurationSectionOfTheSkillHasTheSharedSubsectionsInTheSharedOrder()
+      throws IOException {
     String skills = skills();
     int position = -1;
     for (String heading :
@@ -80,7 +83,7 @@ class SkillsTest {
   }
 
   @Test
-  void bhvLangjava049DocumentsTheEnvironmentVariableOfEveryCredential() throws IOException {
+  void bhvLangjava049TheSkillDocumentsTheEnvironmentVariableOfEveryCredential() throws IOException {
     String skills = skills();
     String[] rows = {
       "| `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |",

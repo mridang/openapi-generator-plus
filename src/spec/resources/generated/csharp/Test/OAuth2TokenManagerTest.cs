@@ -86,7 +86,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuth055ANetworkFailureReachesTheCallerUnchanged()
+    public async Task BhvAuth055ANetworkFailureDuringATokenRequestReachesTheCallerUnchanged()
     {
         var failure = new HttpRequestException("network down");
         var manager = new OAuth2TokenManager();
@@ -104,7 +104,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvMisc185StoppingTwiceIsANoOpAndALaterTokenRequestFailsWithAFixedMessage()
+    public async Task BhvMisc185StoppingATokenManagerTwiceIsANoOpAndALaterTokenRequestFailsWithATypedError()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok\",\"expires_in\":3600}");
@@ -144,7 +144,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr035TokenRequestIsAFormPostThatAcceptsJson()
+    public async Task BhvAuthoauthtwotokenmgr035TokenRequestIsAFormPostAcceptingJson()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok123\",\"expires_in\":3600}");
@@ -163,7 +163,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr028TheRefreshTokenFromTheTokenResponseIsStored()
+    public async Task BhvAuthoauthtwotokenmgr028StoresRefreshToken()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -300,7 +300,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr027ConcurrentCallersTriggerOnlyOneTokenRequest()
+    public async Task BhvAuthoauthtwotokenmgr027SingleFlightRefreshCoalescesConcurrentCallers()
     {
         // Gap G: single-flight refresh. 10 concurrent callers immediately after
         // invalidation must result in exactly ONE HTTP call to the token endpoint.
@@ -414,7 +414,7 @@ public class OAuth2TokenManagerTest
     [InlineData(60)]
     [InlineData(90)]
     [InlineData(120)]
-    public async Task BhvAuthoauthtwotokenmgr004ShortLivedTokenIsReusedUnderASingleMargin(
+    public async Task BhvAuthoauthtwotokenmgr004ATokenWithA60SecondLifetimeIsReusedAndNotFetchedOnEveryCall(
         int expiresIn
     )
     {
@@ -484,7 +484,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuth026WhenTheFallbackGrantAlsoFailsTheCallerGetsItsError()
+    public async Task BhvAuth026WhenRefreshAndTheFallbackGrantBothFailTheCallerGetsTheFallbackGrantsError()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -629,7 +629,7 @@ public class OAuth2TokenManagerTest
     [InlineData("1e20")]
     [InlineData("9000000000000000000")]
     [InlineData("\"99999999999999999999\"")]
-    public async Task BhvAuthoauthtwotokenmgr005ExpiresInBeyondTheCeilingIsClampedAndCached(
+    public async Task BhvAuthoauthtwotokenmgr005AnExpiresInBeyondOneYearIsClampedToOneYear(
         string expiresIn
     )
     {
@@ -664,7 +664,9 @@ public class OAuth2TokenManagerTest
     [InlineData("\"NaN\"")]
     [InlineData("\"1e400\"")]
     [InlineData("1e400")]
-    public async Task BhvLangcsharp060ExpiresInNonFiniteSkipsCaching(string expiresIn)
+    public async Task BhvLangcsharp060ANonFiniteExpiresInValueSkipsCachingOfTheToken(
+        string expiresIn
+    )
     {
         // A non-finite lifetime, or one that overflows a double, carries no
         // expiry: the token is stale and the next call refetches. It never
@@ -845,7 +847,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr001MalformedTokenResponseRaisesOAuth2TokenException()
+    public async Task BhvAuthoauthtwotokenmgr001A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError()
     {
         // A 2xx answer whose body is not JSON is unusable: OAuth2TokenException,
         // never a raw JsonException.
@@ -866,7 +868,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr041NonJsonTokenBodyIsNotEchoedIntoTheError()
+    public async Task BhvAuthoauthtwotokenmgr041A2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed()
     {
         // A form-encoded 2xx answer carries the token itself; the error must not repeat it.
         string secret = "gho_" + "SECRET123";
@@ -921,7 +923,7 @@ public class OAuth2TokenManagerTest
     [InlineData("Bearer")]
     [InlineData("bearer")]
     [InlineData("BEARER")]
-    public async Task BhvAuthoauthtwotokenmgr002TokenTypeBearerInAnyCaseIsAccepted(string tokenType)
+    public async Task BhvAuthoauthtwotokenmgr002ABearerOrAbsentTokenTypeIsAccepted(string tokenType)
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"at\",\"token_type\":\"" + tokenType + "\"}");
@@ -963,7 +965,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvMisc001ConcurrentReadersNeverSeeATokenOtherThanOneThatWasSet()
+    public async Task BhvMisc001ReplacingTheAccessTokenWhileOthersReadHeadersIsRaceFreeAndEachReadSeesOneToken()
     {
         // F909: the token and its expiry are published as one snapshot, so a
         // reader racing a writer sees one complete token or the other.
@@ -1003,7 +1005,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuth030ConcurrentSettersAndReadersOnlySeeAValueThatWasSet()
+    public async Task BhvAuth030TokenStateSetAndReadFromSeveralThreadsNeverShowsAValueThatWasNotSet()
     {
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(new FakeApiClient());
@@ -1047,7 +1049,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuth027CancelledRefreshIsRethrownWithoutRunningTheOriginalGrant()
+    public async Task BhvAuth027ACancelledTokenRefreshIsRethrownAndTheOriginalGrantIsNotRunAsAFallback()
     {
         // A cancelled refresh is the caller's cancellation, not a refresh
         // failure: it must reach the caller and the original grant must not
@@ -1109,7 +1111,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuth013CancellingTheCallStopsTheTokenRequestWithoutWaitingForTheEndpoint()
+    public async Task BhvAuth013CancellingACallStopsTheTokenRequestItStarted()
     {
         // A token endpoint that never answers. The call's cancellation must reach the
         // token POST and stop it, so the call reports the cancellation at once.
@@ -1211,7 +1213,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public void BhvErrors045OAuth2ErrorsDeriveFromBrandedRoot()
+    public void BhvErrors045TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError()
     {
         var tokenError = new OAuth2TokenException("missing access_token");
         Assert.IsAssignableFrom<OpenAPIException>(tokenError);
@@ -1274,7 +1276,7 @@ public class OAuth2TokenManagerTest
         new() { ["grant_type"] = "client_credentials" };
 
     [Fact]
-    public async Task BhvErrors082MalformedOptionalFieldsAreDroppedAndAValidCodeIsKept()
+    public async Task BhvErrors082ATokenErrorKeepsAValidErrorCodeWhenItsOptionalFieldsAreMalformed()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -1331,7 +1333,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr003RefreshResponseWithoutExpiresInClearsTheStaleExpiry()
+    public async Task BhvAuthoauthtwotokenmgr003ARefreshResponseWithoutExpiresInClearsTheStaleExpiry()
     {
         /* F896: the first token is stale at once (expires_in of zero). A
            refresh response that omits expires_in carries no expiry, so the new
@@ -1365,7 +1367,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr020NonStringRefreshTokenIsIgnoredNotCoerced()
+    public async Task BhvAuthoauthtwotokenmgr020NonStringRefreshTokenIsIgnored()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":12345,\"expires_in\":3600}");
@@ -1383,7 +1385,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr017NonStringRefreshTokenDoesNotReplaceTheStoredOne()
+    public async Task BhvAuthoauthtwotokenmgr017IgnoresNonStringRefreshToken()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -1407,7 +1409,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public void BhvAuthoauthtwotokenmgr047WithoutAnErrorCodeTheMessageNamesTheStatusAndRawBody()
+    public void BhvAuthoauthtwotokenmgr047AnOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody()
     {
         var ex = new OAuth2ServerException(502, null, null, null, "Bad Gateway");
 
@@ -1416,7 +1418,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public void BhvMisc286AnOAuthServerErrorMessageNamesItsHttpStatusAndItsOAuthCode()
+    public void BhvMisc286AnOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode()
     {
         var message = new OAuth2ServerException(403, "access_denied", null, null, "{}").Message;
 
@@ -1425,7 +1427,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public void BhvErrors046OAuth2ServerErrorMessageHasThreeForms()
+    public void BhvErrors046Oauth2ServerExceptionMessageHasThreeForms()
     {
         Assert.Equal(
             "Token request failed with status 400: invalid_grant -- refresh token expired",
@@ -1458,7 +1460,7 @@ public class OAuth2TokenManagerTest
     )]
     [InlineData("not json", "Token request failed with status 400: not json")]
     [InlineData("{\"error\":\"\"}", "Token request failed with status 400: {\"error\":\"\"}")]
-    public async Task BhvAuth054TokenEndpointFailureMessageFollowsTheBody(
+    public async Task BhvAuth054ANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody(
         string body,
         string expected
     )
@@ -1482,7 +1484,7 @@ public class OAuth2TokenManagerTest
     // ---- 3.2: token POSTs must refuse ALL 3xx redirects ----
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr034TokenRequestSetsNoRedirect()
+    public async Task BhvAuthoauthtwotokenmgr034TokenPostRequestsNoRedirectFromTransport()
     {
         // The token manager must pass noRedirect=true so the transport
         // does not silently follow a malicious 307 from the token URL.
@@ -1511,7 +1513,7 @@ public class OAuth2TokenManagerTest
     [InlineData(303)]
     [InlineData(307)]
     [InlineData(308)]
-    public async Task BhvAuthoauthtwotokenmgr033RefusesRedirectFromTokenEndpoint(int statusCode)
+    public async Task BhvAuthoauthtwotokenmgr033TokenEndpointRedirectIsRejected(int statusCode)
     {
         var client = new FakeApiClient();
         client.Enqueue("", statusCode: statusCode);
@@ -1598,7 +1600,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuth056APaddedDecimalExpiresInIsHonouredAsALifetime()
+    public async Task BhvAuth056AnExpiresInValueIsHonouredOnlyAsADecimalNumberOtherwiseTheTokenIsStale()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"padded\",\"expires_in\":\"  3600  \"}");
@@ -1627,7 +1629,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuth057ARejectedRefreshFallsBackToTheOriginalGrant()
+    public async Task BhvAuth057ARejectedUnreachableOrMalformedRefreshFallsBackToTheOriginalGrant()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -1664,7 +1666,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuth058ARefreshTokenHeldIsUsedBeforeTheOriginalGrant()
+    public async Task BhvAuth058ARequestThatNeedsANewTokenUsesTheRefreshGrantFirstWhenARefreshTokenIsHeld()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -1700,7 +1702,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr029RefreshGoesToTheRefreshUrlWithTheClientCredentials()
+    public async Task BhvAuthoauthtwotokenmgr029TheRefreshGrantGoesToTheRefreshUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -1740,7 +1742,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr023RefreshGrantParametersMakeExactlyOnePost()
+    public async Task BhvAuthoauthtwotokenmgr023RefreshGrantInTheParamsIsPostedExactlyOnce()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -1770,7 +1772,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr006ExchangeBypassesTheCacheAndTheRefreshPath()
+    public async Task BhvAuthoauthtwotokenmgr006ExchangeBypassesTheCachedTokenAndTheRefreshToken()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -1859,7 +1861,7 @@ public class OAuth2TokenManagerTest
         "Token request failed with status 400: invalid_grant"
     )]
     [InlineData("upstream exploded", "Token request failed with status 400: upstream exploded")]
-    public async Task BhvAuthoauthtwotokenmgr042TokenErrorMessageNamesTheStatusAndTheCodeAndDescription(
+    public async Task BhvAuthoauthtwotokenmgr042ATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription(
         string body,
         string expected
     )
@@ -1881,7 +1883,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr043TokenRequestBodyUsesTheFixedKeyOrder()
+    public async Task BhvAuthoauthtwotokenmgr043TheTokenRequestBodyIsSerialisedWithItsParametersInOneFixedKeyOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -1914,7 +1916,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwotokenmgr045PaddedDecimalExpiresInIsAcceptedAsALifetime()
+    public async Task BhvAuthoauthtwotokenmgr045APaddedDecimalExpiresInStringIsAcceptedAsALifetime()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"pad-tok\",\"expires_in\":\" 3600.5\\n\"}");
@@ -1946,7 +1948,7 @@ public class OAuth2TokenManagerTest
     [InlineData("-5")]
     [InlineData("abc")]
     [InlineData("")]
-    public async Task BhvAuthoauthtwotokenmgr046StringExpiresInOutsideThePlainDecimalGrammarLeavesTheTokenStale(
+    public async Task BhvAuthoauthtwotokenmgr046AnExpiresInStringOutsideThePlainDecimalGrammarLeavesTheTokenStale(
         string expiresIn
     )
     {
@@ -1978,7 +1980,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public void BhvMisc018ATokenErrorWithANonJsonBodyHasNoCodeAndKeepsTheRawBody()
+    public void BhvMisc018ATokenEndpointErrorWithANonJSONBodyKeepsItsStatusAndTheRawBodyText()
     {
         var ex = new OAuth2ServerException(502, null, null, null, "<html>gateway</html>");
 
@@ -1991,7 +1993,9 @@ public class OAuth2TokenManagerTest
     [InlineData("\"NaN\"")]
     [InlineData("\"Infinity\"")]
     [InlineData("1e400")]
-    public async Task BhvMisc059ANonFiniteLifetimeIsNotCachedSoTheNextCallFetches(string expiresIn)
+    public async Task BhvMisc059ATokenWhoseLifetimeIsNotAFiniteNumberIsNotCachedSoTheNextCallFetchesOne(
+        string expiresIn
+    )
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":" + expiresIn + "}");
@@ -2019,7 +2023,9 @@ public class OAuth2TokenManagerTest
     [InlineData("{\"access_token\":true}")]
     [InlineData("{\"access_token\":[\"tok\"]}")]
     [InlineData("{\"access_token\":{\"value\":\"tok\"}}")]
-    public async Task BhvMisc069ANonStringAccessTokenIsRefusedNamingTheField(string body)
+    public async Task BhvMisc069ATokenResponseWithAnEmptyOrNonStringAccessTokenOrANonObjectBodyIsRefused(
+        string body
+    )
     {
         var client = new FakeApiClient();
         client.Enqueue(body);
@@ -2037,7 +2043,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvMisc172ATokenRequestIsSentOnceAndNotRetriedOn503()
+    public async Task BhvMisc172ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503()
     {
         var handler = new UnavailableTokenHandler();
         var manager = new OAuth2TokenManager();
@@ -2076,7 +2082,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvMisc198ANewGrantWithoutExpiresInReplacesThePreviousTokenAndItsExpiry()
+    public async Task BhvMisc198ANewClientCredentialsGrantWithoutExpiresInClearsTheExpiryOfThePreviousToken()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -2143,7 +2149,7 @@ public class OAuth2TokenManagerTest
         );
 
     [Fact]
-    public async Task BhvAuthoauthtwodevice700RequestDeviceAuthorizationPostsTheClientAndScopesAndReturnsTheFields()
+    public async Task BhvAuthoauthtwodevice700TheDeviceAuthorizationRequestPostsTheClientIdAndSpaceSeparatedScopes()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -2240,7 +2246,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwodevice702PollForTokenPostsTheDeviceCodeGrantAndKeepsPollingWhilePending()
+    public async Task BhvAuthoauthtwodevice702PollingPostsTheDeviceCodeGrantAndKeepsPollingWhileAuthorizationIsPending()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
@@ -2255,7 +2261,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwodevice703ASlowDownAnswerAddsFiveSecondsToTheInterval()
+    public async Task BhvAuthoauthtwodevice703ASlowDownAnswerAddsFiveSecondsToThePollingInterval()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"slow_down\"}", 400);
@@ -2314,7 +2320,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwodevice705TheBearerHeaderNeedsAPolledToken()
+    public async Task BhvAuthoauthtwodevice705BeforePollingCompletesTheAuthenticatorRefusesAndAfterwardsSendsTheToken()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"device-token\",\"expires_in\":3600}");
@@ -2331,7 +2337,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwodevice706TheSchemeWrapperPassesTheSpecUrlsAndScopes()
+    public async Task BhvAuthoauthtwodevice706TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndScopesInDeclaredOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue(

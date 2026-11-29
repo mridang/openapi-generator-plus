@@ -21,7 +21,7 @@ use PetstoreClient\Models\Circle;
 
 // -- oneOf with discriminator: PetFood --
 
-test('bhv unions 012 one of deserializes dry food', function (): void {
+test('bhv unions 012 pet Food deserialize dry food', function (): void {
     $data = ['foodType' => 'dry', 'weightKg' => 2.5];
     $result = PetFood::build($data);
     $instance = $result->getActualInstance();
@@ -30,7 +30,7 @@ test('bhv unions 012 one of deserializes dry food', function (): void {
     expect($instance->foodType)->toBe('dry');
 });
 
-test('bhv unions 013 one of deserializes wet food', function (): void {
+test('bhv unions 013 pet Food deserialize wet food', function (): void {
     $data = ['foodType' => 'wet', 'volumeMl' => 400];
     $result = PetFood::build($data);
     $instance = $result->getActualInstance();
@@ -39,7 +39,7 @@ test('bhv unions 013 one of deserializes wet food', function (): void {
     expect($instance->foodType)->toBe('wet');
 });
 
-test('bhv unions 034 a one of wrapper has a typed factory, test and accessor per variant', function (): void {
+test('bhv unions 034 a one Of wrappers typed accessor returns the held variant and nothing for the other', function (): void {
     $dry = new DryFood(weightKg: 2.5);
     $food = PetFood::fromDryFood($dry);
 
@@ -50,7 +50,7 @@ test('bhv unions 034 a one of wrapper has a typed factory, test and accessor per
     expect($food->asWetFood())->toBeNull();
 });
 
-test('bhv unions 001 an any of wrapper has a typed factory, test and accessor per variant', function (): void {
+test('bhv unions 001 a factory wraps its variant and only its is accessor answers true', function (): void {
     $surgery = new Surgery(procedureName: 'Spay');
     $treatment = PetTreatment::fromSurgery($surgery);
 
@@ -60,27 +60,27 @@ test('bhv unions 001 an any of wrapper has a typed factory, test and accessor pe
     expect($treatment->asMedication())->toBeNull();
 });
 
-test('bhv unions 015 one of missing discriminator throws', function (): void {
+test('bhv unions 015 raises Serialization Error for missing discriminator', function (): void {
     // Gap AU: missing discriminator field must throw, not silently wrap.
     $data = ['weightKg' => 2.5];
     expect(fn () => PetFood::build($data))
         ->toThrow(\InvalidArgumentException::class, 'Missing discriminator');
 });
 
-test('bhv unions 024 one of empty discriminator throws', function (): void {
+test('bhv unions 024 throws when discriminator value is empty', function (): void {
     // Gap AU: empty discriminator value must throw.
     $data = ['foodType' => '', 'weightKg' => 2.5];
     expect(fn () => PetFood::build($data))->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv unions 016 one of unknown discriminator throws', function (): void {
+test('bhv unions 016 raises Serialization Error for unknown discriminator value', function (): void {
     // Gap AU: unknown discriminator value must throw.
     $data = ['foodType' => 'raw', 'calories' => 300];
     expect(fn () => PetFood::build($data))
         ->toThrow(\InvalidArgumentException::class, 'Unknown discriminator');
 });
 
-test('bhv unions 020 one of serializes dry food', function (): void {
+test('bhv unions 020 serializes Dry Food back to JSON', function (): void {
     $data = ['foodType' => 'dry', 'weightKg' => 2.5];
     $result = PetFood::build($data);
     $serialized = ObjectSerializer::serialize($result->getActualInstance());
@@ -95,7 +95,7 @@ test('bhv unions 030 a subtype whose discriminator key is absent is filled with 
     expect($food->foodType)->toBe('dry');
 });
 
-test('bhv unions 032 a one of wrapper built from a variant serializes it with its discriminator', function (): void {
+test('bhv unions 032 a one Of wrapper built from a variant holds it and serializes it with its discriminator', function (): void {
     $dry = new DryFood(weightKg: 2.5);
     $food = PetFood::fromDryFood($dry);
 
@@ -107,7 +107,7 @@ test('bhv unions 032 a one of wrapper built from a variant serializes it with it
 
 // -- anyOf without discriminator: PetTreatment --
 
-test('bhv unions 014 any of deserializes medication', function (): void {
+test('bhv unions 014 pet Treatment deserialize medication', function (): void {
     $data = ['drugName' => 'Amoxicillin', 'dosage' => '500mg'];
     $result = PetTreatment::build($data);
     $instance = $result->getActualInstance();
@@ -139,7 +139,7 @@ test('bhv unions 007 any of no matching variant throws', function (): void {
         ->toThrow(\UnexpectedValueException::class);
 });
 
-test('bhv unions 009 any of retains all matching variants (medication and surgery) losslessly', function (): void {
+test('bhv unions 009 an any Of keeps all matching variants medication and surgery losslessly', function (): void {
     // anyOf matches one OR MORE schemas: a payload that co-satisfies BOTH
     // Medication and Surgery must retain BOTH variants, not silently keep the
     // first and drop the rest. Deserialize a body satisfying both at once.
@@ -197,7 +197,7 @@ test('bhv unions 009 any of retains all matching variants (medication and surger
     ]);
 });
 
-test('bhv unions 010 any of shared property collision keeps the last variant, emitted once', function (): void {
+test('bhv unions 010 any Of shared property collision keeps the last variant emitted once', function (): void {
     // anyOf-collision-last-wins: both Medication and Surgery declare `notes`.
     // When a PetTreatment retains both members with DIFFERENT `notes` values,
     // the merged encoding keeps the LAST-declared member's value (Surgery) and
@@ -215,7 +215,7 @@ test('bhv unions 010 any of shared property collision keeps the last variant, em
     expect(substr_count($serialized, '"notes"'))->toBe(1);
 });
 
-test('bhv unions 005 any of tries the variants in the order the spec declares them', function (): void {
+test('bhv unions 005 an any Of keeps its variants in declaration order not alphabetical order', function (): void {
     /* TreatmentRecord lists Surgery before Medication, the reverse of the
      * alphabetical order, so a template that sorts the variants fails here. */
     $result = TreatmentRecord::build(['drugName' => 'Amoxicillin', 'procedureName' => 'Spay']);
@@ -227,7 +227,7 @@ test('bhv unions 005 any of tries the variants in the order the spec declares th
     expect($result->getActualInstance())->toBe($instances[0]);
 });
 
-test('bhv unions 002 any of shared property collision keeps the later declared variant of a reordered union', function (): void {
+test('bhv unions 002 a shared property keeps the value of the later declared variant emitted once', function (): void {
     $surgery = new Surgery('Spay', notes: 'from-surgery');
     $medication = new Medication('Amoxicillin', notes: 'from-medication');
 
@@ -238,7 +238,7 @@ test('bhv unions 002 any of shared property collision keeps the later declared v
     expect(substr_count($serialized, '"notes"'))->toBe(1);
 });
 
-test('bhv langphp 061 any of variants with only numeric additional properties serialize as an object', function (): void {
+test('bhv langphp 061 an any Of variant with only numeric additional properties serializes as an object', function (): void {
     /** @var \Ds\Map<string, string> $firstExtra */
     $firstExtra = new \Ds\Map(['0' => 'x']);
     $first = (new Metadata())->withAdditionalProperties($firstExtra);
@@ -249,7 +249,7 @@ test('bhv langphp 061 any of variants with only numeric additional properties se
     expect(ObjectSerializer::serialize(new PetTreatment([$first, $second])))->toBe('{"0":"x","1":"y"}');
 });
 
-test('bhv unions 003 any of single variant still round-trips after retain-all', function (): void {
+test('bhv unions 003 a single variant any Of is its own actual and matched instance', function (): void {
     // The retain-all change must not regress the single-variant case: a
     // medication-only payload still decodes and serializes as just Medication.
     $data = ['drugName' => 'Amoxicillin', 'dosage' => '500mg'];
@@ -267,7 +267,7 @@ test('bhv unions 003 any of single variant still round-trips after retain-all', 
 
 // -- allOf with a discriminator: Vehicle (explicit mapping) and Shape (schema name mapping) --
 
-test('bhv unions 301 an all of base decodes to the subtype its explicit mapping names', function (): void {
+test('bhv unions 301 an all Of base decodes to the subtype its explicit discriminator mapping names', function (): void {
     $car = ObjectSerializer::deserialize('{"vehicleType":"car","plate":"AB-12","doorCount":4}', Vehicle::class);
     expect($car)->toBeInstanceOf(Car::class);
     assert($car instanceof Car);
@@ -277,31 +277,31 @@ test('bhv unions 301 an all of base decodes to the subtype its explicit mapping 
         ->toBeInstanceOf(Truck::class);
 });
 
-test('bhv unions 302 an all of base decodes to the subtype its implicit schema name names', function (): void {
+test('bhv unions 302 an all Of base decodes to the subtype its implicit schema name mapping names', function (): void {
     $circle = ObjectSerializer::deserialize(['shapeType' => 'Circle', 'radius' => 1.5], Shape::class);
     expect($circle)->toBeInstanceOf(Circle::class);
     assert($circle instanceof Circle);
     expect($circle->radius)->toBe(1.5);
 });
 
-test('bhv unions 303 an unknown all of discriminator value fails and the error names it', function (): void {
+test('bhv unions 303 an unknown all Of discriminator value fails and the error names the value', function (): void {
     expect(fn () => ObjectSerializer::deserialize(['vehicleType' => 'boat', 'plate' => 'B-1'], Vehicle::class))
         ->toThrow(\PetstoreClient\Errors\SerializationException::class, 'boat');
 });
 
-test('bhv unions 304 an all of base payload without its discriminator fails', function (): void {
+test('bhv unions 304 an all Of base payload without its discriminator fails', function (): void {
     expect(fn () => ObjectSerializer::deserialize(['plate' => 'AB-12'], Vehicle::class))
         ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 301 an all of subtype writes its discriminator value', function (): void {
+test('bhv serializationobject 301 an all Of subtype writes its discriminator value when serialized', function (): void {
     $json = ObjectSerializer::serialize(new Car(plate: 'AB-12', doorCount: 4));
     expect($json)->toContain('"vehicleType":"car"');
 });
 
 // -- allOf: PetWithOwner --
 
-test('bhv unions 004 all of deserializes pet with owner', function (): void {
+test('bhv unions 004 an all Of composite deserializes all of its properties', function (): void {
     $json = '{"name":"doggie","photoUrls":["http://example.com/photo.jpg"],'
         . '"ownerName":"John","ownerEmail":"john@example.com"}';
     /** @var PetWithOwner $result */
@@ -312,7 +312,7 @@ test('bhv unions 004 all of deserializes pet with owner', function (): void {
     expect($result->ownerEmail)->toBe('john@example.com');
 });
 
-test('bhv unions 021 all of serializes pet with owner', function (): void {
+test('bhv unions 021 serializes Pet With Owner to JSON', function (): void {
     $json = '{"name":"Fido","photoUrls":["http://example.com/fido.jpg"],"ownerName":"John Doe"}';
     /** @var PetWithOwner $result */
     $result = ObjectSerializer::deserialize($json, PetWithOwner::class);
@@ -322,7 +322,7 @@ test('bhv unions 021 all of serializes pet with owner', function (): void {
     expect($serialized)->toContain('John Doe');
 });
 
-test('bhv unions 017 all of round trip', function (): void {
+test('bhv unions 017 round trip preserves all fields', function (): void {
     $json = '{"name":"Buddy","photoUrls":["http://example.com/buddy.jpg"],"ownerName":"Jane Smith"}';
     /** @var PetWithOwner $original */
     $original = ObjectSerializer::deserialize($json, PetWithOwner::class);
@@ -335,7 +335,7 @@ test('bhv unions 017 all of round trip', function (): void {
 
 // -- 4.7 discriminator non-listed $ref --
 
-test('bhv unions 047 one of non-listed discriminator ref throws not falls through', function (): void {
+test('bhv unions 047 a discriminator value that is not a listed mapping name raises a clear error not a fall through', function (): void {
     /* 4.7: a discriminator value that doesn't appear in DISCRIMINATOR_MAPPING
      * — including the case where the spec's oneOf lists a $ref without a
      * corresponding mapping entry — must throw rather than wrap the raw
@@ -345,7 +345,7 @@ test('bhv unions 047 one of non-listed discriminator ref throws not falls throug
         ->toThrow(\InvalidArgumentException::class, 'Unknown discriminator');
 });
 
-test('bhv unions 038 one of non-string discriminator ref throws', function (): void {
+test('bhv unions 038 a union body that cannot be decoded raises the serialization error such as a bad discriminator', function (): void {
     /* 4.7: a non-string discriminator value must throw deterministically
      * rather than silently fall through to a wrap-the-raw-payload path. */
     $data = ['foodType' => 42, 'weightKg' => 1.0];
@@ -364,7 +364,7 @@ test('bhv unions 038 one of non-string discriminator ref throws', function (): v
 // STRING is resolved to the SCALAR variant rather than mis-parsed
 // element-by-element into a list.
 
-test('bhv unions 023 set pet avatar thumbnail byte oneOf round-trips through base64', function (): void {
+test('bhv unions 023 set Pet Avatar Thumbnail byte one Of round trips through base64', function (): void {
     // (1) SCALAR variant: constructed from raw bytes [0x01,0x02,0x03,0x04].
     $raw = "\x01\x02\x03\x04";
     $request = new SetPetAvatarThumbnailRequest($raw);
@@ -381,7 +381,7 @@ test('bhv unions 023 set pet avatar thumbnail byte oneOf round-trips through bas
     expect($restored->getActualInstance())->toBe($raw);
 });
 
-test('bhv unions 022 set pet avatar thumbnail byte oneOf array variant round-trips', function (): void {
+test('bhv unions 022 set Pet Avatar Thumbnail array byte one Of round trips through base64', function (): void {
     // (2) ARRAY variant: a list of two raw byte payloads. Both payloads are
     // chosen so their base64 contains no '/' (json_encode escapes '/' to '\/'
     // by default) to keep the literal assertion exact.
@@ -402,7 +402,7 @@ test('bhv unions 022 set pet avatar thumbnail byte oneOf array variant round-tri
     expect($instance->toArray())->toBe([$first, $second]);
 });
 
-test('bhv unions 018 set pet avatar thumbnail scalar base64 does not parse as a list', function (): void {
+test('bhv unions 018 scalar base64 string resolves to the scalar variant not a list', function (): void {
     // ORDERING: a scalar base64 STRING input must deserialize to the SCALAR
     // variant (one decoded value), NOT be mis-parsed element-by-element into a
     // list. The scalar branch is declared first, so resolveOneOf selects it.
@@ -412,13 +412,13 @@ test('bhv unions 018 set pet avatar thumbnail scalar base64 does not parse as a 
     expect($restored->getActualInstance())->toBe("\x01\x02\x03\x04");
 });
 
-test('bhv unions 019 set pet avatar thumbnail byte oneOf has no raw-bytes helpers', function (): void {
+test('bhv unions 019 a scalar byte variant serializes to a base64 string not raw bytes or an integer array', function (): void {
     foreach (['fromBytes', 'getActualInstanceAsBytes', 'fromByteList', 'getActualInstanceAsByteList'] as $method) {
         expect(method_exists(SetPetAvatarThumbnailRequest::class, $method))->toBeFalse();
     }
 });
 
-test('bhv unions 025 treatment record tries its variants in declaration order', function (): void {
+test('bhv unions 025 treatment Record tries variants in declaration order', function (): void {
     $result = TreatmentRecord::build(['drugName' => 'Amoxicillin', 'procedureName' => 'Spay']);
 
     $instances = $result->getMatchedInstances();
@@ -426,12 +426,12 @@ test('bhv unions 025 treatment record tries its variants in declaration order', 
     expect($instances[1])->toBeInstanceOf(Medication::class);
 });
 
-test('bhv unions 026 an unknown discriminator error names the offending value', function (): void {
+test('bhv unions 026 unknown discriminator error names the offending value', function (): void {
     expect(fn () => PetFood::build(['foodType' => 'raw', 'calories' => 300]))
         ->toThrow(\InvalidArgumentException::class, "Unknown discriminator value 'raw'");
 });
 
-test('bhv unions 011 any of wrappers compare by value', function (): void {
+test('bhv unions 011 any Of wrappers have value equality and a matching hash', function (): void {
     $data = ['drugName' => 'Amoxicillin', 'procedureName' => 'Spay'];
     $first = PetTreatment::build($data);
     $second = PetTreatment::build($data);
@@ -441,7 +441,7 @@ test('bhv unions 011 any of wrappers compare by value', function (): void {
     expect($first == $other)->toBeFalse();
 });
 
-test('bhv unions 029 one of wrappers have value equality', function (): void {
+test('bhv unions 029 one Of wrappers have value equality', function (): void {
     $first = ObjectSerializer::deserialize('"AQIDBA=="', SetPetAvatarThumbnailRequest::class);
     \assert($first instanceof SetPetAvatarThumbnailRequest);
     $second = ObjectSerializer::deserialize('"AQIDBA=="', SetPetAvatarThumbnailRequest::class);
@@ -453,7 +453,7 @@ test('bhv unions 029 one of wrappers have value equality', function (): void {
     expect($first == $other)->toBeFalse();
 });
 
-test('bhv unions 037 a union wrapper built from a variant holds that exact value and offers no setter', function (): void {
+test('bhv unions 037 a union wrapper built from a variant holds that exact value and cannot replace it', function (): void {
     $dry = new DryFood(weightKg: 2.5);
     $food = PetFood::fromDryFood($dry);
 
@@ -462,7 +462,7 @@ test('bhv unions 037 a union wrapper built from a variant holds that exact value
         ->toBe([]);
 });
 
-test('bhv unions 039 building a union wrapper from any value never validates it or throws', function (): void {
+test('bhv unions 039 building a union wrapper from a value never validates it or throws even for null', function (): void {
     foreach ([null, 'not a variant', 42] as $value) {
         $food = new PetFood($value);
 
@@ -470,14 +470,14 @@ test('bhv unions 039 building a union wrapper from any value never validates it 
     }
 });
 
-test('bhv unions 040 a typed accessor returns the variant it holds and nothing for the other variants', function (): void {
+test('bhv unions 040 a union wrappers typed accessor returns the variant it holds and nothing for the others', function (): void {
     $food = PetFood::build(['foodType' => 'wet', 'volumeMl' => 400]);
 
     expect($food->asDryFood())->toBeNull();
     expect($food->asWetFood())->toBeInstanceOf(WetFood::class);
 });
 
-test('bhv unions 041 a oneOf without a discriminator decodes each json shape to the variant that describes it', function (): void {
+test('bhv unions 041 a one Of without a discriminator decodes each JSON shape to the variant that describes it', function (): void {
     /** @var SetPetAvatarThumbnailRequest $byString */
     $byString = ObjectSerializer::deserialize('"AQIDBA=="', SetPetAvatarThumbnailRequest::class);
     /** @var SetPetAvatarThumbnailRequest $byArray */
@@ -487,7 +487,7 @@ test('bhv unions 041 a oneOf without a discriminator decodes each json shape to 
     expect($byArray->getActualInstance())->toBeInstanceOf(\Ds\Vector::class);
 });
 
-test('bhv unions 042 a union wrapper built with no variant or a null variant holds no instance', function (): void {
+test('bhv unions 042 a union wrapper built with no variant holds no instance so every is accessor is false', function (): void {
     $nullVariant = null;
 
     foreach ([new PetFood(), new PetFood($nullVariant)] as $food) {
@@ -499,7 +499,7 @@ test('bhv unions 042 a union wrapper built with no variant or a null variant hol
     }
 });
 
-test('bhv unions 043 a discriminator value already set on a subtype is written as given', function (): void {
+test('bhv unions 043 a discriminator value set on a subtype is written as given not replaced by the default', function (): void {
     $dry = new DryFood(weightKg: 1.0, foodType: 'custom');
 
     $decoded = json_decode(ObjectSerializer::serialize($dry), true);
@@ -508,14 +508,14 @@ test('bhv unions 043 a discriminator value already set on a subtype is written a
     expect($decoded['foodType'] ?? null)->toBe('custom');
 });
 
-test('bhv misc 045 a variant payload that fails its schema is rejected', function (array $data): void {
+test('bhv misc 045 a payload that breaks a variants schema is not accepted as that variant and fails', function (array $data): void {
     expect(fn () => PetFood::build($data))->toThrow(\Exception::class);
 })->with([
     'missing required field' => [['foodType' => 'dry']],
     'field of the wrong type' => [['foodType' => 'dry', 'weightKg' => 'heavy']],
 ]);
 
-test('bhv misc 046 unions holding equal content compare equal and different content compares unequal', function (): void {
+test('bhv misc 046 unions with equal content compare and hash equally and unequal content compares unequal', function (): void {
     $a = PetTreatment::build(['drugName' => 'Amoxicillin', 'dosage' => '500mg']);
     $b = PetTreatment::build(['drugName' => 'Amoxicillin', 'dosage' => '500mg']);
     $c = PetTreatment::build(['drugName' => 'Other', 'dosage' => '1mg']);
@@ -524,7 +524,7 @@ test('bhv misc 046 unions holding equal content compare equal and different cont
     expect($a->equals($c))->toBeFalse();
 });
 
-test('bhv misc 047 serializing a union holding a value that is not one of its variants fails naming the union', function (array $data): void {
+test('bhv misc 047 serializing a union holding a value outside its variants fails with an error naming it', function (array $data): void {
     expect(fn () => PetFood::build($data))->toThrow(\InvalidArgumentException::class, 'PetFood');
 })->with([
     'unknown discriminator' => [['foodType' => 'raw', 'calories' => 300]],
@@ -532,7 +532,7 @@ test('bhv misc 047 serializing a union holding a value that is not one of its va
     'empty discriminator' => [['foodType' => '', 'weightKg' => 2.5]],
 ]);
 
-test('bhv misc 049 a choice between one binary value and a list writes the list as base64 text items', function (): void {
+test('bhv misc 049 a binary value or a list of binary values is written as a list of base64 text items', function (): void {
     $request = new SetPetAvatarThumbnailRequest(new \Ds\Vector(["\x01\x02\x03\x04"]));
 
     $json = ObjectSerializer::serialize($request);
@@ -541,13 +541,13 @@ test('bhv misc 049 a choice between one binary value and a list writes the list 
     expect($json)->not->toContain('[1,2,3,4]');
 });
 
-test('bhv misc 291 a payload matching more than one variant decodes to the first declared one', function (): void {
+test('bhv misc 291 when a payload matches several union variants decoding picks the first declared variant', function (): void {
     $record = \PetstoreClient\Models\TreatmentRecord::build(['drugName' => 'a', 'procedureName' => 'b']);
 
     expect($record->getActualInstance())->toBeInstanceOf(\PetstoreClient\Models\Surgery::class);
 });
 
-test('bhv misc 292 serializing a union wrapper writes the bare variant payload and reading it back restores it', function (): void {
+test('bhv misc 292 a union wrapper serializes to the bare variant payload and reading it back restores the value', function (): void {
     $medication = new \PetstoreClient\Models\Medication('Amoxicillin', notes: 'from-medication');
     $treatment = \PetstoreClient\Models\PetTreatment::fromMedication($medication);
 
@@ -560,7 +560,7 @@ test('bhv misc 292 serializing a union wrapper writes the bare variant payload a
     expect($restoredMedication->drugName)->toBe('Amoxicillin');
 });
 
-test('bhv misc 294 a subtype payload that omits its discriminator is decoded as the variant named by the mapping value', function (): void {
+test('bhv misc 294 a subtype payload without its discriminator decodes as the variant its mapping names', function (): void {
     $data = ['foodType' => 'dry', 'weightKg' => 2.5];
     $result = PetFood::build($data);
     $instance = $result->getActualInstance();
@@ -569,7 +569,7 @@ test('bhv misc 294 a subtype payload that omits its discriminator is decoded as 
     expect($instance->foodType)->toBe('dry');
 });
 
-test('bhv misc 295 a oneOf with a byte string variant round trips through base64 encoding', function (): void {
+test('bhv misc 295 a one Of with a byte string variant round trips through base64 and a non list is refused', function (): void {
     // (1) SCALAR variant: constructed from raw bytes [0x01,0x02,0x03,0x04].
     $raw = "\x01\x02\x03\x04";
     $request = new SetPetAvatarThumbnailRequest($raw);
@@ -586,7 +586,7 @@ test('bhv misc 295 a oneOf with a byte string variant round trips through base64
     expect($restored->getActualInstance())->toBe($raw);
 });
 
-test('bhv serialization 076 any of no matching variant throws', function (): void {
+test('bhv serialization 076 decoding a union value that matches none of its candidates raises a serialization error', function (): void {
     // oneof-nondiscriminator-no-match-silent: a body matching neither
     // Medication nor Surgery must throw rather than yield a silently-empty
     // union. resolveAnyOfAll throws UnexpectedValueException on union no-match.
@@ -595,14 +595,14 @@ test('bhv serialization 076 any of no matching variant throws', function (): voi
         ->toThrow(\UnexpectedValueException::class);
 });
 
-test('bhv serialization 082 one of missing discriminator throws', function (): void {
+test('bhv serialization 082 a missing or null discriminator property makes decoding fail naming the missing key', function (): void {
     // Gap AU: missing discriminator field must throw, not silently wrap.
     $data = ['weightKg' => 2.5];
     expect(fn () => PetFood::build($data))
         ->toThrow(\InvalidArgumentException::class, 'Missing discriminator');
 });
 
-test('bhv unions 045 one of wrappers have value equality', function (): void {
+test('bhv unions 045 two union values built from the same data compare equal decoded or built by a factory', function (): void {
     $first = ObjectSerializer::deserialize('"AQIDBA=="', SetPetAvatarThumbnailRequest::class);
     \assert($first instanceof SetPetAvatarThumbnailRequest);
     $second = ObjectSerializer::deserialize('"AQIDBA=="', SetPetAvatarThumbnailRequest::class);
@@ -614,7 +614,7 @@ test('bhv unions 045 one of wrappers have value equality', function (): void {
     expect($first == $other)->toBeFalse();
 });
 
-test('bhv unions 046 any of retains all matching variants (medication and surgery) losslessly', function (): void {
+test('bhv unions 046 when a payload matches several any Of variants each matching variant reports itself', function (): void {
     // anyOf matches one OR MORE schemas: a payload that co-satisfies BOTH
     // Medication and Surgery must retain BOTH variants, not silently keep the
     // first and drop the rest. Deserialize a body satisfying both at once.

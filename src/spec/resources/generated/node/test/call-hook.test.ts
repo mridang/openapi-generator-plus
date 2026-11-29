@@ -23,7 +23,7 @@ const info: CallInfo = {
 const outcome: CallOutcome = { statusCode: 200, headers: {}, error: null };
 
 describe("chain", () => {
-  test("bhv hooks 020 starts the hooks in order, finishes their observers in reverse and skips a hook that returns nothing", () => {
+  test("bhv hooks 020 chained hooks start in order finish their observers in reverse and skip a no op hook", () => {
     const order: string[] = [];
     const named = (name: string): CallHook => ({
       start: () => {
@@ -50,7 +50,7 @@ describe("chain", () => {
     ]);
   });
 
-  test("bhv langnode 034 every hook sees the same headers, so a later hook sees the edit of an earlier one", () => {
+  test("bhv langnode 034 every hook sees the same headers so a later hook sees an earlier hooks edit", () => {
     const first: CallHook = {
       start: (_info, headers) => void (headers["X-Step"] = "one"),
     };
@@ -64,7 +64,7 @@ describe("chain", () => {
     expect(seen).toBe("one");
   });
 
-  test("bhv langnode 035 a failing observer does not stop the others", () => {
+  test("bhv langnode 035 a failing observer does not stop the other observers", () => {
     const finished: string[] = [];
     const failing: CallHook = {
       start: () => ({

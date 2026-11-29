@@ -47,7 +47,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }()
 
   /* The base URL comes from the default authenticator; the host initializer takes it from its own host argument. */
-  @Test func testBhvLifecycle030TheBaseUrlComesFromTheAuthenticatorOrTheHostArgument() throws {
+  @Test
+  func testBhvLifecycle030TheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential()
+    throws
+  {
     let withAuthenticator = try Client(
       authenticator: try BearerAuthenticator(host: "https://default.example.com", token: "t"))
     defer { withAuthenticator.close() }
@@ -76,7 +79,11 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* A request after close fails before any task is created on the caller's session. */
-  @Test func testBhvLifecycle035ARequestAfterCloseFailsWithoutReachingTheTransport() async throws {
+  @Test
+  func
+    testBhvLifecycle035ARequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport()
+    async throws
+  {
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
     let transport = try TransportOptionsBuilder().session(session).build()
@@ -96,7 +103,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* A client built on a caller-supplied session sends its requests through that session. */
-  @Test func testBhvLifecycle042ASuppliedSessionCarriesTheClientsRequests() async throws {
+  @Test
+  func testBhvLifecycle042AClientBuiltWithACallerSuppliedHTTPTransportSendsItsRequestsThroughIt()
+    async throws
+  {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -109,7 +119,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* Closing the client cancels the streams that are open: the next read of each throws the closed-client error, and new calls are refused. */
-  @Test func testBhvStreaming021ClosingTheClientCancelsTheOpenStreamsAndRefusesNewCalls()
+  @Test
+  func
+    testBhvStreaming021ClosingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedClientError()
     async throws
   {
     let server = try RawServer { connection, _, _ in
@@ -142,7 +154,11 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* A request after close never reaches the network. */
-  @Test func testBhvLifecycle043ARequestAfterCloseNeverReachesTheNetwork() async throws {
+  @Test
+  func
+    testBhvLifecycle043AfterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork()
+    async throws
+  {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -155,7 +171,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* Closing the client never invalidates a session the caller supplied. */
-  @Test func testBhvLifecycle009CloseLeavesASuppliedSessionOpen() async throws {
+  @Test func testBhvLifecycle009ClosingAClientNeverClosesATransportTheCallerSupplied() async throws
+  {
     let probe = InvalidationProbe()
     let session = URLSession(configuration: .ephemeral, delegate: probe, delegateQueue: nil)
     let transport = try TransportOptionsBuilder().session(session).build()
@@ -167,7 +184,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* After the client closes, the caller's session still accepts new tasks. */
-  @Test func testBhvLifecycle007CloseOnAClientWithASuppliedTransportLeavesItUsable() throws {
+  @Test func testBhvLifecycle007CloseOnAClientWithASuppliedTransportLeavesThatTransportUsable()
+    throws
+  {
     let session = URLSession(configuration: .ephemeral)
     let transport = try TransportOptionsBuilder().session(session).build()
     let client = try Client(authenticator: authenticator, transportOptions: transport)
@@ -185,7 +204,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = try Client(authenticator: authenticator, transportOptions: transport)
   }
 
-  @Test func testBhvMisc298ClientWithAMalformedProxyUrlFailsWithInvalidProxy() {
+  @Test func testBhvMisc298AMalformedProxyURLFailsConstructionWithAnInvalidProxyURLError() {
     #expect(throws: ConfigurationError.invalidProxy("Invalid proxy URL: not a valid url")) {
       let transport = try TransportOptionsBuilder().proxy("not a valid url").build()
       _ = try Client(authenticator: authenticator, transportOptions: transport)
@@ -219,7 +238,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   /* The token convenience initializer forwards the Bearer authenticator's
    * ConfigurationError.invalidArgument for a token that cannot be sent. */
   @Test(arguments: ["", "   ", "tok\r\nInjected: yes"])
-  func testBhvLifecycle017TokenInitializerRejectsInvalidToken(token: String) {
+  func testBhvLifecycle017WithTokenTakesATokenProviderInsteadOfAToken(token: String) {
     let error = #expect(throws: ConfigurationError.self) {
       _ = try Client(host: "/api/v3", accessToken: token)
     }
@@ -229,7 +248,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
   }
 
-  @Test func testBhvLifecycle039WithTokenFactoryBuildsAClientAndRejectsInvalidTokens() throws {
+  @Test func testBhvLifecycle039AClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() throws {
     _ = try Client.withToken(host: "/api/v3", accessToken: "abc.def-123")
     _ = try Client.withToken(
       host: "/api/v3", accessToken: "abc", transportOptions: try TransportOptionsBuilder().build())
@@ -249,7 +268,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   // guard's `trimmingCharacters(...).isEmpty` check is asserted to be a
   // whitespace-ONLY rejection and not an over-eager "contains whitespace"
   // rejection that would break legitimate tokens.
-  @Test func testBhvLifecycle005BearerAcceptsNonEmptyTokenWithGuardInPlace() async throws {
+  @Test func testBhvLifecycle005BearerRejectsEmptyToken() async throws {
     let auth = try BearerAuthenticator(host: "/api/v3", token: "abc.def-123")
     let headers = try await auth.authHeaders()
     #expect(headers["Authorization"] == "Bearer abc.def-123")
@@ -257,7 +276,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
 
   /* Tests/Spec is where hand-written specs are kept, so the test target must
    * compile and run them; only the fixture data is left out of it. */
-  @Test func testBhvLangswift020SpecDirectoryIsPartOfTheTestTarget() throws {
+  @Test func testBhvLangswift020TheSpecDirectoryIsPartOfTheTestTargetSoItsFilesShipWithTheTestRun()
+    throws
+  {
     let manifest = try String(
       contentsOf: URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Package.swift"),
@@ -282,7 +303,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
   }
 
-  @Test func testBhvLifecycle014FromEnvironmentReadsTheHostAndTheToken() async throws {
+  @Test func testBhvLifecycle014ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed() async throws {
     let client = try environmentClient(environment: [
       "SWAGGER_PETSTORE_OPEN_API_3_0_HOST": "https://env.example.com",
       "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "env-token",
@@ -292,7 +313,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(try await auth.authHeaders() == ["Authorization": "Bearer env-token"])
   }
 
-  @Test func testBhvLifecycle028ExplicitArgumentsWinOverTheEnvironment() async throws {
+  @Test func testBhvLifecycle028AnExplicitHostAndTokenWinOverTheEnvironment() async throws {
     let client = try environmentClient(
       host: "https://explicit.example.com", token: "explicit-token",
       environment: [
@@ -304,7 +325,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(try await auth.authHeaders() == ["Authorization": "Bearer explicit-token"])
   }
 
-  @Test func testBhvAuthbearer019AnEmptyEnvironmentValueCountsAsUnset() {
+  @Test
+  func
+    testBhvAuthbearer019AnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable()
+  {
     #expect(
       throws: ConfigurationError.invalidArgument(
         "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_HOST environment variable")
@@ -326,7 +350,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
   }
 
-  @Test func testBhvLifecycle032ATokenPassedToTheClientBeatsTheEnvironmentToken() async throws {
+  @Test func testBhvLifecycle032ATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment()
+    async throws
+  {
     let client = try environmentClient(
       token: "explicit-token",
       environment: [
@@ -349,7 +375,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* An authenticator with no token, no environment value and a nil provider is refused at construction. */
-  @Test func testBhvAuth004NoTokenNoEnvironmentAndANilProviderIsRefused() {
+  @Test func testBhvAuth004AnAuthenticatorWithNoCredentialSourceIsRefusedAtConstruction() {
     let error = #expect(throws: ConfigurationError.self) {
       _ = try environmentClient(
         host: "https://explicit.example.com", token: nil, tokenProvider: nil, environment: [:])
@@ -361,7 +387,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         ))
   }
 
-  @Test func testBhvConfig025AnEmptyEnvironmentValueCountsAsUnset() {
+  @Test func testBhvConfig025AnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {
     #expect(
       throws: ConfigurationError.invalidArgument(
         "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_HOST environment variable")
@@ -383,7 +409,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
   }
 
-  @Test func testBhvLifecycle013AMissingHostOrCredentialFailsWhenTheClientIsBuilt() {
+  @Test func testBhvLifecycle013FailsWhenTheClientIsBuiltWithNoTokenAndNoVariable() {
     #expect(throws: ConfigurationError.self) {
       _ = try environmentClient(environment: [:])
     }
@@ -396,7 +422,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   @Test
-  func testBhvLangswift021ATokenProviderIsCalledBeforeEveryRequestAndBeatsTheEnvironmentToken()
+  func
+    testBhvLangswift021ATokenProviderIsCalledBeforeEveryRequestAndTakesPrecedenceOverTheEnvironment()
     async throws
   {
     let counter = TokenCounter()
@@ -409,7 +436,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* A token provider's value is the bearer credential on an authenticated request. */
-  @Test func testBhvMisc066ATokenProviderValueIsSentAsTheBearer() async throws {
+  @Test
+  func testBhvMisc066ATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest()
+    async throws
+  {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -427,7 +457,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* When a token provider throws, the request fails with that same error. */
-  @Test func testBhvMisc067AProviderErrorIsTheRequestError() async throws {
+  @Test func testBhvMisc067WhenATokenProviderRaisesAnErrorTheRequestFailsWithThatSameError()
+    async throws
+  {
     let client = try Client(
       authenticator: BearerAuthenticator(
         host: "https://provider-067.example.com", tokenProvider: { throw ProviderBoom() }),
@@ -443,7 +475,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* An empty environment variable counts as unset; an explicitly passed empty token is refused, never replaced by the environment. */
-  @Test func testBhvMisc068AnEmptyVariableIsUnsetAndAnEmptyArgumentIsRefused() throws {
+  @Test
+  func testBhvMisc068AnEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused()
+    throws
+  {
     #expect(throws: ConfigurationError.self) {
       _ = try environmentClient(
         host: "https://empty-068.example.com",
@@ -468,7 +503,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(value == "explicit-value")
   }
 
-  @Test func testBhvAuthbasic013AnExplicitCredentialWinsOverTheEnvironment() throws {
+  @Test func testBhvAuthbasic013ExplicitCredentialsWinOverTheEnvironment() throws {
     let value = try BaseAuthenticator.credential(
       "explicit-value", name: "token", variable: "EXAMPLE_TOKEN",
       environment: ["EXAMPLE_TOKEN": "env-value"])
@@ -482,7 +517,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(value == "explicit-key")
   }
 
-  @Test func testBhvLangswift022TheEnvironmentSuppliesACredentialThatWasNotPassed() throws {
+  @Test
+  func testBhvLangswift022AnEnvironmentVariableSuppliesTheCredentialWhenNoneIsPassedExplicitly()
+    throws
+  {
     let value = try BaseAuthenticator.credential(
       nil, name: "token", variable: "EXAMPLE_TOKEN",
       environment: ["EXAMPLE_TOKEN": "env-value"])
@@ -490,7 +528,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* An explicitly passed value wins over the environment variable of the same name. */
-  @Test func testBhvAuth041AnExplicitCredentialTakesPrecedenceOverTheEnvironment() throws {
+  @Test func testBhvAuth041AValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable()
+    throws
+  {
     let value = try BaseAuthenticator.credential(
       "explicit-value", name: "token", variable: "EXAMPLE_TOKEN",
       environment: ["EXAMPLE_TOKEN": "env-value"])
@@ -498,7 +538,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* An environment variable that is set but empty counts as unset, so the missing-credential error is raised. */
-  @Test func testBhvAuth040AnEmptyEnvironmentVariableIsTreatedAsUnset() {
+  @Test func testBhvAuth040AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset() {
     #expect(
       throws: ConfigurationError.invalidArgument(
         "Missing the credential 'token': pass it, or set the EXAMPLE_TOKEN environment variable")
@@ -508,7 +548,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
   }
 
-  @Test func testBhvAuth023AnExplicitEmptyCredentialIsKeptSoItsOwnValidationRejectsIt() throws {
+  @Test
+  func testBhvAuth023AnExplicitlyPassedEmptyCredentialIsRefusedAndNotReplacedByTheEnvironmentValue()
+    throws
+  {
     let value = try BaseAuthenticator.credential(
       "", name: "token", variable: "EXAMPLE_TOKEN",
       environment: ["EXAMPLE_TOKEN": "env-value"])
@@ -516,14 +559,17 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* An explicitly passed empty value is kept, so its own validation rejects it rather than the environment. */
-  @Test func testBhvAuth042AnExplicitEmptyCredentialIsKeptSoItsOwnValidationRejectsIt() throws {
+  @Test
+  func testBhvAuth042AnExplicitlyPassedEmptyValueIsRejectedByItsOwnValidationNotTheEnvironment()
+    throws
+  {
     let value = try BaseAuthenticator.credential(
       "", name: "token", variable: "EXAMPLE_TOKEN",
       environment: ["EXAMPLE_TOKEN": "env-value"])
     #expect(value == "")
   }
 
-  @Test func testBhvAuth003AnEmptyOrMissingVariableIsAMissingCredential() {
+  @Test func testBhvAuth003AnEmptyOrUnsetEnvironmentVariableCountsAsNoValue() {
     let missing = ConfigurationError.invalidArgument(
       "Missing the credential 'token': pass it, or set the EXAMPLE_TOKEN environment variable")
     #expect(throws: missing) {
@@ -536,7 +582,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
   }
 
-  @Test func testBhvAuthscheme001EverySchemeReadsItsCredentialsFromTheEnvironment() throws {
+  @Test func testBhvAuthscheme001ASchemeReadsItsOwnCredentialVariablesFromTheEnvironment() throws {
     _ = try PetStoreBasicAuthenticator(
       host: "https://api.example.com", username: nil, password: nil,
       environment: [
@@ -611,9 +657,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* An explicit credential needs no environment at all. */
-  @Test func testBhvAuthscheme002EverySchemePrefersExplicitCredentialsWhateverTheEnvironmentHolds()
-    throws
-  {
+  @Test func testBhvAuthscheme002ExplicitArgumentsNeedNoEnvironment() throws {
     _ = try PetStoreBasicAuthenticator(
       host: "https://api.example.com", username: "explicit-value", password: "explicit-value",
       environment: [:])
@@ -653,14 +697,14 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       redirectUri: "explicit-value", environment: [:])
   }
 
-  @Test func testBhvAuthscheme700ASchemeThatDeclaresOAuth2MetadataUrlExposesItAsAConstant() {
+  @Test func testBhvAuthscheme700ASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
     #expect(
       MachineAuthClientCredentialsAuthenticator.metadataUrl
         == "https://auth.example.com/.well-known/oauth-authorization-server")
   }
 
   /* The credential keyword is optional: the public initializer takes the host alone. */
-  @Test func testBhvLifecycle015EverySchemeCredentialKeywordCanBeOmitted() {
+  @Test func testBhvLifecycle015TakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt() {
     do {
       let hostAlone: (String) throws -> PetStoreBasicAuthenticator = {
         try PetStoreBasicAuthenticator(host: $0)
@@ -753,7 +797,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
   }
 
-  @Test func testBhvLifecycle004EverySchemeFailsWhenACredentialIsMissing() {
+  @Test func testBhvLifecycle004TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters()
+  {
     do {
       let missing = ConfigurationError.invalidArgument(
         "Missing the credential 'username': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME environment variable"
@@ -1068,7 +1113,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       transportOptions: transport)
   }
 
-  @Test func testBhvAuth043ASchemeCredentialIsSentToTheOperationThatNamesItsScheme() async throws {
+  @Test func testBhvAuth043EachOperationSendsOnlyTheCredentialOfTheSchemeItNames() async throws {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -1085,7 +1130,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
 
   /* addPet accepts apiKeyHeader first and petStoreBearer second, so a client
      holding both sends the api key and not the bearer token. */
-  @Test func testBhvOperations148AnOperationUsesTheFirstSchemeItListsThatTheClientHolds()
+  @Test
+  func testBhvOperations148AnOperationUsesTheFirstSchemeOfItsSecurityRequirementThatTheClientHolds()
     async throws
   {
     let server = try itemServer()
@@ -1105,7 +1151,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(request.header("Authorization") == nil)
   }
 
-  @Test func testBhvLifecycle016AClientWithoutCredentialsSendsNone() async throws {
+  @Test func testBhvLifecycle016WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne()
+    async throws
+  {
     let server = try itemServer()
     defer { server.stop() }
     let client = try schemeClient(host: server.origin)
@@ -1120,7 +1168,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
 
   /* An operation declared without security never carries a credential, even
      when the client holds one for every scheme. */
-  @Test func testBhvAuth021AnUnauthenticatedOperationNeverCarriesASchemeCredential() async throws {
+  @Test func testBhvAuth021ARequestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused()
+    async throws
+  {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -1139,7 +1189,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* A client holding a credential sends none on an operation that declares no security requirement. */
-  @Test func testBhvAuth044AnOperationWithoutSecurityCarriesNoCredential() async throws {
+  @Test func testBhvAuth044AnOperationThatDeclaresNoSecurityRequirementSendsNoCredentialOnTheWire()
+    async throws
+  {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -1155,7 +1207,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* An operation that declares no security never sends the client's default credential. */
-  @Test func testBhvMisc064AnOperationThatDeclaresNoSecurityNeverSendsTheClientCredential()
+  @Test func testBhvMisc064AnOperationThatDeclaresNoSecurityNeverSendsTheClientsDefaultCredential()
     async throws
   {
     let server = try itemServer()
@@ -1175,7 +1227,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* Scheme credentials are copied when the client is built, so a later change to the caller's variable does not reach it. */
-  @Test func testBhvMisc065SchemeCredentialsAreCopiedAtBuild() async throws {
+  @Test
+  func testBhvMisc065SchemeCredentialsAreCopiedWhenTheAPIIsBuiltSoLaterMapChangesDoNotReachIt()
+    async throws
+  {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -1191,7 +1246,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* A credential supplied for an operation's scheme replaces a default Authorization header set on the client. */
-  @Test func testBhvAuth045SchemeCredentialReplacesADefaultAuthorizationHeader() async throws {
+  @Test func testBhvAuth045AnOperationsSchemeCredentialReplacesTheDefaultAuthorizationHeader()
+    async throws
+  {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -1212,7 +1269,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* The client's authenticator reaches an operation that names its scheme, without any per-call credential. */
-  @Test func testBhvAuth046TheClientAuthenticatorReachesAnOperationThatNamesItsScheme() async throws
+  @Test
+  func testBhvAuth046AnOperationThatInheritsDocumentLevelSecuritySendsTheClientsAuthenticator()
+    async throws
   {
     let server = try itemServer()
     defer { server.stop() }
@@ -1228,7 +1287,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* An operation lists several schemes and the client holds none of them, so no scheme credential is sent. */
-  @Test func testBhvAuth047NoSchemeCredentialIsSentWhenTheClientHoldsNoneOfTheListedSchemes()
+  @Test
+  func testBhvAuth047WithSeveralSchemesTheClientUsesTheFirstItHoldsAndSendsNoneWhenItHoldsNone()
     async throws
   {
     let server = try itemServer()
@@ -1245,7 +1305,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* A credential that needs the transport gets the client's own. */
-  @Test func testBhvAuth025ASchemeCredentialThatNeedsTheTransportGetsTheClientsOwn() throws {
+  @Test func testBhvAuth025ACredentialThatSendsHTTPRequestsUsesTheClientsTransport() throws {
     let aware = SchemeTransportProbe()
     let client = try schemeClient(host: "https://transport.example.com", petStoreBearer: aware)
     defer { client.close() }
@@ -1253,7 +1313,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* A client credential that needs the HTTP transport is handed the client's own transport. */
-  @Test func testBhvMisc071AClientCredentialThatNeedsHttpReceivesTheClientsOwnTransport() throws {
+  @Test
+  func testBhvMisc071AClientLevelCredentialThatNeedsTheHTTPTransportReceivesTheClientsOwnTransport()
+    throws
+  {
     let aware = SchemeTransportProbe()
     let client = try Client(
       authenticator: aware,
@@ -1265,7 +1328,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* Every API group holds the scheme credential the client was built with. */
-  @Test func testBhvMisc072EachApiGroupHoldsTheSchemeCredentialTheClientWasBuilt() throws {
+  @Test func testBhvMisc072EachAPIGroupOfAClientHoldsTheDefaultAndSchemeCredentialsItWasBuiltWith()
+    throws
+  {
     let host = "https://groups-072.example.com"
     let held = try PetStoreBearerAuthenticator(host: host, token: "bearer-token")
     let client = try schemeClient(host: host, petStoreBearer: held)
@@ -1275,7 +1340,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   }
 
   /* The client provides a generated wrapper class for every security scheme the spec declares. */
-  @Test func testBhvMisc073TheClientHasAWrapperClassForEveryDeclaredScheme() {
+  @Test
+  func testBhvMisc073TheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares()
+  {
     let declared: [Any.Type] = [
       PetStoreBasicAuthenticator.self,
       AdminBasicAuthenticator.self,
@@ -1351,7 +1418,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
 
   /* A hook given to the client reaches every API object and fires with the
      URLSession the caller supplied. */
-  @Test func testBhvLangswift078AHookGivenToTheClientFiresWithASuppliedTransportAndReachesEveryApi()
+  @Test func testBhvLangswift078AHookGivenToTheClientFiresWithASuppliedTransportAndReachesEveryAPI()
     async throws
   {
     let server = try itemServer()
@@ -1376,7 +1443,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(client.store.config.callHook != nil)
   }
 
-  @Test func testBhvLangswift077AClientWithoutAHookHasNoneOnAnyApi() throws {
+  @Test func testBhvLangswift077AClientBuiltWithoutAHookHasNoneOnAnyAPI() throws {
     let client = try Client(authenticator: authenticator)
     defer { client.close() }
     #expect(client.pet.config.callHook == nil)
@@ -1384,7 +1451,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(client.store.config.callHook == nil)
   }
 
-  @Test func testBhvLangswift023TheNamedFactoriesAndTheEnvironmentFactoryAlsoTakeAHook() throws {
+  @Test func testBhvLangswift023EveryNamedClientFactoryAndTheEnvironmentFactoryAcceptTheCallHook()
+    throws
+  {
     let hook = ClientHook()
     let viaToken = try Client.withToken(
       host: "https://example.com", accessToken: "t", callHook: hook)
@@ -3163,7 +3232,10 @@ private func environmentClient(
     }
   }()
 
-  @Test func testBhvMocking001EveryGroupHasAProtocolTheClassImplements() throws {
+  @Test
+  func testBhvMocking001EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants()
+    throws
+  {
     let client = try Client(authenticator: authenticator)
 
     func isPetApi<T: PetApiProtocol>(_ group: T) {}
@@ -3334,7 +3406,9 @@ private func environmentClient(
     #expect(storeListed.contains("watchOrdersStream"))
   }
 
-  @Test func testBhvMocking002GroupProtocolListsExactlyThePublicOperationsOfTheClass() throws {
+  @Test func testBhvMocking002TheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass()
+    throws
+  {
     let petListed = try operationNames(
       file: "PetApiProtocol.swift", from: "public protocol PetApiProtocol",
       to: "extension PetApiProtocol", prefix: "func ")
@@ -3356,13 +3430,18 @@ private func environmentClient(
     #expect(Set(storeListed) == Set(storeDeclared))
   }
 
-  @Test func testBhvMocking007ClientProtocolExposesEveryGroupTypedAsItsProtocolAndClose() throws {
+  @Test
+  func testBhvMocking007TheTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose()
+    throws
+  {
     let client = try Client(authenticator: authenticator)
 
     exposesEveryGroupAndCloses(client)
   }
 
-  @Test func testBhvMocking008ClientBuiltFromFakesNeverConnectsAndClosesWithoutError() {
+  @Test
+  func testBhvMocking008AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail()
+  {
     let fake = FakeClient()
 
     exposesEveryGroupAndCloses(fake)
@@ -3372,7 +3451,9 @@ private func environmentClient(
   }
 
   /* Closing a client whose credentials hold nothing that needs releasing succeeds. */
-  @Test func testBhvMisc183ClosingAClientWithPlainCredentialsSucceeds() async throws {
+  @Test func testBhvMisc183ClosingAClientWhoseCredentialsHoldNothingThatNeedsReleasingSucceeds()
+    async throws
+  {
     let client = try Client(
       authenticator: BearerAuthenticator(host: "https://example.com", token: "t"))
     client.close()
@@ -3381,7 +3462,9 @@ private func environmentClient(
   }
 
   /* A client built without a host or token takes each from the environment when it is not passed explicitly. */
-  @Test func testBhvMisc187AClientTakesTheHostAndTokenFromTheEnvironment() async throws {
+  @Test func testBhvMisc187AClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed()
+    async throws
+  {
     let client = try environmentClient(
       host: nil, token: nil,
       environment: [
@@ -3394,7 +3477,10 @@ private func environmentClient(
   }
 
   /* A client built with only a default authenticator takes its host from that authenticator. */
-  @Test func testBhvMisc206AClientBuiltWithOnlyAnAuthenticatorTakesItsHostFromIt() throws {
+  @Test
+  func testBhvMisc206AClientBuiltWithOnlyADefaultAuthenticatorTakesItsHostFromThatAuthenticator()
+    throws
+  {
     let auth = try BearerAuthenticator(host: "https://only.example.com", token: "t")
     let client = try Client(authenticator: auth)
     defer { client.close() }

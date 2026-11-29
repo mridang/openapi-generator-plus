@@ -222,7 +222,7 @@ async fn test_bhv_authoidc_002_builds_authorization_url_from_discovery() {
 /* D05: the authorization request always carries the `openid` scope (OIDC Core
  * 3.1.2.1), prepended when the caller left it out and never repeated. */
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_022_authorization_url_always_requests_the_openid_scope() {
+async fn test_bhv_authoidc_022_the_authorization_url_always_requests_the_openid_scope_once() {
     for scopes in [
         Vec::<String>::new(),
         vec!["profile".to_string()],
@@ -260,7 +260,7 @@ async fn test_bhv_authoidc_022_authorization_url_always_requests_the_openid_scop
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_010_the_discovery_document_is_fetched_from_the_issuer() {
+async fn test_bhv_authoidc_010_fetches_discovery_document() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
@@ -288,7 +288,8 @@ async fn test_bhv_authoidc_010_the_discovery_document_is_fetched_from_the_issuer
  * transport's default headers (an API credential) away from the identity
  * provider. */
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_008_discovery_is_sent_without_the_transport_default_headers() {
+async fn test_bhv_authoidc_008_does_not_send_the_transport_default_headers_to_the_discovery_endpoint(
+) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
@@ -305,7 +306,7 @@ async fn test_bhv_authoidc_008_discovery_is_sent_without_the_transport_default_h
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_027_discovery_non_2xx_status_surfaces_status_error() {
+async fn test_bhv_authoidc_027_throws_when_discovery_returns_a_non_2xx_status() {
     let client = Arc::new(FakeApiClient::new());
     // Server returns 500 with an HTML body that is not valid discovery JSON.
     client.enqueue("<html><body>Internal Server Error</body></html>", 500);
@@ -325,7 +326,7 @@ async fn test_bhv_authoidc_027_discovery_non_2xx_status_surfaces_status_error() 
 
 /// A 404 from discovery is a `NotFoundError`.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_007_discovery404_raises_not_found_error() {
+async fn test_bhv_authoidc_007_discovery404_raises_not_found_exception() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue("missing", 404);
     let mut auth = create_authenticator();
@@ -343,7 +344,7 @@ async fn test_bhv_authoidc_007_discovery404_raises_not_found_error() {
 
 /// An unparseable discovery document is a `SerializationError`.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_016_malformed_discovery_document_raises_serialization_error() {
+async fn test_bhv_authoidc_016_malformed_discovery_document_raises_serialization_exception() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue("{not json", 200);
     let mut auth = create_authenticator();
@@ -362,7 +363,8 @@ async fn test_bhv_authoidc_016_malformed_discovery_document_raises_serialization
 /// A transport failure during the authorization code exchange reaches the caller
 /// as the same `NetworkError`, with its message intact.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_028_a_transport_failure_during_the_code_exchange_is_returned_unchanged() {
+async fn test_bhv_misc_028_a_transport_failure_during_the_code_exchange_reaches_the_caller_as_the_same_error(
+) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
@@ -390,7 +392,7 @@ async fn test_bhv_misc_028_a_transport_failure_during_the_code_exchange_is_retur
 /// A discovery transport failure passes through as the `NetworkError` or
 /// `NetworkTimeoutError` it already is.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_006_discovery_transport_failures_propagate_as_network_errors() {
+async fn test_bhv_authoidc_006_discovery_transport_failure_propagates_network_exception() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue_error(Box::new(
         NetworkError::try_from(ApiError::new(
@@ -579,7 +581,7 @@ async fn test_bhv_authoidc_011_fetches_discovery_document_only_once() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_001_discovery_huge_max_age_is_clamped_not_a_panic() {
+async fn test_bhv_authoidc_001_a_max_age_beyond_one_year_is_clamped_to_one_year() {
     // A max-age beyond what Instant arithmetic can add must be clamped, not
     // overflow; the discovery document is then cached for the clamped span.
     let client = Arc::new(FakeApiClient::new());
@@ -652,7 +654,8 @@ async fn test_bhv_authoidc_003_caches_the_discovery_document_for_the_cache_contr
 /// The scheme wrapper discovers the endpoints from the URL its security scheme
 /// declares.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_012_scheme_wrapper_discovers_from_the_declared_url() {
+async fn test_bhv_authoidc_012_generated_scheme_wrapper_discovers_from_its_spec_url_and_sends_the_open_id_scope(
+) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(DISCOVERY, 200);
     let mut auth = SsoAuthAuthenticator::new(
@@ -685,7 +688,7 @@ async fn test_bhv_authoidc_012_scheme_wrapper_discovers_from_the_declared_url() 
 
 /// The redacted representation shows every non-secret field.
 #[test]
-fn test_bhv_authoidc_023_redacted_representation_shows_the_non_secret_fields() {
+fn test_bhv_authoidc_023_the_redacted_repr_shows_the_non_secret_fields() {
     let auth = create_authenticator();
     assert_eq!(
         "OpenIdConnectAuthenticator { host: \"https://api.example.com\", \
@@ -697,7 +700,8 @@ redirect_uri: \"https://app.example.com/callback\", scopes: [\"openid\", \"profi
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_076_concurrent_call_during_code_exchange_reuses_the_delegate() {
+async fn test_bhv_misc_076_a_call_made_during_a_code_exchange_reuses_the_discovered_configuration()
+{
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(DISCOVERY, 200);
     client.enqueue(r#"{"access_token":"oidc-tok","expires_in":3600}"#, 200);
@@ -732,7 +736,8 @@ async fn test_bhv_misc_076_concurrent_call_during_code_exchange_reuses_the_deleg
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_langrust_043_cancelled_code_exchange_keeps_the_delegate() {
+async fn test_bhv_langrust_043_a_cancelled_code_exchange_keeps_the_discovered_delegate_for_later_calls(
+) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(DISCOVERY, 200);
     client.enqueue(DISCOVERY, 200);
@@ -761,7 +766,7 @@ const REDISCOVERY: &str = r#"{"authorization_endpoint":"https://auth.example.com
 /// exchanged session survives, its still-valid token is reused without a token
 /// request, and the new document's endpoints are used.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_020_rediscovery_after_max_age_keeps_the_exchanged_session() {
+async fn test_bhv_authoidc_020_rediscovery_after_max_age_expiry_keeps_the_exchanged_session() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue_cached(DISCOVERY, "max-age=0");
     client.enqueue(r#"{"access_token":"oidc-tok","expires_in":3600}"#, 200);
@@ -829,7 +834,8 @@ async fn test_bhv_authoidc_009_failed_rediscovery_keeps_the_old_delegate() {
 
 /// Concurrent calls on a cold authenticator share one discovery request.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_029_concurrent_cold_calls_issue_one_discovery_request() {
+async fn test_bhv_authoidc_029_concurrent_callers_on_a_cold_authenticator_share_one_discovery_request(
+) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(DISCOVERY, 200);
     let mut auth = create_authenticator();
@@ -852,7 +858,7 @@ async fn test_bhv_authoidc_029_concurrent_cold_calls_issue_one_discovery_request
 /// `Send` and `Sync` follow from the fields, so the type needs no `unsafe impl`
 /// that would assert them regardless of what the fields hold.
 #[test]
-fn test_bhv_langrust_044_openid_connect_authenticator_is_send_and_sync_without_unsafe_impls() {
+fn test_bhv_langrust_044_the_open_id_connect_authenticator_is_safe_to_share_across_threads() {
     fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<OpenIdConnectAuthenticator>();
 
@@ -888,7 +894,7 @@ async fn test_bhv_authoidc_004_discovery_accepts_a_matching_issuer_with_a_traili
 
 /// An empty state is left out of the authorization URL.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_018_an_empty_state_is_omitted_from_the_authorization_url() {
+async fn test_bhv_authoidc_018_omits_an_empty_state_from_the_authorization_url() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(DISCOVERY, 200);
     let mut auth = create_authenticator();
@@ -987,7 +993,7 @@ async fn test_bhv_authoidc_021_rediscovery_keeps_the_pkce_verifier_of_the_author
  * fetched from is refused; one without an issuer, or with a matching one
  * (trailing slash aside), is accepted. */
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_024_discovery_issuer_must_match_the_discovery_url() {
+async fn test_bhv_authoidc_024_throws_when_discovery_issuer_does_not_match_the_discovery_url() {
     for (issuer, accepted) in [
         (Some("https://auth.example.com"), true),
         (Some("https://auth.example.com/"), true),
@@ -1032,7 +1038,7 @@ async fn test_bhv_authoidc_024_discovery_issuer_must_match_the_discovery_url() {
 /* The code and the client secret travel to the discovered endpoints: clear text
  * is refused unless the host is loopback. */
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_005_discovery_refuses_clear_text_endpoints_except_loopback() {
+async fn test_bhv_authoidc_005_discovery_rejects_a_clear_text_endpoint_unless_it_is_loopback() {
     for (endpoint, accepted) in [
         ("https://idp.example.com/token", true),
         ("http://127.0.0.1:8080/token", true),
@@ -1063,7 +1069,8 @@ async fn test_bhv_authoidc_005_discovery_refuses_clear_text_endpoints_except_loo
 
 /// A discovery document served with max-age=0 is fetched again on every use.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_030_max_age_zero_refetches_discovery_on_every_use() {
+async fn test_bhv_authoidc_030_a_discovery_document_served_with_max_age_of_zero_is_fetched_again_on_every_use(
+) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue_cached(DISCOVERY, "public, max-age=0");
     client.enqueue_cached(DISCOVERY, "public, max-age=0");
@@ -1082,7 +1089,8 @@ async fn test_bhv_authoidc_030_max_age_zero_refetches_discovery_on_every_use() {
 
 /// A cached discovery document is fetched again once its Cache-Control max-age has elapsed.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_031_discovery_is_fetched_again_once_max_age_has_elapsed() {
+async fn test_bhv_authoidc_031_a_cached_discovery_document_is_fetched_again_once_its_max_age_has_elapsed(
+) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue_cached(DISCOVERY, "public, max-age=1");
     client.enqueue_cached(DISCOVERY, "public, max-age=1");
@@ -1129,7 +1137,8 @@ async fn test_bhv_authoidc_032_a_discovered_endpoint_that_is_not_https_is_reject
 
 /// A failed discovery request names its method and URL in the error.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_033_a_failed_discovery_request_names_its_method_and_path() {
+async fn test_bhv_authoidc_033_a_failed_discovery_request_reports_its_method_and_path_in_the_error()
+{
     let client = Arc::new(FakeApiClient::new());
     client.enqueue("<html><body>Internal Server Error</body></html>", 500);
     let mut auth = create_authenticator();
@@ -1150,7 +1159,8 @@ async fn test_bhv_authoidc_033_a_failed_discovery_request_names_its_method_and_p
 
 /// A discovery response without a usable max-age is cached for the default lifetime, so repeated use does not fetch it again.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_011_discovery_without_a_usable_max_age_is_cached_for_the_default_lifetime() {
+async fn test_bhv_auth_011_a_discovery_response_without_a_usable_max_age_is_cached_for_the_default_lifetime(
+) {
     for cache_control in ["no-cache", "public, max-age=soon"] {
         let client = Arc::new(FakeApiClient::new());
         client.enqueue_cached(DISCOVERY, cache_control);
@@ -1170,7 +1180,8 @@ async fn test_bhv_auth_011_discovery_without_a_usable_max_age_is_cached_for_the_
 
 /// Once the cached discovery document's max-age has elapsed, later calls use the endpoints of the new document.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_029_after_the_cached_discovery_expires_later_calls_use_the_new_endpoints() {
+async fn test_bhv_auth_029_after_the_cached_discovery_document_expires_later_calls_use_the_newly_fetched_endpoints(
+) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue_cached(DISCOVERY, "max-age=1");
     client.enqueue_cached(REDISCOVERY, "max-age=3600");
@@ -1200,7 +1211,7 @@ async fn test_bhv_auth_029_after_the_cached_discovery_expires_later_calls_use_th
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_070_a_discovery_document_that_is_not_an_object_keeps_no_cause_and_hides_its_body(
+async fn test_bhv_misc_070_a_discovery_document_that_is_not_a_json_object_raises_a_serialization_error_without_the_body(
 ) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"["leaked-body"]"#, 200);
@@ -1228,7 +1239,8 @@ async fn test_bhv_misc_070_a_discovery_document_that_is_not_an_object_keeps_no_c
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_078_the_authorization_url_carries_an_s256_challenge_and_a_nonce() {
+async fn test_bhv_misc_078_an_open_id_connect_authorization_url_carries_an_s256_pkce_challenge_and_a_nonce(
+) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(DISCOVERY, 200);
     let mut auth = create_authenticator();
@@ -1263,7 +1275,7 @@ async fn test_bhv_misc_078_the_authorization_url_carries_an_s256_challenge_and_a
 
 /// Once the cached discovery document's max-age has elapsed, later calls use the endpoints of the new document.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_199_oidc_discovery_runs_again_when_the_cache_expires_and_uses_the_new_endpoints(
+async fn test_bhv_misc_199_oidc_discovery_runs_again_when_the_cached_document_expires_or_its_max_age_is_zero(
 ) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue_cached(DISCOVERY, "max-age=1");
@@ -1338,7 +1350,7 @@ async fn test_bhv_misc_200_a_discovery_document_whose_issuer_names_another_serve
 
 /// A failed discovery request names its method and URL in the error.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_201_a_failed_oidc_discovery_request_reports_its_path_without_the_query_string(
+async fn test_bhv_misc_201_a_failed_oidc_discovery_request_reports_its_request_path_without_the_query_string(
 ) {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue("<html><body>Internal Server Error</body></html>", 500);
@@ -1462,7 +1474,8 @@ async fn test_bhv_authoidc_034_each_authorization_url_carries_a_fresh_nonce() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_035_an_id_token_with_valid_claims_is_accepted() {
+async fn test_bhv_authoidc_035_an_id_token_with_the_right_nonce_issuer_audience_and_a_future_expiry_is_accepted(
+) {
     let auth = authenticator_returning(|nonce| {
         id_token(&claims(
             nonce,
@@ -1484,7 +1497,8 @@ async fn test_bhv_authoidc_035_an_id_token_with_valid_claims_is_accepted() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_036_an_id_token_with_another_nonce_is_rejected() {
+async fn test_bhv_authoidc_036_an_id_token_with_a_different_nonce_from_the_authorization_url_is_rejected(
+) {
     let auth = authenticator_returning(|nonce| {
         id_token(&claims(nonce, "nonce", serde_json::json!("replayed")))
     })
@@ -1502,7 +1516,8 @@ async fn test_bhv_authoidc_036_an_id_token_with_another_nonce_is_rejected() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_037_an_id_token_from_another_issuer_is_rejected() {
+async fn test_bhv_authoidc_037_an_id_token_with_a_different_issuer_from_the_discovered_issuer_is_rejected(
+) {
     let auth = authenticator_returning(|nonce| {
         id_token(&claims(
             nonce,
@@ -1524,7 +1539,8 @@ async fn test_bhv_authoidc_037_an_id_token_from_another_issuer_is_rejected() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_038_an_id_token_for_another_audience_is_rejected() {
+async fn test_bhv_authoidc_038_an_id_token_whose_audience_lacks_the_client_id_is_rejected_with_the_oauth2_token_error(
+) {
     let auth = authenticator_returning(|nonce| {
         id_token(&claims(nonce, "aud", serde_json::json!("other-client")))
     })
@@ -1542,7 +1558,8 @@ async fn test_bhv_authoidc_038_an_id_token_for_another_audience_is_rejected() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_039_an_expired_id_token_is_rejected() {
+async fn test_bhv_authoidc_039_an_id_token_expired_beyond_the_clock_skew_is_rejected_with_the_oauth2_token_error(
+) {
     let auth = authenticator_returning(|nonce| {
         id_token(&claims(
             nonce,
@@ -1561,7 +1578,8 @@ async fn test_bhv_authoidc_039_an_expired_id_token_is_rejected() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_040_a_malformed_id_token_is_rejected() {
+async fn test_bhv_authoidc_040_an_id_token_that_is_not_a_decodable_jwt_is_rejected_with_the_oauth2_token_error(
+) {
     let auth = authenticator_returning(|_| "not-a-jwt".to_string()).await;
 
     let error = auth
@@ -1573,7 +1591,7 @@ async fn test_bhv_authoidc_040_a_malformed_id_token_is_rejected() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoidc_041_a_rejected_id_token_leaves_no_session() {
+async fn test_bhv_authoidc_041_a_rejected_id_token_leaves_no_session_behind() {
     let auth = authenticator_returning(|nonce| {
         id_token(&claims(nonce, "nonce", serde_json::json!("replayed")))
     })

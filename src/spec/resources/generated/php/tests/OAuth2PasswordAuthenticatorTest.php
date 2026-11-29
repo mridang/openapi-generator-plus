@@ -220,7 +220,7 @@ test('bhv authoauthtwopassword 007 redacts secret', function (): void {
     expect($printR)->toContain('***');
 });
 
-test('bhv authoauthtwopassword 006 password sends the refresh grant to the refresh url and falls back to the token url', function (?string $refreshUrl, string $expectedRefreshTarget): void {
+test('bhv authoauthtwopassword 006 the password refresh grant goes to the refresh URL and falls back to the token URL', function (?string $refreshUrl, string $expectedRefreshTarget): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-1',
@@ -257,7 +257,7 @@ test('bhv authoauthtwopassword 006 password sends the refresh grant to the refre
     'no refresh url' => [null, 'https://auth.example.com/token'],
 ]);
 
-test('bhv authoauthtwopassword 001 password basic auth keeps only the unreserved characters literal', function (): void {
+test('bhv authoauthtwopassword 001 basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation', function (): void {
     /* R8-10: exactly '-._~' stay literal; '*', '!', the quote and the
      * parentheses are percent-encoded in the Basic client credentials. */
     $client = new MockTokenApiClient();
@@ -312,7 +312,7 @@ test('bhv authoauthtwopassword 021 the password grant token request body uses a 
     );
 });
 
-test('bhv authoauthtwopassword 005 password token request body keeps only the unreserved characters literal', function (): void {
+test('bhv authoauthtwopassword 005 the password token body keeps tilde literal and percent encodes reserved punctuation', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
@@ -338,7 +338,7 @@ test('bhv authoauthtwopassword 005 password token request body keeps only the un
     expect($body)->toContain('scope=a%2Ab+c~d');
 });
 
-test('bhv authoauthtwopassword 018 debug output keeps the non secret fields and masks both secrets', function (): void {
+test('bhv authoauthtwopassword 018 the redacted repr shows the non secret fields', function (): void {
     $authenticator = new OAuth2PasswordAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -363,7 +363,7 @@ test('bhv authoauthtwopassword 018 debug output keeps the non secret fields and 
     expect($printR)->toContain('[clientAuthMethod] => Basic');
 });
 
-test('bhv authoauthtwopassword 009 password refresh in body mode carries the client credentials to the refresh url', function (): void {
+test('bhv authoauthtwopassword 009 refresh in body mode carries the client credentials', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-1',
@@ -398,7 +398,7 @@ test('bhv authoauthtwopassword 009 password refresh in body mode carries the cli
     );
 });
 
-test('bhv authoauthtwopassword 008 password refresh in basic mode sends the basic header and no client id in the body', function (): void {
+test('bhv authoauthtwopassword 008 refresh in basic mode carries the basic header and no client id', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-1',
@@ -433,7 +433,7 @@ test('bhv authoauthtwopassword 008 password refresh in basic mode sends the basi
     expect($refresh['body'])->toBe('grant_type=refresh_token&refresh_token=refresh-1');
 });
 
-test('bhv authoauthtwopassword 010 password rejected refresh re-runs the password grant at the token url', function (): void {
+test('bhv authoauthtwopassword 010 rejected refresh re runs the password grant', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-1',
@@ -473,7 +473,7 @@ test('bhv authoauthtwopassword 010 password rejected refresh re-runs the passwor
     expect($client->capturedRequests[2]['body'] ?? '')->toContain('username=testuser');
 });
 
-test('bhv authoauthtwopassword 004 invalidate access token keeps the refresh token and refreshes with it', function (): void {
+test('bhv authoauthtwopassword 004 invalidate Access Token keeps the refresh token and refreshes with it', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-1',
@@ -529,7 +529,7 @@ test('bhv authoauthtwopassword 015 sends scopes with spaces as plus in the token
     expect($client->capturedRequests[0]['body'] ?? '')->toContain('scope=read+write');
 });
 
-test('bhv authoauthtwopassword 017 the first grant goes to the token url and the refresh grant to the refresh url', function (): void {
+test('bhv authoauthtwopassword 017 the first grant goes to token Url and the refresh grant to refresh Url', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-1',
@@ -562,7 +562,7 @@ test('bhv authoauthtwopassword 017 the first grant goes to the token url and the
     expect($client->capturedRequests[1]['body'] ?? '')->toContain('grant_type=refresh_token');
 });
 
-test('bhv authoauthtwopassword 020 without a refreshUrl the refresh grant also goes to tokenUrl', function (): void {
+test('bhv authoauthtwopassword 020 without a refresh Url the refresh grant also goes to token Url', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-1',
@@ -609,7 +609,7 @@ test('bhv authoauthtwopassword 012 scheme wrapper sends the spec scopes and urls
     expect($client->capturedRequests[0]['body'] ?? '')->toContain('grant_type=password');
     expect($client->capturedRequests[0]['body'] ?? '')->toContain('scope=' . str_replace('%20', '+', rawurlencode(implode(' ', ['read']))));
 });
-test('bhv authoauthtwopassword 022 the generated password scheme wrapper sends the first grant to the declared token url and the refresh grant to the declared refresh url', function (): void {
+test('bhv authoauthtwopassword 022 the password wrapper sends the first grant to the token URL and refreshes at its URL', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token-1',
@@ -631,7 +631,7 @@ test('bhv authoauthtwopassword 022 the generated password scheme wrapper sends t
     expect($client->capturedRequests[1]['url'])->toBe('https://auth.example.com/oauth/refresh');
 });
 
-test('bhv authscheme 014 an empty environment variable for the password scheme credential is treated as unset and fails naming the variable', function (): void {
+test('bhv authscheme 014 an empty password scheme environment variable counts as unset and fails naming it', function (): void {
     $wrappers = 0;
     foreach (glob(__DIR__ . '/../lib/Auth/OAuth/*.php') ?: [] as $file) {
         $class = 'PetstoreClient\\Auth\\OAuth\\' . basename($file, '.php');
@@ -665,7 +665,7 @@ test('bhv authscheme 014 an empty environment variable for the password scheme c
     expect($wrappers)->toBeGreaterThan(0);
 });
 
-test('bhv auth 051 the password grant posts to the token url and refreshes at the refresh url', function (): void {
+test('bhv auth 051 the password grant posts to the token URL and refreshes at the refresh URL', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'pw-token',

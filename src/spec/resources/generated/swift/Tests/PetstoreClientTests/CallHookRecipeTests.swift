@@ -309,7 +309,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   }
 
   @Test
-  func testBhvTelemetry002A2xxSetsTheRequestAttributesAndTheStatusAndLeavesTheSpanStatusUnset()
+  func testBhvTelemetry002A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset()
     async throws
   {
     let rig = Rig()
@@ -325,7 +325,8 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     #expect(span.status == .unset)
   }
 
-  @Test func testBhvTelemetry003A4xxOr5xxSetsErrorTypeToTheStatusCodeAndMarksTheSpanAsAnError()
+  @Test
+  func testBhvTelemetry003A4xxOr5xxResponseSetsTheErrorTypeToTheStatusCodeAndMarksTheSpanAsAnError()
     async throws
   {
     for status in [404, 503] {
@@ -347,7 +348,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
 
   @Test
   func
-    testBhvTelemetry004ErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOtherByTheError()
+    testBhvTelemetry004TheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched()
     throws
   {
     struct Unknown: Error {}
@@ -373,7 +374,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     }
   }
 
-  @Test func testBhvTelemetry005ACallWithNoResponseSetsNoStatusCode() async throws {
+  @Test func testBhvTelemetry005ACallWithNoResponseSetsNoStatusCodeOnTheSpan() async throws {
     let rig = Rig()
 
     await #expect(throws: NetworkError.self) {
@@ -387,7 +388,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   }
 
   @Test
-  func testBhvTelemetry006TheSpanIsAChildOfTheCallersSpanAndTheTraceparentSentNamesTheClientSpan()
+  func testBhvTelemetry006TheSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentNamesItAsParent()
     async throws
   {
     let rig = Rig()
@@ -408,7 +409,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     #expect(sent["traceparent"] == "00-\(span.traceId.hexString)-\(span.spanId.hexString)-01")
   }
 
-  @Test func testBhvTelemetry007ACallTheTransportRetriesRecordsOneSpanAndOneCount() async throws {
+  @Test func testBhvTelemetry007ACallRetriedByTheTransportRecordsOneSpanAndOneCount() async throws {
     let rig = Rig()
     let transport = Transport(sendsPerRequest: 3)
 
@@ -419,7 +420,8 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     #expect(rig.collected.requests.count == 1)
   }
 
-  @Test func testBhvTelemetry008TheRequestCountIsRecordedOncePerCallWithTheAttributesOfTheSpan()
+  @Test
+  func testBhvTelemetry008TheRequestCountIsIncrementedOncePerCallWithTheSameAttributesAsTheSpan()
     async throws
   {
     let rig = Rig()
@@ -431,7 +433,8 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   }
 
   @Test
-  func testBhvTelemetry009TheDurationIsRecordedOncePerCallInSecondsWithTheAttributesOfTheSpan()
+  func
+    testBhvTelemetry009TheDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes()
     async throws
   {
     let rig = Rig()
@@ -447,7 +450,8 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   }
 
   @Test
-  func testBhvTelemetry010TheInstrumentationScopeIsNamedAfterThePackageAndCarriesTheSdkVersion()
+  func
+    testBhvTelemetry010TheInstrumentationScopeIsNamedAfterThePublishedPackageAndCarriesTheSDKVersion()
     async throws
   {
     let rig = Rig()
@@ -459,8 +463,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     #expect(span.instrumentationScope.version == "1.0.0")
   }
 
-  @Test
-  func testBhvTelemetry011AProviderAndAPropagatorHandedToTheHookAreUsedInsteadOfTheGlobalOnes()
+  @Test func testBhvTelemetry011AProviderHandedToTheAdapterIsUsedInsteadOfTheGlobalOne()
     async throws
   {
     let rig = Rig()
@@ -473,7 +476,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
     #expect(transport.sent.first?["traceparent"] == nil)
   }
 
-  @Test func testBhvTelemetry012WithNoProviderConfiguredTheHookDoesNothingAndTheCallIsUnchanged()
+  @Test func testBhvTelemetry012WithNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged()
     async throws
   {
     let plain = Transport()

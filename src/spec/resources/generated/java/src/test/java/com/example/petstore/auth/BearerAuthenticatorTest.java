@@ -65,7 +65,7 @@ class BearerAuthenticatorTest {
   // exercise the runtime guard.
 
   @Test
-  void bhvAuthBearer027RejectsAWhitespaceOnlyToken() {
+  void bhvAuthBearer027ABearerAuthenticatorRejectsAWhitespaceOnlyToken() {
     assertThrows(
         IllegalArgumentException.class,
         () -> new BearerAuthenticator("https://api.example.com", "\t \t"));
@@ -79,7 +79,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvLangjava053NewlineOnlyTokenReportsEmptyNotPrintableAscii() {
+  void bhvLangjava053ACredentialMadeOnlyOfControlCharactersReportsAsEmptyNotAsAControlError() {
     for (String blank : new String[] {"\n", "\r\n", "\013", "\f"}) {
       IllegalArgumentException ex =
           assertThrows(
@@ -90,7 +90,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth035ControlCharacterInTokenReportsPrintableAscii() {
+  void bhvAuth035AHeaderValueWithAControlOrNonASCIICharacterIsRejectedWithAnError() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -101,7 +101,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthBearer022NonAsciiTokenIsRejectedWithTheExactMessage() {
+  void bhvAuthBearer022ABearerAuthenticatorRejectsANonASCIITokenAtConstruction() {
     for (String token : new String[] {"töken", "abc\u007fdef", "abc\0def", "abc\rdef"}) {
       IllegalArgumentException ex =
           assertThrows(
@@ -145,7 +145,7 @@ class BearerAuthenticatorTest {
    * a {@code ***} redaction marker present.
    */
   @Test
-  @DisplayName("bhvAuthBearer011 toString() redacts the token and shows ***")
+  @DisplayName("bhvAuthBearer011 redacts the token in to String")
   void bhvAuthBearer011RedactsTheTokenInToString() {
     BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", "xyz");
     String repr = auth.toString();
@@ -170,7 +170,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthBearer002TokenProviderResultIsValidatedAtRequestTime() {
+  void bhvAuthBearer002AProviderResultIsValidatedLikeAFixedToken() {
     BearerAuthenticator blank = new BearerAuthenticator(HOST, null, () -> "  ");
     IllegalArgumentException empty =
         assertThrows(IllegalArgumentException.class, blank::getAuthHeaders);
@@ -181,13 +181,13 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvLangjava054TokenProviderResultKeepsTheBearerPrefixRule() {
+  void bhvLangjava054ATokenProviderResultThatAlreadyCarriesTheBearerPrefixKeepsItExactlyOnce() {
     BearerAuthenticator auth = new BearerAuthenticator(HOST, () -> "Bearer xyz");
     assertEquals("Bearer xyz", auth.getAuthHeaders().get("Authorization"));
   }
 
   @Test
-  void bhvAuthBearer026TokenAndTokenProviderTogetherAreRefused() {
+  void bhvAuthBearer026ATokenAndATokenProviderPassedTogetherAreRefused() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -196,7 +196,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth005ProviderKeyIsObtainedAgainForEachRequest() {
+  void bhvAuth005AKeyFromAProviderFunctionIsObtainedAgainForEachRequest() {
     int[] calls = {0};
     BearerAuthenticator auth = new BearerAuthenticator(HOST, () -> "t" + ++calls[0]);
     auth.getAuthHeaders();
@@ -206,12 +206,12 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth007GenericAuthenticatorBuiltWithoutCredentialsFails() {
+  void bhvAuth007AnAuthenticatorReadsOnlyTheEnvironmentVariablesItIsToldToRead() {
     assertThrows(IllegalArgumentException.class, () -> new BearerAuthenticator(HOST, null, null));
   }
 
   @Test
-  void bhvAuth012EachRejectedCredentialStatesWhyItWasRefused() {
+  void bhvAuth012EachRejectedCredentialRaisesAMessageThatStatesWhyItWasRefused() {
     assertEquals(
         "Bearer token must not be empty",
         assertThrows(IllegalArgumentException.class, () -> new BearerAuthenticator(HOST, ""))
@@ -225,7 +225,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth018RejectedSecretNeverAppearsInTheErrorMessage() {
+  void bhvAuth018ASecretPassedToAnAuthenticatorNeverAppearsInAStackTraceErrorMessageOrDump() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -234,7 +234,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth004NeitherATokenNorATokenProviderIsRefused() {
+  void bhvAuth004AnAuthenticatorWithNoCredentialSourceIsRefusedAtConstruction() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class, () -> new BearerAuthenticator(HOST, null, null));
@@ -242,7 +242,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthBearer012RejectsCrLfAndNonAscii() {
+  void bhvAuthBearer012RejectsCRLFAndNonASCIICharactersPerRFC7230() {
     for (String token : new String[] {"abc\r\ndef", "abc\rdef", "töken"}) {
       IllegalArgumentException ex =
           assertThrows(
@@ -255,7 +255,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthBearer013ReprShowsTheHostAndMasksTheToken() {
+  void bhvAuthBearer013TheRedactedReprShowsTheHostAndMasksTheToken() {
     String repr = new BearerAuthenticator("https://api.example.com", "s3cr3t-value").toString();
     assertTrue(repr.contains("host=https://api.example.com"));
     assertFalse(repr.contains("s3cr3t-value"));
@@ -263,7 +263,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth037TokenProviderIsAskedAgainForEachRequest() {
+  void bhvAuth037ATokenOrCredentialsProviderIsAskedAgainForEachRequest() {
     java.util.concurrent.atomic.AtomicInteger calls =
         new java.util.concurrent.atomic.AtomicInteger();
     BearerAuthenticator auth =
@@ -275,19 +275,19 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc194ProviderTokenIsSentUnderTheBearerPrefix() {
+  void bhvMisc194ATokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken() {
     BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", () -> "tok-123");
     assertEquals("Bearer tok-123", auth.getAuthHeaders().get("Authorization"));
   }
 
   @Test
-  void bhvMisc195WhitespaceOnlyProviderTokenIsRejectedWhenRequested() {
+  void bhvMisc195AWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade() {
     BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", () -> "   ");
     assertThrows(IllegalArgumentException.class, () -> auth.getAuthHeaders());
   }
 
   @Test
-  void bhvAuth039PassingBothATokenAndATokenProviderIsRejected() {
+  void bhvAuth039PassingBothATokenAndATokenProviderIsRejectedWithAnError() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -298,7 +298,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc017ARejectedCredentialIsNeverEchoedInTheConstructionError() {
+  void bhvMisc017AConstructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -309,13 +309,13 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc066ATokenProviderValueIsSentAsTheBearerCredential() {
+  void bhvMisc066ATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest() {
     BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", () -> "live");
     assertEquals("Bearer live", auth.getAuthHeaders().get("Authorization"));
   }
 
   @Test
-  void bhvMisc067ATokenProviderErrorReachesTheCallerUnchanged() {
+  void bhvMisc067WhenATokenProviderRaisesAnErrorTheRequestFailsWithThatSameError() {
     IllegalStateException boom = new IllegalStateException("provider boom");
     IllegalStateException thrown =
         assertThrows(
@@ -331,7 +331,7 @@ class BearerAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc190PrintedBearerAuthenticatorHidesTheToken() {
+  void bhvMisc190PrintedOutputOfTheAuthenticatorHidesTheSecret() {
     String text = new BearerAuthenticator("http://localhost", "super-secret-token").toString();
     assertFalse(text.contains("super-secret-token"), text);
   }

@@ -35,7 +35,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations102TestGetInventory()
+    public async Task BhvOperations102GettingTheInventoryReturnsTheCountsByStatus()
     {
         var result = await _api.GetInventoryAsync();
 
@@ -43,7 +43,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations117TestPlaceOrder()
+    public async Task BhvOperations117PlacingAnOrderReturnsThePlacedOrder()
     {
         var order = new Order
         {
@@ -62,7 +62,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations126PlaceOrderWithoutBodyCanBeCalledWithNoArguments()
+    public async Task BhvOperations126PlaceOrderWithoutAnArgumentSendsNoBody()
     {
         var client = new CapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -99,7 +99,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations103TestGetInventoryWithHttpInfo()
+    public async Task BhvOperations103GetInventoryWithHttpInfo()
     {
         var result = await _api.GetInventoryWithHttpInfoAsync();
 
@@ -109,7 +109,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations119TestPlaceOrderWithHttpInfo()
+    public async Task BhvOperations119PlaceOrderWithHttpInfo()
     {
         var order = new Order
         {
@@ -129,7 +129,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations104TestGetOrderById()
+    public async Task BhvOperations104GettingAnOrderByIdReturnsThatOrder()
     {
         var result = await _api.GetOrderByIdAsync(1L);
 
@@ -138,7 +138,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations105TestGetOrderByIdWithHttpInfo()
+    public async Task BhvOperations105GetOrderByIdWithHttpInfo()
     {
         var result = await _api.GetOrderByIdWithHttpInfoAsync(1L);
 
@@ -148,7 +148,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations099TestDeleteOrder()
+    public async Task BhvOperations099DeletingAnOrderSendsTheDeleteRequest()
     {
         await _api.DeleteOrderAsync(1L);
         Assert.True(true);
@@ -191,7 +191,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations110GetOrderByIdThrowsTheBadRequestClassForA400()
+    public async Task BhvOperations110GetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute()
     {
         var mockApi = NewStoreApiForMock(400, "application/json", "{\"message\":\"Bad request\"}");
 
@@ -201,7 +201,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations106TestGetOrderNotFound()
+    public async Task BhvOperations106GettingAnOrderThatIsNotFoundRaisesTheNotFoundError()
     {
         var mockApi = NewStoreApiForMock(
             404,
@@ -215,7 +215,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations118TestPlaceOrderServerError()
+    public async Task BhvOperations118PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError()
     {
         var mockApi = NewStoreApiForMock(
             500,
@@ -238,7 +238,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations100TestDeleteOrderNotFound()
+    public async Task BhvOperations100DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError()
     {
         var mockApi = NewStoreApiForMock(
             404,
@@ -252,7 +252,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations101TestGetGroupedCategoriesDeserializesNestedContainerLeavesAsTypedModels()
+    public async Task BhvOperations101GetGroupedCategoriesDeserializesNestedLeavesToTypedModels()
     {
         // getGroupedCategories returns a nested container: an array of maps of
         // Category (List<Dictionary<string, Category>>). The deserialized
@@ -281,7 +281,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations113TestGetSwatchReturnsValueTypeEnum()
+    public async Task BhvOperations113GetSwatchDecodesABareEnum()
     {
         // getSwatch returns a bare enum (a value type). The convenience wrapper
         // must compile and decode the wire value into the enum — the empty-body
@@ -313,7 +313,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations107TestGetBySwatchOmitsTheOptionalQueryAndHeaderWhenNotSet()
+    public async Task BhvOperations107GetBySwatchOmitsTheOptionalQueryParameterAndHeaderWhenTheyAreNotSet()
     {
         var client = new RequestCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -330,7 +330,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations109TestGetMatrixDeserializesNestedIntegerArrays()
+    public async Task BhvOperations109GetMatrixDecodesAnArrayOfIntegerArrays()
     {
         var mockApi = NewStoreApiForMock(200, "application/json", "[[1,2],[3]]");
 
@@ -342,7 +342,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations114TestGetSwatchGroupsDeserializesNestedEnumLeaves()
+    public async Task BhvOperations114GetSwatchGroupsDecodesEnumLeavesIntoSwatch()
     {
         var mockApi = NewStoreApiForMock(
             200,
@@ -357,7 +357,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations115TestGetTimestampGroupsDeserializesNestedTimestampLeaves()
+    public async Task BhvOperations115GetTimestampGroupsDecodesDateTimeLeavesIntoDate()
     {
         var mockApi = NewStoreApiForMock(
             200,
@@ -371,7 +371,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations116TestGetTreeDeserializesTheRecursiveChild()
+    public async Task BhvOperations116GetTreeDecodesTheSelfRecursiveModel()
     {
         var mockApi = NewStoreApiForMock(
             200,
@@ -387,7 +387,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations123TestGetDefaultsAppliesTheSchemaDefaultsForAbsentFields()
+    public async Task BhvOperations123TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields()
     {
         var mockApi = NewStoreApiForMock(200, "application/json", "{}");
 
@@ -399,7 +399,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations155QueryParametersAreSentInTheSpecifiedOrder()
+    public async Task BhvOperations155AnOperationSendsItsQueryParametersInTheOrderTheSpecificationDeclaresThem()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -418,7 +418,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvSerialization006QueryValuesCannotAddAParameter()
+    public async Task BhvSerialization006QueryNamesAndValuesPercentEncodeReservedAndSpaceCharactersSoAValueCannotAddAParameter()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -432,7 +432,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvSerialization007PlusIsSentAsPercentTwoBAndNonAsciiAsUtf8Escapes()
+    public async Task BhvSerialization007ALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -444,7 +444,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvSerialization014EmptyQueryParameterProducesNoEntry()
+    public async Task BhvSerialization014AQueryParameterWhoseValueIsEmptyOrUnsetProducesNoQueryEntryAtAll()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -542,7 +542,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvTransport069OperationPassesTheCancellationTokenToTheTransport()
+    public async Task BhvTransport069CancellationAndContextValuesGivenToACallReachTheTransportAndCancellingCancelsIt()
     {
         var client = new TokenCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -554,7 +554,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc035OperationWithACancelledTokenSendsNoRequest()
+    public async Task BhvMisc035ACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -569,7 +569,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations139SearchStoreTimeQueryKeepsNonZeroMilliseconds()
+    public async Task BhvOperations139ATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -584,7 +584,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public void BhvMisc011AnOptionsObjectForAnOperationWithNoParametersAcceptsTheCallSettings()
+    public void BhvMisc011AnOptionsObjectForAnOperationWithNoParametersAcceptsTimeoutHeadersAndRetries()
     {
         var built = new GetDefaultsOptions
         {
@@ -599,7 +599,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc054PerCallHeadersAreACopyThatLaterChangesToTheCallersMapDoNotReach()
+    public async Task BhvMisc054PerCallHeadersAreAReadOnlyCopyThatLaterChangesToTheCallersMapDoNotReach()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -620,7 +620,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations121SearchStoreContentHeaderUsesTheSdkSerializer()
+    public async Task BhvOperations121SearchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -633,7 +633,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations097SearchStoreContentQueryUsesTheSdkSerializer()
+    public async Task BhvOperations097ContentJsonQueryParamIsTheObjectSerializerOutput()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -646,7 +646,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc211SearchStoreContentQueryKeepsWireDateTimeForm()
+    public async Task BhvMisc211ADateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -668,7 +668,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations128SearchStoreUnserializableContentQueryRaisesSerializationExceptionWithoutARequest()
+    public async Task BhvOperations128AContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -689,7 +689,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations124GetOrderByTrackingIdPutsTheLowercaseUuidInThePath()
+    public async Task BhvOperations124TestGetOrderByTrackingIdPutsTheLowercaseUuidInThePath()
     {
         var client = new RequestCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -728,7 +728,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations108TestGetDepartmentDecodesTheMutuallyReferencingModels()
+    public async Task BhvOperations108GetDepartmentDecodesTheMutuallyRecursiveModels()
     {
         var api = NewStoreApiForMock(
             200,
@@ -743,7 +743,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations112TestGetStockItemDecodesEnumsAndNestedArrays()
+    public async Task BhvOperations112GetStockItemDecodesTheIntEnumAndTheNestedArrays()
     {
         var api = NewStoreApiForMock(
             200,
@@ -760,7 +760,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations129ReserveStockDecodesA200AsTheExistingReservation()
+    public async Task BhvOperations129A200ResponseFromReserveStockDecodesAsTheExistingReservation()
     {
         var api = NewStoreApiForMock(
             200,
@@ -777,7 +777,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations120ReserveStockDecodesA201AsTheNewReceipt()
+    public async Task BhvOperations120ReserveStockDecodesA201BodyAsTheNewReceipt()
     {
         var api = NewStoreApiForMock(
             201,
@@ -792,7 +792,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvUnions036ReserveStockReadsA201BodyAsTheReceiptSchemaNotTheFirstThatFits()
+    public async Task BhvUnions036TheResponseStatusSelectsWhichDeclaredVariantDecodesAResponseAndAMisfitIsRefused()
     {
         var api = NewStoreApiForMock(
             201,
@@ -806,7 +806,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations154ABodyThatFitsAnotherStatusSchemaIsRefused()
+    public async Task BhvOperations154AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode()
     {
         // The 200 response is checked against Reservation only; a receipt-shaped body fits 201, not 200.
         var api = NewStoreApiForMock(
@@ -821,7 +821,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public void BhvUnions037AUnionIsBuiltFromAVariantAndNeverChanges()
+    public void BhvUnions037AUnionWrapperBuiltFromAVariantHoldsThatExactValueAndCannotReplaceIt()
     {
         var reservation = new Reservation(31L, 4);
 
@@ -833,7 +833,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOptions057NegativePerCallTimeoutIsRefusedBeforeAnyRequest()
+    public async Task BhvOptions057APerCallTimeoutBelowOneMillisecondIsRefused()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -887,7 +887,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOptions053AnOperationPassesItsPerCallOptionsToTheTransport()
+    public async Task BhvOptions053PerCallOptionsSuchAsTimeoutRetryLimitAndHeadersTakeEffectOnThatOneCallOnly()
     {
         var client = new CallOptionsApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -907,7 +907,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOptions055AnOperationWithoutPerCallOptionsLeavesTheTransportSettingsAlone()
+    public async Task BhvOptions055ACallMadeWithoutPerCallOptionsKeepsTheClientTimeoutRetryLimitAndHeaders()
     {
         var client = new CallOptionsApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -919,7 +919,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations096AnOperationWithNoParametersAndNoSecurityTakesPerCallOptions()
+    public async Task BhvOperations096AnOperationWithoutParametersOrSecurityTakesPerCallHeaders()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -939,7 +939,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOperations158APerCallHeaderIsSentWithThatCall()
+    public async Task BhvOperations158EveryNullRequiredNullableQueryParameterIsSentAsAnEmptyValueInDeclarationOrder()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -955,7 +955,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public void BhvHeaders501TheTypedResponseHeadersReadEachDeclaredHeaderInItsTypeWhateverTheCase()
+    public void BhvHeaders501TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty()
     {
         var headers = GetMemoResponseHeaders.From(
             new Dictionary<string, string> { ["x-revision"] = "7", ["X-LABELS"] = "a, b" }
@@ -971,7 +971,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public void BhvHeaders502AResponseHeaderThatDoesNotParseRaisesSerializationException()
+    public void BhvHeaders502AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError()
     {
         var error = Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
             GetMemoResponseHeaders.From(new Dictionary<string, string> { ["x-revision"] = "seven" })
@@ -981,7 +981,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvLangcsharp045AnOperationWithNoParametersAndNoSecurityLeavesTheTransportSettingsAloneWithoutOptions()
+    public async Task BhvLangcsharp045AnOperationWithNoParametersOrSecurityLeavesTransportSettingsUnchanged()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -993,7 +993,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public void BhvLangcsharp046TheOptionsOfAnOperationWithNoParametersAndNoSecurityHaveNoAuthField()
+    public void BhvLangcsharp046AnOperationWithNoParametersOrSecurityHasNoAuthFieldInItsOptions()
     {
         Assert.NotNull(typeof(GetInventoryOptions).GetProperty("Timeout"));
         Assert.NotNull(typeof(GetInventoryOptions).GetProperty("Headers"));
@@ -1002,7 +1002,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvOptions056APerCallTimeoutOfZeroIsRejectedOnAnOperationWithNoParameters()
+    public async Task BhvOptions056APerCallTimeoutOfZeroOrLessOrANegativeRetryCountIsRefusedBeforeSending()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1013,7 +1013,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvLangcsharp047APerCallTimeoutOfZeroIsRejected()
+    public async Task BhvLangcsharp047APerCallTimeoutOfZeroIsRefusedWhenTheCallIsBuilt()
     {
         var client = new CallOptionsApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1024,7 +1024,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc013AnOperationWithNoParametersRunsWithNoArgument()
+    public async Task BhvMisc013AnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsItsResult()
     {
         var mockApi = NewStoreApiForMock(200, "application/json", "{\"sold\":1}");
 
@@ -1034,7 +1034,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc014ALiteralNullSuccessBodyRaisesTheApiErrorAndReturnsNoValue()
+    public async Task BhvMisc014ASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError()
     {
         var mockApi = NewStoreApiForMock(200, "application/json", "null");
 
@@ -1044,7 +1044,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc048AnUndeclaredSuccessStatusDecodesAsTheUnion()
+    public async Task BhvMisc048ASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType()
     {
         var api = NewStoreApiForMock(
             202,
@@ -1058,7 +1058,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc050PerCallOptionsSetOnlyTheOptionsGivenAndLeaveTheRestUnset()
+    public async Task BhvMisc050PerCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToItsValue()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1070,7 +1070,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc053APerCallRetryBudgetOfZeroIsAcceptedAndSentAsZero()
+    public async Task BhvMisc053APerCallRetryBudgetOfZeroIsAcceptedAndANegativeOrFractionalBudgetIsRefused()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1081,7 +1081,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc055ANegativePerCallRetryBudgetIsRefusedWithAnArgumentError()
+    public async Task BhvMisc055AnInvalidPerCallTimeoutRetryCountOrHeaderSetIsRefusedWithAnArgumentError()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1093,7 +1093,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvMisc080A200BodyIsRefusedWhenItOnlyFitsTheSchemaOf201()
+    public async Task BhvMisc080AResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused()
     {
         var api = NewStoreApiForMock(
             200,
@@ -1107,7 +1107,7 @@ public class StoreApiTest
     }
 
     [Fact]
-    public async Task BhvServers031AnOperationUnderAPathItemWithItsOwnServersGoesToTheChosenOne()
+    public async Task BhvServers031AnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem()
     {
         var client = new MethodRecordingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1125,7 +1125,7 @@ public class StoreApiTest
     private static readonly string[] MemoMethods = { "PATCH", "HEAD", "OPTIONS", "TRACE" };
 
     [Fact]
-    public async Task BhvOperations166PatchHeadOptionsAndTraceAreSentWithTheirOwnMethod()
+    public async Task BhvOperations166APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod()
     {
         var client = new MethodRecordingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());

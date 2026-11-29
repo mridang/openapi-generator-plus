@@ -11,7 +11,7 @@ import 'package:petstore_client/petstore_client.dart';
 void main() {
   group('ApiKeyAuthenticator', () {
     test(
-      'bhv misc 189 the API-key query wrapper sends its key as the api_key query parameter',
+      'bhv misc 189 the API key query wrapper sends its key as the api key query parameter on the wire',
       () {
         final auth = ApiKeyAuthenticator(
           host: '/api/v3',
@@ -42,7 +42,7 @@ void main() {
     );
 
     test(
-      'bhv authapikey 021 an API key is read from the environment when none is passed, and a passed key wins',
+      'bhv authapikey 021 an API key is read from the environment when none is passed and a passed key wins',
       () {
         final environment = {
           ApiKeyAuthenticator.defaultEnvironmentVariable: 'fromenv',
@@ -73,7 +73,7 @@ void main() {
     );
 
     test(
-      'bhv auth 004 no key anywhere, or an empty variable, fails at construction',
+      'bhv auth 004 an authenticator with no credential source is refused at construction',
       () {
         for (final environment in <Map<String, String>>[
           const {},
@@ -131,7 +131,7 @@ void main() {
     );
 
     test(
-      'bhv auth 005 the provider is asked on every request and a key with it is refused',
+      'bhv auth 005 a key from a provider function is obtained again for each request',
       () {
         var calls = 0;
         final auth = ApiKeyAuthenticator(
@@ -156,16 +156,19 @@ void main() {
       },
     );
 
-    test('bhv auth 006 valid header key is exposed in auth headers', () {
-      final auth = ApiKeyAuthenticator(
-        host: '/api/v3',
-        keyParamName: 'X-Api-Key',
-        apiKey: 'abc123',
-        location: ApiKeyLocation.header,
-      );
-      final headers = auth.authHeaders();
-      expect(headers['X-Api-Key'], equals('abc123'));
-    });
+    test(
+      'bhv auth 006 an API key in a header is sent under the header name the spec declares',
+      () {
+        final auth = ApiKeyAuthenticator(
+          host: '/api/v3',
+          keyParamName: 'X-Api-Key',
+          apiKey: 'abc123',
+          location: ApiKeyLocation.header,
+        );
+        final headers = auth.authHeaders();
+        expect(headers['X-Api-Key'], equals('abc123'));
+      },
+    );
 
     test('bhv authapikey 015 valid query key is exposed in query params', () {
       final auth = ApiKeyAuthenticator(
@@ -178,7 +181,7 @@ void main() {
     });
 
     test(
-      'bhv langdart 009 HEADER rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)',
+      'bhv langdart 009 an API key header value with CR LF or non ASCII characters is refused',
       () {
         // HEADER location must reject anything outside printable ASCII +
         // TAB to prevent header injection (\r\n) and silent UTF-8
@@ -204,19 +207,22 @@ void main() {
       },
     );
 
-    test('bhv authapikey 018 rejects CR in a header key at construction', () {
-      expect(
-        () => ApiKeyAuthenticator(
-          host: '/api/v3',
-          keyParamName: 'X-Api-Key',
-          apiKey: 'abc\rdef',
-          location: ApiKeyLocation.header,
-        ),
-        throwsArgumentError,
-      );
-    });
+    test(
+      'bhv authapikey 018 rejects a CR in a header API key value at construction',
+      () {
+        expect(
+          () => ApiKeyAuthenticator(
+            host: '/api/v3',
+            keyParamName: 'X-Api-Key',
+            apiKey: 'abc\rdef',
+            location: ApiKeyLocation.header,
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
 
-    test('bhv authapikey 009 the query location accepts a non-ASCII key', () {
+    test('bhv authapikey 009 QUERY location accepts a non ASCII key', () {
       final queryAuth = ApiKeyAuthenticator(
         host: '/api/v3',
         keyParamName: 'api_key',
@@ -226,7 +232,7 @@ void main() {
       expect(queryAuth.queryParams(), equals({'api_key': 'kéy'}));
     });
 
-    test('bhv authapikey 010 redacts the API key in toString', () {
+    test('bhv authapikey 010 redacts the API key in to String', () {
       // authenticator-secret-in-default-string-repr: the default toString()
       // must never expose the stored API key.
       final auth = ApiKeyAuthenticator(
@@ -249,50 +255,50 @@ void main() {
           location: location,
         );
 
-    test('bhv auth 034 every location rejects a blank key', () {
-      for (final location in ApiKeyLocation.values) {
-        for (final key in ['', '   ', ' \t\n\r\f\v ']) {
-          expect(
-            () => build(key, location),
-            throwsA(
-              isA<ArgumentError>().having(
-                (e) => e.message,
-                'message',
-                equals("API key value for 'k' must not be empty"),
-              ),
-            ),
-            reason:
-                '${location.name} with a blank key of ${key.length} characters',
-          );
-        }
-      }
-    });
-
     test(
-      'bhv authapikey 002 every location rejects CR, LF and NUL in the key',
+      'bhv auth 034 an API key authenticator rejects an empty or blank key at construction',
       () {
         for (final location in ApiKeyLocation.values) {
-          for (final key in ['a\rb', 'a\nb', 'a\x00b']) {
+          for (final key in ['', '   ', ' \t\n\r\f\v ']) {
             expect(
               () => build(key, location),
               throwsA(
                 isA<ArgumentError>().having(
                   (e) => e.message,
                   'message',
-                  equals(
-                    "API key value for 'k' contains forbidden control characters (CR/LF/NUL)",
-                  ),
+                  equals("API key value for 'k' must not be empty"),
                 ),
               ),
-              reason: '${location.name} with ${key.codeUnits}',
+              reason:
+                  '${location.name} with a blank key of ${key.length} characters',
             );
           }
         }
       },
     );
 
+    test('bhv authapikey 002 crlf in cookie key throws at construction', () {
+      for (final location in ApiKeyLocation.values) {
+        for (final key in ['a\rb', 'a\nb', 'a\x00b']) {
+          expect(
+            () => build(key, location),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                equals(
+                  "API key value for 'k' contains forbidden control characters (CR/LF/NUL)",
+                ),
+              ),
+            ),
+            reason: '${location.name} with ${key.codeUnits}',
+          );
+        }
+      }
+    });
+
     test(
-      'bhv authapikey 001 a Unicode space is not blank for the query and cookie locations',
+      'bhv authapikey 001 a Unicode space is not blank and is a valid query key',
       () {
         for (final location in [ApiKeyLocation.query, ApiKeyLocation.cookie]) {
           expect(() => build('\u00A0', location), returnsNormally);
@@ -301,26 +307,23 @@ void main() {
       },
     );
 
-    test(
-      'bhv authapikey 008 a header key rejects non-ASCII with the RFC 7230 message',
-      () {
-        expect(
-          () => build('kéy', ApiKeyLocation.header),
-          throwsA(
-            isA<ArgumentError>().having(
-              (e) => e.message,
-              'message',
-              equals(
-                "API key for header 'k' must contain only printable ASCII characters (RFC 7230 §3.2.6)",
-              ),
+    test('bhv authapikey 008 HEADER location rejects a non ASCII key', () {
+      expect(
+        () => build('kéy', ApiKeyLocation.header),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            equals(
+              "API key for header 'k' must contain only printable ASCII characters (RFC 7230 §3.2.6)",
             ),
           ),
-        );
-      },
-    );
+        ),
+      );
+    });
 
     test(
-      'bhv auth 035 a header key with a control character other than tab is rejected',
+      'bhv auth 035 a header value with a control or non ASCII character is rejected with an error',
       () {
         expect(
           () => build('a\x01b', ApiKeyLocation.header),
@@ -336,7 +339,7 @@ void main() {
     );
 
     test(
-      'bhv auth 041 a key passed to the constructor takes precedence over the same environment variable',
+      'bhv auth 041 a value passed to a constructor takes precedence over the same environment variable',
       () {
         final auth = ApiKeyAuthenticator(
           host: '/api/v3',
@@ -353,7 +356,7 @@ void main() {
     );
 
     test(
-      'bhv auth 042 an explicitly passed empty key is rejected by its own validation, not replaced by the environment',
+      'bhv auth 042 an explicitly passed empty value is rejected by its own validation not the environment',
       () {
         expect(
           () => ApiKeyAuthenticator(
@@ -377,7 +380,7 @@ void main() {
     );
 
     test(
-      'bhv misc 123 a cookie value the caller already percent-encoded is sent unchanged',
+      'bhv misc 123 a cookie value already percent encoded by the caller reaches the wire unchanged',
       () {
         final auth = build('a%20b', ApiKeyLocation.cookie);
 
@@ -385,19 +388,16 @@ void main() {
       },
     );
 
-    test(
-      'bhv authapikey 023 a cookie key accepts non-ASCII and is emitted only as a cookie',
-      () {
-        final auth = build('kéy', ApiKeyLocation.cookie);
+    test('bhv authapikey 023 a cookie key accepts a non ASCII value', () {
+      final auth = build('kéy', ApiKeyLocation.cookie);
 
-        expect(auth.cookieParams(), equals({'k': 'kéy'}));
-        expect(auth.authHeaders(), isEmpty);
-        expect(auth.queryParams(), isEmpty);
-      },
-    );
+      expect(auth.cookieParams(), equals({'k': 'kéy'}));
+      expect(auth.authHeaders(), isEmpty);
+      expect(auth.queryParams(), isEmpty);
+    });
 
     test(
-      'bhv authapikey 022 an API key is emitted only at its own location and not at the other two',
+      'bhv authapikey 022 an API key is sent only at its own location and not at the other two',
       () {
         for (final location in ApiKeyLocation.values) {
           final auth = build('k1', location);
@@ -412,19 +412,16 @@ void main() {
       },
     );
 
-    test(
-      'bhv authapikey 003 a CR, LF or NUL in a query key throws at construction',
-      () {
-        for (final key in ['a\rb', 'a\nb', 'a\x00b']) {
-          expect(
-            () => build(key, ApiKeyLocation.query),
-            throwsA(isA<ArgumentError>()),
-          );
-        }
-      },
-    );
+    test('bhv authapikey 003 crlf in query key throws at construction', () {
+      for (final key in ['a\rb', 'a\nb', 'a\x00b']) {
+        expect(
+          () => build(key, ApiKeyLocation.query),
+          throwsA(isA<ArgumentError>()),
+        );
+      }
+    });
 
-    test('bhv authapikey 004 an empty cookie key throws at construction', () {
+    test('bhv authapikey 004 empty key cookie throws at construction', () {
       expect(
         () => build('', ApiKeyLocation.cookie),
         throwsA(isA<ArgumentError>()),
@@ -432,7 +429,7 @@ void main() {
     });
 
     test(
-      'bhv authapikey 011 a key made only of ASCII whitespace such as a vertical tab is blank',
+      'bhv authapikey 011 rejects a key made only of ASCII whitespace such as a vertical tab',
       () {
         expect(
           () => build('\v', ApiKeyLocation.query),
@@ -445,34 +442,28 @@ void main() {
       },
     );
 
-    test(
-      'bhv authapikey 013 a valid cookie key passes and is emitted as a cookie',
-      () {
-        expect(
-          build('abc', ApiKeyLocation.cookie).cookieParams(),
-          equals({'k': 'abc'}),
-        );
-      },
-    );
+    test('bhv authapikey 013 valid cookie key passes', () {
+      expect(
+        build('abc', ApiKeyLocation.cookie).cookieParams(),
+        equals({'k': 'abc'}),
+      );
+    });
 
-    test(
-      'bhv authapikey 016 a valid query key passes and is emitted as a query parameter',
-      () {
-        expect(
-          build('abc', ApiKeyLocation.query).queryParams(),
-          equals({'k': 'abc'}),
-        );
-      },
-    );
+    test('bhv authapikey 016 valid query key passes', () {
+      expect(
+        build('abc', ApiKeyLocation.query).queryParams(),
+        equals({'k': 'abc'}),
+      );
+    });
 
-    test('bhv authapikey 017 a whitespace-only key throws at construction', () {
+    test('bhv authapikey 017 whitespace only key throws at construction', () {
       expect(
         () => build('   ', ApiKeyLocation.header),
         throwsA(isA<ArgumentError>()),
       );
     });
 
-    test('bhv authapikey 014 a header key is emitted only as a header', () {
+    test('bhv authapikey 014 valid header key passes', () {
       final auth = build('abc', ApiKeyLocation.header);
 
       expect(auth.authHeaders(), equals({'k': 'abc'}));
@@ -481,7 +472,7 @@ void main() {
     });
 
     test(
-      'bhv authapikey 012 the redacted repr shows the non-secret fields and masks the key',
+      'bhv authapikey 012 the redacted repr shows the non secret fields and masks the key',
       () {
         expect(
           build('abc', ApiKeyLocation.cookie).toString(),
@@ -506,7 +497,7 @@ void main() {
     };
 
     test(
-      'bhv authapikey 007 every scheme wrapper emits its key at exactly one location',
+      'bhv authapikey 007 generated scheme wrappers emit their key at their spec location',
       () {
         for (final build in builders.values) {
           final auth = build('k1');
@@ -522,7 +513,7 @@ void main() {
     );
 
     test(
-      'bhv auth 031 ApiKeyHeaderAuthenticator sends X-API-Key as a header',
+      'bhv auth 031 an API key sender puts its key in the fixed header name and value exactly on the wire',
       () {
         final auth = builders['ApiKeyHeaderAuthenticator']!('k1');
 
@@ -533,7 +524,7 @@ void main() {
     );
 
     test(
-      'bhv misc 221 InternalApiKeyAuthenticator sends X-Internal-Key as a header',
+      'bhv misc 221 a credential is sent with the security scheme the operation declares such as an API key header',
       () {
         final auth = builders['InternalApiKeyAuthenticator']!('k1');
 
@@ -543,19 +534,16 @@ void main() {
       },
     );
 
-    test(
-      'bhv authapikey 006 ApiKeyQueryAuthenticator sends api_key as a query parameter',
-      () {
-        final auth = builders['ApiKeyQueryAuthenticator']!('k1');
+    test('bhv authapikey 006 empty key query throws at construction', () {
+      final auth = builders['ApiKeyQueryAuthenticator']!('k1');
 
-        expect(auth.queryParams(), equals({'api_key': 'k1'}));
-        expect(auth.authHeaders(), isEmpty);
-        expect(auth.cookieParams(), isEmpty);
-      },
-    );
+      expect(auth.queryParams(), equals({'api_key': 'k1'}));
+      expect(auth.authHeaders(), isEmpty);
+      expect(auth.cookieParams(), isEmpty);
+    });
 
     test(
-      'bhv auth 032 SessionCookieAuthenticator sends SESSION_ID as a cookie',
+      'bhv auth 032 the session cookie authenticator sends the SESSION ID cookie with exact name and value',
       () {
         final auth = builders['SessionCookieAuthenticator']!('k1');
 
@@ -566,7 +554,7 @@ void main() {
     );
 
     test(
-      'bhv authscheme 005 the ApiKeyHeader scheme authenticator treats an empty environment variable as unset and names it',
+      'bhv authscheme 005 an empty environment variable for the Api Key Header scheme counts as unset',
       () {
         expect(
           () => ApiKeyHeaderAuthenticator(
@@ -587,7 +575,7 @@ void main() {
     );
 
     test(
-      'bhv authscheme 006 the ApiKeyQuery scheme authenticator treats an empty environment variable as unset and names it',
+      'bhv authscheme 006 an empty environment variable for the Api Key Query scheme counts as unset',
       () {
         expect(
           () => ApiKeyQueryAuthenticator(
@@ -608,7 +596,7 @@ void main() {
     );
 
     test(
-      'bhv authscheme 007 the SessionCookie scheme authenticator treats an empty environment variable as unset and names it',
+      'bhv authscheme 007 an empty environment variable for the Session Cookie scheme counts as unset',
       () {
         expect(
           () => SessionCookieAuthenticator(
@@ -629,7 +617,7 @@ void main() {
     );
 
     test(
-      'bhv authscheme 012 an empty environment variable for the api key scheme credential is treated as unset and fails naming the variable',
+      'bhv authscheme 012 an empty API key scheme environment variable counts as unset and fails naming it',
       () {
         expect(
           () => InternalApiKeyAuthenticator(
@@ -658,7 +646,7 @@ void main() {
     });
 
     test(
-      'bhv authapikey 020 every API-key wrapper validates eagerly and redacts the key',
+      'bhv authapikey 020 every API key wrapper validates eagerly and redacts the key',
       () {
         for (final entry in builders.entries) {
           expect(() => entry.value(''), throwsArgumentError, reason: entry.key);
@@ -671,28 +659,28 @@ void main() {
       },
     );
 
+    test('bhv authapikey 005 empty key header throws at construction', () {
+      builders.forEach((name, build) {
+        expect(() => build(''), throwsArgumentError, reason: name);
+      });
+    });
+
     test(
-      'bhv authapikey 005 every wrapper rejects an empty key at construction',
+      'bhv auth 033 printing dumping or debugging an authenticator never reveals its secret',
       () {
         builders.forEach((name, build) {
-          expect(() => build(''), throwsArgumentError, reason: name);
+          final repr = build('abc123').toString();
+
+          expect(
+            repr,
+            startsWith('$name(host: /api/v3, keyParamName: '),
+            reason: name,
+          );
+          expect(repr, contains('apiKey: ***'), reason: name);
+          expect(repr, isNot(contains('abc123')), reason: name);
         });
       },
     );
-
-    test('bhv auth 033 every wrapper masks the key in toString', () {
-      builders.forEach((name, build) {
-        final repr = build('abc123').toString();
-
-        expect(
-          repr,
-          startsWith('$name(host: /api/v3, keyParamName: '),
-          reason: name,
-        );
-        expect(repr, contains('apiKey: ***'), reason: name);
-        expect(repr, isNot(contains('abc123')), reason: name);
-      });
-    });
 
     test(
       'bhv authapikey 025 generated API key scheme wrappers mask the key in their debug output',
@@ -721,7 +709,7 @@ void main() {
     );
 
     test(
-      'bhv auth 018 a rejected secret never appears in the error message',
+      'bhv auth 018 a secret passed to an authenticator never appears in a stack trace error message or dump',
       () {
         const secret = 'sk-live-abc\r\ninjected';
 

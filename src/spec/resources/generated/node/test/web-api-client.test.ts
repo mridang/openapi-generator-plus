@@ -44,7 +44,7 @@ afterAll(async () => {
 });
 
 describe("Web (portable) transport", () => {
-  it("bhv langnode 102 performs a plain request via global fetch", async () => {
+  it("bhv langnode 102 a plain request is performed via the global fetch", async () => {
     const client = new WebApiClient();
     const response = await client.sendRequest(
       "POST",
@@ -61,7 +61,7 @@ describe("Web (portable) transport", () => {
     expect(parsed.body).toContain("key");
   });
 
-  it("bhv transport 003 applies the shared header handling (User-Agent + lowercased response headers)", async () => {
+  it("bhv transport 003 a caller header in any letter case suppresses the injected User Agent and X Request ID", async () => {
     const transport = TransportOptions.builder().userAgent("Edge/1.0").build();
     const client = new WebApiClient(transport);
     const response = await client.sendRequest(
@@ -74,26 +74,26 @@ describe("Web (portable) transport", () => {
     expect(response.headers["x-test-header"]).toBe("test-value");
   });
 
-  it("bhv transport 080 rejects proxy routing at construction with a TypeError", () => {
+  it("bhv transport 080 a proxy setting the client cannot apply fails construction rather than being dropped", () => {
     const transport = TransportOptions.builder()
       .proxy("http://127.0.0.1:3128")
       .build();
     expect(() => new WebApiClient(transport)).toThrow(TypeError);
   });
 
-  it("bhv transport 023 rejects a custom CA certificate at construction with a TypeError", () => {
+  it("bhv transport 023 the default transport rejects a certificate from an untrusted CA", () => {
     const transport = TransportOptions.builder()
       .caCertPath("/some/ca.pem")
       .build();
     expect(() => new WebApiClient(transport)).toThrow(TypeError);
   });
 
-  it("bhv transport 079 rejects disabling TLS verification at construction with a TypeError", () => {
+  it("bhv transport 079 turning off certificate verification fails at construction on a client that cannot honour it", () => {
     const transport = TransportOptions.builder().verifySsl(false).build();
     expect(() => new WebApiClient(transport)).toThrow(TypeError);
   });
 
-  it("bhv langnode 103 still honours plain requests when maxRedirects is set (cap lives in the base, not a dispatcher)", async () => {
+  it("bhv langnode 103 plain requests are still honoured when max Redirects is set", async () => {
     const transport = TransportOptions.builder().maxRedirects(3).build();
     const client = new WebApiClient(transport);
     const response = await client.sendRequest(

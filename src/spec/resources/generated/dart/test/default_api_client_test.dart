@@ -26,7 +26,7 @@ void main() {
 
   group('DefaultApiClient', () {
     test(
-      'bhv transport 018 makes HTTPS request with verifySsl=false',
+      'bhv transport 018 an HTTPS request with certificate verification off is made',
       () async {
         final transport = TransportOptionsBuilder().verifySsl(false).build();
         final client = DefaultApiClient(transportOptions: transport);
@@ -43,7 +43,7 @@ void main() {
     );
 
     test(
-      'bhv transport 062 with verifySsl false a certificate that fails validation is accepted',
+      'bhv transport 062 with TLS verification disabled a certificate that fails validation is accepted',
       () async {
         final transport = TransportOptionsBuilder().verifySsl(false).build();
         final client = DefaultApiClient(transportOptions: transport);
@@ -103,7 +103,7 @@ void main() {
     });
 
     test(
-      'bhv misc 033 a root-only pinned CA file accepts a server that also sends the intermediate',
+      'bhv misc 033 a pinned CA file holding only a root accepts a server that also sends the intermediate',
       () async {
         final ca = await File(caCertPath).readAsString();
         expect('-----BEGIN CERTIFICATE-----'.allMatches(ca), hasLength(1));
@@ -128,7 +128,7 @@ void main() {
     );
 
     test(
-      'bhv transport 093 a server whose certificate is signed by another CA than the configured one is rejected with a network error',
+      'bhv transport 093 a server certificate signed by another CA than the configured one is rejected as a network error',
       () async {
         /* The test CA is the only one the harness issues and dart:io cannot sign
        * certificates, so the other CA is the first root of the system store. */
@@ -187,7 +187,7 @@ void main() {
     // Proxy-Authorization, so these two prove the credentials in the proxy URL
     // reach the proxy on the wire.
     test(
-      'bhv transport 001 proxy URL with embedded basic-auth credentials routes through proxy',
+      'bhv transport 001 proxy URL with embedded basic auth credentials routes through proxy',
       () async {
         final transport = TransportOptionsBuilder()
             .proxy('http://user:pass@$proxyAuthHostPort')
@@ -243,7 +243,7 @@ void main() {
     // and surfaced as Proxy-Authorization so the proxy can authenticate
     // the tunnel — otherwise the proxy 407s.
     test(
-      'bhv transport 021 proxy_with_credentials_injects_basic_authorization',
+      'bhv transport 021 proxy with credentials injects basic authorization',
       () async {
         final transport = TransportOptionsBuilder()
             .proxy('http://alice:s3cret@127.0.0.1:3128')
@@ -259,7 +259,7 @@ void main() {
     // not drop them. Dart already extracts userinfo at construction, so
     // this is GREEN; the assertion locks the behaviour fleet-wide.
     test(
-      'bhv transport 020 proxy URL with user:pass userinfo carries proxy credentials',
+      'bhv transport 020 a proxy URL with user and password in its userinfo carries proxy credentials',
       () async {
         final transport = TransportOptionsBuilder()
             .proxy('http://user:pass@127.0.0.1:3128')
@@ -270,7 +270,7 @@ void main() {
     );
 
     test(
-      'bhv transport 016 makes HTTPS request through proxy with verifySsl=false',
+      'bhv transport 016 an HTTPS request through a proxy with certificate verification off is made',
       () async {
         final transport = TransportOptionsBuilder()
             .proxy(proxyUrl)
@@ -329,7 +329,7 @@ void main() {
       },
     );
 
-    test('bhv transport 012 injects custom User-Agent header', () async {
+    test('bhv transport 012 injects custom User Agent header', () async {
       final transport = TransportOptionsBuilder()
           .userAgent('MyApp/1.0')
           .build();
@@ -347,7 +347,7 @@ void main() {
     });
 
     test(
-      'bhv transport 014 injects X-Request-ID header with UUID format',
+      'bhv transport 014 injects X Request ID header with UUID format',
       () async {
         final transport = TransportOptionsBuilder()
             .injectRequestId(true)
@@ -372,7 +372,7 @@ void main() {
     );
 
     test(
-      'bhv transport 008 generates unique X-Request-ID per request',
+      'bhv transport 008 generates unique X Request ID per request',
       () async {
         final transport = TransportOptionsBuilder()
             .injectRequestId(true)
@@ -405,7 +405,7 @@ void main() {
     );
 
     test(
-      'bhv transport 011 includes transport-level default headers',
+      'bhv transport 011 includes transport level default headers',
       () async {
         final transport = TransportOptionsBuilder()
             .defaultHeader('X-Custom', 'custom-value')
@@ -424,7 +424,7 @@ void main() {
     );
 
     test(
-      'bhv options 004 caller headers override transport default headers',
+      'bhv options 004 caller headers override transport defaults',
       () async {
         final transport = TransportOptionsBuilder()
             .defaultHeader('Accept', 'text/plain')
@@ -456,7 +456,7 @@ void main() {
     });
 
     test(
-      'bhv misc 226 With redirect following enabled, a 302 response is followed to its target and the final 200 response is returned to the caller',
+      'bhv misc 226 with redirects followed a 302 is followed to its target and the final 200 is returned',
       () async {
         final transport = TransportOptionsBuilder()
             .followRedirects(true)
@@ -489,7 +489,7 @@ void main() {
     /* A missing or unparseable Location is not a usable redirect: the 3xx
      * comes back untouched, body included, never a parse or network error. */
     test(
-      'bhv redirects 010 a 302 with a missing or unparseable Location is returned as the 3xx',
+      'bhv redirects 010 a 3xx whose Location is absent or unparseable comes back as the redirect response',
       () async {
         for (final row in [
           ('no-location', 'no-location'),
@@ -520,7 +520,7 @@ void main() {
      * A running Dart process cannot change its own environment, so the
      * client runs in a child process started with that environment. */
     test(
-      'bhv redirects 017 follows a redirect when nothing suppresses it',
+      'bhv redirects 017 psr18 follows redirect when not suppressed',
       () async {
         final client = DefaultApiClient();
         final resp = await client.sendRequest(
@@ -534,7 +534,7 @@ void main() {
     );
 
     test(
-      'bhv transport 009 ignores ambient proxy environment variables',
+      'bhv transport 009 ignores ambient proxy environment variables when no proxy is configured',
       () async {
         final dir = await Directory.systemTemp.createTemp('ambient-proxy');
         try {
@@ -576,7 +576,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'bhv misc 268 A server presenting a certificate from a trusted CA is still rejected when the hostname does not match',
+      'bhv misc 268 a server certificate from a trusted CA is still rejected when the hostname does not match',
       () async {
         final uri = Uri.parse(chasmHttpsUrl);
         final address = (await InternetAddress.lookup(uri.host)).first.address;
@@ -599,7 +599,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'bhv misc 269 A self-signed endpoint is reached only when certificate verification is disabled',
+      'bhv misc 269 a self signed endpoint is reached when certificate verification is off and rejected when on',
       () async {
         final off = DefaultApiClient(
           transportOptions: TransportOptionsBuilder().verifySsl(false).build(),
@@ -623,7 +623,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'bhv misc 271 With no proxy configured the client connects directly',
+      'bhv misc 271 with no proxy configured the client connects directly even when a proxy variable is set',
       () async {
         final client = DefaultApiClient(
           transportOptions: TransportOptionsBuilder().build(),
@@ -641,7 +641,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'bhv misc 275 The request is sent with the intended HTTP method and the response is returned to the caller',
+      'bhv misc 275 the request is sent with the intended HTTP method and its response is returned',
       () async {
         final client = DefaultApiClient(
           transportOptions: TransportOptionsBuilder().build(),
@@ -661,7 +661,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'bhv redirects 054 A redirect chain that runs past the timeout budget fails with a timeout error',
+      'bhv redirects 054 a redirect chain past the timeout budget fails with a timeout error shared across all hops',
       () async {
         final client = DefaultApiClient(
           transportOptions: TransportOptionsBuilder().timeout(1200).build(),
@@ -712,7 +712,7 @@ Future<void> main(List<String> args) async {
     // refused, so the body is never replayed in plain text. A 303 is followed
     // with the body dropped (covered by the redirect 005 tests).
     test(
-      'bhv redirects 001 a 302 https->http with a body is refused',
+      'bhv redirects 001 a 302 from https to http with a body is refused because the body is never replayed in plain text',
       () async {
         final certDir = 'test/fixtures/certs';
         final tlsContext = SecurityContext()
@@ -769,7 +769,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'bhv retries 016 HTTPS->HTTPS body replay is allowed (no downgrade)',
+      'bhv retries 016 a body is replayed across an https to https redirect because no security is downgraded',
       () async {
         final certDir = 'test/fixtures/certs';
         final tlsContext = SecurityContext()
@@ -820,7 +820,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'bhv retries 010 a 307 https->http with a body throws (no body replay)',
+      'bhv retries 010 a 307 from https to http with a body raises an error since the body is never replayed',
       () async {
         final certDir = 'test/fixtures/certs';
         final tlsContext = SecurityContext()
@@ -889,7 +889,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'bhv retries 011 a 308 https->http with a body throws (no body replay)',
+      'bhv retries 011 a 308 from https to http with a body raises an error since the body is never replayed',
       () async {
         final certDir = 'test/fixtures/certs';
         final tlsContext = SecurityContext()
@@ -960,63 +960,57 @@ Future<void> main(List<String> args) async {
     // T-new-3: multipart bodies must be replayed across 307 redirects per
     // RFC 7231 §6.4.7 / RFC 7538. Regression test: ensure the follow-up
     // request after a 307 still carries the multipart form parts.
-    test(
-      'bhv retries 012 replays multipart body across 307 redirects (T-new-3)',
-      () async {
-        final transport = TransportOptionsBuilder()
-            .followRedirects(true)
-            .maxRedirects(5)
-            .build();
-        final client = DefaultApiClient(transportOptions: transport);
-        const boundary = 'test-boundary';
-        final body =
-            '--$boundary\r\n'
-            'Content-Disposition: form-data; name="description"\r\n\r\n'
-            'hello\r\n'
-            '--$boundary\r\n'
-            'Content-Disposition: form-data; name="file"; filename="file"\r\n'
-            'Content-Type: application/octet-stream\r\n\r\n'
-            'file-content-bytes\r\n'
-            '--$boundary--\r\n';
-        /* chasm replays the 307 redirect to its echo endpoint; the echo
+    test('bhv retries 012 multipart body replayed on 307 redirect', () async {
+      final transport = TransportOptionsBuilder()
+          .followRedirects(true)
+          .maxRedirects(5)
+          .build();
+      final client = DefaultApiClient(transportOptions: transport);
+      const boundary = 'test-boundary';
+      final body =
+          '--$boundary\r\n'
+          'Content-Disposition: form-data; name="description"\r\n\r\n'
+          'hello\r\n'
+          '--$boundary\r\n'
+          'Content-Disposition: form-data; name="file"; filename="file"\r\n'
+          'Content-Type: application/octet-stream\r\n\r\n'
+          'file-content-bytes\r\n'
+          '--$boundary--\r\n';
+      /* chasm replays the 307 redirect to its echo endpoint; the echo
        envelope's method+body confirm the multipart body arrived intact
        at the redirect target. */
-        final resp = await client.sendRequest(
-          'POST',
-          '$chasmHttpUrl/test/redirect/307-multipart',
-          {'Content-Type': 'multipart/form-data; boundary=$boundary'},
-          body,
-        );
-        expect(resp.statusCode, equals(200));
-        final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
-        expect(parsed['method'], equals('POST'));
-        expect(
-          parsed['body'],
-          isNotEmpty,
-          reason:
-              'multipart body must be replayed intact across the 307 redirect',
-        );
-      },
-    );
+      final resp = await client.sendRequest(
+        'POST',
+        '$chasmHttpUrl/test/redirect/307-multipart',
+        {'Content-Type': 'multipart/form-data; boundary=$boundary'},
+        body,
+      );
+      expect(resp.statusCode, equals(200));
+      final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
+      expect(parsed['method'], equals('POST'));
+      expect(
+        parsed['body'],
+        isNotEmpty,
+        reason:
+            'multipart body must be replayed intact across the 307 redirect',
+      );
+    });
 
-    test(
-      'bhv redirects 006 following stops at the configured maximum number of redirects',
-      () async {
-        final transport = TransportOptionsBuilder()
-            .followRedirects(true)
-            .maxRedirects(2)
-            .build();
-        expect(transport.maxRedirects, equals(2));
-        final client = DefaultApiClient(transportOptions: transport);
-        expect(client, isNotNull);
-      },
-    );
+    test('bhv redirects 006 respects max Redirects limit', () async {
+      final transport = TransportOptionsBuilder()
+          .followRedirects(true)
+          .maxRedirects(2)
+          .build();
+      expect(transport.maxRedirects, equals(2));
+      final client = DefaultApiClient(transportOptions: transport);
+      expect(client, isNotNull);
+    });
 
     // One client instance is shared by 50 calls in flight at once. Each call
     // sends its own X-Call-Id, and the mock server echoes the request it
     // received, so every response must carry the id of the call that got it.
     test(
-      'bhv transport 800 one client shared by 50 concurrent calls returns each call its own response',
+      'bhv transport 800 one client shared by 50 concurrent calls returns each call the response to its own request',
       () async {
         final client = DefaultApiClient(
           transportOptions: TransportOptionsBuilder().build(),
@@ -1052,7 +1046,7 @@ Future<void> main(List<String> args) async {
     // some requests; with per-request scoping every request gets 200,
     // and a non-redirecting request mixed in is unaffected.
     test(
-      'bhv redirects 003 concurrent redirects do not share a hop counter (Wave E)',
+      'bhv redirects 003 concurrent requests do not share their redirect budget',
       () async {
         final transport = TransportOptionsBuilder()
             .followRedirects(true)
@@ -1100,7 +1094,7 @@ Future<void> main(List<String> args) async {
     // succeed — proving the refusal is scoped to the offending request and
     // not stored on a shared error slot.
     test(
-      'bhv langdart 039 a too-many-redirects refusal stays on its own request (Wave E)',
+      'bhv langdart 039 a too many redirects refusal is reported on the request that caused it',
       () async {
         final transport = TransportOptionsBuilder()
             .followRedirects(true)
@@ -1169,7 +1163,7 @@ Future<void> main(List<String> args) async {
     // a header-smuggling hole. This test uses a String value so it exercises
     // the non-binary branch.
     test(
-      'bhv serializationwire 026 multipart_field_name_with_crlf_rejected_on_string_value',
+      'bhv serializationwire 026 multipart field name with crlf rejected on string value',
       () async {
         final client = DefaultApiClient();
         final badField = <String, Object?>{'name\r\nInjected: yes': 'value'};
@@ -1185,7 +1179,7 @@ Future<void> main(List<String> args) async {
       },
     );
 
-    test('bhv transport 005 a gzip response body is decompressed', () async {
+    test('bhv transport 005 decompresses gzip response', () async {
       final client = DefaultApiClient();
       final resp = await client.sendRequest(
         'GET',
@@ -1198,7 +1192,7 @@ Future<void> main(List<String> args) async {
     });
 
     test(
-      'bhv langdart 040 refuses a br or zstd response it cannot decode',
+      'bhv langdart 040 a response in a content coding that cannot be decoded is refused',
       () async {
         for (final coding in ['br', 'zstd']) {
           final client = DefaultApiClient();
@@ -1221,24 +1215,21 @@ Future<void> main(List<String> args) async {
       },
     );
 
-    test(
-      'bhv transport 010 includes transport default headers from a map',
-      () async {
-        final transport = TransportOptionsBuilder().defaultHeaders({
-          'X-Map-Header': 'map-value',
-        }).build();
-        final client = DefaultApiClient(transportOptions: transport);
-        final resp = await client.sendRequest(
-          'GET',
-          '$chasmHttpUrl/test/echo',
-          {},
-          null,
-        );
-        final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
-        final headers = parsed['headers'] as Map<String, dynamic>;
-        expect(headers['x-map-header'], equals('map-value'));
-      },
-    );
+    test('bhv transport 010 includes transport default headers', () async {
+      final transport = TransportOptionsBuilder().defaultHeaders({
+        'X-Map-Header': 'map-value',
+      }).build();
+      final client = DefaultApiClient(transportOptions: transport);
+      final resp = await client.sendRequest(
+        'GET',
+        '$chasmHttpUrl/test/echo',
+        {},
+        null,
+      );
+      final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
+      final headers = parsed['headers'] as Map<String, dynamic>;
+      expect(headers['x-map-header'], equals('map-value'));
+    });
 
     test('bhv transport 013 injects request id header', () async {
       final transport = TransportOptionsBuilder().injectRequestId(true).build();
@@ -1254,33 +1245,28 @@ Future<void> main(List<String> args) async {
       expect(headers.containsKey('x-request-id'), isTrue);
     });
 
-    test(
-      'bhv transport 007 generates unique request ids across three requests',
-      () async {
-        final transport = TransportOptionsBuilder()
-            .injectRequestId(true)
-            .build();
-        final client = DefaultApiClient(transportOptions: transport);
-        final ids = <Object?>{};
+    test('bhv transport 007 generates unique request ids', () async {
+      final transport = TransportOptionsBuilder().injectRequestId(true).build();
+      final client = DefaultApiClient(transportOptions: transport);
+      final ids = <Object?>{};
 
-        for (var i = 0; i < 3; i++) {
-          final resp = await client.sendRequest(
-            'GET',
-            '$chasmHttpUrl/test/echo',
-            {},
-            null,
-          );
-          final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
-          final headers = parsed['headers'] as Map<String, dynamic>;
-          ids.add(headers['x-request-id']);
-        }
+      for (var i = 0; i < 3; i++) {
+        final resp = await client.sendRequest(
+          'GET',
+          '$chasmHttpUrl/test/echo',
+          {},
+          null,
+        );
+        final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
+        final headers = parsed['headers'] as Map<String, dynamic>;
+        ids.add(headers['x-request-id']);
+      }
 
-        expect(ids.length, equals(3));
-      },
-    );
+      expect(ids.length, equals(3));
+    });
 
     test(
-      'bhv transport 046 leaves the proxy auth header null when no proxy is configured',
+      'bhv transport 046 leaves proxy auth header null when no proxy configured',
       () {
         final client = DefaultApiClient();
         expect(client.proxyAuthHeader, isNull);
@@ -1303,7 +1289,7 @@ Future<void> main(List<String> args) async {
     );
 
     test(
-      'bhv transport 025 verifySsl=true rejects a certificate the system does not trust',
+      'bhv transport 025 with certificate verification on an address the certificate does not name is rejected',
       () async {
         final transport = TransportOptionsBuilder().verifySsl(true).build();
         final client = DefaultApiClient(transportOptions: transport);
@@ -1324,7 +1310,7 @@ Future<void> main(List<String> args) async {
     // client attaches an empty Uint8List on body-bearing verbs so
     // dart:http emits the header.
     test(
-      'bhv transport 019 post_with_null_body_sends_content_length_zero',
+      'bhv transport 019 post with null body sends content length zero',
       () async {
         final client = DefaultApiClient();
         final resp = await client.sendRequest(

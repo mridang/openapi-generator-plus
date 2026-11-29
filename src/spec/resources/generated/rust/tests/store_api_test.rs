@@ -124,8 +124,7 @@ impl petstore::api_client::ApiClient for RecordingApiClient {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_126_store_api_place_order_omitted_body_sends_no_body_and_no_content_type(
-) {
+async fn test_bhv_operations_126_place_order_without_an_argument_sends_no_body() {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -151,7 +150,7 @@ async fn test_bhv_operations_126_store_api_place_order_omitted_body_sends_no_bod
 /// serializer: compact JSON with `/`, `<` and non-ASCII left unescaped, then
 /// percent-encoded by the query encoder.
 #[tokio::test]
-async fn test_bhv_operations_097_store_api_search_store_content_query_uses_object_serializer() {
+async fn test_bhv_operations_097_content_json_query_param_is_the_object_serializer_output() {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -175,7 +174,7 @@ async fn test_bhv_operations_097_store_api_search_store_content_query_uses_objec
 /// A content query value the serializer refuses surfaces as SerializationError
 /// and no request is sent (never an empty `q=` value).
 #[tokio::test]
-async fn test_bhv_operations_128_store_api_search_store_content_query_serialization_failure_sends_nothing(
+async fn test_bhv_operations_128_a_content_query_parameter_that_cannot_be_serialized_raises_a_serialization_error_sending_nothing(
 ) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
@@ -206,8 +205,8 @@ async fn test_bhv_operations_128_store_api_search_store_content_query_serializat
 }
 
 #[tokio::test]
-async fn test_bhv_operations_121_store_api_place_order_supplied_body_sends_json_with_content_type()
-{
+async fn test_bhv_operations_121_search_store_sends_the_content_header_x_filter_as_the_object_serializer_json(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -233,14 +232,14 @@ async fn test_bhv_operations_121_store_api_place_order_supplied_body_sends_json_
 }
 
 #[tokio::test]
-async fn test_bhv_operations_102_store_api_get_inventory() {
+async fn test_bhv_operations_102_getting_the_inventory_returns_the_counts_by_status() {
     let api = new_store_api_for_integration();
     let result = api.get_inventory(None).await;
     assert!(result.is_ok(), "GetInventory failed: {:?}", result.err());
 }
 
 #[tokio::test]
-async fn test_bhv_operations_103_store_api_get_inventory_with_http_info() {
+async fn test_bhv_operations_103_get_inventory_with_http_info() {
     let api = new_store_api_for_integration();
     let result = api.get_inventory_with_http_info(None).await;
     assert!(
@@ -254,14 +253,14 @@ async fn test_bhv_operations_103_store_api_get_inventory_with_http_info() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_104_store_api_get_order_by_id() {
+async fn test_bhv_operations_104_getting_an_order_by_id_returns_that_order() {
     let api = new_store_api_for_integration();
     let result = api.get_order_by_id(1, None).await;
     assert!(result.is_ok(), "GetOrderById failed: {:?}", result.err());
 }
 
 #[tokio::test]
-async fn test_bhv_operations_105_store_api_get_order_by_id_with_http_info() {
+async fn test_bhv_operations_105_get_order_by_id_with_http_info() {
     let api = new_store_api_for_integration();
     let result = api.get_order_by_id_with_http_info(1, None).await;
     assert!(
@@ -275,7 +274,7 @@ async fn test_bhv_operations_105_store_api_get_order_by_id_with_http_info() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_119_store_api_place_order_with_http_info() {
+async fn test_bhv_operations_119_place_order_with_http_info() {
     let api = new_store_api_for_integration();
     let order = Order::new();
     let result = api.place_order_with_http_info(Some(order), None).await;
@@ -290,7 +289,7 @@ async fn test_bhv_operations_119_store_api_place_order_with_http_info() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_117_store_api_place_order() {
+async fn test_bhv_operations_117_placing_an_order_returns_the_placed_order() {
     let api = new_store_api_for_integration();
     let order = Order::new();
     let result = api.place_order(Some(order), None).await;
@@ -298,14 +297,14 @@ async fn test_bhv_operations_117_store_api_place_order() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_099_store_api_delete_order() {
+async fn test_bhv_operations_099_deleting_an_order_sends_the_delete_request() {
     let api = new_store_api_for_integration();
     let result = api.delete_order(1, None).await;
     assert!(result.is_ok(), "DeleteOrder failed: {:?}", result.err());
 }
 
 #[tokio::test]
-async fn test_bhv_operations_106_store_api_get_order_not_found() {
+async fn test_bhv_operations_106_getting_an_order_that_is_not_found_raises_the_not_found_error() {
     let api = new_store_api_for_mock(404, "application/json", r#"{"message":"Order not found"}"#);
 
     let err = api
@@ -321,7 +320,8 @@ async fn test_bhv_operations_106_store_api_get_order_not_found() {
 /* F1161: the mock's typed status routes answer get_order_by_id with each
  * status, and the matching error kind is chosen. */
 #[tokio::test]
-async fn test_bhv_operations_110_store_api_get_order_by_id_picks_the_status_specific_error_kind() {
+async fn test_bhv_operations_110_get_order_by_id_picks_the_status_specific_error_class_for_each_typed_status_route(
+) {
     let chasm_url = testcontainers_helper::chasm_url();
     for status in [400u16, 401, 403, 404, 409, 418, 422, 500, 502] {
         let config = ConfigurationBuilder::new()
@@ -366,7 +366,8 @@ async fn test_bhv_operations_110_store_api_get_order_by_id_picks_the_status_spec
 }
 
 #[tokio::test]
-async fn test_bhv_operations_118_store_api_place_order_server_error() {
+async fn test_bhv_operations_118_placing_an_order_that_fails_with_a_server_error_raises_the_server_error(
+) {
     let api = new_store_api_for_mock(
         500,
         "application/json",
@@ -385,7 +386,7 @@ async fn test_bhv_operations_118_store_api_place_order_server_error() {
 }
 
 #[tokio::test]
-async fn test_bhv_operations_100_store_api_delete_order_not_found() {
+async fn test_bhv_operations_100_deleting_an_order_that_is_not_found_raises_the_not_found_error() {
     let api = new_store_api_for_mock(404, "application/json", r#"{"message":"Order not found"}"#);
 
     let err = api
@@ -404,7 +405,8 @@ async fn test_bhv_operations_100_store_api_delete_order_not_found() {
 // strongly-typed return type the field access below only compiles if the
 // leaf is genuinely a `Category`.
 #[tokio::test]
-async fn test_bhv_operations_101_store_api_get_grouped_categories_typed_leaves() {
+async fn test_bhv_operations_101_get_grouped_categories_deserializes_nested_leaves_to_typed_models()
+{
     let api = new_store_api_for_mock(
         200,
         "application/json",
@@ -423,7 +425,7 @@ async fn test_bhv_operations_101_store_api_get_grouped_categories_typed_leaves()
 
 /// An array of integer arrays decodes into nested integer vectors.
 #[tokio::test]
-async fn test_bhv_operations_109_store_api_get_matrix_decodes_an_array_of_integer_arrays() {
+async fn test_bhv_operations_109_get_matrix_decodes_an_array_of_integer_arrays() {
     let api = new_store_api_for_mock(200, "application/json", "[[1,2],[3]]");
     assert_eq!(
         api.get_matrix(None).await.expect("get_matrix failed"),
@@ -433,7 +435,7 @@ async fn test_bhv_operations_109_store_api_get_matrix_decodes_an_array_of_intege
 
 /// A bare named enum decodes into its member.
 #[tokio::test]
-async fn test_bhv_operations_113_store_api_get_swatch_decodes_a_bare_enum() {
+async fn test_bhv_operations_113_get_swatch_decodes_a_bare_enum() {
     let api = new_store_api_for_mock(200, "application/json", r#""green""#);
     assert_eq!(
         api.get_swatch(None).await.expect("get_swatch failed"),
@@ -443,7 +445,7 @@ async fn test_bhv_operations_113_store_api_get_swatch_decodes_a_bare_enum() {
 
 /// An array of maps of enum leaves decodes into typed Swatch values.
 #[tokio::test]
-async fn test_bhv_operations_114_store_api_get_swatch_groups_decodes_enum_leaves_into_swatch() {
+async fn test_bhv_operations_114_get_swatch_groups_decodes_enum_leaves_into_swatch() {
     let api = new_store_api_for_mock(200, "application/json", r#"[{"a":"red"},{"b":"blue"}]"#);
     let groups = api
         .get_swatch_groups(None)
@@ -456,7 +458,7 @@ async fn test_bhv_operations_114_store_api_get_swatch_groups_decodes_enum_leaves
 
 /// An array of maps of timestamps decodes its leaves into dates.
 #[tokio::test]
-async fn test_bhv_operations_115_store_api_get_timestamp_groups_decodes_date_time_leaves() {
+async fn test_bhv_operations_115_get_timestamp_groups_decodes_date_time_leaves_into_date() {
     let api = new_store_api_for_mock(
         200,
         "application/json",
@@ -472,7 +474,7 @@ async fn test_bhv_operations_115_store_api_get_timestamp_groups_decodes_date_tim
 
 /// A self-referencing model decodes into typed nodes.
 #[tokio::test]
-async fn test_bhv_operations_116_store_api_get_tree_decodes_the_self_recursive_model() {
+async fn test_bhv_operations_116_get_tree_decodes_the_self_recursive_model() {
     let api = new_store_api_for_mock(
         200,
         "application/json",
@@ -485,7 +487,7 @@ async fn test_bhv_operations_116_store_api_get_tree_decodes_the_self_recursive_m
 
 /// Schema defaults apply to absent properties.
 #[tokio::test]
-async fn test_bhv_operations_123_store_api_defaults_cycles_and_integer_enums_decode() {
+async fn test_bhv_operations_123_test_get_defaults_applies_the_schema_defaults_to_missing_fields() {
     let api = new_store_api_for_mock(200, "application/json", "{}");
     let defaults = api.get_defaults(None).await.expect("get_defaults failed");
     assert_eq!(defaults.retries, Some(3));
@@ -494,7 +496,7 @@ async fn test_bhv_operations_123_store_api_defaults_cycles_and_integer_enums_dec
 
 /// A mutually recursive model decodes through both directions.
 #[tokio::test]
-async fn test_bhv_operations_108_store_api_get_department_decodes_the_mutually_recursive_models() {
+async fn test_bhv_operations_108_get_department_decodes_the_mutually_recursive_models() {
     let api = new_store_api_for_mock(
         200,
         "application/json",
@@ -515,8 +517,7 @@ async fn test_bhv_operations_108_store_api_get_department_decodes_the_mutually_r
 
 /// An integer-backed enum decodes from its number, and nested arrays decode.
 #[tokio::test]
-async fn test_bhv_operations_112_store_api_get_stock_item_decodes_the_int_enum_and_the_nested_arrays(
-) {
+async fn test_bhv_operations_112_get_stock_item_decodes_the_int_enum_and_the_nested_arrays() {
     let api = new_store_api_for_mock(
         200,
         "application/json",
@@ -535,7 +536,8 @@ async fn test_bhv_operations_112_store_api_get_stock_item_decodes_the_int_enum_a
 // deserialization error, NOT silently hand back the raw body string. The
 // convenience method returns Err rather than a defaulted/empty value.
 #[tokio::test]
-async fn test_bhv_operations_111_store_api_get_order_by_id_malformed_body_fails_loud() {
+async fn test_bhv_operations_111_get_order_by_tracking_id_rejects_a_malformed_uuid_before_sending_a_request(
+) {
     let api = new_store_api_for_mock(200, "application/json", "this is not valid json at all");
 
     let err = api
@@ -552,7 +554,8 @@ async fn test_bhv_operations_111_store_api_get_order_by_id_malformed_body_fails_
 /// A named-enum parameter is sent as its wire value in the path, the query and
 /// a header, never as the language's name for the variant.
 #[tokio::test]
-async fn test_bhv_operations_122_store_api_get_by_swatch_sends_enum_wire_values() {
+async fn test_bhv_operations_122_test_get_by_swatch_sends_the_enum_wire_value_in_path_query_and_header(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -585,7 +588,8 @@ async fn test_bhv_operations_122_store_api_get_by_swatch_sends_enum_wire_values(
 /* An optional query parameter and header that are not set are left off the
  * request: the URL carries only the path, and no Preferred-Swatch header is sent. */
 #[tokio::test]
-async fn test_bhv_operations_107_store_api_get_by_swatch_omits_unset_optional_query_and_header() {
+async fn test_bhv_operations_107_get_by_swatch_omits_the_optional_query_parameter_and_header_when_they_are_not_set(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -613,7 +617,8 @@ async fn test_bhv_operations_107_store_api_get_by_swatch_omits_unset_optional_qu
 /* An operation with no parameters and no security still takes per-call headers
  * from its options. */
 #[tokio::test]
-async fn test_bhv_operations_096_store_api_operation_without_parameters_takes_per_call_headers() {
+async fn test_bhv_operations_096_an_operation_without_parameters_or_security_takes_per_call_headers(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -638,8 +643,8 @@ async fn test_bhv_operations_096_store_api_operation_without_parameters_takes_pe
 /* D67, F217: a required uuid path parameter is written in the lowercase
  * hyphenated form, whichever case the caller's value was parsed from. */
 #[tokio::test]
-async fn test_bhv_operations_124_store_api_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
-) {
+async fn test_bhv_operations_124_test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path()
+{
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -661,7 +666,8 @@ async fn test_bhv_operations_124_store_api_get_order_by_tracking_id_puts_the_low
 /* D56, F025, F055: a write-only property is sent on the request and a
  * read-only property is kept when the response is decoded. */
 #[tokio::test]
-async fn test_bhv_operations_098_store_api_create_account_sends_the_write_only_password() {
+async fn test_bhv_operations_098_create_account_sends_the_write_only_password_and_decodes_the_read_only_id(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -685,7 +691,7 @@ async fn test_bhv_operations_098_store_api_create_account_sends_the_write_only_p
 }
 
 #[tokio::test]
-async fn test_bhv_serializationobject_014_store_api_create_account_keeps_the_read_only_id() {
+async fn test_bhv_serializationobject_014_a_read_only_property_is_decoded() {
     let api = new_store_api_for_mock(200, "application/json", r#"{"id":7,"username":"u"}"#);
 
     let created = api
@@ -699,14 +705,14 @@ async fn test_bhv_serializationobject_014_store_api_create_account_keeps_the_rea
 /// The API group can be built without wiring a client, configuration or
 /// authenticator, like the no-argument constructors in the other SDKs.
 #[test]
-fn test_bhv_langrust_049_store_api_default_constructs_without_arguments() {
+fn test_bhv_langrust_049_a_group_constructs_with_no_arguments() {
     let _api = StoreApi::default();
 }
 
 /// Operations that declare no alternative request content-type carry no comment
 /// about a request-content-type selector that is not generated.
 #[test]
-fn test_bhv_langrust_050_operations_without_a_content_type_selector_do_not_mention_one() {
+fn test_bhv_langrust_050_operations_without_a_body_do_not_mention_a_content_type_selector() {
     let source = include_str!("../src/api/store_api.rs");
     assert!(!source.contains("optional-request-content-type-selector"));
     assert!(!source.contains("as request content-types"));
@@ -716,7 +722,7 @@ fn test_bhv_langrust_050_operations_without_a_content_type_selector_do_not_menti
 /// Parameter prose keeps its backticks as code spans instead of the HTML
 /// entity a double-brace tag would emit for each one.
 #[test]
-fn test_bhv_langrust_051_parameter_description_keeps_backticks() {
+fn test_bhv_langrust_051_parameter_description_text_keeps_its_backtick_markup() {
     let source = include_str!("../src/api/store_api.rs");
     assert!(source
         .contains("    /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`)\n"));
@@ -726,8 +732,7 @@ fn test_bhv_langrust_051_parameter_description_keeps_backticks() {
  * the actual status declares. The body satisfies both schemas, so only the
  * status can tell the 200 (existing reservation) from the 201 (new receipt). */
 #[tokio::test]
-async fn test_bhv_operations_120_store_api_reserve_stock_decodes_the_variant_of_the_actual_status()
-{
+async fn test_bhv_operations_120_reserve_stock_decodes_a_201_body_as_the_new_receipt() {
     let body = r#"{"reservationId":1,"quantity":2,"receiptCode":"rcpt-1","expiresAt":"2030-01-01T00:00:00Z"}"#;
 
     let created = new_store_api_for_mock(201, "application/json", body)
@@ -752,8 +757,8 @@ async fn test_bhv_operations_120_store_api_reserve_stock_decodes_the_variant_of_
 /* A 200 answer to reserveStock is the existing reservation, not the new receipt:
  * the status alone picks the variant. */
 #[tokio::test]
-async fn test_bhv_operations_129_store_api_reserve_stock_decodes_a_200_as_the_existing_reservation()
-{
+async fn test_bhv_operations_129_a_200_response_from_reserve_stock_decodes_as_the_existing_reservation(
+) {
     let body = r#"{"reservationId":1,"quantity":2,"receiptCode":"rcpt-1","expiresAt":"2030-01-01T00:00:00Z"}"#;
     let existing = new_store_api_for_mock(200, "application/json", body)
         .reserve_stock(None)
@@ -767,7 +772,8 @@ async fn test_bhv_operations_129_store_api_reserve_stock_decodes_a_200_as_the_ex
 
 /* A time query parameter keeps its fractional seconds when they are not zero. */
 #[tokio::test]
-async fn test_bhv_operations_139_store_api_time_query_keeps_non_zero_fractional_seconds() {
+async fn test_bhv_operations_139_a_time_query_parameter_keeps_its_fractional_seconds_when_non_zero()
+{
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -811,7 +817,8 @@ fn new_store_api_for_always_503_mock(requests: Arc<Mutex<usize>>) -> StoreApi {
 
 /* misc296: with no retry setting, a failed request is retried twice (three requests). */
 #[tokio::test]
-async fn test_bhv_misc_296_by_default_a_failed_request_is_retried_twice_so_three_reach_the_wire() {
+async fn test_bhv_misc_296_by_default_a_failed_request_is_retried_twice_with_backoff_so_three_requests_reach_the_wire(
+) {
     let requests = Arc::new(Mutex::new(0usize));
     let api = new_store_api_for_always_503_mock(requests.clone());
 
@@ -827,7 +834,8 @@ async fn test_bhv_misc_296_by_default_a_failed_request_is_retried_twice_so_three
 
 /* misc299: a header the caller sets on a call replaces the transport default of the same name on the wire. */
 #[tokio::test]
-async fn test_bhv_misc_299_a_caller_header_overrides_the_transport_default_on_the_wire() {
+async fn test_bhv_misc_299_a_header_set_by_the_caller_is_sent_with_its_own_value_overriding_the_transport_default(
+) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let base_url = format!("http://{}", listener.local_addr().unwrap());
     let (tx, rx) = std::sync::mpsc::channel::<String>();
@@ -874,7 +882,8 @@ async fn test_bhv_misc_299_a_caller_header_overrides_the_transport_default_on_th
 }
 
 #[tokio::test]
-async fn test_bhv_options_053_store_api_per_call_options_apply_to_that_call_only() {
+async fn test_bhv_options_053_per_call_options_such_as_timeout_retry_limit_and_headers_take_effect_on_that_one_call_only(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -906,7 +915,8 @@ async fn test_bhv_options_053_store_api_per_call_options_apply_to_that_call_only
 
 /* options054: an operation takes its per-call options as one argument next to its own arguments. */
 #[tokio::test]
-async fn test_bhv_options_054_store_api_accepts_per_call_options_alongside_its_arguments() {
+async fn test_bhv_options_054_an_operation_accepts_per_call_request_options_alongside_its_other_arguments(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -936,7 +946,8 @@ async fn test_bhv_options_054_store_api_accepts_per_call_options_alongside_its_a
 
 /* options055: a call without per-call options leaves the client's timeout and retry limit in force. */
 #[tokio::test]
-async fn test_bhv_options_055_store_api_call_without_options_keeps_the_client_settings() {
+async fn test_bhv_options_055_a_call_made_without_per_call_options_keeps_the_client_timeout_retry_limit_and_headers(
+) {
     let transport = TransportOptions::builder()
         .timeout(Some(4_000))
         .max_retries(0)
@@ -959,7 +970,8 @@ async fn test_bhv_options_055_store_api_call_without_options_keeps_the_client_se
 
 /* options056: a zero per-call timeout is refused before any request is sent. */
 #[tokio::test]
-async fn test_bhv_options_056_store_api_zero_per_call_timeout_is_refused_before_anything_is_sent() {
+async fn test_bhv_options_056_a_per_call_timeout_of_zero_or_less_or_a_negative_retry_count_is_refused_before_sending(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -978,7 +990,8 @@ async fn test_bhv_options_056_store_api_zero_per_call_timeout_is_refused_before_
 
 /* serialization010: a body is sent with exactly the content type the caller declared, with no charset added. */
 #[tokio::test]
-async fn test_bhv_serialization_010_a_body_is_sent_with_exactly_the_declared_content_type() {
+async fn test_bhv_serialization_010_a_body_is_sent_with_exactly_the_content_type_the_caller_declared_with_no_charset_added(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1001,7 +1014,8 @@ async fn test_bhv_serialization_010_a_body_is_sent_with_exactly_the_declared_con
 
 /* serialization014: an optional query parameter left unset produces no query entry at all. */
 #[tokio::test]
-async fn test_bhv_serialization_014_an_unset_query_parameter_produces_no_query_entry() {
+async fn test_bhv_serialization_014_a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry_at_all(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1022,7 +1036,8 @@ async fn test_bhv_serialization_014_an_unset_query_parameter_produces_no_query_e
 
 /* serialization008: a content-typed parameter is JSON-encoded once, then percent-encoded once for its location. */
 #[tokio::test]
-async fn test_bhv_serialization_008_a_content_typed_parameter_is_json_encoded_exactly_once() {
+async fn test_bhv_serialization_008_a_content_typed_parameter_is_json_encoded_once_then_encoded_by_its_location_only_as_needed(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1079,7 +1094,8 @@ async fn test_bhv_headers_032_the_accept_header_lists_media_types_without_qualit
 /* headers501: the declared response headers of get_memo are read by name, without case, in their
  * declared types, and an absent one is left empty. */
 #[test]
-fn test_bhv_headers_501_store_api_get_memo_response_headers_read_the_declared_types() {
+fn test_bhv_headers_501_typed_response_headers_read_each_declared_header_in_its_type_leaving_absent_ones_empty(
+) {
     let raw = HashMap::from([
         ("x-revision".to_string(), "7".to_string()),
         ("X-LABELS".to_string(), "a, b".to_string()),
@@ -1099,7 +1115,8 @@ fn test_bhv_headers_501_store_api_get_memo_response_headers_read_the_declared_ty
 
 /* headers502: a declared response header that does not parse is a SerializationError. */
 #[test]
-fn test_bhv_headers_502_store_api_get_memo_response_header_that_does_not_parse_is_refused() {
+fn test_bhv_headers_502_a_response_header_that_does_not_parse_as_its_declared_type_raises_a_serialization_error(
+) {
     let raw = HashMap::from([("x-revision".to_string(), "seven".to_string())]);
 
     let err = GetMemoResponseHeaders::from_headers(&raw).expect_err("seven is not an integer");
@@ -1112,7 +1129,8 @@ fn test_bhv_headers_502_store_api_get_memo_response_header_that_does_not_parse_i
 
 /* transport068: a call that is dropped before it runs sends no request. */
 #[tokio::test]
-async fn test_bhv_transport_068_a_call_dropped_before_it_runs_sends_no_request() {
+async fn test_bhv_transport_068_a_call_whose_cancellation_has_already_happened_raises_the_cancellation_error_and_sends_nothing(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1131,7 +1149,8 @@ async fn test_bhv_transport_068_a_call_dropped_before_it_runs_sends_no_request()
 /* A 200 answer to reserveStock is checked against the 200 schema only, so a body that fits only
  * the 201 receipt is refused with a SerializationError. */
 #[tokio::test]
-async fn test_bhv_operations_154_a_body_that_fits_only_another_status_schema_is_refused() {
+async fn test_bhv_operations_154_a_response_body_is_checked_only_against_the_schema_of_its_own_status_code(
+) {
     let err = new_store_api_for_mock(
         200,
         "application/json",
@@ -1150,7 +1169,7 @@ async fn test_bhv_operations_154_a_body_that_fits_only_another_status_schema_is_
 /* The status code picks the variant, not the shape of the body: a 201 body that fits only the 200
  * reservation is refused with a SerializationError. */
 #[tokio::test]
-async fn test_bhv_unions_036_the_status_selects_the_variant_and_a_body_that_does_not_fit_it_is_refused(
+async fn test_bhv_unions_036_the_response_status_selects_which_declared_variant_decodes_a_response_and_a_misfit_is_refused(
 ) {
     let err = new_store_api_for_mock(
         201,
@@ -1168,7 +1187,8 @@ async fn test_bhv_unions_036_the_status_selects_the_variant_and_a_body_that_does
 }
 
 #[tokio::test]
-async fn test_bhv_misc_009_an_operation_called_without_options_sends_no_per_call_headers() {
+async fn test_bhv_misc_009_an_operation_called_without_an_options_object_sends_none_of_the_per_call_headers(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1185,7 +1205,8 @@ async fn test_bhv_misc_009_an_operation_called_without_options_sends_no_per_call
 }
 
 #[tokio::test]
-async fn test_bhv_misc_011_an_options_object_for_an_operation_without_parameters_is_accepted() {
+async fn test_bhv_misc_011_an_options_object_for_an_operation_with_no_parameters_accepts_timeout_headers_and_retries(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1211,7 +1232,7 @@ async fn test_bhv_misc_011_an_options_object_for_an_operation_without_parameters
 }
 
 #[tokio::test]
-async fn test_bhv_misc_013_an_operation_without_parameters_is_called_with_no_argument_and_returns_its_result(
+async fn test_bhv_misc_013_an_operation_with_no_parameters_can_be_called_with_no_argument_and_returns_its_result(
 ) {
     let api = new_store_api_for_mock(200, "application/json", "{}");
     let result = api.get_inventory(None).await;
@@ -1219,7 +1240,8 @@ async fn test_bhv_misc_013_an_operation_without_parameters_is_called_with_no_arg
 }
 
 #[tokio::test]
-async fn test_bhv_misc_048_a_success_status_no_row_names_decodes_as_the_union() {
+async fn test_bhv_misc_048_a_success_status_no_declared_response_names_decodes_as_the_operations_union_return_type(
+) {
     let body = r#"{"reservationId":1,"quantity":2,"receiptCode":"rcpt-1","expiresAt":"2030-01-01T00:00:00Z"}"#;
     let result = new_store_api_for_mock(202, "application/json", body)
         .reserve_stock(None)
@@ -1235,7 +1257,8 @@ async fn test_bhv_misc_048_a_success_status_no_row_names_decodes_as_the_union() 
 }
 
 #[tokio::test]
-async fn test_bhv_misc_079_each_success_status_decodes_as_the_type_declared_for_it() {
+async fn test_bhv_misc_079_operations_declaring_different_body_types_per_success_status_decode_each_by_its_own_status(
+) {
     let created = new_store_api_for_mock(
         201,
         "application/json",
@@ -1264,7 +1287,8 @@ async fn test_bhv_misc_079_each_success_status_decodes_as_the_type_declared_for_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_080_a_body_is_refused_against_the_schema_of_another_status() {
+async fn test_bhv_misc_080_a_response_body_is_decoded_with_the_schema_of_its_own_status_code_so_other_bodies_are_refused(
+) {
     let err = new_store_api_for_mock(
         200,
         "application/json",
@@ -1283,7 +1307,8 @@ async fn test_bhv_misc_080_a_body_is_refused_against_the_schema_of_another_statu
 
 /* A 201 answer to reserveStock decodes as the new receipt, whatever the body says. */
 #[tokio::test]
-async fn test_bhv_misc_114_a_success_response_is_decoded_for_the_status_actually_received() {
+async fn test_bhv_misc_114_a_success_response_is_decoded_by_the_decoder_for_the_status_code_actually_received(
+) {
     let body = r#"{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}"#;
     let created = new_store_api_for_mock(201, "application/json", body)
         .reserve_stock(None)
@@ -1297,7 +1322,8 @@ async fn test_bhv_misc_114_a_success_response_is_decoded_for_the_status_actually
 
 /// servers031: an operation under a path item that declares its own servers is sent to the one chosen.
 #[tokio::test]
-async fn test_bhv_servers_031_a_path_item_server_operation_is_sent_to_the_chosen_server() {
+async fn test_bhv_servers_031_an_operation_under_a_path_item_with_its_own_servers_is_sent_to_a_server_chosen_from_them(
+) {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1356,7 +1382,8 @@ impl petstore::api_client::ApiClient for MethodRecordingApiClient {
 
 /// operations166: a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method.
 #[tokio::test]
-async fn test_bhv_operations_166_patch_head_options_and_trace_are_sent_with_their_own_method() {
+async fn test_bhv_operations_166_a_patch_head_options_or_trace_operation_is_sent_with_its_own_http_method(
+) {
     let client = Arc::new(MethodRecordingApiClient {
         methods: Mutex::new(Vec::new()),
     });

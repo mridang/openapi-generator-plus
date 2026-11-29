@@ -21,7 +21,7 @@ public static class ObjectSerializerTest
     public class StringifyTests
     {
         [Fact]
-        public void BhvModels018DecimalsThatDifferOnlyInTrailingZerosCompareEqual()
+        public void BhvModels018ModelsWhoseDecimalFieldsAreNumericallyEqualCompareEqualWhateverTheirTrailingZeros()
         {
             var first = new Defaults { Ratio = 1.5m };
             var second = new Defaults { Ratio = 1.50m };
@@ -30,7 +30,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvModels021EachMemberOfAnIntegerEnumCarriesItsDeclaredNumber()
+        public void BhvModels021EachMemberOfAnIntegerBackedEnumCarriesItsDeclaredNumberAsItsValue()
         {
             Assert.Equal(1, (int)Priority.Number1);
             Assert.Equal(2, (int)Priority.Number2);
@@ -38,7 +38,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc137AGeneratedEnumListsItsValuesAndReportsMembership()
+        public void BhvMisc137AGeneratedEnumListsItsDeclaredValuesAndReportsWhetherAValueIsOneOfThem()
         {
             Assert.Equal(3, Enum.GetValues<Priority>().Length);
             Assert.True(Enum.IsDefined(Priority.Number2));
@@ -46,7 +46,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc138ConvertingAMemberToTextYieldsItsWireValue()
+        public void BhvMisc138ConvertingAnEnumMemberToTextYieldsItsWireValue()
         {
             Assert.Equal("on-hold", ObjectSerializer.Stringify(Availability.OnHold));
         }
@@ -58,13 +58,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject028BooleanTrueReturnsLowercaseString()
+        public void BhvSerializationobject028BooleanTrueIsWrittenAsTheTextTrue()
         {
             Assert.Equal("true", ObjectSerializer.Stringify(true));
         }
 
         [Fact]
-        public void BhvSerializationobject027BooleanFalseReturnsLowercaseString()
+        public void BhvSerializationobject027BooleanFalseIsWrittenAsTheTextFalse()
         {
             Assert.Equal("false", ObjectSerializer.Stringify(false));
         }
@@ -76,14 +76,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject156ByteArrayReturnsStandardBase64()
+        public void BhvSerializationobject156StringifyBytesIsPaddedStandardBase64()
         {
             Assert.Equal("aGk=", ObjectSerializer.Stringify(new byte[] { 0x68, 0x69 }));
             Assert.Equal("+/8=", ObjectSerializer.Stringify(new byte[] { 0xFB, 0xFF }));
         }
 
         [Fact]
-        public void BhvSerializationobject157DateTimeReturnsIso8601String()
+        public void BhvSerializationobject157StringifyDateTimeReturnsIso8601String()
         {
             var dt = new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.Zero);
             string result = ObjectSerializer.Stringify(dt);
@@ -91,45 +91,45 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject155StringifyBoolReturnsLowercaseWord()
+        public void BhvSerializationobject155StringifyBool()
         {
             Assert.Equal("true", ObjectSerializer.Stringify(true));
         }
 
         [Fact]
-        public void BhvSerializationobject159StringifyStringReturnsItself()
+        public void BhvSerializationobject159StringifyString()
         {
             Assert.Equal("hello", ObjectSerializer.Stringify("hello"));
         }
 
         [Fact]
-        public void BhvSerializationobject179WholeSecondDatetimeHasAFixedThreeDigitFraction()
+        public void BhvSerializationobject179WholeSecondDatetimeSerializesWithAFixedThreeDigitFraction()
         {
             var dt = new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.Zero);
             Assert.Equal("2024-01-15T10:30:00.000+00:00", ObjectSerializer.Stringify(dt));
         }
 
         [Fact]
-        public void BhvSerializationobject151DateTimeSerializesInTheCanonicalDateTimeForm()
+        public void BhvSerializationobject151SerializesADateTimeInTheCanonicalDateTimeForm()
         {
             var utc = new DateTime(2024, 1, 15, 10, 30, 0, DateTimeKind.Utc);
             Assert.Equal("2024-01-15T10:30:00.000+00:00", ObjectSerializer.Stringify(utc));
         }
 
         [Fact]
-        public void BhvSerializationobject114PlainStringPassesThroughUnchanged()
+        public void BhvSerializationobject114PassesThroughPlainStringUnchanged()
         {
             Assert.Equal("hello", ObjectSerializer.Stringify("hello"));
         }
 
         [Fact]
-        public void BhvSerializationobject078DoubleReturnsStringRepresentation()
+        public void BhvSerializationobject078FloatReturnsStringRepresentation()
         {
             Assert.Equal("3.14", ObjectSerializer.Stringify(3.14));
         }
 
         [Fact]
-        public void BhvSerialization036WholeNumberDoubleKeepsDecimalPoint()
+        public void BhvSerialization036AWholeNumberFloatingPointValueIsWrittenWithADecimalPointSoOneIsWritten10()
         {
             // A whole-number float stringifies as "1.0", not "1", matching the
             // other SDKs (Go/Java/Kotlin/Python/...). C#'s default "G" drops the
@@ -139,26 +139,26 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject190LongReturnsStringRepresentation()
+        public void BhvSerializationobject190ALongIsStringifiedToItsExactDecimalDigits()
         {
             Assert.Equal("9007199254740993", ObjectSerializer.Stringify(9007199254740993L));
         }
 
         [Fact]
-        public void BhvSerializationobject211Int64StringifiesToItsDecimalDigits()
+        public void BhvSerializationobject211AnInt64IsStringifiedToItsDecimalDigits()
         {
             Assert.Equal("9999999999", ObjectSerializer.Stringify(9_999_999_999L));
         }
 
         [Fact]
-        public void BhvSerializationobject175GuidReturnsStringRepresentation()
+        public void BhvSerializationobject175UUIDReturnsStringRepresentation()
         {
             var guid = System.Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
             Assert.Equal("550e8400-e29b-41d4-a716-446655440000", ObjectSerializer.Stringify(guid));
         }
 
         [Fact]
-        public void BhvSerializationobject134DateOnlyReturnsIso8601DateString()
+        public void BhvSerializationobject134ReturnsISO8601DateStringForDate()
         {
             var date = new DateOnly(2024, 1, 15);
             Assert.Equal("2024-01-15", ObjectSerializer.Stringify(date));
@@ -168,13 +168,13 @@ public static class ObjectSerializerTest
     public class ToPathValueTests
     {
         [Fact]
-        public void BhvSerializationobject130ReturnsEmptyStringForNull()
+        public void BhvSerializationobject130ReturnsEmptyStringForNil()
         {
             Assert.Equal("", ObjectSerializer.ToPathValue(null));
         }
 
         [Fact]
-        public void BhvSerializationobject141ReturnsStringForStringValue()
+        public void BhvSerializationobject141ReturnsTheStringForAStringValue()
         {
             Assert.Equal("hello", ObjectSerializer.ToPathValue("hello"));
         }
@@ -186,19 +186,19 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject043ConvertsTrueToString()
+        public void BhvSerializationobject043ConvertsTrueToTheTextTrue()
         {
             Assert.Equal("true", ObjectSerializer.ToPathValue(true));
         }
 
         [Fact]
-        public void BhvSerializationobject166ToPathValueBoolReturnsLowercaseWord()
+        public void BhvSerializationobject166ToPathValueBool()
         {
             Assert.Equal("true", ObjectSerializer.ToPathValue(true));
         }
 
         [Fact]
-        public void BhvSerializationobject033ConvertsFalseToString()
+        public void BhvSerializationobject033ConvertsFalseToTheTextFalse()
         {
             Assert.Equal("false", ObjectSerializer.ToPathValue(false));
         }
@@ -207,13 +207,13 @@ public static class ObjectSerializerTest
     public class ToQueryValueTests
     {
         [Fact]
-        public void BhvSerializationobject137ReturnsNullForNull()
+        public void BhvSerializationobject137ReturnsNilForNil()
         {
             Assert.Null(ObjectSerializer.ToQueryValue(null, null));
         }
 
         [Fact]
-        public void BhvSerializationobject139ReturnsStringForStringValue()
+        public void BhvSerializationobject139ReturnsTheStringForAStringValue()
         {
             Assert.Equal("hello", ObjectSerializer.ToQueryValue("hello", null));
         }
@@ -225,81 +225,81 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject041ConvertsTrueToString()
+        public void BhvSerializationobject041ConvertsTrueToTheTextTrue()
         {
             Assert.Equal("true", ObjectSerializer.ToQueryValue(true, null));
         }
 
         [Fact]
-        public void BhvSerializationobject034ConvertsFalseToString()
+        public void BhvSerializationobject034ConvertsFalseToTheTextFalse()
         {
             Assert.Equal("false", ObjectSerializer.ToQueryValue(false, null));
         }
 
         [Fact]
-        public void BhvSerializationobject097JoinsListWithCommaByDefault()
+        public void BhvSerializationobject097JoinsArrayWithCommaByDefault()
         {
             var list = new List<string> { "a", "b", "c" };
             Assert.Equal("a,b,c", ObjectSerializer.ToQueryValue(list, null));
         }
 
         [Fact]
-        public void BhvSerializationobject098JoinsListWithCommaForCsv()
+        public void BhvSerializationobject098JoinsArrayWithCommaForCsv()
         {
             var list = new List<string> { "a", "b", "c" };
             Assert.Equal("a,b,c", ObjectSerializer.ToQueryValue(list, "csv"));
         }
 
         [Fact]
-        public void BhvSerializationobject100JoinsListWithSpaceForSsv()
+        public void BhvSerializationobject100JoinsArrayWithSpaceForSsv()
         {
             var list = new List<string> { "a", "b", "c" };
             Assert.Equal("a b c", ObjectSerializer.ToQueryValue(list, "ssv"));
         }
 
         [Fact]
-        public void BhvSerializationobject101JoinsListWithTabForTsv()
+        public void BhvSerializationobject101JoinsArrayWithTabForTsv()
         {
             var list = new List<string> { "a", "b", "c" };
             Assert.Equal("a\tb\tc", ObjectSerializer.ToQueryValue(list, "tsv"));
         }
 
         [Fact]
-        public void BhvSerializationobject099JoinsListWithPipeForPipes()
+        public void BhvSerializationobject099JoinsArrayWithPipeForPipes()
         {
             var list = new List<string> { "a", "b", "c" };
             Assert.Equal("a|b|c", ObjectSerializer.ToQueryValue(list, "pipes"));
         }
 
         [Fact]
-        public void BhvSerializationobject135ReturnsListForMulti()
+        public void BhvSerializationobject135ReturnsListAsIsForMulti()
         {
             var list = new List<string> { "a", "b", "c" };
             Assert.Equal(list, ObjectSerializer.ToQueryValue(list, "multi"));
         }
 
         [Fact]
-        public void BhvSerializationobject167ToQueryValueStringReturnsItself()
+        public void BhvSerializationobject167ToQueryValueString()
         {
             Assert.Equal("hello", ObjectSerializer.ToQueryValue("hello", null));
         }
 
         [Fact]
-        public void BhvSerializationobject168ToQueryValueStringSliceCsvJoinsWithComma()
+        public void BhvSerializationobject168ToQueryValueStringSliceCSV()
         {
             var values = new List<string> { "a", "b", "c" };
             Assert.Equal("a,b,c", ObjectSerializer.ToQueryValue(values, "csv"));
         }
 
         [Fact]
-        public void BhvSerializationobject169ToQueryValueStringSliceSsvJoinsWithSpace()
+        public void BhvSerializationobject169ToQueryValueStringSliceSSV()
         {
             var values = new List<string> { "a", "b", "c" };
             Assert.Equal("a b c", ObjectSerializer.ToQueryValue(values, "ssv"));
         }
 
         [Fact]
-        public void BhvMisc236ADateOnlyValueIsWrittenAsIsoDateInQueryHeaderAndPathLocations()
+        public void BhvMisc236ADateOnlyValueIsWrittenAsYyyyMmDdWithNoTimeInAnyLocation()
         {
             var date = new DateOnly(2024, 1, 15);
 
@@ -309,14 +309,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc238ANumberQueryParameterIsSentAsAPlainNumber()
+        public void BhvMisc238ANumberQueryParameterIsSerializedAsAPlainNumberInTheRequest()
         {
             Assert.Equal("42", ObjectSerializer.ToQueryValue(42, null));
             Assert.Equal("2.5", ObjectSerializer.ToQueryValue(2.5, null));
         }
 
         [Fact]
-        public void BhvMisc250AnArrayItemContainingACommaKeepsTheLiteralComma()
+        public void BhvMisc250ArrayItemsContainingACommaKeepTheLiteralCommaAcrossPathStyles()
         {
             var items = new List<string> { "a,b", "c" };
 
@@ -330,13 +330,13 @@ public static class ObjectSerializerTest
     public class ToHeaderValueTests
     {
         [Fact]
-        public void BhvSerializationobject131ReturnsEmptyStringForNull()
+        public void BhvSerializationobject131ReturnsEmptyStringForNil()
         {
             Assert.Equal("", ObjectSerializer.ToHeaderValue(null));
         }
 
         [Fact]
-        public void BhvSerializationobject142ReturnsStringForStringValue()
+        public void BhvSerializationobject142ReturnsTheStringForAStringValue()
         {
             Assert.Equal("hello", ObjectSerializer.ToHeaderValue("hello"));
         }
@@ -348,21 +348,21 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject096JoinsListWithComma()
+        public void BhvSerializationobject096JoinsArrayWithComma()
         {
             var list = new List<string> { "a", "b", "c" };
             Assert.Equal("a,b,c", ObjectSerializer.ToHeaderValue(list));
         }
 
         [Fact]
-        public void BhvSerializationobject210AListOfStringsIsJoinedWithCommas()
+        public void BhvSerializationobject210AHeaderValueForAListOfStringsIsJoinedWithCommas()
         {
             var list = new List<string> { "red", "green" };
             Assert.Equal("red,green", ObjectSerializer.ToHeaderValue(list));
         }
 
         [Fact]
-        public void BhvSerialization013ArrayParameterInAHeaderIsWrittenAsItsItems()
+        public void BhvSerialization013ASetOrArrayParameterInUnstyledHeaderOrSimpleStyleIsWrittenAsItsItems()
         {
             Assert.Equal("a,b", ObjectSerializer.ToHeaderValue(new List<string> { "a", "b" }));
         }
@@ -371,19 +371,19 @@ public static class ObjectSerializerTest
     public class ToFormValueTests
     {
         [Fact]
-        public void BhvSerializationobject132ReturnsEmptyStringForNull()
+        public void BhvSerializationobject132ReturnsEmptyStringForNil()
         {
             Assert.Equal("", ObjectSerializer.ToFormValue(null));
         }
 
         [Fact]
-        public void BhvSerializationobject165ToFormValueNullReturnsEmptyString()
+        public void BhvSerializationobject165ToFormValueNull()
         {
             Assert.Equal("", ObjectSerializer.ToFormValue(null));
         }
 
         [Fact]
-        public void BhvSerializationobject140ReturnsStringForStringValue()
+        public void BhvSerializationobject140ReturnsTheStringForAStringValue()
         {
             Assert.Equal("hello", ObjectSerializer.ToFormValue("hello"));
         }
@@ -395,19 +395,19 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject042ConvertsTrueToString()
+        public void BhvSerializationobject042ConvertsTrueToTheTextTrue()
         {
             Assert.Equal("true", ObjectSerializer.ToFormValue(true));
         }
 
         [Fact]
-        public void BhvSerializationobject035ConvertsFalseToString()
+        public void BhvSerializationobject035ConvertsFalseToTheTextFalse()
         {
             Assert.Equal("false", ObjectSerializer.ToFormValue(false));
         }
 
         [Fact]
-        public void BhvSerialization040FormValuesUseTheirCanonicalWireText()
+        public void BhvSerialization040AFormEncodedBodyWritesDateTimesDurationsNumbersAndBooleansInCanonicalText()
         {
             Assert.Equal("true", ObjectSerializer.ToFormValue(true));
             Assert.Equal("1.50", ObjectSerializer.ToFormValue(1.50m));
@@ -419,13 +419,13 @@ public static class ObjectSerializerTest
     public class ToCookieValueTests
     {
         [Fact]
-        public void BhvSerializationobject133ReturnsEmptyStringForNull()
+        public void BhvSerializationobject133ReturnsEmptyStringForNil()
         {
             Assert.Equal("", ObjectSerializer.ToCookieValue(null));
         }
 
         [Fact]
-        public void BhvSerializationobject143ReturnsStringForStringValue()
+        public void BhvSerializationobject143ReturnsTheStringForAStringValue()
         {
             Assert.Equal("hello", ObjectSerializer.ToCookieValue("hello"));
         }
@@ -440,7 +440,7 @@ public static class ObjectSerializerTest
     public class DateTimeOffsetPreservationTests
     {
         [Fact]
-        public void BhvSerializationobject174UtcDateTimeSerializesContainingDateTimeAndOffset()
+        public void BhvSerializationobject174UTCDatetimeSerializesContainingDateTimeAndOffset()
         {
             var dt = DateTimeOffset.Parse(
                 "2024-01-01T12:30:45+00:00",
@@ -477,7 +477,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject199SubsecondsPreservedInSerializedDatetime()
+        public void BhvSerializationobject199SubsecondsArePreservedInASerializedDatetime()
         {
             var dt = DateTimeOffset.Parse(
                 "2024-01-01T12:30:45.123+00:00",
@@ -488,7 +488,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject044DateOnlySerializesAsIso8601DateWithoutTimeComponent()
+        public void BhvSerializationobject044DateOnlySerializesAsISO8601DateWithoutTimeComponent()
         {
             var date = new DateOnly(2024, 1, 1);
             var result = ObjectSerializer.Stringify(date);
@@ -496,7 +496,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject150SerializedDatetimeStringEndsWithOffset()
+        public void BhvSerializationobject150SerializedDatetimeStringEndsWithANumericOffsetNeverZ()
         {
             var dt = new DateTimeOffset(2024, 1, 1, 12, 30, 45, TimeSpan.Zero);
             var result = ObjectSerializer.Stringify(dt);
@@ -542,7 +542,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization085ADateTimeFieldDecodesFromItsIsoStringToADateTime()
+        public void BhvSerialization085ADateTimeFieldInAModelDecodesFromItsISO8601StringIntoADateTimeValue()
         {
             var decoded = new ObjectSerializer().Deserialize<Moments>(
                 "{\"when\":\"2024-01-15T10:30:00Z\"}"
@@ -555,7 +555,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization093ADateTimeIsWrittenWithANumericOffsetAndItsSubSecondDigits()
+        public void BhvSerialization093ADateTimeIsWrittenAsISO8601WithANumericUTCOffsetNeverZ()
         {
             var json = new ObjectSerializer().Serialize(
                 new DateTimeOffset(2024, 1, 15, 10, 30, 0, 500, TimeSpan.Zero)
@@ -572,14 +572,14 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject019AccentedCharacterNotUnicodeEscaped()
+        public void BhvSerializationobject019AccentedCharacterSerializesWithoutUnicodeEscape()
         {
             var result = _serializer.Serialize("café");
             Assert.Contains("é", result, StringComparison.Ordinal);
         }
 
         [Fact]
-        public void BhvSerializationobject031CjkCharactersNotUnicodeEscaped()
+        public void BhvSerializationobject031CJKCharactersSerializeWithoutUnicodeEscape()
         {
             var result = _serializer.Serialize("日本");
             Assert.Contains("日本", result, StringComparison.Ordinal);
@@ -593,7 +593,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization094StringsAreWrittenVerbatimWithoutHtmlOrSlashEscaping()
+        public void BhvSerialization094StringsInModelsAdditionalPropertiesAndSetsAreWrittenWithoutHTMLEscaping()
         {
             var json = new ObjectSerializer().Serialize(new Freeform { Label = "<a>&/b" });
 
@@ -611,7 +611,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject004DeserializeFailureCarriesTheCanonicalPrefixAndDetail()
+        public void BhvSerializationobject004ADeserializeFailureCarriesTheCanonicalMessageWithTheParserDetail()
         {
             // D15: `Failed to deserialize JSON: <detail>`, keeping the cause.
             var ex = Assert.Throws<SerializationException>(() =>
@@ -622,7 +622,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject200SerializeFailureCarriesTheCanonicalPrefixAndDetail()
+        public void BhvSerializationobject200ASerializeFailureCarriesTheCanonicalPrefixAndNamesTheDetail()
         {
             // D15: `Failed to serialize object to JSON: <detail>`.
             var ex = Assert.Throws<SerializationException>(() => _serializer.Serialize(double.NaN));
@@ -634,7 +634,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization071NestingBeyondTheDepthLimitIsRefusedBeforeParsing()
+        public void BhvSerialization071JSONNestedDeeperThanTheAllowedDepthIsRefusedBeforeParsingBegins()
         {
             // D15: the SDK's own pre-scan reports the first depth over the cap.
             string json = new string('[', 1001) + new string(']', 1001);
@@ -645,7 +645,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization024BracketsInsideStringsDoNotCountTowardsTheDepthLimit()
+        public void BhvSerialization024BracketsInsideJSONStringsNeverCountTowardTheNestingDepthLimit()
         {
             string json = "{\"name\":\"" + new string('[', 2000) + "\\\"[\"}";
             var category = _serializer.Deserialize<Category>(json);
@@ -654,7 +654,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject170TruncatedJsonThrowsSerializationException()
+        public void BhvSerializationobject170TruncatedJSONRaisesSerializationError()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Category>("{")
@@ -692,7 +692,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject089Int32OverflowThrowsSerializationException()
+        public void BhvSerializationobject089IncompleteJSONObjectRaisesSerializationError()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"quantity\":3000000000}")
@@ -700,7 +700,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject120FractionalNumberForAnIntegerThrowsSerializationException()
+        public void BhvSerializationobject120RejectsAFractionalNumberForAnInt32Field()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"quantity\":1.5}")
@@ -711,7 +711,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject191Int64AboveTwoToThe53IsKeptExactly()
+        public void BhvSerializationobject191AnInt64Above253KeepsEveryDigitWhenDecoded()
         {
             var order = _serializer.Deserialize<Order>("{\"id\":9007199254740993}");
 
@@ -724,7 +724,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization031Int32BoundariesRoundTrip()
+        public void BhvSerialization031AWholeNumberWithinAnIntegerRangeIncludingTheLargest32And64BitValuesDecodesExactly()
         {
             var order = _serializer.Deserialize<Order>("{\"quantity\":2147483647}");
 
@@ -732,7 +732,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject049RequiredNullableKeepsAnExplicitNull()
+        public void BhvSerializationobject049DecodesAnExplicitNullToNil()
         {
             var model = _serializer.Deserialize<RequiredNullable>("{\"note\":null}");
 
@@ -740,7 +740,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject126RequiredNullableRejectsAMissingKey()
+        public void BhvSerializationobject126RequiredNullablePropertyRejectsAMissingKey()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<RequiredNullable>("{}")
@@ -748,20 +748,20 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject125RequiredNullableAlwaysWritesTheKey()
+        public void BhvSerializationobject125RequiredNullablePropertyKeepsAnExplicitNullAndWritesTheKey()
         {
             Assert.Equal("{\"note\":null}", _serializer.Serialize(new RequiredNullable(null)));
             Assert.Equal("{\"note\":\"x\"}", _serializer.Serialize(new RequiredNullable("x")));
         }
 
         [Fact]
-        public void BhvSerializationobject218RequiredNullableWritesAGivenValueAsIs()
+        public void BhvSerializationobject218ARequiredNullablePropertyThatHasAValueIsWrittenAsGiven()
         {
             Assert.Equal("{\"note\":\"x\"}", _serializer.Serialize(new RequiredNullable("x")));
         }
 
         [Fact]
-        public void BhvSerialization066NullIsKeptOnlyWhereTheNullableFieldIsDeclared()
+        public void BhvSerialization066ANullIsKeptOnlyWhereAPropertyIsDeclaredNullableAndAValueDecodesAsGiven()
         {
             var present = _serializer.Deserialize<RequiredNullable>("{\"note\":\"kept\"}");
             Assert.Equal("kept", present!.Note);
@@ -772,7 +772,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject029ConstructingAModelWithANullRequiredValueDoesNotThrow()
+        public void BhvSerializationobject029BuildingAModelNeverValidatesTheValuesItIsGiven()
         {
             // F316: a model checks nothing when it is built in code.
             var viaConstructor = new Account(null!);
@@ -783,7 +783,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization073DecodingANullRequiredValueFailsLoudly()
+        public void BhvSerialization073ARequiredFieldThatIsMissingOrNullFailsDecodingWithAnErrorNamingThatField()
         {
             // F316: the null is refused at decode, with the property named.
             var ex = Assert.Throws<SerializationException>(() =>
@@ -794,7 +794,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp001ConstructingAModelWithAnUnknownEnumValueDoesNotThrow()
+        public void BhvLangcsharp001ConstructingAModelWithAnUnknownEnumValueKeepsThatValueWithoutThrowing()
         {
             // F316: an enum value outside the declared set is only refused when decoded.
             var pet = new Pet("Rex", new HashSet<string>()) { Status = (Pet.StatusEnum)999 };
@@ -803,7 +803,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject182DecodingAnUnknownEnumStringFailsLoudly()
+        public void BhvSerializationobject182UnknownEnumValueOnDeserializeThrows()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Pet>(
@@ -825,7 +825,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc047SerializingAUnionHoldingANonVariantFailsNamingTheUnion()
+        public void BhvMisc047SerializingAUnionHoldingAValueOutsideItsVariantsFailsWithAnErrorNamingIt()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Serialize(new ReserveStockResponse("raw"))
@@ -835,7 +835,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvUnions042BuildingAUnionFromANullVariantDoesNotThrow()
+        public void BhvUnions042AUnionWrapperBuiltWithNoVariantHoldsNoInstanceSoEveryIsAccessorIsFalse()
         {
             var union = ReserveStockResponse.FromReservation(null!);
 
@@ -843,7 +843,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject162ThrownSerializationExceptionHasMessage()
+        public void BhvSerializationobject162ThrownSerializationErrorHasACauseReferencingOriginalError()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Category>("{")
@@ -852,7 +852,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp002MalformedJsonDoesNotLeakNativeJsonException()
+        public void BhvLangcsharp002MalformedJSONRaisesTheLibrarySerializationErrorAndNoNativeParserErrorEscapes()
         {
             // The raw System.Text.Json.JsonException must never escape the
             // public deserialize entry point.
@@ -862,7 +862,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject077SerializationExceptionPreservesNativeInnerException()
+        public void BhvSerializationobject077EveryWireShapeFailureIsASerializationError()
         {
             // The native JsonException is preserved as the inner exception so
             // callers who need the gory detail can still drill down.
@@ -874,7 +874,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization081AMismatchedJsonTypeRaisesAnErrorAndIsNeverCoerced()
+        public void BhvSerialization081AValueWhoseJSONTypeDoesNotMatchTheSchemaRaisesAnErrorAndIsNeverCoerced()
         {
             var serializer = new ObjectSerializer();
 
@@ -887,7 +887,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization083ASerializationErrorIsTheLibraryTypeWithANonEmptyMessage()
+        public void BhvSerialization083ASerializationErrorCanBeCaughtAsTheLibrarysErrorTypeWithANonEmptyMessage()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 new ObjectSerializer().Deserialize<Defaults>("{\"retries\":\"x\"}")
@@ -902,7 +902,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvMisc087ADecimalInALooselyBuiltBodyIsABareJsonNumber()
+        public void BhvMisc087ADecimalFieldInALooselyBuiltRequestBodyIsWrittenAsABareJSONNumber()
         {
             Assert.Equal(
                 "{\"amount\":12.5}",
@@ -911,7 +911,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc089ADateTimeInAContainerIsWrittenInCanonicalForm()
+        public void BhvMisc089ADateTimeIsWrittenInCanonicalFormInAFieldAndInsideOptionalListSetAndMap()
         {
             var times = new List<DateTimeOffset>
             {
@@ -925,7 +925,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc090ADurationInARecordWritesItsFractionalSeconds()
+        public void BhvMisc090ADurationFieldOfARecordWritesItsFractionalSecondsInTheWireForm()
         {
             var durations = new Dictionary<string, TimeSpan>
             {
@@ -939,14 +939,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc256ADurationFractionIsNeverTrimmedBelowThreeDigits()
+        public void BhvMisc256ADurationFractionIsNeverTrimmedBelowThreeDigitsSo15SecondsIs1500s()
         {
             Assert.Equal("1.500s", ObjectSerializer.Stringify(TimeSpan.FromMilliseconds(1500)));
             Assert.Equal("1.100s", ObjectSerializer.Stringify(TimeSpan.FromMilliseconds(1100)));
         }
 
         [Fact]
-        public void BhvMisc241ATimeOfDayKeepsNonZeroMillisecondsAndDropsFinerPrecision()
+        public void BhvMisc241ATimeOfDayInAQueryKeepsNonZeroMillisecondsAndDropsFinerPrecision()
         {
             Assert.Equal(
                 "10:20:30.999",
@@ -956,14 +956,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc092PropertiesAreMatchedOnlyByTheirWireName()
+        public void BhvMisc092PropertiesAreReadAndMatchedOnlyByTheirWireNameNeverByTheSDKsAttributeName()
         {
             var category = _serializer.Deserialize<Category>("{\"name\":\"x\",\"Name\":\"Dogs\"}");
             Assert.Equal("x", category!.Name);
         }
 
         [Fact]
-        public void BhvMisc094AFreeFormObjectIsWrittenWithItsMembersUnchanged()
+        public void BhvMisc094AFreeFormJSONObjectIsWrittenWithItsMembersAndTheirValuesUnchanged()
         {
             var freeForm = new Dictionary<string, object>
             {
@@ -974,7 +974,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject152SerializesModelToValidJson()
+        public void BhvSerializationobject152SerializesAModelToValidJSON()
         {
             var category = new Category { Id = 1L, Name = "Dogs" };
             var json = _serializer.Serialize(category);
@@ -983,14 +983,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject087HandlesNull()
+        public void BhvSerializationobject087HandlesNil()
         {
             var json = _serializer.Serialize(null);
             Assert.Equal("null", json);
         }
 
         [Fact]
-        public void BhvSerializationobject088IncludesFieldsSetToDefaultValues()
+        public void BhvSerializationobject088IncludesFieldsExplicitlySetToDefaultValues()
         {
             var category = new Category { Id = 0L, Name = "" };
             var json = _serializer.Serialize(category);
@@ -999,7 +999,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization067ExtraPropertiesAreWrittenAsTopLevelKeysBesideTheDeclaredFields()
+        public void BhvSerialization067ExtraPropertiesSetOnAModelAreWrittenAsTopLevelKeysBesideItsDeclaredFields()
         {
             var json = new ObjectSerializer().Serialize(
                 new Freeform
@@ -1020,7 +1020,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject070DeserializesJsonToTypedModel()
+        public void BhvSerializationobject070DeserializesJSONToTypedModel()
         {
             var json = "{\"id\":1,\"name\":\"Dogs\"}";
             var category = _serializer.Deserialize<Category>(json);
@@ -1030,21 +1030,21 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject136ReturnsDefaultForEmptyInput()
+        public void BhvSerializationobject136ReturnsNilForEmptyInput()
         {
             var result = _serializer.Deserialize<Category>("");
             Assert.Null(result);
         }
 
         [Fact]
-        public void BhvSerializationobject138ReturnsDefaultForNullInput()
+        public void BhvSerializationobject138ReturnsNilForNilInput()
         {
             var result = _serializer.Deserialize<Category>(null);
             Assert.Null(result);
         }
 
         [Fact]
-        public void BhvSerializationobject060StripsLeadingUtf8BomBeforeParsing()
+        public void BhvSerializationobject060DeserializeStripsALeadingUTF8BOMBeforeParsingIntoAModel()
         {
             // System.Text.Json does not strip a leading UTF-8 BOM (U+FEFF) and
             // would otherwise throw a JsonException on the first token. The
@@ -1057,7 +1057,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject068DeserializesSelfReferentialModelPreservingNesting()
+        public void BhvSerializationobject068DeserializesASelfReferentialModelPreservingNesting()
         {
             // A self-referential schema (TreeNode has an optional 'child' of its
             // own type) must decode the full nesting: the outer node's child is
@@ -1074,7 +1074,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization042DateOnlyStringIsPassedThroughAsGiven()
+        public void BhvSerialization042ADateOnlyOrTimeStringIsPassedThroughExactlyAsGivenWithoutReformatting()
         {
             Assert.Equal(
                 new DateOnly(2024, 1, 15),
@@ -1084,7 +1084,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization049UriFormatRequiresAnAbsoluteUri()
+        public void BhvSerialization049AURIFormatValueMustBeAbsoluteAndARelativeEmptyOrNonURIStringIsRefused()
         {
             Assert.Equal(
                 new Uri("https://example.com/a"),
@@ -1096,7 +1096,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization050PropertyNameStartingWithADigitUsesItsExactWireName()
+        public void BhvSerialization050APropertyWhoseNameBeginsWithADigitReadsAndWritesUnderItsExactWireName()
         {
             EdgeCases? decoded = _serializer.Deserialize<EdgeCases>("{\"2fa\":true}");
             Assert.Equal(true, decoded!.N2fa);
@@ -1108,7 +1108,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization054FreeFormValueKeepsItsJsonType()
+        public void BhvSerialization054AFreeFormValueKeepsItsJSONTypeSoAStringStaysAStringAndANullStaysNull()
         {
             EdgeCases? decoded = _serializer.Deserialize<EdgeCases>("{\"freeFormAny\":\"text\"}");
             Assert.Contains(
@@ -1119,13 +1119,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp003FreeFormNullStaysNullAfterDecoding()
+        public void BhvLangcsharp003ANullInAFreeFormFieldStaysNullAfterDecoding()
         {
             Assert.Null(_serializer.Deserialize<EdgeCases>("{\"freeFormAny\":null}")!.FreeFormAny);
         }
 
         [Fact]
-        public void BhvMisc234AModelInAListKeepsItsAdditionalPropertiesThroughARoundTrip()
+        public void BhvMisc234ANestedModelOrListOfModelsKeepsItsAdditionalPropertiesThroughSerialization()
         {
             var serializer = new ObjectSerializer();
             var original = new List<Freeform>
@@ -1143,7 +1143,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization068ABuiltModelIsNotValidatedSoBadValuesAreKept()
+        public void BhvSerialization068BuildingAModelInCodeDoesNotValidateItSoWrongTypesAreKeptAsGiven()
         {
             var model = new Defaults
             {
@@ -1158,7 +1158,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization069ASchemaConstraintIsNotEnforcedOnDecode()
+        public void BhvSerialization069SchemaConstraintsSuchAsMaximumPatternAndLengthAreNotEnforced()
         {
             var decoded = new ObjectSerializer().Deserialize<Defaults>(
                 "{\"retries\":-1,\"label\":\"\"}"
@@ -1168,7 +1168,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization070AJsonNullIsAcceptedWhereAFieldIsOptionalAndDecodesToNull()
+        public void BhvSerialization070AJSONNullIsAcceptedWhereAFieldIsOptionalOrNullableAndDecodesToNull()
         {
             var decoded = new ObjectSerializer().Deserialize<Defaults>("{\"label\":null}");
 
@@ -1176,7 +1176,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization072UndeclaredKeysAreSkippedWithoutAnError()
+        public void BhvSerialization072KeysTheModelDoesNotDeclareAreSkippedWithoutErrorAtAnyDepthAndInAnyNumber()
         {
             var decoded = new ObjectSerializer().Deserialize<Defaults>(
                 "{\"unknown\":1,\"other\":{\"deep\":[true,null]},\"label\":\"kept\"}"
@@ -1186,7 +1186,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization074NestedArraysSerializeBackToTheShapeTheyWereDecodedFrom()
+        public void BhvSerialization074NestedArraysSerializeBackToTheSameNestedShapeTheyWereDecodedFrom()
         {
             var serializer = new ObjectSerializer();
             var decoded = serializer.Deserialize<List<List<int>>>("[[1,2],[3]]");
@@ -1195,7 +1195,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization075AnEnumValueDecodesFromItsWireCasingToTheMember()
+        public void BhvSerialization075AnEnumValueDecodesFromItsWireCasingToTheMatchingMember()
         {
             Assert.Equal(
                 Availability.OnHold,
@@ -1209,7 +1209,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject061CompletePetDeserializesSuccessfully()
+        public void BhvSerializationobject061DeserializeSucceedsWhenAllRequiredFieldsArePresent()
         {
             var json =
                 "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[\"https://example.com/fido.jpg\"]}";
@@ -1220,7 +1220,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject172UnknownEnumValueThrows()
+        public void BhvSerializationobject172UnknownEnumValueRaisesSerializationError()
         {
             // Wire-format parity lock: a string enum value the schema does not
             // declare ("banana" for Pet.status) must hard-fail on deserialize
@@ -1237,7 +1237,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject083MissingRequiredStringFieldThrows()
+        public void BhvSerializationobject083FromJsonThrowsWhenARequiredFieldIsAbsent()
         {
             // 'name' is required but absent — [JsonRequired] rejects it.
             var json = "{\"id\":1,\"photoUrls\":[\"https://example.com/fido.jpg\"]}";
@@ -1248,7 +1248,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject063MissingRequiredArrayFieldThrows()
+        public void BhvSerializationobject063DeserializeThrowsWhenARequiredFieldIsMissing()
         {
             // 'photoUrls' is required but absent — [JsonRequired] rejects it.
             var json = "{\"id\":1,\"name\":\"Fido\"}";
@@ -1256,7 +1256,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject084NullRequiredStringFieldThrows()
+        public void BhvSerializationobject084FromJsonThrowsWhenARequiredFieldIsExplicitlyNull()
         {
             // 'name' is present but explicitly null — the model constructor's
             // null-guard surfaces this; the serializer wraps it as a
@@ -1266,7 +1266,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject062NullRequiredArrayFieldThrows()
+        public void BhvSerializationobject062DeserializeThrowsWhenARequiredContainerFieldIsExplicitlyNull()
         {
             // 'photoUrls' is present but explicitly null — the model
             // constructor's null-guard surfaces this; the serializer wraps it
@@ -1276,7 +1276,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject086NullRequiredNonNullableFieldThrows()
+        public void BhvSerializationobject086ANullOnARequiredNonNullableFieldThrows()
         {
             // Canonical scenario AJ: a JSON null for the required,
             // non-nullable 'name' field must hard-fail with the SDK
@@ -1289,7 +1289,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject231OptionalFieldsMayBeOmitted()
+        public void BhvSerializationobject231DeserializingAPayloadThatOmitsOptionalFieldsLeavesThemUnset()
         {
             // Only the required fields are present; all optional fields absent.
             var json = "{\"name\":\"Fido\",\"photoUrls\":[\"u\"]}";
@@ -1300,7 +1300,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp004OptionalFieldsMayBeExplicitlyNull()
+        public void BhvLangcsharp004AnOptionalFieldOnAModelBodyAcceptsAnExplicitNullValue()
         {
             // An optional field explicitly null is tolerated (only required
             // fields hard-fail on null).
@@ -1322,7 +1322,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject119EnumSerializesToWireValue()
+        public void BhvSerializationobject119ReferencedEnumFieldRejectsAnUnknownWireValue()
         {
             var order = new Order { Status = Order.StatusEnum.Approved };
             var json = _serializer.Serialize(order);
@@ -1330,14 +1330,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject069EnumDeserializesFromWireValue()
+        public void BhvSerializationobject069DeserializesAnInlineModelEnumWithAKnownValue()
         {
             var order = _serializer.Deserialize<Order>("{\"status\":\"delivered\"}");
             Assert.Equal(Order.StatusEnum.Delivered, order!.Status);
         }
 
         [Fact]
-        public void BhvSerializationobject022EnumRoundTripsWireValue()
+        public void BhvSerializationobject022AnInlineEnumRoundTripsItsNonIdentifierWireValues()
         {
             var order = _serializer.Deserialize<Order>("{\"status\":\"placed\"}");
             var back = _serializer.Serialize(order);
@@ -1359,7 +1359,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject025DefaultsAbsentFieldsTakeSchemaDefaultExplicitNullIsPreserved()
+        public void BhvSerializationobject025AppliesDefaultsOnlyForAbsentFieldsPreservingExplicitNull()
         {
             // default-vs-explicit-null contract: a schema `default` applies ONLY
             // when the property is ABSENT from the payload. An explicit JSON null
@@ -1382,7 +1382,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject111DefaultsNumericLiteralsKeepTheirExactTypedValue()
+        public void BhvSerializationobject111NumericSchemaDefaultsAreExactTypedValues()
         {
             var fromEmpty = _serializer.Deserialize<Defaults>("{}");
             Assert.NotNull(fromEmpty);
@@ -1393,7 +1393,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc252AnEnumWireValueWithSeparatorsRoundTripsUnchanged()
+        public void BhvMisc252AnEnumWireValueContainingSeparatorsRoundTripsUnchanged()
         {
             var serializer = new ObjectSerializer();
             foreach (var member in Enum.GetValues<Separator>())
@@ -1413,7 +1413,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject023NullPropertyIsOmittedFromSerializedJson()
+        public void BhvSerializationobject023AnOptionalNullableFieldStillDropsItsNull()
         {
             var category = new Category { Id = 1L, Name = null };
             var json = _serializer.Serialize(category);
@@ -1422,7 +1422,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject188AllNullPropertiesProduceEmptyJsonObject()
+        public void BhvSerializationobject188AnEmptyObjectSerializesToAnEmptyJSONObject()
         {
             var category = new Category { Id = null, Name = null };
             var json = _serializer.Serialize(category);
@@ -1430,7 +1430,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject202NonNullValuesArePreservedAlongsideOmittedNulls()
+        public void BhvSerializationobject202ANullFieldIsOmittedOnSerializeWhileNonNullFieldsAreKept()
         {
             var category = new Category { Id = null, Name = "Dogs" };
             var json = _serializer.Serialize(category);
@@ -1450,7 +1450,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject147DictionaryOfPetReturnsTypedPetEntries()
+        public void BhvSerializationobject147SerializeMapToJSON()
         {
             var json =
                 "{"
@@ -1477,7 +1477,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject229DeserializeMapOfModelsReturnsAnInstanceForEachValue()
+        public void BhvSerializationobject229DeserializingAMapOfModelsReturnsAModelInstanceForEachValue()
         {
             var json =
                 "{\"dogs\":{\"id\":1,\"name\":\"Dogs\"},\"cats\":{\"id\":2,\"name\":\"Cats\"}}";
@@ -1493,7 +1493,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization026EmptyDictionaryOfPetDeserializesToEmptyMap()
+        public void BhvSerialization026AJSONObjectDecodesToAMapOfItsTypedValuesAndAnEmptyObjectToAnEmptyMap()
         {
             var map = _serializer.Deserialize<Dictionary<string, Pet>>("{}");
             Assert.NotNull(map);
@@ -1510,7 +1510,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject082UnknownPropertyDoesNotThrow()
+        public void BhvSerializationobject082FromJsonSilentlyIgnoresUnknownExtraFields()
         {
             var json = "{\"id\":1,\"name\":\"Dogs\",\"unknownField\":\"ignored\"}";
             var category = _serializer.Deserialize<Category>(json);
@@ -1520,7 +1520,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject154StrictModelRejectsUndeclaredKey()
+        public void BhvSerializationobject154StrictModelRejectsAnUndeclaredKeyThroughDeserialize()
         {
             var json = "{\"id\":1,\"name\":\"x\",\"unexpected\":true}";
             var ex = Assert.Throws<SerializationException>(() =>
@@ -1530,7 +1530,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject052StrictModelAcceptsDeclaredKeys()
+        public void BhvSerializationobject052DeserializeAcceptsAStrictModelWhenEveryKeyIsDeclared()
         {
             var tag = _serializer.Deserialize<StrictTag>("{\"id\":1,\"name\":\"x\"}");
             Assert.NotNull(tag);
@@ -1539,7 +1539,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp005MultipleUnknownPropertiesAreSilentlySkipped()
+        public void BhvLangcsharp005SeveralUnknownPropertiesInABodyAreSkippedWithoutError()
         {
             var json =
                 "{\"extra1\":1,\"id\":42,\"extra2\":true,\"name\":\"Cats\",\"extra3\":[1,2,3]}";
@@ -1550,7 +1550,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp006NestedUnknownObjectIsSilentlySkipped()
+        public void BhvLangcsharp006AnUnknownNestedObjectInsideABodyIsSkippedWithoutError()
         {
             var json = "{\"id\":1,\"name\":\"Dogs\",\"meta\":{\"nested\":{\"a\":1}}}";
             var category = _serializer.Deserialize<Category>(json);
@@ -1567,14 +1567,14 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerialization078TimeOnlyStringifiesAsHourMinuteSecond()
+        public void BhvSerialization078ATimeOfDayIsWrittenAsZeroPaddedHHMMSSWithAFractionOnlyWhenNonZero()
         {
             var t = new TimeOnly(9, 30, 15);
             Assert.Equal("09:30:15", ObjectSerializer.Stringify(t));
         }
 
         [Fact]
-        public void BhvSerializationobject164TimeOnlyKeepsMillisecondsOnlyWhenNonZero()
+        public void BhvSerializationobject164ATimeStringifiesAsHHMmSsWithMillisecondsOnlyWhenTheyAreNonZero()
         {
             Assert.Equal("10:30:00", ObjectSerializer.Stringify(new TimeOnly(10, 30, 0)));
             Assert.Equal("10:30:00.123", ObjectSerializer.Stringify(new TimeOnly(10, 30, 0, 123)));
@@ -1582,7 +1582,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject230TimeStringifiedThenParsedYieldsTheSameValue()
+        public void BhvSerializationobject230ATimeValueSurvivesAStringifyAndParseRoundTrip()
         {
             var original = new TimeOnly(7, 30, 15);
             var text = ObjectSerializer.Stringify(original);
@@ -1593,7 +1593,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization038TimeOnlyTruncatesBelowTheMillisecond()
+        public void BhvSerialization038ATimeWithDigitsFinerThanAMillisecondIsTruncatedToMillisecondsNeverRoundedUp()
         {
             Assert.Equal(
                 "10:30:00.123",
@@ -1607,7 +1607,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject163TimeOnlyBodyPropertyUsesTheSameWireText()
+        public void BhvSerializationobject163TimeBodyPropertyUsesThePartialTimeFormAndRoundTrips()
         {
             var edgeCases = new EdgeCases { Cutoff = new TimeOnly(10, 30, 0, 123, 456) };
 
@@ -1625,7 +1625,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject219TimeValueKeepsItsMillisecondsWhenWritten()
+        public void BhvSerializationobject219ATimeValueKeepsItsMillisecondsWhenItIsWritten()
         {
             string json = _serializer.Serialize(
                 new EdgeCases { Cutoff = new TimeOnly(9, 0, 0, 250) }
@@ -1635,7 +1635,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization045TimeOnlyBodyPropertyRejectsAMalformedTime()
+        public void BhvSerialization045AMalformedTimeOrDurationStringIsRefusedWithASerializationErrorNotDecodedWrongly()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<EdgeCases>("{\"cutoff\":\"not-a-time\"}")
@@ -1643,7 +1643,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject158TimeSpanStringifiesAsProtobufDuration()
+        public void BhvSerializationobject158StringifyEmitsCanonicalProtobufDurationForADuration()
         {
             // 1h30m → 5400 seconds → "5400s"
             var ts = new TimeSpan(1, 30, 0);
@@ -1651,20 +1651,20 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject181TimeSpanZeroStringifiesAs0s()
+        public void BhvSerializationobject181ZeroDurationStringifiesAs0s()
         {
             Assert.Equal("0s", ObjectSerializer.Stringify(TimeSpan.Zero));
         }
 
         [Fact]
-        public void BhvSerializationobject212SubMillisecondAndNegativeDurationsAreWrittenWithoutScientificNotation()
+        public void BhvSerializationobject212ASub00001SecondOrNegativeDurationIsWrittenWithoutScientificNotation()
         {
             Assert.Equal("0.000000100s", ObjectSerializer.Stringify(TimeSpan.FromTicks(1)));
             Assert.Equal("-0.000000100s", ObjectSerializer.Stringify(TimeSpan.FromTicks(-1)));
         }
 
         [Fact]
-        public void BhvSerializationobject223ProtobufDurationAtTheBoundIsAcceptedAndOnePastIsRejected()
+        public void BhvSerializationobject223AProtobufDurationAtThePlusOrMinusBoundIsAcceptedAndOnePastItIsRejected()
         {
             Assert.Equal(
                 TimeSpan.FromTicks(315576000000L * 10_000_000L),
@@ -1676,7 +1676,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc246ANegativeWholeSecondDurationStringParsesToANegativeDuration()
+        public void BhvMisc246ANegativeWholeSecondProtobufDurationStringParsesToANegativeDuration()
         {
             Assert.Equal(TimeSpan.FromSeconds(-90), ProtobufDurationConverter.Parse("-90s"));
         }
@@ -1708,7 +1708,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject106NegativeFractionalDurationCarriesTheSign()
+        public void BhvSerializationobject106NegativeFractionalDuration()
         {
             Assert.Equal(
                 "-1.500s",
@@ -1717,7 +1717,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject112DurationConverterRoundTripWholeSeconds()
+        public void BhvSerializationobject112ParseProtobufDurationParsesWholeSeconds()
         {
             // 2h15m30s → 8130 seconds → "8130s"
             var original = new TimeSpan(2, 15, 30);
@@ -1728,7 +1728,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp007DurationConverterRoundTripDaysAndTime()
+        public void BhvLangcsharp007ADurationRoundTripKeepsBothItsDayAndItsTimeComponents()
         {
             // 3d4h5m6s → 273906 seconds → "273906s"
             var original = new TimeSpan(3, 4, 5, 6);
@@ -1738,7 +1738,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject073DurationConverterRoundTripNegative()
+        public void BhvSerializationobject073DurationRoundTripsThroughAModelBody()
         {
             var original = new TimeSpan(0, -45, 0);
             string formatted = ProtobufDurationConverter.Format(original);
@@ -1747,7 +1747,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject045DurationConverterFormatsSubSecondPrecision()
+        public void BhvSerializationobject045DateTimeSerializationPreservesSubSecondPrecision()
         {
             // 1 tick = 100ns → 9-digit fraction "3600.000000100s"
             var oneHourPlusTick = TimeSpan.FromHours(1) + TimeSpan.FromTicks(1);
@@ -1761,14 +1761,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject054DurationConverterParsesFractionalSeconds()
+        public void BhvSerializationobject054DeserializeDurationParsesFractionalProtobufSeconds()
         {
             TimeSpan parsed = ProtobufDurationConverter.Parse("1.5s");
             Assert.Equal(TimeSpan.FromMilliseconds(1500), parsed);
         }
 
         [Fact]
-        public void BhvLangcsharp008DurationConverterParsesNanosecondFraction()
+        public void BhvLangcsharp008ADurationWithANanosecondFractionParsesToTheExactAmount()
         {
             // "3600.000000001s" rounds to 0 ticks of fraction (100ns resolution).
             TimeSpan parsed = ProtobufDurationConverter.Parse("3600.000000001s");
@@ -1779,7 +1779,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject066DurationConverterRejectsInvalid()
+        public void BhvSerializationobject066DeserializeRawInvalidJSON()
         {
             Assert.Throws<System.Text.Json.JsonException>(() =>
                 ProtobufDurationConverter.Parse("not-a-duration")
@@ -1795,7 +1795,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject184DurationConverterRejectsIso8601()
+        public void BhvSerializationobject184Iso8601DurationStringRejected()
         {
             // ISO-8601 durations are rejected by protobuf/gRPC-gateway backends.
             Assert.Throws<System.Text.Json.JsonException>(() =>
@@ -1807,7 +1807,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization048DurationSerializesThroughObjectSerializer()
+        public void BhvSerialization048ADurationWrittenOutsideAModelIsWrittenAsItsProtobufJSONSecondsString()
         {
             var ts = new TimeSpan(1, 30, 0);
             string json = _serializer.Serialize(ts);
@@ -1815,14 +1815,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject113DurationDeserializesThroughObjectSerializer()
+        public void BhvSerializationobject113ParsesNegativeDurations()
         {
             TimeSpan ts = _serializer.Deserialize<TimeSpan>("\"8100s\"");
             Assert.Equal(new TimeSpan(2, 15, 0), ts);
         }
 
         [Fact]
-        public void BhvLangcsharp009DurationFullRoundTripThroughObjectSerializer()
+        public void BhvLangcsharp009ADurationSurvivesAFullRoundTripThroughTheObjectSerializer()
         {
             var original = new TimeSpan(1, 2, 30, 45);
             string json = _serializer.Serialize(original);
@@ -1834,7 +1834,7 @@ public static class ObjectSerializerTest
         [InlineData("\"99999999999999999999s\"")] // does not fit a long
         [InlineData("\"999999999999s\"")] // fits a long, overflows TimeSpan ticks
         [InlineData("\"\u0661\u0662s\"")] // non-ASCII digits
-        public void BhvSerializationobject080MalformedOrOverflowingDurationRaisesSerializationException(
+        public void BhvSerializationobject080AMalformedDurationOrOneThatOverflowsRaisesTheSDKSerializationException(
             string json
         )
         {
@@ -1847,7 +1847,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization041TimeStringParsesIntoHoursMinutesAndSeconds()
+        public void BhvSerialization041ATimeStringInHoursMinutesAndSecondsFormParsesIntoATimeValueWithThoseFields()
         {
             Assert.Equal(
                 new TimeOnly(10, 30, 15),
@@ -1856,7 +1856,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization043TimeOfDayIsWrittenAsItsIsoTimeNeverAsADateTime()
+        public void BhvSerialization043ATimeOfDayIsWrittenAsHoursMinutesAndSecondsAndNeverAsAFullDateTime()
         {
             Assert.Equal("10:30:05", ObjectSerializer.Stringify(new TimeOnly(10, 30, 5)));
         }
@@ -1864,7 +1864,7 @@ public static class ObjectSerializerTest
         [Theory]
         [InlineData(15000000L, "1.500s")]
         [InlineData(1234560L, "0.123456s")]
-        public void BhvSerialization046FractionalSecondsTrimToTheShortestGroupOfThreeSixOrNine(
+        public void BhvSerialization046ADurationsFractionalSecondsUseTheShortestGroupOfThreeSixOrNineDigits(
             long ticks,
             string expected
         )
@@ -1873,7 +1873,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization047HugeDurationRoundTripsWithoutOverflow()
+        public void BhvSerialization047ADurationTooLargeForA64BitNanosecondCountRoundTripsAndAnOutOfRangeOneIsRefused()
         {
             TimeSpan huge = TimeSpan.FromTicks(100_000_000_005_000_000L);
             string json = _serializer.Serialize(huge);
@@ -1881,7 +1881,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp010DurationBeyondTheProtobufBoundIsRefusedAsASerializationError()
+        public void BhvLangcsharp010ADurationBeyondTheProtobufBoundIsRefusedAsASerializationError()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<TimeSpan>("\"315576000001s\"")
@@ -1889,7 +1889,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc235ADurationWithFractionalSecondsKeepsItsFractionWhenSerialized()
+        public void BhvMisc235ADurationFieldWithFractionalSecondsKeepsItsFractionWhenSerialized()
         {
             Assert.Equal(
                 "1.500s",
@@ -1898,7 +1898,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization077ADurationRoundTripsThroughItsWireString()
+        public void BhvSerialization077ADurationWrittenToItsWireStringAndDecodedBackIsTheSameAtEveryExtreme()
         {
             var values = new[]
             {
@@ -1919,7 +1919,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization080ProtobufDurationsAcceptTheFullRangeAndRejectOnePastTheBound()
+        public void BhvSerialization080ProtobufDurationStringsAreAcceptedAcrossTheFullRangeAndOnePastTheBoundIsRefused()
         {
             Assert.Equal(
                 TimeSpan.FromSeconds(315576000000),
@@ -1931,7 +1931,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization084AFractionalSecondParsesToItsExactValueIncludingShortFractions()
+        public void BhvSerialization084TheFractionalSecondsOfAProtobufDurationStringParseToTheirExactNanosecondValue()
         {
             Assert.Equal(TimeSpan.FromMilliseconds(1500), ProtobufDurationConverter.Parse("1.5s"));
             Assert.Equal(TimeSpan.FromMilliseconds(100), ProtobufDurationConverter.Parse("0.1s"));
@@ -1942,7 +1942,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization086ADurationIsWrittenAsTotalSecondsWithAFractionOnlyWhenNonZero()
+        public void BhvSerialization086ADurationIsWrittenAsAProtobufSecondsStringWithAFractionOnlyWhenNonZero()
         {
             Assert.Equal(
                 "86405s",
@@ -1955,13 +1955,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization087AVerySmallDurationIsWrittenAsFixedPointDigits()
+        public void BhvSerialization087AVerySmallOrPreciseDurationIsWrittenAsFixedPointDigitsNeverScientificNotation()
         {
             Assert.Equal("0.000000100s", ProtobufDurationConverter.Format(TimeSpan.FromTicks(1)));
         }
 
         [Fact]
-        public void BhvSerialization092ATimeOfDayRoundTripsThroughItsStringForm()
+        public void BhvSerialization092ATimeOfDayRoundTripsThroughItsStringFormBackToTheSameTime()
         {
             var serializer = new ObjectSerializer();
             var time = new TimeOnly(10, 30, 15);
@@ -1975,7 +1975,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject072DrySubtypeAutoEmitsDiscriminator()
+        public void BhvSerializationobject072DrySubtypeSerializeAutoEmitsDiscriminator()
         {
             var dry = new DryFood(2.5);
             var json = _serializer.Serialize(dry);
@@ -1984,7 +1984,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject178WetSubtypeAutoEmitsDiscriminator()
+        public void BhvSerializationobject178WetSubtypeSerializeAutoEmitsDiscriminator()
         {
             var wet = new WetFood(350);
             var json = _serializer.Serialize(wet);
@@ -1992,7 +1992,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject055DeserializeParentRoutesToSubtype()
+        public void BhvSerializationobject055DeserializeParentRoutesToSubtypeByDiscriminator()
         {
             // A discriminator-tagged payload deserialized against the parent
             // PetFood type must come back as the concrete DryFood subtype via
@@ -2005,7 +2005,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject085MissingDiscriminatorPropertyThrows()
+        public void BhvSerializationobject085FromJsonThrowsWhenTheDiscriminatorPropertyIsMissing()
         {
             // Canonical scenario AU-residual: a PetFood payload missing the
             // 'foodType' discriminator property must hard-fail rather than wrap
@@ -2018,7 +2018,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization082ANullDiscriminatorFailsNamingTheMissingKey()
+        public void BhvSerialization082AMissingOrNullDiscriminatorPropertyMakesDecodingFailNamingTheMissingKey()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 new ObjectSerializer().Deserialize<PetFood>("{\"foodType\":null,\"weightKg\":5.0}")
@@ -2039,7 +2039,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject065GuidFieldRoundTripsWithinModel()
+        public void BhvSerializationobject065DeserializeUuidFromString()
         {
             var holder = new GuidHolder { Id = Guid.Parse("550e8400-e29b-41d4-a716-446655440000") };
             var json = _serializer.Serialize(holder);
@@ -2055,7 +2055,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp011MalformedGuidFailsWithinModel()
+        public void BhvLangcsharp011AMalformedUuidInsideAModelFailsDecodingWithTheSerializationError()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<GuidHolder>("{\"id\":\"not-a-guid\"}")
@@ -2063,7 +2063,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject148UuidIsWrittenLowercaseHyphenated()
+        public void BhvSerializationobject148SerializeWritesAUuidFieldInLowercase()
         {
             // format: uuid. Parsed from an upper-case, braced or bare-hex form,
             // the wire value is always lowercase and hyphenated, in a body and
@@ -2084,13 +2084,15 @@ public static class ObjectSerializerTest
         [InlineData("{\"id\":\"{550e8400-e29b-41d4-a716-446655440000}\"}")]
         [InlineData("{\"id\":\"550e8400-e29b-41d4-a716\"}")]
         [InlineData("{\"id\":12}")]
-        public void BhvSerializationobject103MalformedUuidFailsToDeserialize(string json)
+        public void BhvSerializationobject103MalformedUUIDStringRaisesSerializationExceptionOnDecode(
+            string json
+        )
         {
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<GuidHolder>(json));
         }
 
         [Fact]
-        public void BhvMisc247AUuidWithWrongSegmentLengthsIsRejected()
+        public void BhvMisc247AUUIDStringWithTheWrongSegmentLengthsIsRejected()
         {
             Assert.Throws<SerializationException>(() =>
                 new ObjectSerializer().Deserialize<Guid>(
@@ -2115,7 +2117,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject129ResolveOneOfThrowsOnNoMatch()
+        public void BhvSerializationobject129ResolveOneOfThrowsWhenNoVariantMatches()
         {
             using var doc = System.Text.Json.JsonDocument.Parse("{\"unexpected\":true}");
             Assert.Throws<System.Text.Json.JsonException>(() =>
@@ -2128,7 +2130,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject127ResolveAnyOfThrowsOnNoMatch()
+        public void BhvSerializationobject127ResolveAnyOfThrowsWhenNoVariantMatches()
         {
             using var doc = System.Text.Json.JsonDocument.Parse("{}");
             Assert.Throws<System.Text.Json.JsonException>(() =>
@@ -2137,7 +2139,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization076UnionValueMatchingNoCandidateRaisesASerializationError()
+        public void BhvSerialization076DecodingAUnionValueThatMatchesNoneOfItsCandidatesRaisesASerializationError()
         {
             Assert.Throws<SerializationException>(() =>
                 new ObjectSerializer().Deserialize<PetFood>(
@@ -2152,7 +2154,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject093PrioritySerializesAsJsonNumberNotString()
+        public void BhvSerializationobject093IntegerBackedEnumSerializesAsAJSONNumberNotAString()
         {
             var item = new StockItem(Priority.Number2);
             var json = _serializer.Serialize(item);
@@ -2162,7 +2164,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject092PriorityDeserializesFromJsonNumber()
+        public void BhvSerializationobject092IntegerBackedEnumDeserializesFromAJSONNumberToTheMember()
         {
             var item = _serializer.Deserialize<StockItem>("{\"priority\":3}");
             Assert.NotNull(item);
@@ -2170,7 +2172,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject145PriorityRoundTripsThroughJsonNumber()
+        public void BhvSerializationobject145RoundTripDurationYieldsEquivalentValue()
         {
             var item = _serializer.Deserialize<StockItem>("{\"priority\":1}");
             var back = _serializer.Serialize(item);
@@ -2178,7 +2180,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject193PriorityRejectsUnknownIntegerValue()
+        public void BhvSerializationobject193AnUnknownIntegerEnumValueIsRejectedOnDecode()
         {
             // A number outside the declared members must hard-fail with the
             // SDK-owned SerializationException (the converter throws a
@@ -2189,7 +2191,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization029PriorityRejectsStringWireValue()
+        public void BhvSerialization029AJSONValueOfTheWrongKindForAScalarOrEnumSuchAsAQuotedNumberIsRefused()
         {
             // An integer-backed enum must reject a quoted "2" — the converter
             // requires a JSON number token.
@@ -2204,7 +2206,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject109AvailabilitySerializesPreservingWireCasing()
+        public void BhvSerializationobject109ANonLowercaseStringEnumRoundTripsWithItsWireCasingPreserved()
         {
             var item = new StockItem(Priority.Number1) { Availability = Availability.Available };
             var json = _serializer.Serialize(item);
@@ -2212,7 +2214,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject194AvailabilitySerializesHyphenatedWireValue()
+        public void BhvSerializationobject194AHyphenatedEnumWireValueIsSerializedExactlyAsDeclared()
         {
             var item = new StockItem(Priority.Number1) { Availability = Availability.OnHold };
             var json = _serializer.Serialize(item);
@@ -2220,7 +2222,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp012AvailabilityDeserializesFromWireCasing()
+        public void BhvLangcsharp012AStringEnumWithNonLowercaseWireValuesDeserializesFromItsExactWireCasing()
         {
             var item = _serializer.Deserialize<StockItem>(
                 "{\"priority\":1,\"availability\":\"Available\"}"
@@ -2230,7 +2232,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp013AvailabilityDeserializesHyphenatedWireValue()
+        public void BhvLangcsharp013AHyphenatedStringEnumWireValueDeserializesToItsMember()
         {
             var item = _serializer.Deserialize<StockItem>(
                 "{\"priority\":1,\"availability\":\"on-hold\"}"
@@ -2239,21 +2241,21 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject001AvailabilityStartsAtTheDefaultNextToItsReference()
+        public void BhvSerializationobject001AReferencePropertyWithASiblingDefaultStartsAtThatDefault()
         {
             var item = new StockItem(Priority.Number1);
             Assert.Equal(Availability.OnHold, item.Availability);
         }
 
         [Fact]
-        public void BhvSerializationobject050AvailabilityTakesTheDefaultNextToItsReferenceWhenTheKeyIsAbsent()
+        public void BhvSerializationobject050DecodingAPayloadWithoutThePropertyGivesTheDefault()
         {
             var item = _serializer.Deserialize<StockItem>("{\"priority\":1}");
             Assert.Equal(Availability.OnHold, item!.Availability);
         }
 
         [Fact]
-        public void BhvSerializationobject056AnExplicitAvailabilityWinsOverTheDefaultNextToItsReference()
+        public void BhvSerializationobject056DeserializePreservesAnExplicitNullOverTheDefault()
         {
             var item = _serializer.Deserialize<StockItem>(
                 "{\"priority\":1,\"availability\":\"Sold\"}"
@@ -2262,7 +2264,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject196AnExplicitWireValueReplacesTheDeclaredDefault()
+        public void BhvSerializationobject196AnExplicitValueOnTheWireReplacesTheDeclaredDefault()
         {
             var item = _serializer.Deserialize<StockItem>(
                 "{\"priority\":1,\"availability\":\"Available\"}"
@@ -2271,7 +2273,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject076AvailabilityRoundTripsAllWireValues()
+        public void BhvSerializationobject076EveryAvailabilityMemberHostileOnesIncludedRoundTripsItsWireValue()
         {
             foreach (
                 var (wire, member) in new[]
@@ -2294,7 +2296,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject059AvailabilityRejectsUnknownWireValue()
+        public void BhvSerializationobject059DeserializeRejectsAnUnknownAvailabilityWireValue()
         {
             // A lowercased "available" is NOT a declared wire value and must
             // hard-fail rather than silently mapping to a member.
@@ -2311,7 +2313,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject079ScalarByteFieldRoundTripsThroughBase64()
+        public void BhvSerializationobject079ByteScalarAndArrayFieldsRoundTripThroughBase64()
         {
             var bytes = new byte[] { 0x01, 0x02, 0x03, 0xFF };
             var passport = new PetPassport { Thumbnail = bytes };
@@ -2347,7 +2349,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject221DeserializingAnArrayOfBase64StringsDecodesEachToRawBytes()
+        public void BhvSerializationobject221DeserializingAnArrayOfBase64StringsDecodesEachElementToRawBytes()
         {
             var scans = _serializer.Deserialize<List<byte[]>>("[\"aGk=\",\"3q2+7w==\"]");
             Assert.NotNull(scans);
@@ -2356,7 +2358,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject222SerializingAnArrayOfByteValuesEncodesEachToBase64()
+        public void BhvSerializationobject222AnArrayOfByteValuesEncodesEachElementToBase64InTheWireArray()
         {
             var scans = new List<byte[]>
             {
@@ -2367,7 +2369,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization088ByteValuesAreWrittenAsBase64IncludingEachListElement()
+        public void BhvSerialization088ByteValuesAreWrittenAsBase64StringsIncludingEachElementOfAListOfBytes()
         {
             var serializer = new ObjectSerializer();
 
@@ -2379,7 +2381,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization089ABase64StringDecodesIntoAByteValue()
+        public void BhvSerialization089ABase64StringOnTheWireDecodesIntoAByteValue()
         {
             Assert.Equal(
                 new byte[] { 0x68, 0x69 },
@@ -2388,7 +2390,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization090NonStrictBase64IsRejectedInsideArraysAndMaps()
+        public void BhvSerialization090Base64ByteValuesDecodeOnlyAsStrictRFC4648TextIncludingInsideArraysAndMaps()
         {
             var serializer = new ObjectSerializer();
 
@@ -2400,7 +2402,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization091ByteValuesWithTheHighBitSetSurviveARoundTrip()
+        public void BhvSerialization091ByteValuesIncludingBytesWithTheHighBitSetSurviveAnEncodeAndDecodeRoundTrip()
         {
             var serializer = new ObjectSerializer();
             var bytes = new byte[] { 0x00, 0x7F, 0x80, 0xFF };
@@ -2414,7 +2416,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject071DoubleFieldDecodesFromIntegralJsonNumber()
+        public void BhvSerializationobject071DoubleFieldDeserializesFromAnIntegralJSONValue()
         {
             var loc = _serializer.Deserialize<PhotoMetadataLocation>("{\"lat\":5,\"lng\":-3}");
             Assert.NotNull(loc);
@@ -2423,7 +2425,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization034DoubleFieldStillDecodesFromFractionalJsonNumber()
+        public void BhvSerialization034AFloatingPointFieldDecodesAnyFiniteJSONNumberToItsExactNumericValue()
         {
             var loc = _serializer.Deserialize<PhotoMetadataLocation>("{\"lat\":5.5}");
             Assert.NotNull(loc);
@@ -2436,7 +2438,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject058UnknownKeyIsCapturedOnDeserialize()
+        public void BhvSerializationobject058DeserializeRejectsAnUndeclaredKeyOnAModelThatForbidsUnevaluatedProperties()
         {
             var meta = _serializer.Deserialize<Metadata>(
                 "{\"createdAt\":\"2024-01-01T00:00:00Z\",\"region\":\"emea\"}"
@@ -2447,7 +2449,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc243AnAbsentOptionalArrayFieldDecodesToNull()
+        public void BhvMisc243AnAbsentOptionalArrayFieldDecodesToNullNotToAnEmptyList()
         {
             var item = _serializer.Deserialize<StockItem>("{\"priority\":1}");
             Assert.NotNull(item);
@@ -2463,13 +2465,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc245ATimeOfDayInAPlainObjectIsSerializedAsAJsonString()
+        public void BhvMisc245ATimeOfDayInAPlainObjectIsSerializedAsAJSONString()
         {
             Assert.Equal("\"10:30:00\"", _serializer.Serialize(new TimeOnly(10, 30, 0)));
         }
 
         [Fact]
-        public void BhvMisc249AFreeFormObjectKeepsItsObjectAndIntegerEntriesThroughARoundTrip()
+        public void BhvMisc249AFreeFormObjectFieldKeepsItsObjectAndIntegerEntriesThroughAJSONRoundTrip()
         {
             var meta = _serializer.Deserialize<Freeform>("{\"flags\":{\"on\":true},\"count\":3}");
             var back = _serializer.Deserialize<Freeform>(_serializer.Serialize(meta));
@@ -2479,14 +2481,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc287AWireKeyNamedAdditionalPropertiesIsKeptAsAnUndeclaredExtra()
+        public void BhvMisc287AWireKeyNamedAdditionalPropertiesIsKeptAsAnExtraRatherThanClashingWithThem()
         {
             var meta = _serializer.Deserialize<Metadata>("{\"additional_properties\":\"x\"}");
             Assert.Equal("x", meta!.AdditionalProperties!["additional_properties"].ToString());
         }
 
         [Fact]
-        public void BhvMisc288ASnakeCaseInputKeyAtTheTopLevelIsCapturedAsAnUndeclaredExtra()
+        public void BhvMisc288ASnakeCaseInputKeyAtTheTopLevelOfAnObjectIsCapturedAsAnUndeclaredExtra()
         {
             var meta = _serializer.Deserialize<Metadata>("{\"region_code\":\"emea\"}");
             Assert.Equal("emea", meta!.AdditionalProperties!["region_code"].ToString());
@@ -2500,7 +2502,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc290AnUndeclaredKeyWithADictionaryValueSurvivesAFullRoundTrip()
+        public void BhvMisc290AnUndeclaredKeyWhoseValueIsADictionarySurvivesASerializeAndDeserializeRoundTrip()
         {
             var meta = _serializer.Deserialize<Freeform>("{\"labels\":{\"a\":\"b\"}}");
             var back = _serializer.Deserialize<Freeform>(_serializer.Serialize(meta));
@@ -2508,7 +2510,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject020CapturedExtraKeyReserializesAtTopLevelNotNested()
+        public void BhvSerializationobject020AdditionalPropertyReSerializesAtTheTopLevelNotNested()
         {
             var meta = _serializer.Deserialize<Metadata>("{\"region\":\"emea\",\"tier\":\"gold\"}");
             var json = _serializer.Serialize(meta);
@@ -2522,7 +2524,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject205ExtraKeyRoundTripsValuePreserved()
+        public void BhvSerializationobject205AnExtraKeySurvivesAFullDeserializeThenSerializeRoundTrip()
         {
             var original = "{\"region\":\"emea\"}";
             var meta = _serializer.Deserialize<Metadata>(original);
@@ -2536,7 +2538,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject108ArrayOfIntArraysDeserializesToTypedLeaves()
+        public void BhvSerializationobject108NestedArrayOfArrayDeepRoundTripsToTypedIntLeaves()
         {
             var item = _serializer.Deserialize<StockItem>(
                 "{\"priority\":1,\"matrix\":[[1,2],[3,4,5]]}"
@@ -2551,7 +2553,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp014ArrayOfIntArraysRoundTripsIdentically()
+        public void BhvLangcsharp014AnArrayOfIntegerArraysRoundTripsToTheSameValues()
         {
             var item = _serializer.Deserialize<StockItem>(
                 "{\"priority\":2,\"matrix\":[[7,8],[9]]}"
@@ -2566,7 +2568,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject171NonIntegerDecimalSerializesAsUnquotedNumber()
+        public void BhvSerializationobject171ABigDecimalNumberFieldSerializesAsAnUnquotedJSONNumber()
         {
             var pet = new Pet("Rex", new HashSet<string> { "http://example.com/rex.png" })
             {
@@ -2578,7 +2580,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject177DecimalSurvivesRoundTripAsNumber()
+        public void BhvSerializationobject177AKilogramWeightSurvivesASerializeAndDeserializeRoundTripAsANumber()
         {
             var pet = new Pet("Rex", new HashSet<string> { "http://example.com/rex.png" })
             {
@@ -2596,7 +2598,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject403DurationIsTheNativeTimeSpan()
+        public void BhvSerializationobject403ADurationFieldIsTheLanguagesNativeDurationTypeOrTheDocumentedFallback()
         {
             NativeValues? decoded = _serializer.Deserialize<NativeValues>("{\"wait\":\"3600s\"}");
             TimeSpan? wait = decoded!.Wait;
@@ -2604,7 +2606,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject404DurationFinerThanATickTruncatesTowardZero()
+        public void BhvSerializationobject404ADurationFinerThanTheNativeTypeKeepsEveryDigitItCanHoldAndTruncatesTheRest()
         {
             NativeValues? positive = _serializer.Deserialize<NativeValues>(
                 "{\"wait\":\"1.123456789s\"}"
@@ -2617,7 +2619,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject405Ipv4IsTheNativeAddressAndRoundTrips()
+        public void BhvSerializationobject405AnIpv4FieldDecodesADottedDecimalAddressAndWritesItBackTheSameWay()
         {
             NativeValues? decoded = _serializer.Deserialize<NativeValues>(
                 "{\"address4\":\"192.0.2.1\"}"
@@ -2632,7 +2634,7 @@ public static class ObjectSerializerTest
         [InlineData("2001:db8::1", "2001:db8::1")]
         [InlineData("::1", "::1")]
         [InlineData("2001:db8:0:1:1:1:1:1", "2001:db8:0:1:1:1:1:1")]
-        public void BhvSerializationobject406Ipv6IsWrittenInTheCanonicalForm(
+        public void BhvSerializationobject406AnIpv6FieldAcceptsAnyRFC4291TextAndWritesTheRFC5952Form(
             string given,
             string expected
         )
@@ -2659,7 +2661,7 @@ public static class ObjectSerializerTest
         [InlineData("address6", "2001:db8::/64")]
         [InlineData("address6", " ::1")]
         [InlineData("address6", "192.0.2.1")]
-        public void BhvSerializationobject407AMalformedAddressFailsWithTheSerializationError(
+        public void BhvSerializationobject407AnIpv4OrIpv6ValueWithALeadingZeroPrefixZoneBracketsOrSpacesFailsDecoding(
             string field,
             string text
         )
@@ -2679,14 +2681,16 @@ public static class ObjectSerializerTest
         [InlineData("https://example.com?")]
         [InlineData("https://example.com/%7euser")]
         [InlineData("https://[2001:db8::1]:8443/")]
-        public void BhvSerializationobject408EveryAbsoluteUriRoundTripsByteForByte(string text)
+        public void BhvSerializationobject408EveryAbsoluteURIOfTheSharedCorpusRoundTripsByteForByteThroughAUriField(
+            string text
+        )
         {
             string json = "{\"homepage\":\"" + text + "\"}";
             Assert.Equal(json, _serializer.Serialize(_serializer.Deserialize<NativeValues>(json)));
         }
 
         [Fact]
-        public void BhvSerializationobject409HostnameAndEmailAreKeptAsGiven()
+        public void BhvSerializationobject409AHostnameOrEmailValueIsKeptAsGivenAndNeverRejected()
         {
             string json = "{\"host\":\"not a host!\",\"contact\":\"x@\"}";
             NativeValues? decoded = _serializer.Deserialize<NativeValues>(json);
@@ -2695,7 +2699,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject410NumberKeepsEveryDigitInPlainNotation()
+        public void BhvSerializationobject410ANumberFieldKeepsAll25DigitsFromDecodeToEncodeAsABareJSONNumber()
         {
             string json = "{\"amount\":12.345678901234567890123}";
             NativeValues? decoded = _serializer.Deserialize<NativeValues>(json);
@@ -2704,7 +2708,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization037ADecimalIsWrittenWithEverySignificantDigit()
+        public void BhvSerialization037ADecimalNumberIsWrittenWithEverySignificantDigitAndIsNotRounded()
         {
             string json = "{\"amount\":0.1000000000000000055511151231}";
             NativeValues? decoded = _serializer.Deserialize<NativeValues>(json);
@@ -2713,7 +2717,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization114NumbersInAListKeepEveryDigitWhenSerialized()
+        public void BhvSerialization114NumericValuesKeepEveryDigitWhenSerializedIncludingLongDecimalsAnd64BitIntegers()
         {
             string json = "{\"amounts\":[12.345678901234567890123,0.1]}";
             NativeValues? decoded = _serializer.Deserialize<NativeValues>(json);
@@ -2722,7 +2726,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc088ADecimalDecodedFromTextKeepsTheDecimalPlacesItWasWrittenWith()
+        public void BhvMisc088ADecimalDecodedFromTextKeepsTheNumberOfDecimalPlacesItWasWrittenWith()
         {
             string json = "{\"amount\":12.50,\"ledger\":\"12.50\"}";
             NativeValues? decoded = _serializer.Deserialize<NativeValues>(json);
@@ -2731,7 +2735,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject411StringDecimalIsWrittenAsAJsonStringAndRejectsANumber()
+        public void BhvSerializationobject411ADecimalStringFieldDecodesAQuotedNumberAndRejectsABareJSONNumber()
         {
             NativeValues? decoded = _serializer.Deserialize<NativeValues>("{\"ledger\":\"12.50\"}");
             Assert.Equal(12.50m, decoded!.Ledger);
@@ -2742,7 +2746,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject412ANumberTheDecimalCannotHoldFailsAndIsNeverRounded()
+        public void BhvSerializationobject412ANumberTheNativeDecimalCannotHoldFailsWithTheSerializationErrorNeverRounded()
         {
             string forty = "1234567890123456789012345678901234567890";
             Assert.Throws<SerializationException>(() =>
@@ -2751,7 +2755,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject413ANumberOrStringDecimalFieldIsTheExactDecimal()
+        public void BhvSerializationobject413ADecimalFieldIsTheLanguagesExactDecimalTypeAndNeverABinaryFloat()
         {
             NativeValues? values = _serializer.Deserialize<NativeValues>(
                 "{\"amount\":0.1,\"ledger\":\"0.2\"}"
@@ -2762,13 +2766,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationparam104DurationParameterIsTheProtobufForm()
+        public void BhvSerializationparam104AContentCookieKeepsOnlyUnreservedCharactersLiteralAndEncodesTheDotToo()
         {
             Assert.Equal("3600s", ObjectSerializer.Stringify(TimeSpan.FromHours(1)));
         }
 
         [Fact]
-        public void BhvMisc214AnUnserializableQueryContentValueRaisesASerializationError()
+        public void BhvMisc214AnUnserializableQueryContentValueRaisesASerializationErrorBeforeAnyRequest()
         {
             var cyclic = new Dictionary<string, object>();
             cyclic["self"] = cyclic;
@@ -2777,7 +2781,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc215AnInputObjectWithNoFieldsIsFilledWithEveryDeclaredDefault()
+        public void BhvMisc215AnInputObjectWithNoFieldsIsFilledWithEveryDeclaredDefaultValue()
         {
             var defaults = new Defaults();
 
@@ -2792,14 +2796,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc216ABinaryValueDecodesToBytesWhileItsEncodedTextIsKept()
+        public void BhvMisc216ABinaryResponseIsReturnedAsDecodedBytesWhileTheRawBodyKeepsTheEncodedText()
         {
             Assert.Equal(new byte[] { 0x68, 0x69 }, StrictBase64Converter.Decode("aGk="));
             Assert.Equal("aGk=", ObjectSerializer.Stringify(new byte[] { 0x68, 0x69 }));
         }
 
         [Fact]
-        public void BhvMisc230AModelWithNoExtraPropertiesWritesOnlyItsDeclaredKeys()
+        public void BhvMisc230AModelWithNoExtraPropertiesWritesExactlyItsDeclaredKeysWithNoNestedDataKey()
         {
             var json = new ObjectSerializer().Serialize(new Freeform { Label = "x" });
 
@@ -2807,7 +2811,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc231AModelBuiltInCodeKeepsAWrongTypeThatDecodingRefuses()
+        public void BhvMisc231AModelBuiltInCodeKeepsAWrongTypedValueWhileDecodingThatJSONValueRaisesAnError()
         {
             var model = new Freeform
             {
@@ -2853,7 +2857,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp015ToStringRendersCollectionsAndBytesByContent()
+        public void BhvLangcsharp015TheStringFormOfAModelShowsCollectionAndByteContentsRatherThanIdentities()
         {
             var text = VaultOf().ToString();
 
@@ -2863,7 +2867,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject090EqualContentDistinctArraysCompareEqual()
+        public void BhvSerializationobject090InstancesHoldingEqualContentAreEqualThoughEveryArrayIsDistinct()
         {
             var left = VaultOf();
             var right = VaultOf();
@@ -2879,7 +2883,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject075DifferingBareArrayCompareUnequal()
+        public void BhvSerializationobject075EqualityComparesByteArraysByContentAsBareValuesListsAndMaps()
         {
             var left = VaultOf();
             var right = VaultOf(seal: new byte[] { 1, 2, 4 });
@@ -2888,7 +2892,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject009DifferingListElementCompareUnequal()
+        public void BhvSerializationobject009AListOfByteArraysIsNotEqualToAMapOfThem()
         {
             var left = VaultOf();
             var right = VaultOf(shards: new List<byte[]> { new byte[] { 4, 5 }, new byte[] { 9 } });
@@ -2897,7 +2901,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject005DifferingMapValueCompareUnequal()
+        public void BhvSerializationobject005ADifferingByteInsideAMapVALUEMakesThemUnequal()
         {
             var left = VaultOf();
             var right = VaultOf(
@@ -2912,7 +2916,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject206DifferingMapKeyCompareUnequal()
+        public void BhvSerializationobject206ADifferingMapKeyMakesTwoModelsUnequal()
         {
             var left = VaultOf();
             var right = VaultOf(
@@ -2934,7 +2938,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject153NonFiniteDoubleThrowsOnSerialize()
+        public void BhvSerializationobject153SerializingANonFiniteDoubleThrowsSerializationException()
         {
             // RFC 8259 §6 has no NaN/Infinity token, so a non-finite float must
             // reject with the SDK's SerializationException rather than leak the
@@ -2949,7 +2953,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject067LiteralNullBodyDeserializesToNull()
+        public void BhvSerializationobject067DeserializesALiteralNullBodyToNil()
         {
             Assert.Null(_serializer.Deserialize<Category>("null"));
         }
@@ -2959,7 +2963,7 @@ public static class ObjectSerializerTest
         // reader throws rather than silently truncating, surfaced as the SDK's
         // SerializationException.
         [Fact]
-        public void BhvSerializationobject094InvalidBase64ByteFieldThrowsSerializationException()
+        public void BhvSerializationobject094InvalidBase64InAByteFieldThrowsSerializationException()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<PetPassport>("{\"thumbnail\":\"!!!!\"}")
@@ -2968,7 +2972,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject051DeepJsonWithinCapDecodesButBeyondIsRejected()
+        public void BhvSerializationobject051DeepJSONWithinTheDepthCapDecodesButPastItIsRejected()
         {
             var within = new string('[', 600) + new string(']', 600);
             Assert.NotNull(_serializer.Deserialize<object>(within));
@@ -2977,7 +2981,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization021EqualContentComparesEqualAndHashesAlike()
+        public void BhvSerialization021ValuesWithEqualContentCompareAndHashEqualAndValuesWithDifferentContentAreDistinct()
         {
             var first = new Category { Id = 7, Name = "dogs" };
             var second = new Category { Id = 7, Name = "dogs" };
@@ -2999,7 +3003,7 @@ public static class ObjectSerializerTest
         [InlineData("10:00")]
         [InlineData("1700000000")]
         [InlineData("2024-01-01")]
-        public void BhvSerializationobject011NonRfc3339DateTimeIsRejected(string text)
+        public void BhvSerializationobject011ADateTimeThatIsNotRFC3339IsRejected(string text)
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"shipDate\":\"" + text + "\"}")
@@ -3007,7 +3011,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject003OffsetLessDateTimeIsRejectedUnderAnyHostZone()
+        public void BhvSerializationobject003ADateTimeWithoutAnOffsetIsRejected()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"shipDate\":\"2024-01-01T10:00:00\"}")
@@ -3018,7 +3022,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject064UtcDateTimeIsAccepted()
+        public void BhvSerializationobject064DeserializeTimeAsDateTimeImmutablePreservesTimePortion()
         {
             Order? order = _serializer.Deserialize<Order>(
                 "{\"shipDate\":\"2024-01-01T10:00:00Z\"}"
@@ -3028,7 +3032,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization039NanosecondFractionWithOffsetIsAccepted()
+        public void BhvSerialization039ADateTimeIsReadFromAnyRFC3339SpellingToTheSameInstantWhateverItsOffset()
         {
             Order? order = _serializer.Deserialize<Order>(
                 "{\"shipDate\":\"2024-01-01T10:00:00.123456789+05:30\"}"
@@ -3049,7 +3053,7 @@ public static class ObjectSerializerTest
         [InlineData("dGVz\\ndA==")]
         [InlineData("-_8=")]
         [InlineData("!!!!")]
-        public void BhvSerializationobject207NonStrictBase64IsRejected(string text)
+        public void BhvSerializationobject207ANonStandardBase64ValueIsRejectedOnDecode(string text)
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<PetPassport>("{\"thumbnail\":\"" + text + "\"}")
@@ -3057,7 +3061,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject185PaddedStandardBase64IsAccepted()
+        public void BhvSerializationobject185CanonicalPaddedBase64IsAcceptedOnDeserialize()
         {
             PetPassport? passport = _serializer.Deserialize<PetPassport>(
                 "{\"thumbnail\":\"dGVzdA==\"}"
@@ -3071,7 +3075,7 @@ public static class ObjectSerializerTest
         [InlineData("mailto:a@b.com")]
         [InlineData("ftp://x.org/f")]
         [InlineData("https://example.com/items/one")]
-        public void BhvSerializationobject021AbsoluteUriIsAcceptedAndReEmittedVerbatim(string text)
+        public void BhvSerializationobject021AnAbsoluteURIIsAcceptedVerbatim(string text)
         {
             string json = "{\"name\":\"a\",\"photoUrls\":[],\"homepageUrl\":\"" + text + "\"}";
 
@@ -3089,7 +3093,9 @@ public static class ObjectSerializerTest
         [InlineData("/relative")]
         [InlineData("not a uri")]
         [InlineData("")]
-        public void BhvSerializationobject008NonAbsoluteUriIsRejected(string text)
+        public void BhvSerializationobject008AURIFormatModelFieldRejectsARelativeReference(
+            string text
+        )
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Pet>(
@@ -3099,7 +3105,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject173UriReferenceStaysAPlainString()
+        public void BhvSerializationobject173UriReferenceFieldStillAcceptsARelativeReference()
         {
             Pet? decoded = _serializer.Deserialize<Pet>(
                 "{\"name\":\"a\",\"photoUrls\":[],\"thumbnailRef\":\"/assets/thumb-a.png\"}"
@@ -3109,7 +3115,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject121NullElementInAListOfModelsIsRejected()
+        public void BhvSerializationobject121RejectsANullElementInAnArrayOfModels()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<List<Pet>>("[null,{\"name\":\"a\",\"photoUrls\":[]}]")
@@ -3118,7 +3124,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject123NullValueInAMapOfModelsIsRejected()
+        public void BhvSerializationobject123RejectsANullValueInAMapOfModels()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Dictionary<string, Pet>>(
@@ -3129,7 +3135,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization051StrictModelExposesNoSeparateUnknownKeyMethod()
+        public void BhvSerialization051AStrictModelExposesNoSeparatePublicMethodForItsUnknownKeyCheck()
         {
             int unknownKeyMethods = typeof(StrictTag)
                 .GetMethods()
@@ -3146,7 +3152,7 @@ public static class ObjectSerializerTest
         [InlineData("In-Stock", EdgeCases.PhaseEnum.InStock)]
         [InlineData("on-hold", EdgeCases.PhaseEnum.OnHold)]
         [InlineData("OUT_OF_STOCK", EdgeCases.PhaseEnum.OUTOFSTOCK)]
-        public void BhvLangcsharp016InlineEnumKeepsItsExactWireValue(
+        public void BhvLangcsharp016AnInlineEnumMemberKeepsItsExactWireValueThroughARoundTrip(
             string wire,
             EdgeCases.PhaseEnum member
         )
@@ -3162,7 +3168,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject074PatternConstrainedStringIsAcceptedAndKeptVerbatim()
+        public void BhvSerializationobject074EdgeCasesSlugAcceptsAValueMatchingItsPattern()
         {
             EdgeCases decoded = _serializer.Deserialize<EdgeCases>("{\"slug\":\"12/ab\"}")!;
 
@@ -3175,7 +3181,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject010StringBeyondItsLengthAndPatternConstraintsRoundTrips()
+        public void BhvSerializationobject010ANicknameLongerThanItsDeclaredMaximumStillDecodesAndRoundTrips()
         {
             string outOfBounds = new('Z', 10);
             string json = "{\"name\":\"n\",\"photoUrls\":[],\"nickname\":\"" + outOfBounds + "\"}";
@@ -3191,7 +3197,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject024InlineEnumRejectsAnUnknownWireValue()
+        public void BhvSerializationobject024AnUnknownInlineEnumValueIsRejected()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<EdgeCases>("{\"phase\":\"in-stock\"}")
@@ -3232,7 +3238,7 @@ public static class ObjectSerializerTest
         [InlineData("3600.5s", 3600L, 5_000_000L)]
         [InlineData("-90s", -90L, 0L)]
         [InlineData("315576000000s", 315_576_000_000L, 0L)]
-        public void BhvSerializationobject013DurationDecodesAndKeepsItsSign(
+        public void BhvSerializationobject013AProtobufJSONDurationDecodesEncodesBackAndKeepsItsSign(
             string wire,
             long seconds,
             long extraTicks
@@ -3256,7 +3262,7 @@ public static class ObjectSerializerTest
         [InlineData("12345678901234567890.5")]
         [InlineData("0.00000001")]
         [InlineData("100000000000000000000")]
-        public void BhvSerializationobject002BareNumberIsExactAndWrittenInPlainNotation(
+        public void BhvSerializationobject002ABareNumberTypeIsExactAndWrittenInPlainNotation(
             string literal
         )
         {
@@ -3273,7 +3279,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp017BareNumberReadInExponentNotationIsWrittenBackInPlainNotation()
+        public void BhvLangcsharp017ABareNumberReadInExponentNotationIsWrittenBackInPlainNotation()
         {
             Pet? decoded = _serializer.Deserialize<Pet>(
                 "{\"name\":\"a\",\"photoUrls\":[],\"weightKg\":1E+3}"
@@ -3286,7 +3292,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject007FormatPasswordPropertyIsHiddenInTheStringForm()
+        public void BhvSerializationobject007APasswordFormatPropertyIsMaskedInToStringAndKeptOnTheWire()
         {
             string text = new Account("u") { Password = "hunter2" }.ToString();
 
@@ -3295,7 +3301,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject016UuidPropertyIsWrittenLowercaseAndDecodedFromUppercase()
+        public void BhvSerializationobject016AUuidPropertyIsWrittenLowercaseAndDecodedFromUppercase()
         {
             Order? decoded = _serializer.Deserialize<Order>(
                 "{\"trackingId\":\"E621E1F8-C36C-495A-93FC-0C247A3E6E5F\"}"
@@ -3310,7 +3316,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject048MalformedUuidPropertyIsRejectedOnDecode()
+        public void BhvSerializationobject048DecodeRejectsAMalformedUuid()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"trackingId\":\"not-a-uuid\"}")
@@ -3322,7 +3328,7 @@ public static class ObjectSerializerTest
         [InlineData("@@", Separator.VALUE00400040)]
         [InlineData("a-b", Separator.AB)]
         [InlineData("a_b", Separator.AB2)]
-        public void BhvSerializationobject161SeparatorKeepsEachWireValueDistinct(
+        public void BhvSerializationobject161TheFourSeparatorWireValuesDecodeToDistinctConstantsAndReEncode(
             string wire,
             Separator member
         )
@@ -3344,7 +3350,7 @@ public static class ObjectSerializerTest
         [InlineData("a\\b", Availability.AB)]
         [InlineData("$eq", Availability.Eq)]
         [InlineData("#{x}", Availability.X)]
-        public void BhvSerializationobject208AvailabilityKeepsEachHostileWireValue(
+        public void BhvSerializationobject208HostileEnumMemberWireStringsAreKeptExactlyThroughSerializeAndDecode(
             string wire,
             Availability member
         )
@@ -3364,7 +3370,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject124RequestJsonWritesLineSeparatorsAndDeleteLiterally()
+        public void BhvSerializationobject124RequestJSONWritesU2028U2029AndDELLiterallyAndEscapesOnlyQuoteAndBackslash()
         {
             string text = "a\u2028b\u2029c\u007fd\u00e9/<>&";
 
@@ -3374,7 +3380,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject186RequestJsonEscapesOnlyTheQuoteTheBackslashAndControls()
+        public void BhvSerializationobject186RequestJSONEscapesOnlyTheQuoteTheBackslashAndControls()
         {
             string json = _serializer.Serialize(new EdgeCases { PermissionsNote = "q\"b\\t\tn\n" });
 
@@ -3386,7 +3392,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject115ContentEncodedPropertyRoundTripsThroughBase64()
+        public void BhvSerializationobject115AContentEncodingBase64FieldRoundTripsAsBytes()
         {
             var chip = new byte[] { 0x01, 0x02, 0x03, 0xFF };
 
@@ -3397,7 +3403,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject012PrefixItemsTupleKeepsItsMixedElements()
+        public void BhvSerializationobject012ATupleOfPrefixItemsKeepsItsMixedItemsInOrder()
         {
             Pet? pet = _serializer.Deserialize<Pet>(
                 "{\"name\":\"x\",\"photoUrls\":[],\"location\":[1.5,2,\"hq\"]}"
@@ -3412,7 +3418,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvModels700ScalarTypeArrayDecodesEachType()
+        public void BhvModels700AnOAS31TypeArrayOfScalarTypesDecodesEachTypeAndWritesTheValueBackUnchanged()
         {
             Reading text = _serializer.Deserialize<Reading>(
                 "{\"level\":\"high\",\"inlineLevel\":3}"
@@ -3431,7 +3437,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvModels701ArrayAndObjectTypeArrayDecodesBothShapes()
+        public void BhvModels701AnOAS31TypeArrayOfArrayAndObjectDecodesBothKindsAndWritesEachBackUnchanged()
         {
             Reading list = _serializer.Deserialize<Reading>(
                 "{\"level\":1,\"shape\":[\"a\",\"b\"]}"
@@ -3455,7 +3461,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvUnions700DefaultMappingCatchesMissingAndUnlistedValues()
+        public void BhvUnions700ADiscriminatedUnionDecodesAMissingOrUnmappedDiscriminatorAsTheDefaultVariant()
         {
             Letter unlisted = Assert.IsType<Letter>(
                 _serializer.Deserialize<Parcel>("{\"kind\":\"postcard\",\"pages\":2}")
@@ -3469,7 +3475,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvModels705ConditionalBranchPropertiesAreOptionalProperties()
+        public void BhvModels705TheThenAndElsePropertiesAreOptionalAndWriteBackAndTheIfConditionIsNotEnforced()
         {
             Shipment shipment = _serializer.Deserialize<Shipment>(
                 "{\"kind\":\"domestic\",\"customsCode\":\"C2\",\"postcode\":\"2000\"}"
@@ -3485,7 +3491,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvModels703ValidationOnlyKeywordsAreNotEnforced()
+        public void BhvModels703ValidationOnlyJSONSchema202012KeywordsAreNotEnforcedSoTheValueDecodesAsGiven()
         {
             Audit audit = _serializer.Deserialize<Audit>(
                 "{\"tags\":[\"a\",\"b\"],\"score\":-5,\"payload\":\"not json\"}"
@@ -3498,7 +3504,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvModels702NullTypePropertyAcceptsNull()
+        public void BhvModels702APropertyOfTheOAS31NullTypeAcceptsNull()
         {
             Reading reading = _serializer.Deserialize<Reading>("{\"level\":1,\"nothing\":null}")!;
 
@@ -3506,7 +3512,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject006DuplicateKeyKeepsTheLastValue()
+        public void BhvSerializationobject006ADuplicateObjectKeyResolvesToTheLastValue()
         {
             Order? order = _serializer.Deserialize<Order>("{\"id\":1,\"quantity\":3,\"id\":2}");
 
@@ -3515,7 +3521,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp018DuplicateKeyInANestedObjectKeepsTheLastValue()
+        public void BhvLangcsharp018ADuplicateKeyInsideANestedObjectKeepsTheLastValue()
         {
             Department? department = _serializer.Deserialize<Department>(
                 "{\"name\":\"ops\",\"lead\":{\"name\":\"a\",\"name\":\"b\"}}"
@@ -3525,7 +3531,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject189MutuallyRecursiveModelsDecodeFromNestedJson()
+        public void BhvSerializationobject189MutuallyRecursiveModelsDecodeFromNestedJSON()
         {
             Department? department = _serializer.Deserialize<Department>(
                 "{\"name\":\"ops\",\"lead\":{\"name\":\"a\",\"department\":{\"name\":\"hr\"}}}"
@@ -3536,7 +3542,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject104SchemasNamedErrorAndResultRoundTripThroughTheirProperties()
+        public void BhvSerializationobject104ModelsNamedErrorAndResultNestAndRoundTrip()
         {
             const string json =
                 "{\"lastError\":{\"code\":1,\"message\":\"m\"},\"outcome\":{\"ok\":true}}";
@@ -3556,7 +3562,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc242AReadOnlyAndAWriteOnlyPropertyHaveNoWireEffect()
+        public void BhvMisc242AReadOnlyOrWriteOnlyPropertyHasNoWireEffectAndIsReadAndWrittenLikeOthers()
         {
             string json = _serializer.Serialize(new Account("u") { Id = 7, Password = "p" });
 
@@ -3570,7 +3576,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject014ReadOnlyPropertyIsStillDecoded()
+        public void BhvSerializationobject014AReadOnlyPropertyIsDecoded()
         {
             Account? decoded = _serializer.Deserialize<Account>("{\"id\":7,\"username\":\"u\"}");
 
@@ -3578,7 +3584,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject018WriteOnlyPropertyIsStillWritten()
+        public void BhvSerializationobject018AWriteOnlyPropertyIsSerialized()
         {
             string json = _serializer.Serialize(new Account("u") { Password = "p" });
 
@@ -3586,7 +3592,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject017WriteOnlyPropertyIsStillDecoded()
+        public void BhvSerializationobject017AWriteOnlyPropertyIsDecoded()
         {
             Account? decoded = _serializer.Deserialize<Account>(
                 "{\"username\":\"u\",\"password\":\"p\"}"
@@ -3599,7 +3605,7 @@ public static class ObjectSerializerTest
     public class ModelCopyTests
     {
         [Fact]
-        public void BhvLangcsharp019AWithExpressionCopiesTheModelAndChangesOnlyWhatItNames()
+        public void BhvLangcsharp019ACopyWithChangedFieldsKeepsEveryOtherFieldOfTheSourceModel()
         {
             var original = new Reservation(31L, 4);
 
@@ -3613,7 +3619,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject209ACopyReplacesTheGivenFieldAndLeavesTheOriginalUnchanged()
+        public void BhvSerializationobject209AModelCopyReplacesTheGivenFieldsAndLeavesTheOriginalUnchanged()
         {
             var original = new Reservation(31L, 4);
 
@@ -3624,7 +3630,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvLangcsharp020AModelCopyKeepsItsRuntimeTypeBehindABaseType()
+        public void BhvLangcsharp020ACopyOfAModelKeepsItsConcreteTypeWhenHeldThroughItsBaseType()
         {
             PetFood food = new DryFood { FoodType = "dry", WeightKg = 2.5 };
 
@@ -3635,7 +3641,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvModels014EveryModelPropertyIsSetOnlyDuringConstruction()
+        public void BhvModels014OnceAModelIsBuiltItsPropertiesCannotBeReassigned()
         {
             Type[] models = typeof(Reservation)
                 .Assembly.GetTypes()
@@ -3663,7 +3669,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization079CopyingWithNamedChangesKeepsTheOriginalAndUnnamedFields()
+        public void BhvSerialization079CopyingAModelWithNamedChangesReturnsANewInstanceWithOnlyThoseFieldsChanged()
         {
             var original = new Freeform
             {
@@ -3685,7 +3691,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerializationobject030OutOfRangeIntegerInAModelIsRejectedWhenDecoded()
+        public void BhvSerializationobject030BuildsAModelWithAnOutOfRangeIntegerAndRejectsItWhenDecoded()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<StockItem>("{\"priority\":1,\"matrix\":[[3000000000]]}")
@@ -3693,7 +3699,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject032SlugAndNicknameDecodeAsGiven()
+        public void BhvSerializationobject032ConstraintKeywordsAreNotEnforcedSoTheConstrainedFieldsDecodeAsGiven()
         {
             var edge = _serializer.Deserialize<EdgeCases>("{\"slug\":\"not-matching\"}");
             var pet = _serializer.Deserialize<Pet>(
@@ -3705,7 +3711,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject047DeclaredKeysOfAStrictModelDecode()
+        public void BhvSerializationobject047DeclaredKeysDecode()
         {
             var tag = _serializer.Deserialize<StrictTag>("{\"id\":1,\"name\":\"a\"}");
 
@@ -3714,7 +3720,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject057DoubleLiteralOverflowingToInfinityIsRejected()
+        public void BhvSerializationobject057DeserializeRaisesOnADoubleLiteralThatOverflowsToInfinity()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Defaults>("{\"weight\":1e400}")
@@ -3722,7 +3728,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject118ScalarWhereANestedModelIsExpectedRaises()
+        public void BhvSerializationobject118RaisesSerializationErrorForAScalarWhereANestedModelIsExpected()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Pet>("{\"name\":\"a\",\"photoUrls\":[],\"category\":5}")
@@ -3730,7 +3736,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject122NullElementsOfInt32ContainersAreRejected()
+        public void BhvSerializationobject122ANullElementOfAMapOfInt32OrOfANestedInt32ArrayIsRejected()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Dictionary<string, int>>("{\"a\":null}")
@@ -3741,7 +3747,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject146DurationInsideAHashSerializesAsProtobufString()
+        public void BhvSerializationobject146SerializeEmitsTheProtobufJSONDurationStringInsideAHash()
         {
             var durations = new Dictionary<string, TimeSpan>
             {
@@ -3756,7 +3762,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject149NegativeEightHourOffsetIsKeptInTheSerializedString()
+        public void BhvSerializationobject149SerializedDatetimeStringContainsOffset()
         {
             var metadata = new Metadata
             {
@@ -3767,7 +3773,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject176UuidRoundTripPreservesIdentity()
+        public void BhvSerializationobject176UUIDRoundTripPreservesIdentity()
         {
             var ids = new Dictionary<string, Guid>
             {
@@ -3787,7 +3793,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerialization002EnumMemberIsWrittenAsItsExactWireString()
+        public void BhvSerialization002AnEnumMemberHeldByAModelIsWrittenAsItsExactDeclaredWireString()
         {
             string json = _serializer.Serialize(new Order { Status = Order.StatusEnum.Placed });
 
@@ -3795,7 +3801,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization003WireValueDecodesToTheMemberCarryingIt()
+        public void BhvSerialization003AWireValueAnEnumDeclaresDecodesToTheMemberCarryingExactlyThatValue()
         {
             Order? order = _serializer.Deserialize<Order>("{\"status\":\"approved\"}");
 
@@ -3803,7 +3809,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization004ValueOutsideTheDeclaredMembersIsRefused()
+        public void BhvSerialization004AGeneratedEnumListsItsMembersMapsEachToItsWireValueAndRefusesOtherValues()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"status\":\"lost\"}")
@@ -3811,7 +3817,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization011ModelKeysAreWrittenInDeclarationOrderNotSorted()
+        public void BhvSerialization011QueryParametersAndModelKeysAreWrittenInTheOrderGivenByTheCallerOrSchema()
         {
             string json = _serializer.Serialize(new Order { Id = 1L, Complete = false });
 
@@ -3822,7 +3828,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization012MapKeysAreWrittenInAscendingOrder()
+        public void BhvSerialization012KeysOfMapsAndAdditionalPropertiesAreWrittenInAscendingOrderSoOutputIsStable()
         {
             string json = _serializer.Serialize(
                 new Dictionary<string, int> { ["b"] = 1, ["a"] = 2 }
@@ -3832,7 +3838,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization019UnsetOptionalPropertiesAreLeftOutOfTheOutput()
+        public void BhvSerialization019AnUnsetOptionalPropertyOrANullMapEntryIsLeftOutOfTheSerializedOutput()
         {
             string json = _serializer.Serialize(new Order { Complete = false });
 
@@ -3841,7 +3847,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization020UnsetFieldIsWrittenWithItsSchemaDefault()
+        public void BhvSerialization020AFieldTheCallerLeavesUnsetIsWrittenWithItsSchemaDefaultValue()
         {
             string json = _serializer.Serialize(new Defaults());
 
@@ -3850,14 +3856,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization022TopLevelScalarDecodesToItsOwnType()
+        public void BhvSerialization022ATopLevelBodyThatIsAJSONScalarDecodesToAValueOfThatScalarsOwnType()
         {
             Assert.Equal(42, _serializer.Deserialize<int>("42"));
             Assert.Equal("text", _serializer.Deserialize<string>("\"text\""));
         }
 
         [Fact]
-        public void BhvSerialization023ContentAfterTheDocumentIsRefused()
+        public void BhvSerialization023APayloadThatIsNotWellFormedJSONIncludingTrailingContentFailsWithASerializationError()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"id\":1} trailing")
@@ -3865,7 +3871,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization025TypedLeavesInsideArraysDecodeToTheirOwnTypes()
+        public void BhvSerialization025TypedLeavesNestedInArraysMapsAndModelsDecodeToTheirOwnTypedValues()
         {
             List<Order>? orders = _serializer.Deserialize<List<Order>>(
                 "[{\"status\":\"delivered\"}]"
@@ -3875,7 +3881,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization027EmptyArrayDecodesToAnEmptyCollection()
+        public void BhvSerialization027AnEmptyJSONArrayDecodesToAnEmptyCollectionDistinctFromAnAbsentValue()
         {
             var values = _serializer.Deserialize<List<int>>("[]");
 
@@ -3884,7 +3890,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization028ValueOfTheWrongKindForAModelListOrMapIsRefused()
+        public void BhvSerialization028AJSONValueOfTheWrongKindForAModelListOrMapIsRefusedWithASerializationError()
         {
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<Order>("[]"));
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<List<int>>("{}"));
@@ -3894,7 +3900,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization030DateTimeFieldRefusesANonStringValue()
+        public void BhvSerialization030ADateTimeFieldAcceptsOnlyAStringSoANumberBooleanOrArrayThereIsRefused()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"shipDate\":12345}")
@@ -3902,14 +3908,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization032IntegerRefusesAWholeNumberWrittenWithAFractionOrExponent()
+        public void BhvSerialization032AnIntegerFieldRefusesAnyNumberWrittenWithAFractionOrAnExponentEvenWhenWhole()
         {
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<int>("1.0"));
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<int>("1e2"));
         }
 
         [Fact]
-        public void BhvSerialization033IntegerMapLeafMustBeAPlainInteger()
+        public void BhvSerialization033EachLeafOfAnIntegerMapOrNestedIntegerArrayMustBeAPlainIntegerInRange()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Dictionary<string, int>>("{\"a\":1.5}")
@@ -3917,7 +3923,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization035NaNAndInfinityLiteralsAreRefused()
+        public void BhvSerialization035TheNonStandardNaNAndInfinityLiteralsAreRefusedWhenAPayloadIsDecoded()
         {
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<double>("NaN"));
             Assert.Throws<SerializationException>(() =>
@@ -3926,13 +3932,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization061SlashAngleBracketsAmpersandAndNonAsciiAreNotEscaped()
+        public void BhvSerialization061SlashAngleBracketsAmpersandAndNonASCIITextAreWrittenLiterallyInSerializedOutput()
         {
             Assert.Equal("\"a/b<c>&é\"", _serializer.Serialize("a/b<c>&é"));
         }
 
         [Fact]
-        public void BhvSerialization062Base64StringDecodesToTheRawBytes()
+        public void BhvSerialization062ABase64StringForAByteTypedValueDecodesToTheRawBytesItEncodes()
         {
             byte[]? bytes = _serializer.Deserialize<byte[]>("\"AQI=\"");
 
@@ -3940,19 +3946,19 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization063RawBytesAreWrittenAsPaddedStandardBase64()
+        public void BhvSerialization063RawBytesAreWrittenAsPaddedStandardBase64TextAsAPropertyOrATopLevelValue()
         {
             Assert.Equal("\"AQI=\"", _serializer.Serialize(new byte[] { 1, 2 }));
         }
 
         [Fact]
-        public void BhvSerialization064UniqueValuesAreWrittenAsAJsonArray()
+        public void BhvSerialization064ACollectionOfUniqueValuesIsWrittenAsAJSONArrayOfItsMembers()
         {
             Assert.Equal("[1,2]", _serializer.Serialize(new HashSet<int> { 1, 2 }));
         }
 
         [Fact]
-        public void BhvSerialization065NullInsideAnArrayIsKeptInItsPosition()
+        public void BhvSerialization065ANullInsideAnArrayOrMapOfPlainOrTimestampValuesIsKeptInItsOwnPosition()
         {
             List<int?>? values = _serializer.Deserialize<List<int?>>("[1,null,3]");
 
@@ -3960,13 +3966,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvModels019ModelsWithADifferentFieldValueCompareUnequal()
+        public void BhvModels019TwoModelsWithADifferentValueInAnyFieldCompareUnequal()
         {
             Assert.NotEqual(new Order { Id = 1L }, new Order { Id = 2L });
         }
 
         [Fact]
-        public void BhvModels020EqualModelsCompareEqualAndHashAlike()
+        public void BhvModels020ModelsWithTheSameFieldValuesCompareEqualAndHashAlikeSoASetStoresThemOnce()
         {
             var first = new Order { Id = 1L, Complete = false };
             var second = new Order { Id = 1L, Complete = false };
@@ -3976,7 +3982,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvModels024ANewModelLeavesItsOptionalPropertiesUnset()
+        public void BhvModels024ANewlyBuiltModelLeavesItsOptionalPropertiesUnset()
         {
             var order = new Order();
 
@@ -4006,7 +4012,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums001AnArrayNamesAStringMember()
+        public void BhvEnums001AStringEnumMemberNamedByAnArrayOfNamesExposesThatNameAndKeepsItsWireValue()
         {
             Assert.Equal(
                 Tier.Small,
@@ -4028,7 +4034,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums002AnArrayNamesAnIntegerMember()
+        public void BhvEnums002AnIntegerEnumMemberNamedByAnArrayOfNamesExposesThatNameAndKeepsItsNumber()
         {
             Assert.Equal(1, (int)Rank.LOW);
             Assert.Equal(2, (int)Rank.MEDIUM);
@@ -4039,7 +4045,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums003AnObjectNamesTheListedMembers()
+        public void BhvEnums003AnEnumKeyedByWireValueNamesTheListedMembersAndDerivesTheRest()
         {
             Assert.Equal(
                 Stage.OnHold,
@@ -4052,7 +4058,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums004ASuppliedNameIsCleanedAndCased()
+        public void BhvEnums004ASuppliedEnumNameThatIsNotALegalIdentifierIsCleanedLikeADerivedName()
         {
             Assert.Contains(
                 "\"stage\":\"paused\"",
@@ -4062,7 +4068,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums005CollidingNamesStayDistinct()
+        public void BhvEnums005TwoMembersWhoseNamesCollideAfterCasingKeepDistinctNamesAndTheirOwnWireValues()
         {
             Assert.Equal(
                 Stage.Active2,
@@ -4077,7 +4083,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums006AnInlineEnumTakesItsOwnNames()
+        public void BhvEnums006AnInlinePropertyEnumTakesItsMemberNamesFromItsOwnKeys()
         {
             var decoded = _serializer.Deserialize<Subscription>(
                 "{\"rank\":1,\"interval\":\"year\"}"
@@ -4093,21 +4099,21 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums007ADefaultStartsAtTheSuppliedMember()
+        public void BhvEnums007ADefaultOnAReferencedEnumPropertyStartsAtTheMemberWithTheSuppliedName()
         {
             Assert.Equal(Tier.Medium, new Subscription(Rank.LOW).Tier);
             Assert.Equal(Tier.Medium, _serializer.Deserialize<Subscription>("{\"rank\":1}")!.Tier);
         }
 
         [Fact]
-        public void BhvEnums013AComponentDefaultStartsAtThatMemberWhenAbsent()
+        public void BhvEnums013AReferencedEnumPropertyWithADefaultStartsAtThatMemberWhenItIsAbsent()
         {
             Assert.Equal(Swatch.Green, new Defaults().Swatch);
             Assert.Equal(Swatch.Green, _serializer.Deserialize<Defaults>("{}")!.Swatch);
         }
 
         [Fact]
-        public void BhvEnums008OnlyTheWireValueIsOnTheWire()
+        public void BhvEnums008EncodingWritesTheWireValueAndDecodingRejectsANameWithASerializationError()
         {
             Assert.Contains(
                 "\"tier\":\"m\"",
@@ -4121,7 +4127,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums012AnUnknownValueFailsTheDecodeNamingTheEnumAndTheValue()
+        public void BhvEnums012AnEnumValueTheSpecDoesNotListFailsDecodingAndTheMessageNamesIt()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Subscription>("{\"rank\":1,\"tier\":\"xl\"}")
@@ -4131,7 +4137,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums009ADescriptionIsTheCommentAboveTheMember()
+        public void BhvEnums009AMemberWithADescriptionCarriesItAsAOneLineDocCommentDirectlyAboveIt()
         {
             var source = ModelSource("Tier").Replace("\r\n", "\n", StringComparison.Ordinal);
             Assert.Contains(
@@ -4147,7 +4153,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums010AMemberWithoutADescriptionHasNoComment()
+        public void BhvEnums010AMemberWithoutADescriptionKeepsTheCommentItHasToday()
         {
             var source = ModelSource("Rank").Replace("\r\n", "\n", StringComparison.Ordinal);
             var between = source.Substring(
@@ -4165,7 +4171,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvEnums011AHostileDescriptionStaysAComment()
+        public void BhvEnums011ADescriptionWithCommentTerminatorsOrInterpolationSigilsStillCompiles()
         {
             var source = ModelSource("Tier").Replace("\r\n", "\n", StringComparison.Ordinal);
             Assert.Contains(
@@ -4181,7 +4187,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvMisc119AnEscapedDuplicateKeyIsTheSameKeyAndTheLastValueWins()
+        public void BhvMisc119ObjectKeysThatDifferOnlyByAnEscapeSequenceAreOneKeyAndTheLastValueWins()
         {
             var category = _serializer.Deserialize<Category>(
                 @"{""name"":""First"",""\u006eame"":""Last""}"
@@ -4190,7 +4196,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc121AnUndeclaredObjectIsWrittenAsAJsonObjectOfItsProperties()
+        public void BhvMisc121AnObjectWithNoDeclaredSchemaIsWrittenAsAJSONObjectOfItsProperties()
         {
             using var doc = System.Text.Json.JsonDocument.Parse(
                 _serializer.Serialize(new Dictionary<string, object?> { { "b", "x" }, { "a", 1 } })
@@ -4200,14 +4206,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc122AStringDefaultIsAppliedAsTheExactLiteral()
+        public void BhvMisc122ASchemaStringDefaultIsAppliedAsTheExactLiteralQuotesAndTemplateTextIncluded()
         {
             var defaults = _serializer.Deserialize<Defaults>("{}");
             Assert.Equal("it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b", defaults!.Greeting);
         }
 
         [Fact]
-        public void BhvMisc140DeserializingAModelWithoutARequiredPropertyNamesTheProperty()
+        public void BhvMisc140BuildingAModelWithoutARequiredPropertyFailsWithAnErrorNamingIt()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Department>("{\"lead\":null}")
@@ -4216,7 +4222,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc141AModelBuiltWithoutAValueKeepsTheSchemaDefault()
+        public void BhvMisc141AModelBuiltWithoutAValueForAPropertyWithASchemaDefaultHoldsThatDefault()
         {
             var defaults = new Defaults();
             Assert.Equal(3, defaults.Retries);
@@ -4224,7 +4230,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc142AdditionalPropertiesAreReturnedUnchangedByKeyAndHoldExactlyTheStoredEntries()
+        public void BhvMisc142ValuesStoredInAdditionalPropertiesAreReturnedUnchangedWhenReadBackByKey()
         {
             var metadata = _serializer.Deserialize<Metadata>(
                 "{\"createdAt\":\"2024-01-01T00:00:00Z\",\"note\":\"x\",\"owner\":\"ann\"}"
@@ -4237,7 +4243,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc143ACopyKeepsTheAdditionalPropertiesAndComparesEqualToTheOriginal()
+        public void BhvMisc143AModelWithAnAdditionalPropertiesMapKeepsThoseEntriesAndItsCopyComparesEqual()
         {
             var original = new Metadata { AdditionalProperties = { ["customField"] = "a" } };
             var copy = original with { };
@@ -4254,7 +4260,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc145ReadingTheUndeclaredKeysReturnsACopyThatLeavesTheInstanceUnchanged()
+        public void BhvMisc145ReadingTheUndeclaredKeysReturnsACopySoChangingItLeavesTheInstanceUnchanged()
         {
             var metadata = _serializer.Deserialize<Metadata>("{\"note\":\"x\"}");
             var copy = new Dictionary<string, string>(metadata!.AdditionalProperties);
@@ -4263,7 +4269,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc146ACopyWithNoChangesIsANewInstanceThatComparesEqualToTheOriginal()
+        public void BhvMisc146CopyingAModelWithNoChangesYieldsANewInstanceThatComparesEqualToTheOriginal()
         {
             var original = new Metadata
             {
@@ -4275,7 +4281,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc147ACopyHoldsTheSameNestedObjectAsTheOriginal()
+        public void BhvMisc147ACopyOfAModelHoldsTheSameNestedObjectAsTheOriginalRatherThanADuplicate()
         {
             var original = new Department
             {
@@ -4287,7 +4293,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc148ACopySerializesToTheWireFormOfTheOriginalWithItsChangesApplied()
+        public void BhvMisc148ACopyOfAModelSerializesToTheSameWireFormWithItsChangesApplied()
         {
             var original = new Department
             {
@@ -4304,7 +4310,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc150ModelsWhoseFieldsHoldEqualValuesCompareEqualAndDifferingValuesCompareUnequal()
+        public void BhvMisc150ModelsWithEqualFieldValuesCompareEqualAndModelsWhoseFieldsDifferDoNot()
         {
             var created = new DateTimeOffset(2024, 1, 1, 0, 0, 0, TimeSpan.Zero);
             Assert.Equal(
@@ -4318,7 +4324,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc151AModelHoldingAMapComparesEqualWhenEntriesMatchAndUnequalWhenAnyDiffers()
+        public void BhvMisc151AModelHoldingAMapComparesEqualToAnotherWhenTheMapsHoldTheSameEntries()
         {
             var entries = new Dictionary<string, string> { ["a"] = "1", ["b"] = "2" };
             var differs = new Dictionary<string, string> { ["a"] = "1", ["b"] = "3" };
@@ -4338,7 +4344,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvMisc102ABinaryFieldKeepsExactlyTheBytesGivenThroughCopy()
+        public void BhvMisc102ABinaryFieldKeepsExactlyTheBytesItWasGivenThroughConstructionAndCopying()
         {
             byte[] seal = [0x00, 0xFF, 0x0D, 0x0A];
             var original = new BinaryVault { Seal = seal };
@@ -4349,7 +4355,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc103ATolerantModelIgnoresAnUndeclaredKeyThatAStrictModelRefuses()
+        public void BhvMisc103AStrictModelRejectsUndeclaredKeysWhileOtherModelsAcceptAndIgnoreThem()
         {
             var category = _serializer.Deserialize<Category>(
                 "{\"id\":1,\"name\":\"Dogs\",\"unexpected\":true}"
@@ -4360,13 +4366,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc104AnEmailFormatStringDecodesWithoutValidation()
+        public void BhvMisc104AStringFieldDeclaredWithTheEmailFormatDecodesToAPlainStringWithoutValidation()
         {
             Assert.Equal("x@", _serializer.Deserialize<string>("\"x@\""));
         }
 
         [Fact]
-        public void BhvMisc105ACopyDoesNotValidateTheValuesItIsGiven()
+        public void BhvMisc105CopyingAModelNeverValidatesTheValuesItIsGiven()
         {
             var original = new Reservation(31L, 4);
 
@@ -4376,19 +4382,19 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc106ANullArrayElementKeepsItsPosition()
+        public void BhvMisc106ANullElementInAnArrayBodyIsKeptInItsPositionWhenTheBodyIsSerialized()
         {
             Assert.Equal("[1,null,2]", _serializer.Serialize(new List<int?> { 1, null, 2 }));
         }
 
         [Fact]
-        public void BhvMisc107AScalarFormParameterIsItsStringValue()
+        public void BhvMisc107AScalarFormQueryParameterIsEmittedUnderItsOwnNameWithItsStringValue()
         {
             Assert.Equal("42", ObjectSerializer.ToFormValue(42));
         }
 
         [Fact]
-        public void BhvMisc108AValidIntegerEnumMemberKeepsItsWireValue()
+        public void BhvMisc108AModelBuiltWithAValidIntegerEnumMemberKeepsThatMembersWireValue()
         {
             var json = _serializer.Serialize(new StockItem(Priority.Number3));
 
@@ -4396,7 +4402,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc109AStrictModelNestedInsideAnotherIsRefusedForAnUndeclaredKey()
+        public void BhvMisc109DecodingAnObjectValidatesItsNestedObjectsWithTheSameRulesAsTheOuterObject()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Dictionary<string, StrictTag>>(
@@ -4406,7 +4412,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc110AListOfDatesIsRefusedWhenAnElementIsNotADate()
+        public void BhvMisc110AListOfDatesIsRefusedWithATypeErrorWhenAnyElementIsNotACalendarDate()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<List<DateOnly>>("[\"2024-01-02\",\"not-a-date\"]")
@@ -4414,7 +4420,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc111ASetOfStringsIsWrittenInCodePointOrder()
+        public void BhvMisc111ACollectionOfUniqueStringsOrNumbersIsWrittenInSortedOrder()
         {
             Assert.Equal(
                 "[\"a\",\"b\",\"c\"]",
@@ -4423,7 +4429,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerializationobject015AUniqueItemsArrayOfStringsIsWrittenInSortedOrder()
+        public void BhvSerializationobject015AUniqueItemsArrayOfStringsIsWrittenInSortedOrderAsSetsAre()
         {
             string json = _serializer.Serialize(
                 new Pet("x", new HashSet<string> { "c", "a", "b" })
@@ -4433,7 +4439,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc085ANonCanonicalUuidIsRefusedWhenADocumentIsDecoded()
+        public void BhvMisc085AUUIDNotInCanonicalFormIsRefusedWithATypeErrorWhenBuiltOrAsAParameter()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>(
@@ -4443,7 +4449,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc112ARepeatedElementOfAUniqueArrayKeepsOneCopy()
+        public void BhvMisc112DecodingAnArrayThatMustBeUniqueDropsRepeatedElementsKeepingOneCopyOfEach()
         {
             var set = _serializer.Deserialize<HashSet<string>>("[\"a\",\"a\",\"b\"]");
 
@@ -4451,7 +4457,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc113ADescriptionShowsTheContentsOfByteArraysInsideACollection()
+        public void BhvMisc113AModelsStringFormShowsTheContentsOfItsListMapAndByteFields()
         {
             var text = ObjectSerializer.Describe(
                 new List<byte[]> { new byte[] { 4, 5 }, new byte[] { 6 } }
@@ -4461,13 +4467,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc115ABareStringSerializesAsAQuotedJsonString()
+        public void BhvMisc115SerializingABareStringValueYieldsAQuotedJSONString()
         {
             Assert.Equal("\"hi\"", _serializer.Serialize("hi"));
         }
 
         [Fact]
-        public void BhvSerialization131AnIntegerWithNoFormatIsSixtyFourBit()
+        public void BhvSerialization131AnIntegerWithNoFormatIs64BitSoAValueAbove231DecodesExactlyIntoItsField()
         {
             var ledger = _serializer.Deserialize<Ledger>(
                 "{\"entryId\":3000000000,\"entryIds\":[4000000000]}"
@@ -4476,7 +4482,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc116AnInt32AcceptsItsBoundsAndRefusesOverflowAndFractions()
+        public void BhvMisc116AnInt32FieldAcceptsExactlyItsRangeAndRefusesOverflowAndFractions()
         {
             Assert.Equal(int.MaxValue, _serializer.Deserialize<int?>("2147483647"));
             Assert.Equal(int.MinValue, _serializer.Deserialize<int?>("-2147483648"));
@@ -4487,13 +4493,13 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvMisc117AnAbsentValueSerializesAsTheJsonNull()
+        public void BhvMisc117SerializingAnAbsentValueWritesTheJSONLiteralNull()
         {
             Assert.Equal("null", _serializer.Serialize(null));
         }
 
         [Fact]
-        public void BhvMisc118AnExactCaseDuplicateWinsOverADifferentlyCasedOne()
+        public void BhvMisc118WhenAPayloadHasAPropertyAndADifferentlyCasedDuplicateTheExactCaseIsDecoded()
         {
             var category = _serializer.Deserialize<Category>(
                 "{\"name\":\"exact\",\"NAME\":\"other\"}"
@@ -4508,7 +4514,7 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
-        public void BhvSerialization095AnExplicitNullOnTheWireReplacesTheDefault()
+        public void BhvSerialization095AValuePresentOnTheWireEvenAnExplicitNullReplacesTheSchemaDefault()
         {
             var decoded = _serializer.Deserialize<Defaults>("{\"label\":null}");
             Assert.NotNull(decoded);
@@ -4516,7 +4522,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization096AnAbsentFieldDecodesToItsDeclaredDefault()
+        public void BhvSerialization096AnAbsentFieldDecodesToItsDeclaredSchemaDefault()
         {
             var decoded = _serializer.Deserialize<Defaults>("{}");
             Assert.NotNull(decoded);
@@ -4524,7 +4530,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization097AnEnumDefaultIsWrittenWhenTheFieldIsSerialized()
+        public void BhvSerialization097AnEnumFieldWithASchemaDefaultIsWrittenWithThatDefaultWhenSerialized()
         {
             var order = _serializer.Deserialize<Order>("{\"id\":10,\"petId\":198772}")!;
             using var document = System.Text.Json.JsonDocument.Parse(_serializer.Serialize(order));
@@ -4532,7 +4538,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization098AnUnsetOptionalFieldIsOmittedAtDepth()
+        public void BhvSerialization098AnUnsetOptionalFieldIsLeftOutOfTheSerializedOutputAtAnyDepth()
         {
             var json = _serializer.Serialize(
                 new Dictionary<string, object?> { ["current"] = new Category { Name = "Dogs" } }
@@ -4544,7 +4550,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization099AStrictModelRejectsAnUndeclaredKeyAndAPlainModelDropsIt()
+        public void BhvSerialization099AStrictModelRejectsAnUndeclaredKeyWithAnErrorWhereAPlainModelDiscardsIt()
         {
             const string json = "{\"id\":1,\"name\":\"x\",\"unexpected\":true}";
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<StrictTag>(json));
@@ -4552,7 +4558,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization100EveryDeclaredFieldOfAValidPayloadDecodes()
+        public void BhvSerialization100AValidPayloadWithSeveralDeclaredFieldsDecodesEveryFieldThroughTheTypedDecoder()
         {
             var order = _serializer.Deserialize<Order>(
                 "{\"id\":1,\"petId\":2,\"quantity\":3,\"status\":\"placed\"}"
@@ -4564,14 +4570,14 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization101AnIntegerEnumIsWrittenAsANumberAndDecodesBack()
+        public void BhvSerialization101AnIntegerBackedEnumIsWrittenAsAJSONNumberAndDecodesBackToItsMember()
         {
             Assert.Equal("2", _serializer.Serialize(Priority.Number2));
             Assert.Equal(Priority.Number2, _serializer.Deserialize<Priority>("2"));
         }
 
         [Fact]
-        public void BhvSerialization102ADateTimeKeepsItsOffsetAndAZuluTimestampDecodesToTheSameInstant()
+        public void BhvSerialization102ADateTimeKeepsANonUTCOffsetOnTheWireAndAZTimestampDecodesToTheSameInstant()
         {
             var zulu = _serializer.Deserialize<Metadata>(
                 "{\"createdAt\":\"2024-01-01T00:00:00Z\"}"
@@ -4586,7 +4592,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization103AMalformedBodyErrorDescribesTheDocument()
+        public void BhvSerialization103ABodyThatIsNotWellFormedJSONIsRejectedWithAnErrorDescribingTheDocument()
         {
             var ex = Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Category>("{\"a\":")
@@ -4595,7 +4601,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization104AnUpperCaseUuidDecodesAndIsWrittenLowercase()
+        public void BhvSerialization104AUUIDIsWrittenInLowercaseCanonicalFormAndAnUppercaseOneIsReadAsLowercase()
         {
             var order = _serializer.Deserialize<Order>(
                 "{\"trackingId\":\"3F2504E0-4F89-11D3-9A0C-0305E82C3301\"}"
@@ -4609,7 +4615,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization105AnEnumValueWithTheWrongCaseRaises()
+        public void BhvSerialization105AnEnumValueOutsideTheDeclaredMembersIncludingAWrongCaseMatchRaisesAnError()
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"status\":\"PLACED\"}")
@@ -4617,7 +4623,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization112APasswordIsMaskedInPrintableFormsButNotOnTheWire()
+        public void BhvSerialization112APasswordPropertyIsMaskedInTheStringAndDebugFormsOfAModel()
         {
             var account = new Account { Username = "ann", Password = "p-secret-value" };
             Assert.DoesNotContain("p-secret-value", account.ToString(), StringComparison.Ordinal);
@@ -4629,20 +4635,20 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization113AStringPassesThroughWithoutNormalisingItsForm()
+        public void BhvSerialization113AStringValuePassesThroughUnchangedWithoutNormalisingItsForm()
         {
             Assert.Equal("é", ObjectSerializer.Stringify("é"));
         }
 
         [Fact]
-        public void BhvSerialization115AnIntegralJsonNumberDecodesIntoAFloatingPointField()
+        public void BhvSerialization115AnIntegralJSONNumberDecodedIntoAFloatingPointFieldBecomesAFloat()
         {
             var food = _serializer.Deserialize<DryFood>("{\"foodType\":\"dry\",\"weightKg\":5}")!;
             Assert.Equal(5.0, food.WeightKg);
         }
 
         [Fact]
-        public void BhvSerialization116AKeywordPropertyKeepsItsExactWireKey()
+        public void BhvSerialization116APropertyNamedAfterALanguageKeywordKeepsItsExactWireKey()
         {
             var edge = _serializer.Deserialize<EdgeCases>("{\"and\":true,\"class\":\"economy\"}")!;
             Assert.True(edge.And);
@@ -4653,7 +4659,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization117AProtobufDurationDecodesAsAPropertyAndAsAStandaloneValue()
+        public void BhvSerialization117AProtobufDurationStringDecodesIntoADurationValueAsAPropertyOrStandalone()
         {
             var edge = _serializer.Deserialize<EdgeCases>("{\"retryAfter\":\"3600s\"}")!;
             Assert.Equal(TimeSpan.FromHours(1), edge.RetryAfter);
@@ -4661,7 +4667,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact]
-        public void BhvSerialization130AFailedSerializeReportsTheCanonicalPrefix()
+        public void BhvSerialization130AFailedSerializeReportsItsDetailUnderTheCanonicalSerializeMessagePrefix()
         {
             var ex = Assert.Throws<SerializationException>(() => _serializer.Serialize(double.NaN));
             Assert.StartsWith(

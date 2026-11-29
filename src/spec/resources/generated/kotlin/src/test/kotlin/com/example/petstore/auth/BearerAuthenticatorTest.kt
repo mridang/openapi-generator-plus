@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test
 
 class BearerAuthenticatorTest {
     @Test
-    @DisplayName("bhvMisc017 a rejected credential is never named in the construction error")
-    fun bhvMisc017RejectedCredentialIsNeverNamedInTheConstructionError() {
+    @DisplayName("bhvMisc017 a construction error for rejected credentials never includes the rejected value")
+    fun bhvMisc017AConstructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
                 BearerAuthenticator("https://api.example.com", "tok\r\nInjected: yes")
@@ -35,8 +35,8 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth038 a token provider that is passed is used even when the environment holds a token")
-    fun bhvAuth038ProviderWinsOverEnvironment() {
+    @DisplayName("bhvAuth038 a passed token provider is used even when the environment holds a token")
+    fun bhvAuth038APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() {
         val env = mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "from-env")
         val auth = withEnvironment(env) { BearerAuthenticator("https://api.example.com", tokenProvider = { "from-provider" }) }
         assertEquals("Bearer from-provider", runBlocking { auth.getAuthHeaders() }["Authorization"])
@@ -44,7 +44,7 @@ class BearerAuthenticatorTest {
 
     @Test
     @DisplayName("bhvAuthbearer028 a bearer token containing CRLF is rejected at construction")
-    fun bhvAuthbearer028ABearerTokenContainingCrlfIsRejectedAtConstruction() =
+    fun bhvAuthbearer028ABearerTokenContainingCRLFIsRejectedAtConstruction() =
         runBlocking<Unit> {
             assertThrows(IllegalArgumentException::class.java) {
                 BearerAuthenticator("https://api.example.com", "tok\r\nInjected: yes")
@@ -52,7 +52,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthbearer009 raw token is prefixed with Bearer")
+    @DisplayName("bhvAuthbearer009 raw token is prefixed with bearer")
     fun rawTokenIsPrefixedWithBearer() =
         runBlocking {
             val auth = BearerAuthenticator("https://api.example.com", "xyz")
@@ -61,7 +61,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthbearer003 already-prefixed token is not doubled")
+    @DisplayName("bhvAuthbearer003 already prefixed token is not doubled")
     fun alreadyPrefixedTokenIsNotDoubled() =
         runBlocking {
             val auth = BearerAuthenticator("https://api.example.com", "Bearer xyz")
@@ -79,7 +79,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthbearer008 mixed-case bearer prefix is stripped")
+    @DisplayName("bhvAuthbearer008 mixed case bearer prefix is stripped")
     fun mixedCaseBearerPrefixIsStripped() =
         runBlocking {
             val auth = BearerAuthenticator("https://api.example.com", "BeArEr xyz")
@@ -88,7 +88,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthbearer015 a token that merely begins with the word bearer is kept whole")
+    @DisplayName("bhvAuthbearer015 token that merely begins with the word bearer is kept whole")
     fun lookalikeTokenIsKeptWhole() =
         runBlocking {
             val auth = BearerAuthenticator("https://api.example.com", "bearerxyz")
@@ -96,7 +96,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthbearer004 a doubled Bearer prefix is stripped only once")
+    @DisplayName("bhvAuthbearer004 doubled bearer prefix is stripped only once")
     fun doubledPrefixIsStrippedOnce() =
         runBlocking {
             val auth = BearerAuthenticator("https://api.example.com", "Bearer Bearer xyz")
@@ -104,7 +104,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthbearer016 a Unicode space is not blank, so the printable ASCII check rejects it")
+    @DisplayName("bhvAuthbearer016 unicode space is not blank so the printable ascii check rejects it")
     fun unicodeSpaceIsNotBlank() {
         for (space in listOf("\u00A0", "\u2003")) {
             val ex =
@@ -135,7 +135,7 @@ class BearerAuthenticatorTest {
     // whitespace cases here exercise the runtime guard.
 
     @Test
-    @DisplayName("bhvAuthbearer017 whitespace-only token is rejected at construction")
+    @DisplayName("bhvAuthbearer017 whitespace only token is rejected at construction")
     fun whitespaceOnlyTokenIsRejectedAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             BearerAuthenticator("https://api.example.com", "   ")
@@ -146,8 +146,8 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin008 form feed and vertical tab only tokens are rejected as empty")
-    fun bhvLangkotlin008FormFeedOnlyTokenIsRejectedAsEmpty() {
+    @DisplayName("bhvLangkotlin008 a token made only of form feeds is rejected as empty")
+    fun bhvLangkotlin008ATokenMadeOnlyOfFormFeedsIsRejectedAsEmpty() {
         for (blank in listOf("\u000C", "\u000B", " \t\r\n")) {
             val ex =
                 assertThrows(IllegalArgumentException::class.java) {
@@ -158,7 +158,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthbearer012 Bearer rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)")
+    @DisplayName("bhvAuthbearer012 rejects CR LF and non ASCII characters per RFC 7230")
     fun bearerRejectsCrlfAndNonAscii() {
         // RFC 7230 §3.2.6 — reject CR/LF (header injection from tokens read
         // from .env / files with trailing newlines) and non-ASCII bytes that
@@ -176,7 +176,7 @@ class BearerAuthenticatorTest {
      * must be absent and a *** redaction marker present.
      */
     @Test
-    @DisplayName("bhvAuthbearer011 toString() redacts the token and shows ***")
+    @DisplayName("bhvAuthbearer011 redacts the token in to String")
     fun redactsSecret() {
         val auth = BearerAuthenticator("https://api.example.com", "xyz")
         val repr = auth.toString()
@@ -185,14 +185,14 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthbearer001 the scheme wrapper prints its own class name with the token masked")
+    @DisplayName("bhvAuthbearer001 the bearer authenticator names itself with the token masked")
     fun schemeWrapperPrintsItsOwnNameWithTheTokenMasked() {
         val auth = PetStoreBearerAuthenticator("https://api.example.com", "xyz")
         assertEquals("PetStoreBearerAuthenticator(host=https://api.example.com, token=***)", auth.toString())
     }
 
     @Test
-    fun bhvAuthbearer013RedactedReprShowsExactlyTheNonSecretFields() {
+    fun bhvAuthbearer013TheRedactedReprShowsTheHostAndMasksTheToken() {
         val auth = BearerAuthenticator("https://api.example.com", "xyz")
         assertEquals("BearerAuthenticator(host=https://api.example.com, token=***)", auth.toString())
     }
@@ -206,14 +206,14 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    fun bhvAuthbearer022RejectsANonAsciiTokenAtConstruction() {
+    fun bhvAuthbearer022ABearerAuthenticatorRejectsANonASCIITokenAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             BearerAuthenticator("https://api.example.com", "tökén")
         }
     }
 
     @Test
-    fun bhvAuthbearer023GeneratedBearerWrapperEmitsABearerHeaderAndKeepsItsOwnName() =
+    fun bhvAuthbearer023GeneratedBearerSchemeWrappersEmitABearerHeaderAndKeepTheirOwnName() =
         runBlocking {
             val wrapper = ServiceTokenAuthenticator("https://api.example.com", "abc123")
             assertEquals("Bearer abc123", wrapper.getAuthHeaders()["Authorization"])
@@ -221,7 +221,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    fun bhvAuthbearer025EnvironmentVariableIsReadOnceAtConstruction() {
+    fun bhvAuthbearer025TheEnvironmentVariableIsReadOnceAtConstruction() {
         val env = mutableMapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "first")
         val auth = withEnvironment(env) { BearerAuthenticator("https://api.example.com") }
         env["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"] = "second"
@@ -230,10 +230,8 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvAuthscheme011 an empty environment variable for a bearer scheme credential is treated as unset and fails naming the variable",
-    )
-    fun bhvAuthscheme011EmptyBearerVariableIsUnsetAndNamed() {
+    @DisplayName("bhvAuthscheme011 an empty bearer scheme environment variable counts as unset and fails naming it")
+    fun bhvAuthscheme011AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
         val ex =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "")) {
                 assertThrows(IllegalArgumentException::class.java) { BearerAuthenticator("https://api.example.com") }
@@ -242,15 +240,15 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthbearer027RejectsAWhitespaceOnlyTokenAtConstruction() {
+    fun bhvAuthbearer027ABearerAuthenticatorRejectsAWhitespaceOnlyToken() {
         assertThrows(IllegalArgumentException::class.java) {
             BearerAuthenticator("https://api.example.com", " \t \r\n")
         }
     }
 
     @Test
-    @DisplayName("bhvAuth003 an empty token environment variable counts as no value, so construction fails naming it")
-    fun bhvAuth003AnEmptyTokenVariableCountsAsUnset() {
+    @DisplayName("bhvAuth003 an empty or unset environment variable counts as no value")
+    fun bhvAuth003AnEmptyOrUnsetEnvironmentVariableCountsAsNoValue() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
                 withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "")) {
@@ -261,8 +259,8 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth018 a refused token never appears in the exception text or the stack trace")
-    fun bhvAuth018ARefusedTokenNeverAppearsInTheException() {
+    @DisplayName("bhvAuth018 a secret passed to an authenticator never appears in a stack trace error message or dump")
+    fun bhvAuth018ASecretPassedToAnAuthenticatorNeverAppearsInAStackTraceErrorMessageOrDump() {
         val secret = "s3cr3t-token-value"
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
@@ -273,14 +271,14 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    fun bhvMisc066ATokenProviderValueIsSentAsTheBearerCredential() =
+    fun bhvMisc066ATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest() =
         runBlocking<Unit> {
             val auth = BearerAuthenticator("https://api.example.com", tokenProvider = { "provided-token" })
             assertEquals("Bearer provided-token", auth.getAuthHeaders()["Authorization"])
         }
 
     @Test
-    fun bhvMisc067AFailingTokenProviderFailsTheRequestWithThatSameError() {
+    fun bhvMisc067WhenATokenProviderRaisesAnErrorTheRequestFailsWithThatSameError() {
         val failure = IllegalStateException("provider unavailable")
         val auth = BearerAuthenticator("https://api.example.com", tokenProvider = { throw failure })
         val ex = assertThrows(IllegalStateException::class.java) { runBlocking { auth.getAuthHeaders() } }
@@ -288,7 +286,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    fun bhvMisc068AnEmptyTokenArgumentCountsAsNotPassedAndReadsTheEnvironment() {
+    fun bhvMisc068AnEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused() {
         val env = mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN" to "from-env")
         val auth = withEnvironment(env) { PetStoreBearerAuthenticator("https://api.example.com", "") }
         val headers = withEnvironment(env) { runBlocking { auth.getAuthHeaders() } }
@@ -309,7 +307,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthbearer010 F862: with no token passed, SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is read once at construction")
+    @DisplayName("bhvAuthbearer010 reads the token from the environment when none is passed")
     fun tokenComesFromTheEnvironment() {
         val auth =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "from-env")) {
@@ -320,7 +318,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle025 reads the environment once, when the authenticator is built")
+    @DisplayName("bhvLifecycle025 reads the environment once when the authenticator is built")
     fun environmentIsReadOnceWhenTheAuthenticatorIsBuilt() {
         val env = mutableMapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "first")
         withEnvironment(env) {
@@ -331,7 +329,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthbearer018 F862: an explicit token wins over the environment")
+    @DisplayName("bhvAuthbearer018 an explicit token wins over the environment")
     fun explicitTokenWinsOverTheEnvironment() {
         val auth =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "from-env")) {
@@ -341,8 +339,8 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthbearer019 an empty environment value counts as unset and a missing token fails at construction")
-    fun bhvAuthbearer019MissingTokenFailsAtConstruction() {
+    @DisplayName("bhvAuthbearer019 an empty environment token counts as unset and construction fails naming the variable")
+    fun bhvAuthbearer019AnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable() {
         val ex =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "")) {
                 assertThrows(IllegalArgumentException::class.java) { BearerAuthenticator("https://api.example.com") }
@@ -351,7 +349,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthbearer014 F862: a token provider is called on every request when no token and no variable is set")
+    @DisplayName("bhvAuthbearer014 token provider is called for every request")
     fun tokenProviderIsCalledOnEveryRequest() =
         runBlocking {
             var calls = 0
@@ -365,7 +363,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthbearer002 F862: a token the provider returns is validated like a static one")
+    @DisplayName("bhvAuthbearer002 a provider result is validated like a fixed token")
     fun providerTokenIsValidated() {
         val auth =
             BearerAuthenticator("https://api.example.com", tokenProvider = { "bad\r\ntoken" })
@@ -373,8 +371,8 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin009 F862: a security scheme's authenticator reads the variable of its own scheme")
-    fun bhvLangkotlin009SchemeWrapperReadsItsOwnVariable() =
+    @DisplayName("bhvLangkotlin009 a generated bearer scheme wrapper reads its token from its own environment variable")
+    fun bhvLangkotlin009AGeneratedBearerSchemeWrapperReadsItsTokenFromItsOwnEnvironmentVariable() =
         runBlocking {
             val env = mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN" to "from-env")
             val auth =
@@ -388,7 +386,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuth022 F862: a scheme's authenticator takes the argument first, then the provider, then the variable")
+    @DisplayName("bhvAuth022 an explicit argument wins over the token provider which wins over the environment")
     fun schemeWrapperPrecedence() =
         runBlocking {
             val provider: suspend () -> String = { "from-provider" }
@@ -404,9 +402,7 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName(
-        "bhvAuthscheme010 an empty environment variable for the bearer scheme credential is treated as unset and fails naming the variable",
-    )
+    @DisplayName("bhvAuthscheme010 an empty bearer scheme environment variable counts as unset and fails naming it")
     fun schemeWrapperMissingTokenFails() {
         val ex =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN" to "")) {
@@ -416,7 +412,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth004 an authenticator with no argument, no environment value and no provider is refused at construction")
+    @DisplayName("bhvAuth004 an authenticator with no credential source is refused at construction")
     fun authenticatorWithNoCredentialIsRefusedAtConstruction() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
@@ -426,7 +422,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth023 an explicitly passed empty token is refused and not replaced by another source")
+    @DisplayName("bhvAuth023 an explicitly passed empty credential is refused and not replaced by the environment value")
     fun explicitlyEmptyTokenIsRefused() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
@@ -436,7 +432,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth009 a token returned by a provider that is blank or holds a line break or NUL is refused")
+    @DisplayName("bhvAuth009 an empty or control character key or token is refused however it is supplied")
     fun providedTokenThatIsBlankOrUnsafeIsRefused() =
         runBlocking {
             for (bad in listOf("   ", "tok\nInjected: yes", "tok\u0000")) {
@@ -448,16 +444,16 @@ class BearerAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvMisc194 a token returned by a token provider is sent under the same Bearer prefix rule as a static token")
-    fun bhvMisc194ProviderTokenIsSentUnderTheBearerPrefix() =
+    @DisplayName("bhvMisc194 a token from a token provider is sent under the same Bearer prefix rule as a static token")
+    fun bhvMisc194ATokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken() =
         runBlocking<Unit> {
             val auth = BearerAuthenticator("https://api.example.com", null, { "tok-123" })
             assertEquals("Bearer tok-123", auth.getAuthHeaders()["Authorization"])
         }
 
     @Test
-    @DisplayName("bhvMisc195 a whitespace-only token returned by a token provider is rejected when the request is made")
-    fun bhvMisc195WhitespaceOnlyProviderTokenIsRejectedWhenRequested() =
+    @DisplayName("bhvMisc195 a whitespace only token from a token provider is rejected when the request is made")
+    fun bhvMisc195AWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade() =
         runBlocking<Unit> {
             val auth = BearerAuthenticator("https://api.example.com", null, { "   " })
             assertThrows(IllegalArgumentException::class.java) { runBlocking { auth.getAuthHeaders() } }
@@ -465,14 +461,14 @@ class BearerAuthenticatorTest {
 
     @Test
     @DisplayName("bhvMisc196 a scheme wrapper with no token from its argument or environment fails with an error")
-    fun bhvMisc196SchemeWrapperWithNoTokenFailsWithAnError() {
+    fun bhvMisc196ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError() {
         withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN" to "")) {
             assertThrows(IllegalArgumentException::class.java) { PetStoreBearerAuthenticator("https://api.example.com") }
         }
     }
 
     @Test
-    @DisplayName("bhvAuth012 each refused token raises a message that states why it was refused")
+    @DisplayName("bhvAuth012 each rejected credential raises a message that states why it was refused")
     fun refusedTokenMessageStatesTheReason() {
         val blank =
             assertThrows(IllegalArgumentException::class.java) {
@@ -487,7 +483,7 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth016 the string form of the authenticator masks the token and names its own type")
+    @DisplayName("bhvAuth016 every debug or repr form of an authenticator masks its secrets and names its own type")
     fun stringFormMasksTheToken() {
         val text = BearerAuthenticator("https://api.example.com", "secret-value").toString()
         assertFalse(text.contains("secret-value"), text)
@@ -497,15 +493,15 @@ class BearerAuthenticatorTest {
 
     @Test
     @DisplayName("bhvAuth039 passing both a token and a token provider is rejected with an error")
-    fun bhvAuth039TokenAndProviderTogetherAreRejected() {
+    fun bhvAuth039PassingBothATokenAndATokenProviderIsRejectedWithAnError() {
         assertThrows(IllegalArgumentException::class.java) {
             BearerAuthenticator("https://api.example.com", "tok", tokenProvider = { "tok2" })
         }
     }
 
     @Test
-    @DisplayName("bhvAuth042 an explicitly passed empty token is refused by its own validation, not replaced by the environment")
-    fun bhvAuth042ExplicitEmptyTokenIsRefusedNotReplaced() {
+    @DisplayName("bhvAuth042 an explicitly passed empty value is rejected by its own validation not the environment")
+    fun bhvAuth042AnExplicitlyPassedEmptyValueIsRejectedByItsOwnValidationNotTheEnvironment() {
         val previous = CredentialEnvironment.lookup
         CredentialEnvironment.lookup = { "tok-env" }
         try {
@@ -520,15 +516,15 @@ class BearerAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvMisc190 the printed output of the authenticator hides the secret")
-    fun bhvMisc190PrintedBearerAuthenticatorHidesTheToken() {
+    @DisplayName("bhvMisc190 printed output of the authenticator hides the secret")
+    fun bhvMisc190PrintedOutputOfTheAuthenticatorHidesTheSecret() {
         val text = BearerAuthenticator("https://api.example.com", "super-secret-token").toString()
         assertFalse(text.contains("super-secret-token"), text)
     }
 
     @Test
-    @DisplayName("bhvMisc193 the Basic and Bearer authenticators send their base header and refuse invalid input like their base")
-    fun bhvMisc193BasicAndBearerSendBaseHeaderAndRefuseInvalidTokenLikeBase() =
+    @DisplayName("bhvMisc193 the Basic and Bearer scheme authenticators send the same header as their base authenticators")
+    fun bhvMisc193TheBasicAndBearerSchemeAuthenticatorsSendTheSameHeaderAsTheirBaseAuthenticators() =
         runBlocking<Unit> {
             assertEquals(
                 "Basic dXNlcjpwYXNz",

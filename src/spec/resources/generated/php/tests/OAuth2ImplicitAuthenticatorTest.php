@@ -67,7 +67,7 @@ test('bhv authoauthtwoimplicit 005 builds authorization url with state', functio
     expect($url)->toContain('state=my-state');
 });
 
-test('bhv authoauthtwoimplicit 009 empty state is omitted', function (): void {
+test('bhv authoauthtwoimplicit 009 omits an empty state from the authorization url', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     $url = $authenticator->buildAuthorizationUrl('');
@@ -92,7 +92,7 @@ test('bhv authoauthtwoimplicit 012 throws when access token not set', function (
         ->toThrow(\LogicException::class, 'Must set the access token before making API requests');
 });
 
-test('bhv authoauthtwoimplicit 013 throws when access token set to empty string', function (): void {
+test('bhv authoauthtwoimplicit 013 throws when access token set to empty', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
     $authenticator->setAccessToken('');
 
@@ -129,7 +129,7 @@ test('bhv authoauthtwoimplicit 016 an implicit access token may contain a tab', 
     expect($authenticator->getAuthHeaders()['Authorization'])->toBe("Bearer a\tb");
 });
 
-test('bhv authoauthtwoimplicit 014 set access token rejects a token outside printable ascii', function (string $token): void {
+test('bhv authoauthtwoimplicit 014 rejects a non ASCII access token with the RFC 7230 message', function (string $token): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
 
     expect(fn () => $authenticator->setAccessToken($token))
@@ -146,7 +146,7 @@ test('bhv authoauthtwoimplicit 014 set access token rejects a token outside prin
     'non ascii' => ['tökén'],
 ]);
 
-test('bhv authoauthtwoimplicit 001 authorization url keeps only the unreserved characters literal', function (): void {
+test('bhv authoauthtwoimplicit 001 the implicit authorization URL percent encodes reserved punctuation and keeps tilde', function (): void {
     /* R8-10: exactly '-._~' stay literal; '*', '!', the quote and the
      * parentheses are percent-encoded in the authorize URL. */
     $authenticator = new OAuth2ImplicitAuthenticator(
@@ -164,7 +164,7 @@ test('bhv authoauthtwoimplicit 001 authorization url keeps only the unreserved c
     );
 });
 
-test('bhv authoauthtwoimplicit 011 debug output keeps the non secret fields and masks the access token', function (): void {
+test('bhv authoauthtwoimplicit 011 the redacted repr shows the non secret fields', function (): void {
     $authenticator = makeOAuth2ImplicitAuthenticator();
     $authenticator->setAccessToken('my-access-token');
 
@@ -176,7 +176,7 @@ test('bhv authoauthtwoimplicit 011 debug output keeps the non secret fields and 
     expect($printR)->toContain('[accessToken] => ***');
 });
 
-test('bhv authscheme 016 an empty environment variable for the implicit scheme credential is treated as unset and fails naming the variable', function (): void {
+test('bhv authscheme 016 an empty implicit scheme environment variable counts as unset and fails naming it', function (): void {
     $wrappers = 0;
     foreach (glob(__DIR__ . '/../lib/Auth/OAuth/*.php') ?: [] as $file) {
         $class = 'PetstoreClient\\Auth\\OAuth\\' . basename($file, '.php');
@@ -210,7 +210,7 @@ test('bhv authscheme 016 an empty environment variable for the implicit scheme c
     expect($wrappers)->toBeGreaterThan(0);
 });
 
-test('bhv auth 049 the implicit flow builds an exact authorize url with response type token and percent encoded scopes', function (): void {
+test('bhv auth 049 the implicit flow builds an exact authorize URL with response type token and 20 scopes', function (): void {
     $authenticator = new OAuth2ImplicitAuthenticator('https://api.example.com', 'my-client-id', 'https://auth.example.com/authorize', ['read', 'write']);
 
     expect($authenticator->buildAuthorizationUrl('csrf-state'))->toBe(
@@ -218,7 +218,7 @@ test('bhv auth 049 the implicit flow builds an exact authorize url with response
     );
 });
 
-test('bhv auth 052 an oauth authenticator that holds no token refuses to produce auth headers', function (): void {
+test('bhv auth 052 an OAuth authenticator with no token refuses to produce headers', function (): void {
     $authenticator = new OAuth2ImplicitAuthenticator('https://api.example.com', 'my-client-id', 'https://auth.example.com/authorize', []);
 
     expect(fn () => $authenticator->getAuthHeaders())

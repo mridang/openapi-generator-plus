@@ -12,7 +12,7 @@ package oauth
 import "testing"
 
 // The S256 PKCE challenge for the RFC 7636 appendix B verifier equals the published challenge value, base64url encoded with no padding.
-func TestBhvAuth008_Pkce_ChallengeOfTheRfc7636VectorEqualsThePublishedValue(t *testing.T) {
+func TestBhvAuth008_Pkce_ThePKCES256ChallengeMatchesTheRFC7636AppendixBValue(t *testing.T) {
 	t.Parallel()
 	const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
 	const want = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"

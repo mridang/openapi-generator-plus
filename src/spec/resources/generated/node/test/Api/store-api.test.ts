@@ -64,7 +64,7 @@ describe("StoreApi", () => {
     }
   });
 
-  test("bhv headers 501 GetMemoResponseHeaders reads the declared headers by name in any case and in their declared types", () => {
+  test("bhv headers 501 typed response headers read each declared header in its type leaving absent ones empty", () => {
     const headers = GetMemoResponseHeaders.from({
       "x-revision": "7",
       "X-LABELS": "a, b",
@@ -77,7 +77,7 @@ describe("StoreApi", () => {
     ]);
   });
 
-  test("bhv headers 502 GetMemoResponseHeaders raises SerializationError for a header that does not parse", () => {
+  test("bhv headers 502 a response header that does not parse as its declared type raises a serialization error", () => {
     let failure: unknown;
     try {
       GetMemoResponseHeaders.from({ "x-revision": "seven" });
@@ -91,14 +91,14 @@ describe("StoreApi", () => {
     );
   });
 
-  test("bhv operations 102 getInventory", async () => {
+  test("bhv operations 102 getting the inventory returns the counts by status", async () => {
     const result = await api.getInventory();
 
     expect(result).toBeDefined();
     expect(typeof result).toBe("object");
   });
 
-  test("bhv operations 117 placeOrder", async () => {
+  test("bhv operations 117 placing an order returns the placed order", async () => {
     const order = new Order({
       id: 1,
       petId: 12345,
@@ -114,7 +114,7 @@ describe("StoreApi", () => {
     expect(result.id).toBeDefined();
   });
 
-  test("bhv operations 126 placeOrder without an argument sends no body", async () => {
+  test("bhv operations 126 place order without an argument sends no body", async () => {
     let sentBody: unknown = "unset";
     const client = {
       sendRequest: async (...args: unknown[]) => {
@@ -132,7 +132,7 @@ describe("StoreApi", () => {
     expect(sentBody ?? null).toBeNull();
   });
 
-  test("bhv operations 103 getInventoryWithHttpInfo", async () => {
+  test("bhv operations 103 get inventory with http info", async () => {
     const result = await api.getInventoryWithHttpInfo();
 
     expect(result).toBeDefined();
@@ -141,7 +141,7 @@ describe("StoreApi", () => {
     expect(result.data).toBeDefined();
   });
 
-  test("bhv operations 119 placeOrderWithHttpInfo", async () => {
+  test("bhv operations 119 place order with http info", async () => {
     const order = new Order({
       id: 1,
       petId: 12345,
@@ -159,14 +159,14 @@ describe("StoreApi", () => {
     expect(result.data).toBeDefined();
   });
 
-  test("bhv operations 104 getOrderById", async () => {
+  test("bhv operations 104 getting an order by id returns that order", async () => {
     const result = await api.getOrderById(1);
 
     expect(result).toBeDefined();
     expect(result.id).toBeDefined();
   });
 
-  test("bhv operations 105 getOrderByIdWithHttpInfo", async () => {
+  test("bhv operations 105 get order by id with http info", async () => {
     const result = await api.getOrderByIdWithHttpInfo(1);
 
     expect(result).toBeDefined();
@@ -175,7 +175,7 @@ describe("StoreApi", () => {
     expect(result.data).toBeDefined();
   });
 
-  test("bhv operations 099 deleteOrder", async () => {
+  test("bhv operations 099 deleting an order sends the delete request", async () => {
     await api.deleteOrder(1);
   });
 });
@@ -205,7 +205,7 @@ function createMockServer(
 }
 
 describe("StoreApi nested container deserialization", () => {
-  test("bhv operations 101 getGroupedCategories decodes array-of-map leaves into typed Category instances", async () => {
+  test("bhv operations 101 get grouped categories deserializes nested leaves to typed models", async () => {
     // nested-container-deserialise: the operation returns Array<Record<string,
     // Category>>. Each map leaf on the wire must be decoded into a typed
     // Category instance, not left as a raw map, so field access and the
@@ -230,7 +230,7 @@ describe("StoreApi nested container deserialization", () => {
     }
   });
 
-  test("bhv operations 109 getMatrix decodes an array of integer arrays", async () => {
+  test("bhv operations 109 get Matrix decodes an array of integer arrays", async () => {
     // nested-container-deserialise: Array<Array<number>> — the leaves are not
     // maps, so the descent must not assume a map at any level.
     const body = "[[1,2],[3,4]]";
@@ -251,7 +251,7 @@ describe("StoreApi nested container deserialization", () => {
     }
   });
 
-  test("bhv langnode 017 getMatrix rejects a fractional number element", async () => {
+  test("bhv langnode 017 a matrix parameter element of the wrong type is rejected", async () => {
     for (const [, body] of [
       ["a quoted number", '[[1,"2"]]'],
       ["a fractional number", "[[1,2.5]]"],
@@ -272,7 +272,7 @@ describe("StoreApi nested container deserialization", () => {
     }
   });
 
-  test("bhv langnode 018 getInventory rejects a fractional number element", async () => {
+  test("bhv langnode 018 an inventory parameter element of the wrong type is rejected", async () => {
     for (const [, body] of [
       ["a quoted number", '{"available":"5"}'],
       ["a fractional number", '{"available":5.5}'],
@@ -293,7 +293,7 @@ describe("StoreApi nested container deserialization", () => {
     }
   });
 
-  test("bhv operations 114 getSwatchGroups decodes enum leaves into Swatch values", async () => {
+  test("bhv operations 114 get Swatch Groups decodes enum leaves into Swatch", async () => {
     // nested-container-deserialise: Array<Record<string, Swatch>> — an enum
     // leaf must be carried through as its enum value, not run through a model
     // class constructor.
@@ -313,7 +313,7 @@ describe("StoreApi nested container deserialization", () => {
     }
   });
 
-  test("bhv operations 115 getTimestampGroups decodes date-time leaves into Date", async () => {
+  test("bhv operations 115 get Timestamp Groups decodes date time leaves into Date", async () => {
     // nested-container-deserialise: Array<Record<string, Date>> — a date-time
     // leaf must be parsed into a Date, not left as a raw string.
     const body = '[{"t":"2020-01-02T03:04:05Z"}]';
@@ -335,7 +335,7 @@ describe("StoreApi nested container deserialization", () => {
 });
 
 describe("StoreApi response shapes", () => {
-  test("bhv operations 113 getSwatch decodes a bare enum into its member", async () => {
+  test("bhv operations 113 get Swatch decodes a bare enum", async () => {
     const { api: mockApi, close } = await createMockServer(
       200,
       "application/json",
@@ -348,7 +348,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv operations 108 getDepartment follows the mutual Department and Employee reference", async () => {
+  test("bhv operations 108 get Department decodes the mutually recursive models", async () => {
     const body =
       '{"name":"eng","lead":{"name":"ann","department":{"name":"ops"}}}';
     const { api: mockApi, close } = await createMockServer(
@@ -366,7 +366,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv operations 116 getTree decodes a self-recursive model into typed nodes", async () => {
+  test("bhv operations 116 get Tree decodes the self recursive model", async () => {
     const body = '{"value":"a","child":{"value":"b","child":{"value":"c"}}}';
     const { api: mockApi, close } = await createMockServer(
       200,
@@ -383,7 +383,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv operations 112 getStockItem decodes the integer enum, the string enum and the nested arrays", async () => {
+  test("bhv operations 112 get Stock Item decodes the int enum and the nested arrays", async () => {
     const body = '{"priority":2,"availability":"on-hold","matrix":[[1,2],[3]]}';
     const { api: mockApi, close } = await createMockServer(
       200,
@@ -400,7 +400,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv operations 129 a 200 response from reserveStock decodes as the existing reservation", async () => {
+  test("bhv operations 129 a 200 response from reserve Stock decodes as the existing reservation", async () => {
     const { api: mockApi, close } = await createMockServer(
       200,
       "application/json",
@@ -415,7 +415,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv misc 048 an undeclared success status decodes as the union return type", async () => {
+  test("bhv misc 048 a success status no declared response names decodes as the operations union return type", async () => {
     const { api: mockApi, close } = await createMockServer(
       202,
       "application/json",
@@ -430,7 +430,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv operations 154 a 201 body that only fits the 200 schema is refused", async () => {
+  test("bhv operations 154 a response body is checked only against the schema of its own status code", async () => {
     const { api: mockApi, close } = await createMockServer(
       201,
       "application/json",
@@ -443,7 +443,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv unions 036 the status code selects the declared variant, so a 200 body of the 201 shape is refused", async () => {
+  test("bhv unions 036 the response status selects which declared variant decodes a response and a misfit is refused", async () => {
     const { api: mockApi, close } = await createMockServer(
       200,
       "application/json",
@@ -456,7 +456,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv misc 079 each success status decodes as the body type the status declares", async () => {
+  test("bhv misc 079 operations declaring different body types per success status decode each by its own status", async () => {
     const { api: okApi, close: closeOk } = await createMockServer(
       200,
       "application/json",
@@ -483,7 +483,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv misc 080 a 200 body that only fits the 201 schema is refused", async () => {
+  test("bhv misc 080 a response body is decoded with the schema of its own status code so other bodies are refused", async () => {
     const { api: mockApi, close } = await createMockServer(
       200,
       "application/json",
@@ -496,7 +496,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv operations 120 reserveStock decodes a 201 body as the new receipt", async () => {
+  test("bhv operations 120 reserve Stock decodes a 201 body as the new receipt", async () => {
     const { api: mockApi, close } = await createMockServer(
       201,
       "application/json",
@@ -511,7 +511,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv operations 123 getDefaults fills the schema defaults for absent fields and keeps an explicit null", async () => {
+  test("bhv operations 123 test get defaults applies the schema defaults to missing fields", async () => {
     const body = '{"label":null,"retries":7}';
     const { api: mockApi, close } = await createMockServer(
       200,
@@ -530,7 +530,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv misc 215 getDefaults fills every default when the body is an empty object", async () => {
+  test("bhv misc 215 an input object with no fields is filled with every declared default value", async () => {
     const { api: mockApi, close } = await createMockServer(
       200,
       "application/json",
@@ -546,7 +546,7 @@ describe("StoreApi response shapes", () => {
     }
   });
 
-  test("bhv operations 098 createAccount sends the writeOnly password and decodes the readOnly id", async () => {
+  test("bhv operations 098 create Account sends the write Only password and decodes the read Only id", async () => {
     let sentBody = "";
     const server = http.createServer((req, res) => {
       const chunks: Buffer[] = [];
@@ -609,7 +609,7 @@ describe("StoreApi content-encoded query parameters", () => {
     }
   }
 
-  test("bhv misc 211 a date-time inside the JSON q parameter keeps its wire date-time form", async () => {
+  test("bhv misc 211 a date time inside a JSON query parameter keeps its wire date time form", async () => {
     const url = await captureSearch(
       new PhotoMetadata({ takenAt: new Date("2024-01-02T03:04:05Z") }),
     );
@@ -619,7 +619,7 @@ describe("StoreApi content-encoded query parameters", () => {
     );
   });
 
-  test("bhv operations 097 searchStore sends q as the ObjectSerializer JSON, unescaped and percent-encoded", async () => {
+  test("bhv operations 097 content json query param is the object serializer output", async () => {
     const url = await captureSearch(
       new PhotoMetadata({ caption: "a/b<\u00e9" }),
     );
@@ -627,7 +627,7 @@ describe("StoreApi content-encoded query parameters", () => {
     expect(url).toContain("q=%7B%22caption%22%3A%22a%2Fb%3C%C3%A9%22");
   });
 
-  test("bhv serialization 008 a content-typed query parameter is JSON-encoded once, not twice", async () => {
+  test("bhv serialization 008 a content typed parameter is JSON encoded once then encoded by its location only as needed", async () => {
     const url = await captureSearch(new PhotoMetadata({ caption: "a%b" }));
 
     expect(url).toContain("a%25b");
@@ -665,7 +665,7 @@ describe("StoreApi content-encoded query parameters", () => {
     }
   }
 
-  test("bhv operations 155 searchStore sends its query parameters in the declared order", async () => {
+  test("bhv operations 155 an operation sends its query parameters in the order the specification declares them", async () => {
     const url = await captureRequest((s) =>
       s.searchStore({
         q: new PhotoMetadata({
@@ -682,7 +682,7 @@ describe("StoreApi content-encoded query parameters", () => {
     ]);
   });
 
-  test("bhv langnode 016 searchStore expands a Set parameter like an array", async () => {
+  test("bhv langnode 016 a set parameter is expanded like an array in a query", async () => {
     const url = await captureRequest((s) =>
       s.searchStore({ labels: new Set(["red", "blue"]) }),
     );
@@ -692,7 +692,7 @@ describe("StoreApi content-encoded query parameters", () => {
     ).toEqual(["blue", "red"]);
   });
 
-  test("bhv misc 241 searchStore sends every listed time percent-encoded", async () => {
+  test("bhv misc 241 a time of day in a query keeps non zero milliseconds and drops finer precision", async () => {
     for (const [time, expected] of [
       ["10:30:00.123456789", "at=10%3A30%3A00.123"],
       ["10:30:00", "at=10%3A30%3A00"],
@@ -706,7 +706,7 @@ describe("StoreApi content-encoded query parameters", () => {
     }
   });
 
-  test("bhv operations 139 searchStore keeps the fractional seconds of a time parameter when non-zero", async () => {
+  test("bhv operations 139 a time query parameter keeps its fractional seconds when non zero", async () => {
     const url = await captureRequest((s) =>
       s.searchStore({ at: Temporal.PlainTime.from("10:30:00.25") }),
     );
@@ -714,7 +714,7 @@ describe("StoreApi content-encoded query parameters", () => {
     expect(url).toContain("at=10%3A30%3A00.250");
   });
 
-  test("bhv misc 214 an unserializable query content value raises SerializationError before any request is sent", async () => {
+  test("bhv misc 214 an unserializable query content value raises a serialization error before any request", async () => {
     hits = 0;
     const call = captureRequest((s) =>
       s.searchStore({
@@ -730,7 +730,7 @@ describe("StoreApi content-encoded query parameters", () => {
     expect(hits).toBe(0);
   });
 
-  test("bhv operations 128 searchStore with an unserializable content query raises SerializationError and sends no request", async () => {
+  test("bhv operations 128 a content query parameter that cannot be serialized raises a serialization error sending nothing", async () => {
     hits = 0;
     const call = captureRequest((s) =>
       s.searchStore({
@@ -744,7 +744,7 @@ describe("StoreApi content-encoded query parameters", () => {
     expect(hits).toBe(0);
   });
 
-  test("bhv operations 124 getOrderByTrackingId puts the lowercase uuid in the path", async () => {
+  test("bhv operations 124 test get order by tracking id puts the lowercase uuid in the path", async () => {
     const url = await captureRequest((s) =>
       s.getOrderByTrackingId(uuid("E621E1F8-C36C-495A-93FC-0C247A3E6E5F")),
     );
@@ -754,7 +754,7 @@ describe("StoreApi content-encoded query parameters", () => {
     );
   });
 
-  test("bhv operations 111 getOrderByTrackingId rejects a malformed uuid before sending a request", async () => {
+  test("bhv operations 111 get Order By Tracking Id rejects a malformed uuid before sending a request", async () => {
     hits = 0;
     const call = captureRequest((s) =>
       s.getOrderByTrackingId("not-a-uuid" as UUID),
@@ -768,7 +768,7 @@ describe("StoreApi content-encoded query parameters", () => {
     expect(hits).toBe(0);
   });
 
-  test("bhv operations 121 searchStore sends the content header X-Filter as the ObjectSerializer JSON", async () => {
+  test("bhv operations 121 search Store sends the content header X Filter as the Object Serializer JSON", async () => {
     let capturedHeader: string | string[] | undefined;
     const server = http.createServer((req, res) => {
       capturedHeader = req.headers["x-filter"];
@@ -793,7 +793,7 @@ describe("StoreApi content-encoded query parameters", () => {
     expect(capturedHeader).toBe('{"colour":"red","size":"a b"}');
   });
 
-  test("bhv serialization 093 searchStore sends a date-time inside q in the canonical +00:00 form", async () => {
+  test("bhv serialization 093 a date time is written as ISO 8601 with a numeric UTC offset never Z", async () => {
     const url = await captureSearch(
       new PhotoMetadata({ takenAt: new Date("2024-01-02T03:04:05Z") }),
     );
@@ -807,7 +807,7 @@ describe("StoreApi content-encoded query parameters", () => {
 });
 
 describe("StoreApi named-enum parameters", () => {
-  test("bhv operations 122 getBySwatch sends the enum wire values in the path, query and header", async () => {
+  test("bhv operations 122 test get by swatch sends the enum wire value in path query and header", async () => {
     // getBySwatch takes a $ref enum as a required path parameter, an optional
     // query parameter and an optional header; each must reach the wire as the
     // enum's value ('red'), never the language's enum member name.
@@ -846,7 +846,7 @@ describe("StoreApi named-enum parameters", () => {
     }
   });
 
-  test("bhv operations 107 getBySwatch omits the optional query parameter and header when they are not set", async () => {
+  test("bhv operations 107 get By Swatch omits the optional query parameter and header when they are not set", async () => {
     let capturedUrl: string | undefined;
     let capturedHeader: string | string[] | undefined;
     const server = http.createServer((req, res) => {
@@ -878,7 +878,7 @@ describe("StoreApi named-enum parameters", () => {
 });
 
 describe("StoreApi error dispatch through the typed status routes", () => {
-  test("bhv operations 110 getOrderById picks the status-specific error for every listed status", async () => {
+  test("bhv operations 110 get Order By Id picks the status specific error class for each typed status route", async () => {
     for (const [status, expected] of [
       [400, BadRequestError],
       [401, UnauthorizedError],
@@ -906,7 +906,7 @@ describe("StoreApi error dispatch through the typed status routes", () => {
 });
 
 describe("StoreApi", () => {
-  test("bhv operations 106 get order not found", async () => {
+  test("bhv operations 106 getting an order that is not found raises the not found error", async () => {
     const { api: mockApi, close } = await createMockServer(
       404,
       "application/json",
@@ -921,7 +921,7 @@ describe("StoreApi", () => {
     }
   });
 
-  test("bhv operations 118 place order server error", async () => {
+  test("bhv operations 118 placing an order that fails with a server error raises the server error", async () => {
     const { api: mockApi, close } = await createMockServer(
       500,
       "application/json",
@@ -944,7 +944,7 @@ describe("StoreApi", () => {
     }
   });
 
-  test("bhv operations 100 delete order not found", async () => {
+  test("bhv operations 100 deleting an order that is not found raises the not found error", async () => {
     const { api: mockApi, close } = await createMockServer(
       404,
       "application/json",
@@ -991,7 +991,7 @@ describe("StoreApi operation without parameters or security", () => {
 });
 
 describe("StoreApi misc behaviours", () => {
-  test("bhv misc 011 an operation with no parameters accepts the call settings", async () => {
+  test("bhv misc 011 an options object for an operation with no parameters accepts timeout headers and retries", async () => {
     const result = await api.getInventory({
       timeout: 5000,
       maxRetries: 0,
@@ -1048,7 +1048,7 @@ describe("StoreApi misc behaviours", () => {
       recorded.length = 0;
     });
 
-    test("bhv servers 031 getMemo is sent to the server chosen from its path item servers", async () => {
+    test("bhv servers 031 an operation under a path item with its own servers is sent to a server chosen from them", async () => {
       await recordingApi.getMemo("m1", new GetMemoServerMemos());
 
       expect(recorded).toHaveLength(1);
@@ -1059,7 +1059,7 @@ describe("StoreApi misc behaviours", () => {
       ).toBe(true);
     });
 
-    test("bhv operations 166 a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method", async () => {
+    test("bhv operations 166 a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method", async () => {
       await recordingApi.patchMemo("m1", { memoId: "m1" });
       await recordingApi.headMemo("m1");
       await recordingApi.optionsMemo("m1");

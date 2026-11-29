@@ -183,7 +183,7 @@ class TestDefaultApiClientUnit:
     def teardown_class(cls) -> None:
         cls.server.shutdown()
 
-    def test_bhv_misc_032_the_raw_response_exposes_status_body_and_headers_under_public_names(
+    def test_bhv_misc_032_the_raw_http_response_exposes_its_status_code_body_and_headers_under_public_names(
         self,
     ) -> None:
         from petstore_client.api_http_response import ApiHttpResponse
@@ -196,7 +196,7 @@ class TestDefaultApiClientUnit:
         assert response.headers["x-test-header"] == "test-value"
         assert "method" in json.loads(response.body)
 
-    def test_bhv_misc_037_an_undecoded_body_keeps_its_content_length_header(
+    def test_bhv_misc_037_a_response_body_that_is_not_decoded_keeps_its_content_length_header(
         self,
     ) -> None:
         response = DefaultApiClient().send_request(
@@ -204,7 +204,7 @@ class TestDefaultApiClientUnit:
         )
         assert response.headers["content-length"] == "0"
 
-    def test_bhv_misc_039_a_well_formed_gzip_stream_with_empty_or_zero_content_is_returned_as_that_content(
+    def test_bhv_misc_039_a_well_formed_gzip_or_deflate_stream_of_empty_or_zero_content_is_returned_as_that_content(
         self,
     ) -> None:
         client = DefaultApiClient()
@@ -226,7 +226,7 @@ class TestDefaultApiClientUnit:
         assert response.headers
         assert all(name == name.lower() for name in response.headers)
 
-    def test_bhv_misc_041_a_request_with_a_non_standard_method_is_sent_with_its_body_intact(
+    def test_bhv_misc_041_a_request_with_an_http_method_outside_the_standard_set_is_sent_with_its_body_intact(
         self,
     ) -> None:
         response = DefaultApiClient().send_request(
@@ -239,7 +239,7 @@ class TestDefaultApiClientUnit:
         assert body["method"] == "PROPFIND"
         assert body["body"] == '{"key":"value"}'
 
-    def test_bhv_misc_048_an_undeclared_success_status_decodes_as_the_union_return_type(
+    def test_bhv_misc_048_a_success_status_no_declared_response_names_decodes_as_the_operations_union_return_type(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         import asyncio
@@ -284,7 +284,7 @@ class TestDefaultApiClientUnit:
         assert isinstance(result.actual_instance, LocalSolid)
         assert result.actual_instance.mass_kg == 2.5
 
-    def test_bhv_misc_050_per_call_headers_override_and_an_unset_option_falls_through(
+    def test_bhv_misc_050_per_call_options_override_the_options_object_and_unset_ones_fall_through_to_its_value(
         self,
     ) -> None:
         import asyncio
@@ -336,16 +336,16 @@ class TestDefaultApiClientUnit:
         assert body["method"] == "POST"
         assert "key" in body["body"]
 
-    def test_bhv_transport_051_response_headers_are_returned_with_the_response(
-        self,
-    ) -> None:
+    def test_bhv_transport_051_returns_response_headers(self) -> None:
         client = DefaultApiClient()
         response = client.send_request("GET", f"{self.base_url}/echo", {}, None)
         lower_headers = {k.lower(): v for k, v in response.headers.items()}
         assert "x-test-header" in lower_headers
         assert lower_headers["x-test-header"] == "test-value"
 
-    def test_bhv_transport_034_malformed_gzip_body_raises_api_exception(self) -> None:
+    def test_bhv_transport_034_decompresses_a_valid_gzip_encoded_response_body(
+        self,
+    ) -> None:
         """decompression-error-not-wrapped: a body that advertises
         Content-Encoding: gzip but is not valid gzip must surface as the
         SDK's ApiException carrying the response's real status, not a
@@ -360,7 +360,9 @@ class TestDefaultApiClientUnit:
         assert exc_info.value.status_code == 200
         assert "decompress" in str(exc_info.value.message or "").lower()
 
-    def test_bhv_errors_042_unknown_content_encoding_raises_api_exception(self) -> None:
+    def test_bhv_errors_042_surfaces_api_error_for_an_unsupported_content_encoding(
+        self,
+    ) -> None:
         """An unrecognised Content-Encoding the client cannot decode must
         surface as the SDK's ApiException carrying the response's real status,
         not a NetworkException and not the body handed back still encoded."""
@@ -382,7 +384,7 @@ class TestDefaultApiClientUnit:
         assert response.status_code == 200
         assert response.body == ""
 
-    def test_bhv_transport_027_a_decoded_body_drops_content_encoding_and_content_length(
+    def test_bhv_transport_027_a_decoded_body_drops_the_content_encoding_and_content_length_headers(
         self,
     ) -> None:
         """D92: the returned headers describe the body the caller receives."""
@@ -393,7 +395,7 @@ class TestDefaultApiClientUnit:
         assert "content-length" not in response.headers
         assert response.headers["x-test-header"] == "kept"
 
-    def test_bhv_transport_801_a_registered_decoder_is_advertised_and_decodes_its_encoding(
+    def test_bhv_transport_801_a_registered_decoder_is_advertised_in_accept_encoding_after_the_built_in_codecs_and_decodes_it(
         self,
     ) -> None:
         options = (
@@ -410,7 +412,9 @@ class TestDefaultApiClientUnit:
         assert response.headers["x-seen-accept-encoding"].endswith(", x-reverse")
         assert "content-encoding" not in response.headers
 
-    def test_bhv_transport_052_an_undecoded_empty_body_keeps_its_headers(self) -> None:
+    def test_bhv_transport_052_sends_an_empty_user_agent_header_when_the_option_is_the_empty_string(
+        self,
+    ) -> None:
         client = DefaultApiClient()
         response = client.send_request("GET", f"{self.base_url}/empty-gzip", {}, None)
         assert response.headers["content-encoding"] == "gzip"
@@ -421,16 +425,14 @@ class TestDefaultApiClientUnit:
         assert response.status_code == 404
         assert response.body == "not found"
 
-    def test_bhv_transport_055_a_put_request_is_sent_with_the_put_method(self) -> None:
+    def test_bhv_transport_055_sends_put_request(self) -> None:
         client = DefaultApiClient()
         response = client.send_request("PUT", f"{self.base_url}/echo", {}, "update")
         assert response.status_code == 200
         body = json.loads(response.body)
         assert body["method"] == "PUT"
 
-    def test_bhv_transport_053_a_delete_request_is_sent_with_the_delete_method(
-        self,
-    ) -> None:
+    def test_bhv_transport_053_sends_delete_request(self) -> None:
         client = DefaultApiClient()
         response = client.send_request("DELETE", f"{self.base_url}/echo", {}, None)
         assert response.status_code == 200
@@ -455,9 +457,7 @@ class TestDefaultApiClientUnit:
         assert body["headers"].get("user-agent") is not None
         assert len(body["headers"].get("user-agent", "")) > 0
 
-    def test_bhv_transport_043_a_request_id_is_injected_into_the_request_headers(
-        self,
-    ) -> None:
+    def test_bhv_transport_043_injects_request_id(self) -> None:
         transport = TransportOptions.builder().inject_request_id(True).build()
         client = DefaultApiClient(transport)
         response = client.send_request("GET", f"{self.base_url}/echo", {}, None)
@@ -577,7 +577,7 @@ class TestDefaultApiClientUnit:
             ("multipart/bad\r\nX: y", "multipart/form-data"),
         ],
     )
-    def test_bhv_misc_100_multipart_content_type_carries_the_declared_subtype(
+    def test_bhv_misc_100_a_multipart_request_keeps_its_declared_subtype_with_a_boundary_or_falls_back_to_form_data(
         self, declared: Any, expected: str
     ) -> None:
         request_headers = {} if declared is None else {"Content-Type": declared}
@@ -588,7 +588,7 @@ class TestDefaultApiClientUnit:
         sent = json.loads(response.body)["headers"]["content-type"]
         assert sent.startswith(f"{expected}; boundary=")
 
-    def test_bhv_transport_001_proxy_url_with_userinfo_routes_through_the_proxy(
+    def test_bhv_transport_001_proxy_url_with_embedded_basic_auth_credentials_routes_through_proxy(
         self,
     ) -> None:
         import base64
@@ -610,9 +610,7 @@ class TestDefaultApiClientUnit:
         expected = "Basic " + base64.b64encode(b"user:pass").decode("ascii")
         assert body["headers"].get("proxy-authorization") == expected
 
-    def test_bhv_transport_008_generates_a_unique_x_request_id_per_request(
-        self,
-    ) -> None:
+    def test_bhv_transport_008_generates_unique_x_request_id_per_request(self) -> None:
         transport = TransportOptions.builder().inject_request_id(True).build()
         client = DefaultApiClient(transport)
         first = json.loads(
@@ -623,9 +621,7 @@ class TestDefaultApiClientUnit:
         )
         assert first["headers"]["x-request-id"] != second["headers"]["x-request-id"]
 
-    def test_bhv_transport_011_includes_the_transport_level_default_headers(
-        self,
-    ) -> None:
+    def test_bhv_transport_011_includes_transport_level_default_headers(self) -> None:
         transport = (
             TransportOptions.builder().default_header("X-Transport-Level", "on").build()
         )
@@ -635,7 +631,9 @@ class TestDefaultApiClientUnit:
         body = json.loads(response.body)
         assert body["headers"].get("x-transport-level") == "on"
 
-    def test_bhv_transport_014_injects_an_x_request_id_in_uuid_format(self) -> None:
+    def test_bhv_transport_014_injects_x_request_id_header_with_uuid_format(
+        self,
+    ) -> None:
         import uuid
 
         transport = TransportOptions.builder().inject_request_id(True).build()
@@ -645,7 +643,7 @@ class TestDefaultApiClientUnit:
         assert str(uuid.UUID(request_id)) == request_id
         assert uuid.UUID(request_id).version == 4
 
-    def test_bhv_transport_089_a_content_encoding_that_does_not_match_the_body_raises_the_api_error(
+    def test_bhv_transport_089_a_response_whose_content_encoding_does_not_match_its_body_raises_the_api_error_not_a_crash(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -655,7 +653,7 @@ class TestDefaultApiClientUnit:
             client.send_request("GET", f"{self.base_url}/bad-gzip", {}, None)
         assert type(excinfo.value) is ApiException
 
-    def test_bhv_transport_030_content_encoding_gzip_lie_with_plaintext_body_surfaces_api_exception(
+    def test_bhv_transport_030_a_gzip_content_encoding_over_a_plaintext_body_surfaces_an_api_error(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -674,7 +672,7 @@ class TestDefaultApiClientUnit:
         body = json.loads(response.body)
         assert body["headers"].get("accept-encoding") == "identity"
 
-    def test_bhv_transport_046_leaves_proxy_authorization_off_when_no_proxy_is_configured(
+    def test_bhv_transport_046_leaves_proxy_auth_header_null_when_no_proxy_configured(
         self,
     ) -> None:
         client = DefaultApiClient()
@@ -682,7 +680,7 @@ class TestDefaultApiClientUnit:
         body = json.loads(response.body)
         assert "proxy-authorization" not in body["headers"]
 
-    def test_bhv_misc_273_the_request_id_is_a_uuid_v4_when_enabled_and_omitted_when_disabled(
+    def test_bhv_misc_273_the_request_id_header_carries_a_uuid_v4_when_enabled_and_is_omitted_when_disabled(
         self,
     ) -> None:
         import uuid
@@ -703,7 +701,7 @@ class TestDefaultApiClientUnit:
         )
         assert "x-request-id" not in body["headers"]
 
-    def test_bhv_misc_299_a_caller_header_overrides_the_transport_default_of_the_same_role(
+    def test_bhv_misc_299_a_header_set_by_the_caller_is_sent_with_its_own_value_overriding_the_transport_default(
         self,
     ) -> None:
         client = DefaultApiClient(TransportOptions.builder().build())
@@ -733,7 +731,7 @@ class TestDefaultApiClientUnit:
         with pytest.raises(RuntimeError, match="cancelled"):
             client.send_request("GET", "https://example.com/x", {}, None, handle=handle)
 
-    def test_bhv_transport_085_a_timeout_raises_the_network_timeout_while_an_unfired_handle_is_held(
+    def test_bhv_transport_085_a_timeout_still_raises_the_network_timeout_error_when_an_unused_cancellation_token_is_supplied(
         self,
     ) -> None:
         import urllib3
@@ -756,7 +754,9 @@ class TestDefaultApiClientUnit:
             client.send_request("GET", "https://example.com/x", {}, None, handle=handle)
         assert not handle.cancelled
 
-    def test_bhv_transport_090_repeated_response_headers_keep_every_value(self) -> None:
+    def test_bhv_transport_090_response_headers_repeated_on_the_wire_are_returned_with_every_value_present(
+        self,
+    ) -> None:
         from urllib3._collections import HTTPHeaderDict
 
         class _Pool:
@@ -777,7 +777,7 @@ class TestDefaultApiClientUnit:
 class TestCharsetDecoding:
     """Verify response body decoding honors the Content-Type charset."""
 
-    def test_bhv_serialization_119_the_declared_charset_is_used_and_an_unknown_one_falls_back_to_utf8(
+    def test_bhv_serialization_119_a_response_body_decodes_with_its_declared_charset_falling_back_to_utf_8(
         self,
     ) -> None:
         assert (
@@ -794,7 +794,7 @@ class TestCharsetDecoding:
         )
         assert _decode_with_charset(b"\x00h\x00i", "text/plain; charset=utf-16") == "hi"
 
-    def test_bhv_misc_095_invalid_bytes_in_the_declared_charset_decode_as_replacement_characters(
+    def test_bhv_misc_095_a_response_body_with_bytes_invalid_in_its_charset_decodes_each_bad_byte_to_u_fffd(
         self,
     ) -> None:
         assert (
@@ -810,7 +810,7 @@ class TestCharsetDecoding:
         assert _charset_from_content_type("") is None
         assert _charset_from_content_type('text/plain; charset="utf-8"') == "utf-8"
 
-    def test_bhv_serialization_055_charset_name_ignores_case_and_spacing_and_never_matches_a_suffix(
+    def test_bhv_serialization_055_the_charset_in_a_response_content_type_is_honoured_matched_by_parameter_name_only(
         self,
     ) -> None:
         assert (
@@ -821,28 +821,34 @@ class TestCharsetDecoding:
         assert _charset_from_content_type("text/plain; xcharset=ISO-8859-1") is None
         assert _charset_from_content_type("text/plain; foo.charset=ISO-8859-1") is None
 
-    def test_bhv_serializationwire_032_decodes_iso_8859_1_response(self) -> None:
+    def test_bhv_serializationwire_032_decodes_iso_8859_1_body_to_utf_8_when_charset_declared(
+        self,
+    ) -> None:
         decoded = _decode_with_charset(b"\xe9", "text/plain; charset=ISO-8859-1")
         assert decoded == "é"
 
-    def test_bhv_serializationwire_034_defaults_to_utf8_when_no_charset(self) -> None:
+    def test_bhv_serializationwire_034_defaults_to_utf_8_when_no_charset_is_declared(
+        self,
+    ) -> None:
         decoded = _decode_with_charset("é".encode("utf-8"), "text/plain")
         assert decoded == "é"
 
-    def test_bhv_serializationwire_035_unknown_charset_falls_back_to_utf8(self) -> None:
+    def test_bhv_serializationwire_035_falls_back_to_utf8_when_charset_is_unknown(
+        self,
+    ) -> None:
         decoded = _decode_with_charset(
             "é".encode("utf-8"), "text/plain; charset=not-a-real-charset"
         )
         assert decoded == "é"
 
-    def test_bhv_serializationwire_030_decodes_a_big_endian_bom_utf16_body_as_big_endian(
+    def test_bhv_serializationwire_030_decodes_a_big_endian_bom_utf_16_body_as_big_endian(
         self,
     ) -> None:
         big_endian_bom = b"\xfe\xff\x00L\x00o\x00g"
         decoded = _decode_with_charset(big_endian_bom, "text/plain; charset=utf-16")
         assert decoded == "Log"
 
-    def test_bhv_serializationwire_031_decodes_bomless_utf16_body_as_big_endian(
+    def test_bhv_serializationwire_031_decodes_bom_less_utf_16_body_as_big_endian(
         self,
     ) -> None:
         # "Log" encoded as UTF-16 big-endian WITHOUT a BOM. RFC 2781 says a
@@ -855,7 +861,9 @@ class TestCharsetDecoding:
         # which proves the big-endian choice is the one being applied.
         assert big_endian.decode("utf-16-le") != "Log"
 
-    def test_bhv_serializationwire_054_utf16_honors_little_endian_bom(self) -> None:
+    def test_bhv_serializationwire_054_decodes_a_little_endian_bom_utf_16_body_as_little_endian(
+        self,
+    ) -> None:
         # When a little-endian BOM (FF FE) is present it must still be honored
         # and stripped, so BOM-driven detection is not broken by the no-BOM
         # big-endian default.
@@ -892,26 +900,32 @@ class TestCharsetDecoding:
 class TestMultipartFilenameSanitization:
     """Sanitize multipart filenames against CRLF injection and non-ASCII drift."""
 
-    def test_bhv_serializationwire_043_rejects_crlf_in_filename(self) -> None:
+    def test_bhv_serializationwire_043_multipart_filename_crlf_rejected(self) -> None:
         with pytest.raises(ValueError):
             _sanitize_multipart_filename("a\r\nX-Injected: yes")
 
-    def test_bhv_serializationwire_050_rejects_nul_in_filename(self) -> None:
+    def test_bhv_serializationwire_050_rejects_multipart_filename_containing_nul(
+        self,
+    ) -> None:
         with pytest.raises(ValueError):
             _sanitize_multipart_filename("a\x00b.txt")
 
-    def test_bhv_serializationwire_042_escapes_quote_and_backslash(self) -> None:
+    def test_bhv_serializationwire_042_multipart_filename_backslash_escapes_quotes(
+        self,
+    ) -> None:
         ascii_fallback, rfc5987 = _sanitize_multipart_filename('a"b\\c.txt')
         assert ascii_fallback == 'a\\"b\\\\c.txt'
         assert rfc5987 is None
 
-    def test_bhv_serializationwire_044_rfc5987_for_non_ascii(self) -> None:
+    def test_bhv_serializationwire_044_multipart_filename_non_ascii_emits_rfc_5987(
+        self,
+    ) -> None:
         ascii_fallback, rfc5987 = _sanitize_multipart_filename("日本.pdf")
         assert rfc5987 == "UTF-8''%E6%97%A5%E6%9C%AC.pdf"
         # ASCII fallback must still be present and quote-safe
         assert '"' not in ascii_fallback or '\\"' in ascii_fallback
 
-    def test_bhv_serializationwire_028_non_ascii_name_gets_one_underscore_per_code_point(
+    def test_bhv_serializationwire_028_a_non_bmp_character_in_a_multipart_filename_becomes_one_underscore(
         self,
     ) -> None:
         ascii_fallback, rfc5987 = _sanitize_multipart_filename("résumé*(1).pdf")
@@ -923,7 +937,7 @@ class TestMultipartFilenameSanitization:
         assert ascii_fallback == "_.png"
         assert rfc5987 == "UTF-8''%F0%9F%98%80.png"
 
-    def test_bhv_misc_096_a_text_part_carries_only_its_content_disposition(
+    def test_bhv_misc_096_a_multipart_part_has_no_content_transfer_encoding_and_a_text_part_only_its_disposition(
         self,
     ) -> None:
         body = DefaultApiClient()._build_multipart_body({"title": "hello"}, "boundary")
@@ -933,7 +947,9 @@ class TestMultipartFilenameSanitization:
         )
         assert b"Content-Transfer-Encoding" not in body
 
-    def test_bhv_misc_097_each_array_element_is_its_own_part_in_order(self) -> None:
+    def test_bhv_misc_097_each_element_of_a_multipart_array_field_is_sent_as_its_own_part_in_order(
+        self,
+    ) -> None:
         body = DefaultApiClient()._build_multipart_body(
             {"tags": ["a", "b"], "name": "x"}, "boundary"
         )
@@ -941,7 +957,7 @@ class TestMultipartFilenameSanitization:
         assert body.index(b"\r\n\r\na\r\n") < body.index(b"\r\n\r\nb\r\n")
         assert body.count(b'name="name"') == 1
 
-    def test_bhv_misc_098_a_caller_supplied_stream_is_read_and_never_closed_by_the_sdk(
+    def test_bhv_misc_098_a_caller_stream_used_as_a_multipart_part_is_read_into_the_body_and_never_closed_by_the_sdk(
         self,
     ) -> None:
         import io
@@ -951,7 +967,7 @@ class TestMultipartFilenameSanitization:
         DefaultApiClient()._build_multipart_body({"upload": stream}, "boundary")
         assert not stream.closed
 
-    def test_bhv_serialization_057_multipart_body_rejects_filename_injection(
+    def test_bhv_serialization_057_a_multipart_field_or_file_name_with_a_nul_byte_or_line_break_is_refused_before_sending(
         self,
     ) -> None:
         import io
@@ -962,7 +978,7 @@ class TestMultipartFilenameSanitization:
         with pytest.raises(ValueError):
             client._build_multipart_body({"upload": file_like}, "boundary")
 
-    def test_bhv_serializationwire_061_multipart_body_escapes_quote_in_filename(
+    def test_bhv_serializationwire_061_a_multipart_filename_with_an_embedded_quote_is_backslash_escaped(
         self,
     ) -> None:
         import io
@@ -973,7 +989,7 @@ class TestMultipartFilenameSanitization:
         body = client._build_multipart_body({"upload": file_like}, "boundary")
         assert b'filename="a\\"b.txt"' in body
 
-    def test_bhv_serializationwire_041_multipart_body_uses_rfc5987_for_non_ascii_filename(
+    def test_bhv_serializationwire_041_multipart_filename_ascii_only_omits_filename_star(
         self,
     ) -> None:
         import io
@@ -984,7 +1000,7 @@ class TestMultipartFilenameSanitization:
         body = client._build_multipart_body({"upload": file_like}, "boundary")
         assert b"filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf" in body
 
-    def test_bhv_transport_061_multipart_body_leaves_a_caller_supplied_handle_open(
+    def test_bhv_transport_061_a_caller_supplied_stream_is_left_open_after_the_request_body_is_sent(
         self,
     ) -> None:
         import io
@@ -1000,7 +1016,7 @@ class TestMultipartFilenameSanitization:
         assert not bare.closed
         assert not named.closed
 
-    def test_bhv_misc_099_a_non_ascii_filename_has_one_fallback_and_an_extended_form(
+    def test_bhv_misc_099_every_multipart_filename_becomes_one_canonical_content_disposition(
         self,
     ) -> None:
         import io
@@ -1013,7 +1029,7 @@ class TestMultipartFilenameSanitization:
         assert body.count(b"filename=") == 1
         assert b"filename*=UTF-8''r%C3%A9sum%C3%A9.pdf" in body
 
-    def test_bhv_misc_101_a_multipart_source_that_cannot_be_read_fails_the_call(
+    def test_bhv_misc_101_a_body_or_multipart_file_that_can_no_longer_be_read_fails_the_call_not_sending_empty(
         self,
     ) -> None:
         class UnreadableSource:
@@ -1027,7 +1043,7 @@ class TestMultipartFilenameSanitization:
                 {"upload": UnreadableSource()}, "boundary"
             )
 
-    def test_bhv_serialization_124_a_non_ascii_filename_has_an_ascii_fallback_and_an_rfc5987_form(
+    def test_bhv_serialization_124_a_non_ascii_multipart_filename_is_sent_with_an_ascii_fallback_and_an_rfc_5987_encoded_form(
         self,
     ) -> None:
         ascii_fallback, rfc5987 = _sanitize_multipart_filename("日本.pdf")
@@ -1046,12 +1062,12 @@ class TestMultipartFieldNameUtf8:
     the name intact.
     """
 
-    def test_bhv_serialization_056_field_name_helper_escapes_quote_and_backslash(
+    def test_bhv_serialization_056_quotes_and_backslashes_in_multipart_names_are_escaped_so_the_part_header_stays_well_formed(
         self,
     ) -> None:
         assert _sanitize_multipart_field_name('a"b\\c') == 'a\\"b\\\\c'
 
-    def test_bhv_serialization_123_field_name_helper_rejects_cr_lf_and_nul_and_escapes_a_quote(
+    def test_bhv_serialization_123_a_multipart_name_with_a_carriage_return_line_feed_or_nul_is_refused_and_a_quote_is_escaped(
         self,
     ) -> None:
         for unsafe in ("a\x00b", "a\rb", "a\nb"):
@@ -1059,7 +1075,7 @@ class TestMultipartFieldNameUtf8:
                 _sanitize_multipart_field_name(unsafe)
         assert _sanitize_multipart_field_name('a"b') == 'a\\"b'
 
-    def test_bhv_serializationwire_046_multipart_body_preserves_non_ascii_field_name_as_utf8(
+    def test_bhv_serializationwire_046_multipart_non_ascii_field_name_preserved_as_utf8(
         self,
     ) -> None:
         client = DefaultApiClient()
@@ -1076,27 +1092,29 @@ class TestMultipartFieldNameUtf8:
 class TestMultipartContentType:
     """Per-part Content-Type comes from the filename extension."""
 
-    def test_bhv_serializationwire_037_guess_content_type_from_extension(self) -> None:
+    def test_bhv_serializationwire_037_multipart_file_part_content_type_follows_the_filename_extension(
+        self,
+    ) -> None:
         assert _guess_content_type("file.png") == "image/png"
 
-    def test_bhv_serializationwire_036_guess_content_type_is_case_insensitive_on_the_extension(
+    def test_bhv_serializationwire_036_is_case_insensitive_on_the_extension(
         self,
     ) -> None:
         assert _guess_content_type("FILE.PNG") == "image/png"
         assert _guess_content_type("Report.PDF") == "application/pdf"
 
-    def test_bhv_serializationwire_040_guess_content_type_unknown_extension_defaults_to_octet_stream(
+    def test_bhv_serializationwire_040_multipart_file_without_extension_defaults_to_octet_stream(
         self,
     ) -> None:
         assert _guess_content_type("blob.zzz") == "application/octet-stream"
 
-    def test_bhv_serialization_058_guess_content_type_no_filename_defaults_to_octet_stream(
+    def test_bhv_serialization_058_a_multipart_part_with_no_filename_is_sent_as_application_octet_stream(
         self,
     ) -> None:
         assert _guess_content_type(None) == "application/octet-stream"
         assert _guess_content_type("") == "application/octet-stream"
 
-    def test_bhv_serializationwire_047_multipart_body_emits_png_content_type_for_png_file(
+    def test_bhv_serializationwire_047_multipart_png_file_gets_image_png_content_type(
         self,
     ) -> None:
         import io
@@ -1107,7 +1125,7 @@ class TestMultipartContentType:
         body = client._build_multipart_body({"upload": file_like}, "boundary")
         assert b"Content-Type: image/png" in body
 
-    def test_bhv_transport_091_a_caller_supplied_upload_stream_is_left_open_after_the_send(
+    def test_bhv_transport_091_the_sdk_leaves_a_caller_supplied_file_or_upload_stream_open_after_sending_the_request(
         self,
     ) -> None:
         import io
@@ -1118,7 +1136,7 @@ class TestMultipartContentType:
         client._build_multipart_body({"upload": file_like}, "boundary")
         assert not file_like.closed
 
-    def test_bhv_serialization_120_an_unknown_extension_gives_a_multipart_file_octet_stream(
+    def test_bhv_serialization_120_a_multipart_file_part_takes_its_content_type_from_its_extension_or_octet_stream_if_unknown(
         self,
     ) -> None:
         import io
@@ -1129,28 +1147,28 @@ class TestMultipartContentType:
         body = client._build_multipart_body({"upload": file_like}, "boundary")
         assert b"Content-Type: application/octet-stream" in body
 
-    def test_bhv_serialization_127_a_primitive_multipart_part_is_plain_text_in_canonical_form(
+    def test_bhv_serialization_127_primitive_multipart_parts_are_sent_as_plain_text_and_only_model_parts_are_sent_as_json(
         self,
     ) -> None:
         client = DefaultApiClient()
         body = client._build_multipart_body({"count": 3}, "boundary")
         assert b"\r\n\r\n3\r\n" in body
 
-    def test_bhv_serialization_126_a_non_ascii_multipart_field_name_is_utf8_in_the_part_header(
+    def test_bhv_serialization_126_a_non_ascii_multipart_field_name_is_preserved_as_utf_8_in_the_part_header(
         self,
     ) -> None:
         client = DefaultApiClient()
         body = client._build_multipart_body({"nom\u00e9": b"x"}, "boundary")
         assert 'name="nom\u00e9"'.encode("utf-8") in body
 
-    def test_bhv_serializationwire_056_multipart_body_uses_octet_stream_for_bytes_without_filename(
+    def test_bhv_serializationwire_056_an_unknown_file_extension_falls_back_to_application_octet_stream(
         self,
     ) -> None:
         client = DefaultApiClient()
         body = client._build_multipart_body({"upload": b"\x00\x01\x02"}, "boundary")
         assert b"Content-Type: application/octet-stream" in body
 
-    def test_bhv_serializationwire_049_multipart_raw_bytes_reuses_field_name_as_filename(
+    def test_bhv_serializationwire_049_multipart_raw_bytes_part_reuses_field_name_as_filename_with_octet_stream(
         self,
     ) -> None:
         # multipart-raw-bytes-part-content-type: a raw-bytes part with no
@@ -1164,7 +1182,7 @@ class TestMultipartContentType:
         assert b'filename="file"' in body
         assert b"Content-Type: application/octet-stream" in body
 
-    def test_bhv_serialization_060_a_model_sent_as_a_multipart_part_declares_application_json(
+    def test_bhv_serialization_060_a_model_sent_as_a_multipart_part_declares_the_application_json_media_type(
         self,
     ) -> None:
         from pydantic import BaseModel
@@ -1181,7 +1199,7 @@ class TestMultipartContentType:
             b"Content-Type: application/json\r\n\r\n"
         ) in body
 
-    def test_bhv_serializationwire_048_multipart_scalar_parts_use_the_wire_text_form(
+    def test_bhv_serializationwire_048_multipart_primitive_parts_are_plain_text_and_only_models_are_json(
         self,
     ) -> None:
         # A boolean companion field is the text `true`/`false`, as in the other
@@ -1197,7 +1215,7 @@ class TestMultipartContentType:
             b"--b--\r\n"
         )
 
-    def test_bhv_serializationwire_045_multipart_model_part_serialized_through_object_serializer(
+    def test_bhv_serializationwire_045_multipart_model_part_uses_wire_property_names_and_date_time_format(
         self,
     ) -> None:
         # cross-cutting parity: a multipart/form-data body whose field is a
@@ -1283,7 +1301,7 @@ class TestMultipartBinaryPreservation:
         with pytest.raises(TypeError):
             client._build_multipart_body({"upload": ("file.bin", "hello")}, "boundary")
 
-    def test_bhv_serialization_059_a_raw_binary_part_is_a_file_part_carrying_exactly_its_bytes(
+    def test_bhv_serialization_059_a_byte_stream_or_raw_binary_value_sent_as_a_multipart_part_is_a_file_part_with_exactly_its_bytes(
         self,
     ) -> None:
         client = DefaultApiClient()
@@ -1298,7 +1316,7 @@ class TestMultipartBinaryPreservation:
             + b"\r\n--boundary--\r\n"
         )
 
-    def test_bhv_serializationwire_038_pdf_extension_sets_application_pdf_content_type(
+    def test_bhv_serializationwire_038_multipart_file_with_pdf_extension_sets_application_pdf_content_type(
         self,
     ) -> None:
         client = DefaultApiClient()
@@ -1309,7 +1327,7 @@ class TestMultipartBinaryPreservation:
         assert b"Content-Type: application/pdf" in body
         assert b"%PDF-1.4" in body
 
-    def test_bhv_serializationwire_039_png_extension_sets_image_png_content_type(
+    def test_bhv_serializationwire_039_multipart_file_with_png_extension_sets_image_png_content_type(
         self,
     ) -> None:
         client = DefaultApiClient()
@@ -1369,7 +1387,9 @@ class TestNoRedirectOnTokenPost:
 
         return _Pool()
 
-    def test_bhv_redirects_021_no_redirect_returns_a_307_as_is(self) -> None:
+    def test_bhv_redirects_021_a_307_is_returned_verbatim_when_redirects_are_turned_off_for_the_call(
+        self,
+    ) -> None:
         transport = TransportOptions.builder().follow_redirects(True).build()
         pool = self._make_pool(
             [
@@ -1390,7 +1410,9 @@ class TestNoRedirectOnTokenPost:
         assert result.headers.get("location") == "https://attacker.example.com/steal"
         assert len(pool.calls) == 1
 
-    def test_bhv_redirects_022_no_redirect_returns_a_308_as_is(self) -> None:
+    def test_bhv_redirects_022_a_308_is_returned_verbatim_when_redirects_are_turned_off_for_the_call(
+        self,
+    ) -> None:
         transport = TransportOptions.builder().follow_redirects(True).build()
         pool = self._make_pool(
             [
@@ -1408,7 +1430,7 @@ class TestNoRedirectOnTokenPost:
         assert result.status_code == 308
         assert len(pool.calls) == 1
 
-    def test_bhv_redirects_015_no_redirect_returns_a_303_as_is(self) -> None:
+    def test_bhv_redirects_015_no_redirect_returns307_response(self) -> None:
         # no_redirect disables redirect following entirely, so even a 303
         # is returned to the caller rather than coerced-to-GET and followed.
         transport = TransportOptions.builder().follow_redirects(True).build()
@@ -1428,7 +1450,9 @@ class TestNoRedirectOnTokenPost:
         assert result.status_code == 303
         assert len(pool.calls) == 1
 
-    def test_bhv_redirects_014_no_redirect_does_not_affect_normal_request(self) -> None:
+    def test_bhv_redirects_014_no_redirect_false_follows_redirects_as_before(
+        self,
+    ) -> None:
         # Without no_redirect, 307 follows normally (replays the body).
         transport = TransportOptions.builder().follow_redirects(True).build()
         pool = self._make_pool(
@@ -1452,7 +1476,9 @@ class TestBodyReplayOnTlsDowngrade:
     body over plaintext. The existing Authorization-strip guard covers the
     credential header path; this guard covers the body itself."""
 
-    def test_bhv_retries_051_status_307_downgrade_with_body_raises(self) -> None:
+    def test_bhv_retries_051_a_request_with_a_body_fails_with_status_307_when_a_redirect_downgrades_https_to_http(
+        self,
+    ) -> None:
         from petstore_client.errors import ApiException
 
         class _Pool:
@@ -1488,7 +1514,7 @@ class TestBodyReplayOnTlsDowngrade:
         # The replay over plaintext must never have happened.
         assert len(pool.calls) == 1
 
-    def test_bhv_transport_064_refused_downgrade_releases_the_redirect_connection(
+    def test_bhv_transport_064_the_intermediate_response_of_a_refused_redirect_is_released(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -1539,7 +1565,9 @@ class TestBodyReplayOnTlsDowngrade:
             )
         assert len(pool.calls) == 1
 
-    def test_bhv_redirects_040_a_303_downgrade_with_body_is_allowed(self) -> None:
+    def test_bhv_redirects_040_a_303_from_https_to_http_is_followed_while_a_301_or_302_that_carries_a_body_is_refused(
+        self,
+    ) -> None:
         # 303 coerces to GET and drops the body, so plaintext replay is
         # not a concern. The Authorization-strip guard still runs.
         class _Pool:
@@ -1566,7 +1594,9 @@ class TestBodyReplayOnTlsDowngrade:
         assert len(pool.calls) == 2
         assert pool.calls[1][0] == "GET"
 
-    def test_bhv_retries_016_http_to_https_upgrade_with_body_is_allowed(self) -> None:
+    def test_bhv_retries_016_a_body_is_replayed_across_an_https_to_https_redirect_because_no_security_is_downgraded(
+        self,
+    ) -> None:
         # Upgrade is not a downgrade; the body must replay normally.
         class _Pool:
             headers = HTTPHeaderDict()
@@ -1593,7 +1623,7 @@ class TestBodyReplayOnTlsDowngrade:
 
 
 class TestRedirectKeepsTheRequestOnTheHop:
-    def test_bhv_redirects_038_a_307_keeps_the_method_body_and_content_type(
+    def test_bhv_redirects_038_a_307_or_308_redirect_keeps_the_method_and_resends_the_original_body_with_its_content_type(
         self,
     ) -> None:
         class _Pool:
@@ -1625,7 +1655,7 @@ class TestRedirectKeepsTheRequestOnTheHop:
         assert body == b'{"a":1}'
         assert headers.get("Content-Type") == "application/json"
 
-    def test_bhv_redirects_039_a_bodyless_request_follows_an_https_to_http_redirect(
+    def test_bhv_redirects_039_a_bodyless_request_is_followed_across_a_redirect_from_https_to_http_since_no_body_is_sent(
         self,
     ) -> None:
         class _Pool:
@@ -1651,7 +1681,7 @@ class TestRedirectKeepsTheRequestOnTheHop:
 
 
 class TestCallerPoolManagerRedirects:
-    def test_bhv_redirects_045_a_pool_manager_that_follows_redirects_is_refused(
+    def test_bhv_redirects_045_a_transport_that_follows_redirects_on_its_own_is_refused_since_the_sdk_manages_redirects(
         self,
     ) -> None:
         pool = urllib3.PoolManager(retries=urllib3.Retry(redirect=5))
@@ -1672,7 +1702,7 @@ class TestContentLengthStrippedOnRedirect:
     GET arrives advertising a Content-Length the server expects but the
     request never sends."""
 
-    def test_bhv_redirects_041_a_303_drops_content_length_when_body_is_dropped(
+    def test_bhv_redirects_041_a_301_302_or_303_that_turns_a_post_into_a_get_sends_no_content_length_or_content_type(
         self,
     ) -> None:
         class _Pool:
@@ -1766,7 +1796,7 @@ class TestContentLengthStrippedOnRedirect:
             f"a demoted GET must not send Content-Length; got {calls[1][2]!r}"
         )
 
-    def test_bhv_redirects_042_a_307_bodyless_post_keeps_the_zero_content_length(
+    def test_bhv_redirects_042_a_307_redirect_of_a_bodyless_post_stays_a_post_and_sends_content_length_zero(
         self,
     ) -> None:
         calls = self._redirect_once(307, "POST")
@@ -1793,7 +1823,7 @@ class TestRedirectRefusals:
             pool_manager=_Pool(),
         )
 
-    def test_bhv_retries_020_a_non_http_target_is_refused_with_the_canonical_message(
+    def test_bhv_retries_020_refuses_to_replay_post_body_when_redirected_from_https_to_http(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -1811,7 +1841,7 @@ class TestRedirectRefusals:
             "x-request-id": "r1",
         }
 
-    def test_bhv_redirects_046_an_exhausted_budget_is_refused_with_the_canonical_message(
+    def test_bhv_redirects_046_a_redirect_chain_past_the_configured_limit_raises_a_too_many_redirects_error_with_the_3xx_status(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -1830,9 +1860,7 @@ class TestRedirectBudgetAndOptOut:
     """A disabled redirect loop returns the 3xx, a spent budget with a Location
     is refused, and a spent budget whose last 3xx has no Location is returned."""
 
-    def test_bhv_redirects_007_returns_the_redirect_response_when_disabled(
-        self,
-    ) -> None:
+    def test_bhv_redirects_007_returns_redirect_response_when_disabled(self) -> None:
         pool = _RedirectPool("https://example.com/dest")
         transport = TransportOptions.builder().follow_redirects(False).build()
         client = DefaultApiClient(transport, pool_manager=pool)
@@ -1840,7 +1868,7 @@ class TestRedirectBudgetAndOptOut:
         assert response.status_code == 302
         assert len(pool.calls) == 1
 
-    def test_bhv_redirects_023_returns_the_last_3xx_without_location_when_budget_is_used_up(
+    def test_bhv_redirects_023_returns_the_last_3xx_without_a_location_when_the_redirect_budget_is_used_up(
         self,
     ) -> None:
         responses = [
@@ -1885,7 +1913,7 @@ class TestRedirectBudgetAndOptOut:
 
 
 class TestRedirectMessagesKeepTheQueryOut:
-    def test_bhv_redirects_019_the_downgrade_refusal_does_not_quote_a_query_parameter_api_key(
+    def test_bhv_redirects_019_redirect_refusal_messages_never_carry_a_query_parameter_credential(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -1937,7 +1965,7 @@ class TestHeaderMergeIsCaseInsensitive:
         self.body = pool.body
         return pool.sent
 
-    def test_bhv_transport_047_a_lower_case_accept_replaces_the_upper_case_one(
+    def test_bhv_transport_047_lets_a_caller_header_replace_a_default_of_another_case(
         self,
     ) -> None:
         sent = self._send(
@@ -1946,7 +1974,7 @@ class TestHeaderMergeIsCaseInsensitive:
         assert [k for k in sent if k.lower() == "accept"] == ["accept"]
         assert sent["accept"] == "application/vnd.x+json"
 
-    def test_bhv_transport_026_a_lower_case_accept_encoding_is_not_duplicated(
+    def test_bhv_transport_026_a_callers_lower_case_accept_encoding_suppresses_the_sdks_own(
         self,
     ) -> None:
         sent = self._send({"accept-encoding": "identity"})
@@ -1954,16 +1982,14 @@ class TestHeaderMergeIsCaseInsensitive:
             "accept-encoding"
         ]
 
-    def test_bhv_operations_163_a_lower_case_content_type_is_dropped_on_a_bodyless_request(
+    def test_bhv_operations_163_a_request_with_no_body_sends_no_content_type_header_whatever_the_default_headers_case(
         self,
     ) -> None:
         sent = self._send({"content-type": "application/json"})
         assert not any(k.lower() == "content-type" for k in sent)
 
     @pytest.mark.parametrize("make", [bytearray, memoryview])
-    def test_bhv_operations_014_a_byte_like_body_is_sent_verbatim(
-        self, make: Any
-    ) -> None:
+    def test_bhv_operations_014_passes_binary_body_as_is(self, make: Any) -> None:
         sent = self._send({"Content-Type": "image/png"}, make(b"\x89PNG"), "PUT")
         assert self.body == b"\x89PNG"
         assert sent["Content-Type"] == "image/png"
@@ -1973,7 +1999,7 @@ class TestAuthRequestsOmitTheCallersDefaultHeaders:
     """A no_redirect request is the OAuth2 token POST: the transport's default
     headers are meant for the API and never reach the identity provider."""
 
-    def test_bhv_redirects_056_an_opted_out_request_sends_no_default_header_and_the_next_one_does(
+    def test_bhv_redirects_056_a_request_opting_out_of_default_headers_sends_none_and_the_next_request_sends_them_again(
         self,
     ) -> None:
         class _Pool:
@@ -2019,7 +2045,7 @@ class TestAuthRequestsOmitTheCallersDefaultHeaders:
         )
         return pool.sent
 
-    def test_bhv_redirects_016_a_default_header_is_left_off_the_token_request(
+    def test_bhv_redirects_016_no_default_headers_leaves_the_transport_default_headers_off_a_request(
         self,
     ) -> None:
         sent = self._send(True)
@@ -2033,7 +2059,9 @@ class TestRedirectLocationResolution:
 
     BASE = "https://h.example.com/v1/items/1?x=1"
 
-    def test_bhv_misc_127_query_only_reference_keeps_the_base_path(self) -> None:
+    def test_bhv_misc_127_a_location_holding_only_a_query_keeps_the_redirected_path_and_replaces_its_query(
+        self,
+    ) -> None:
         assert (
             DefaultApiClient._resolve_url(self.BASE, "?page=2")
             == "https://h.example.com/v1/items/1?page=2"
@@ -2074,9 +2102,7 @@ class TestRedirectLocationResolution:
     def test_bhv_lang_python_074_unparseable_location_resolves_to_none(self) -> None:
         assert DefaultApiClient._resolve_url(self.BASE, "http://[bad") is None
 
-    def test_bhv_redirects_017_followed_query_only_redirect_requests_the_resolved_url(
-        self,
-    ) -> None:
+    def test_bhv_redirects_017_psr18_follows_redirect_when_not_suppressed(self) -> None:
         class _Pool:
             headers = HTTPHeaderDict()
 
@@ -2122,7 +2148,9 @@ class TestRedirectExhaustion:
     redirects") rather than silently returning the final 3xx as a normal
     response."""
 
-    def test_bhv_redirects_018_exhausting_redirect_budget_raises(self) -> None:
+    def test_bhv_redirects_018_raises_api_error_when_the_redirect_budget_is_exhausted(
+        self,
+    ) -> None:
         from petstore_client.errors import ApiException
 
         class _Pool:
@@ -2142,7 +2170,7 @@ class TestRedirectExhaustion:
         assert type(excinfo.value) is ApiException
         assert excinfo.value.status_code in (301, 302, 303, 307, 308)
 
-    def test_bhv_retries_019_exhausting_redirect_budget_releases_every_redirect_connection(
+    def test_bhv_retries_019_psr18_timeout_budget_starts_afresh_for_every_call(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -2167,7 +2195,7 @@ class TestRedirectExhaustion:
         assert len(responses) == 4
         assert all(response.released for response in responses)
 
-    def test_bhv_redirects_031_a_3xx_without_location_is_returned_unchanged(
+    def test_bhv_redirects_031_a_3xx_response_without_a_location_header_is_returned_unchanged_instead_of_failing(
         self,
     ) -> None:
         # A 3xx with no Location header is a legitimate terminal response and
@@ -2183,7 +2211,7 @@ class TestRedirectExhaustion:
         response = client.send_request("GET", "https://example.com/start", {}, None)
         assert response.status_code == 302
 
-    def test_bhv_redirects_010_unparseable_location_returns_the_3xx_without_raising(
+    def test_bhv_redirects_010_a_3xx_whose_location_is_absent_or_unparseable_comes_back_as_the_redirect_response(
         self,
     ) -> None:
         class _Pool:
@@ -2197,7 +2225,9 @@ class TestRedirectExhaustion:
         response = client.send_request("GET", "https://example.com/start", {}, None)
         assert response.status_code == 302
 
-    def test_bhv_redirects_009_redirect_hops_share_one_timeout_budget(self) -> None:
+    def test_bhv_redirects_009_the_timeout_is_one_budget_for_every_redirect_hop(
+        self,
+    ) -> None:
         import time
 
         from petstore_client.errors import NetworkTimeoutException
@@ -2228,7 +2258,9 @@ class TestUseAfterClose:
     must raise the invalid-state RuntimeError rather than a foreign urllib3
     error or silently succeeding."""
 
-    def test_bhv_lifecycle_023_send_after_close_raises_runtime_error(self) -> None:
+    def test_bhv_lifecycle_023_calling_send_after_close_throws_the_invalid_state_error(
+        self,
+    ) -> None:
         from petstore_client.errors import OpenAPIException
 
         class _Pool:
@@ -2355,7 +2387,7 @@ class TestBodyReadErrorWrapped:
     """A failure DURING the response body read (after headers are received)
     must be wrapped in the SDK NetworkException, not leak the raw urllib3 error."""
 
-    def test_bhv_transport_029_a_response_body_that_stalls_after_the_headers_raises_network_timeout(
+    def test_bhv_transport_029_a_response_body_that_stalls_after_the_headers_throws_network_timeout_exception(
         self,
     ) -> None:
         import urllib3
@@ -2388,7 +2420,7 @@ class TestBodyReadErrorWrapped:
         assert excinfo.value.status_code == 0
         assert isinstance(excinfo.value.__cause__, urllib3.exceptions.ReadTimeoutError)
 
-    def test_bhv_errors_043_body_read_error_is_wrapped_in_network_exception(
+    def test_bhv_errors_043_wraps_a_body_read_failure_in_network_exception(
         self,
     ) -> None:
         import urllib3
@@ -2424,7 +2456,7 @@ class TestNetworkErrors:
     """A request that gets no HTTP response raises NetworkException, and one
     that times out raises NetworkTimeoutException, both with status 0."""
 
-    def test_bhv_transport_087_a_connection_that_cannot_be_established_raises_the_network_error(
+    def test_bhv_transport_087_a_connection_that_cannot_be_established_raises_the_sdks_network_error(
         self,
     ) -> None:
         import socket
@@ -2438,9 +2470,7 @@ class TestNetworkErrors:
                 "GET", f"http://127.0.0.1:{port}/x", {}, None
             )
 
-    def test_bhv_transport_032_connection_refused_raises_network_exception(
-        self,
-    ) -> None:
+    def test_bhv_transport_032_connection_refused_raises_network_error(self) -> None:
         import socket
         from petstore_client.errors import (
             ApiException,
@@ -2460,7 +2490,7 @@ class TestNetworkErrors:
         assert excinfo.value.status_code == 0
         assert excinfo.value.__cause__ is not None
 
-    def test_bhv_errors_040_unparseable_url_raises_value_error(self) -> None:
+    def test_bhv_errors_040_malformed_request_url_raises_argument_error(self) -> None:
         # A request URL urllib3 cannot parse is a caller mistake: ValueError,
         # never a NetworkException.
         from petstore_client.errors import OpenAPIException
@@ -2470,7 +2500,7 @@ class TestNetworkErrors:
             client.send_request("GET", "http://[bad", {}, None)
         assert not isinstance(excinfo.value, OpenAPIException)
 
-    def test_bhv_transport_086_a_request_past_its_timeout_raises_the_network_timeout_error(
+    def test_bhv_transport_086_a_request_that_exceeds_its_timeout_fails_with_the_network_timeout_error_within_the_budget(
         self,
     ) -> None:
         import urllib3
@@ -2493,9 +2523,7 @@ class TestNetworkErrors:
                 "GET", "https://example.test/x", {}, None
             )
 
-    def test_bhv_transport_058_read_timeout_raises_network_timeout_exception(
-        self,
-    ) -> None:
+    def test_bhv_transport_058_timeout_raises_network_timeout_error(self) -> None:
         import urllib3
         import urllib3.exceptions
         from petstore_client.errors import NetworkException, NetworkTimeoutException
@@ -2519,7 +2547,7 @@ class TestNetworkErrors:
         assert excinfo.value.status_code == 0
         assert isinstance(excinfo.value.__cause__, urllib3.exceptions.MaxRetryError)
 
-    def test_bhv_transport_031_connect_timeout_raises_network_timeout_exception(
+    def test_bhv_transport_031_connect_deadline_raises_network_timeout_exception(
         self,
     ) -> None:
         # The single `urllib3.Timeout(total=...)` the client sets covers both
@@ -2553,7 +2581,7 @@ class TestNetworkErrors:
         assert excinfo.value.status_code == 0
         assert isinstance(excinfo.value.__cause__, urllib3.exceptions.MaxRetryError)
 
-    def test_bhv_misc_282_a_dropped_connection_keeps_the_transport_error_as_the_cause(
+    def test_bhv_misc_282_a_network_failure_after_the_connection_drops_keeps_the_transport_error_as_its_cause(
         self,
     ) -> None:
         import urllib3
@@ -2573,7 +2601,7 @@ class TestNetworkErrors:
 
 
 class TestNetworkErrorMessageKeepsTheQueryOut:
-    def test_bhv_errors_078_a_query_parameter_api_key_is_not_copied_into_the_message(
+    def test_bhv_errors_078_a_transport_failure_message_never_shows_the_query_string_of_the_request_url(
         self,
     ) -> None:
         import urllib3.exceptions
@@ -2598,7 +2626,7 @@ class TestNetworkErrorMessageKeepsTheQueryOut:
 
 
 class TestPastDeadline:
-    def test_bhv_misc_030_a_request_past_its_deadline_is_a_timeout_and_never_reaches_the_transport(
+    def test_bhv_misc_030_a_request_whose_deadline_has_already_passed_raises_a_timeout_error_and_sends_nothing(
         self,
     ) -> None:
         from unittest.mock import MagicMock
@@ -2630,7 +2658,7 @@ class TestCaCertPathFailsFast:
     parsed must fail fast at construction with a ValueError rather than
     silently falling back to the system trust store (security theater)."""
 
-    def test_bhv_errors_098_a_missing_ca_path_names_the_certificate_at_construction(
+    def test_bhv_errors_098_a_ca_certificate_path_that_does_not_exist_fails_construction_naming_the_certificate(
         self,
     ) -> None:
         transport = (
@@ -2639,7 +2667,7 @@ class TestCaCertPathFailsFast:
         with pytest.raises(ValueError, match="/nonexistent/ca.pem"):
             DefaultApiClient(transport)
 
-    def test_bhv_misc_042_a_caller_http_client_with_verification_disabled_is_refused_naming_the_setting(
+    def test_bhv_misc_042_a_custom_http_connection_with_tls_verification_disabled_is_refused_when_options_are_built(
         self,
     ) -> None:
         transport = TransportOptions.builder().verify_ssl(False).build()
@@ -2647,7 +2675,9 @@ class TestCaCertPathFailsFast:
         with pytest.raises(ValueError, match="verify_ssl=False"):
             DefaultApiClient(transport, pool_manager=urllib3.PoolManager())
 
-    def test_bhv_errors_041_nonexistent_ca_cert_path_raises_value_error(self) -> None:
+    def test_bhv_errors_041_non_existent_ca_cert_path_throws_argument_error_at_construction(
+        self,
+    ) -> None:
         from petstore_client.errors import OpenAPIException
 
         transport = (
@@ -2658,7 +2688,7 @@ class TestCaCertPathFailsFast:
         assert type(excinfo.value) is ValueError
         assert not isinstance(excinfo.value, OpenAPIException)
 
-    def test_bhv_lifecycle_041_a_caller_pool_manager_combined_with_an_sdk_proxy_is_refused(
+    def test_bhv_lifecycle_041_supplying_your_own_http_client_with_sdk_proxy_tls_or_redirect_settings_is_a_conflict(
         self,
     ) -> None:
         transport = (
@@ -2668,7 +2698,7 @@ class TestCaCertPathFailsFast:
         with pytest.raises(ValueError, match="owns the proxy and TLS settings"):
             DefaultApiClient(transport, pool_manager=urllib3.PoolManager())
 
-    def test_bhv_transport_048_nonexistent_ca_cert_path_raises_even_when_verify_ssl_is_false(
+    def test_bhv_transport_048_nonexistent_ca_cert_path_fails_even_when_verify_ssl_is_false(
         self,
     ) -> None:
         transport = (
@@ -2682,7 +2712,7 @@ class TestCaCertPathFailsFast:
         ):
             DefaultApiClient(transport)
 
-    def test_bhv_misc_270_a_missing_ca_file_is_rejected_even_with_verification_disabled(
+    def test_bhv_misc_270_a_missing_ca_certificate_file_is_rejected_even_when_verification_is_off_naming_the_file(
         self,
     ) -> None:
         transport = (
@@ -2694,7 +2724,7 @@ class TestCaCertPathFailsFast:
         with pytest.raises(ValueError, match="/nonexistent/ca.pem"):
             DefaultApiClient(transport)
 
-    def test_bhv_misc_298_a_malformed_proxy_url_is_rejected_with_an_invalid_proxy_error(
+    def test_bhv_misc_298_a_malformed_proxy_url_fails_construction_with_an_invalid_proxy_url_error(
         self,
     ) -> None:
         with pytest.raises(ValueError):
@@ -2706,7 +2736,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
     sensitive-header allowlist at codegen time. When the spec declares no
     apiKey-in-header schemes the allowlist is just the default trio."""
 
-    def test_bhv_transport_057_default_sensitive_headers_includes_canonical_three(
+    def test_bhv_transport_057_sensitive_header_names_includes_static_triple(
         self,
     ) -> None:
         from petstore_client.default_api_client import DefaultApiClient
@@ -2715,7 +2745,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
         assert "cookie" in DefaultApiClient._SENSITIVE_HEADERS
         assert "proxy-authorization" in DefaultApiClient._SENSITIVE_HEADERS
 
-    def test_bhv_transport_056_spec_declared_api_key_header_names_are_sensitive(
+    def test_bhv_transport_056_sensitive_header_names_includes_api_key_header_names(
         self,
     ) -> None:
         from petstore_client.default_api_client import DefaultApiClient
@@ -2776,7 +2806,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
             f"API-key header {api_key_header!r} leaked on cross-origin redirect: {followup_headers!r}"
         )
 
-    def test_bhv_redirects_012_authorization_stripped_on_cross_origin_redirect(
+    def test_bhv_redirects_012_cross_origin_redirect_strips_sensitive_headers(
         self,
     ) -> None:
         # The static credential trio is always stripped on a cross-origin hop
@@ -2817,7 +2847,9 @@ class TestRedirectToNonHttpScheme:
     """A Location pointing at a non-http(s) scheme (file:, javascript:, data:)
     must be refused with a typed ApiException rather than silently returned."""
 
-    def test_bhv_redirects_020_non_http_scheme_redirect_raises(self) -> None:
+    def test_bhv_redirects_020_a_redirect_to_a_non_http_or_https_scheme_raises_an_api_exception(
+        self,
+    ) -> None:
         from petstore_client.errors import ApiException
 
         class _Pool:
@@ -2841,7 +2873,7 @@ class TestRedirectToNonHttpScheme:
         # The non-http(s) target must never have been contacted.
         assert len(pool.calls) == 1
 
-    def test_bhv_lifecycle_022_refused_scheme_releases_the_redirect_connection(
+    def test_bhv_lifecycle_022_closing_releases_the_transport_at_once_when_idle_and_a_second_close_is_a_no_op(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -2860,7 +2892,7 @@ class TestRedirectToNonHttpScheme:
             client.send_request("GET", "https://example.com/start", {}, None)
         assert redirect.released
 
-    def test_bhv_misc_265_a_non_http_redirect_is_an_api_error_not_a_network_error(
+    def test_bhv_misc_265_a_redirect_to_a_non_http_scheme_surfaces_as_an_api_error_carrying_the_redirect_status(
         self,
     ) -> None:
         from petstore_client.errors import ApiException, NetworkException
@@ -2882,7 +2914,7 @@ class TestRedirectToNonHttpScheme:
         assert not isinstance(excinfo.value, NetworkException)
         assert excinfo.value.status_code == 302
 
-    def test_bhv_misc_285_an_undecodable_content_encoding_is_refused_with_the_exact_message(
+    def test_bhv_misc_285_a_response_with_an_encoding_the_sdk_cannot_decode_is_refused_with_the_unsupported_message(
         self,
     ) -> None:
         class _Pool:
@@ -2930,7 +2962,7 @@ class TestZstdDecompression:
 
         assert DefaultApiClient._decompress_body(compressed, "zstd") == payload
 
-    def test_bhv_errors_038_a_body_truncated_after_the_headers_throws_networkerror_with_status_0(
+    def test_bhv_errors_038_a_body_truncated_after_the_headers_throws_network_error_with_status_0(
         self,
     ) -> None:
         compressed = self._stream_compress(b"abcdefgh" * 100_000)
@@ -2982,7 +3014,7 @@ class TestRedirectCredentialForwarding:
             ("Proxy-Authorization", "Basic c2VjcmV0"),
         ],
     )
-    def test_bhv_redirects_025_cross_origin_redirect_drops_the_credential_header(
+    def test_bhv_redirects_025_strips_default_headers_and_credential_named_headers_on_a_cross_origin_redirect(
         self, name: str, value: str
     ) -> None:
         followed = _headers_on_second_hop(
@@ -3002,7 +3034,7 @@ class TestRedirectCredentialForwarding:
             ("Proxy-Authorization", "Basic c2VjcmV0"),
         ],
     )
-    def test_bhv_redirects_024_same_origin_redirect_keeps_the_credential_header(
+    def test_bhv_redirects_024_same_origin_redirect_keeps_sensitive_headers(
         self, name: str, value: str
     ) -> None:
         followed = _headers_on_second_hop(
@@ -3020,7 +3052,7 @@ class TestRedirectCredentialForwarding:
             ("http://example.com:80/start", "http://example.com/dest"),
         ],
     )
-    def test_bhv_redirects_037_a_redirect_to_the_explicit_default_port_keeps_the_authorization_header(
+    def test_bhv_redirects_037_a_redirect_to_the_explicit_default_port_of_the_same_origin_keeps_the_authorization_header(
         self, start: str, location: str
     ) -> None:
         followed = _headers_on_second_hop(
@@ -3037,7 +3069,7 @@ class TestRedirectCredentialForwarding:
             ("http://example.com/start", "http://example.com:443/dest"),
         ],
     )
-    def test_bhv_redirects_033_a_redirect_to_a_different_port_drops_the_credentials(
+    def test_bhv_redirects_033_a_redirect_to_a_different_port_is_a_different_origin_and_drops_the_credentials(
         self, start: str, location: str
     ) -> None:
         followed = _headers_on_second_hop(
@@ -3111,7 +3143,7 @@ class TestRedirectHopsAndStatuses:
     """Per-hop redirect rules: the redirect status set, the body rule for an
     upgrade, the method kept on a HEAD 303, and credentials across a return."""
 
-    def test_bhv_misc_125_a_307_redirect_that_upgrades_to_https_keeps_the_body(
+    def test_bhv_misc_125_a_307_redirect_that_stays_on_one_scheme_or_upgrades_to_https_is_not_refused(
         self,
     ) -> None:
         pool = _ScriptedPool((307, "https://example.com/upgraded"))
@@ -3127,7 +3159,7 @@ class TestRedirectHopsAndStatuses:
         assert len(pool.calls) == 2
         assert pool.calls[1][1] == "https://example.com/upgraded"
 
-    def test_bhv_misc_124_a_301_https_to_http_redirect_refuses_the_body_replay(
+    def test_bhv_misc_124_a_request_body_is_not_replayed_across_a_301_from_https_to_http_and_the_call_fails(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -3146,7 +3178,7 @@ class TestRedirectHopsAndStatuses:
         assert excinfo.value.status_code == 301
         assert len(pool.calls) == 1
 
-    def test_bhv_misc_126_a_head_request_redirected_by_303_is_followed_as_head(
+    def test_bhv_misc_126_a_head_request_redirected_with_a_303_is_followed_as_head_rather_than_converted_to_get(
         self,
     ) -> None:
         pool = _ScriptedPool((303, "https://example.com/elsewhere"))
@@ -3158,7 +3190,7 @@ class TestRedirectHopsAndStatuses:
         assert pool.calls[1][0] == "HEAD"
 
     @pytest.mark.parametrize("status", [300, 305])
-    def test_bhv_misc_133_a_300_or_305_with_a_location_is_returned_unfollowed(
+    def test_bhv_misc_133_a_300_or_305_response_is_returned_as_it_is_even_when_it_carries_a_location_header(
         self, status: int
     ) -> None:
         pool = _ScriptedPool((status, "https://example.com/elsewhere"))
@@ -3169,7 +3201,7 @@ class TestRedirectHopsAndStatuses:
         assert len(pool.calls) == 1
         assert response.status_code == status
 
-    def test_bhv_misc_130_a_credential_removed_by_a_cross_origin_hop_is_not_restored_on_return(
+    def test_bhv_misc_130_credentials_removed_by_a_cross_origin_redirect_are_not_restored_on_a_later_return(
         self,
     ) -> None:
         pool = _ScriptedPool(
@@ -3185,7 +3217,7 @@ class TestRedirectHopsAndStatuses:
         assert pool.calls[1][2].get("Authorization") is None
         assert {k.lower() for k in pool.calls[2][2]}.isdisjoint({"authorization"})
 
-    def test_bhv_misc_131_a_supplied_session_follows_redirects_under_the_sdk_rules(
+    def test_bhv_misc_131_a_session_the_caller_supplies_still_has_the_sdks_redirect_rules_applied(
         self,
     ) -> None:
         pool = _ScriptedPool((302, "https://example.com/landing"))
@@ -3196,7 +3228,7 @@ class TestRedirectHopsAndStatuses:
         assert len(pool.calls) == 2
         assert response.status_code == 200
 
-    def test_bhv_misc_132_a_per_call_header_with_a_credential_word_is_dropped_on_cross_origin_redirect(
+    def test_bhv_misc_132_a_header_set_for_a_single_call_is_treated_as_a_credential_header_when_a_redirect_is_followed(
         self,
     ) -> None:
         pool = _ScriptedPool((302, "https://other.example.com/end"))
@@ -3209,7 +3241,7 @@ class TestRedirectHopsAndStatuses:
         assert pool.calls[0][2].get("X-Call-Token") == "abc"
         assert {k.lower() for k in pool.calls[1][2]}.isdisjoint({"x-call-token"})
 
-    def test_bhv_misc_128_a_cross_origin_redirect_keeps_the_proxy_credential_on_the_shared_transport(
+    def test_bhv_misc_128_a_cross_origin_redirect_never_removes_the_proxy_credential_applied_to_every_request(
         self,
     ) -> None:
         client = DefaultApiClient(
@@ -3227,7 +3259,7 @@ class TestRedirectHopsAndStatuses:
             == "Basic dXNlcjpwYXNz"
         )
 
-    def test_bhv_misc_129_a_proxy_credential_the_sdk_adds_is_not_resent_on_a_cross_origin_hop(
+    def test_bhv_misc_129_a_proxy_credential_the_sdk_adds_is_not_sent_again_when_a_redirect_changes_origin(
         self,
     ) -> None:
         client = DefaultApiClient(
@@ -3246,7 +3278,7 @@ class TestRedirectHopsAndStatuses:
 
 
 class TestGarbageCaCertPath:
-    def test_bhv_errors_039_unparseable_ca_file_raises_value_error_naming_the_path(
+    def test_bhv_errors_039_garbage_pem_ca_cert_path_throws_argument_error_at_construction(
         self, tmp_path: Any
     ) -> None:
         from petstore_client.errors import OpenAPIException
@@ -3321,7 +3353,7 @@ class TestResponseContentEncoding:
         assert response.status_code == 200
         assert response.body == '{"ok":true}'
 
-    def test_bhv_transport_049_raw_deflate_without_the_zlib_header_raises_with_the_status(
+    def test_bhv_transport_049_raw_headerless_deflate_surfaces_api_exception_with_the_real_status(
         self,
     ) -> None:
         from petstore_client.errors import ApiException, NetworkException
@@ -3337,7 +3369,7 @@ class TestResponseContentEncoding:
             "Failed to decompress deflate response body: "
         )
 
-    def test_bhv_transport_033_an_identity_encoded_response_is_passed_through_undecoded(
+    def test_bhv_transport_033_a_content_encoding_of_identity_passes_the_body_through_undecoded(
         self,
     ) -> None:
         response = DefaultApiClient().send_request(
@@ -3348,7 +3380,7 @@ class TestResponseContentEncoding:
         assert response.body == "gzip, deflate, br, zstd"
         assert response.headers["content-encoding"] == "identity"
 
-    def test_bhv_transport_073_a_truncated_compressed_stream_raises_the_api_error_not_raw_bytes(
+    def test_bhv_transport_073_a_response_claiming_a_compression_encoding_with_a_corrupt_stream_raises_the_api_error(
         self,
     ) -> None:
         from petstore_client.errors import ApiException, NetworkException
@@ -3365,7 +3397,7 @@ class TestResponseContentEncoding:
             "Failed to decompress gzip response body: "
         )
 
-    def test_bhv_transport_074_a_codec_whose_library_is_missing_raises_instead_of_returning_encoded_bytes(
+    def test_bhv_transport_074_a_response_compressed_with_an_uninstalled_codec_raises_an_error_not_the_encoded_body(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         import petstore_client.default_api_client as client_module
@@ -3380,7 +3412,7 @@ class TestResponseContentEncoding:
         assert excinfo.value.status_code == 200
         assert "Unsupported Content-Encoding 'br'" in str(excinfo.value.message)
 
-    def test_bhv_serializationwire_029_advertises_every_supported_codec_by_default(
+    def test_bhv_serializationwire_029_advertises_the_codecs_it_can_decode_in_accept_encoding_by_default(
         self,
     ) -> None:
         response = DefaultApiClient().send_request(
@@ -3425,7 +3457,7 @@ class TestInjectedPoolManager:
     def teardown_class(cls) -> None:
         cls.server.shutdown()
 
-    def test_bhv_transport_092_the_supplied_pool_manager_receives_the_request(
+    def test_bhv_transport_092_a_caller_supplied_http_client_or_connection_pool_receives_the_sdks_request(
         self,
     ) -> None:
         pool = _RecordingPool()
@@ -3436,7 +3468,7 @@ class TestInjectedPoolManager:
         assert response.status_code == 200
         assert pool.requests == [f"{self.base_url}/echo"]
 
-    def test_bhv_transport_040_sdk_defaults_still_apply_on_top_of_the_supplied_pool_manager(
+    def test_bhv_transport_040_injected_http_client_receives_the_request_with_sdk_defaults_applied(
         self,
     ) -> None:
         transport = (
@@ -3453,7 +3485,7 @@ class TestInjectedPoolManager:
         assert headers["user-agent"] == "Injected/1.0"
         assert headers["x-default"] == "d"
 
-    def test_bhv_lifecycle_020_close_leaves_the_supplied_pool_manager_open(
+    def test_bhv_lifecycle_020_close_never_closes_a_caller_supplied_http_client(
         self,
     ) -> None:
         pool = _RecordingPool()
@@ -3483,7 +3515,7 @@ class TestInjectedPoolManager:
             TransportOptions.builder().ca_cert_path("/tmp/ca.pem").build(),
         ],
     )
-    def test_bhv_lifecycle_024_a_supplied_pool_manager_conflicts_with_proxy_and_tls_settings(
+    def test_bhv_lifecycle_024_a_supplied_http_client_conflicts_with_sdk_proxy_and_tls_settings(
         self, transport: TransportOptions
     ) -> None:
         with pytest.raises(ValueError, match="pool_manager"):
@@ -3494,7 +3526,9 @@ class TestRetryPolicy:
     """Which responses are retried and how long the wait before a retry is."""
 
     @pytest.mark.parametrize("status", [408, 409, 429, 500, 502, 503, 504, 599])
-    def test_bhv_retries_021_these_statuses_are_retried(self, status: int) -> None:
+    def test_bhv_retries_021_retries_exactly_the_retryable_statuses(
+        self, status: int
+    ) -> None:
         assert _is_retryable_status(status) is True
 
     @pytest.mark.parametrize("status", [200, 301, 400, 401, 403, 404, 422, 501, 600])
@@ -3507,18 +3541,18 @@ class TestRetryPolicy:
         ("attempt", "expected"),
         [(0, 0.5), (1, 1.0), (2, 2.0), (3, 4.0), (4, 8.0), (5, 8.0), (40, 8.0)],
     )
-    def test_bhv_retries_027_the_backoff_doubles_from_half_a_second_up_to_eight(
+    def test_bhv_retries_027_backoff_doubles_from_half_a_second_to_eight_seconds_with_quarter_jitter(
         self, attempt: int, expected: float
     ) -> None:
         assert _retry_delay(attempt, jitter=0.0) == expected
 
-    def test_bhv_retries_030_the_jitter_takes_at_most_a_quarter_off_the_delay(
+    def test_bhv_retries_030_the_retry_backoff_jitter_takes_at_most_a_quarter_off_the_delay(
         self,
     ) -> None:
         assert _retry_delay(2, jitter=1.0) == 1.5
         assert 1.5 <= _retry_delay(2) <= 2.0
 
-    def test_bhv_retries_041_the_backoff_starts_at_half_a_second_and_takes_up_to_a_quarter_off(
+    def test_bhv_retries_041_the_retry_backoff_starts_at_half_a_second_doubles_up_to_eight_seconds_and_has_up_to_25_percent_jitter(
         self,
     ) -> None:
         assert [_retry_delay(attempt, jitter=0.0) for attempt in range(6)] == [
@@ -3536,14 +3570,12 @@ class TestRetryPolicy:
         ("header", "expected"),
         [("0", 0.0), ("3", 3.0), ("1.5", 1.5), (" 7 ", 7.0), ("120", 60.0)],
     )
-    def test_bhv_retries_023_retry_after_seconds_replaces_the_backoff_and_is_capped_at_a_minute(
+    def test_bhv_retries_023_retry_after_is_capped_at_60_seconds(
         self, header: str, expected: float
     ) -> None:
         assert _retry_delay(0, header, jitter=0.0) == expected
 
-    def test_bhv_retries_022_retry_after_as_an_http_date_is_the_time_until_then(
-        self,
-    ) -> None:
+    def test_bhv_retries_022_retry_after_as_an_http_date_is_honoured(self) -> None:
         assert _retry_delay(0, formatdate(1005, usegmt=True), now=1000.0) == 5.0
         assert _retry_delay(0, formatdate(1000 + 3600, usegmt=True), now=1000.0) == 60.0
 
@@ -3551,7 +3583,7 @@ class TestRetryPolicy:
         assert _retry_delay(0, formatdate(900, usegmt=True), now=1000.0) == 0.0
 
     @pytest.mark.parametrize("header", ["", "soon", "-5", "nan", "inf"])
-    def test_bhv_retries_029_an_unusable_retry_after_falls_back_to_the_backoff(
+    def test_bhv_retries_029_falls_back_to_the_backoff_when_retry_after_is_not_understood(
         self, header: str
     ) -> None:
         assert _retry_delay(1, header, jitter=0.0) == 1.0
@@ -3574,7 +3606,7 @@ class TestRetryPolicy:
                 "GET", "https://example.com/x", {}, None, deadline=time.monotonic() - 1
             )
 
-    def test_bhv_transport_028_a_per_call_deadline_replaces_the_configured_timeout(
+    def test_bhv_transport_028_a_per_call_timeout_replaces_the_transport_timeout(
         self,
     ) -> None:
         class _Pool:
@@ -3598,7 +3630,7 @@ class TestRetryPolicy:
 
         assert 0 < pool.timeout.total <= 5
 
-    def test_bhv_transport_094_a_per_call_deadline_bounds_the_whole_call_so_a_trickling_body_times_out_within_the_budget(
+    def test_bhv_transport_094_a_per_call_timeout_bounds_the_whole_call_including_the_body_and_a_trickling_body_fails_in_budget(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:
@@ -3628,7 +3660,7 @@ class TestRetryPolicy:
             "the trickling body held the call past its deadline"
         )
 
-    def test_bhv_misc_169_the_backoff_starts_at_half_a_second_and_doubles_up_to_eight(
+    def test_bhv_misc_169_the_retry_pause_starts_at_half_a_second_doubles_each_attempt_and_caps_at_eight_seconds(
         self,
     ) -> None:
         assert [_retry_delay(attempt, jitter=0.0) for attempt in range(6)] == [
@@ -3642,7 +3674,7 @@ class TestRetryPolicy:
 
 
 class TestTransportBehaviours:
-    def test_bhv_transport_067_a_successful_response_with_no_body_is_a_success_with_an_empty_body(
+    def test_bhv_transport_067_a_successful_response_with_no_body_is_returned_as_a_success_with_an_empty_body(
         self,
     ) -> None:
         class _Pool:
@@ -3667,7 +3699,7 @@ class TestTransportBehaviours:
             "https://user:secret@api.example.com:8443/v1/items?api_key=k#frag"
         ) == ("https://api.example.com:8443/v1/items")
 
-    def test_bhv_errors_083_an_unreadable_ca_path_fails_at_construction_naming_the_path(
+    def test_bhv_errors_083_an_unreadable_ca_certificate_path_fails_at_construction_with_an_error_that_names_the_path(
         self,
     ) -> None:
         with pytest.raises(ValueError) as excinfo:
@@ -3679,7 +3711,7 @@ class TestTransportBehaviours:
 
         assert "/nonexistent/ca-missing.pem" in str(excinfo.value)
 
-    def test_bhv_transport_077_a_ca_path_naming_a_directory_fails_when_the_client_is_built(
+    def test_bhv_transport_077_an_unreadable_directory_or_empty_ca_certificate_path_fails_at_build_naming_the_file(
         self, tmp_path: Any
     ) -> None:
         with pytest.raises(ValueError) as excinfo:
@@ -3689,7 +3721,7 @@ class TestTransportBehaviours:
 
         assert str(tmp_path) in str(excinfo.value)
 
-    def test_bhv_transport_078_a_supplied_http_client_is_refused_with_a_tls_override(
+    def test_bhv_transport_078_a_caller_http_client_or_connection_is_refused_at_construction_when_a_proxy_is_also_configured(
         self,
     ) -> None:
         with pytest.raises(ValueError, match="verify_ssl=False"):
@@ -3698,7 +3730,7 @@ class TestTransportBehaviours:
                 urllib3.PoolManager(),
             )
 
-    def test_bhv_transport_081_a_supplied_http_client_carries_every_request_unchanged(
+    def test_bhv_transport_081_a_caller_supplied_http_client_is_the_one_every_request_is_sent_through_unchanged(
         self,
     ) -> None:
         class _RecordingPool:
@@ -3726,7 +3758,7 @@ class TestTransportBehaviours:
         assert url == "https://api.example.test/v1/items?limit=2"
         assert kwargs["headers"]["X-Caller"] == "a"
 
-    def test_bhv_transport_095_a_body_past_max_response_bytes_raises_response_too_large_and_is_whole_without_one(
+    def test_bhv_transport_095_with_a_response_size_limit_a_larger_buffered_body_fails_with_the_too_large_error(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:
@@ -3755,7 +3787,7 @@ class TestTransportBehaviours:
         assert response.status_code == 200
         assert response.body == "x" * 4096
 
-    def test_bhv_transport_096_a_small_gzip_body_that_inflates_past_max_response_bytes_raises_response_too_large(
+    def test_bhv_transport_096_with_a_response_size_limit_a_small_compressed_body_that_inflates_past_it_fails_the_same_way(
         self, raw_server: Any
     ) -> None:
         payload = gzip.compress(bytes(100000))
@@ -3784,7 +3816,7 @@ class TestTransportBehaviours:
 
 
 class TestRelativeRedirectTargets:
-    def test_bhv_redirects_043_a_relative_location_resolves_against_the_request_url(
+    def test_bhv_redirects_043_a_relative_location_is_resolved_against_the_url_of_the_request_that_received_the_redirect(
         self,
     ) -> None:
         resolved = DefaultApiClient._resolve_url(
@@ -3795,7 +3827,7 @@ class TestRelativeRedirectTargets:
 
 
 class TestDeadlineAndCancellationClassification:
-    def test_bhv_transport_071_one_configured_timeout_is_the_budget_for_connect_and_read_alike(
+    def test_bhv_transport_071_a_single_configured_timeout_applies_to_every_timed_phase_of_a_request_and_the_overall_deadline(
         self,
     ) -> None:
         class _Pool:
@@ -3822,7 +3854,7 @@ class TestDeadlineAndCancellationClassification:
         assert 1.9 < pool.timeout.total <= 2.0
         assert pool.timeout.connect_timeout == pool.timeout.total
 
-    def test_bhv_transport_068_a_call_with_an_already_cancelled_handle_sends_nothing(
+    def test_bhv_transport_068_a_call_whose_cancellation_has_already_happened_raises_the_cancellation_error_and_sends_nothing(
         self,
     ) -> None:
         from petstore_client.default_api_client import RequestHandle
@@ -3840,7 +3872,9 @@ class TestDeadlineAndCancellationClassification:
         with pytest.raises(RuntimeError, match="cancelled"):
             client.send_request("GET", "https://example.com/x", {}, None, handle=handle)
 
-    def test_bhv_transport_072_a_connect_timeout_raises_the_timeout_error(self) -> None:
+    def test_bhv_transport_072_a_deadline_that_expires_during_connection_or_body_send_raises_the_timeout_error_not_a_connection_error(
+        self,
+    ) -> None:
         from petstore_client.errors import NetworkTimeoutException
 
         class _Pool:
@@ -3878,7 +3912,9 @@ class TestDeadlineAndCancellationClassification:
 
 
 class TestCancelSignalAlreadyAborted:
-    def test_bhv_misc_152_a_call_whose_handle_is_already_cancelled_raises(self) -> None:
+    def test_bhv_misc_152_a_call_whose_cancel_signal_is_already_aborted_rejects_at_once_and_sends_nothing(
+        self,
+    ) -> None:
         from petstore_client.default_api_client import RequestHandle
 
         handle = RequestHandle()
@@ -3914,7 +3950,7 @@ def _silent_server() -> Any:
 
 
 class TestClientLevelCancellation:
-    def test_bhv_transport_083_the_client_level_token_aborts_a_request_already_in_flight(
+    def test_bhv_transport_083_a_cancellation_supplied_at_client_level_aborts_a_request_that_is_already_in_flight(
         self,
     ) -> None:
         from petstore_client.cancellation_token import CancellationToken
@@ -3940,7 +3976,7 @@ class TestClientLevelCancellation:
         assert len(accepted) == 1
 
     @pytest.mark.parametrize("place", ["client", "call"])
-    def test_bhv_misc_153_a_token_on_the_client_or_a_handle_on_the_call_cancels_the_same_request(
+    def test_bhv_misc_153_a_cancel_signal_set_on_the_client_or_on_a_call_cancels_the_same_in_flight_request(
         self, place: str
     ) -> None:
         from petstore_client.cancellation_token import CancellationToken
@@ -4009,7 +4045,7 @@ async def _read_exactly(stream: ByteStream, count: int) -> bytes:
 
 
 class TestByteStreamTransport:
-    async def test_bhv_streaming_001_a_binary_stream_delivers_the_bytes_in_order_and_returns_before_the_body_has_ended(
+    async def test_bhv_streaming_001_a_binary_stream_call_delivers_the_bytes_in_order_and_returns_before_the_body_has_ended(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:
@@ -4033,7 +4069,7 @@ class TestByteStreamTransport:
         server.release.set()
         assert await stream.read_all() == b"second"
 
-    async def test_bhv_streaming_010_the_call_timeout_bounds_only_the_wait_for_the_headers_not_the_body(
+    async def test_bhv_streaming_010_the_call_timeout_bounds_only_the_wait_for_the_response_headers_not_the_body(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:
@@ -4050,7 +4086,7 @@ class TestByteStreamTransport:
             "the body outlived the 400 ms timeout"
         )
 
-    async def test_bhv_streaming_011_the_idle_timeout_raises_a_network_timeout_error_when_the_server_stalls_in_the_body(
+    async def test_bhv_streaming_011_the_idle_timeout_raises_a_network_timeout_error_when_the_server_stalls_mid_body(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:
@@ -4081,7 +4117,7 @@ class TestByteStreamTransport:
         with pytest.raises(ValueError, match="Invalid idle_timeout"):
             TransportOptions(idle_timeout=-5)
 
-    async def test_bhv_streaming_013_a_body_shorter_than_its_content_length_raises_a_network_error_and_never_a_short_success(
+    async def test_bhv_streaming_013_a_body_shorter_than_its_content_length_raises_a_network_error_never_a_silent_short_success(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:
@@ -4166,7 +4202,7 @@ class TestByteStreamTransport:
                 assert hidden not in shown, shown
         assert repr(stream) == "ByteStream(status_code=200, bytes_delivered=7)"
 
-    async def test_bhv_streaming_029_the_read_all_helper_of_a_byte_stream_returns_every_byte_in_order_and_leaves_it_closed(
+    async def test_bhv_streaming_029_the_read_all_helper_of_a_byte_stream_returns_every_byte_in_order_and_closes_the_stream(
         self, raw_server: Any
     ) -> None:
         payload = bytes((index * 31) % 256 for index in range(100_000))
@@ -4182,7 +4218,7 @@ class TestByteStreamTransport:
         with pytest.raises(ValueError):
             await stream.read()
 
-    async def test_bhv_streaming_031_closing_a_live_endless_stream_returns_promptly_and_does_not_wait_for_the_server(
+    async def test_bhv_streaming_031_closing_a_live_endless_stream_returns_promptly_without_waiting_for_the_server_to_finish(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:
@@ -4199,7 +4235,7 @@ class TestByteStreamTransport:
             "close aborted the connection instead of waiting for the endless body"
         )
 
-    async def test_bhv_streaming_800_cancelling_the_client_level_cancellation_token_while_a_streamed_body_is_open_aborts_the_next_read_with_the_cancellation_error_never_a_timeout(
+    async def test_bhv_streaming_800_cancelling_the_client_cancellation_token_mid_stream_aborts_the_next_read_with_the_cancellation_error(
         self, raw_server: Any
     ) -> None:
         from petstore_client.cancellation_token import CancellationToken
@@ -4226,7 +4262,7 @@ class TestByteStreamTransport:
             "the read ended by the cancellation and not by the idle timeout"
         )
 
-    async def test_bhv_streaming_032_a_reset_or_truncation_after_the_headers_raises_a_stream_error_that_is_a_network_error(
+    async def test_bhv_streaming_032_a_reset_or_truncation_after_the_headers_raises_a_stream_error_which_is_a_network_error(
         self, raw_server: Any
     ) -> None:
         def reset(connection: Any) -> None:
@@ -4282,7 +4318,7 @@ def _events_head(connection: Any) -> None:
 
 
 class TestEventStreamTransport:
-    async def test_bhv_streaming_006_a_gzip_encoded_stream_is_decoded_incrementally_so_the_first_item_arrives_before_the_body_ends(
+    async def test_bhv_streaming_006_a_gzip_encoded_stream_is_decoded_incrementally_so_the_first_item_arrives_early(
         self, raw_server: Any
     ) -> None:
         compressor = zlib.compressobj(wbits=31)
@@ -4310,7 +4346,7 @@ class TestEventStreamTransport:
         with pytest.raises(StopAsyncIteration):
             await items.__anext__()
 
-    async def test_bhv_streaming_007_a_corrupt_compressed_stream_raises_an_api_error_with_the_status_and_the_decoder_error_and_is_not_retried(
+    async def test_bhv_streaming_007_a_corrupt_compressed_stream_raises_an_api_error_with_the_real_status_and_is_not_retried(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:
@@ -4332,7 +4368,7 @@ class TestEventStreamTransport:
         assert failure.value.__cause__ is not None
         assert server.hits == 1
 
-    async def test_bhv_sse_007_an_sse_stream_reconnects_after_the_connection_drops_and_sends_the_last_event_id_in_last_event_id(
+    async def test_bhv_sse_007_an_sse_stream_reconnects_after_the_connection_drops_and_sends_the_last_event_id(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:
@@ -4390,7 +4426,7 @@ class TestEventStreamTransport:
         )
         assert "last-event-id: 1" in server.heads[1].lower()
 
-    async def test_bhv_sse_018_an_sse_comment_line_such_as_a_heartbeat_is_skipped_and_counts_as_activity_for_the_idle_timeout(
+    async def test_bhv_sse_018_an_sse_comment_line_such_as_a_heartbeat_is_skipped_but_counts_as_idle_timeout_activity(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:

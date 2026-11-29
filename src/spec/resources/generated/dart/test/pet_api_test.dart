@@ -213,17 +213,20 @@ void main() {
   });
 
   group('PetApi', () {
-    test('bhv operations 022 addPet', () async {
-      final api = _newPetApiForIntegration(
-        schemes: {'petStoreBearer': _TestAuth()},
-      );
+    test(
+      'bhv operations 022 adding a pet sends the pet and returns the stored pet',
+      () async {
+        final api = _newPetApiForIntegration(
+          schemes: {'petStoreBearer': _TestAuth()},
+        );
 
-      final result = await api.addPet(
-        Pet(name: 'Fido', photoUrls: <String>{'http://example.com/fido.jpg'}),
-        null,
-      );
-      expect(result, isNotNull);
-    });
+        final result = await api.addPet(
+          Pet(name: 'Fido', photoUrls: <String>{'http://example.com/fido.jpg'}),
+          null,
+        );
+        expect(result, isNotNull);
+      },
+    );
 
     test(
       'bhv operations 148 an operation uses the first scheme of its security requirement that the client holds',
@@ -297,7 +300,7 @@ void main() {
     );
 
     test(
-      'bhv misc 035 a call whose token is already cancelled is rejected with the cancellation, not a timeout',
+      'bhv misc 035 a call whose signal is already aborted is rejected with an abort error not a timeout',
       () async {
         var hits = 0;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -334,7 +337,7 @@ void main() {
       },
     );
 
-    test('bhv operations 025 addPetWithHttpInfo', () async {
+    test('bhv operations 025 add pet with http info', () async {
       final api = _newPetApiForIntegration(
         schemes: {'petStoreBearer': _TestAuth()},
       );
@@ -349,14 +352,14 @@ void main() {
       expect(result.rawBody, isNotEmpty);
     });
 
-    test('bhv operations 047 getPetById', () async {
+    test('bhv operations 047 getting a pet by id returns that pet', () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.getPetById(1, null, null);
       expect(result, isNotNull);
     });
 
-    test('bhv operations 048 getPetByIdWithHttpInfo', () async {
+    test('bhv operations 048 get pet by id with http info', () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.getPetByIdWithHttpInfo(1, null, null);
@@ -365,16 +368,19 @@ void main() {
       expect(result.headers, isNotNull);
     });
 
-    test('bhv operations 039 findPetsByStatus', () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'bhv operations 039 finding pets by status returns the matching pets',
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.findPetsByStatus(
-        const FindPetsByStatusOptions(status: 'available'),
-      );
-      expect(result, isNotNull);
-    });
+        final result = await api.findPetsByStatus(
+          const FindPetsByStatusOptions(status: 'available'),
+        );
+        expect(result, isNotNull);
+      },
+    );
 
-    test('bhv operations 042 findPetsByStatusWithHttpInfo', () async {
+    test('bhv operations 042 find pets by status with http info', () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.findPetsByStatusWithHttpInfo(
@@ -383,21 +389,24 @@ void main() {
       expect(result.statusCode, equals(200));
     });
 
-    test('bhv operations 087 updatePet', () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'bhv operations 087 updating a pet sends the pet and returns the updated pet',
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.updatePet(
-        1,
-        Pet(
-          name: 'UpdatedFido',
-          photoUrls: <String>{'http://example.com/fido-updated.jpg'},
-        ),
-        null,
-      );
-      expect(result, isNotNull);
-    });
+        final result = await api.updatePet(
+          1,
+          Pet(
+            name: 'UpdatedFido',
+            photoUrls: <String>{'http://example.com/fido-updated.jpg'},
+          ),
+          null,
+        );
+        expect(result, isNotNull);
+      },
+    );
 
-    test('bhv operations 088 updatePetWithHttpInfo', () async {
+    test('bhv operations 088 update pet with http info', () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.updatePetWithHttpInfo(
@@ -412,15 +421,18 @@ void main() {
       expect(result.statusCode, lessThan(300));
     });
 
-    test('bhv operations 027 deletePet', () async {
-      final api = _newPetApiForIntegration(
-        schemes: {'adminBasic': _TestAuth()},
-      );
+    test(
+      'bhv operations 027 deleting a pet sends the delete request and returns nothing',
+      () async {
+        final api = _newPetApiForIntegration(
+          schemes: {'adminBasic': _TestAuth()},
+        );
 
-      await api.deletePet(1, null);
-    });
+        await api.deletePet(1, null);
+      },
+    );
 
-    test('bhv operations 031 deletePetWithHttpInfo', () async {
+    test('bhv operations 031 delete pet with http info', () async {
       final api = _newPetApiForIntegration(
         schemes: {'adminBasic': _TestAuth()},
       );
@@ -430,28 +442,38 @@ void main() {
       expect(result.statusCode, lessThan(300));
     });
 
-    test('bhv operations 053 getPetPassport', () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'bhv operations 053 getting a pet passport returns the passport with its fields',
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.getPetPassport(1, null);
-      expect(result, isNotNull);
-    });
+        final result = await api.getPetPassport(1, null);
+        expect(result, isNotNull);
+      },
+    );
 
-    test('bhv operations 054 getPetPassportWithHttpInfo', () async {
+    test('bhv operations 054 get pet passport with http info', () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.getPetPassportWithHttpInfo(1, null);
       expect(result.statusCode, equals(200));
     });
 
-    test('bhv operations 070 setPetAvatar', () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'bhv operations 070 setting a pet avatar uploads the avatar bytes',
+      () async {
+        final api = _newPetApiForIntegration();
 
-      await api.setPetAvatar(1, BodySource.of([0xFF, 0xD8, 0xFF, 0xE0]), null);
-    });
+        await api.setPetAvatar(
+          1,
+          BodySource.of([0xFF, 0xD8, 0xFF, 0xE0]),
+          null,
+        );
+      },
+    );
 
     test(
-      'bhv operations 076 setPetAvatar rejects an unrecognised request content-type',
+      'bhv operations 076 set Pet Avatar rejects an unrecognised request content type',
       () async {
         final api = _newPetApiForIntegration();
         // An unknown requestContentType must be rejected client-side (ArgumentError),
@@ -477,7 +499,7 @@ void main() {
     );
 
     test(
-      'bhv operations 093 uploadPetDocument rejects an undeclared request content type',
+      'bhv operations 093 upload pet document rejects an undeclared request content type',
       () async {
         final api = _newPetApiForIntegration();
         await expectLater(
@@ -502,7 +524,7 @@ void main() {
     );
 
     test(
-      'bhv operations 077 SetPetAvatarThumbnail still sends a byte body as a base64 json string',
+      'bhv operations 077 set Pet Avatar Thumbnail still sends a byte body as a base64 json string',
       () async {
         String? requestBody;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -542,7 +564,7 @@ void main() {
      * (the same idiom used by the query-string capture test above) and assert
      * both the exact body bytes and the Content-Type header. */
     test(
-      'bhv operations 073 setPetAvatar streams raw bytes with declared content type',
+      'bhv operations 073 set pet avatar streams raw bytes with declared content type',
       () async {
         List<int>? capturedBody;
         String? capturedContentType;
@@ -592,7 +614,7 @@ void main() {
      *   (2) passing 'image/png' with the same raw bytes sends Content-Type
      *       image/png, NOT image/jpeg. */
     test(
-      'bhv operations 071 setPetAvatar honours the selected request content type',
+      'bhv operations 071 set pet avatar honours the selected request content type',
       () async {
         final captured = <String?>[];
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -629,7 +651,7 @@ void main() {
     /* A format:binary body goes out verbatim under any selected content type,
      * including application/json; a format:byte JSON body stays base64. */
     test(
-      'bhv operations 072 setPetAvatar sends the bytes verbatim under the JSON selector',
+      'bhv operations 072 set pet avatar sends the bytes verbatim under the json selector',
       () async {
         final bodies = <List<int>>[];
         final types = <String?>[];
@@ -673,16 +695,19 @@ void main() {
       },
     );
 
-    test('bhv operations 045 getPetAvatar', () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'bhv operations 045 getting a pet avatar returns the avatar bytes',
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.getPetAvatar(1, null);
-      expect(result, isNotNull);
-      await result.close();
-    });
+        final result = await api.getPetAvatar(1, null);
+        expect(result, isNotNull);
+        await result.close();
+      },
+    );
 
     test(
-      'bhv streaming 009 a binary stream exposes the status and the lower-cased response headers',
+      'bhv streaming 009 a stream exposes the status and the lower cased response headers',
       () async {
         final api = _newPetApiForIntegration();
 
@@ -711,53 +736,65 @@ void main() {
       },
     );
 
-    test('bhv operations 046 getPetAvatarThumbnail', () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'bhv operations 046 getting a pet avatar thumbnail returns the thumbnail bytes',
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.getPetAvatarThumbnail(1, null);
-      expect(result, isNotNull);
-    });
+        final result = await api.getPetAvatarThumbnail(1, null);
+        expect(result, isNotNull);
+      },
+    );
 
-    test('bhv operations 074 setPetAvatarThumbnail', () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'bhv operations 074 setting a pet avatar thumbnail uploads the thumbnail bytes',
+      () async {
+        final api = _newPetApiForIntegration();
 
-      await api.setPetAvatarThumbnail(
-        1,
-        SetPetAvatarThumbnailRequest(Uint8List.fromList(<int>[1, 2, 3])),
-        null,
-      );
-    });
+        await api.setPetAvatarThumbnail(
+          1,
+          SetPetAvatarThumbnailRequest(Uint8List.fromList(<int>[1, 2, 3])),
+          null,
+        );
+      },
+    );
 
-    test('bhv operations 090 uploadPetCertificate', () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'bhv operations 090 uploading a pet certificate sends the certificate and returns the result',
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.uploadPetCertificate(
-        1,
-        UploadPetCertificateOptions(
-          file: Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
-        ),
-      );
-      expect(result, isNotNull);
-    });
+        final result = await api.uploadPetCertificate(
+          1,
+          UploadPetCertificateOptions(
+            file: Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+          ),
+        );
+        expect(result, isNotNull);
+      },
+    );
 
-    test('bhv operations 091 uploadPetDocument', () async {
-      final api = _newPetApiForIntegration();
+    test(
+      'bhv operations 091 uploading a pet document sends the document and returns the result',
+      () async {
+        final api = _newPetApiForIntegration();
 
-      final result = await api.uploadPetDocument(
-        1,
-        UploadPetDocumentOptions(
-          file: Uint8List.fromList([0x66, 0x61, 0x6B, 0x65]),
-          documentType: 'vaccination_record',
-          notes: 'Annual checkup',
-        ),
-      );
-      expect(result, isNotNull);
-    });
+        final result = await api.uploadPetDocument(
+          1,
+          UploadPetDocumentOptions(
+            file: Uint8List.fromList([0x66, 0x61, 0x6B, 0x65]),
+            documentType: 'vaccination_record',
+            notes: 'Annual checkup',
+          ),
+        );
+        expect(result, isNotNull);
+      },
+    );
 
     /* A primitive multipart value is a text part with no part Content-Type
      * carrying the canonical stringify form; only objects are JSON parts. */
     test(
-      'bhv operations 095 uploadPetDocument sends primitive fields as canonical text parts',
+      'bhv operations 095 upload Pet Document sends primitive fields as plain text parts',
       () async {
         String body = '';
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -823,7 +860,7 @@ void main() {
      * local mock (the same idiom as the setPetAvatar raw-bytes test) and
      * assert both the exact body bytes and the Content-Type header. */
     test(
-      'bhv operations 147 uploadPetDocument sends the multipart parts in declaration order',
+      'bhv operations 147 multipart parts are sent in declaration order',
       () async {
         String body = '';
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -877,7 +914,7 @@ void main() {
     );
 
     test(
-      'bhv operations 092 uploadPetDocument streams raw bytes when octet-stream is selected',
+      'bhv operations 092 upload pet document octet stream selection sends raw bytes not multipart',
       () async {
         List<int>? capturedBody;
         String? capturedContentType;
@@ -928,7 +965,7 @@ void main() {
      * body). This guards against the raw-body fix collapsing the multipart
      * path. */
     test(
-      'bhv operations 094 uploadPetDocument still sends multipart when that type is selected',
+      'bhv operations 094 upload Pet Document default selection still sends a multipart body',
       () async {
         List<int>? capturedBody;
         String? capturedContentType;
@@ -984,35 +1021,44 @@ void main() {
       },
     );
 
-    test('bhv operations 023 addPetPhotos', () async {
-      final api = _newPetApiForIntegration();
-      final options = AddPetPhotosOptions(
-        files: [
-          Uint8List.fromList([1, 2, 3]),
-        ],
-        metadata: PhotoMetadata(caption: 'test'),
-      );
-      final result = await api.addPetPhotos(1, options);
-      expect(result, isNotNull);
-    });
-
-    test('bhv operations 035 downloadPetDocument', () async {
-      final api = _newPetApiForIntegration();
-
-      final result = await api.downloadPetDocument(1, 1, null);
-      expect(result, isNotNull);
-      await result.close();
-    });
-
-    test('bhv operations 055 getPetPhoto', () async {
-      final api = _newPetApiForIntegration();
-      final result = await api.getPetPhoto(1, 1, null);
-      expect(result, isNotNull);
-      await result.close();
-    });
+    test(
+      'bhv operations 023 adding pet photos sends the photos and returns the pet',
+      () async {
+        final api = _newPetApiForIntegration();
+        final options = AddPetPhotosOptions(
+          files: [
+            Uint8List.fromList([1, 2, 3]),
+          ],
+          metadata: PhotoMetadata(caption: 'test'),
+        );
+        final result = await api.addPetPhotos(1, options);
+        expect(result, isNotNull);
+      },
+    );
 
     test(
-      'bhv operations 501 getPetPhoto sends only the media type the per-call Accept header names',
+      'bhv operations 035 downloading a pet document returns the document stream',
+      () async {
+        final api = _newPetApiForIntegration();
+
+        final result = await api.downloadPetDocument(1, 1, null);
+        expect(result, isNotNull);
+        await result.close();
+      },
+    );
+
+    test(
+      'bhv operations 055 getting a pet photo returns the photo bytes',
+      () async {
+        final api = _newPetApiForIntegration();
+        final result = await api.getPetPhoto(1, 1, null);
+        expect(result, isNotNull);
+        await result.close();
+      },
+    );
+
+    test(
+      'bhv operations 501 a per call Accept header replaces the declared response media types on the wire',
       () async {
         List<String>? accept;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1045,7 +1091,7 @@ void main() {
       },
     );
 
-    test('bhv operations 058 getPetTag', () async {
+    test('bhv operations 058 getting a pet tag returns the tag', () async {
       final api = _newPetApiForIntegration();
       final result = await api.getPetTag(
         5,
@@ -1056,7 +1102,7 @@ void main() {
     });
 
     test(
-      'bhv operations 061 getExternalPetInfo uses the per-operation server',
+      'bhv operations 061 get External Pet Info uses the per operation server',
       () async {
         // The operation's own server wins over the client's base URL: the client
         // points at a closed port, the per-operation server at the mock server.
@@ -1075,65 +1121,71 @@ void main() {
       },
     );
 
-    test('bhv operations 034 downloadBinaryMock', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType('application', 'octet-stream')
-          ..add([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
-          ..close();
-      });
+    test(
+      'bhv operations 034 downloading a binary mock returns the bytes',
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType('application', 'octet-stream')
+            ..add([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+            ..close();
+        });
 
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-        final result = await api.getPetAvatarWithHttpInfo(1, null);
-        expect(result.statusCode, equals(200));
-        expect(
-          await result.data!.readAll(),
-          equals([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
-        );
-      } finally {
-        await server.close();
-      }
-    });
+          final result = await api.getPetAvatarWithHttpInfo(1, null);
+          expect(result.statusCode, equals(200));
+          expect(
+            await result.data!.readAll(),
+            equals([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
-    test('bhv operations 089 uploadMultipartMock', () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('{"code":200,"type":"","message":"success"}')
-          ..close();
-      });
+    test(
+      'bhv operations 089 uploading a multipart mock sends the parts and returns the result',
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"code":200,"type":"","message":"success"}')
+            ..close();
+        });
 
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-        final result = await api.uploadPetCertificate(
-          1,
-          UploadPetCertificateOptions(file: Uint8List.fromList([1, 2, 3])),
-        );
-        expect(result, isNotNull);
-      } finally {
-        await server.close();
-      }
-    });
+          final result = await api.uploadPetCertificate(
+            1,
+            UploadPetCertificateOptions(file: Uint8List.fromList([1, 2, 3])),
+          );
+          expect(result, isNotNull);
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     /* Cross-cutting `convenience-empty-body-handling`: a body-returning
      * operation that receives a 200 with an empty body must throw the
      * typed ApiException from the plain convenience method (parity with
      * C#/Swift), not a Dart runtime TypeError from `null as Pet`. */
     test(
-      'bhv misc 219 an operation with several servers sends its request to the server chosen for that operation',
+      'bhv misc 219 an operation with several servers sends its request to the server chosen for it',
       () async {
         var received = false;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1167,7 +1219,7 @@ void main() {
     );
 
     test(
-      'bhv operations 160 a call to an external-variant operation is sent to the URL of the generated server variant',
+      'bhv operations 160 a call to an external variant operation is sent to the URL of the generated server variant',
       () async {
         var received = false;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1201,7 +1253,7 @@ void main() {
     );
 
     test(
-      'bhv operations 159 a call that returns a value raises a typed ApiException when a success response has an empty body, and a non-null required nullable query parameter is sent with its value',
+      'bhv operations 159 a non null required nullable query parameter is sent with its value',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1263,7 +1315,7 @@ void main() {
     );
 
     test(
-      'bhv operations 036 emptyBodyMock throws ApiException from convenience method',
+      'bhv operations 036 empty body on a body returning op throws Api Error',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1301,7 +1353,7 @@ void main() {
      * one: the convenience method throws the typed ApiException, never the
      * Dart TypeError from `null as Pet`. */
     test(
-      'bhv operations 136 bare JSON null body throws ApiException from a model operation',
+      'bhv operations 136 a bare JSON null body from a model operation raises an API error naming the operation',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1337,7 +1389,7 @@ void main() {
     );
 
     test(
-      'bhv misc 003 an all-optional operation runs with no arguments and sends no omitted parameter',
+      'bhv misc 003 an operation whose parameters are all optional runs with no arguments and sends none',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? query;
@@ -1366,7 +1418,7 @@ void main() {
     );
 
     test(
-      'bhv misc 004 a missing required options field raises an argument error naming it',
+      'bhv misc 004 calling an operation with required fields and no options object names the first missing field',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://localhost')
@@ -1391,7 +1443,7 @@ void main() {
     );
 
     test(
-      'bhv misc 006 a bare JSON null body gives no data and keeps the raw body',
+      'bhv misc 006 a bare JSON null response gives no data through the variant that also returns headers',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1419,7 +1471,7 @@ void main() {
     );
 
     test(
-      'bhv misc 007 a missing required path parameter is named and no request is sent',
+      'bhv misc 007 a missing required path parameter and options object are named and nothing is sent',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         var hits = 0;
@@ -1487,7 +1539,7 @@ void main() {
     );
 
     test(
-      'bhv operations 162 a date-only parameter is sent as a bare date in the path and in the query',
+      'bhv operations 162 a date only parameter is sent as a bare date in form query header and path positions',
       () async {
         String? target;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1555,7 +1607,7 @@ void main() {
     );
 
     test(
-      'bhv misc 008 a supplied required cookie is sent in the cookie header',
+      'bhv misc 008 a supplied required cookie parameter is sent in the Cookie header',
       () async {
         String? cookie;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1588,7 +1640,7 @@ void main() {
     );
 
     test(
-      'bhv misc 014 a literal null success body for an operation that returns a body raises an API error',
+      'bhv misc 014 a success response with a literal null body for an operation that must return one raises an error',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1616,7 +1668,7 @@ void main() {
     );
 
     test(
-      'bhv misc 019 a request target in an error is reduced to its path',
+      'bhv misc 019 a request target shown in an error is reduced to its path without query or fragment',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1650,7 +1702,7 @@ void main() {
     );
 
     test(
-      'bhv misc 021 the request path in an error keeps the base path prefix and drops the query',
+      'bhv misc 021 the request path an error reports keeps the base URL path prefix and drops the query',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1682,7 +1734,7 @@ void main() {
     );
 
     test(
-      'bhv misc 024 a transport failure keeps the underlying error as its cause',
+      'bhv misc 024 a transport failure keeps the underlying transport error reachable as its cause',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://127.0.0.1:1')
@@ -1704,7 +1756,7 @@ void main() {
     );
 
     test(
-      'bhv misc 025 a typed call fails with the API exception when the server answers a client error',
+      'bhv misc 025 a typed operation call fails when the server answers with a client error status',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1736,7 +1788,7 @@ void main() {
     );
 
     test(
-      'bhv misc 005 bare JSON null body throws ApiException from a list operation',
+      'bhv misc 005 a list operation that receives a bare JSON null body raises an API error',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1779,7 +1831,7 @@ void main() {
      * fails closed with an ArgumentError BEFORE any request is sent — mirroring
      * the auth-cookie validation path. */
     test(
-      'bhv operations 029 deletePet cookie param with CR/LF fails closed with RFC 6265 error',
+      'bhv operations 029 delete pet cookie param with CRLF fails closed',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://localhost:1')
@@ -1803,7 +1855,7 @@ void main() {
     );
 
     test(
-      'bhv operations 028 a deletePet cookie value with a character outside cookie-octet fails before sending',
+      'bhv operations 028 delete pet cookie param with a character outside cookie octet fails before sending',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://localhost:1')
@@ -1821,7 +1873,7 @@ void main() {
     );
 
     test(
-      'bhv operations 062 getPetAvatarThumbnail decodes a JSON string literal as base64 bytes',
+      'bhv operations 062 get Pet Avatar Thumbnail decodes a JSON string literal as base64 bytes',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1847,7 +1899,7 @@ void main() {
     );
 
     test(
-      'bhv operations 066 getPetTag percent-encodes # in an allowReserved value',
+      'bhv operations 066 an allow Reserved tag value keeps reserved characters and percent encodes the hash sign',
       () async {
         String? capturedQuery;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1885,7 +1937,7 @@ void main() {
      * back the raw string. getPetById deserializes into Pet, so a garbage body
      * must surface loudly. */
     test(
-      'bhv operations 063 getPetAvatarThumbnail rejects malformed base64 with a SerializationException',
+      'bhv operations 063 get Pet Avatar Thumbnail rejects malformed base64 with a Serialization Error',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1913,7 +1965,7 @@ void main() {
     );
 
     test(
-      'bhv operations 127 a malformed 2xx body fails loud with a serialization error instead of returning the raw string',
+      'bhv operations 127 a malformed 2xx body fails with a serialization error instead of returning the raw string',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1941,7 +1993,7 @@ void main() {
     );
 
     test(
-      'bhv operations 138 an error response is thrown as the exception class specific to its status through the typed routes',
+      'bhv operations 138 an error response is thrown as the exception class for its status through the typed routes',
       () async {
         final cases = <int, Matcher>{
           400: isA<BadRequestException>(),
@@ -1985,7 +2037,7 @@ void main() {
     );
 
     test(
-      'bhv operations 130 malformed 2xx JSON body propagates the deserialize error',
+      'bhv operations 130 a malformed 2xx JSON body propagates the deserialization error',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -2017,7 +2069,7 @@ void main() {
      * header carries one token, the scheme credential another, and the scheme
      * credential wins on the wire. */
     test(
-      'bhv operations 079 addPet applies the credential of its scheme',
+      'bhv operations 079 test add pet uses the credential of the scheme the spec requires',
       () async {
         String? capturedAuth;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2060,7 +2112,7 @@ void main() {
      * names (schemeAuthenticators) is applied to the outgoing request,
      * overriding the client's default header. There is no per-call override. */
     test(
-      'bhv auth 045 addPet auth supplied for its scheme is applied',
+      'bhv auth 045 an operations scheme credential replaces the default Authorization header',
       () async {
         String? capturedAuth;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2104,7 +2156,7 @@ void main() {
      * credentials (here a default Authorization header) rather than sending
      * no credentials at all. */
     test(
-      'bhv operations 078 addPet without Options auth uses Configuration default',
+      'bhv operations 078 test add pet uses configured credentials when no scheme credential is held',
       () async {
         String? capturedAuth;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2143,7 +2195,7 @@ void main() {
      * generated signature carries no Options auth slot at all — the call
      * compiles and runs with only its path/server positional arguments. */
     test(
-      'bhv operations 086 getPetById unsecured op has no auth field',
+      'bhv operations 086 unsecured operation options has no auth field',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -2170,7 +2222,7 @@ void main() {
     );
 
     test(
-      'bhv auth 043 an operation sends the credential of one scheme it names and never both',
+      'bhv auth 043 each operation sends only the credential of the scheme it names',
       () async {
         Map<String, String> received = {};
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2221,7 +2273,7 @@ void main() {
     );
 
     test(
-      'bhv auth 044 an operation with no security requirement sends no credential on the wire',
+      'bhv auth 044 an operation that declares no security requirement sends no credential on the wire',
       () async {
         Map<String, String> received = {};
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2262,7 +2314,7 @@ void main() {
     );
 
     test(
-      'bhv auth 046 an operation that inherits the document-level security receives the client authenticator on the wire',
+      'bhv auth 046 an operation that inherits document level security sends the clients authenticator',
       () async {
         String? capturedAuth;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2298,7 +2350,7 @@ void main() {
     );
 
     test(
-      'bhv auth 047 an operation with several schemes sends no scheme credential when the client holds none',
+      'bhv auth 047 with several schemes the client uses the first it holds and sends none when it holds none',
       () async {
         Map<String, String> received = {};
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2336,7 +2388,7 @@ void main() {
     );
 
     test(
-      'bhv operations 163 a request with no body sends no Content-Type header whatever the case of a default header name',
+      'bhv operations 163 a request with no body sends no Content Type header whatever the default headers case',
       () async {
         Map<String, String> received = {};
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2379,7 +2431,7 @@ void main() {
      * The observable, reachable contract we assert here is that a supplied
      * category is REQUIRED to be present and is serialised onto the wire. */
     test(
-      'bhv operations 065 getPetByName sends required category on the wire',
+      'bhv operations 065 get Pet By Name sends the required query param on the wire',
       () async {
         String? capturedQuery;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2423,7 +2475,7 @@ void main() {
      * correctly. We capture the outbound query against a local mock and assert
      * the styled values are present and the debug blob is absent. */
     test(
-      'bhv operations 068 getPetTag serializes optional array query params as styled',
+      'bhv operations 068 get Pet Tag serializes optional array query params as styled values',
       () async {
         String? capturedQuery;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2473,7 +2525,7 @@ void main() {
     /* A digit-leading query parameter gets a legal Dart identifier (n2ndPage)
      * while the wire name stays `2ndPage`. */
     test(
-      'bhv operations 021 findPetsByStatus sends the digit-leading query parameter under its spec name',
+      'bhv operations 021 a digit leading query parameter keeps its wire name',
       () async {
         String? capturedQuery;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2507,7 +2559,7 @@ void main() {
     /* A deepObject query parameter with an additionalProperties schema is sent
      * as one bracketed pair per entry. */
     test(
-      'bhv operations 044 findPetsByStatus sends the deepObject filter as bracketed pairs',
+      'bhv operations 044 find Pets By Status sends the deep Object filter as bracketed pairs',
       () async {
         String? capturedQuery;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2544,7 +2596,7 @@ void main() {
     /* A matrix-style path parameter renders as `;name=value` and a label-style
      * one as `.value`. */
     test(
-      'bhv operations 060 getPetTag sends the matrix and label path parameters in their styles',
+      'bhv operations 060 get pet tag uses the matrix and label path styles',
       () async {
         String? capturedPath;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2573,7 +2625,7 @@ void main() {
     );
 
     test(
-      'bhv operations 024 addPetTreatment sends the chosen anyOf variant as the request body',
+      'bhv operations 024 add pet treatment sends the chosen any Of variant as the body',
       () async {
         String? requestBody;
         String? requestPath;
@@ -2622,7 +2674,7 @@ void main() {
      * a single comma-joined value, the deepObject a bracketed key per
      * property, and the simple-style header a comma-joined list. */
     test(
-      'bhv operations 067 getPetTag sends object-valued query and header parameters in their declared styles',
+      'bhv operations 067 get Pet Tag sends object valued query and header parameters in their styles',
       () async {
         String? capturedQuery;
         String? capturedHeader;
@@ -2675,7 +2727,7 @@ void main() {
      * as `aGk=` and bytes FB FF as `+/8=` in the standard alphabet, and the
      * query value is percent-encoded. */
     test(
-      'bhv operations 059 getPetTag sends byte parameters as standard padded base64',
+      'bhv operations 059 get pet tag sends byte parameters as standard padded base64',
       () async {
         for (final sample in <List<Object>>[
           [
@@ -2736,7 +2788,7 @@ void main() {
      * empty value on the wire. getPetByName's `category` is a required string
      * query param carried on the required Options object. */
     test(
-      'bhv operations 051 getPetByName rejects a dot segment before dispatch',
+      'bhv operations 051 get pet by name rejects a dot segment before dispatch',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://localhost:1')
@@ -2757,7 +2809,7 @@ void main() {
     );
 
     test(
-      'bhv operations 052 getPetByName throws when the required path parameter is empty',
+      'bhv operations 052 get pet by name throws when required path param is empty',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://localhost:1')
@@ -2781,7 +2833,7 @@ void main() {
     );
 
     test(
-      'bhv operations 064 getPetByName keeps a name that only contains dots',
+      'bhv operations 064 get Pet By Name keeps a name that only contains dots',
       () async {
         String? capturedPath;
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2814,7 +2866,7 @@ void main() {
     );
 
     test(
-      'bhv operations 049 getPetByName rejects empty-string required category',
+      'bhv operations 049 get pet by name empty required string query param throws',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://localhost:1')
@@ -2838,7 +2890,7 @@ void main() {
     );
 
     test(
-      'bhv operations 050 getPetByName rejects an empty required header with the canonical message',
+      'bhv operations 050 get pet by name refuses an empty required header before sending',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://localhost:1')
@@ -2862,7 +2914,7 @@ void main() {
     );
 
     test(
-      'bhv operations 056 getPetSummary rejects an empty required cookie with the canonical message',
+      'bhv operations 056 get pet summary refuses an empty required cookie before sending',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl('http://localhost:1')
@@ -2886,38 +2938,44 @@ void main() {
       },
     );
 
-    test('bhv operations 037 errorHandling_notFound', () async {
-      final config = ConfigurationBuilder()
-          .baseUrl('$chasmHttpUrl/test/status/404')
-          .build();
-      final api = PetApi(apiClient: DefaultApiClient(), config: config);
+    test(
+      'bhv operations 037 error handling returns a not found error for a missing pet',
+      () async {
+        final config = ConfigurationBuilder()
+            .baseUrl('$chasmHttpUrl/test/status/404')
+            .build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-      try {
-        await api.getPetById(99999, null, null);
-        fail('Expected error for non-existent pet');
-      } on NotFoundException {
-        // Expected
-      }
-    });
+        try {
+          await api.getPetById(99999, null, null);
+          fail('Expected error for non-existent pet');
+        } on NotFoundException {
+          // Expected
+        }
+      },
+    );
 
-    test('bhv operations 038 errorHandling_serverError', () async {
-      final config = ConfigurationBuilder()
-          .baseUrl('$chasmHttpUrl/test/status/500')
-          .build();
-      final api = PetApi(
-        apiClient: DefaultApiClient(
-          transportOptions: TransportOptions.builder().maxRetries(0).build(),
-        ),
-        config: config,
-      );
+    test(
+      'bhv operations 038 error handling raises the server error for a failing pet call',
+      () async {
+        final config = ConfigurationBuilder()
+            .baseUrl('$chasmHttpUrl/test/status/500')
+            .build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(
+            transportOptions: TransportOptions.builder().maxRetries(0).build(),
+          ),
+          config: config,
+        );
 
-      try {
-        await api.getPetById(1, null, null);
-        fail('Expected error for server error response');
-      } on InternalServerErrorException {
-        // Expected
-      }
-    });
+        try {
+          await api.getPetById(1, null, null);
+          fail('Expected error for server error response');
+        } on InternalServerErrorException {
+          // Expected
+        }
+      },
+    );
   });
 
   group('format: date parameters', () {
@@ -2925,7 +2983,7 @@ void main() {
      * A matrix-style date path param and each item of a date-array query
      * param must still go out as YYYY-MM-DD, never as a full date-time. */
     test(
-      'bhv operations 057 getPetSummary sends the date path param and date array as dates',
+      'bhv operations 057 a call sends the matrix date segment the session cookie and the date array',
       () async {
         String? capturedPath;
         String? capturedQuery;
@@ -3003,7 +3061,7 @@ void main() {
     }
 
     test(
-      'bhv operations 030 a value of legal cookie-octets is sent raw',
+      'bhv operations 030 delete pet sends a legal cookie value raw',
       () async {
         final (cookie, error) = await callWithSession('a=b/c%20d');
 
@@ -3013,7 +3071,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 001 a value with a space, semicolon, comma, quote or backslash fails before sending',
+      'bhv langdart 001 a path or query value with reserved punctuation is refused before any request is sent',
       () async {
         for (final value in ['a b', 'a;b', 'a,b', 'a"b', r'a\b', 'caf\u00e9']) {
           final (cookie, error) = await callWithSession(value);
@@ -3064,7 +3122,7 @@ void main() {
     );
 
     test(
-      'bhv operations 032 deprecation markers sit on a deprecated model and parameter',
+      'bhv operations 032 deprecated operations parameters and models carry the deprecation marker',
       () {
         final tag = File(
           '${Directory.current.path}/lib/src/models/tag.dart',
@@ -3087,64 +3145,70 @@ void main() {
 
     /* The `options` argument is documented on every operation that takes
      * it, by what the Options class carries (no authenticator: F857). */
-    test('bhv operations 082 document the options argument by what it carries', () {
-      expect(
-        source,
-        contains(
-          '  /// `options` options carrying the per-call timeout, headers and retry budget\n'
-          '  /// Throws `BadRequestException` on HTTP 400.\n'
-          '  @override\n'
-          '  Future<Pet> addPet(',
-        ),
-      );
-      expect(
-        source,
-        contains(
-          '  /// `options` options for query, header, form, and cookie parameters\n'
-          '  /// Throws `BadRequestException` on HTTP 400.\n'
-          '  @override\n'
-          '  Future<void> deletePet(',
-        ),
-      );
-      expect(
-        source,
-        contains(
-          '  /// `days` Extra dates to summarise\n'
-          '  /// `options` options for query, header, form, and cookie parameters\n'
-          '  ///\n'
-          '  /// Response 200 example: Example\n'
-          '  /// ```json\n'
-          '  /// hello\n'
-          '  /// ```\n'
-          '  /// Throws `NotFoundException` on HTTP 404.\n'
-          '  @override\n'
-          '  Future<String> getPetSummary(',
-        ),
-      );
-    });
+    test(
+      'bhv operations 082 test no operation options offers a per call authenticator',
+      () {
+        expect(
+          source,
+          contains(
+            '  /// `options` options carrying the per-call timeout, headers and retry budget\n'
+            '  /// Throws `BadRequestException` on HTTP 400.\n'
+            '  @override\n'
+            '  Future<Pet> addPet(',
+          ),
+        );
+        expect(
+          source,
+          contains(
+            '  /// `options` options for query, header, form, and cookie parameters\n'
+            '  /// Throws `BadRequestException` on HTTP 400.\n'
+            '  @override\n'
+            '  Future<void> deletePet(',
+          ),
+        );
+        expect(
+          source,
+          contains(
+            '  /// `days` Extra dates to summarise\n'
+            '  /// `options` options for query, header, form, and cookie parameters\n'
+            '  ///\n'
+            '  /// Response 200 example: Example\n'
+            '  /// ```json\n'
+            '  /// hello\n'
+            '  /// ```\n'
+            '  /// Throws `NotFoundException` on HTTP 404.\n'
+            '  @override\n'
+            '  Future<String> getPetSummary(',
+          ),
+        );
+      },
+    );
 
     /* Spec prose reaches the doc comment as written: no HTML entity and no
      * string-literal backslash before a quote. */
-    test('bhv langdart 002 render spec prose verbatim', () {
-      expect(
-        source,
-        contains("  /// Get a <plain> \"text\" summary & it's short\n"),
-      );
-      expect(
-        source,
-        contains("  /// `session` Session token: \"a<b>\" & it's required\n"),
-      );
-      final docLines = source
-          .split('\n')
-          .where((line) => line.trimLeft().startsWith('///'));
-      for (final line in docLines) {
+    test(
+      'bhv langdart 002 operation prose from the spec appears verbatim in the generated documentation',
+      () {
         expect(
-          line,
-          isNot(matches(RegExp(r'&(#[0-9]+|#x[0-9a-fA-F]+|[a-zA-Z]+);'))),
+          source,
+          contains("  /// Get a <plain> \"text\" summary & it's short\n"),
         );
-        expect(line, isNot(contains(r'\"')));
-      }
-    });
+        expect(
+          source,
+          contains("  /// `session` Session token: \"a<b>\" & it's required\n"),
+        );
+        final docLines = source
+            .split('\n')
+            .where((line) => line.trimLeft().startsWith('///'));
+        for (final line in docLines) {
+          expect(
+            line,
+            isNot(matches(RegExp(r'&(#[0-9]+|#x[0-9a-fA-F]+|[a-zA-Z]+);'))),
+          );
+          expect(line, isNot(contains(r'\"')));
+        }
+      },
+    );
   });
 
   group('calls the type system rejects are refused at run time', () {
@@ -3161,7 +3225,7 @@ void main() {
     );
 
     test(
-      'bhv operations 125 a nil required query option is refused and names the option',
+      'bhv operations 125 a nil required query parameter raises the languages argument error naming the parameter',
       () {
         expect(
           () => Function.apply(GetPetByNameOptions.new, [], {
@@ -3174,7 +3238,7 @@ void main() {
     );
 
     test(
-      'bhv operations 132 a missing required option names the first required field',
+      'bhv operations 132 a missing required options object or body names the first required field',
       () {
         expect(
           () => Function.apply(GetPetByNameOptions.new, [], {
@@ -3186,7 +3250,7 @@ void main() {
     );
 
     test(
-      'bhv operations 164 a nil required parameter is refused before any request is sent',
+      'bhv operations 164 a call with a missing or nil required parameter raises an argument error and sends nothing',
       () async {
         await expectLater(
           () => (api as dynamic).getPetByName(null, null),
@@ -3196,7 +3260,7 @@ void main() {
     );
 
     test(
-      'bhv misc 012 a nil required argument is refused and names that argument',
+      'bhv misc 012 a call whose required argument is nil raises an argument error naming it and nothing is sent',
       () {
         expect(
           () => (api as dynamic).getPetTag(1, null, null),
@@ -3206,7 +3270,7 @@ void main() {
     );
 
     test(
-      'bhv misc 010 a call that omits the options of an operation with required fields is refused',
+      'bhv misc 010 an operation whose options have required fields refuses a call that omits the options',
       () {
         expect(
           () => Function.apply((api as dynamic).addPetPhotos as Function, [7]),
@@ -3216,7 +3280,7 @@ void main() {
     );
 
     test(
-      'bhv misc 051 an option the operation does not declare is refused rather than ignored',
+      'bhv misc 051 an operation refuses an option it cannot apply rather than ignoring it',
       () {
         expect(
           () => Function.apply(GetPetByNameOptions.new, [], {
@@ -3242,7 +3306,7 @@ void main() {
     );
 
     test(
-      'bhv misc 149 copying a model with an attribute it does not declare is refused and names it',
+      'bhv misc 149 copying a model with an undeclared attribute is refused with an error naming the attribute',
       () {
         final pet = Pet(name: 'Fido', photoUrls: <String>{'a'});
         expect(
@@ -3252,16 +3316,19 @@ void main() {
       },
     );
 
-    test('bhv models 014 a built model has no way to reassign a property', () {
-      final pet = Pet(name: 'Fido', photoUrls: <String>{'a'});
-      expect(
-        () => (pet as dynamic).name = 'Rex',
-        throwsA(isA<NoSuchMethodError>()),
-      );
-    });
+    test(
+      'bhv models 014 once a model is built its properties cannot be reassigned',
+      () {
+        final pet = Pet(name: 'Fido', photoUrls: <String>{'a'});
+        expect(
+          () => (pet as dynamic).name = 'Rex',
+          throwsA(isA<NoSuchMethodError>()),
+        );
+      },
+    );
 
     test(
-      'bhv options 063 a built per-call options object has no way to change a field',
+      'bhv options 063 a built per call options object cannot have its fields changed',
       () {
         const options = GetPetByNameOptions(category: 'c', xCorrelationId: 'x');
         expect(
@@ -3272,7 +3339,7 @@ void main() {
     );
 
     test(
-      'bhv servers 020 a per-operation server variable value outside its enum is refused',
+      'bhv servers 020 a per operation server variable value outside its enum is rejected',
       () {
         expect(
           () => Function.apply(GetStagingPetInfoServerStagingServer.new, [
@@ -3285,7 +3352,7 @@ void main() {
     );
 
     test(
-      'bhv misc 260 nil for a server variable is refused instead of being substituted',
+      'bhv misc 260 passing nil for an enum variable is rejected with an error instead of being substituted',
       () {
         expect(
           () => (server1 as dynamic).url({'environment': null}),
@@ -3303,15 +3370,18 @@ void main() {
   });
 
   group('operation-level server variants', () {
-    test('bhv operations 083 the fixed external variant resolves its URL', () {
-      expect(
-        GetExternalPetInfoServerServer0().getUrl(),
-        equals('https://external-api.example.com/v1'),
-      );
-    });
+    test(
+      'bhv operations 083 the generated staging server variant resolves its variables into the request URL',
+      () {
+        expect(
+          GetExternalPetInfoServerServer0().getUrl(),
+          equals('https://external-api.example.com/v1'),
+        );
+      },
+    );
 
     test(
-      'bhv langdart 003 the templated staging variant substitutes its variables',
+      'bhv langdart 003 a server variant substitutes each of its variables into the URL when selected',
       () {
         expect(
           GetStagingPetInfoServerStagingServer(
@@ -3331,7 +3401,7 @@ void main() {
     );
 
     test(
-      'bhv operations 085 the multi-server operation offers a fixed and a templated server',
+      'bhv operations 085 the multi server operation offers a fixed and a templated server',
       () {
         expect(
           GetMultiServerPetInfoServerPrimary().getUrl(),
@@ -3347,7 +3417,7 @@ void main() {
     );
 
     test(
-      'bhv operations 084 the Mirror server variant keeps a&b and it\'s in the URL without entities',
+      'bhv operations 084 the mirror operation server resolves reserved characters raw',
       () {
         expect(
           GetMultiServerPetInfoServerMirror(
@@ -3374,7 +3444,7 @@ void main() {
     );
 
     test(
-      'bhv misc 083 a raw query is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written',
+      'bhv misc 083 a raw query given per call is appended after the encoded parameters exactly as written',
       () async {
         final server = await _listServer();
         try {
@@ -3419,7 +3489,7 @@ void main() {
     );
 
     test(
-      'bhv options 801 a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing',
+      'bhv options 801 a raw query on a call with no query parameters starts the query and an empty one adds nothing',
       () async {
         final server = await _listServer();
         try {
@@ -3443,7 +3513,7 @@ void main() {
 
   group('binary uploads', () {
     test(
-      'bhv misc 217 a binary upload accepts in-memory bytes and a stream as input without writing a temporary file',
+      'bhv misc 217 a binary upload accepts in memory bytes and a stream without writing a temporary file',
       () async {
         final client = _UrlRecordingApiClient();
         final api = PetApi(
@@ -3478,7 +3548,7 @@ void main() {
 
   group('PetApi mocking', () {
     test(
-      'bhv mocking 003 a fake is accepted where the interface is accepted and receives the arguments',
+      'bhv mocking 003 a hand written fake of a group is accepted wherever the group interface is',
       () async {
         final fake = _FakePetApi();
 
@@ -3490,7 +3560,7 @@ void main() {
     );
 
     test(
-      'bhv mocking 004 a fake raises the typed error and the caller handles it like the real client',
+      'bhv mocking 004 a fake raises the SDK typed error from an operation as the real client does',
       () async {
         final fake = _FakePetApi(
           failWith: const NotFoundException(message: 'missing'),
@@ -3510,7 +3580,7 @@ void main() {
     );
 
     test(
-      'bhv mocking 005 a call through the interface sends the same request as the class call',
+      'bhv mocking 005 an operation called through the interface sends the same request and returns the same result',
       () async {
         final config = ConfigurationBuilder()
             .baseUrl(chasmHttpUrl)
@@ -3532,7 +3602,7 @@ void main() {
     );
 
     test(
-      'bhv mocking 006 a call without options reaches the full signature with none set',
+      'bhv mocking 006 calling an operation without per call options reaches the fake with the options absent',
       () async {
         final fake = _FakePetApi();
 

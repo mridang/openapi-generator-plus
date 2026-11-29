@@ -72,9 +72,7 @@ class TestOAuth2ClientCredentialsAuthenticator:
         assert "client_id=my_client_id" in body
         assert "client_secret=my_client_secret" in body
 
-    def test_bhv_authoauthtwoclientcred_013_the_configured_scopes_are_sent_in_the_token_request(
-        self,
-    ) -> None:
+    def test_bhv_authoauthtwoclientcred_013_sends_scopes(self) -> None:
         auth, mock_client = _create_authenticator_with_mock()
 
         auth.get_auth_headers()
@@ -139,7 +137,7 @@ class TestOAuth2ClientCredentialsAuthenticator:
             auth.get_auth_headers()
         assert exc_info.value.status_code == 401
 
-    def test_bhv_auth_054_a_non_success_token_response_is_an_oauth2_server_error_naming_status_and_body(
+    def test_bhv_auth_054_a_non_success_token_response_surfaces_as_an_oauth2_server_error_with_status_and_body(
         self,
     ) -> None:
         auth = _create_authenticator()
@@ -219,7 +217,7 @@ class TestOAuth2ClientCredentialsRequiredConfiguration:
             "missing 1 required positional argument: 'token_url'"
         )
 
-    def test_bhv_misc_198_a_new_grant_without_expires_in_clears_the_expiry_of_the_previous_token(
+    def test_bhv_misc_198_a_new_client_credentials_grant_without_expires_in_clears_the_expiry_of_the_previous_token(
         self,
     ) -> None:
         auth, mock_client = _create_authenticator_with_mock()
@@ -269,17 +267,7 @@ def _reply_token() -> ApiHttpResponse:
 
 
 class TestClientCredentialsWireEncoding:
-    def test_bhv_auth_050_body_separates_scopes_with_a_plus(self) -> None:
-        auth, mock_client = _create_authenticator_with_mock()
-
-        auth.get_auth_headers()
-
-        assert mock_client.send_request.call_args[0][3] == (
-            "grant_type=client_credentials&client_id=my_client_id"
-            "&client_secret=my_client_secret&scope=read+write"
-        )
-
-    def test_bhv_authoauthtwoclientcred_016_token_body_uses_a_fixed_parameter_order(
+    def test_bhv_auth_050_the_client_credentials_grant_posts_the_declared_scopes_joined_by_a_plus_to_the_token_url(
         self,
     ) -> None:
         auth, mock_client = _create_authenticator_with_mock()
@@ -291,7 +279,19 @@ class TestClientCredentialsWireEncoding:
             "&client_secret=my_client_secret&scope=read+write"
         )
 
-    def test_bhv_authoauthtwoclientcred_006_body_keeps_unreserved_marks_and_encodes_the_sub_delimiters(
+    def test_bhv_authoauthtwoclientcred_016_the_client_credentials_token_request_body_uses_a_fixed_parameter_order(
+        self,
+    ) -> None:
+        auth, mock_client = _create_authenticator_with_mock()
+
+        auth.get_auth_headers()
+
+        assert mock_client.send_request.call_args[0][3] == (
+            "grant_type=client_credentials&client_id=my_client_id"
+            "&client_secret=my_client_secret&scope=read+write"
+        )
+
+    def test_bhv_authoauthtwoclientcred_006_the_token_request_body_keeps_tilde_literal_and_percent_encodes_reserved_punctuation(
         self,
     ) -> None:
         auth = OAuth2ClientCredentialsAuthenticator(
@@ -312,7 +312,7 @@ class TestClientCredentialsWireEncoding:
             "&client_secret=s-._~%28x%29&scope=a%2Ab+c%21d"
         )
 
-    def test_bhv_authoauthtwoclientcred_001_basic_header_keeps_unreserved_marks_and_encodes_the_sub_delimiters(
+    def test_bhv_authoauthtwoclientcred_001_basic_auth_keeps_the_unreserved_tilde_literal_and_percent_encodes_reserved_punctuation(
         self,
     ) -> None:
         auth = OAuth2ClientCredentialsAuthenticator(
@@ -335,7 +335,7 @@ class TestClientCredentialsWireEncoding:
 
 
 class TestMachineAuthWrapper:
-    def test_bhv_authoauthtwoclientcred_009_sends_the_spec_token_url_and_scopes(
+    def test_bhv_authoauthtwoclientcred_009_scheme_wrapper_sends_the_spec_scopes_to_the_spec_token_url(
         self,
     ) -> None:
         from petstore_client.auth.oauth.machine_auth_client_credentials_authenticator import (
@@ -359,7 +359,7 @@ class TestMachineAuthWrapper:
         )
         assert auth.get_host() == "https://api.example.com"
 
-    def test_bhv_misc_063_the_token_request_goes_to_the_declared_token_url(
+    def test_bhv_misc_063_a_per_scheme_wrapper_sends_its_token_request_to_the_token_url_its_security_scheme_declares(
         self,
     ) -> None:
         from petstore_client.auth.oauth.machine_auth_client_credentials_authenticator import (
@@ -382,7 +382,7 @@ class TestMachineAuthWrapper:
 
 
 class TestClientCredentialsRedactedRepr:
-    def test_bhv_authoauthtwoclientcred_014_repr_lists_the_non_secret_fields_and_masks_the_secret(
+    def test_bhv_authoauthtwoclientcred_014_the_redacted_repr_shows_the_non_secret_fields(
         self,
     ) -> None:
         assert repr(_create_authenticator()) == (
@@ -394,7 +394,7 @@ class TestClientCredentialsRedactedRepr:
 
 
 class TestInvalidateAccessToken:
-    def test_bhv_authoauthtwoclientcred_005_a_dropped_token_is_fetched_again(
+    def test_bhv_authoauthtwoclientcred_005_invalidate_access_token_drops_the_cached_token_so_the_next_call_fetches_a_new_one(
         self,
     ) -> None:
         auth, mock_client = _create_authenticator_with_mock()

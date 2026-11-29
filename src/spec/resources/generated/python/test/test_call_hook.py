@@ -45,7 +45,7 @@ _INFO = CallInfo(
 
 
 class TestChain:
-    def test_bhv_hooks_020_chain_starts_in_order_and_finishes_in_reverse_order(
+    def test_bhv_hooks_020_chained_hooks_start_in_order_finish_their_observers_in_reverse_and_skip_a_no_op_hook(
         self,
     ) -> None:
         log = _Log()

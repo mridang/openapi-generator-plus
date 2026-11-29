@@ -123,14 +123,14 @@ import Testing
   // MARK: - JSON Lines
 
   /* A JSON Lines stream yields one decoded item per line and skips blank lines. */
-  @Test func testBhvStreaming002AJsonLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
+  @Test func testBhvStreaming002AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
     async throws
   {
     #expect(try await lines("a\n\n  \nb\nc\n") == ["a", "b", "c"])
   }
 
   /* A JSON Lines stream accepts CRLF line ends and a last line without a newline. */
-  @Test func testBhvStreaming003AJsonLinesStreamAcceptsCrlfLineEndsAndALastLineWithoutANewline()
+  @Test func testBhvStreaming003AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline()
     async throws
   {
     #expect(try await lines("a\r\nb\r\nc") == ["a", "b", "c"])
@@ -138,8 +138,7 @@ import Testing
 
   /* A JSON Lines line that does not decode raises a serialization error naming the 1-based line and ends the stream after the items before it. */
   @Test
-  func
-    testBhvStreaming004AJsonLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingTheLineAndEndsTheStream()
+  func testBhvStreaming004AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine()
     async throws
   {
     let stream = JsonLinesStream<Int>(
@@ -181,9 +180,7 @@ import Testing
   // MARK: - Server-sent events
 
   /* An SSE stream yields the id, event, data and retry fields of each event, with message as the default event. */
-  @Test
-  func
-    testBhvSse001AnSseStreamYieldsTheIdEventDataAndRetryFieldsOfEachEventWithMessageAsTheDefaultEvent()
+  @Test func testBhvSse001AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault()
     async throws
   {
     let events = try await parse("id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n")
@@ -203,7 +200,7 @@ import Testing
   }
 
   /* An SSE stream joins consecutive data lines with a newline and skips comment lines. */
-  @Test func testBhvSse002AnSseStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines()
+  @Test func testBhvSse002AnSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines()
     async throws
   {
     let events = try await parse(": a comment\ndata: one\n: another\ndata: two\n\n")
@@ -212,9 +209,7 @@ import Testing
   }
 
   /* An SSE stream drops a leading byte order mark, accepts CR, LF and CRLF line ends and removes one space after the colon. */
-  @Test
-  func
-    testBhvSse003AnSseStreamDropsALeadingByteOrderMarkAcceptsCrLfAndCrlfLineEndsAndRemovesOneSpaceAfterTheColon()
+  @Test func testBhvSse003AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds()
     async throws
   {
     for end in ["\n", "\r", "\r\n"] {
@@ -226,7 +221,7 @@ import Testing
   }
 
   /* An SSE event with an empty data buffer is not delivered but its id is kept. */
-  @Test func testBhvSse004AnSseEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept() async throws
+  @Test func testBhvSse004AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept() async throws
   {
     let parser = SseParser(source: bytes("id: 9\n\n"), maxEventBytes: 1024)
     #expect(try await parser.next() == nil)
@@ -235,8 +230,7 @@ import Testing
 
   /* An SSE data payload is decoded as the declared schema, and a payload that does not decode raises a serialization error and ends the stream. */
   @Test
-  func
-    testBhvSse005AnSseDataPayloadIsDecodedAsTheDeclaredSchemaAndAPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream()
+  func testBhvSse005AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream()
     async throws
   {
     let script = Script([.body("data: 1\n\ndata: oops\n\ndata: 3\n\n")])
@@ -251,8 +245,7 @@ import Testing
   }
 
   /* An SSE reconnect waits the server retry value, else the reconnect delay doubling to a cap. */
-  @Test
-  func testBhvSse008AnSseReconnectWaitsTheServerRetryValueElseTheReconnectDelayDoublingToACap() {
+  @Test func testBhvSse008AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap() {
     func wait(_ attempt: Int, retry: Int? = nil, after: Int? = nil, jitter: Double = 0) -> Int {
       return SseStream<String>.reconnectWaitMillis(
         attempt: attempt, base: 1000, serverRetry: retry, retryAfter: after, jitter: jitter)
@@ -268,8 +261,7 @@ import Testing
 
   /* An SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure. */
   @Test
-  func
-    testBhvSse009AnSseGetStreamStopsAfterFiveConsecutiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
+  func testBhvSse009AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
     async throws
   {
     let script = Script([.body("")])
@@ -281,7 +273,7 @@ import Testing
   }
 
   /* An SSE reconnect counter resets after an event is received. */
-  @Test func testBhvSse010AnSseReconnectCounterResetsAfterAnEventIsReceived() async throws {
+  @Test func testBhvSse010AnSSEReconnectCounterResetsAfterAnEventIsReceived() async throws {
     let script = Script([
       .body("data: a\n\n"), .body("data: b\n\n"), .body("data: c\n\n"), .body(""),
     ])
@@ -296,9 +288,7 @@ import Testing
   }
 
   /* An SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream. */
-  @Test
-  func
-    testBhvSse011AnSseStreamDoesNotReconnectAfterA204A4xxStatusOrAResponseThatIsNotTextEventStream()
+  @Test func testBhvSse011AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse()
     async throws
   {
     let none = Script([.stream(noContent())])
@@ -328,7 +318,7 @@ import Testing
   }
 
   /* An SSE retry field that is not digits and an id containing NUL are ignored. */
-  @Test func testBhvSse014AnSseRetryFieldThatIsNotDigitsAndAnIdContainingNulAreIgnored()
+  @Test func testBhvSse014AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored()
     async throws
   {
     let parser = SseParser(
@@ -340,7 +330,8 @@ import Testing
   }
 
   /* An SSE request that has a body is not reconnected unless the caller turns reconnect on, and a single use body is never reconnected. */
-  @Test func testBhvSse016AnSseRequestThatHasABodyIsNotReconnectedUnlessTheCallerTurnsReconnectOn()
+  @Test
+  func testBhvSse016AnSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody()
     async throws
   {
     let off = Script([.body("data: a\n\n"), .body("data: b\n\n")])
@@ -360,9 +351,7 @@ import Testing
   }
 
   /* An SSE event with an id and no data is not dispatched but updates the last event id, and a reconnect resumes from it. */
-  @Test
-  func
-    testBhvSse017AnSseEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventIdAndAReconnectResumesFromIt()
+  @Test func testBhvSse017AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId()
     async throws
   {
     let script = Script([
@@ -374,7 +363,7 @@ import Testing
   }
 
   /* An SSE event cut off by the end of the connection is discarded. */
-  @Test func testBhvSse019AnSseEventCutOffByTheEndOfTheConnectionIsDiscarded() async throws {
+  @Test func testBhvSse019AnSSEEventCutOffByTheEndOfTheConnectionIsDiscarded() async throws {
     let events = try await parse("data: whole\n\ndata: cut off\n")
     #expect(events.count == 1)
     #expect(events.first?.data == "whole")
@@ -382,16 +371,14 @@ import Testing
   }
 
   /* The configured SSE terminator ends the stream and is not delivered. */
-  @Test func testBhvSse021TheConfiguredSseTerminatorEndsTheStreamAndIsNotDelivered() async throws {
+  @Test func testBhvSse021TheConfiguredSSETerminatorEndsTheStreamAndIsNotDelivered() async throws {
     let stream = try await sse(
       Script([.body("data: a\n\ndata: [DONE]\n\ndata: b\n\n")]), terminator: "[DONE]")
     #expect(try await data(of: stream) == ["a"])
   }
 
   /* An SSE event named error raises the SDK API error with the response status and the data as its body and is not reconnected, and an event with any other name is an item. */
-  @Test
-  func
-    testBhvSse022AnSseEventNamedErrorRaisesTheSdkApiErrorWithTheResponseStatusAndTheDataAsItsBodyAndIsNotReconnected()
+  @Test func testBhvSse022AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected()
     async throws
   {
     let script = Script([
@@ -409,7 +396,7 @@ import Testing
   }
 
   /* An unknown SSE field is ignored. */
-  @Test func testBhvSse023AnUnknownSseFieldIsIgnored() async throws {
+  @Test func testBhvSse023AnUnknownSSEFieldIsIgnored() async throws {
     let events = try await parse("mystery: 1\ndata: x\nanother\n\n")
     #expect(events.count == 1)
     #expect(events.first?.data == "x")

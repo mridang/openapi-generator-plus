@@ -49,8 +49,10 @@ class ComposedSchemaTest {
   class TypedVariantTests {
 
     @Test
-    @DisplayName("bhvUnions034 a oneOf union is built from one variant and reads it back typed")
-    void bhvUnions034OneOfFactoryAndAccessors() {
+    @DisplayName(
+        "bhvUnions034 a one Of wrappers typed accessor returns the held variant and nothing for the"
+            + " other")
+    void bhvUnions034AOneOfWrappersTypedAccessorReturnsTheHeldVariantAndNothingForTheOther() {
       Reservation reservation = new Reservation(31L, 4);
 
       ReserveStockResponse union = ReserveStockResponse.ofReservation(reservation);
@@ -63,8 +65,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions001 an anyOf union is built from one variant and reads it back typed")
-    void bhvUnions001AnyOfFactoryAndAccessors() {
+    @DisplayName("bhvUnions001 a factory wraps its variant and only its is accessor answers true")
+    void bhvUnions001AFactoryWrapsItsVariantAndOnlyItsIsAccessorAnswersTrue() {
       Medication medication = new Medication("aspirin");
 
       PetTreatment union = PetTreatment.ofMedication(medication);
@@ -77,7 +79,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    void bhvUnions037WrapperHoldsItsVariantExactlyAndOffersNoReplacement() {
+    void bhvUnions037AUnionWrapperBuiltFromAVariantHoldsThatExactValueAndCannotReplaceIt() {
       com.example.petstore.models.Medication medication =
           Objects.requireNonNull(
               serializer.deserialize(
@@ -93,13 +95,13 @@ class ComposedSchemaTest {
     }
 
     @Test
-    void bhvUnions039BuildingAWrapperNeverValidatesItsValue() {
+    void bhvUnions039BuildingAUnionWrapperFromAValueNeverValidatesItOrThrowsEvenForNull() {
       assertDoesNotThrow(
           () -> new com.example.petstore.models.PetTreatment((Object) "not a variant"));
     }
 
     @Test
-    void bhvMisc047SerializingAUnionHoldingANonVariantNamesTheUnion() {
+    void bhvMisc047SerializingAUnionHoldingAValueOutsideItsVariantsFailsWithAnErrorNamingIt() {
       SerializationException ex =
           assertThrows(
               SerializationException.class,
@@ -110,7 +112,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    void bhvUnions042EmptyWrapperHoldsNoInstance() {
+    void bhvUnions042AUnionWrapperBuiltWithNoVariantHoldsNoInstanceSoEveryIsAccessorIsFalse() {
       com.example.petstore.models.PetTreatment empty =
           new com.example.petstore.models.PetTreatment((Object) null);
       assertFalse(empty.isMedication());
@@ -122,7 +124,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    void bhvMisc049AChoiceWithAListOfBinaryValuesWritesTheListAsBase64Text() {
+    void bhvMisc049ABinaryValueOrAListOfBinaryValuesIsWrittenAsAListOfBase64TextItems() {
       byte[] first = new byte[] {0x01, 0x02, 0x03, 0x04};
       SetPetAvatarThumbnailRequest request =
           new SetPetAvatarThumbnailRequest(java.util.List.of(first));
@@ -134,7 +136,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    void bhvMisc045APayloadFailingAVariantSchemaIsNotAcceptedAsThatVariant() {
+    void bhvMisc045APayloadThatBreaksAVariantsSchemaIsNotAcceptedAsThatVariantAndFails() {
       for (String json :
           java.util.List.of(
               "{\"foodType\":3,\"weightKg\":2.5}",
@@ -147,7 +149,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    void bhvMisc046UnionsWithEqualContentAreEqualAndHashEqually() {
+    void bhvMisc046UnionsWithEqualContentCompareAndHashEquallyAndUnequalContentComparesUnequal() {
       com.example.petstore.models.Medication aspirin =
           Objects.requireNonNull(
               serializer.deserialize(
@@ -172,14 +174,15 @@ class ComposedSchemaTest {
     }
 
     @Test
-    void bhvUnions038UndecodableUnionBodyRaisesTheSerializationError() {
+    void
+        bhvUnions038AUnionBodyThatCannotBeDecodedRaisesTheSerializationErrorSuchAsABadDiscriminator() {
       assertThrows(
           SerializationException.class, () -> serializer.deserialize("[1, 2]", PET_TREATMENT_TYPE));
     }
 
     @Test
     @DisplayName("a decoded union answers the same typed accessors")
-    void bhvUnions040DecodedUnionAnswersTypedAccessors() {
+    void bhvUnions040AUnionWrappersTypedAccessorReturnsTheVariantItHoldsAndNothingForTheOthers() {
       PetTreatment decoded =
           Objects.requireNonNull(
               serializer.deserialize("{\"drugName\":\"aspirin\"}", PET_TREATMENT_TYPE));
@@ -194,8 +197,10 @@ class ComposedSchemaTest {
   class AllOfDiscriminatorTests {
 
     @Test
-    @DisplayName("bhvUnions301 the base decodes to the subtype its explicit mapping names")
-    void bhvUnions301ExplicitMappingDecodesTheSubtype() {
+    @DisplayName(
+        "bhvUnions301 an all Of base decodes to the subtype its explicit discriminator mapping"
+            + " names")
+    void bhvUnions301AnAllOfBaseDecodesToTheSubtypeItsExplicitDiscriminatorMappingNames() {
       String json = "{\"vehicleType\":\"car\",\"plate\":\"AB-12\",\"doorCount\":4}";
       Vehicle result = Objects.requireNonNull(serializer.deserialize(json, VEHICLE_TYPE));
 
@@ -205,8 +210,9 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions302 the base decodes to the subtype its implicit schema name names")
-    void bhvUnions302ImplicitMappingDecodesTheSubtype() {
+    @DisplayName(
+        "bhvUnions302 an all Of base decodes to the subtype its implicit schema name mapping names")
+    void bhvUnions302AnAllOfBaseDecodesToTheSubtypeItsImplicitSchemaNameMappingNames() {
       String json = "{\"shapeType\":\"Circle\",\"radius\":1.5}";
       Shape result = Objects.requireNonNull(serializer.deserialize(json, SHAPE_TYPE));
 
@@ -215,8 +221,9 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions303 an unknown discriminator value fails and the error names it")
-    void bhvUnions303UnknownDiscriminatorNamesTheValue() {
+    @DisplayName(
+        "bhvUnions303 an unknown all Of discriminator value fails and the error names the value")
+    void bhvUnions303AnUnknownAllOfDiscriminatorValueFailsAndTheErrorNamesTheValue() {
       String json = "{\"vehicleType\":\"boat\",\"plate\":\"B-1\"}";
       assertThatThrownBy(() -> serializer.deserialize(json, VEHICLE_TYPE))
           .isExactlyInstanceOf(SerializationException.class)
@@ -231,7 +238,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions304 a payload without its discriminator fails")
+    @DisplayName("bhvUnions304 an all Of base payload without its discriminator fails")
     void bhvUnions304AnAllOfBasePayloadWithoutItsDiscriminatorFails() {
       String json = "{\"plate\":\"AB-12\"}";
       assertThatThrownBy(() -> serializer.deserialize(json, VEHICLE_TYPE))
@@ -239,8 +246,10 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationObject301 a subtype writes its discriminator value")
-    void bhvSerializationObject301SubtypeWritesItsDiscriminator() {
+    @DisplayName(
+        "bhvSerializationObject301 an all Of subtype writes its discriminator value when"
+            + " serialized")
+    void bhvSerializationObject301AnAllOfSubtypeWritesItsDiscriminatorValueWhenSerialized() {
       Car car = new Car("AB-12", 4);
 
       assertThat(serializer.serialize(car)).contains("\"vehicleType\":\"car\"");
@@ -252,8 +261,8 @@ class ComposedSchemaTest {
   class PetFoodTests {
 
     @Test
-    @DisplayName("bhvUnions012 deserializes DryFood via discriminator")
-    void bhvUnions012TestDeserializeDryFood() {
+    @DisplayName("bhvUnions012 pet Food deserialize dry food")
+    void bhvUnions012PetFoodDeserializeDryFood() {
       String json = "{\"foodType\":\"dry\",\"weightKg\":2.5}";
       Object result = Objects.requireNonNull(serializer.deserialize(json, PET_FOOD_TYPE));
 
@@ -262,8 +271,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions013 deserializes WetFood via discriminator")
-    void bhvUnions013TestDeserializeWetFood() {
+    @DisplayName("bhvUnions013 pet Food deserialize wet food")
+    void bhvUnions013PetFoodDeserializeWetFood() {
       String json = "{\"foodType\":\"wet\",\"volumeMl\":400}";
       Object result = Objects.requireNonNull(serializer.deserialize(json, PET_FOOD_TYPE));
 
@@ -272,7 +281,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions016 throws for unknown discriminator value")
+    @DisplayName("bhvUnions016 raises Serialization Error for unknown discriminator value")
     void bhvUnions016RaisesSerializationErrorForUnknownDiscriminatorValue() {
       // An unknown discriminator matches no listed subtype and must be
       // rejected (FAIL_ON_INVALID_SUBTYPE), matching the other 11 SDKs.
@@ -282,8 +291,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions020 serializes DryFood back to JSON")
-    void bhvUnions020TestSerializeDryFood() {
+    @DisplayName("bhvUnions020 serializes Dry Food back to JSON")
+    void bhvUnions020SerializesDryFoodBackToJSON() {
       String json = "{\"foodType\":\"dry\",\"weightKg\":2.5}";
       Object result = Objects.requireNonNull(serializer.deserialize(json, PET_FOOD_TYPE));
 
@@ -294,8 +303,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions015 throws when discriminator field is missing")
-    void bhvUnions015TestMissingDiscriminatorThrows() {
+    @DisplayName("bhvUnions015 raises Serialization Error for missing discriminator")
+    void bhvUnions015RaisesSerializationErrorForMissingDiscriminator() {
       // A payload omitting the discriminator property entirely cannot
       // route to any subtype; Jackson's EXISTING_PROPERTY type resolution
       // fails. Aligns Java with Python / Swift / PHP / Ruby / Dart / Rust.
@@ -306,7 +315,7 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName("bhvUnions024 throws when discriminator value is empty")
-    void bhvUnions024TestEmptyDiscriminatorThrows() {
+    void bhvUnions024ThrowsWhenDiscriminatorValueIsEmpty() {
       // An empty discriminator value matches no listed subtype and must
       // be rejected rather than silently routed.
       String json = "{\"foodType\":\"\",\"weightKg\":2.5}";
@@ -316,7 +325,7 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName("bhvUnions026 unknown discriminator error names the offending value")
-    void bhvUnions026TestUnknownDiscriminatorErrorNamesValue() {
+    void bhvUnions026UnknownDiscriminatorErrorNamesTheOffendingValue() {
       // The deserialization failure must surface the offending
       // discriminator value so callers can diagnose server/spec drift.
       // Jackson reports the unresolved type id in the root cause message.
@@ -338,7 +347,7 @@ class ComposedSchemaTest {
     @DisplayName(
         "bhvUnions030 a subtype whose discriminator key is absent is filled with the mapping"
             + " default")
-    void bhvUnions030DryFoodFillsAbsentDiscriminatorWithItsDefault() {
+    void bhvUnions030ASubtypeWhoseDiscriminatorKeyIsAbsentIsFilledWithTheMappingDefault() {
       Object result =
           Objects.requireNonNull(
               serializer.deserialize(
@@ -350,8 +359,9 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName(
-        "bhvUnions032 a oneOf wrapper built from a variant serializes it with its discriminator")
-    void bhvUnions032VariantBuiltInCodeSerializesWithItsDiscriminator() {
+        "bhvUnions032 a one Of wrapper built from a variant holds it and serializes it with its"
+            + " discriminator")
+    void bhvUnions032AOneOfWrapperBuiltFromAVariantHoldsItAndSerializesItWithItsDiscriminator() {
       Object food = new DryFood(2.5);
 
       assertThat(food).isInstanceOf(DryFood.class);
@@ -359,8 +369,10 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions043 a discriminator value already set on a subtype is written as given")
-    void bhvUnions043SetDiscriminatorIsWrittenAsGiven() {
+    @DisplayName(
+        "bhvUnions043 a discriminator value set on a subtype is written as given not replaced by"
+            + " the default")
+    void bhvUnions043ADiscriminatorValueSetOnASubtypeIsWrittenAsGivenNotReplacedByTheDefault() {
       DryFood food = DryFood.builder().foodType("custom").weightKg(2.5).build();
 
       assertThat(serializer.serialize(food)).contains("\"foodType\":\"custom\"");
@@ -368,9 +380,9 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName(
-        "bhvUnions033 an unknown, missing or empty discriminator fails with the serialization"
+        "bhvUnions033 an unknown missing or empty discriminator fails with the SDKs serialization"
             + " error")
-    void bhvUnions033UnknownMissingOrEmptyDiscriminatorIsASerializationError() {
+    void bhvUnions033AnUnknownMissingOrEmptyDiscriminatorFailsWithTheSDKsSerializationError() {
       for (String json :
           List.of(
               "{\"foodType\":\"raw\",\"weightKg\":2.5}",
@@ -384,7 +396,7 @@ class ComposedSchemaTest {
     @Test
     @DisplayName(
         "bhvUnions035 a discriminator value not listed in the mapping fails to deserialize")
-    void bhvUnions035UnlistedDiscriminatorValueFailsToDeserialize() {
+    void bhvUnions035ADiscriminatorValueNotListedInTheMappingFailsToDeserialize() {
       String json = "{\"foodType\":\"fish\",\"weightKg\":2.5}";
       assertThatThrownBy(() -> serializer.deserialize(json, PET_FOOD_TYPE))
           .isExactlyInstanceOf(SerializationException.class);
@@ -396,8 +408,8 @@ class ComposedSchemaTest {
   class PetTreatmentTests {
 
     @Test
-    @DisplayName("bhvUnions014 deserializes Medication from anyOf")
-    void bhvUnions014TestDeserializeMedication() {
+    @DisplayName("bhvUnions014 pet Treatment deserialize medication")
+    void bhvUnions014PetTreatmentDeserializeMedication() {
       String json = "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}";
       PetTreatment result =
           Objects.requireNonNull(serializer.deserialize(json, PET_TREATMENT_TYPE));
@@ -411,17 +423,16 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions007 anyOf with no matching variant throws SerializationException")
-    void bhvUnions007TestAnyOfNoMatchingVariantThrows() {
+    @DisplayName("bhvUnions007 any of no matching variant throws")
+    void bhvUnions007AnyOfNoMatchingVariantThrows() {
       String json = "{\"unexpected\":\"shape\"}";
       assertThatThrownBy(() -> serializer.deserialize(json, PET_TREATMENT_TYPE))
           .isExactlyInstanceOf(SerializationException.class);
     }
 
     @Test
-    @DisplayName(
-        "bhvUnions011 anyOf unions decoded from the same JSON are equal with equal hash codes")
-    void bhvUnions011AnyOfValueEquality() {
+    @DisplayName("bhvUnions011 any Of wrappers have value equality and a matching hash")
+    void bhvUnions011AnyOfWrappersHaveValueEqualityAndAMatchingHash() {
       String json = "{\"drugName\":\"a\",\"procedureName\":\"b\"}";
       PetTreatment first = Objects.requireNonNull(serializer.deserialize(json, PET_TREATMENT_TYPE));
       PetTreatment second =
@@ -430,8 +441,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions006 deserializes Surgery from anyOf")
-    void bhvUnions006TestDeserializeSurgery() {
+    @DisplayName("bhvUnions006 any of deserializes surgery")
+    void bhvUnions006AnyOfDeserializesSurgery() {
       String json = "{\"procedureName\":\"Spay\",\"durationMinutes\":45}";
       PetTreatment result =
           Objects.requireNonNull(serializer.deserialize(json, PET_TREATMENT_TYPE));
@@ -440,8 +451,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions008 serializes round-trip for anyOf")
-    void bhvUnions008TestSerializeRoundTrip() {
+    @DisplayName("bhvUnions008 any of serialize round trip")
+    void bhvUnions008AnyOfSerializeRoundTrip() {
       String json = "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}";
       PetTreatment result =
           Objects.requireNonNull(serializer.deserialize(json, PET_TREATMENT_TYPE));
@@ -451,8 +462,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions003 anyOf with a single matching variant has one matched instance")
-    void bhvUnions003TestSingleMatchedInstance() {
+    @DisplayName("bhvUnions003 a single variant any Of is its own actual and matched instance")
+    void bhvUnions003ASingleVariantAnyOfIsItsOwnActualAndMatchedInstance() {
       String json = "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\"}";
       PetTreatment result =
           Objects.requireNonNull(serializer.deserialize(json, PET_TREATMENT_TYPE));
@@ -464,8 +475,8 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName(
-        "bhvUnions009 anyOf retains all matching variants (medication and surgery) losslessly")
-    void bhvUnions009TestRetainsAllMatchingVariants() {
+        "bhvUnions009 an any Of keeps all matching variants medication and surgery losslessly")
+    void bhvUnions009AnAnyOfKeepsAllMatchingVariantsMedicationAndSurgeryLosslessly() {
       // anyOf is inclusive: PetTreatment is documented as matching a
       // medication, a surgery, OR BOTH. A payload that satisfies both
       // variants at once must retain every variant — not just the first
@@ -515,8 +526,8 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName(
-        "bhvUnions010 shared-property collision keeps the last variant's value, emitted once")
-    void bhvUnions010TestSharedPropertyCollisionLastWins() {
+        "bhvUnions010 any Of shared property collision keeps the last variant emitted once")
+    void bhvUnions010AnyOfSharedPropertyCollisionKeepsTheLastVariantEmittedOnce() {
       // Both members declare `notes`. When a PetTreatment retains a
       // Medication AND a Surgery that each set `notes` to a different
       // value, the merged encoding keeps the LAST-declared member's value
@@ -552,10 +563,8 @@ class ComposedSchemaTest {
   class TreatmentRecordTests {
 
     @Test
-    @DisplayName(
-        "bhvUnions025 tries the variants in declaration order and retains the first as the actual"
-            + " instance")
-    void bhvUnions025TestVariantsAreTriedInDeclarationOrder() {
+    @DisplayName("bhvUnions025 treatment Record tries variants in declaration order")
+    void bhvUnions025TreatmentRecordTriesVariantsInDeclarationOrder() {
       String json = "{\"drugName\":\"a\",\"procedureName\":\"b\"}";
       TreatmentRecord result =
           Objects.requireNonNull(serializer.deserialize(json, TREATMENT_RECORD_TYPE));
@@ -568,8 +577,8 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName(
-        "bhvUnions005 retains the matching variants in declaration order, not alphabetical order")
-    void bhvUnions005TestVariantsAreRetainedInDeclarationOrder() {
+        "bhvUnions005 an any Of keeps its variants in declaration order not alphabetical order")
+    void bhvUnions005AnAnyOfKeepsItsVariantsInDeclarationOrderNotAlphabeticalOrder() {
       String json = "{\"drugName\":\"Amoxicillin\",\"procedureName\":\"Spay\"}";
       TreatmentRecord result =
           Objects.requireNonNull(serializer.deserialize(json, TREATMENT_RECORD_TYPE));
@@ -580,9 +589,8 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName(
-        "bhvUnions002 a shared property keeps the value of the later declared variant, emitted"
-            + " once")
-    void bhvUnions002TestSharedPropertyCollisionKeepsTheLaterDeclaredVariant() {
+        "bhvUnions002 a shared property keeps the value of the later declared variant emitted once")
+    void bhvUnions002ASharedPropertyKeepsTheValueOfTheLaterDeclaredVariantEmittedOnce() {
       TreatmentRecord medication =
           Objects.requireNonNull(
               serializer.deserialize(
@@ -611,8 +619,10 @@ class ComposedSchemaTest {
   class OneOfNoDiscriminatorTests {
 
     @Test
-    @DisplayName("bhvUnions019 deserializes the single base64 (byte[]) variant")
-    void bhvUnions019TestDeserializeByteVariant() {
+    @DisplayName(
+        "bhvUnions019 a scalar byte variant serializes to a base64 string not raw bytes or an"
+            + " integer array")
+    void bhvUnions019AScalarByteVariantSerializesToABase64StringNotRawBytesOrAnIntegerArray() {
       String json = "\"aGVsbG8=\"";
       SetPetAvatarThumbnailRequest result =
           Objects.requireNonNull(serializer.deserialize(json, ONE_OF_NO_DISCRIMINATOR_TYPE));
@@ -623,7 +633,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions029 oneOf wrappers have value equality")
+    @DisplayName("bhvUnions029 one Of wrappers have value equality")
     void bhvUnions029OneOfWrappersHaveValueEquality() {
       SetPetAvatarThumbnailRequest first =
           Objects.requireNonNull(
@@ -639,7 +649,7 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName("an empty JSON array is the list variant and a base64 string is the byte variant")
-    void bhvUnions041EachVariantDecodesItsOwnShape() {
+    void bhvUnions041AOneOfWithoutADiscriminatorDecodesEachJSONShapeToTheVariantThatDescribesIt() {
       SetPetAvatarThumbnailRequest list =
           Objects.requireNonNull(serializer.deserialize("[]", ONE_OF_NO_DISCRIMINATOR_TYPE));
       assertThat(list.getActualInstance()).isInstanceOf(List.class);
@@ -649,7 +659,7 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions023 setPetAvatarThumbnail byte oneOf round-trips through base64")
+    @DisplayName("bhvUnions023 set Pet Avatar Thumbnail byte one Of round trips through base64")
     void bhvUnions023SetPetAvatarThumbnailByteOneOfRoundTripsThroughBase64() {
       byte[] payload = new byte[] {0x01, 0x02, 0x03, 0x04};
       SetPetAvatarThumbnailRequest request = new SetPetAvatarThumbnailRequest(payload);
@@ -674,8 +684,8 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName(
-        "bhvUnions022 setPetAvatarThumbnail byte-array oneOf round-trips through base64 array")
-    void bhvUnions022SetPetAvatarThumbnailByteArrayOneOfRoundTripsThroughBase64Array() {
+        "bhvUnions022 set Pet Avatar Thumbnail array byte one Of round trips through base64")
+    void bhvUnions022SetPetAvatarThumbnailArrayByteOneOfRoundTripsThroughBase64() {
       byte[] first = new byte[] {0x01, 0x02, 0x03, 0x04};
       byte[] second = new byte[] {0x05, 0x06};
       SetPetAvatarThumbnailRequest request =
@@ -696,8 +706,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions018 scalar base64 string resolves to the scalar variant, not a list")
-    void bhvUnions018ScalarBase64StringResolvesToScalarVariantNotList() {
+    @DisplayName("bhvUnions018 scalar base64 string resolves to the scalar variant not a list")
+    void bhvUnions018ScalarBase64StringResolvesToTheScalarVariantNotAList() {
       String json = "\"AQIDBA==\"";
       SetPetAvatarThumbnailRequest result =
           Objects.requireNonNull(serializer.deserialize(json, ONE_OF_NO_DISCRIMINATOR_TYPE));
@@ -709,7 +719,7 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName("throws when no oneOf variant matches (no silent raw accept)")
-    void bhvLangjava058TestNoMatchThrows() {
+    void bhvLangjava058AComposedSchemaWithNoMatchingBranchThrowsADeserializationError() {
       // A JSON object matches neither the single-byte[] nor the
       // array-of-byte[] variant. The deserializer must reject it rather
       // than silently store the raw tree as the actualInstance.
@@ -724,8 +734,8 @@ class ComposedSchemaTest {
   class PetWithOwnerTests {
 
     @Test
-    @DisplayName("bhvUnions004 deserializes all properties from allOf composition")
-    void bhvUnions004AllOfPetWithOwnerDeserializesAllProperties() {
+    @DisplayName("bhvUnions004 an all Of composite deserializes all of its properties")
+    void bhvUnions004AnAllOfCompositeDeserializesAllOfItsProperties() {
       String json =
           "{\"name\":\"doggie\",\"photoUrls\":[\"http://example.com/photo.jpg\"],\"ownerName\":\"John\",\"ownerEmail\":\"john@example.com\"}";
       PetWithOwner result =
@@ -737,8 +747,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions021 serializes PetWithOwner to JSON")
-    void bhvUnions021TestSerialize() {
+    @DisplayName("bhvUnions021 serializes Pet With Owner to JSON")
+    void bhvUnions021SerializesPetWithOwnerToJSON() {
       String json =
           "{\"name\":\"Fido\",\"photoUrls\":[\"http://example.com/fido.jpg\"],\"ownerName\":\"John"
               + " Doe\"}";
@@ -752,8 +762,8 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions017 round-trip preserves all fields")
-    void bhvUnions017TestRoundTrip() {
+    @DisplayName("bhvUnions017 round trip preserves all fields")
+    void bhvUnions017RoundTripPreservesAllFields() {
       String json =
           "{\"name\":\"Buddy\",\"photoUrls\":[\"http://example.com/buddy.jpg\"],\"ownerName\":\"Jane"
               + " Smith\"}";
@@ -770,8 +780,10 @@ class ComposedSchemaTest {
   }
 
   @Test
-  @DisplayName("bhvMisc291 a payload matching several variants decodes to the first declared one")
-  void bhvMisc291APayloadMatchingSeveralVariantsDecodesToTheFirstDeclaredOne() {
+  @DisplayName(
+      "bhvMisc291 when a payload matches several union variants decoding picks the first declared"
+          + " variant")
+  void bhvMisc291WhenAPayloadMatchesSeveralUnionVariantsDecodingPicksTheFirstDeclaredVariant() {
     com.example.petstore.models.PetTreatment result =
         serializer.deserialize(
             "{\"drugName\":\"Amoxicillin\",\"dosage\":\"500mg\",\"procedureName\":\"Spay\",\"durationMinutes\":45}",
@@ -781,8 +793,9 @@ class ComposedSchemaTest {
   }
 
   @Test
-  @DisplayName("bhvMisc293 resolving an anyOf value skips candidates that do not match")
-  void bhvMisc293ResolvingAnyOfValueSkipsCandidatesThatDoNotMatch() {
+  @DisplayName(
+      "bhvMisc293 resolving an any Of value returns every matching variant and skips the others")
+  void bhvMisc293ResolvingAnAnyOfValueReturnsEveryMatchingVariantAndSkipsTheOthers() {
     com.example.petstore.models.PetTreatment result =
         serializer.deserialize(
             "{\"procedureName\":\"Spay\",\"durationMinutes\":45}",
@@ -792,8 +805,10 @@ class ComposedSchemaTest {
   }
 
   @Test
-  @DisplayName("bhvMisc292 a union wrapper serializes its bare payload and reads it back")
-  void bhvMisc292AUnionWrapperSerializesItsBarePayloadAndReadsItBack() {
+  @DisplayName(
+      "bhvMisc292 a union wrapper serializes to the bare variant payload and reading it back"
+          + " restores the value")
+  void bhvMisc292AUnionWrapperSerializesToTheBareVariantPayloadAndReadingItBackRestoresTheValue() {
     SetPetAvatarThumbnailRequest req =
         Objects.requireNonNull(serializer.deserialize("\"aGk=\"", ONE_OF_NO_DISCRIMINATOR_TYPE));
 
@@ -806,8 +821,10 @@ class ComposedSchemaTest {
   }
 
   @Test
-  @DisplayName("bhvMisc295 a oneOf with a byte-string variant round-trips through base64")
-  void bhvMisc295AOneOfWithAByteStringVariantRoundTripsThroughBase64() {
+  @DisplayName(
+      "bhvMisc295 a one Of with a byte string variant round trips through base64 and a non list is"
+          + " refused")
+  void bhvMisc295AOneOfWithAByteStringVariantRoundTripsThroughBase64AndANonListIsRefused() {
     SetPetAvatarThumbnailRequest req =
         Objects.requireNonNull(serializer.deserialize("\"aGk=\"", ONE_OF_NO_DISCRIMINATOR_TYPE));
 
@@ -816,8 +833,10 @@ class ComposedSchemaTest {
   }
 
   @Test
-  @DisplayName("bhvMisc294 a subtype payload without its discriminator is refused")
-  void bhvMisc294ASubtypePayloadWithoutItsDiscriminatorIsRefused() {
+  @DisplayName(
+      "bhvMisc294 a subtype payload without its discriminator decodes as the variant its mapping"
+          + " names")
+  void bhvMisc294ASubtypePayloadWithoutItsDiscriminatorDecodesAsTheVariantItsMappingNames() {
     assertThrows(
         SerializationException.class,
         () ->
@@ -831,8 +850,10 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName(
-        "bhvUnions044 a union's typed factory and accessor identify the variant it was built from")
-    void bhvUnions044TypedFactoryAndAccessorIdentifyTheVariant() {
+        "bhvUnions044 each union variant has a typed constructor or factory and a typed accessor"
+            + " that identify it")
+    void
+        bhvUnions044EachUnionVariantHasATypedConstructorOrFactoryAndATypedAccessorThatIdentifyIt() {
       com.example.petstore.models.Medication aspirin =
           Objects.requireNonNull(
               serializer.deserialize(
@@ -845,8 +866,10 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions045 two unions decoded from identical JSON compare equal")
-    void bhvUnions045UnionsDecodedFromIdenticalJsonCompareEqual() {
+    @DisplayName(
+        "bhvUnions045 two union values built from the same data compare equal decoded or built by a"
+            + " factory")
+    void bhvUnions045TwoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrBuiltByAFactory() {
       String json = "{\"drugName\":\"aspirin\"}";
       com.example.petstore.models.PetTreatment first =
           serializer.deserialize(json, com.example.petstore.models.PetTreatment.class);
@@ -856,8 +879,10 @@ class ComposedSchemaTest {
     }
 
     @Test
-    @DisplayName("bhvUnions046 every anyOf variant a payload matches reports itself as matched")
-    void bhvUnions046EveryMatchingAnyOfVariantReportsItself() {
+    @DisplayName(
+        "bhvUnions046 when a payload matches several any Of variants each matching variant reports"
+            + " itself")
+    void bhvUnions046WhenAPayloadMatchesSeveralAnyOfVariantsEachMatchingVariantReportsItself() {
       com.example.petstore.models.PetTreatment treatment =
           serializer.deserialize(
               "{\"drugName\":\"x\",\"procedureName\":\"y\"}",
@@ -869,8 +894,10 @@ class ComposedSchemaTest {
 
     @Test
     @DisplayName(
-        "bhvUnions047 a discriminator value that is not listed, or is empty, raises a clear error")
-    void bhvUnions047UnlistedOrEmptyDiscriminatorRaisesAClearError() {
+        "bhvUnions047 a discriminator value that is not a listed mapping name raises a clear error"
+            + " not a fall through")
+    void
+        bhvUnions047ADiscriminatorValueThatIsNotAListedMappingNameRaisesAClearErrorNotAFallThrough() {
       for (String foodType : List.of("triangle", "")) {
         String json = "{\"foodType\":\"" + foodType + "\",\"weightKg\":2.5}";
         assertThatThrownBy(() -> serializer.deserialize(json, PET_FOOD_TYPE))

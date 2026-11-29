@@ -33,7 +33,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvMisc280ATruncatedRenderedBodyStatesHowManyBytesWereLeftOut()
+    public void BhvMisc280WhenARenderedMessageTruncatesAResponseBodyItStatesHowManyBytesWereLeftOut()
     {
         var ex = new ApiException(500, "boom", null, new string('a', 5000), null);
 
@@ -60,7 +60,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors047NameIsTheTypeNameApiException()
+    public void BhvErrors047ATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot()
     {
         var ex = new ApiException(500, "boom");
 
@@ -69,7 +69,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors019IsAnExceptionWithStatusInItsStringForm()
+    public void BhvErrors019IsAnExceptionSubclassWithStatusInItsStringForm()
     {
         // Message stays the detail message the exception was constructed with;
         // the response context is rendered by the string conversion, one
@@ -90,7 +90,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors050RendersTheHeadersAsCompactSortedJsonWithSlashesUnescaped()
+    public void BhvErrors050ResponseHeadersRenderInTheErrorTextAsCompactSortedJSON()
     {
         var ex = new ApiException(
             302,
@@ -129,7 +129,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors007FromResponseNamesTheRequestMethodAndPathInTheMessage()
+    public void BhvErrors007FromResponseRecordsTheRequestMethodAndPathWithoutTheQueryString()
     {
         var ex = ApiException.FromResponse(
             404,
@@ -151,7 +151,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvMisc024ATransportFailureKeepsTheUnderlyingErrorAsItsCause()
+    public void BhvMisc024ATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause()
     {
         var transportError = new InvalidOperationException("connection reset");
         var ex = new NetworkTimeoutException("timed out", transportError);
@@ -161,7 +161,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvMisc025ATypedCallFailsWhenTheServerAnswersWithAClientErrorStatus()
+    public void BhvMisc025ATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus()
     {
         var ex = ApiException.FromResponse(401, new Dictionary<string, string>(), "{\"code\":7}");
 
@@ -170,7 +170,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvMisc026ConfigurationMistakesAreNotApiErrors()
+    public void BhvMisc026ConfigurationMistakesAndWrongCallOrderProduceErrorsThatAreNotAPIErrors()
     {
         var ex = Assert.Throws<ArgumentException>(() => TransportOptions.Builder().MaxRetries(-1));
 
@@ -188,7 +188,7 @@ public class ApiExceptionTest
     [InlineData(500)]
     [InlineData(503)]
     [InlineData(302)]
-    public void BhvErrors002EveryStatusTypeCarriesTheRequestContext(int status)
+    public void BhvErrors002EveryStatusExceptionCarriesTheRequestContext(int status)
     {
         var ex = ApiException.FromResponse(
             status,
@@ -204,7 +204,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors085ALineBreakInTheBodyRendersEscaped()
+    public void BhvErrors085AControlCharacterInAnErrorBodyAppearsEscapedInTheRenderedMessage()
     {
         var ex = new ApiException(500, "boom", null, "a\r\nb");
 
@@ -212,7 +212,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors086ABodyOfExactlyOneKibRendersWhole()
+    public void BhvErrors086AMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError()
     {
         string body = new string('a', 1024);
         var ex = new ApiException(500, "boom", null, body);
@@ -223,7 +223,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors087AuthenticationHeadersAreMaskedInTheMessage()
+    public void BhvErrors087AuthorizationCookieAndChallengeHeadersAreMaskedInTheRenderedMessage()
     {
         var headers = new Dictionary<string, string>
         {
@@ -238,7 +238,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors088AbsentSectionsAreLeftOutAndPresentOnesKept()
+    public void BhvErrors088TheRenderedMessageOmitsTheStatusHeaderAndBodySectionsThatAreAbsentOrEmpty()
     {
         var ex = new ApiException(500, "down", null, "oops");
 
@@ -246,7 +246,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors089AnEmptyMessageRendersTheDefaultText()
+    public void BhvErrors089AnErrorWithNoMessageWhetherNullOrEmptyRendersADefaultMessageText()
     {
         var ex = new ApiException(0, "");
 
@@ -254,7 +254,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors090AnErrorWithNoResponseKeepsTheBodyAndHeadersNull()
+    public void BhvErrors090AnErrorWithNoResponseDataKeepsItsBodyAndHeadersAsNullRatherThanEmptyValues()
     {
         var ex = ApiException.FromResponse(0, null, null);
 
@@ -264,7 +264,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors091TheMessageNamesTheRequestWhenNoResponseArrived()
+    public void BhvErrors091TheRenderedErrorMessageIncludesTheMethodAndPathWithPathParametersSubstituted()
     {
         var ex = ApiException.FromResponse(0, null, null, "GET", "/items/7");
 
@@ -274,7 +274,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors093ABomPrefixedBodyKeepsTheRawBodyAndParsesTheErrorBody()
+    public void BhvErrors093AnErrorBuiltFromAResponseExposesTheDecodedErrorBodyAlongsideTheRawBody()
     {
         string body = "﻿{\"code\":1}";
 
@@ -290,7 +290,9 @@ public class ApiExceptionTest
     [InlineData(404)]
     [InlineData(500)]
     [InlineData(503)]
-    public void BhvErrors094EveryRaisedErrorIsTheRootExceptionType(int status)
+    public void BhvErrors094EverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError(
+        int status
+    )
     {
         var ex = ApiException.FromResponse(status, new Dictionary<string, string>(), null);
 
@@ -298,7 +300,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors095ATypedErrorIsFoundByItsStatusFamily()
+    public void BhvErrors095ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck()
     {
         var notFound = ApiException.FromResponse(404, new Dictionary<string, string>(), null);
         var unavailable = ApiException.FromResponse(503, new Dictionary<string, string>(), null);
@@ -310,7 +312,7 @@ public class ApiExceptionTest
     [Theory]
     [InlineData(399)]
     [InlineData(600)]
-    public void BhvErrors096AStatusOutsideEveryClassRangeFallsBackToTheBaseError(int status)
+    public void BhvErrors096AStatusOutsideAClassRangeIsNotClassifiedIntoThatClass(int status)
     {
         var ex = ApiException.FromResponse(status, new Dictionary<string, string>(), null);
 
@@ -326,7 +328,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors026FromResponseStripsAQueryStringFromTheRequestPath()
+    public void BhvErrors026TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQueryString()
     {
         var ex = ApiException.FromResponse(
             400,
@@ -351,7 +353,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors009FromResponseRefusesAnOverDeepBodyButKeepsTheStatusType()
+    public void BhvErrors009ADeeplyNestedErrorBodyIsRefused()
     {
         string deep = new string('[', 2000) + new string(']', 2000);
 
@@ -363,7 +365,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors073FromResponseKeepsAModeratelyNestedBody()
+    public void BhvErrors073AnErrorBodyWithinTheSharedDepthLimitIsParsedAndKeptAsStructuredData()
     {
         string nested = new string('[', 100) + new string(']', 100);
 
@@ -373,7 +375,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors008FromResponsePopulatesErrorBodyFromABomPrefixedBody()
+    public void BhvErrors008ABOMPrefixedErrorBodyIsParsed()
     {
         var ex = ApiException.FromResponse(
             404,
@@ -386,7 +388,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors010FromResponseKeepsAScalarJsonBody()
+    public void BhvErrors010FromResponseKeepsAScalarJsonBodyAsTheErrorBody()
     {
         var ex = ApiException.FromResponse(400, new Dictionary<string, string>(), "\"just text\"");
 
@@ -395,7 +397,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors016FromResponseWithAnEmptyBodyHasNoErrorBody()
+    public void BhvErrors016GetTypedErrorBodyReturnsNullForAnEmptyResponseBody()
     {
         var ex = ApiException.FromResponse(404, new Dictionary<string, string>(), "");
 
@@ -405,7 +407,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors022ToStringOmitsAnEmptyHeaderMapAndAnEmptyBody()
+    public void BhvErrors022OmitsEmptyHeadersAndAnEmptyBody()
     {
         var ex = new ApiException(500, "boom", new Dictionary<string, string>(), "");
 
@@ -413,7 +415,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors074ToStringOmitsTheStatusWhenNoResponseArrived()
+    public void BhvErrors074AnErrorWithNoHTTPResponseRendersItsTextAsTheMessageAlone()
     {
         var ex = new ApiException(0, "connection refused", null, null);
 
@@ -421,7 +423,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors051ToStringFallsBackToTheGenericMessageWhenTheMessageIsEmpty()
+    public void BhvErrors051AnEmptyErrorMessageFallsBackToTheGenericErrorLine()
     {
         var ex = new ApiException(502, "", null, null);
 
@@ -432,7 +434,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors064AnEmptyMessageRendersTheDefaultTextLikeAMissingOne()
+    public void BhvErrors064AnEmptyErrorMessageRendersTheDefaultTextLikeAMissingOne()
     {
         var ex = new ApiException(0, "", null, null);
 
@@ -440,7 +442,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors017GetTypedErrorBodyWithTheWrongShapeThrowsSerializationException()
+    public void BhvErrors017GetTypedErrorBodyThrowsSerializationExceptionForMalformedJSON()
     {
         var ex = ApiException.FromResponse(
             400,
@@ -452,7 +454,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors072GetTypedErrorBodyToleratesALeadingByteOrderMark()
+    public void BhvErrors072ATypedViewOfAnErrorBodyWithAByteOrderMarkDecodesTheSameAsWithoutIt()
     {
         var ex = ApiException.FromResponse(
             400,
@@ -490,7 +492,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors018ApiExceptionDerivesFromBrandedRoot()
+    public void BhvErrors018ATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily()
     {
         // unified-exception-hierarchy: ApiException sits under the single
         // branded root so one catch covers every SDK-originated failure.
@@ -501,7 +503,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors052TypedClientErrorWalksTheFullChain()
+    public void BhvErrors052ATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheRoot()
     {
         // BadRequest → ClientException → ApiException → OpenAPIException.
         var ex = new BadRequestException("bad request");
@@ -514,7 +516,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors020NetworkExceptionsDeriveFromApiExceptionWithStatusZero()
+    public void BhvErrors020NetworkExceptionsExtendApiExceptionWithStatusZero()
     {
         // No HTTP response arrived, so the status is 0 and the transport
         // failure is kept as the inner exception. Both sit under ApiException
@@ -533,7 +535,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors025SerializationExceptionDerivesFromBrandedRoot()
+    public void BhvErrors025SerializationExceptionIsAOpenAPIException()
     {
         var ex = new SerializationException("nope");
 
@@ -567,7 +569,10 @@ public class ApiExceptionTest
     // a ClientException or a ServerException, both are the base type.
     [InlineData(302, typeof(ApiException))]
     [InlineData(600, typeof(ApiException))]
-    public void BhvLangcsharp074FromResponseMapsEveryStatusToItsException(int status, Type expected)
+    public void BhvLangcsharp074EveryHTTPStatusMapsToTheExceptionClassForThatStatus(
+        int status,
+        Type expected
+    )
     {
         var ex = ApiException.FromResponse(
             status,
@@ -627,7 +632,7 @@ public class ApiExceptionTest
     [InlineData(typeof(SerializationException))]
     [InlineData(typeof(OAuth2ServerException))]
     [InlineData(typeof(OAuth2TokenException))]
-    public void BhvErrors044EveryErrorTypeLivesInTheErrorsNamespaceUnderTheRoot(Type error)
+    public void BhvErrors044EveryErrorLivesInTheErrorsPackageAndThePackageRootExportsIt(Type error)
     {
         Assert.Equal("PetstoreClient.Errors", error.Namespace);
         Assert.False(error.IsNested);
@@ -635,7 +640,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors053NamedErrorWithInnerExceptionKeepsItsStatus()
+    public void BhvErrors053EachNamedErrorPinsItsOwnHTTPStatusCode()
     {
         // The (message, inner) constructor must pin the leaf's status like
         // every other constructor, instead of leaving StatusCode at 0.
@@ -672,7 +677,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors065CutsALongBodyAtOneKibAndCountsTheBytesLeftOut()
+    public void BhvErrors065TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut()
     {
         var ex = new ApiException(502, "bad gateway", null, new string('a', 3000));
 
@@ -686,7 +691,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvLangcsharp054RenderedBodyIsCappedAndNamesTheHiddenLength()
+    public void BhvLangcsharp054ARenderedErrorBodyIsCappedInLengthAndNamesHowManyCharactersWereHidden()
     {
         string body = new string('x', 1030);
 
@@ -703,7 +708,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors001RenderedBodyEscapesLineBreaksAndControlCharacters()
+    public void BhvErrors001EscapesControlCharactersInTheRenderedBody()
     {
         var ex = new ApiException(500, "boom", null, "a\r\nforged: line\u0007");
 
@@ -715,7 +720,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors023RenderedHeadersHideCredentialCarryingValues()
+    public void BhvErrors023RenderedFormMasksCredentialHeaders()
     {
         var ex = new ApiException(
             401,
@@ -738,7 +743,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors003EveryStatusSpecificErrorKeepsAnOptionalCause()
+    public void BhvErrors003EveryStatusSpecificErrorAcceptsAnOptionalCause()
     {
         var cause = new InvalidOperationException("root cause");
 
@@ -823,7 +828,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors061ABadRequestErrorIsAClientErrorAnApiErrorAndTheRootError()
+    public void BhvErrors061ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError()
     {
         ApiException ex = ApiException.FromResponse(400, new Dictionary<string, string>(), null);
 
@@ -869,7 +874,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors070AnUnlistedServerStatusBecomesAServerError()
+    public void BhvErrors070A502ResponseBecomesAServerError()
     {
         var ex = ApiException.FromResponse(507, new Dictionary<string, string>(), null);
 
@@ -878,7 +883,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors011FromResponseNamesTheRequestInTheMessageAndInTheFields()
+    public void BhvErrors011FromResponseNamesTheRequestInTheMessageAndTheFields()
     {
         var ex = ApiException.FromResponse(
             409,
@@ -910,7 +915,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors028GetTypedErrorBodyReturnsNullForAnEmptyBody()
+    public void BhvErrors028GetTypedErrorBodyReturnsNullForEmptyBody()
     {
         var ex = ApiException.FromResponse(500, new Dictionary<string, string>(), "");
 
@@ -947,7 +952,7 @@ public class ApiExceptionTest
     [InlineData("X-Request-ID", "abc")]
     [InlineData("x-request-id", "abc")]
     [InlineData("other", null)]
-    public void BhvErrors202AnErrorExposesTheRequestIdHeaderAsItsRequestId(
+    public void BhvErrors202AnErrorExposesTheXRequestIdResponseHeaderAsItsRequestId(
         string header,
         string? expected
     )
@@ -1001,7 +1006,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors204ABodyThatDoesNotMatchItsDeclaredErrorSchemaLeavesTheStatusErrorWithTheRawBodyAndACause()
+    public void BhvErrors204ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndACause()
     {
         ApiException ex = UnexpectedFailureException.FromErrorResponse(
             "GET",
@@ -1021,7 +1026,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvLangcsharp055ADeclaredErrorSchemaExceptionSubclassesItsStatusClassAndHoldsAnAbsentTypedBody()
+    public void BhvLangcsharp055ADeclaredErrorSchemaExceptionSubclassesItsStatusClassAndHoldsNoTypedBody()
     {
         var ex = new UnexpectedFailureException(400, "declared");
 
@@ -1041,7 +1046,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors056AStatusAtOrAbove600YieldsTheBaseErrorNotAServerError()
+    public void BhvErrors056AStatusAtOrAbove600YieldsTheBaseErrorAndNotAServerError()
     {
         var ex = ApiException.FromResponse(600, null, null);
 
@@ -1050,7 +1055,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvLangcsharp056UnusableResponseFactoryIsNotPartOfThePublicSurface()
+    public void BhvLangcsharp056TheResponseFactoryThatCannotBeUsedDirectlyIsNotPartOfThePublicSurface()
     {
         var factory = typeof(ApiException).GetMethod(
             "ForUnusableResponse",
@@ -1061,7 +1066,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors075CutNeverSplitsASurrogatePair()
+    public void BhvErrors075ARenderedErrorBodyCutAtItsSizeLimitNeverSplitsAMultiByteCharacter()
     {
         // The emoji is two UTF-16 units and the 1 KiB cut falls between them.
         string body = new string('a', 1023) + "\U0001F600" + "bbbb";
@@ -1077,7 +1082,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors076ForeignErrorsAreNotSdkErrorsEvenWhenWrapped()
+    public void BhvErrors076AnErrorTheSDKDidNotRaiseIsNotClassifiedAsOneOfItsOwnEvenWhenWrapped()
     {
         var foreign = new InvalidOperationException("boom");
         var wrapped = new InvalidOperationException("outer", foreign);
@@ -1089,7 +1094,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors079RecordRequestKeepsTheFirstCompleteRecord()
+    public void BhvErrors079AttachingRequestDetailsKeepsTheFirstCompleteRequestAndIgnoresLaterOnes()
     {
         var ex = new ApiException(500, "boom");
 
@@ -1102,7 +1107,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors080TypedHttpErrorIsCaughtByTheRootTypeAndKeepsItsStatus()
+    public void BhvErrors080ATypedHTTPErrorIsCaughtByAHandlerForTheSDKRootErrorAndKeepsItsStatusCode()
     {
         Exception? caught = null;
         try
@@ -1119,14 +1124,14 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvErrors084ErrorBuiltWithoutAResponseReportsStatusZero()
+    public void BhvErrors084AnErrorBuiltWithoutAnHTTPResponseReportsAStatusCodeOfZeroByDefault()
     {
         Assert.Equal(0, new ApiException("boom").StatusCode);
         Assert.Equal(0, new ApiException().StatusCode);
     }
 
     [Fact]
-    public void BhvErrors049OAuth2ServerErrorNamesTheStatusAndTheErrorCode()
+    public void BhvErrors049AnOAuth2ServerErrorMessageNamesTheStatusAndTheErrorCode()
     {
         Assert.Equal(
             "Token request failed with status 400: invalid_grant",
@@ -1135,7 +1140,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvMisc015ATypedErrorBodyThatIsValidJsonButNotAnObjectIsRefused()
+    public void BhvMisc015ATypedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASerializationError()
     {
         var ex = ApiException.FromResponse(400, new Dictionary<string, string>(), "[1,2]");
 
@@ -1143,7 +1148,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvMisc016ABodyLongerThanTheCapRendersTheCapAndCountsTheRest()
+    public void BhvMisc016ARenderedErrorBodyShowsAFixedNumberOfCharactersAndStatesHowManyWereOmitted()
     {
         var ex = new ApiException(502, "bad gateway", null, new string('b', 2000));
 
@@ -1158,7 +1163,7 @@ public class ApiExceptionTest
     [Theory]
     [InlineData("GET", null)]
     [InlineData(null, "/items/7")]
-    public void BhvMisc020TheRequestLineIsShownOnlyWhenBothPartsAreKnown(
+    public void BhvMisc020TheRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPathAreKnown(
         string? method,
         string? path
     )
@@ -1175,7 +1180,7 @@ public class ApiExceptionTest
     }
 
     [Fact]
-    public void BhvMisc022AServerErrorIsTheRootTypeAndKeepsTheApiErrorItWraps()
+    public void BhvMisc022AServerErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps()
     {
         var cause = new ApiException(502, "upstream failed", null, "");
         var ex = new ServerException(502, "boom", cause);
@@ -1189,7 +1194,7 @@ public class ApiExceptionTest
     [InlineData(599, typeof(ServerException))]
     [InlineData(302, typeof(ApiException))]
     [InlineData(600, typeof(ApiException))]
-    public void BhvMisc023AnUnlistedStatusBecomesTheGenericServerOrOtherError(
+    public void BhvMisc023A5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError(
         int status,
         Type expected
     )

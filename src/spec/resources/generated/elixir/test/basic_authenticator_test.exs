@@ -6,13 +6,13 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
   alias PetstoreClient.Auth.BearerAuthenticator
 
   describe "BasicAuthenticator" do
-    test "bhv auth 036 a username containing a colon is rejected at construction" do
+    test "bhv auth 036 a Basic authenticator rejects a username containing a colon with an error" do
       assert_raise ArgumentError, ~r/must not contain ':'/, fn ->
         BasicAuthenticator.new("https://api.example.com", "us:er", "s3cret")
       end
     end
 
-    test "bhv misc 193 the Basic scheme authenticator sends the same header as the base Basic authenticator and rejects a missing username" do
+    test "bhv misc 193 the Basic and Bearer scheme authenticators send the same header as their base authenticators" do
       auth = BasicAuthenticator.new("https://api.example.com", "alice", "s3cret")
       assert BasicAuthenticator.auth_headers(auth)["Authorization"] == "Basic YWxpY2U6czNjcmV0"
 
@@ -27,7 +27,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       assert headers["Authorization"] == "Basic YWxpY2U6czNjcmV0"
     end
 
-    test "bhv authbasic 001 nil credentials are read once from the environment and passed ones win" do
+    test "bhv authbasic 001 basic credentials are read from the environment when none are passed" do
       user = "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME"
       pass = "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"
       System.put_env(user, "alice")
@@ -54,7 +54,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
                "Basic " <> Base.encode64("bob:changed")
     end
 
-    test "bhv misc 068 an empty string passed for a credential counts as not passed" do
+    test "bhv misc 068 an environment credential that is set but empty counts as unset and an empty value is refused" do
       user = "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME"
       pass = "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"
       System.put_env(user, "alice")
@@ -88,7 +88,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
                "Basic " <> Base.encode64("alice:explicit-pass")
     end
 
-    test "bhv authbasic 003 an empty or absent environment variable fails when the authenticator is built" do
+    test "bhv authbasic 003 missing or empty credentials fail at construction" do
       user = "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME"
       pass = "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"
 
@@ -109,20 +109,20 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
                    fn -> BasicAuthenticator.new("https://api.example.com", "alice", nil) end
     end
 
-    test "bhv authbasic 004 non-ASCII credentials are encoded as UTF-8" do
+    test "bhv authbasic 004 non ascii credentials are encoded as utf8" do
       auth = BasicAuthenticator.new("https://api.example.com", "ünïcødé", "pässwörd")
       headers = BasicAuthenticator.auth_headers(auth)
       assert headers["Authorization"] == "Basic w7xuw69jw7hkw6k6cMOkc3N3w7ZyZA=="
     end
 
-    test "bhv authbasic 018 a password may contain a colon" do
+    test "bhv authbasic 018 a basic password may contain a colon" do
       auth = BasicAuthenticator.new("https://api.example.com", "alice", "s3:cret")
 
       assert BasicAuthenticator.auth_headers(auth)["Authorization"] ==
                "Basic " <> Base.encode64("alice:s3:cret")
     end
 
-    test "bhv langelixir 046 rejects each invalid credential with its own message" do
+    test "bhv langelixir 046 each invalid credential is rejected with its own error message" do
       assert_raise ArgumentError,
                    "Basic auth username must not contain CR, LF, or NUL characters",
                    fn ->
@@ -140,7 +140,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
                    end
     end
 
-    test "bhv errors 081 a credential refused at construction names whether the username or the password is at fault" do
+    test "bhv errors 081 a credential refused at construction names whether the username or password is wrong" do
       assert_raise ArgumentError, ~r/^Basic auth username must not contain/, fn ->
         PetstoreClient.Auth.BasicAuthenticator.new("https://api.example.com", "ali:ce", "s3cret")
       end
@@ -185,7 +185,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       end
     end
 
-    test "bhv authbearer 027 a bearer authenticator rejects a whitespace-only token" do
+    test "bhv authbearer 027 a bearer authenticator rejects a whitespace only token" do
       assert_raise ArgumentError, fn ->
         BearerAuthenticator.new("https://api.example.com", "   ")
       end
@@ -195,7 +195,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
   # authenticator-secret-in-default-string-repr: the secret must never
   # appear in the authenticator's default Inspect representation.
   describe "secret redaction in default inspect" do
-    test "bhv authbasic 005 basic auth password is not leaked by inspect/1" do
+    test "bhv authbasic 005 password is not leaked in default to string" do
       auth =
         BasicAuthenticator.new("https://api.example.com", "alice", "super-secret-pw")
 
@@ -212,7 +212,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       assert inspect(auth) =~ ~s(password: "***")
     end
 
-    test "bhv authbasic 010 basic auth repr shows the host and username and masks only the password" do
+    test "bhv authbasic 010 the redacted repr shows host and username and masks the password" do
       auth = BasicAuthenticator.new("https://api.example.com", "alice", "super-secret-pw")
 
       assert inspect(auth) =~ ~s(host: "https://api.example.com")
@@ -220,7 +220,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       assert inspect(auth) =~ ~s(password: "***")
     end
 
-    test "bhv authapikey 026 api key is not leaked by inspect/1" do
+    test "bhv authapikey 026 an API key authenticator does not leak its key in its default debug output" do
       auth =
         ApiKeyAuthenticator.new(
           "https://api.example.com",
@@ -297,7 +297,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
 
     defp hex(algorithm, text), do: algorithm |> :crypto.hash(text) |> Base.encode16(case: :lower)
 
-    test "bhv authdigest 700 the RFC 7616 MD5 example challenge is answered with the exact header" do
+    test "bhv authdigest 700 the MD5 answer to the RFC 7616 example challenge has the expected response and field order" do
       auth = rfc_digest()
 
       assert DigestAuthenticator.authorization(auth, "GET", "/dir/index.html") == nil
@@ -309,7 +309,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       assert DigestAuthenticator.auth_headers(auth) == %{}
     end
 
-    test "bhv authdigest 701 the RFC 7616 SHA-256 example is answered and a -sess variant hashes the first value with the nonces" do
+    test "bhv authdigest 701 the SHA 256 digest answer to the RFC 7616 example challenge has the expected response" do
       auth = rfc_digest()
       assert DigestAuthenticator.accept_challenge(auth, rfc_challenge("SHA-256"))
 
@@ -340,7 +340,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       end
     end
 
-    test "bhv authdigest 704 a challenge without qop is answered in the RFC 2069 form, echoing only what was sent" do
+    test "bhv authdigest 704 a challenge without qop is answered in the RFC 2069 form" do
       auth = rfc_digest()
 
       assert DigestAuthenticator.accept_challenge(auth, [
@@ -356,7 +356,7 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
                  expected <> ~s(")
     end
 
-    test "bhv authdigest 705 a challenge offering only auth-int or naming an unknown algorithm is not accepted" do
+    test "bhv authdigest 705 a challenge offering only qop auth int or an unknown algorithm is not answered" do
       auth = rfc_digest()
 
       refute DigestAuthenticator.accept_challenge(

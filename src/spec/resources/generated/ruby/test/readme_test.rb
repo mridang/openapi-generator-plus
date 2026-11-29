@@ -10,27 +10,27 @@ describe 'README' do
     File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'README.md'))
   end
 
-  it 'bhv_options_044 names the builder setter that rejects a SOCKS proxy' do
+  it 'bhv_options_044 README names the builder setter that rejects a SOCKS proxy' do
     _(readme).must_include '`TransportOptions.builder.proxy(url)` accepts only `http://` and `https://` URLs.'
     _(readme).wont_include 'TransportOptions.proxy()'
   end
 
-  it 'bhv_metadata_001 has an API information section for the spec metadata' do
+  it 'bhv_metadata_001 the README carries an API information section with the spec metadata' do
     _(readme).must_include "\n## API information\n"
   end
 
-  it 'bhv_langruby_068 documents the schema constraints and uniqueItems ordering' do
+  it 'bhv_langruby_068 the README documents the schema constraints and unique Items ordering' do
     _(readme).must_include '### Schema constraints'
     _(readme).must_include '`pattern`, `minLength`, `maxLength`, `minimum`, `maximum`,'
     _(readme).must_include '`uniqueItems` arrays'
   end
 
-  it 'bhv_langruby_069 makes no claim about how the other SDKs treat a discriminator no-match' do
+  it 'bhv_langruby_069 the README makes no claim about how other SDKs handle a discriminator with no match' do
     _(readme).must_include 'raises'
     _(readme).wont_include 'This matches Python'
   end
 
-  it 'bhv_langruby_070 lists the unsupported features and says uniqueItems order is unspecified' do
+  it 'bhv_langruby_070 the README lists unsupported features and states that unique Items order is unspecified' do
     ['### XML bodies and `nodeType`', '### Link Objects', '### Mutual TLS security schemes'].each do |heading|
       _(readme).must_include heading
     end
@@ -38,13 +38,13 @@ describe 'README' do
     _(readme).must_include '## Development'
   end
 
-  it 'bhv_langruby_071 documents the retry option and no longer says requests are never retried' do
+  it 'bhv_langruby_071 the README documents the retry option and does not say requests are never retried' do
     _(readme).must_include '### Automatic retries'
     _(readme).must_include 'max_retries(n)'
     _(readme).wont_include 'never retries'
   end
 
-  it 'bhv_langruby_072 documents the per-call options, the error request context and the design notes' do
+  it 'bhv_langruby_072 the README documents per call options error request context and design notes' do
     ['### Per-call options', '### Errors', '`request_path`', '### Response compression', '### Logging',
      '### Streaming', '### Versioning', '### Credentials', '### Optional and nullable are not told apart',
      '### An unknown enum value or discriminator fails loudly', '### Repeated response headers are joined',
@@ -53,7 +53,7 @@ describe 'README' do
     end
   end
 
-  it 'bhv_langruby_073 names the environment variable of every credential and says every operation has Options' do
+  it 'bhv_langruby_073 the README names the environment variable of every credential' do
     _(readme).must_include '| `adminBasic` | `USERNAME` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |'
     _(readme).must_include '| `adminBasic` | `PASSWORD` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |'
     _(readme).must_include '| `apiKeyHeader` | `API_KEY` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |'
@@ -84,7 +84,7 @@ describe 'README' do
     _(readme).must_include 'Every operation takes an optional Options object'
   end
 
-  it 'bhv_langruby_074 documents the credential per security scheme, closing the client and cookie parameters' do
+  it 'bhv_langruby_074 the README documents the credential per security scheme closing the client and cookie' do
     _(readme).must_include '### Credentials per security scheme'
     _(readme).must_include '`pet_store_basic:`'
     _(readme).must_include '`admin_basic:`'
@@ -108,7 +108,7 @@ describe 'README' do
     _(readme).must_include 'RFC 6265 cookie-octet'
   end
 
-  it 'bhv_mocking_009 testing your code names the group interface and the client interface' do
+  it 'bhv_mocking_009 the README has a Testing your code section that names the interfaces and shows a fake' do
     start = readme.index("\n### Testing your code\n")
     _(start).wont_be_nil
     finish = readme.index("\n### ", start.to_i + 4)
@@ -129,14 +129,14 @@ describe 'README' do
     root_file('examples/quickstart.rb')
   end
 
-  it 'bhv_langruby_091 ships a quickstart that builds a client, calls an operation and closes it' do
+  it 'bhv_langruby_091 a generated SDK ships a quickstart example that builds a client and calls one operation' do
     _(quickstart).must_include "require 'petstore_client'"
     _(quickstart).must_include 'Petstore::Client::Petstore.with_token(host, token)'
     _(quickstart).must_include 'client.store.get_defaults'
     _(quickstart).must_include 'client.close'
   end
 
-  it 'bhv_langruby_092 reads the host and the token from the variables the README names' do
+  it 'bhv_langruby_092 the quickstart reads the host and token from the environment and holds no literal credential' do
     %w[SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN].each do |name|
       _(quickstart).must_include "ENV.fetch('#{name}')"
       _(readme).must_include name
@@ -144,7 +144,7 @@ describe 'README' do
     _(quickstart).wont_include 'your-token'
   end
 
-  it 'bhv_langruby_093 holds the statements of the README Usage fence in the quickstart, in order' do
+  it 'bhv_langruby_093 the README usage fence and the quickstart hold the same statements line for line' do
     usage = readme.split("\n## Usage\n", 2).last.to_s.split("\n## ", 2).first.to_s
     fence = ruby_fences(usage).first
     _(fence).wont_be_nil
@@ -159,7 +159,7 @@ describe 'README' do
     end
   end
 
-  it 'bhv_langruby_094 declares the kind of every ruby fence of README.md and SKILLS.md' do
+  it 'bhv_langruby_094 every fence in the README and SKILLS tagged with the SDK language declares its kind' do
     %w[README.md SKILLS.md].each do |name|
       ruby_fences(root_file(name)).map(&:first).each do |info|
         _(['ruby file', 'ruby statements']).must_include info, name
@@ -167,7 +167,7 @@ describe 'README' do
     end
   end
 
-  it 'bhv_langruby_095 leaves no placeholder line in a ruby fence of README.md and SKILLS.md' do
+  it 'bhv_langruby_095 no fence tagged with the SDK language holds a placeholder line' do
     %w[README.md SKILLS.md].each do |name|
       ruby_fences(root_file(name)).map(&:last).each do |body|
         body.each_line do |line|
@@ -180,7 +180,7 @@ describe 'README' do
     end
   end
 
-  it 'bhv_langruby_096 has Makefile targets that check and run the examples directory' do
+  it 'bhv_langruby_096 the SDK Makefile has an examples target that builds every file under examples' do
     makefile = root_file('Makefile')
     _(makefile).must_include "\nexamples: install\n"
     _(makefile).must_include "\nexamples-run: examples\n"
