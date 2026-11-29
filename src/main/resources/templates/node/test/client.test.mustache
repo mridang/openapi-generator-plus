@@ -36,6 +36,7 @@ import { {{clientClassName}}, type {{clientClassName}}Interface, type ClientCred
 import { OpenIdConnectAuthenticator } from '../src/auth/oauth/openid-connect-authenticator{{importFileExtension}}';
 import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
 import { Pet } from '../src/models/index{{importFileExtension}}';
+import { FakeClock } from './fake-clock{{importFileExtension}}';
 
 describe('{{clientClassName}}', () => {
   const authenticator = new BearerAuthenticator('{{{basePath}}}', 'test-token');
@@ -643,7 +644,9 @@ describe('scheme authenticators the spec declares', () => {
 
   describe('OAuth2 wrappers', () => {
     const calls: Array<{ method: string; url: string; params: URLSearchParams }> = [];
+    const clock = new FakeClock();
     const client: ApiClient = {
+      clock,
       async sendRequest(method: string, url: string, _headers: Record<string, string>, body: string | Buffer | null): Promise<ApiHttpResponse> {
         calls.push({ method, url, params: new URLSearchParams(body === null ? '' : String(body)) });
         return {
@@ -658,14 +661,9 @@ describe('scheme authenticators the spec declares', () => {
       calls.length = 0;
     });
 
-    async function pastExpiry<T>(run: () => Promise<T>): Promise<T> {
-      const originalNow = Date.now;
-      Date.now = () => originalNow() + 120_000;
-      try {
-        return await run();
-      } finally {
-        Date.now = originalNow;
-      }
+    function pastExpiry<T>(run: () => Promise<T>): Promise<T> {
+      clock.advance(120_000);
+      return run();
     }
 
     test('bhv auth 050 the client credentials grant posts the declared scopes joined by a plus to the token URL', async () => {

@@ -44,6 +44,7 @@ import {
 import { OpenIdConnectAuthenticator } from "../src/auth/oauth/openid-connect-authenticator.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { Pet } from "../src/models/index.js";
+import { FakeClock } from "./fake-clock.js";
 
 describe("Client", () => {
   const authenticator = new BearerAuthenticator("/api/v3", "test-token");
@@ -906,7 +907,9 @@ describe("scheme authenticators the spec declares", () => {
       url: string;
       params: URLSearchParams;
     }> = [];
+    const clock = new FakeClock();
     const client: ApiClient = {
+      clock,
       async sendRequest(
         method: string,
         url: string,
@@ -934,14 +937,9 @@ describe("scheme authenticators the spec declares", () => {
       calls.length = 0;
     });
 
-    async function pastExpiry<T>(run: () => Promise<T>): Promise<T> {
-      const originalNow = Date.now;
-      Date.now = () => originalNow() + 120_000;
-      try {
-        return await run();
-      } finally {
-        Date.now = originalNow;
-      }
+    function pastExpiry<T>(run: () => Promise<T>): Promise<T> {
+      clock.advance(120_000);
+      return run();
     }
 
     test("bhv auth 050 the client credentials grant posts the declared scopes joined by a plus to the token URL", async () => {

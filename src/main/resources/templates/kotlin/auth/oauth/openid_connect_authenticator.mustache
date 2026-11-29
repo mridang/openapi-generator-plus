@@ -76,11 +76,11 @@ open class OpenIdConnectAuthenticator(
     @Volatile
     private var delegate: OAuth2AuthorizationCodeAuthenticator? = null
 
-    @Volatile
     /** The clock discovery expiry and the id_token expiry are measured with: the client's clock. */
     private val clock: Clock
         get() = apiClient?.clock ?: SystemClock
 
+    @Volatile
     private var discoveryExpiry: Instant = Instant.fromEpochMilliseconds(0)
 
     /** The issuer named by the last discovery document. */

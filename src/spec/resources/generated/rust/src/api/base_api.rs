@@ -3852,11 +3852,13 @@ mod tests {
             ],
             log.clone(),
         );
+        let clock = Arc::new(RecordingClock::default());
         let transport = crate::transport_options::TransportOptionsBuilder::new()
+            .clock(clock.clone())
+            .jitter(false)
             .build()
             .expect("valid transport options");
         let api = api_with_transport(&origin_url, transport);
-        let started = std::time::Instant::now();
 
         let Err(err) = api.invoke_api(get_params()).await else {
             panic!("a 503 that outlives the retries must surface as an error");
@@ -3864,11 +3866,46 @@ mod tests {
 
         assert_eq!(503, status_of(err.as_ref()));
         assert_eq!(3, log.lock().unwrap().len());
-        assert!(
-            started.elapsed() >= std::time::Duration::from_millis(1100),
-            "{:?}",
-            started.elapsed()
+        assert_eq!(
+            vec![Duration::from_millis(500), Duration::from_secs(1)],
+            *clock.slept.lock().unwrap()
         );
+    }
+
+    /* A clock that never waits: each sleep is recorded and moves its time on by the duration. */
+    struct RecordingClock {
+        origin: Instant,
+        slept: std::sync::Mutex<Vec<Duration>>,
+    }
+
+    impl Default for RecordingClock {
+        fn default() -> Self {
+            Self {
+                origin: Instant::now(),
+                slept: std::sync::Mutex::new(Vec::new()),
+            }
+        }
+    }
+
+    impl RecordingClock {
+        fn elapsed(&self) -> Duration {
+            self.slept.lock().unwrap().iter().sum()
+        }
+    }
+
+    impl Clock for RecordingClock {
+        fn now(&self) -> SystemTime {
+            UNIX_EPOCH + Duration::from_secs(1_700_000_000) + self.elapsed()
+        }
+
+        fn instant(&self) -> Instant {
+            self.origin + self.elapsed()
+        }
+
+        fn sleep(&self, duration: Duration) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
+            self.slept.lock().unwrap().push(duration);
+            Box::pin(std::future::ready(()))
+        }
     }
 
     /* The headers each connection of an event stream was sent, and a token that is new on every request. */

@@ -204,9 +204,9 @@ public sealed class TransportOptions
         int? idleTimeout,
         long? maxResponseBytes,
         IEnumerable<KeyValuePair<string, Func<byte[], byte[]>>> contentDecoders,
-        CancellationToken cancellationToken,
         System.TimeProvider timeProvider,
-        bool jitter
+        bool jitter,
+        CancellationToken cancellationToken
     )
     {
         OrderedDictionary<string, Func<byte[], byte[]>> decoders = [];
@@ -705,9 +705,9 @@ public sealed class TransportOptionsBuilder
             idleTimeout: _idleTimeout,
             maxResponseBytes: _maxResponseBytes,
             contentDecoders: _contentDecoders,
-            cancellationToken: _cancellationToken,
             timeProvider: _timeProvider,
-            jitter: _jitter
+            jitter: _jitter,
+            cancellationToken: _cancellationToken
         );
     }
 

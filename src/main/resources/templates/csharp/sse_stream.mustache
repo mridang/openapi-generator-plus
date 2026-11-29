@@ -94,6 +94,8 @@ public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncD
     /// <param name="singleUseBody">Whether the body can be sent only once, which turns reconnecting off whatever the options say.</param>
     /// <param name="method">The request method, named in errors.</param>
     /// <param name="path">The request path, named in errors.</param>
+    /// <param name="timeProvider">The clock the reconnect wait and the Retry-After date are read on.</param>
+    /// <param name="jitter">Whether the reconnect wait has up to 25% of jitter taken off.</param>
     /// <param name="cancellationToken">Token that cancels the first request.</param>
     /// <returns>The open stream.</returns>
     internal static async Task<SseStream<T>> OpenAsync(

@@ -4424,17 +4424,18 @@ class DefaultApiClientUnitTest {
                 attempts++
                 respond("", HttpStatusCode.ServiceUnavailable)
             }
-            val started = System.nanoTime()
+            val clock = FakeClock()
             val response = runBlocking {
-                DefaultApiClient(HttpClient(engine) { followRedirects = false }, TransportOptions.builder().build())
-                    .sendRequest("GET", "http://localhost/busy", emptyMap(), null)
+                DefaultApiClient(
+                    HttpClient(engine) { followRedirects = false },
+                    TransportOptions.builder().clock(clock).jitter(false).build(),
+                ).sendRequest("GET", "http://localhost/busy", emptyMap(), null)
             }
             assertThrows(ApiException::class.java) {
                 throw ApiException.fromResponse(response.statusCode, response.headers, response.body)
             }
-            val elapsedMillis = (System.nanoTime() - started) / 1_000_000L
             assertEquals(3, attempts)
-            assertTrue(elapsedMillis >= 1000L, "elapsed: $elapsedMillis")
+            assertEquals(listOf(500L, 1000L), clock.sleeps)
         }
 
         @Test
