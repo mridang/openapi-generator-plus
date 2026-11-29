@@ -270,7 +270,7 @@ class ConfigurationTest {
     @Test
     @Tag("config018")
     @DisplayName("a default constructed or built configuration uses the base URL from the spec")
-    void aDefaultConstructedOrBuiltConfigurationUsesTheBaseURLFromTheSpec() {
+    void defaultConstructedOrBuiltConfigurationUsesTheBaseURLFromTheSpec() {
         assertEquals("{{{basePath}}}", Configuration.builder().build().getBaseUrl());
         assertEquals("{{{basePath}}}", Configuration.defaultConfiguration().getBaseUrl());
     }
@@ -278,7 +278,7 @@ class ConfigurationTest {
     @Test
     @Tag("config020")
     @DisplayName("a configuration builder chain sets the base URL and default headers in one configuration")
-    void aConfigurationBuilderChainSetsTheBaseURLAndDefaultHeadersInOneConfiguration() {
+    void configurationBuilderChainSetsTheBaseURLAndDefaultHeadersInOneConfiguration() {
         Configuration config = Configuration.builder()
                 .baseUrl("https://example.com/v2")
                 .defaultHeader("X-First", "one")
@@ -293,7 +293,7 @@ class ConfigurationTest {
     @Test
     @Tag("config021")
     @DisplayName("a server URL template resolves its variables to their defaults")
-    void aServerURLTemplateResolvesItsVariablesToTheirDefaults() {
+    void serverURLTemplateResolvesItsVariablesToTheirDefaults() {
         ServerConfiguration server = new ServerConfiguration(
                 "https://{env}.example.com/api/{version}",
                 null,
@@ -350,7 +350,7 @@ class ConfigurationTest {
     @Test
     @Tag("config026")
     @DisplayName("a configuration built through the builder returns the base URL set on the builder")
-    void aConfigurationBuiltThroughTheBuilderReturnsTheBaseURLSetOnTheBuilder() {
+    void configurationBuiltThroughTheBuilderReturnsTheBaseURLSetOnTheBuilder() {
         assertEquals("https://api.example.com/v2",
                 Configuration.builder().baseUrl("https://api.example.com/v2").build().getBaseUrl());
     }

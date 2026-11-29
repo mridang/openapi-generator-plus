@@ -61,7 +61,7 @@ class SchemeAuthenticatorTest {
     @Test
     @Tag("auth036")
     @DisplayName("a basic authenticator rejects a username containing a colon with an error")
-    void aBasicAuthenticatorRejectsAUsernameContainingAColonWithAnError() {
+    void basicAuthenticatorRejectsAUsernameContainingAColonWithAnError() {
       assertThrows(
           IllegalArgumentException.class,
           () -> new AdminBasicAuthenticator("https://api.example.com", "ali:ce", "s3cret"));
@@ -171,7 +171,7 @@ class SchemeAuthenticatorTest {
     @Test
     @Tag("authbasic020")
     @DisplayName("a basic authenticator masks the password in its debug output")
-    void aBasicAuthenticatorMasksThePasswordInItsDebugOutput() {
+    void basicAuthenticatorMasksThePasswordInItsDebugOutput() {
       String repr =
           new PetStoreBasicAuthenticator("https://api.example.com", "alice", "s3cret").toString();
       assertEquals(
@@ -247,7 +247,7 @@ class SchemeAuthenticatorTest {
     @Tag("misc196")
     @DisplayName(
         "a scheme wrapper with no token from its argument or environment fails with an error")
-    void aSchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError() {
+    void schemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError() {
       assertThrows(
           IllegalArgumentException.class,
           () -> new PetStoreBearerAuthenticator(HOST, null, Map.of()));
@@ -271,7 +271,7 @@ class SchemeAuthenticatorTest {
     @Tag("misc207")
     @DisplayName(
         "a credential not passed to the constructor is read from the matching environment variable")
-    void aCredentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable() {
+    void credentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, null, Map.of(TOKEN_VARIABLE, "env-token"));
       assertEquals("Bearer env-token", auth.getAuthHeaders().get("Authorization"));
@@ -300,7 +300,7 @@ class SchemeAuthenticatorTest {
     @Test
     @Tag("lifecycle014")
     @DisplayName("a client built without a token reads it from the environment")
-    void aClientBuiltWithoutATokenReadsItFromTheEnvironment() {
+    void clientBuiltWithoutATokenReadsItFromTheEnvironment() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, null, Map.of(TOKEN_VARIABLE, "env-token"));
       assertEquals("Bearer env-token", auth.getAuthHeaders().get("Authorization"));
@@ -310,7 +310,7 @@ class SchemeAuthenticatorTest {
     @Tag("misc187")
     @DisplayName(
         "a client built without a host or token takes each from the environment when not passed")
-    void aClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed() {
+    void clientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, null, Map.of(TOKEN_VARIABLE, "from-env"));
       assertEquals("Bearer from-env", auth.getAuthHeaders().get("Authorization"));
@@ -339,7 +339,7 @@ class SchemeAuthenticatorTest {
     @Test
     @Tag("authscheme009")
     @DisplayName("a credential passed explicitly wins over its environment variable")
-    void aCredentialPassedExplicitlyWinsOverItsEnvironmentVariable() {
+    void credentialPassedExplicitlyWinsOverItsEnvironmentVariable() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(HOST, "explicit", Map.of(TOKEN_VARIABLE, "env-token"));
       assertEquals("Bearer explicit", auth.getAuthHeaders().get("Authorization"));
@@ -349,7 +349,7 @@ class SchemeAuthenticatorTest {
     @Tag("auth041")
     @DisplayName(
         "a value passed to a constructor takes precedence over the same environment variable")
-    void aValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable() {
+    void valuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(
               HOST, "from-argument", Map.of(TOKEN_VARIABLE, "from-environment"));
@@ -391,7 +391,7 @@ class SchemeAuthenticatorTest {
     @Test
     @Tag("lifecycle032")
     @DisplayName("a token passed to the client is preferred to the one in the environment")
-    void aTokenPassedToTheClientIsPreferredToTheOneInTheEnvironment() {
+    void tokenPassedToTheClientIsPreferredToTheOneInTheEnvironment() {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator(
               HOST, "passed-token", Map.of(TOKEN_VARIABLE, "env-token"));
@@ -762,7 +762,7 @@ class SchemeAuthenticatorTest {
   @Test
   @Tag("authscheme003")
   @DisplayName("a scheme authenticator fails at construction naming its variable when it is empty")
-  void aSchemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty() {
+  void schemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty() {
     {
       IllegalArgumentException ex =
           assertThrows(
@@ -831,7 +831,7 @@ class SchemeAuthenticatorTest {
   @Test
   @Tag("authscheme700")
   @DisplayName("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
-  void aSchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
+  void schemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
     assertEquals(
         "https://auth.example.com/.well-known/oauth-authorization-server",
         com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator.METADATA_URL);
@@ -840,7 +840,7 @@ class SchemeAuthenticatorTest {
   @Test
   @Tag("authscheme001")
   @DisplayName("a scheme reads its own credential variables from the environment")
-  void aSchemeReadsItsOwnCredentialVariablesFromTheEnvironment() {
+  void schemeReadsItsOwnCredentialVariablesFromTheEnvironment() {
     {
       Map<String, String> environment =
           Map.of("SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN", "service-token");
@@ -856,7 +856,7 @@ class SchemeAuthenticatorTest {
   @Test
   @Tag("auth038")
   @DisplayName("a passed token provider is used even when the environment holds a token")
-  void aPassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() {
+  void passedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() {
     {
       PetStoreBearerAuthenticator auth =
           new PetStoreBearerAuthenticator("https://api.example.com", () -> "from-provider");
@@ -935,7 +935,7 @@ class SchemeAuthenticatorTest {
   @Tag("langjava016")
   @DisplayName(
       "a control character in a credential read from the environment is rejected at construction")
-  void aControlCharacterInACredentialReadFromTheEnvironmentIsRejectedAtConstruction() {
+  void controlCharacterInACredentialReadFromTheEnvironmentIsRejectedAtConstruction() {
     {
       assertThrows(
           IllegalArgumentException.class,

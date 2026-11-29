@@ -270,7 +270,7 @@ class PetApiTest {
   @Test
   @Tag("streaming009")
   @DisplayName("a stream exposes the status and the lower cased response headers")
-  void aStreamExposesTheStatusAndTheLowerCasedResponseHeaders() throws Exception {
+  void streamExposesTheStatusAndTheLowerCasedResponseHeaders() throws Exception {
     try (ByteStream stream = api.getPetAvatar(1L)) {
       assertThat(stream.getStatusCode()).isEqualTo(200);
       assertThat(stream.getHeaders()).containsKey("content-type");
@@ -523,7 +523,7 @@ class PetApiTest {
   @Test
   @Tag("operations130")
   @DisplayName("a malformed 2 xx JSON body propagates the deserialization error")
-  void aMalformed2xxJSONBodyPropagatesTheDeserializationError() throws Exception {
+  void malformed2xxJSONBodyPropagatesTheDeserializationError() throws Exception {
     // A 200 whose body is not valid JSON for the declared return type must
     // surface the deserialization failure loudly rather than handing back
     // the raw, un-parsed string. Truncated JSON ("{" never closes) forces
@@ -612,7 +612,7 @@ class PetApiTest {
   @Test
   @Tag("operations020")
   @DisplayName("a credential held for a scheme the operation does not name is never sent")
-  void aCredentialHeldForASchemeTheOperationDoesNotNameIsNeverSent() throws Exception {
+  void credentialHeldForASchemeTheOperationDoesNotNameIsNeverSent() throws Exception {
     // adminBasic is not one of the schemes addPet lists, so its credential never goes out.
     CapturingApiClient capturing = new CapturingApiClient();
     PetApi schemeApi =
@@ -696,7 +696,7 @@ class PetApiTest {
   @Tag("auth021")
   @DisplayName(
       "a request with no credential is sent with no authorization header and is not refused")
-  void aRequestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused() throws Exception {
+  void requestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused() throws Exception {
     List<String> sent = new java.util.ArrayList<>();
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
     server.createContext(
@@ -820,7 +820,7 @@ class PetApiTest {
   @Test
   @Tag("langjava052")
   @DisplayName("a tilde in a path parameter is left unencoded in the request path")
-  void aTildeInAPathParameterIsLeftUnencodedInTheRequestPath() throws Exception {
+  void tildeInAPathParameterIsLeftUnencodedInTheRequestPath() throws Exception {
     // RFC 3986 unreserved '~' must survive in a path segment as a literal
     // tilde, never percent-encoded to %7E.
     CapturingApiClient capturing = new CapturingApiClient();
@@ -898,7 +898,7 @@ class PetApiTest {
   @Test
   @Tag("operations157")
   @DisplayName("a null required nullable query parameter is sent as the key with an empty value")
-  void aNullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValue() throws Exception {
+  void nullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValue() throws Exception {
     {
       CapturingApiClient capturing = new CapturingApiClient();
       PetApi petApi =
@@ -962,7 +962,7 @@ class PetApiTest {
   @Test
   @Tag("operations159")
   @DisplayName("a non null required nullable query parameter is sent with its value")
-  void aNonNullRequiredNullableQueryParameterIsSentWithItsValue() throws Exception {
+  void nonNullRequiredNullableQueryParameterIsSentWithItsValue() throws Exception {
     {
       CapturingApiClient capturing = new CapturingApiClient();
       PetApi petApi =
@@ -1075,7 +1075,7 @@ class PetApiTest {
   @Tag("operations125")
   @DisplayName(
       "a nil required query parameter raises the languages argument error naming the parameter")
-  void aNilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter()
+  void nilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter()
       throws Exception {
     // A required query param that is null at runtime must fail client-side
     // with a clear error before any request is made — parity with path/body
@@ -1104,7 +1104,7 @@ class PetApiTest {
   @SuppressWarnings("NullAway")
   @Tag("operations132")
   @DisplayName("a missing required options object or body names the first required field")
-  void aMissingRequiredOptionsObjectOrBodyNamesTheFirstRequiredField() {
+  void missingRequiredOptionsObjectOrBodyNamesTheFirstRequiredField() {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1136,7 +1136,7 @@ class PetApiTest {
   @Tag("langjava064")
   @DisplayName(
       "a null path parameter beside a null required options object is the first violation reported")
-  void aNullPathParameterBesideANullRequiredOptionsObjectIsTheFirstViolationReported() {
+  void nullPathParameterBesideANullRequiredOptionsObjectIsTheFirstViolationReported() {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1299,7 +1299,7 @@ class PetApiTest {
   @Test
   @Tag("operations075")
   @DisplayName("a date time form field is serialised in its canonical form")
-  void aDateTimeFormFieldIsSerialisedInItsCanonicalForm() throws Exception {
+  void dateTimeFormFieldIsSerialisedInItsCanonicalForm() throws Exception {
     // Parity regression: application/x-www-form-urlencoded body must encode
     //   - a space as '+' (nickname="a b" -> nickname=a+b)
     //   - an array as repeated keys, exploded (tags=x&tags=y, never tags=x,y)
@@ -1332,7 +1332,7 @@ class PetApiTest {
   @Test
   @Tag("serializationwire055")
   @DisplayName("a space in a form value encodes as plus")
-  void aSpaceInAFormValueEncodesAsPlus() throws Exception {
+  void spaceInAFormValueEncodesAsPlus() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1348,7 +1348,7 @@ class PetApiTest {
   @Test
   @Tag("serializationwire501")
   @DisplayName("a form field whose encoding sets allow reserved keeps reserved characters literal")
-  void aFormFieldWhoseEncodingSetsAllowReservedKeepsReservedCharactersLiteral() throws Exception {
+  void formFieldWhoseEncodingSetsAllowReservedKeepsReservedCharactersLiteral() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1363,7 +1363,7 @@ class PetApiTest {
   @Test
   @Tag("serializationwire502")
   @DisplayName("a form field whose encoding declares a style is written with that styles separator")
-  void aFormFieldWhoseEncodingDeclaresAStyleIsWrittenWithThatStylesSeparator() throws Exception {
+  void formFieldWhoseEncodingDeclaresAStyleIsWrittenWithThatStylesSeparator() throws Exception {
     CapturingApiClient capturing = new CapturingApiClient();
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
     PetApi petApi = new PetApi(capturing, config);
@@ -1378,8 +1378,7 @@ class PetApiTest {
   @Tag("serializationwire503")
   @DisplayName(
       "a multipart part whose encoding declares a content type sends it after its disposition")
-  void aMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition()
-      throws Exception {
+  void multipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsDisposition() throws Exception {
     final byte[][] capturedBody = new byte[1][];
     HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
     server.createContext(
@@ -1764,7 +1763,7 @@ class PetApiTest {
   @Test
   @Tag("operations019")
   @DisplayName("a date only form field serializes as YYYYMMDD")
-  void aDateOnlyFormFieldSerializesAsYYYYMMDD() throws Exception {
+  void dateOnlyFormFieldSerializesAsYYYYMMDD() throws Exception {
     // The format:date form field renewalDate must be sent as YYYY-MM-DD in
     // the x-www-form-urlencoded body, with no time component.
     Object[] capturedBody = new Object[1];
@@ -1884,7 +1883,7 @@ class PetApiTest {
   @Test
   @Tag("operations043")
   @DisplayName("a date format path parameter serializes as YYYYMMDD")
-  void aDateFormatPathParameterSerializesAsYYYYMMDD() throws Exception {
+  void dateFormatPathParameterSerializesAsYYYYMMDD() throws Exception {
     String[] capturedUrl = new String[1];
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2035,7 +2034,7 @@ class PetApiTest {
   @Test
   @Tag("operations057")
   @DisplayName("a call sends the matrix date segment the session cookie and the date array")
-  void aCallSendsTheMatrixDateSegmentTheSessionCookieAndTheDateArray() throws Exception {
+  void callSendsTheMatrixDateSegmentTheSessionCookieAndTheDateArray() throws Exception {
     SummaryRecording recording = new SummaryRecording();
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2058,7 +2057,7 @@ class PetApiTest {
   @Test
   @Tag("misc176")
   @DisplayName("a required cookie parameter is sent in the cookie header with its value")
-  void aRequiredCookieParameterIsSentInTheCookieHeaderWithItsValue() throws Exception {
+  void requiredCookieParameterIsSentInTheCookieHeaderWithItsValue() throws Exception {
     SummaryRecording recording = new SummaryRecording();
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2135,7 +2134,7 @@ class PetApiTest {
   @Test
   @Tag("operations021")
   @DisplayName("a digit leading query parameter keeps its wire name")
-  void aDigitLeadingQueryParameterKeepsItsWireName() throws Exception {
+  void digitLeadingQueryParameterKeepsItsWireName() throws Exception {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2168,7 +2167,7 @@ class PetApiTest {
   @Tag("misc083")
   @DisplayName(
       "a raw query given per call is appended after the encoded parameters exactly as written")
-  void aRawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten() throws Exception {
+  void rawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten() throws Exception {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2183,7 +2182,7 @@ class PetApiTest {
   @Tag("options800")
   @DisplayName(
       "a raw query with a character not allowed in a url query is refused before any request")
-  void aRawQueryWithACharacterNotAllowedInAUrlQueryIsRefusedBeforeAnyRequest() {
+  void rawQueryWithACharacterNotAllowedInAUrlQueryIsRefusedBeforeAnyRequest() {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2204,7 +2203,7 @@ class PetApiTest {
   @DisplayName(
       "a raw query on a call with no query parameters starts the query and an empty one adds"
           + " nothing")
-  void aRawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOneAddsNothing()
+  void rawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOneAddsNothing()
       throws Exception {
     UrlRecording recording = new UrlRecording("[]");
     PetApi petApi =
@@ -2408,7 +2407,7 @@ class PetApiTest {
   @Tag("options055")
   @DisplayName(
       "a call made without per call options keeps the client timeout retry limit and headers")
-  void aCallMadeWithoutPerCallOptionsKeepsTheClientTimeoutRetryLimitAndHeaders() throws Exception {
+  void callMadeWithoutPerCallOptionsKeepsTheClientTimeoutRetryLimitAndHeaders() throws Exception {
     PerCallRecording recording = new PerCallRecording();
     PetApi plain =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2458,7 +2457,7 @@ class PetApiTest {
   @Test
   @Tag("mocking003")
   @DisplayName("a hand written fake of a group is accepted wherever the group interface is")
-  void aHandWrittenFakeOfAGroupIsAcceptedWhereverTheGroupInterfaceIs() {
+  void handWrittenFakeOfAGroupIsAcceptedWhereverTheGroupInterfaceIs() {
     java.util.List<Object[]> calls = new java.util.ArrayList<>();
 
     Pet pet = lookUp(fakeApi(calls, null), 42L);
@@ -2471,7 +2470,7 @@ class PetApiTest {
   @Test
   @Tag("mocking004")
   @DisplayName("a fake raises the SDK typed error from an operation as the real client does")
-  void aFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes() throws Exception {
+  void fakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes() throws Exception {
     PetApiInterface fake =
         fakeApi(
             new java.util.ArrayList<>(),
@@ -2617,7 +2616,7 @@ class PetApiTest {
   @Tag("operations160")
   @DisplayName(
       "a call to an external variant operation is sent to the URL of the generated server variant")
-  void aCallToAnExternalVariantOperationIsSentToTheURLOfTheGeneratedServerVariant() {
+  void callToAnExternalVariantOperationIsSentToTheURLOfTheGeneratedServerVariant() {
     UrlRecording recording = new UrlRecording("{\"name\":\"x\",\"photoUrls\":[]}");
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2630,7 +2629,7 @@ class PetApiTest {
   @DisplayName(
       "a text plain response is returned as raw text and never decoded even if it looks like base"
           + " 64")
-  void aTextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64() {
+  void textPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64() {
     ApiClient textual =
         (method, url, headers, body) ->
             new ApiHttpResponse(200, "aGVsbG8=", Map.of("Content-Type", "text/plain"));
@@ -2648,7 +2647,7 @@ class PetApiTest {
   @Tag("operations162")
   @DisplayName(
       "a date only parameter is sent as a bare date in form query header and path positions")
-  void aDateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPositions() throws Exception {
+  void dateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPositions() throws Exception {
     SummaryRecording recording = new SummaryRecording();
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2667,7 +2666,7 @@ class PetApiTest {
   @Tag("operations163")
   @DisplayName(
       "a request with no body sends no content type header whatever the default headers case")
-  void aRequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() {
+  void requestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2689,7 +2688,7 @@ class PetApiTest {
   @Tag("operations164")
   @DisplayName(
       "a call with a missing or nil required parameter raises an argument error and sends nothing")
-  void aCallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing() {
+  void callWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing() {
     int[] sends = new int[1];
     ApiClient counting =
         (method, url, headers, body) -> {
@@ -2705,7 +2704,7 @@ class PetApiTest {
   @Test
   @Tag("operations165")
   @DisplayName("a path parameter is written using the serialization style the operation declares")
-  void aPathParameterIsWrittenUsingTheSerializationStyleTheOperationDeclares() {
+  void pathParameterIsWrittenUsingTheSerializationStyleTheOperationDeclares() {
     SummaryRecording recording = new SummaryRecording();
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
@@ -2769,7 +2768,7 @@ class PetApiTest {
   @Test
   @Tag("misc005")
   @DisplayName("a list operation that receives a bare JSON null body raises an API error")
-  void aListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError() {
+  void listOperationThatReceivesABareJSONNullBodyRaisesAnAPIError() {
     ApiClient nullBody = (method, url, headers, body) -> new ApiHttpResponse(200, "null", Map.of());
     PetApi petApi =
         new PetApi(nullBody, Configuration.builder().baseUrl("http://localhost").build());
@@ -2781,7 +2780,7 @@ class PetApiTest {
   @Tag("misc006")
   @DisplayName(
       "a bare JSON null response gives no data through the variant that also returns headers")
-  void aBareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders() {
+  void bareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders() {
     ApiClient nullBody = (method, url, headers, body) -> new ApiHttpResponse(200, "null", Map.of());
     PetApi petApi =
         new PetApi(nullBody, Configuration.builder().baseUrl("http://localhost").build());
@@ -2793,7 +2792,7 @@ class PetApiTest {
   @Test
   @Tag("misc007")
   @DisplayName("a missing required path parameter and options object are named and nothing is sent")
-  void aMissingRequiredPathParameterAndOptionsObjectAreNamedAndNothingIsSent() {
+  void missingRequiredPathParameterAndOptionsObjectAreNamedAndNothingIsSent() {
     int[] sends = new int[1];
     ApiClient counting =
         (method, url, headers, body) -> {
@@ -2811,7 +2810,7 @@ class PetApiTest {
   @Test
   @Tag("misc008")
   @DisplayName("a supplied required cookie parameter is sent in the cookie header")
-  void aSuppliedRequiredCookieParameterIsSentInTheCookieHeader() {
+  void suppliedRequiredCookieParameterIsSentInTheCookieHeader() {
     Map<String, String> sent = new HashMap<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -2918,7 +2917,7 @@ class PetApiTest {
   @Test
   @Tag("misc236")
   @DisplayName("a date only value is written as yyyy mm dd with no time in any location")
-  void aDateOnlyValueIsWrittenAsYyyyMmDdWithNoTimeInAnyLocation() throws Exception {
+  void dateOnlyValueIsWrittenAsYyyyMmDdWithNoTimeInAnyLocation() throws Exception {
     String[] capturedUrl = new String[1];
     Map<String, String> capturedHeaders = new HashMap<>();
     ApiClient recording =

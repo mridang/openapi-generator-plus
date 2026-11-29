@@ -107,7 +107,7 @@ mod tests {
     use std::collections::HashMap;
 
     #[test]
-    // bhv: tracing007
+    /* bhv: tracing007 */
     fn no_op_without_tracer() {
         let mut headers = HashMap::new();
         headers.insert("X-Existing".to_string(), "value".to_string());
@@ -120,7 +120,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: tracing003
+    /* bhv: tracing003 */
     fn empty_headers_do_not_cause_exception() {
         let mut headers = HashMap::new();
 
@@ -129,7 +129,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: tracing001
+    /* bhv: tracing001 */
     fn does_not_inject_traceparent_without_otel() {
         let mut headers = HashMap::new();
 
@@ -142,7 +142,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: tracing002
+    /* bhv: tracing002 */
     fn does_not_inject_tracestate_without_otel() {
         let mut headers = HashMap::new();
 
@@ -155,7 +155,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: tracing010
+    /* bhv: tracing010 */
     fn preserves_authorization_header() {
         let mut headers = HashMap::new();
         headers.insert("Authorization".to_string(), "Bearer token123".to_string());
@@ -166,7 +166,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: tracing011
+    /* bhv: tracing011 */
     fn preserves_content_type_header() {
         let mut headers = HashMap::new();
         headers.insert("Content-Type".to_string(), "application/json".to_string());
@@ -177,7 +177,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: tracing012
+    /* bhv: tracing012 */
     fn preserves_x_request_id_header() {
         let mut headers = HashMap::new();
         headers.insert("X-Request-ID".to_string(), "req-12345".to_string());
@@ -188,7 +188,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: tracing009
+    /* bhv: tracing009 */
     fn preserves_all_existing_headers() {
         let mut headers = HashMap::new();
         headers.insert("Authorization".to_string(), "Bearer token".to_string());
@@ -262,7 +262,7 @@ mod tests {
         }
 
         #[test]
-        // bhv: tracing006
+        /* bhv: tracing006 */
         fn injects_traceparent_when_a_span_is_active() {
             let (headers, span_context, exported) =
                 inject_with_span(Sampler::AlwaysOn, Context::new());
@@ -275,7 +275,7 @@ mod tests {
         }
 
         #[test]
-        // bhv: tracing005
+        /* bhv: tracing005 */
         fn includes_tracestate_when_present_on_the_active_span() {
             let parent = Context::new().with_remote_span_context(SpanContext::new(
                 TraceId::from_hex("4bf92f3577b34da6a3ce929d0e0e4736").unwrap(),
@@ -293,7 +293,7 @@ mod tests {
         }
 
         #[test]
-        // bhv: tracing008
+        /* bhv: tracing008 */
         fn omits_tracestate_when_empty_on_the_active_span() {
             let (headers, _, _) = inject_with_span(Sampler::AlwaysOn, Context::new());
 
@@ -302,7 +302,7 @@ mod tests {
         }
 
         #[test]
-        // bhv: tracing004
+        /* bhv: tracing004 */
         fn formats_trace_flags_correctly_on_the_active_span() {
             let (sampled, sampled_context, _) = inject_with_span(Sampler::AlwaysOn, Context::new());
             let (unsampled, unsampled_context, _) =
@@ -344,7 +344,7 @@ mod tests {
         }
 
         #[test]
-        // bhv: misc002
+        /* bhv: misc002 */
         fn a_trace_propagator_the_caller_registers_injects_trace_context_and_keeps_existing_headers(
         ) {
             let _serial = PROPAGATOR_LOCK.lock().unwrap_or_else(|e| e.into_inner());

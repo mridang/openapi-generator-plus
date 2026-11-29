@@ -130,7 +130,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   @Tag("misc063")
   @DisplayName(
       "a per scheme wrapper sends its token request to the token URL its security scheme declares")
-  void aPerSchemeWrapperSendsItsTokenRequestToTheTokenURLItsSecuritySchemeDeclares() {
+  void perSchemeWrapperSendsItsTokenRequestToTheTokenURLItsSecuritySchemeDeclares() {
     AtomicReference<String> capturedUrl = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -460,7 +460,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   @Tag("langjava066")
   @DisplayName(
       "a client credentials wrapper reads both credentials from its own environment variables")
-  void aClientCredentialsWrapperReadsBothCredentialsFromItsOwnEnvironmentVariables() {
+  void clientCredentialsWrapperReadsBothCredentialsFromItsOwnEnvironmentVariables() {
     MachineAuthClientCredentialsAuthenticator auth =
         new MachineAuthClientCredentialsAuthenticator(
             "https://api.example.com",
@@ -542,7 +542,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   @Tag("auth054")
   @DisplayName(
       "a non success token response surfaces as an OAuth2 server error with status and body")
-  void aNonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody() {
+  void nonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -563,7 +563,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
   @Test
   @Tag("auth055")
   @DisplayName("a network failure during a token request reaches the caller unchanged")
-  void aNetworkFailureDuringATokenRequestReachesTheCallerUnchanged() {
+  void networkFailureDuringATokenRequestReachesTheCallerUnchanged() {
     java.io.IOException reset = new java.io.IOException("connection reset");
     com.example.petstore.errors.NetworkException failure =
         new com.example.petstore.errors.NetworkException("connection reset", reset);

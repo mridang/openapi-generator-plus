@@ -22,6 +22,9 @@ public final class ParitySummary {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
+  /** Separates the suite a test was reported under from its name in {@link #names()}. */
+  private static final char SUITE_SEPARATOR = '\u001F';
+
   private final String language;
   private final long writtenAt;
   private final int total;
@@ -46,8 +49,8 @@ public final class ParitySummary {
   }
 
   /**
-   * @param ids the behaviour id of each raw name, read from the test's metadata in the sources
-   *     (see {@link TestIdIndex}); a name without an entry carries no id
+   * @param ids the behaviour id of each test of {@code names}, read from the test's metadata in
+   *     the sources (see {@link TestIdIndex}); a test without an entry carries no id
    */
   public ParitySummary(
       String language,
@@ -66,14 +69,35 @@ public final class ParitySummary {
     this.ids = Collections.unmodifiableSortedMap(new TreeMap<>(ids));
   }
 
-  /** The behaviour id of each raw name that carries one, read from the test's metadata. */
+  /** The behaviour id of each test of {@link #names()} that carries one, read from its metadata. */
   public SortedMap<String, String> ids() {
     return ids;
   }
 
-  /** The raw reported name of every test case, sorted, duplicates kept. */
+  /**
+   * Every reported test case, sorted, duplicates kept: its suite and its raw name joined by
+   * {@link #qualify(String, String)}, so that two tests with the same name in different suites
+   * (a "redacts secret" test in every authenticator's suite) stay two tests.
+   */
   public List<String> names() {
     return names;
+  }
+
+  /** One reported test: the suite (class, module or file) it ran under, and its raw name. */
+  public static String qualify(String suite, String name) {
+    return suite.trim() + SUITE_SEPARATOR + name;
+  }
+
+  /** The raw name of a test recorded by {@link #qualify(String, String)}. */
+  public static String nameOf(String test) {
+    int at = test.indexOf(SUITE_SEPARATOR);
+    return at < 0 ? test : test.substring(at + 1);
+  }
+
+  /** The suite of a test recorded by {@link #qualify(String, String)}, empty when it has none. */
+  public static String suiteOf(String test) {
+    int at = test.indexOf(SUITE_SEPARATOR);
+    return at < 0 ? "" : test.substring(0, at);
   }
 
   public String language() {

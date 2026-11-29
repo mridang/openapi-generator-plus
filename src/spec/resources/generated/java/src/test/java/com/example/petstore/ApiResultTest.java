@@ -70,7 +70,7 @@ class ApiResultTest {
   @Test
   @Tag("results005")
   @DisplayName("a result exposes the raw response body")
-  void aResultExposesTheRawResponseBody() {
+  void resultExposesTheRawResponseBody() {
     ApiResult<String> result = new ApiResult<>(200, "payload", "{\"value\":\"payload\"}", Map.of());
 
     assertEquals("{\"value\":\"payload\"}", result.rawBody());
@@ -91,7 +91,7 @@ class ApiResultTest {
   @Tag("results007")
   @DisplayName(
       "a result returns the payload raw body and response headers together exactly as supplied")
-  void aResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied() {
+  void resultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied() {
     ApiResult<String> result =
         new ApiResult<>(
             200, "payload", "{\"a\":1}", java.util.Map.of("content-type", "application/json"));

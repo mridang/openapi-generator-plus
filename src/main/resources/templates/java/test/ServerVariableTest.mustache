@@ -80,7 +80,7 @@ class ServerVariableTest {
     @Test
     @Tag("servers024")
     @DisplayName("a server variable freezes its enum values so they cannot be mutated")
-    void aServerVariableFreezesItsEnumValuesSoTheyCannotBeMutated() {
+    void serverVariableFreezesItsEnumValuesSoTheyCannotBeMutated() {
         // The enum list is copied into an immutable list, so a caller cannot
         // widen the set that ServerConfiguration validates overrides against.
         ServerVariable var = new ServerVariable("prod", null, List.of("prod", "staging"));

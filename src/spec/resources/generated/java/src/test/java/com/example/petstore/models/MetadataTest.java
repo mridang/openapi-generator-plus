@@ -119,7 +119,7 @@ class MetadataTest {
   @Test
   @Tag("langjava029")
   @DisplayName("a builder adds bulk adds removes and replaces additional properties")
-  void aBuilderAddsBulkAddsRemovesAndReplacesAdditionalProperties() {
+  void builderAddsBulkAddsRemovesAndReplacesAdditionalProperties() {
     Metadata.Builder builder =
         Metadata.builder()
             .putAllAdditionalProperties(java.util.Map.of("a", "1", "b", "2"))
@@ -165,7 +165,7 @@ class MetadataTest {
   @DisplayName(
       "a pattern properties value schema types the extra properties and a wrong type fails"
           + " decoding")
-  void aPatternPropertiesValueSchemaTypesTheExtraPropertiesAndAWrongTypeFailsDecoding() {
+  void patternPropertiesValueSchemaTypesTheExtraPropertiesAndAWrongTypeFailsDecoding() {
     com.example.petstore.models.Sensors sensors =
         java.util.Objects.requireNonNull(
             serializer.deserialize(
@@ -287,7 +287,7 @@ class MetadataTest {
   @Test
   @Tag("langjava030")
   @DisplayName("a builder seeded from an object copies it changes one property and keeps the rest")
-  void aBuilderSeededFromAnObjectCopiesItChangesOnePropertyAndKeepsTheRest() {
+  void builderSeededFromAnObjectCopiesItChangesOnePropertyAndKeepsTheRest() {
     java.time.OffsetDateTime first = java.time.OffsetDateTime.parse("2024-01-01T00:00:00Z");
     java.time.OffsetDateTime second = java.time.OffsetDateTime.parse("2025-02-03T04:05:06Z");
     Metadata original =
@@ -317,7 +317,7 @@ class MetadataTest {
   @Tag("langjava032")
   @DisplayName(
       "a collection property is copied on construction and exposed as an unmodifiable view")
-  void aCollectionPropertyIsCopiedOnConstructionAndExposedAsAnUnmodifiableView() {
+  void collectionPropertyIsCopiedOnConstructionAndExposedAsAnUnmodifiableView() {
     java.util.Set<String> urls = new java.util.LinkedHashSet<>(java.util.Set.of("u"));
     Pet pet = new Pet("Rex", urls);
 
@@ -331,7 +331,7 @@ class MetadataTest {
   @Test
   @Tag("langjava033")
   @DisplayName("a builder refuses to build without a required property and names it in the error")
-  void aBuilderRefusesToBuildWithoutARequiredPropertyAndNamesItInTheError() {
+  void builderRefusesToBuildWithoutARequiredPropertyAndNamesItInTheError() {
     assertThatThrownBy(() -> Pet.builder().build())
         .isInstanceOf(NullPointerException.class)
         .hasMessage("name is required");
@@ -355,7 +355,7 @@ class MetadataTest {
   @Test
   @Tag("langjava035")
   @DisplayName("a property with a default keeps that default until it is set")
-  void aPropertyWithADefaultKeepsThatDefaultUntilItIsSet() {
+  void propertyWithADefaultKeepsThatDefaultUntilItIsSet() {
     assertThat(Order.builder().build().status).isEqualTo(Order.StatusEnum.PLACED);
   }
 
@@ -392,7 +392,7 @@ class MetadataTest {
   @Test
   @Tag("serializationobject227")
   @DisplayName("a model external docs description is documented verbatim without HTML entities")
-  void aModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities() throws IOException {
+  void modelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities() throws IOException {
     java.util.List<Path> found;
     try (java.util.stream.Stream<Path> walk = Files.walk(Path.of("src/main"))) {
       found =
@@ -484,7 +484,7 @@ class MetadataTest {
   @Test
   @Tag("models013")
   @DisplayName("a newly built models additional properties start as an empty collection never null")
-  void aNewlyBuiltModelsAdditionalPropertiesStartAsAnEmptyCollectionNeverNull() {
+  void newlyBuiltModelsAdditionalPropertiesStartAsAnEmptyCollectionNeverNull() {
     assertTrue(
         com.example.petstore.models.Metadata.builder().build().getAdditionalProperties().isEmpty());
   }
@@ -492,7 +492,7 @@ class MetadataTest {
   @Test
   @Tag("models015")
   @DisplayName("a changed copy of a model keeps the additional properties of the original")
-  void aChangedCopyOfAModelKeepsTheAdditionalPropertiesOfTheOriginal() {
+  void changedCopyOfAModelKeepsTheAdditionalPropertiesOfTheOriginal() {
     com.example.petstore.models.Metadata original =
         com.example.petstore.models.Metadata.builder().putAdditionalProperty("k", "v").build();
     com.example.petstore.models.Metadata changed =
@@ -505,7 +505,7 @@ class MetadataTest {
   @Test
   @Tag("models016")
   @DisplayName("a copy clears an optional field only when null is passed explicitly else keeps it")
-  void aCopyClearsAnOptionalFieldOnlyWhenNullIsPassedExplicitlyElseKeepsIt() {
+  void copyClearsAnOptionalFieldOnlyWhenNullIsPassedExplicitlyElseKeepsIt() {
     java.time.OffsetDateTime when = java.time.OffsetDateTime.parse("2024-01-01T00:00:00Z");
     com.example.petstore.models.Metadata set =
         com.example.petstore.models.Metadata.builder().createdAt(when).build();
@@ -516,7 +516,7 @@ class MetadataTest {
   @Test
   @Tag("models017")
   @DisplayName("a copy can set or clear an optional field and the original model keeps its value")
-  void aCopyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue() {
+  void copyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue() {
     com.example.petstore.models.Category original =
         com.example.petstore.models.Category.builder().name("x").build();
     com.example.petstore.models.Category changed = original.toBuilder().name("y").build();
@@ -547,7 +547,7 @@ class MetadataTest {
   @Test
   @Tag("models022")
   @DisplayName("a generated model whose schema allows undeclared properties reports that it does")
-  void aGeneratedModelWhoseSchemaAllowsUndeclaredPropertiesReportsThatItDoes() {
+  void generatedModelWhoseSchemaAllowsUndeclaredPropertiesReportsThatItDoes() {
     assertNotNull(com.example.petstore.models.Metadata.builder().build().getAdditionalProperties());
   }
 

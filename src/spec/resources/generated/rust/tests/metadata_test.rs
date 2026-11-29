@@ -10,7 +10,7 @@
 use petstore::models::{Blobs, Counters, Freeform, Metadata, Moments, Pet, Roster, Sparse};
 
 #[test]
-// bhv: models008
+/* bhv: models008 */
 fn serialize_empty_metadata() {
     let original = Metadata::new();
 
@@ -22,7 +22,7 @@ fn serialize_empty_metadata() {
 }
 
 #[test]
-// bhv: langrust038
+/* bhv: langrust038 */
 fn a_model_decodes_from_its_json_object_form() {
     let json_data = r#"{"createdAt":"2024-01-15T10:30:00+00:00"}"#;
 
@@ -32,7 +32,7 @@ fn a_model_decodes_from_its_json_object_form() {
 }
 
 #[test]
-// bhv: models003
+/* bhv: models003 */
 fn deserialize_empty_object() {
     let json_data = "{}";
 
@@ -42,7 +42,7 @@ fn deserialize_empty_object() {
 }
 
 #[test]
-// bhv: models004
+/* bhv: models004 */
 fn deserializes_additional_string_properties() {
     // Metadata may contain additional properties beyond the defined schema fields.
     // This test verifies that unknown fields are handled gracefully during
@@ -56,7 +56,7 @@ fn deserializes_additional_string_properties() {
 }
 
 #[test]
-// bhv: models011
+/* bhv: models011 */
 fn test_round_trip_preserves_additional_properties() {
     let json_data = r#"{"createdAt":"2024-01-15T10:30:00+00:00"}"#;
 
@@ -70,7 +70,7 @@ fn test_round_trip_preserves_additional_properties() {
 }
 
 #[test]
-// bhv: serializationobject020
+/* bhv: serializationobject020 */
 fn additional_property_re_serializes_at_the_top_level_not_nested() {
     /* FIX 3 (no serde_json in public fields): `additional_properties` is a
      * HashMap<String, JsonValue> where JsonValue is the SDK-owned wrapper.
@@ -116,7 +116,7 @@ fn additional_property_re_serializes_at_the_top_level_not_nested() {
 }
 
 #[test]
-// bhv: models001
+/* bhv: models001 */
 fn undeclared_keys_are_captured_into_additional_properties() {
     /* FIX 3 (no serde_json in public fields): `additional_properties` is a
      * HashMap<String, JsonValue> where JsonValue is the SDK-owned wrapper.
@@ -162,7 +162,7 @@ fn undeclared_keys_are_captured_into_additional_properties() {
 }
 
 #[test]
-// bhv: models009
+/* bhv: models009 */
 fn additional_properties_with_a_declared_value_type_are_exposed_as_a_string_keyed_map_of_it() {
     let metadata: Metadata =
         serde_json::from_str(r#"{"customField":"hello"}"#).expect("failed to deserialize");
@@ -172,7 +172,7 @@ fn additional_properties_with_a_declared_value_type_are_exposed_as_a_string_keye
 }
 
 #[test]
-// bhv: models704
+/* bhv: models704 */
 fn a_pattern_properties_value_schema_types_the_extra_properties_and_a_wrong_type_fails_decoding() {
     let sensors: petstore::models::Sensors =
         serde_json::from_str(r#"{"site":"north","s1":3,"s2":4}"#).expect("failed to deserialize");
@@ -184,7 +184,7 @@ fn a_pattern_properties_value_schema_types_the_extra_properties_and_a_wrong_type
 }
 
 #[test]
-// bhv: models025
+/* bhv: models025 */
 fn an_additional_property_with_the_wrong_json_type_fails_the_decode_and_extras_affect_equality() {
     for body in [r#"{"a":2.5}"#, r#"{"a":"2"}"#, r#"{"a":3000000000}"#] {
         assert!(
@@ -196,7 +196,7 @@ fn an_additional_property_with_the_wrong_json_type_fails_the_decode_and_extras_a
 }
 
 #[test]
-// bhv: models026
+/* bhv: models026 */
 fn a_typed_additional_property_decodes_to_its_model_and_undeclared_keys_survive_a_round_trip() {
     let roster: Roster = serde_json::from_str(r#"{"label":"l","a":{"id":1,"name":"x"}}"#)
         .expect("failed to deserialize");
@@ -208,7 +208,7 @@ fn a_typed_additional_property_decodes_to_its_model_and_undeclared_keys_survive_
 }
 
 #[test]
-// bhv: models027
+/* bhv: models027 */
 fn a_null_additional_property_value_is_rejected_unless_the_value_schema_is_nullable() {
     assert!(serde_json::from_str::<Counters>(r#"{"a":null}"#).is_err());
     let sparse: Sparse = serde_json::from_str(r#"{"a":null}"#).expect("failed to deserialize");
@@ -217,7 +217,7 @@ fn a_null_additional_property_value_is_rejected_unless_the_value_schema_is_nulla
 }
 
 #[test]
-// bhv: models028
+/* bhv: models028 */
 fn a_typed_additional_property_is_written_back_at_the_top_level_after_the_declared_properties() {
     let moments: Moments = serde_json::from_str(r#"{"label":"l","at":"2024-01-01T00:00:00Z"}"#)
         .expect("failed to deserialize");
@@ -243,7 +243,7 @@ fn a_typed_additional_property_is_written_back_at_the_top_level_after_the_declar
 }
 
 #[test]
-// bhv: models029
+/* bhv: models029 */
 fn a_free_form_additional_properties_keeps_accepting_and_returning_any_json_value() {
     let freeform: Freeform = serde_json::from_str(r#"{"a":1,"b":"x","c":[true],"d":null}"#)
         .expect("failed to deserialize");
@@ -269,7 +269,7 @@ fn a_free_form_additional_properties_keeps_accepting_and_returning_any_json_valu
 /// Equality covers the free-form additional properties: two models that differ
 /// only in an extra property are not equal.
 #[test]
-// bhv: models005
+/* bhv: models005 */
 fn equality_includes_additional_properties() {
     let one: Metadata = serde_json::from_str(r#"{"extra":"1"}"#).expect("failed to deserialize");
     let same: Metadata = serde_json::from_str(r#"{"extra":"1"}"#).expect("failed to deserialize");
@@ -284,7 +284,7 @@ fn equality_includes_additional_properties() {
 }
 
 #[test]
-// bhv: models012
+/* bhv: models012 */
 fn to_string_dumps_the_fields_and_the_additional_properties_map() {
     let metadata: Metadata =
         serde_json::from_str(r#"{"extra":"shown"}"#).expect("failed to deserialize Metadata");
@@ -297,7 +297,7 @@ fn to_string_dumps_the_fields_and_the_additional_properties_map() {
 }
 
 #[test]
-// bhv: misc249
+/* bhv: misc249 */
 fn a_free_form_object_field_keeps_its_object_and_integer_entries_through_a_json_round_trip() {
     /* FIX 3: Pet.location is Option<Vec<JsonValue>> (free-form JSON array). The
      * inner free-form JSON must round-trip losslessly through the public
@@ -343,7 +343,7 @@ fn a_free_form_object_field_keeps_its_object_and_integer_entries_through_a_json_
 // the same instant. A `Z`-suffixed input and a `+00:00` input denote the same
 // instant, so they must serialize identically after a round-trip.
 #[test]
-// bhv: serialization102
+/* bhv: serialization102 */
 fn a_date_time_keeps_a_non_utc_offset_on_the_wire_and_a_z_timestamp_decodes_to_the_same_instant() {
     use petstore::date_time::DateTime;
 
@@ -403,7 +403,7 @@ fn a_date_time_keeps_a_non_utc_offset_on_the_wire_and_a_z_timestamp_decodes_to_t
 // every language's native date-time type supports, so the exact canonical
 // string is asserted.
 #[test]
-// bhv: serializationobject199
+/* bhv: serializationobject199 */
 fn subseconds_are_preserved_in_a_serialized_datetime() {
     use petstore::date_time::DateTime;
 
@@ -444,7 +444,7 @@ fn subseconds_are_preserved_in_a_serialized_datetime() {
 // non-empty `description` (wired from the spec's appDescription) so the crate
 // does not publish with an empty description on crates.io.
 #[test]
-// bhv: models002
+/* bhv: models002 */
 fn declares_a_non_empty_description() {
     let manifest_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
     let contents = std::fs::read_to_string(&manifest_path).expect("failed to read Cargo.toml");
@@ -475,7 +475,7 @@ fn declares_a_non_empty_description() {
 // source should carry the bogus doc text. Scan every model file to guard the
 // whole crate, not just one struct.
 #[test]
-// bhv: models007
+/* bhv: models007 */
 fn no_generated_model_carries_a_literal_example_null_doc_line() {
     let models_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/models");
     let entries = std::fs::read_dir(&models_dir).expect("failed to read src/models directory");
@@ -505,7 +505,7 @@ fn no_generated_model_carries_a_literal_example_null_doc_line() {
 /// only, never a `//` line comment, matching the other SDKs and the comment
 /// style SKILLS.md documents.
 #[test]
-// bhv: langrust039
+/* bhv: langrust039 */
 fn generated_source_contains_no_line_comments() {
     fn walk(dir: &std::path::Path, files: &mut Vec<std::path::PathBuf>) {
         for entry in std::fs::read_dir(dir).expect("failed to read source directory") {
@@ -545,7 +545,7 @@ fn generated_source_contains_no_line_comments() {
 }
 
 #[test]
-// bhv: models010
+/* bhv: models010 */
 fn test_declared_property_wins_over_colliding_additional_property() {
     let mut metadata: Metadata = serde_json::from_str(r#"{"createdAt":"2024-01-15T10:30:00Z"}"#)
         .expect("failed to deserialize Metadata");
@@ -561,7 +561,7 @@ fn test_declared_property_wins_over_colliding_additional_property() {
 /// The crate header (the `//!` lines of lib.rs) prints the info description with
 /// its quotes as written, never with a backslash before each one.
 #[test]
-// bhv: models006
+/* bhv: models006 */
 fn file_header_prints_the_info_description_without_backslash_escaped_quotes() {
     let lib = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lib.rs"),
@@ -581,7 +581,7 @@ fn file_header_prints_the_info_description_without_backslash_escaped_quotes() {
 }
 
 #[test]
-// bhv: serializationobject227
+/* bhv: serializationobject227 */
 fn a_model_external_docs_description_is_documented_verbatim_without_html_entities() {
     let source = include_str!("../src/models/account.rs");
     assert!(
@@ -600,7 +600,7 @@ fn a_model_external_docs_description_is_documented_verbatim_without_html_entitie
 }
 
 #[test]
-// bhv: serializationobject205
+/* bhv: serializationobject205 */
 fn an_extra_key_survives_a_full_deserialize_then_serialize_round_trip() {
     use petstore::models::Metadata;
 
@@ -613,7 +613,7 @@ fn an_extra_key_survives_a_full_deserialize_then_serialize_round_trip() {
 }
 
 #[test]
-// bhv: models013
+/* bhv: models013 */
 fn a_newly_built_models_additional_properties_start_as_an_empty_collection_never_null() {
     let fresh = Metadata::new();
     assert!(
@@ -623,7 +623,7 @@ fn a_newly_built_models_additional_properties_start_as_an_empty_collection_never
 }
 
 #[test]
-// bhv: models015
+/* bhv: models015 */
 fn a_changed_copy_of_a_model_keeps_the_additional_properties_of_the_original() {
     let base: Metadata = serde_json::from_str(r#"{"extra":"kept"}"#).expect("decodes");
     let stamp =
@@ -641,7 +641,7 @@ fn a_changed_copy_of_a_model_keeps_the_additional_properties_of_the_original() {
 }
 
 #[test]
-// bhv: models017
+/* bhv: models017 */
 fn a_copy_can_set_or_clear_an_optional_field_and_the_original_model_keeps_its_value() {
     use petstore::models::Defaults;
     let original = Defaults::new();
@@ -660,7 +660,7 @@ fn a_copy_can_set_or_clear_an_optional_field_and_the_original_model_keeps_its_va
 }
 
 #[test]
-// bhv: serialization079
+/* bhv: serialization079 */
 fn copying_a_model_with_named_changes_returns_a_new_instance_with_only_those_fields_changed() {
     use petstore::models::Defaults;
     let original = Defaults::new();
@@ -685,7 +685,7 @@ fn copying_a_model_with_named_changes_returns_a_new_instance_with_only_those_fie
 }
 
 #[test]
-// bhv: models018
+/* bhv: models018 */
 fn models_whose_decimal_fields_are_numerically_equal_compare_equal_whatever_their_trailing_zeros() {
     use petstore::models::Defaults;
     let plain = Defaults::new();
@@ -697,7 +697,7 @@ fn models_whose_decimal_fields_are_numerically_equal_compare_equal_whatever_thei
 }
 
 #[test]
-// bhv: models019
+/* bhv: models019 */
 fn two_models_with_a_different_value_in_any_field_compare_unequal() {
     use petstore::models::Defaults;
     let base = Defaults::new();
@@ -706,7 +706,7 @@ fn two_models_with_a_different_value_in_any_field_compare_unequal() {
 }
 
 #[test]
-// bhv: models020
+/* bhv: models020 */
 fn models_with_the_same_field_values_compare_equal_and_hash_alike_so_a_set_stores_them_once() {
     use petstore::models::Defaults;
     assert_eq!(Defaults::new(), Defaults::new());
@@ -714,7 +714,7 @@ fn models_with_the_same_field_values_compare_equal_and_hash_alike_so_a_set_store
 }
 
 #[test]
-// bhv: models021
+/* bhv: models021 */
 fn each_member_of_an_integer_backed_enum_carries_its_declared_number_as_its_value() {
     use petstore::models::Priority;
     assert_eq!(Priority::Number1 as i32, 1);
@@ -726,7 +726,7 @@ fn each_member_of_an_integer_backed_enum_carries_its_declared_number_as_its_valu
 }
 
 #[test]
-// bhv: models022
+/* bhv: models022 */
 fn a_generated_model_whose_schema_allows_undeclared_properties_reports_that_it_does() {
     use petstore::models::StrictTag;
     let open: Metadata =
@@ -744,7 +744,7 @@ fn a_generated_model_whose_schema_allows_undeclared_properties_reports_that_it_d
 }
 
 #[test]
-// bhv: models023
+/* bhv: models023 */
 fn undeclared_keys_named_like_the_sdks_own_methods_are_kept_as_additional_properties() {
     let model: Metadata = serde_json::from_str(r#"{"new":"1","to_string":"x"}"#).expect("decodes");
     assert_eq!(
@@ -761,7 +761,7 @@ fn undeclared_keys_named_like_the_sdks_own_methods_are_kept_as_additional_proper
 }
 
 #[test]
-// bhv: models024
+/* bhv: models024 */
 fn a_newly_built_model_leaves_its_optional_properties_unset() {
     let fresh = Metadata::new();
     assert!(
@@ -770,7 +770,7 @@ fn a_newly_built_model_leaves_its_optional_properties_unset() {
     );
 }
 #[test]
-// bhv: misc287
+/* bhv: misc287 */
 fn a_wire_key_named_additional_properties_is_kept_as_an_extra_rather_than_clashing_with_them() {
     let wire =
         r#"{"createdAt":"2024-01-15T10:30:00+00:00","additional_properties":"bar","region":"eu"}"#;
@@ -786,7 +786,7 @@ fn a_wire_key_named_additional_properties_is_kept_as_an_extra_rather_than_clashi
 }
 
 #[test]
-// bhv: misc290
+/* bhv: misc290 */
 fn an_undeclared_key_whose_value_is_a_dictionary_survives_a_serialize_and_deserialize_round_trip() {
     let wire = r#"{"createdAt":"2024-01-15T10:30:00+00:00","additional_properties":"bar"}"#;
     let metadata: Metadata = serde_json::from_str(wire).expect("failed to deserialize Metadata");
@@ -799,7 +799,7 @@ fn an_undeclared_key_whose_value_is_a_dictionary_survives_a_serialize_and_deseri
 }
 
 #[test]
-// bhv: serialization121
+/* bhv: serialization121 */
 fn a_model_sent_as_a_multipart_part_uses_its_wire_property_names_and_the_sdk_date_format() {
     let metadata: Metadata = serde_json::from_str(r#"{"createdAt":"2024-01-02T03:04:05Z"}"#)
         .expect("failed to deserialize Metadata");
@@ -818,7 +818,7 @@ fn a_model_sent_as_a_multipart_part_uses_its_wire_property_names_and_the_sdk_dat
 }
 
 #[test]
-// bhv: metadata001
+/* bhv: metadata001 */
 fn the_readme_carries_an_api_information_section_with_the_spec_metadata() {
     let readme_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md");
     let readme = std::fs::read_to_string(&readme_path).expect("failed to read README.md");
@@ -863,7 +863,7 @@ fn rust_fences(text: &str) -> Vec<(String, String)> {
 }
 
 #[test]
-// bhv: langrust088
+/* bhv: langrust088 */
 fn a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one_operation() {
     let quickstart = read_root_file("examples/quickstart.rs");
 
@@ -875,7 +875,7 @@ fn a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one
 }
 
 #[test]
-// bhv: langrust089
+/* bhv: langrust089 */
 fn the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_literal_credential() {
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
@@ -891,7 +891,7 @@ fn the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_lit
 }
 
 #[test]
-// bhv: langrust090
+/* bhv: langrust090 */
 fn the_readme_usage_fence_and_the_quickstart_hold_the_same_statements_line_for_line() {
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
@@ -915,7 +915,7 @@ fn the_readme_usage_fence_and_the_quickstart_hold_the_same_statements_line_for_l
 }
 
 #[test]
-// bhv: langrust091
+/* bhv: langrust091 */
 fn every_fence_in_the_readme_and_skills_tagged_with_the_sdk_language_declares_its_kind() {
     for name in ["README.md", "SKILLS.md"] {
         let fences = rust_fences(&read_root_file(name));
@@ -930,7 +930,7 @@ fn every_fence_in_the_readme_and_skills_tagged_with_the_sdk_language_declares_it
 }
 
 #[test]
-// bhv: langrust092
+/* bhv: langrust092 */
 fn no_fence_tagged_with_the_sdk_language_holds_a_placeholder_line() {
     let declaration = regex::Regex::new(r"(?m)^pub (?:struct|enum) (\w+)").expect("valid pattern");
     /* A bare `<Name>`; a generic argument follows an identifier and a turbofish `::`. */
@@ -974,7 +974,7 @@ fn no_fence_tagged_with_the_sdk_language_holds_a_placeholder_line() {
 }
 
 #[test]
-// bhv: langrust093
+/* bhv: langrust093 */
 fn the_sdk_makefile_has_an_examples_target_that_builds_every_file_under_examples() {
     let makefile = read_root_file("Makefile");
 

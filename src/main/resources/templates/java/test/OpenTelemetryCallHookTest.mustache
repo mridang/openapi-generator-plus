@@ -146,7 +146,7 @@ class OpenTelemetryCallHookTest {
     @Test
     @Tag("telemetry005")
     @DisplayName("a call with no response sets no status code on the span")
-    void aCallWithNoResponseSetsNoStatusCodeOnTheSpan() {
+    void callWithNoResponseSetsNoStatusCodeOnTheSpan() {
         run(
                 OpenTelemetryCallHook.create(otel),
                 INFO,
@@ -184,7 +184,7 @@ class OpenTelemetryCallHookTest {
     @Test
     @Tag("telemetry007")
     @DisplayName("a call retried by the transport records one span and one count")
-    void aCallRetriedByTheTransportRecordsOneSpanAndOneCount() {
+    void callRetriedByTheTransportRecordsOneSpanAndOneCount() {
         run(OpenTelemetryCallHook.create(otel), INFO, new CallOutcome(200, Map.of(), null));
 
         assertEquals(1, spans.getFinishedSpanItems().size());
@@ -237,7 +237,7 @@ class OpenTelemetryCallHookTest {
     @Test
     @Tag("telemetry011")
     @DisplayName("a provider handed to the adapter is used instead of the global one")
-    void aProviderHandedToTheAdapterIsUsedInsteadOfTheGlobalOne() {
+    void providerHandedToTheAdapterIsUsedInsteadOfTheGlobalOne() {
         InMemorySpanExporter other = InMemorySpanExporter.create();
         OpenTelemetrySdk global = OpenTelemetrySdk.builder()
                 .setTracerProvider(SdkTracerProvider.builder()

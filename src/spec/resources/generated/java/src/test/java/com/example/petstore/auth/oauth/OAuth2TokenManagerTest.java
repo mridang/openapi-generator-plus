@@ -307,7 +307,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("authoauthtwotokenmgr002")
   @DisplayName("a bearer or absent token type is accepted")
-  void aBearerOrAbsentTokenTypeIsAccepted() {
+  void bearerOrAbsentTokenTypeIsAccepted() {
     Map<String, String> params = new HashMap<>();
     params.put("grant_type", "client_credentials");
 
@@ -339,7 +339,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("authoauthtwotokenmgr004")
   @DisplayName("a token with a 60 second lifetime is reused and not fetched on every call")
-  void aTokenWithA60SecondLifetimeIsReusedAndNotFetchedOnEveryCall() {
+  void tokenWithA60SecondLifetimeIsReusedAndNotFetchedOnEveryCall() {
     AtomicInteger callCount = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -497,7 +497,7 @@ class OAuth2TokenManagerTest {
   @Tag("misc198")
   @DisplayName(
       "a new client credentials grant without expires in clears the expiry of the previous token")
-  void aNewClientCredentialsGrantWithoutExpiresInClearsTheExpiryOfThePreviousToken() {
+  void newClientCredentialsGrantWithoutExpiresInClearsTheExpiryOfThePreviousToken() {
     AtomicInteger calls = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -520,7 +520,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("authoauthtwotokenmgr003")
   @DisplayName("a refresh response without expires in clears the stale expiry")
-  void aRefreshResponseWithoutExpiresInClearsTheStaleExpiry() {
+  void refreshResponseWithoutExpiresInClearsTheStaleExpiry() {
     /* A refresh answer without expires_in must not keep the lapsed expiry of
      * the first grant, or every following call would refresh again. */
     AtomicInteger callCount = new AtomicInteger(0);
@@ -681,7 +681,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("authoauthtwotokenmgr045")
   @DisplayName("a padded decimal expires in string is accepted as a lifetime")
-  void aPaddedDecimalExpiresInStringIsAcceptedAsALifetime() {
+  void paddedDecimalExpiresInStringIsAcceptedAsALifetime() {
     AtomicInteger callCount = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -823,7 +823,7 @@ class OAuth2TokenManagerTest {
   @Tag("misc059")
   @DisplayName(
       "a token whose lifetime is not a finite number is not cached so the next call fetches one")
-  void aTokenWhoseLifetimeIsNotAFiniteNumberIsNotCachedSoTheNextCallFetchesOne() {
+  void tokenWhoseLifetimeIsNotAFiniteNumberIsNotCachedSoTheNextCallFetchesOne() {
     AtomicInteger callCount = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -1002,7 +1002,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("authoauthtwotokenmgr042")
   @DisplayName("a token server error names the status and any error code and description")
-  void aTokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription() {
+  void tokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
         fakeClient(
@@ -1287,7 +1287,7 @@ class OAuth2TokenManagerTest {
   @Tag("auth027")
   @DisplayName(
       "a cancelled token refresh is rethrown and the original grant is not run as a fallback")
-  void aCancelledTokenRefreshIsRethrownAndTheOriginalGrantIsNotRunAsAFallback() {
+  void cancelledTokenRefreshIsRethrownAndTheOriginalGrantIsNotRunAsAFallback() {
     // Cancelling an in-flight refresh is not a refresh failure: the
     // original grant must not run behind the caller's back.
     AtomicInteger callCount = new AtomicInteger(0);
@@ -1525,7 +1525,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("auth017")
   @DisplayName("a form token request writes a space as plus and encodes other reserved punctuation")
-  void aFormTokenRequestWritesASpaceAsPlusAndEncodesOtherReservedPunctuation() {
+  void formTokenRequestWritesASpaceAsPlusAndEncodesOtherReservedPunctuation() {
     AtomicReference<String> sent = new AtomicReference<>();
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
@@ -1587,7 +1587,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("langjava061")
   @DisplayName("a failed first token exchange leaves no session behind and is not repeated")
-  void aFailedFirstTokenExchangeLeavesNoSessionBehindAndIsNotRepeated() {
+  void failedFirstTokenExchangeLeavesNoSessionBehindAndIsNotRepeated() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(fakeClient(400, "{\"error\":\"invalid_grant\"}"));
     Map<String, String> params = new HashMap<>();
@@ -1603,7 +1603,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("errors082")
   @DisplayName("a token error keeps a valid error code when its optional fields are malformed")
-  void aTokenErrorKeepsAValidErrorCodeWhenItsOptionalFieldsAreMalformed() {
+  void tokenErrorKeepsAValidErrorCodeWhenItsOptionalFieldsAreMalformed() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
         fakeClient(
@@ -1674,7 +1674,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("auth057")
   @DisplayName("a rejected unreachable or malformed refresh falls back to the original grant")
-  void aRejectedUnreachableOrMalformedRefreshFallsBackToTheOriginalGrant() {
+  void rejectedUnreachableOrMalformedRefreshFallsBackToTheOriginalGrant() {
     {
       java.util.List<String> bodies = new java.util.ArrayList<>();
       ApiClient client =
@@ -1741,7 +1741,7 @@ class OAuth2TokenManagerTest {
   @Tag("auth058")
   @DisplayName(
       "a request that needs a new token uses the refresh grant first when a refresh token is held")
-  void aRequestThatNeedsANewTokenUsesTheRefreshGrantFirstWhenARefreshTokenIsHeld() {
+  void requestThatNeedsANewTokenUsesTheRefreshGrantFirstWhenARefreshTokenIsHeld() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -1772,7 +1772,7 @@ class OAuth2TokenManagerTest {
   @Tag("misc069")
   @DisplayName(
       "a token response with an empty or non string access token or a non object body is refused")
-  void aTokenResponseWithAnEmptyOrNonStringAccessTokenOrANonObjectBodyIsRefused() {
+  void tokenResponseWithAnEmptyOrNonStringAccessTokenOrANonObjectBodyIsRefused() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(fakeClient(200, "{\"access_token\":123}"));
 
@@ -1790,7 +1790,7 @@ class OAuth2TokenManagerTest {
   @Tag("misc172")
   @DisplayName(
       "a token endpoint request is sent once and not retried even when the server answers 503")
-  void aTokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503() {
+  void tokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503() {
     AtomicInteger callCount = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -1922,7 +1922,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("authoauthtwodevice701")
   @DisplayName("a non success device authorization answer is a server error")
-  void aNonSuccessDeviceAuthorizationAnswerIsAServerError() {
+  void nonSuccessDeviceAuthorizationAnswerIsAServerError() {
     OAuth2DeviceAuthorizationAuthenticator auth =
         deviceAuthenticator(
             sequenceClient(
@@ -1967,7 +1967,7 @@ class OAuth2TokenManagerTest {
   @Test
   @Tag("authoauthtwodevice703")
   @DisplayName("a slow down answer adds five seconds to the polling interval")
-  void aSlowDownAnswerAddsFiveSecondsToThePollingInterval() {
+  void slowDownAnswerAddsFiveSecondsToThePollingInterval() {
     java.util.List<Long> slept = new java.util.ArrayList<>();
     OAuth2DeviceAuthorizationAuthenticator auth =
         deviceAuthenticator(

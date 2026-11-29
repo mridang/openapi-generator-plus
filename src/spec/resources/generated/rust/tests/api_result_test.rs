@@ -18,7 +18,7 @@ fn sample_headers() -> HashMap<String, String> {
 }
 
 #[test]
-// bhv: results003
+/* bhv: results003 */
 fn exposes_status_code_data_raw_body_and_headers() {
     let result: ApiResult<String> = ApiResult::new(
         200,
@@ -30,7 +30,7 @@ fn exposes_status_code_data_raw_body_and_headers() {
 }
 
 #[test]
-// bhv: results004
+/* bhv: results004 */
 fn an_api_result_exposes_the_deserialized_data() {
     let result: ApiResult<String> = ApiResult::new(
         200,
@@ -42,14 +42,14 @@ fn an_api_result_exposes_the_deserialized_data() {
 }
 
 #[test]
-// bhv: results001
+/* bhv: results001 */
 fn allows_nil_data_for_empty_responses() {
     let result: ApiResult<String> = ApiResult::new(204, None, String::new(), HashMap::new());
     assert!(result.data().is_none());
 }
 
 #[test]
-// bhv: langrust016
+/* bhv: langrust016 */
 fn taking_the_data_out_of_a_result_consumes_the_result_and_returns_the_payload() {
     let result: ApiResult<String> = ApiResult::new(
         200,
@@ -61,7 +61,7 @@ fn taking_the_data_out_of_a_result_consumes_the_result_and_returns_the_payload()
 }
 
 #[test]
-// bhv: results005
+/* bhv: results005 */
 fn a_result_exposes_the_raw_response_body() {
     let result: ApiResult<String> = ApiResult::new(
         200,
@@ -73,7 +73,7 @@ fn a_result_exposes_the_raw_response_body() {
 }
 
 #[test]
-// bhv: results002
+/* bhv: results002 */
 fn exposes_headers() {
     let result: ApiResult<String> = ApiResult::new(
         200,
@@ -88,7 +88,7 @@ fn exposes_headers() {
 }
 
 #[test]
-// bhv: results006
+/* bhv: results006 */
 fn the_headers_of_an_api_result_are_a_read_only_copy_taken_when_the_result_is_built() {
     let mut source = HashMap::new();
     source.insert("X-Trace".to_string(), "one".to_string());
@@ -101,7 +101,7 @@ fn the_headers_of_an_api_result_are_a_read_only_copy_taken_when_the_result_is_bu
 }
 
 #[test]
-// bhv: results007
+/* bhv: results007 */
 fn a_result_returns_the_payload_raw_body_and_response_headers_together_exactly_as_supplied() {
     let mut headers = HashMap::new();
     headers.insert("Content-Type".to_string(), "application/json".to_string());

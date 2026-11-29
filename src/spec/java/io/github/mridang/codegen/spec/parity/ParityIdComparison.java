@@ -94,11 +94,14 @@ public final class ParityIdComparison {
     base = base.replaceFirst("^([\\w.$]+)\\(.*$", "$1");
     if (base.endsWith(")")) {
       int depth = 0;
+      boolean quoted = false;
       for (int i = base.length() - 1; i >= 0; i--) {
         char c = base.charAt(i);
-        if (c == ')') {
+        if (c == '"') {
+          quoted = !quoted;
+        } else if (!quoted && c == ')') {
           depth++;
-        } else if (c == '(') {
+        } else if (!quoted && c == '(') {
           depth--;
           if (depth == 0) {
             base = base.substring(0, i);
@@ -126,17 +129,19 @@ public final class ParityIdComparison {
       boolean strict) {
     SortedMap<String, List<String>> byId = new TreeMap<>();
     List<String> unnumbered = new ArrayList<>();
-    for (String name : names) {
-      Optional.ofNullable(ids.get(name))
+    for (String reported : names) {
+      String name = ParitySummary.nameOf(reported);
+      String suite = ParitySummary.suiteOf(reported);
+      Optional.ofNullable(ids.get(reported))
           .ifPresentOrElse(
               id -> {
                 List<String> tests = byId.computeIfAbsent(id, k -> new ArrayList<>());
-                String test = withoutInputValues(name);
+                String test = described(suite, withoutInputValues(name));
                 if (!tests.contains(test)) {
                   tests.add(test);
                 }
               },
-              () -> unnumbered.add(name));
+              () -> unnumbered.add(described(suite, name)));
     }
 
     List<String> missing = new ArrayList<>();
@@ -188,6 +193,11 @@ public final class ParityIdComparison {
               + TestCatalogueExceptions.UNNUMBERED
               + ": every test carries an id, remove the line from test-catalogue-exceptions.txt");
     }
+  }
+
+  /** A test as the problems name it: its name, then the suite it ran under when known. */
+  private static String described(String suite, String name) {
+    return suite.isEmpty() ? name : name + " in " + suite;
   }
 
   private static void softReport(

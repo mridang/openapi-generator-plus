@@ -167,7 +167,7 @@ class TraceContextUtilTest {
   @Tag("misc002")
   @DisplayName(
       "a trace propagator the caller registers injects trace context and keeps existing headers")
-  void aTracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders() {
+  void tracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders() {
     GlobalOpenTelemetry.resetForTest();
     TextMapPropagator registered =
         new TextMapPropagator() {

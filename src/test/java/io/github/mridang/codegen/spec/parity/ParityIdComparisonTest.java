@@ -364,4 +364,33 @@ class ParityIdComparisonTest {
     assertThat(ParityIdComparison.belongsToAnotherLanguage("langgo012", "go")).isFalse();
     assertThat(ParityIdComparison.belongsToAnotherLanguage("auth031", "go")).isFalse();
   }
+
+  @Test
+  void shouldCountTestsWithTheSameNameInDifferentSuitesSeparately() {
+    Map<String, ParitySummary> present = new TreeMap<>();
+    present.put("java", full("java"));
+    present.put(
+        "elixir",
+        summary(
+            "elixir",
+            ParitySummary.qualify("ConfigurationTest", "test builder sets all fields")
+                + " | transport014",
+            ParitySummary.qualify("TransportOptionsTest", "test builder sets all fields")
+                + " | retries007",
+            "Refreshes | authoauth031"));
+
+    assertThat(compare(present, TestCatalogueExceptions.empty())).isEmpty();
+  }
+
+  @Test
+  void shouldStripAQuotedInputValueThatHoldsAParenthesis() {
+    assertThat(
+            ParityIdComparison.withoutInputValues(
+                "a path value keeps sub delimiters literal(character: \"(\")"))
+        .isEqualTo("a path value keeps sub delimiters literal");
+    assertThat(
+            ParityIdComparison.withoutInputValues(
+                "a path value keeps sub delimiters literal(character: \")\")"))
+        .isEqualTo("a path value keeps sub delimiters literal");
+  }
 }

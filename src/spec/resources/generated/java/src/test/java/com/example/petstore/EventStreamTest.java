@@ -143,7 +143,7 @@ class EventStreamTest {
   @Tag("streaming005")
   @DisplayName(
       "a line or event longer than the limit raises a serialization error and ends the stream")
-  void aLineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream() {
+  void lineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream() {
     JsonLinesStream<String> lineStream =
         new JsonLinesStream<>(
             bytes("ok\n" + "x".repeat(50) + "\nlater\n"), line -> line, 10, "GET", "/items");

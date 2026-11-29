@@ -10,7 +10,7 @@
 use petstore::ServerVariable;
 
 #[test]
-// bhv: servers017
+/* bhv: servers017 */
 fn exposes_the_default_value_description_and_enum_values() {
     // The default value is what ServerConfiguration falls back to when a
     // variable is left unset, so it must be carried through verbatim.
@@ -21,7 +21,7 @@ fn exposes_the_default_value_description_and_enum_values() {
 }
 
 #[test]
-// bhv: servers016
+/* bhv: servers016 */
 fn empty_enum_values_means_any_value_allowed() {
     // enum_values is non-null by contract (empty slice = any value allowed);
     // an empty description is permitted.
@@ -32,7 +32,7 @@ fn empty_enum_values_means_any_value_allowed() {
 }
 
 #[test]
-// bhv: servers018
+/* bhv: servers018 */
 fn enum_values_are_exposed_for_validation() {
     // ServerConfiguration validates overrides against this set, so the enum
     // slice must surface exactly the allowed values.
@@ -51,7 +51,7 @@ fn enum_values_are_exposed_for_validation() {
 }
 
 #[test]
-// bhv: servers024
+/* bhv: servers024 */
 fn a_server_variable_freezes_its_enum_values_so_they_cannot_be_mutated() {
     // The accessor hands out a shared view, so a caller that edits its own copy
     // of the allowed values must not change what the variable enforces.
@@ -72,7 +72,7 @@ fn a_server_variable_freezes_its_enum_values_so_they_cannot_be_mutated() {
 }
 
 #[test]
-// bhv: servers019
+/* bhv: servers019 */
 fn enum_does_not_contain_a_value_outside_the_allowed_set() {
     // An out-of-set value (e.g. "dev") is absent from the enum, which is what
     // drives ServerConfiguration to reject it.
@@ -86,7 +86,7 @@ fn enum_does_not_contain_a_value_outside_the_allowed_set() {
 }
 
 #[test]
-// bhv: langrust048
+/* bhv: langrust048 */
 fn accessors_return_the_state_the_value_was_constructed_with() {
     // Two variables constructed from the same inputs must expose identical
     // state through their accessors (value equality via accessor output).

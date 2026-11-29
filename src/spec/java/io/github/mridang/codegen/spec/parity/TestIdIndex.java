@@ -29,7 +29,9 @@ import javax.annotation.Nullable;
  *   <li>python: {@code @pytest.mark.bhv("transport014")}
  *   <li>dart: {@code test('...', tags: ['transport014'], ...)}
  *   <li>elixir: {@code @tag bhv: "transport014"}
- *   <li>node, go, rust, swift: a {@code // bhv: transport014} line above the test
+ *   <li>node, go, swift: a {@code // bhv: transport014} line above the test
+ *   <li>rust: a {@code bhv: transport014} block comment above the test, since the generated
+ *       library source allows no line comment and its unit tests live there
  *   <li>ruby: a {@code # bhv: transport014} line above the test
  * </ul>
  *
@@ -38,7 +40,9 @@ import javax.annotation.Nullable;
  * is not a letter or digit, and the declaration whose name ends the reported name (the runners
  * prefix it with the class, suite or describe block) gives the id. When two declarations match,
  * the longer name wins, then the one whose enclosing class, suite or describe block the report
- * names, then the one whose file it names; a tie between two different ids is reported as
+ * names, then the one whose file it names, then the one matched by the kind of name the runner
+ * reported (a display name for a sentence, the identifier for a single word); a tie between two
+ * different ids is reported as
  * ambiguous rather than guessed. A wrong pick cannot pass silently: it leaves one id missing and
  * another duplicated, and both fail the comparison.
  */
@@ -64,11 +68,22 @@ public final class TestIdIndex {
     private final String id;
     private final List<String> keys;
     private final List<String> scopes;
+    private final Set<String> displays;
 
     Entry(String id, List<String> keys, List<String> scopes) {
+      this(id, keys, scopes, Set.of());
+    }
+
+    Entry(String id, List<String> keys, List<String> scopes, Set<String> displays) {
       this.id = id;
       this.keys = List.copyOf(keys);
       this.scopes = List.copyOf(scopes);
+      this.displays = Set.copyOf(displays);
+    }
+
+    /** The keys that come from a display name rather than the declared identifier. */
+    Set<String> displays() {
+      return displays;
     }
 
     String id() {
@@ -138,11 +153,17 @@ public final class TestIdIndex {
     private final Entry entry;
     private final int scoped;
     private final int length;
+    private final int display;
 
-    Candidate(Entry entry, int scoped, int length) {
+    Candidate(Entry entry, int scoped, int length, int display) {
       this.entry = entry;
       this.scoped = scoped;
       this.length = length;
+      this.display = display;
+    }
+
+    int display() {
+      return display;
     }
 
     Entry entry() {
@@ -211,7 +232,7 @@ public final class TestIdIndex {
               "rust",
               new Style(
                   List.of(".rs"),
-                  Pattern.compile("// bhv: " + ID + "\\b"),
+                  Pattern.compile("/\\* bhv: " + ID + " \\*/"),
                   false,
                   Pattern.compile("\\bfn\\s+(\\w+)\\s*[(<]"),
                   List.of(),
@@ -360,6 +381,7 @@ public final class TestIdIndex {
     while (metadata.find()) {
       String id = metadata.group(1);
       List<String> names = new ArrayList<>();
+      Set<String> displayNames = new TreeSet<>();
       int at;
       if (style.nameBefore()) {
         int index = -1;
@@ -378,12 +400,17 @@ public final class TestIdIndex {
         }
         names.add(firstGroup(declaration));
         at = declaration.start();
-        int from = boundaryBefore(text, metadata.start());
+        int from =
+            Math.max(
+                boundaryBefore(text, metadata.start()),
+                previousDeclarationEnd(style.declaration(), text, metadata.start()));
         for (Pattern display : style.displays()) {
           Matcher m = display.matcher(text);
           m.region(from, at);
           while (m.find()) {
-            names.add(joinLiterals(m.group(1)));
+            String shown = joinLiterals(m.group(1));
+            names.add(shown);
+            displayNames.add(key(shown));
           }
         }
       }
@@ -398,7 +425,7 @@ public final class TestIdIndex {
       String scope = nearestScope(style.scope(), text, at);
       scopes.add(scope == null ? "" : BehaviourId.squash(scope));
       scopes.add(BehaviourId.squash(fileStem));
-      entries.add(new Entry(id, keys, scopes));
+      entries.add(new Entry(id, keys, scopes, displayNames));
     }
     return entries;
   }
@@ -460,6 +487,21 @@ public final class TestIdIndex {
     return any ? joined.toString() : text;
   }
 
+  /**
+   * Where the declaration of the test before position {@code at} ends, or 0. A Kotlin test with an
+   * expression body ({@code fun a() = helper()}) has no brace or semicolon to end it, so the
+   * annotations of the next test start no later than this.
+   */
+  private static int previousDeclarationEnd(Pattern declaration, String text, int at) {
+    Matcher m = declaration.matcher(text);
+    m.region(0, at);
+    int end = 0;
+    while (m.find()) {
+      end = m.end();
+    }
+    return end;
+  }
+
   /** Where the annotation block holding position {@code at} starts. */
   private static int boundaryBefore(String text, int at) {
     for (int i = at - 1; i >= 0; i--) {
@@ -490,13 +532,23 @@ public final class TestIdIndex {
    * @param name the reported name of the test
    */
   public Lookup lookup(String suite, String name) {
-    String reported = BehaviourId.squash(ParityIdComparison.withoutInputValues(name));
+    String bare = ParityIdComparison.withoutInputValues(name);
+    String reported = BehaviourId.squash(bare);
+    boolean sentence = bare.trim().contains(" ");
     String context = BehaviourId.squash(suite + " " + name);
     List<Candidate> candidates = new ArrayList<>();
     for (Entry entry : entries) {
       int best = -1;
+      int display = 0;
       for (String key : entry.keys()) {
-        best = Math.max(best, matchLength(reported, key));
+        int length = matchLength(reported, key);
+        boolean kind =
+            sentence ? entry.displays().contains(key) : key.equals(entry.keys().get(0));
+        int shown = kind ? 1 : 0;
+        if (length > best || (length == best && shown > display)) {
+          best = length;
+          display = shown;
+        }
       }
       if (best < 0) {
         continue;
@@ -508,13 +560,15 @@ public final class TestIdIndex {
           scoped += i == 0 ? 2 : 1;
         }
       }
-      candidates.add(new Candidate(entry, scoped, best));
+      candidates.add(new Candidate(entry, scoped, best, display));
     }
     if (candidates.isEmpty()) {
       return Lookup.NONE;
     }
     Comparator<Candidate> rank =
-        Comparator.comparingInt(Candidate::length).thenComparingInt(Candidate::scoped);
+        Comparator.comparingInt(Candidate::length)
+            .thenComparingInt(Candidate::scoped)
+            .thenComparingInt(Candidate::display);
     Candidate top = candidates.stream().max(rank).orElseThrow();
     Set<String> tied = new TreeSet<>();
     for (Candidate c : candidates) {

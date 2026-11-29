@@ -32,7 +32,7 @@ class TransportOptionsTest {
   @Test
   @Tag("misc135")
   @DisplayName("a cancellation handle given to the builder is stored on the built configuration")
-  void aCancellationHandleGivenToTheBuilderIsStoredOnTheBuiltConfiguration() {
+  void cancellationHandleGivenToTheBuilderIsStoredOnTheBuiltConfiguration() {
     CancellationToken token = new CancellationToken();
     assertSame(
         token, TransportOptions.builder().cancellationToken(token).build().getCancellationToken());
@@ -41,7 +41,7 @@ class TransportOptionsTest {
   @Test
   @Tag("lifecycle024")
   @DisplayName("a supplied HTTP client conflicts with sdk proxy and tls settings")
-  void aSuppliedHTTPClientConflictsWithSdkProxyAndTlsSettings() {
+  void suppliedHTTPClientConflictsWithSdkProxyAndTlsSettings() {
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     try {
       org.junit.jupiter.api.Assertions.assertThrows(
@@ -62,7 +62,7 @@ class TransportOptionsTest {
   @Test
   @Tag("redirects045")
   @DisplayName("a caller-supplied HttpClient that follows redirects is rejected")
-  void aTransportThatFollowsRedirectsOnItsOwnIsRefusedSinceTheSDKManagesRedirects() {
+  void transportThatFollowsRedirectsOnItsOwnIsRefusedSinceTheSDKManagesRedirects() {
     java.net.http.HttpClient supplied =
         java.net.http.HttpClient.newBuilder()
             .followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
@@ -81,7 +81,7 @@ class TransportOptionsTest {
   @DisplayName(
       "a caller HTTP client or connection is refused at construction when a proxy is also"
           + " configured")
-  void aCallerHTTPClientOrConnectionIsRefusedAtConstructionWhenAProxyIsAlsoConfigured() {
+  void callerHTTPClientOrConnectionIsRefusedAtConstructionWhenAProxyIsAlsoConfigured() {
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     try {
       org.junit.jupiter.api.Assertions.assertThrows(
@@ -113,7 +113,7 @@ class TransportOptionsTest {
   @Tag("transport080")
   @DisplayName(
       "a proxy setting the client cannot apply fails construction rather than being dropped")
-  void aProxySettingTheClientCannotApplyFailsConstructionRatherThanBeingDropped() {
+  void proxySettingTheClientCannotApplyFailsConstructionRatherThanBeingDropped() {
     org.junit.jupiter.api.Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> TransportOptions.builder().proxy("socks5://proxy:1080").build());
@@ -127,7 +127,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options057")
   @DisplayName("a per call timeout below one millisecond is refused")
-  void aPerCallTimeoutBelowOneMillisecondIsRefused() {
+  void perCallTimeoutBelowOneMillisecondIsRefused() {
     org.junit.jupiter.api.Assertions.assertThrows(
         IllegalArgumentException.class, () -> TransportOptions.builder().timeout(0).build());
   }
@@ -162,7 +162,7 @@ class TransportOptionsTest {
   @Tag("options061")
   @DisplayName(
       "a user agent set on transport options is kept as given and none sends no User Agent header")
-  void aUserAgentSetOnTransportOptionsIsKeptAsGivenAndNoneSendsNoUserAgentHeader() {
+  void userAgentSetOnTransportOptionsIsKeptAsGivenAndNoneSendsNoUserAgentHeader() {
     assertEquals(
         "custom-agent/1.0",
         TransportOptions.builder().userAgent("custom-agent/1.0").build().getUserAgent());
@@ -182,7 +182,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options063")
   @DisplayName("a built per call options object cannot have its fields changed")
-  void aBuiltPerCallOptionsObjectCannotHaveItsFieldsChanged() {
+  void builtPerCallOptionsObjectCannotHaveItsFieldsChanged() {
     for (java.lang.reflect.Field field : TransportOptions.class.getDeclaredFields()) {
       if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
         assertTrue(
@@ -296,7 +296,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options007")
   @DisplayName("a negative max Retries is rejected")
-  void aNegativeMaxRetriesIsRejected() {
+  void negativeMaxRetriesIsRejected() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().maxRetries(-1));
@@ -392,7 +392,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options045")
   @DisplayName("a negative max Redirects is rejected at configuration")
-  void aNegativeMaxRedirectsIsRejectedAtConfiguration() {
+  void negativeMaxRedirectsIsRejectedAtConfiguration() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().maxRedirects(-1));
@@ -404,7 +404,7 @@ class TransportOptionsTest {
   @Tag("transport802")
   @DisplayName(
       "a decoder registered under a non token name or under identity is refused naming the name")
-  void aDecoderRegisteredUnderANonTokenNameOrUnderIdentityIsRefusedNamingTheName() {
+  void decoderRegisteredUnderANonTokenNameOrUnderIdentityIsRefusedNamingTheName() {
     for (String name : new String[] {"", "x reverse", "x,reverse", "identity", "Identity"}) {
       IllegalArgumentException ex =
           assertThrowsExactly(
@@ -449,7 +449,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options047")
   @DisplayName("a negative timeout is rejected at configuration")
-  void aNegativeTimeoutIsRejectedAtConfiguration() {
+  void negativeTimeoutIsRejectedAtConfiguration() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().timeout(-1));
@@ -460,7 +460,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options051")
   @DisplayName("a proxy URL with a scheme other than http or https is rejected")
-  void aProxyURLWithASchemeOtherThanHttpOrHttpsIsRejected() {
+  void proxyURLWithASchemeOtherThanHttpOrHttpsIsRejected() {
     for (String proxy :
         new String[] {"ftp://proxy.example.com:21", "socks5://proxy.example.com:1080"}) {
       IllegalArgumentException ex =
@@ -504,7 +504,7 @@ class TransportOptionsTest {
       })
   @Tag("options010")
   @DisplayName("an unusable proxy URL is rejected with the exact message")
-  void aProxyURLWithAnUnterminatedIPv6LiteralIsRejected(String proxy, String message) {
+  void proxyURLWithAnUnterminatedIPv6LiteralIsRejected(String proxy, String message) {
     {
       IllegalArgumentException ex =
           assertThrowsExactly(
@@ -524,7 +524,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options008")
   @DisplayName("a proxy URL error never carries the user info")
-  void aProxyURLErrorNeverCarriesTheUserInfo() {
+  void proxyURLErrorNeverCarriesTheUserInfo() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class,
@@ -539,7 +539,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options011")
   @DisplayName("a proxy URL with no host is rejected")
-  void aProxyURLWithNoHostIsRejected() {
+  void proxyURLWithNoHostIsRejected() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class,
@@ -593,7 +593,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options031")
   @DisplayName("a proxy URL is rejected with the canonical message")
-  void aProxyURLIsRejectedWithTheCanonicalMessage() {
+  void proxyURLIsRejectedWithTheCanonicalMessage() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().proxy("").build());
@@ -615,7 +615,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options009")
   @DisplayName("a proxy URL with an IPv6 literal host is accepted and kept verbatim")
-  void aProxyURLWithAnIPv6LiteralHostIsAcceptedAndKeptVerbatim() {
+  void proxyURLWithAnIPv6LiteralHostIsAcceptedAndKeptVerbatim() {
     assertEquals(
         "http://[::1]:3128",
         TransportOptions.builder().proxy("http://[::1]:3128").build().getProxy());
@@ -762,7 +762,7 @@ class TransportOptionsTest {
   @Test
   @Tag("options052")
   @DisplayName("a proxy URL carrying credentials is accepted")
-  void aProxyURLCarryingCredentialsIsAccepted() {
+  void proxyURLCarryingCredentialsIsAccepted() {
     TransportOptions opts =
         TransportOptions.builder().proxy("http://user:pass@proxy.example.com:8080").build();
     assertEquals("http://user:pass@proxy.example.com:8080", opts.getProxy());
@@ -828,7 +828,7 @@ class TransportOptionsTest {
   @Test
   @Tag("misc134")
   @DisplayName("a zero timeout is refused when the configuration is built with an argument error")
-  void aZeroTimeoutIsRefusedWhenTheConfigurationIsBuiltWithAnArgumentError() {
+  void zeroTimeoutIsRefusedWhenTheConfigurationIsBuiltWithAnArgumentError() {
     IllegalArgumentException thrown =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().timeout(0));
@@ -839,7 +839,7 @@ class TransportOptionsTest {
   @Tag("misc186")
   @DisplayName(
       "a non connection HTTP connection value or one with ACA bundle is refused when built")
-  void aNonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
+  void nonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
     assertThrowsExactly(
         IllegalArgumentException.class,
         () ->
@@ -852,7 +852,7 @@ class TransportOptionsTest {
   @Test
   @Tag("misc298")
   @DisplayName("a malformed proxy URL fails construction with an invalid proxy URL error")
-  void aMalformedProxyURLFailsConstructionWithAnInvalidProxyURLError() {
+  void malformedProxyURLFailsConstructionWithAnInvalidProxyURLError() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,

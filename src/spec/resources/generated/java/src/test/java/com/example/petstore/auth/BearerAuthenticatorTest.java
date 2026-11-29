@@ -78,7 +78,7 @@ class BearerAuthenticatorTest {
   @Test
   @Tag("authbearer027")
   @DisplayName("a bearer authenticator rejects a whitespace only token")
-  void aBearerAuthenticatorRejectsAWhitespaceOnlyToken() {
+  void bearerAuthenticatorRejectsAWhitespaceOnlyToken() {
     assertThrows(
         IllegalArgumentException.class,
         () -> new BearerAuthenticator("https://api.example.com", "\t \t"));
@@ -97,7 +97,7 @@ class BearerAuthenticatorTest {
   @Tag("langjava053")
   @DisplayName(
       "a credential made only of control characters reports as empty not as a control error")
-  void aCredentialMadeOnlyOfControlCharactersReportsAsEmptyNotAsAControlError() {
+  void credentialMadeOnlyOfControlCharactersReportsAsEmptyNotAsAControlError() {
     for (String blank : new String[] {"\n", "\r\n", "\013", "\f"}) {
       IllegalArgumentException ex =
           assertThrows(
@@ -110,7 +110,7 @@ class BearerAuthenticatorTest {
   @Test
   @Tag("auth035")
   @DisplayName("a header value with a control or non ASCII character is rejected with an error")
-  void aHeaderValueWithAControlOrNonASCIICharacterIsRejectedWithAnError() {
+  void headerValueWithAControlOrNonASCIICharacterIsRejectedWithAnError() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -123,7 +123,7 @@ class BearerAuthenticatorTest {
   @Test
   @Tag("authbearer022")
   @DisplayName("a bearer authenticator rejects a non ASCII token at construction")
-  void aBearerAuthenticatorRejectsANonASCIITokenAtConstruction() {
+  void bearerAuthenticatorRejectsANonASCIITokenAtConstruction() {
     for (String token : new String[] {"töken", "abc\u007fdef", "abc\0def", "abc\rdef"}) {
       IllegalArgumentException ex =
           assertThrows(
@@ -203,7 +203,7 @@ class BearerAuthenticatorTest {
   @Test
   @Tag("authbearer002")
   @DisplayName("a provider result is validated like a fixed token")
-  void aProviderResultIsValidatedLikeAFixedToken() {
+  void providerResultIsValidatedLikeAFixedToken() {
     BearerAuthenticator blank = new BearerAuthenticator(HOST, null, () -> "  ");
     IllegalArgumentException empty =
         assertThrows(IllegalArgumentException.class, blank::getAuthHeaders);
@@ -217,7 +217,7 @@ class BearerAuthenticatorTest {
   @Tag("langjava054")
   @DisplayName(
       "a token provider result that already carries the bearer prefix keeps it exactly once")
-  void aTokenProviderResultThatAlreadyCarriesTheBearerPrefixKeepsItExactlyOnce() {
+  void tokenProviderResultThatAlreadyCarriesTheBearerPrefixKeepsItExactlyOnce() {
     BearerAuthenticator auth = new BearerAuthenticator(HOST, () -> "Bearer xyz");
     assertEquals("Bearer xyz", auth.getAuthHeaders().get("Authorization"));
   }
@@ -225,7 +225,7 @@ class BearerAuthenticatorTest {
   @Test
   @Tag("authbearer026")
   @DisplayName("a token and a token provider passed together are refused")
-  void aTokenAndATokenProviderPassedTogetherAreRefused() {
+  void tokenAndATokenProviderPassedTogetherAreRefused() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -236,7 +236,7 @@ class BearerAuthenticatorTest {
   @Test
   @Tag("auth005")
   @DisplayName("a key from a provider function is obtained again for each request")
-  void aKeyFromAProviderFunctionIsObtainedAgainForEachRequest() {
+  void keyFromAProviderFunctionIsObtainedAgainForEachRequest() {
     int[] calls = {0};
     BearerAuthenticator auth = new BearerAuthenticator(HOST, () -> "t" + ++calls[0]);
     auth.getAuthHeaders();
@@ -272,7 +272,7 @@ class BearerAuthenticatorTest {
   @Tag("auth018")
   @DisplayName(
       "a secret passed to an authenticator never appears in a stack trace error message or dump")
-  void aSecretPassedToAnAuthenticatorNeverAppearsInAStackTraceErrorMessageOrDump() {
+  void secretPassedToAnAuthenticatorNeverAppearsInAStackTraceErrorMessageOrDump() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -318,7 +318,7 @@ class BearerAuthenticatorTest {
   @Test
   @Tag("auth037")
   @DisplayName("a token or credentials provider is asked again for each request")
-  void aTokenOrCredentialsProviderIsAskedAgainForEachRequest() {
+  void tokenOrCredentialsProviderIsAskedAgainForEachRequest() {
     java.util.concurrent.atomic.AtomicInteger calls =
         new java.util.concurrent.atomic.AtomicInteger();
     BearerAuthenticator auth =
@@ -333,7 +333,7 @@ class BearerAuthenticatorTest {
   @Tag("misc194")
   @DisplayName(
       "a token from a token provider is sent under the same bearer prefix rule as a static token")
-  void aTokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken() {
+  void tokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken() {
     BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", () -> "tok-123");
     assertEquals("Bearer tok-123", auth.getAuthHeaders().get("Authorization"));
   }
@@ -341,7 +341,7 @@ class BearerAuthenticatorTest {
   @Test
   @Tag("misc195")
   @DisplayName("a whitespace only token from a token provider is rejected when the request is made")
-  void aWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade() {
+  void whitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade() {
     BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", () -> "   ");
     assertThrows(IllegalArgumentException.class, () -> auth.getAuthHeaders());
   }
@@ -362,7 +362,7 @@ class BearerAuthenticatorTest {
   @Test
   @Tag("misc017")
   @DisplayName("a construction error for rejected credentials never includes the rejected value")
-  void aConstructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue() {
+  void constructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -376,7 +376,7 @@ class BearerAuthenticatorTest {
   @Tag("misc066")
   @DisplayName(
       "a token providers value is sent as the bearer credential on the authenticated request")
-  void aTokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest() {
+  void tokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest() {
     BearerAuthenticator auth = new BearerAuthenticator("https://api.example.com", () -> "live");
     assertEquals("Bearer live", auth.getAuthHeaders().get("Authorization"));
   }

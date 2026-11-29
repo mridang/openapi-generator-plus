@@ -71,7 +71,7 @@ class TestIdIndexTest {
             "TestRetry_RetriesOn503/case_one"),
         List.of(
             "rust",
-            "mod tests {\n    #[tokio::test]\n    // bhv: transport014\n"
+            "mod tests {\n    #[tokio::test]\n    /* bhv: transport014 */\n"
                 + "    async fn retries_on_503() {\n    }\n}\n",
             "retry_test",
             "tests::retries_on_503"),
@@ -133,6 +133,47 @@ class TestIdIndexTest {
         .contains("query001");
     assertThat(index.lookup("SerializerTest$PathTests", "returnsTheString()").id())
         .contains("paths001");
+  }
+
+  @Test
+  void shouldNotReadTheDisplayNameOfATestWithAnExpressionBodyAsTheNextTests() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "kotlin",
+                "BaseApiTest",
+                "class BaseApiTest {\n    @Test\n    @Tag(\"auth046\")\n"
+                    + "    @DisplayName(\"an operation that inherits security sends it\")\n"
+                    + "    fun inherits() =\n        helper()\n\n    @Test\n    @Tag(\"auth015\")\n"
+                    + "    @DisplayName(\"an operation with empty security sends none\")\n"
+                    + "    fun suppresses() {\n    }\n}\n"));
+
+    assertThat(index.lookup("BaseApiTest", "an operation that inherits security sends it").id())
+        .contains("auth046");
+    assertThat(index.lookup("BaseApiTest", "an operation with empty security sends none").id())
+        .contains("auth015");
+  }
+
+  @Test
+  void shouldMatchTheKindOfNameTheRunnerReportedWhenADisplayNameEqualsAnotherIdentifier() {
+    TestIdIndex index =
+        new TestIdIndex(
+            TestIdIndex.read(
+                "kotlin",
+                "ApiKeyAuthenticatorTest",
+                "class ApiKeyAuthenticatorTest {\n    @Test\n    @Tag(\"authapikey015\")\n"
+                    + "    @DisplayName(\"valid query key is exposed in query params\")\n"
+                    + "    fun validQueryKeyPasses() {\n    }\n\n    @Test\n"
+                    + "    @Tag(\"authapikey016\")\n    @DisplayName(\"valid query key passes\")\n"
+                    + "    fun validQueryKeyPassesAndIsExposed() {\n    }\n}\n"));
+
+    assertThat(index.lookup("ApiKeyAuthenticatorTest", "valid query key passes[jvm]").id())
+        .contains("authapikey016");
+    assertThat(
+            index.lookup("ApiKeyAuthenticatorTest", "valid query key is exposed in query params").id())
+        .contains("authapikey015");
+    assertThat(index.lookup("ApiKeyAuthenticatorTest", "validQueryKeyPasses()").id())
+        .contains("authapikey015");
   }
 
   @Test

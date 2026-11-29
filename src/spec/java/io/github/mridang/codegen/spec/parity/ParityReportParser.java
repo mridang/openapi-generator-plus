@@ -104,11 +104,12 @@ public final class ParityReportParser {
       if ("testcase".equals(childElement.getTagName()) && "testsuite".equals(element.getTagName())) {
         total[0]++;
         String name = childElement.getAttribute("name");
-        names.add(name);
-        TestIdIndex.Lookup lookup =
-            index.lookup(
-                childElement.getAttribute("classname") + " " + element.getAttribute("name"), name);
-        lookup.id().ifPresent(id -> ids.put(name, id));
+        String suite =
+            (childElement.getAttribute("classname") + " " + element.getAttribute("name")).trim();
+        String test = ParitySummary.qualify(suite, name);
+        names.add(test);
+        TestIdIndex.Lookup lookup = index.lookup(suite, name);
+        lookup.id().ifPresent(id -> ids.put(test, id));
         if (!lookup.ambiguous().isEmpty()) {
           String error = "test " + name + " matches the tests of " + lookup.ambiguous()
               + " equally well; give one of them a different name";

@@ -35,7 +35,7 @@ mod tests {
     use super::form_url_encode;
 
     #[test]
-    // bhv: serializationwire057
+    /* bhv: serializationwire057 */
     fn a_form_urlencoded_body_keeps_only_the_unreserved_set_literal_and_escapes_the_rest() {
         assert_eq!(
             form_url_encode("Az09-_.~*!'() "),

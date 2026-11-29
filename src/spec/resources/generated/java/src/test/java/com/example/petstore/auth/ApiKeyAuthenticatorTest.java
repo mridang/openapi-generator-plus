@@ -169,7 +169,7 @@ class ApiKeyAuthenticatorTest {
   @Tag("langjava065")
   @DisplayName(
       "a key made only of control characters reports as empty not as a control character failure")
-  void aKeyMadeOnlyOfControlCharactersReportsAsEmptyNotAsAControlCharacterFailure() {
+  void keyMadeOnlyOfControlCharactersReportsAsEmptyNotAsAControlCharacterFailure() {
     for (ApiKeyLocation location : ApiKeyLocation.values()) {
       for (String blank : new String[] {"\n", "\r\n", "\t", "\013", "\f"}) {
         IllegalArgumentException ex =
@@ -186,7 +186,7 @@ class ApiKeyAuthenticatorTest {
   @Test
   @Tag("authapikey001")
   @DisplayName("a unicode space is not blank and is a valid query key")
-  void aUnicodeSpaceIsNotBlankAndIsAValidQueryKey() {
+  void unicodeSpaceIsNotBlankAndIsAValidQueryKey() {
     for (String key : new String[] {"\u00a0", "\u2003"}) {
       ApiKeyAuthenticator auth =
           new ApiKeyAuthenticator("https://api.example.com", "api_key", key, ApiKeyLocation.QUERY);
@@ -314,7 +314,7 @@ class ApiKeyAuthenticatorTest {
   @Test
   @Tag("authapikey023")
   @DisplayName("a cookie key accepts a non ASCII value")
-  void aCookieKeyAcceptsANonASCIIValue() {
+  void cookieKeyAcceptsANonASCIIValue() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
             "https://api.example.com", "session", "café", ApiKeyLocation.COOKIE);

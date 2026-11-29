@@ -565,7 +565,7 @@ class StoreApiTest {
   @Test
   @Tag("operations154")
   @DisplayName("a response body is checked only against the schema of its own status code")
-  void aResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode() throws Exception {
+  void responseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode() throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(201, "application/json", "{\"reservationId\":1,\"quantity\":2}");
 
@@ -577,7 +577,7 @@ class StoreApiTest {
   @Tag("misc048")
   @DisplayName(
       "a success status no declared response names decodes as the operations union return type")
-  void aSuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType()
+  void successStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType()
       throws Exception {
     String both =
         "{\"reservationId\":1,\"quantity\":2,\"receiptCode\":\"rcpt-1\","
@@ -610,7 +610,7 @@ class StoreApiTest {
   @Tag("operations127")
   @DisplayName(
       "a malformed 2 xx body fails with a serialization error instead of returning the raw string")
-  void aMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString()
+  void malformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString()
       throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "plain words, not json");
 
@@ -623,7 +623,7 @@ class StoreApiTest {
   @DisplayName(
       "a content query parameter that cannot be serialized raises a serialization error sending"
           + " nothing")
-  void aContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing()
+  void contentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing()
       throws Exception {
     int[] requests = new int[1];
     ApiClient recording =
@@ -664,7 +664,7 @@ class StoreApiTest {
   @Tag("operations136")
   @DisplayName(
       "a bare JSON null body from a model operation raises an API error naming the operation")
-  void aBareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOperation() throws Exception {
+  void bareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOperation() throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "null");
 
     assertThatThrownBy(() -> mockApi.getOrderById(1L))
@@ -675,7 +675,7 @@ class StoreApiTest {
   @Test
   @Tag("operations139")
   @DisplayName("a time query parameter keeps its fractional seconds when non zero")
-  void aTimeQueryParameterKeepsItsFractionalSecondsWhenNonZero() throws Exception {
+  void timeQueryParameterKeepsItsFractionalSecondsWhenNonZero() throws Exception {
     String[] capturedUrl = new String[1];
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -713,7 +713,7 @@ class StoreApiTest {
   @DisplayName(
       "a call whose required argument is nil raises an argument error naming it and nothing is"
           + " sent")
-  void aCallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent() {
+  void callWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent() {
     int[] sends = new int[1];
     ApiClient counting =
         (method, url, headers, body) -> {
@@ -742,7 +742,7 @@ class StoreApiTest {
   @DisplayName(
       "a success response with a literal null body for an operation that must return one raises an"
           + " error")
-  void aSuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError()
+  void successResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError()
       throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "null");
     assertThatThrownBy(() -> mockApi.getOrderById(1L))
@@ -769,7 +769,7 @@ class StoreApiTest {
   @Test
   @Tag("misc024")
   @DisplayName("a transport failure keeps the underlying transport error reachable as its cause")
-  void aTransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause() {
+  void transportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause() {
     StoreApi unreachable =
         new StoreApi(
             new DefaultApiClient(
@@ -783,7 +783,7 @@ class StoreApiTest {
   @Test
   @Tag("misc025")
   @DisplayName("a typed operation call fails when the server answers with a client error status")
-  void aTypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus() {
+  void typedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus() {
     ApiClient notFound = (method, url, headers, body) -> new ApiHttpResponse(404, "{}", Map.of());
     StoreApi notFoundApi =
         new StoreApi(notFound, Configuration.builder().baseUrl("http://localhost").build());
@@ -795,7 +795,7 @@ class StoreApiTest {
   @Tag("misc027")
   @DisplayName(
       "a transport failure with no response becomes a timeout or network error with its cause")
-  void aTransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause() {
+  void transportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause() {
     StoreApi unreachable =
         new StoreApi(
             new DefaultApiClient(
@@ -856,7 +856,7 @@ class StoreApiTest {
   @DisplayName(
       "a response body is decoded with the schema of its own status code so other bodies are"
           + " refused")
-  void aResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused()
+  void responseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused()
       throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(
@@ -871,7 +871,7 @@ class StoreApiTest {
   @Test
   @Tag("misc114")
   @DisplayName("a success response is decoded by the decoder for the status code actually received")
-  void aSuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived() throws Exception {
+  void successResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived() throws Exception {
     String receipt = "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}";
     com.example.petstore.models.ReserveStockResponse created =
         newStoreApiForMock(201, "application/json", receipt).reserveStock();
@@ -941,7 +941,7 @@ class StoreApiTest {
   @Tag("headers502")
   @DisplayName(
       "a response header that does not parse as its declared type raises a serialization error")
-  void aResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError() {
+  void responseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError() {
     assertThatThrownBy(() -> GetMemoResponseHeaders.from(Map.of("x-revision", "seven")))
         .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
         .hasMessage("Response header 'X-Revision' is not a valid integer: 'seven'");
@@ -950,7 +950,7 @@ class StoreApiTest {
   @Test
   @Tag("headers800")
   @DisplayName("a date time response header is read into the date time type")
-  void aDateTimeResponseHeaderIsReadIntoTheDateTimeType() {
+  void dateTimeResponseHeaderIsReadIntoTheDateTimeType() {
     GetMemoResponseHeaders headers =
         GetMemoResponseHeaders.from(Map.of("x-expires-at", "2024-05-06T07:08:09.123+02:00"));
 
@@ -961,7 +961,7 @@ class StoreApiTest {
   @Test
   @Tag("headers801")
   @DisplayName("a date time response header that is not rfc 3339 raises a serialization error")
-  void aDateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError() {
+  void dateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError() {
     assertThatThrownBy(() -> GetMemoResponseHeaders.from(Map.of("x-expires-at", "soon")))
         .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
         .hasMessage("Response header 'X-Expires-At' is not a valid date-time: 'soon'");

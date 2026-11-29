@@ -691,7 +691,7 @@ mod pkce_tests {
     use super::*;
 
     #[test]
-    // bhv: auth008
+    /* bhv: auth008 */
     fn the_pkce_s256_challenge_matches_the_rfc_7636_appendix_b_value() {
         assert_eq!(
             "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",

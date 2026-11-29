@@ -193,7 +193,7 @@ class ReadmeTest {
   @Tag("langjava068")
   @DisplayName(
       "a generated SDK ships a quickstart example that builds a client and calls one operation")
-  void aGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
+  void generatedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
       throws IOException {
     String quickstart = quickstart();
     assertTrue(quickstart.contains("public static void main(String[] args)"));

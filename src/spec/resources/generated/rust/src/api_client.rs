@@ -302,7 +302,7 @@ mod tests {
     /* The later layer replaces an earlier spelling of the same header and
      * keeps its own spelling, so only one line reaches the wire. */
     #[test]
-    // bhv: langrust002
+    /* bhv: langrust002 */
     fn inserting_a_header_replaces_an_existing_header_whose_name_differs_only_in_letter_case() {
         let mut headers = HashMap::new();
         headers.insert("accept".to_string(), "text/plain".to_string());
@@ -321,7 +321,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: misc182
+    /* bhv: misc182 */
     fn removing_a_header_matches_its_name_in_any_letter_case_so_every_spelling_of_it_is_removed() {
         let mut headers = HashMap::new();
         headers.insert("content-type".to_string(), "application/json".to_string());
@@ -357,7 +357,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: lifecycle038
+    /* bhv: lifecycle038 */
     fn a_caller_transport_with_no_close_operation_is_valid_and_closing_repeatedly_succeeds() {
         let client = MinimalClient;
 

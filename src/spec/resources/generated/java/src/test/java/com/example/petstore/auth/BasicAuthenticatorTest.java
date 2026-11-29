@@ -24,7 +24,7 @@ class BasicAuthenticatorTest {
   @Test
   @Tag("authbasic018")
   @DisplayName("a basic password may contain a colon")
-  void aBasicPasswordMayContainAColon() {
+  void basicPasswordMayContainAColon() {
     BasicAuthenticator auth = new BasicAuthenticator("https://api.example.com", "alice", "p:ss");
     assertEquals("Basic YWxpY2U6cDpzcw==", auth.getAuthHeaders().get("Authorization"));
   }
@@ -114,7 +114,7 @@ class BasicAuthenticatorTest {
   @Tag("errors081")
   @DisplayName(
       "a credential refused at construction names whether the username or password is wrong")
-  void aCredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong() {
+  void credentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong() {
     IllegalArgumentException badUser =
         assertThrows(
             IllegalArgumentException.class,
@@ -209,7 +209,7 @@ class BasicAuthenticatorTest {
   @Test
   @Tag("authdigest704")
   @DisplayName("a challenge without qop is answered in the RFC 2069 form")
-  void aChallengeWithoutQopIsAnsweredInTheRFC2069Form() {
+  void challengeWithoutQopIsAnsweredInTheRFC2069Form() {
     DigestAuthenticator plain = rfcDigest();
     assertTrue(
         plain.acceptChallenge(
@@ -250,7 +250,7 @@ class BasicAuthenticatorTest {
   @Test
   @Tag("authdigest705")
   @DisplayName("a challenge offering only qop auth int or an unknown algorithm is not answered")
-  void aChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered() {
+  void challengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered() {
     DigestAuthenticator authInt = rfcDigest();
     assertFalse(
         authInt.acceptChallenge(

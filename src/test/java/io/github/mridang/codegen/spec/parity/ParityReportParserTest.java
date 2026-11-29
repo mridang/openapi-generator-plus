@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,7 +37,9 @@ class ParityReportParserTest {
     assertThat(summary.keys())
         .containsExactly("configuration::builderisfluent", "configuration::invalidenumvaluethrows");
     assertThat(summary.errors()).isEmpty();
-    assertThat(summary.names()).containsExactly("builderIsFluent", "invalidEnumValueThrows");
+    assertThat(summary.names())
+        .extracting(ParitySummary::nameOf)
+        .containsExactly("builderIsFluent", "invalidEnumValueThrows");
   }
 
   @Test
@@ -109,7 +113,43 @@ class ParityReportParserTest {
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
 
-    assertThat(summary.ids()).containsExactly(Map.entry("builderIsFluent", "config007"));
+    assertThat(summary.ids())
+        .containsExactly(
+            Map.entry(
+                ParitySummary.qualify(
+                    "com.example.ConfigurationTest com.example.ConfigurationTest",
+                    "builderIsFluent"),
+                "config007"));
+    assertThat(summary.errors()).isEmpty();
+  }
+
+  @Test
+  void shouldRecordTheIdOfEachOfTwoTestsWithTheSameNameInDifferentClasses() throws IOException {
+    write(
+        "TEST-a.xml",
+        "<testsuite name='com.example.BasicAuthTest'>"
+            + "<testcase classname='com.example.BasicAuthTest' name='redactsSecret'/>"
+            + "</testsuite>");
+    write(
+        "TEST-b.xml",
+        "<testsuite name='com.example.BearerAuthTest'>"
+            + "<testcase classname='com.example.BearerAuthTest' name='redactsSecret'/>"
+            + "</testsuite>");
+    List<TestIdIndex.Entry> entries = new ArrayList<>();
+    entries.addAll(
+        TestIdIndex.read(
+            "java",
+            "BasicAuthTest",
+            "class BasicAuthTest {\n  @Tag(\"authbasic006\")\n  void redactsSecret() {}\n}\n"));
+    entries.addAll(
+        TestIdIndex.read(
+            "java",
+            "BearerAuthTest",
+            "class BearerAuthTest {\n  @Tag(\"authbearer006\")\n  void redactsSecret() {}\n}\n"));
+
+    ParitySummary summary = ParityReportParser.parse("java", reports, 1L, new TestIdIndex(entries));
+
+    assertThat(summary.ids().values()).containsExactlyInAnyOrder("authbasic006", "authbearer006");
     assertThat(summary.errors()).isEmpty();
   }
 

@@ -49,7 +49,7 @@ class ClientTest {
   @SuppressWarnings("NullAway")
   @Tag("lifecycle026")
   @DisplayName("a null authenticator is refused at construction")
-  void aNullAuthenticatorIsRefusedAtConstruction() {
+  void nullAuthenticatorIsRefusedAtConstruction() {
     NullPointerException error =
         assertThrows(NullPointerException.class, () -> new Client((Authenticator) null));
     assertEquals("authenticator", error.getMessage());
@@ -213,7 +213,7 @@ class ClientTest {
   @Test
   @Tag("lifecycle039")
   @DisplayName("a client with no host or an empty token is refused at construction")
-  void aClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() {
+  void clientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() {
     assertThrows(IllegalArgumentException.class, () -> Client.withToken("/api/v3", ""));
     assertNotNull(Client.withToken("/api/v3", "valid-token"));
   }
@@ -237,7 +237,7 @@ class ClientTest {
   @Tag("lifecycle038")
   @DisplayName(
       "a caller transport with no close operation is valid and closing repeatedly succeeds")
-  void aCallerTransportWithNoCloseOperationIsValidAndClosingRepeatedlySucceeds() {
+  void callerTransportWithNoCloseOperationIsValidAndClosingRepeatedlySucceeds() {
     // F1123: close is on the ApiClient contract with a no-op default, so a
     // transport that implements only the send method is still closable.
     ApiClient transport =
@@ -265,7 +265,7 @@ class ClientTest {
   @Test
   @Tag("authbearer028")
   @DisplayName("a bearer token containing CRLF is rejected at construction")
-  void aBearerTokenContainingCRLFIsRejectedAtConstruction() {
+  void bearerTokenContainingCRLFIsRejectedAtConstruction() {
     // RFC 7230 §3.2.6 — Bearer tokens commonly arrive with trailing
     // newlines from .env / file reads, which would CRLF-inject the
     // Authorization header. Also reject non-ASCII to avoid silent
@@ -378,7 +378,7 @@ class ClientTest {
   @DisplayName(
       "a client built without a required host or token fails at once with a missing credential"
           + " error")
-  void aClientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError() {
+  void clientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError() {
     assertThrows(IllegalArgumentException.class, () -> Client.withToken("/api/v3", null));
   }
 
@@ -386,7 +386,7 @@ class ClientTest {
   @Tag("misc206")
   @DisplayName(
       "a client built with only a default authenticator takes its host from that authenticator")
-  void aClientBuiltWithOnlyADefaultAuthenticatorTakesItsHostFromThatAuthenticator()
+  void clientBuiltWithOnlyADefaultAuthenticatorTakesItsHostFromThatAuthenticator()
       throws Exception {
     java.util.concurrent.atomic.AtomicReference<String> seenPath =
         new java.util.concurrent.atomic.AtomicReference<>();
@@ -483,7 +483,7 @@ class ClientTest {
   @Test
   @Tag("auth025")
   @DisplayName("a credential that sends HTTP requests uses the clients transport")
-  void aCredentialThatSendsHTTPRequestsUsesTheClientsTransport() throws Exception {
+  void credentialThatSendsHTTPRequestsUsesTheClientsTransport() throws Exception {
     // The credential has no transport of its own: the token request it sends must go
     // through the transport the client was built with, which reaches this server.
     HttpServer tokenServer = HttpServer.create(new InetSocketAddress(0), 0);
@@ -746,7 +746,7 @@ class ClientTest {
   @Tag("mocking008")
   @DisplayName(
       "a fake client built from fake groups never opens a connection and closing it does not fail")
-  void aFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail() {
+  void fakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail() {
     int[] closed = {0};
     ClientInterface fake =
         new ClientInterface() {
@@ -794,7 +794,7 @@ class ClientTest {
   @Test
   @Tag("hooks010")
   @DisplayName("a hook set on the configuration still fires when the caller supplied the transport")
-  void aHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTransport() throws Exception {
+  void hookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTransport() throws Exception {
     com.sun.net.httpserver.HttpServer server =
         com.sun.net.httpserver.HttpServer.create(
             new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
@@ -835,7 +835,7 @@ class ClientTest {
   @Test
   @Tag("lifecycle042")
   @DisplayName("a client built with a caller supplied HTTP transport sends its requests through it")
-  void aClientBuiltWithACallerSuppliedHTTPTransportSendsItsRequestsThroughIt() throws Exception {
+  void clientBuiltWithACallerSuppliedHTTPTransportSendsItsRequestsThroughIt() throws Exception {
     com.sun.net.httpserver.HttpServer server =
         com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
     java.util.concurrent.atomic.AtomicInteger hits =
@@ -870,7 +870,7 @@ class ClientTest {
   @Test
   @Tag("lifecycle044")
   @DisplayName("a request in flight when the client is closed retries included still completes")
-  void aRequestInFlightWhenTheClientIsClosedRetriesIncludedStillCompletes() throws Exception {
+  void requestInFlightWhenTheClientIsClosedRetriesIncludedStillCompletes() throws Exception {
     com.sun.net.httpserver.HttpServer server =
         com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
     server.createContext(
@@ -954,7 +954,7 @@ class ClientTest {
   @Tag("misc071")
   @DisplayName(
       "a client level credential that needs the HTTP transport receives the clients own transport")
-  void aClientLevelCredentialThatNeedsTheHTTPTransportReceivesTheClientsOwnTransport()
+  void clientLevelCredentialThatNeedsTheHTTPTransportReceivesTheClientsOwnTransport()
       throws Exception {
     // The credential has no transport of its own: the token request it sends must go
     // through the transport the client was built with, which reaches this server.

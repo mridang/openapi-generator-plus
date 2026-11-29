@@ -218,7 +218,7 @@ mod tests {
      * variable's placeholder in the template is still substituted, in either
      * order of the values. */
     #[test]
-    // bhv: servers005
+    /* bhv: servers005 */
     fn does_not_expand_a_placeholder_that_a_substituted_value_introduces() {
         let template = "https://{region}.example.com/{channel}/v1";
         for values in [
@@ -233,7 +233,7 @@ mod tests {
     }
 
     #[test]
-    // bhv: servers007
+    /* bhv: servers007 */
     fn leaves_an_unknown_placeholder_in_the_template_untouched() {
         assert_eq!(
             "https://a.example.com/{other}/{ x/{",

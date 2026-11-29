@@ -153,7 +153,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("authoidc033")
   @DisplayName("a failed discovery request reports its method and path in the error")
-  void aFailedDiscoveryRequestReportsItsMethodAndPathInTheError() {
+  void failedDiscoveryRequestReportsItsMethodAndPathInTheError() {
     ApiClient client = (method, url, headers, body) -> new ApiHttpResponse(500, "oops", Map.of());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -341,7 +341,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("authoidc032")
   @DisplayName("a discovered endpoint that is not https is rejected")
-  void aDiscoveredEndpointThatIsNotHttpsIsRejected() {
+  void discoveredEndpointThatIsNotHttpsIsRejected() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -454,7 +454,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("auth011")
   @DisplayName("a discovery response without a usable max age is cached for the default lifetime")
-  void aDiscoveryResponseWithoutAUsableMaxAgeIsCachedForTheDefaultLifetime() {
+  void discoveryResponseWithoutAUsableMaxAgeIsCachedForTheDefaultLifetime() {
     // A Cache-Control header with no max-age, or an unparseable one, falls back to the
     // default lifetime, so the second use does not fetch the document again.
     for (String cacheControl : new String[] {"no-cache", "max-age=soon"}) {
@@ -478,7 +478,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("authoidc030")
   @DisplayName("a discovery document served with max age of zero is fetched again on every use")
-  void aDiscoveryDocumentServedWithMaxAgeOfZeroIsFetchedAgainOnEveryUse() {
+  void discoveryDocumentServedWithMaxAgeOfZeroIsFetchedAgainOnEveryUse() {
     var getCalls = new java.util.concurrent.atomic.AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -498,7 +498,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("authoidc031")
   @DisplayName("a cached discovery document is fetched again once its max age has elapsed")
-  void aCachedDiscoveryDocumentIsFetchedAgainOnceItsMaxAgeHasElapsed()
+  void cachedDiscoveryDocumentIsFetchedAgainOnceItsMaxAgeHasElapsed()
       throws ReflectiveOperationException {
     var getCalls = new java.util.concurrent.atomic.AtomicInteger(0);
     ApiClient client =
@@ -765,7 +765,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("authoidc001")
   @DisplayName("a max age beyond one year is clamped to one year")
-  void aMaxAgeBeyondOneYearIsClampedToOneYear() throws ReflectiveOperationException {
+  void maxAgeBeyondOneYearIsClampedToOneYear() throws ReflectiveOperationException {
     // A max-age that fits a long but exceeds one year is capped at one year:
     // the cached discovery expiry must not be pushed further out than that.
     ApiClient client =
@@ -943,7 +943,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("misc200")
   @DisplayName("a discovery document whose issuer names another server is rejected")
-  void aDiscoveryDocumentWhoseIssuerNamesAnotherServerIsRejected() {
+  void discoveryDocumentWhoseIssuerNamesAnotherServerIsRejected() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -960,7 +960,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("misc201")
   @DisplayName("a failed OIDC discovery request reports its request path without the query string")
-  void aFailedOIDCDiscoveryRequestReportsItsRequestPathWithoutTheQueryString() {
+  void failedOIDCDiscoveryRequestReportsItsRequestPathWithoutTheQueryString() {
     ApiClient client = (method, url, headers, body) -> new ApiHttpResponse(500, "down", Map.of());
     OpenIdConnectAuthenticator auth =
         new OpenIdConnectAuthenticator(
@@ -981,7 +981,7 @@ class OpenIdConnectAuthenticatorTest {
   @Tag("misc070")
   @DisplayName(
       "a discovery document that is not AJSON object raises a serialization error without the body")
-  void aDiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody() {
+  void discoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody() {
     ApiClient client =
         (method, url, headers, body) -> new ApiHttpResponse(200, "[\"leaked-body\"]", Map.of());
 
@@ -1025,7 +1025,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("misc076")
   @DisplayName("a call made during a code exchange reuses the discovered configuration")
-  void aCallMadeDuringACodeExchangeReusesTheDiscoveredConfiguration() throws Exception {
+  void callMadeDuringACodeExchangeReusesTheDiscoveredConfiguration() throws Exception {
     var gets = new java.util.concurrent.atomic.AtomicInteger(0);
     var gate = new java.util.concurrent.CountDownLatch(1);
     var entered = new java.util.concurrent.CountDownLatch(1);
@@ -1234,7 +1234,7 @@ class OpenIdConnectAuthenticatorTest {
   @Test
   @Tag("authoidc041")
   @DisplayName("a rejected id token leaves no session behind")
-  void aRejectedIdTokenLeavesNoSessionBehind() {
+  void rejectedIdTokenLeavesNoSessionBehind() {
     OpenIdConnectAuthenticator auth =
         authenticatorReturning(nonce -> idToken(claims(nonce, "nonce", "\"replayed\"")));
     assertThrowsExactly(OAuth2TokenException.class, () -> auth.exchangeCode("oidc-code"));

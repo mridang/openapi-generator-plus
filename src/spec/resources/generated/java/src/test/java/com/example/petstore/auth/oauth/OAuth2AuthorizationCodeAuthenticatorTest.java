@@ -309,7 +309,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   @Test
   @Tag("authoauthtwoauthcode002")
   @DisplayName("a rejected refresh surfaces OAuth2 server exception after one POST")
-  void aRejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST() {
+  void rejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     var calls =
         new Object() {
@@ -686,7 +686,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   @Test
   @Tag("langjava060")
   @DisplayName("a generated PKCE verifier is 43 unreserved characters and differs on each call")
-  void aGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEachCall() {
+  void generatedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEachCall() {
     String first = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
     String second = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
 
@@ -740,7 +740,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   @Test
   @Tag("authoauthtwoauthcode001")
   @DisplayName("a code exchange without a built authorization url sends no code verifier")
-  void aCodeExchangeWithoutABuiltAuthorizationUrlSendsNoCodeVerifier() {
+  void codeExchangeWithoutABuiltAuthorizationUrlSendsNoCodeVerifier() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -947,7 +947,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   @Test
   @Tag("misc028")
   @DisplayName("a transport failure during the code exchange reaches the caller as the same error")
-  void aTransportFailureDuringTheCodeExchangeReachesTheCallerAsTheSameError() {
+  void transportFailureDuringTheCodeExchangeReachesTheCallerAsTheSameError() {
     RuntimeException cause = new IllegalStateException("connection reset");
     OAuth2AuthorizationCodeAuthenticator auth =
         new OAuth2AuthorizationCodeAuthenticator(
@@ -972,7 +972,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   @Test
   @Tag("misc077")
   @DisplayName("a generated PKCE verifier is 43 unreserved characters and differs on every call")
-  void aGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEveryCall() {
+  void generatedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEveryCall() {
     String first = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
     String second = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
 
