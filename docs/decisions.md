@@ -820,6 +820,14 @@ A chain would be needed only if all four offered one and our hook plus transport
 
 **Consequences.** A caller who wants to change a request body or a response uses the supplied transport, not the hook, since the hook only edits headers. A use that neither covers is the trigger to revisit this decision with evidence.
 
+## D234: A multipart file part is streamed from a BodySource
+
+**Context.** A raw binary upload was already a `BodySource` sent as it is read (D121), but every SDK still read a multipart body whole into memory, file parts included, so a large file sent as a form part had to fit in memory, and the file part types differed (Java `InputStream`, C# `Stream`, PHP `\SplFileObject`, Go `io.Reader`, bytes elsewhere).
+
+**Decision.** In all twelve SDKs a multipart file part, and each element of a list of files, takes the same `BodySource` a raw binary body takes (owner decision of 2026-11-30); bytes are passed with the in-memory constructor (`BodySource.of`). The multipart body is written as a stream: the parts go out in order, the text and JSON parts are framed in memory, and each file part is copied from its source in chunks, never held whole. When every part's length is known the body carries a `Content-Length` computed from the boundaries, the part headers and the part lengths; otherwise it is chunked. The body is replayable only when every file part is: then a retry, a 307 or 308 redirect and the replay after a token refresh open each source again, and a body with a single-use file part is never retried, and a redirect that would need it raises the SDK's `Refusing to replay a streamed request body` error, exactly as a single-use raw upload does. A file part takes the field name as its filename. C# streams the body whatever the redirect setting, with no pre-buffer.
+
+**Consequences.** The Options and per-operation types of a file part changed to `BodySource` (a list of them for a multi-file field), which is a breaking change for callers that passed a stream, a file handle or bytes; models keep their own file type. A multipart body whose parts are all replayable is now retried and replayed, where it used to be sent once. Test: `operations900` in all twelve (a 3 MiB single-use file part and a caption sent to `attachPetFiles` arrive with the exact bytes and the caption), and `retries003` and `retries006` (a multipart body with a single-use file part is not retried or replayed).
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.

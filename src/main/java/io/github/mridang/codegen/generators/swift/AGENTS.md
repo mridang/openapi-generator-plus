@@ -383,6 +383,12 @@ Test: `DefaultApiClientUnitTests` (streaming 006 sends a gzip body in two parts 
 
 ## Streaming: uploads (capability 3 of #114, D121 item 6)
 
+### Streamed multipart file parts (D234)
+Rule: a multipart file part, and each element of a list of files, is a `BodySource` in the per-operation options, the type a raw binary body takes. The multipart body is written as pieces: the framing and the text and JSON parts in memory, each file part read from its own source as the body is sent, with `Content-Length` when every part's length is known and chunked otherwise. It is replayed for a retry, a 307 or 308 and the 401 replay only when every file part is replayable; a single-use file part is never retried and a redirect that would resend it raises `Refusing to replay a streamed request body`. A file part takes the field name as its filename.
+Why: no file part is held whole in memory, and the twelve SDKs share one file type (owner decision 2026-11-30).
+Where: `BetterSwiftCodegen.markMultipartFiles`, `body_source`, `base_api`, `default_api_client`, `readme`, `skills`.
+Test: `PetApiTests` (`testBhvOperations900...` against a local recording server), `BaseApiTests` (retries003, retries006).
+
 ### `BodySource` is the body type of a raw binary request
 Rule: `BetterSwiftCodegen.markBinaryUpload` (run from `postProcessOperationsWithModels` before the shared pass, which copies the body type into the signature arguments) rewrites the body parameter of an operation whose body is `format: binary` and neither multipart nor a form to `BodySource`, in every signature (operation, protocol, `WithHTTPInfo`, the client facade and its test fake); every other body kind keeps its type. `BodySource` (`body_source.mustache`, a `final` class) has the replayable constructors `of(_ data:)` (length known), `ofFile(_ url:)` (length is the file size when sent, the file is opened again for every send) and `fromFactory(length:_:)` (a closure that makes a fresh `AsyncSequence` of `Data` for every send), and the single-use `once(_ stream: InputStream, length:)` and `once(_ sequence:, length:)`; `isReplayable`, `length` (nil when unknown) and a `description` of the kind and the length, never the content. The S16 rule: the SDK opens a caller `InputStream` when it is not open, reads it to its end and never closes it; a file stream it opened itself is closed by the SDK.
 Where: `BetterSwiftCodegen`, `body_source.mustache`, `api/api.mustache`.

@@ -48,7 +48,7 @@ This generator emits a gem (`ruby-plus`, class `BetterRubyCodegen`) from an Open
 | Servers list | `Servers::ALL` | Constant naming |
 | Numbers | `format: number` and `decimal` are `BigDecimal` (exact, plain notation, decoded decimal places kept in `WRITTEN_SCALE`); `ipv4`/`ipv6` are `IPAddr`; `Integer` is arbitrary precision so int64 is exact | typed fields are parsed with `decimal_class: BigDecimal`, an untyped number stays `Float` (D83, D95, D96) |
 | Binary responses | `ByteStream` (D119) responding to `read`, `each`, `read_all` and `close` | The response is read as consumed |
-| Binary request bodies | `BodySource` (D121) with `of`, `of_file`, `from_factory`, `once` and `from` | A raw binary body is sent as it is read; a multipart part stays an `IO`/`StringIO` |
+| Binary request bodies | `BodySource` (D121) with `of`, `of_file`, `from_factory`, `once` and `from` | A raw binary body is sent as it is read; a multipart file part is a `BodySource` too and is streamed (D234) |
 | Paged lists | `<operation>_pages` returning an `Enumerable` `Paginator` with `items` and `pages` (`Enumerator`s) and `Page` values (D123, D124) | Ruby's lazy sequence is an `Enumerator`; the cursor lives in the Options object whose `copy_with` gives each page its own |
 | Case of names | snake_case operations, variables and files; enum constants upper case | Ruby convention |
 | Client credentials | `Client.new(authenticator = nil, transport_options = nil, <scheme>: nil, ...)`, one keyword per security scheme in snake case | Ruby has named arguments, so the credential of each scheme is a keyword named after it |
@@ -232,11 +232,10 @@ Why: reachable only through a petstore free-form fixture edge; aligning needs pe
 Where: `object_serializer.mustache`.
 Test: `object_serializer_test`.
 
-### Forced: multipart filename file-handle Options (Second parity-audit tail)
-Rule: ruby (with go and php) sends a real filename and sniffed MIME through file-handle Options types.
-Why: aligning to the other nine would break the published client Options API of ruby and php.
-Where: `api/options.mustache`, `base_api.mustache`.
-Test: `base_api_test`.
+### Multipart filename (Second parity-audit tail, replaced by D234)
+Rule: a multipart file part is a `BodySource` and takes the field name as its filename, as in the other eleven; the file-handle Options types are gone.
+Where: `api/options.mustache`, `base_api.mustache`, `default_api_client.mustache`.
+Test: `base_api_test`, `default_api_client_unit_test`.
 
 ### Known-thin gates: Steep (Known-thin gates)
 Rule: Steep's `:lib` target is full strength; the `:test` target disables NoMethod, UnknownConstant, UndeclaredMethodDefinition and UnannotatedEmptyCollection because the minitest DSL has no signatures.
@@ -570,6 +569,12 @@ Where: `sse_stream.mustache`, `base_api.mustache` (`invoke_api_for_sse`, `invoke
 Test: `default_api_client_unit_test` (`bhv_sse_007`, `015`, `018`), `base_api_test` (`bhv_sse_006`, `012`, `013`, `020`).
 
 ## Uploads and pagination (capabilities 3 and 4 of #114, D121, D123, D124)
+
+### Streamed multipart file parts (D234)
+Rule: a multipart file part, and each element of a list of files, is a `BodySource` in the per-operation options, the type a raw binary body takes. The multipart body is written as pieces: the framing and the text and JSON parts in memory, each file part read from its own source as the body is sent, with `Content-Length` when every part's length is known and chunked otherwise. It is replayed for a retry, a 307 or 308 and the 401 replay only when every file part is replayable; a single-use file part is never retried and a redirect that would resend it raises `Refusing to replay a streamed request body`. A file part takes the field name as its filename.
+Why: no file part is held whole in memory, and the twelve SDKs share one file type (owner decision 2026-11-30).
+Where: `BetterRubyCodegen`, `body_source` (`BodySource.composed`), `default_api_client` and `base_api` (`replayable_body?` walks a part map), `readme`, `skills`.
+Test: `pet_api_test` (`bhv_operations_900` against a local recording server), `default_api_client_unit_test` (retries003), `base_api_test` (retries006).
 
 ### A raw binary request body is a `BodySource`
 Rule: `BetterRubyCodegen.markBinaryUpload` (before the shared pass, so the signature arguments copy it) sets the body type of an operation whose body is `format: binary`, not multipart, to `BodySource`, which `toRbsApiType` qualifies as `::<Module>::BodySource`. `BodySource` (`body_source.mustache`) is replayable (`of`, `of_file`, `from_factory`) or single use (`once`); `BaseApi#serialize_body` hands it through untouched. `DefaultApiClient#dispatch` opens the source for one send, frames it (`Content-Length` for a known length, chunked otherwise, a `String` for bytes) and `release`s what the SDK opened; a retry, a 307 or 308 and a 401 replay open it again when it is replayable, and a single-use source is never retried and refuses a 307 or 308 with `Refusing to replay a streamed request body` (`ApiError`). `HeadSignal#request` turns Net::HTTP's own retry off for a streamed request. `SseStream.open(single_use_body: true)` never reconnects.
