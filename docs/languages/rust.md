@@ -74,6 +74,21 @@ Test-only dependencies are `opentelemetry_sdk` and `testcontainers`. The default
 | `issueTrackerUrl` | none | Issue tracker URL, written to the manifest and README. |
 | `envVarPrefix` | The API title without a trailing `SDK`, in upper snake case | Prefix of the environment variables the credentials default from (see "Credentials and environment variables"). Shared by all twelve generators. |
 
+## Clock
+
+The SDK reads the time from a clock and waits on it. The wall clock decides token expiry, the `exp` of an id_token and the date of a `Retry-After` header; a monotonic instant measures deadlines and how long a cached token or discovery document lives; a sleep paces retry backoff, the reconnect delay of an event stream and device flow polling. The default is the system clock, and nothing needs configuring. A test passes its own clock, a type that implements `Clock` (`now`, `instant` and `sleep`), so it moves time forward without waiting:
+
+```rust
+use std::sync::Arc;
+
+let transport = TransportOptions::builder()
+    .clock(Arc::new(my_clock))
+    .jitter(false)
+    .build()?;
+```
+
+`jitter` is a retry setting, not part of the clock: `true` (the default) takes up to 25% off each backoff delay, and `false` makes the backoff exactly the computed delay.
+
 ## Credentials and environment variables
 
 The authenticator the generator writes for each security scheme (for example `PetStoreBearerAuthenticator`) takes every credential as an `Option<&str>`. The order is fixed:

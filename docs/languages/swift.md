@@ -103,6 +103,19 @@ Response bodies are decoded by `URLSession`, with a bundled inflater for gzip an
 - With `generateExamples` on, the package declares `examples/` as the executable target `Quickstart`: `examples/quickstart.swift` is an `@main` struct that reads `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN` (a missing variable throws `ConfigurationError.invalidArgument`), builds a client with `Client.withToken`, calls the example operation and closes the client with `defer`. `make examples` builds that target under the strict flags and `make examples-run` runs it. `make format` and `make lint` run swift-format on `examples/` too.
 - `OAuth2TokenManager.stop()` ends the manager: a later token request throws `OAuth2TokenError.stopped` ("The token manager has been stopped.") and sends nothing. Stopping twice does nothing.
 
+## Clock
+
+The SDK reads the time from a clock and waits on it. The wall clock decides token expiry, the `exp` of an id_token and the date of a `Retry-After` header; the uptime measures deadlines and how long a cached token or discovery document lives; a sleep paces retry backoff, the reconnect delay of an event stream and device flow polling. The default is the system clock, `.system`, and nothing needs configuring. A test passes its own clock, a type that implements `SDKClock` (`now()`, `uptime()` and `sleep(for:)`), so it moves time forward without waiting:
+
+```swift
+let transport = try TransportOptions.builder()
+    .clock(myClock)
+    .jitter(false)
+    .build()
+```
+
+`jitter` is a retry setting, not part of the clock: `true` (the default) takes up to 25% off each backoff delay, and `false` makes the backoff exactly the computed delay.
+
 ## Recipes
 
 These are answers to questions that come up often, each built from what the generated SDK already has. None of them adds API.

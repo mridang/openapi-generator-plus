@@ -650,6 +650,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("constraint_validator.mustache", libDir, "constraint_validator.ex"),
             new SupportingFileSpec("trace_context_util.mustache", libDir, "trace_context_util.ex"),
             new SupportingFileSpec("cancellation_token.mustache", libDir, "cancellation_token.ex"),
+            new SupportingFileSpec("clock.mustache", libDir, "clock.ex"),
             new SupportingFileSpec("call_info.mustache", libDir, "call_info.ex"),
             new SupportingFileSpec("call_outcome.mustache", libDir, "call_outcome.ex"),
             new SupportingFileSpec("call_hook.mustache", libDir, "call_hook.ex"),

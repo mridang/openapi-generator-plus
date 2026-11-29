@@ -159,6 +159,16 @@ Choose the operations with the normaliser rather than a generator option: the `F
 --openapi-normalizer "FILTER=operationId:addPet|getPetById ; tag:store"
 ```
 
+## Clock
+
+The SDK reads the time from a clock and waits on it. The wall clock decides token expiry, the `exp` of an id_token and the date of a `Retry-After` header; a monotonic millisecond count measures deadlines and how long a cached token or discovery document lives; a sleep paces retry backoff and device flow polling. The default is `PetstoreClient.Clock.System`, which uses the system time, and nothing needs configuring. A test passes its own module that implements the `PetstoreClient.Clock` behaviour (`now/0`, `monotonic_ms/0` and `sleep/1`), so it moves time forward without waiting:
+
+```elixir
+transport = PetstoreClient.TransportOptions.new(clock: MyApp.FakeClock, jitter: false)
+```
+
+`jitter` is a retry setting, not part of the clock: `true` (the default) takes up to 25% off each backoff delay, and `false` makes the backoff exactly the computed delay.
+
 ## Testing
 
 The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from StreamData (`stream_data` ~> 1.1), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
