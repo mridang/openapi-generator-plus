@@ -4138,4 +4138,267 @@ public static class ObjectSerializerTest
         }
     }
 
+    /*
+     * D220: every model, filled with random schema-valid values from a seeded faker (Bogus),
+     * encodes to JSON and decodes back to a value equal to the first decode. The schemas come
+     * from the generator as one base64 JSON document.
+     */
+    public class RoundTripTests
+    {
+        private const int RoundTripSeed = 20261129;
+        private const int RoundTripCases = 5;
+
+        private static readonly string[] RoundTripSchemas =
+        [
+{{#roundTripSchemaChunks}}
+            "{{{chunk}}}",
+{{/roundTripSchemaChunks}}
+        ];
+
+        private readonly ObjectSerializer _serializer = new();
+
+        [Fact]
+        public void BhvSerialization850EveryModelRoundTripsRandomSchemaValidValuesThroughJson()
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(
+                Convert.FromBase64String(string.Concat(RoundTripSchemas)));
+            var models = new List<(string Name, Func<string, object?> Decode)>
+            {
+{{#roundTripModels}}
+                ("{{classname}}", json => _serializer.Deserialize<global::{{packageName}}.Models.{{classname}}>(json)),
+{{/roundTripModels}}
+            };
+            foreach (var (name, decode) in models)
+            {
+                var faker = new Bogus.Faker { Random = new Bogus.Randomizer(RoundTripSeed) };
+                for (var i = 0; i < RoundTripCases; i++)
+                {
+                    var value = RoundTrip.Fake(faker, document.RootElement, document.RootElement.GetProperty(name), 0);
+                    var json = value is null ? "null" : value.ToJsonString();
+                    var first = decode(json);
+                    var second = decode(_serializer.Serialize(first));
+                    Assert.True(Equals(first, second), name + " " + json);
+                }
+            }
+        }
+    }
+
+    /* Draws a JSON value for a round-trip schema from the faker. */
+    private static class RoundTrip
+    {
+        public static System.Text.Json.Nodes.JsonNode? Fake(
+            Bogus.Faker faker, System.Text.Json.JsonElement schemas, System.Text.Json.JsonElement schema, int depth)
+        {
+            if (schema.TryGetProperty("nullable", out var nullable) && nullable.GetBoolean() && Between(faker, 0, 3) == 0)
+            {
+                return null;
+            }
+            switch (schema.GetProperty("t").GetString())
+            {
+                case "ref":
+                    return Fake(faker, schemas, schemas.GetProperty(schema.GetProperty("name").GetString()!), depth);
+                case "null":
+                    return null;
+                case "bool":
+                    return System.Text.Json.Nodes.JsonValue.Create(faker.Random.Bool());
+                case "enum":
+                    return Literal(Pick(faker, schema.GetProperty("values")));
+                case "int":
+                    return System.Text.Json.Nodes.JsonValue.Create(FakeInteger(faker, schema));
+                case "num":
+                    return System.Text.Json.Nodes.JsonValue.Create(FakeNumber(faker, schema));
+                case "str":
+                    return System.Text.Json.Nodes.JsonValue.Create(FakeString(faker, schema));
+                case "array":
+                    return FakeArray(faker, schemas, schema, depth);
+                case "map":
+                    return FakeMap(faker, schemas, schema, depth);
+                case "union":
+                    return Fake(faker, schemas, Pick(faker, schema.GetProperty("variants")), depth);
+                case "object":
+                    return FakeObject(faker, schemas, schema, depth);
+                default:
+                    return System.Text.Json.Nodes.JsonValue.Create(faker.Lorem.Word());
+            }
+        }
+
+        private static long Between(Bogus.Faker faker, long low, long high) => faker.Random.Long(low, high);
+
+        private static long Number(System.Text.Json.JsonElement schema, string key) => schema.GetProperty(key).GetInt64();
+
+        private static System.Text.Json.JsonElement Pick(Bogus.Faker faker, System.Text.Json.JsonElement values) =>
+            values[(int)Between(faker, 0, values.GetArrayLength() - 1)];
+
+        private static System.Text.Json.Nodes.JsonNode? Literal(System.Text.Json.JsonElement value) =>
+            value.ValueKind switch
+            {
+                System.Text.Json.JsonValueKind.Null => null,
+                System.Text.Json.JsonValueKind.Number => System.Text.Json.Nodes.JsonValue.Create(value.GetInt64()),
+                _ => System.Text.Json.Nodes.JsonValue.Create(value.GetString()),
+            };
+
+        private static long FakeInteger(Bogus.Faker faker, System.Text.Json.JsonElement schema)
+        {
+            var low = Number(schema, "min");
+            var high = Number(schema, "max");
+            if (schema.TryGetProperty("mult", out var mult))
+            {
+                var step = mult.GetInt64();
+                var first = (long)Math.Ceiling(low / (double)step);
+                var last = (long)Math.Floor(high / (double)step);
+                return Between(faker, first, last) * step;
+            }
+            return Between(faker, low, high);
+        }
+
+        private static double FakeNumber(Bogus.Faker faker, System.Text.Json.JsonElement schema)
+        {
+            var low = Number(schema, "min");
+            var high = Number(schema, "max");
+            var quarters = Between(faker, low, high);
+            if (quarters % 4 == 0)
+            {
+                quarters = quarters + 1 <= high ? quarters + 1 : quarters - 1 >= low ? quarters - 1 : quarters;
+            }
+            return quarters / 4.0;
+        }
+
+        private static string Pad(long value, int width) =>
+            value.ToString(CultureInfo.InvariantCulture).PadLeft(width, '0');
+
+        private static string Text(long value) => value.ToString(CultureInfo.InvariantCulture);
+
+        private static string FakeString(Bogus.Faker faker, System.Text.Json.JsonElement schema)
+        {
+            if (schema.TryGetProperty("choices", out var choices) && choices.GetArrayLength() > 0)
+            {
+                return Pick(faker, choices).GetString()!;
+            }
+            var date = Pad(Between(faker, 2000, 2030), 4) + "-" + Pad(Between(faker, 1, 12), 2) + "-" + Pad(Between(faker, 1, 28), 2);
+            var time = Pad(Between(faker, 0, 23), 2) + ":" + Pad(Between(faker, 0, 59), 2) + ":" + Pad(Between(faker, 0, 59), 2);
+            var word = faker.Lorem.Word();
+            var format = schema.TryGetProperty("fmt", out var fmt) ? fmt.GetString() : null;
+            switch (format)
+            {
+                case "date":
+                    return date;
+                case "date-time":
+                    return date + "T" + time + "." + Pad(Between(faker, 0, 999), 3) + "Z";
+                case "time":
+                    return time;
+                case "duration":
+                    return Text(Between(faker, 1, 86400)) + "s";
+                case "uuid":
+                    return FakeUuid(faker);
+                case "uri":
+                    return "https://example.com/" + word;
+                case "uri-reference":
+                    return "/" + word;
+                case "uri-template":
+                    return "https://example.com/" + word + "/{id}";
+                case "email":
+                    return word + "@example.com";
+                case "hostname":
+                    return word + ".example.com";
+                case "ipv4":
+                    return Text(Between(faker, 1, 254)) + "." + Text(Between(faker, 0, 255)) + "."
+                        + Text(Between(faker, 0, 255)) + "." + Text(Between(faker, 1, 254));
+                case "ipv6":
+                    return "2001:db8::" + Between(faker, 1, 65535).ToString("x", CultureInfo.InvariantCulture);
+                case "byte":
+                    var bytes = new byte[Between(faker, 1, 12)];
+                    for (var i = 0; i < bytes.Length; i++)
+                    {
+                        bytes[i] = (byte)Between(faker, 0, 255);
+                    }
+                    return Convert.ToBase64String(bytes);
+                case "decimal":
+                    return Text(Between(faker, 0, 99999)) + "." + Pad(Between(faker, 0, 99), 2);
+                default:
+                    var minimum = schema.TryGetProperty("minLen", out var minLen) ? minLen.GetInt32() : 0;
+                    var text = word.PadRight(minimum, 'a');
+                    if (schema.TryGetProperty("maxLen", out var maxLen) && text.Length > maxLen.GetInt32())
+                    {
+                        text = text[..maxLen.GetInt32()];
+                    }
+                    return text;
+            }
+        }
+
+        private static string FakeUuid(Bogus.Faker faker)
+        {
+            var uuid = new System.Text.StringBuilder();
+            for (var i = 0; i < 32; i++)
+            {
+                var digit = i == 12 ? 4 : i == 16 ? Between(faker, 8, 11) : Between(faker, 0, 15);
+                uuid.Append(digit.ToString("x", CultureInfo.InvariantCulture));
+                if (i is 7 or 11 or 15 or 19)
+                {
+                    uuid.Append('-');
+                }
+            }
+            return uuid.ToString();
+        }
+
+        private static System.Text.Json.Nodes.JsonArray FakeArray(
+            Bogus.Faker faker, System.Text.Json.JsonElement schemas, System.Text.Json.JsonElement schema, int depth)
+        {
+            var low = Number(schema, "minItems");
+            var count = Between(faker, low, depth >= 3 ? low : Number(schema, "maxItems"));
+            var unique = schema.TryGetProperty("unique", out var flag) && flag.GetBoolean();
+            var items = new System.Text.Json.Nodes.JsonArray();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (var attempt = 0; items.Count < count && attempt < count * 10; attempt++)
+            {
+                var item = Fake(faker, schemas, schema.GetProperty("items"), depth + 1);
+                if (!unique || seen.Add(item is null ? "null" : item.ToJsonString()))
+                {
+                    items.Add(item);
+                }
+            }
+            return items;
+        }
+
+        private static System.Text.Json.Nodes.JsonObject FakeMap(
+            Bogus.Faker faker, System.Text.Json.JsonElement schemas, System.Text.Json.JsonElement schema, int depth)
+        {
+            var low = Number(schema, "minProps");
+            var count = Between(faker, low, depth >= 3 ? low : Number(schema, "maxProps"));
+            var entries = new System.Text.Json.Nodes.JsonObject();
+            for (var attempt = 0; entries.Count < count && attempt < count * 10; attempt++)
+            {
+                entries["s" + Text(Between(faker, 100, 999))] = Fake(faker, schemas, schema.GetProperty("values"), depth + 1);
+            }
+            return entries;
+        }
+
+        private static System.Text.Json.Nodes.JsonObject FakeObject(
+            Bogus.Faker faker, System.Text.Json.JsonElement schemas, System.Text.Json.JsonElement schema, int depth)
+        {
+            var result = new System.Text.Json.Nodes.JsonObject();
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var prop in schema.GetProperty("props").EnumerateArray())
+            {
+                var name = prop.GetProperty("name").GetString()!;
+                names.Add(name);
+                if (prop.GetProperty("required").GetBoolean() || (depth < 3 && faker.Random.Bool()))
+                {
+                    result[name] = Fake(faker, schemas, prop.GetProperty("schema"), depth + 1);
+                }
+            }
+            if (schema.TryGetProperty("extra", out var extra) && depth < 3)
+            {
+                var count = Between(faker, 0, 2);
+                for (var i = 0; i < count; i++)
+                {
+                    var key = "s" + Text(Between(faker, 100, 999));
+                    if (!names.Contains(key))
+                    {
+                        result[key] = Fake(faker, schemas, extra, depth + 1);
+                    }
+                }
+            }
+            return result;
+        }
+    }
 }

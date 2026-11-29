@@ -23,6 +23,8 @@ import { StoreApi } from '../src/api/store-api{{importFileExtension}}';
 import { Configuration } from '../src/configuration{{importFileExtension}}';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import { Temporal } from 'temporal-polyfill';
+import { Faker, en } from '@faker-js/faker';
+import * as RoundTripModels from '../src/models/index{{importFileExtension}}';
 
 describe('ObjectSerializer', () => {
   describe('unified exception hierarchy', () => {
@@ -3579,3 +3581,296 @@ describe('ObjectSerializer misc decoding and duration behaviours', () => {
     expect(JSON.parse(ObjectSerializer.serialize('a,b;c d/e:f'))).toBe('a,b;c d/e:f');
   });
 });
+
+/* D220: every model, filled with random schema-valid values from a seeded faker
+ * (@faker-js/faker), encodes to JSON and decodes back to a value equal to the
+ * first decode. The schemas come from the generator as one base64 JSON document.
+ * A oneOf without a discriminator is a union type with no runtime value of its
+ * own, so it decodes as the first variant the value decodes as. */
+const ROUND_TRIP_SEED = 20261129;
+const ROUND_TRIP_CASES = 5;
+const ROUND_TRIP_SCHEMAS = [
+{{#roundTripSchemaChunks}}
+  '{{{chunk}}}',
+{{/roundTripSchemaChunks}}
+];
+
+type RoundTripSchema = Record<string, unknown>;
+
+const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
+{{#roundTripModels}}
+{{#isEnum}}
+  ['{{classname}}', (value: unknown) => ObjectSerializer.deserializeEnum(value, RoundTripModels.{{classname}})],
+{{/isEnum}}
+{{#isObject}}
+  ['{{classname}}', (value: unknown) => ObjectSerializer.deserialize(value, RoundTripModels.{{classname}})],
+{{/isObject}}
+{{#isUnion}}
+{{#hasDiscriminator}}
+  ['{{classname}}', (value: unknown) => ObjectSerializer.deserialize(value, RoundTripModels.{{classname}})],
+{{/hasDiscriminator}}
+{{^hasDiscriminator}}
+{{^isOneOf}}
+  ['{{classname}}', (value: unknown) => ObjectSerializer.deserialize(value, RoundTripModels.{{classname}})],
+{{/isOneOf}}
+{{#isOneOf}}
+  [
+    '{{classname}}',
+    (value: unknown) =>
+      roundTripFirst(value, [
+{{#model.composedSchemas.oneOf}}
+{{#isModel}}
+        (variant: unknown) => ObjectSerializer.deserialize(variant, RoundTripModels.{{complexType}}),
+{{/isModel}}
+{{^isModel}}
+        (variant: unknown) => variant,
+{{/isModel}}
+{{/model.composedSchemas.oneOf}}
+      ]),
+  ],
+{{/isOneOf}}
+{{/hasDiscriminator}}
+{{/isUnion}}
+{{/roundTripModels}}
+];
+
+describe('round trip of every model', () => {
+  test('bhv serialization 850 every model round-trips random schema-valid values through JSON', () => {
+    const schemas = JSON.parse(Buffer.from(ROUND_TRIP_SCHEMAS.join(''), 'base64').toString('utf8')) as Record<
+      string,
+      RoundTripSchema
+    >;
+    for (const [name, decode] of roundTripModels) {
+      const faker = new Faker({ locale: [en] });
+      faker.seed(ROUND_TRIP_SEED);
+      for (let i = 0; i < ROUND_TRIP_CASES; i++) {
+        const json = JSON.stringify(roundTripFake(faker, schemas, { t: 'ref', name }, 0));
+        const first = decode(JSON.parse(json));
+        const second = decode(JSON.parse(ObjectSerializer.serialize(first)));
+        expect([name, json, roundTripEquals(first, second)]).toEqual([name, json, true]);
+      }
+    }
+  });
+});
+
+function roundTripFirst(value: unknown, candidates: Array<(value: unknown) => unknown>): unknown {
+  let lastError: unknown = new SerializationError('No oneOf/anyOf variant matched the JSON');
+  for (const candidate of candidates) {
+    try {
+      return candidate(value);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+function roundTripEquals(first: unknown, second: unknown): boolean {
+  if (typeof first === 'object' && first !== null && typeof (first as { equals?: unknown }).equals === 'function') {
+    return (first as { equals(other: unknown): boolean }).equals(second);
+  }
+  if (Array.isArray(first) && Array.isArray(second)) {
+    return first.length === second.length && first.every((item: unknown, index: number) => roundTripEquals(item, second[index]));
+  }
+  return first === second;
+}
+
+/** Draws a JSON value for a round-trip schema from the faker. */
+function roundTripFake(faker: Faker, schemas: Record<string, RoundTripSchema>, schema: RoundTripSchema, depth: number): unknown {
+  if (schema.nullable === true && roundTripBetween(faker, 0, 3) === 0) {
+    return null;
+  }
+  switch (schema.t) {
+    case 'ref':
+      return roundTripFake(faker, schemas, schemas[String(schema.name)] as RoundTripSchema, depth);
+    case 'null':
+      return null;
+    case 'bool':
+      return faker.datatype.boolean();
+    case 'enum':
+      return roundTripPick(faker, schema.values as unknown[]);
+    case 'int':
+      return roundTripInteger(faker, schema);
+    case 'num':
+      return roundTripNumber(faker, schema);
+    case 'str':
+      return roundTripString(faker, schema);
+    case 'array':
+      return roundTripArray(faker, schemas, schema, depth);
+    case 'map':
+      return roundTripMap(faker, schemas, schema, depth);
+    case 'union':
+      return roundTripFake(faker, schemas, roundTripPick(faker, schema.variants as unknown[]) as RoundTripSchema, depth);
+    case 'object':
+      return roundTripObject(faker, schemas, schema, depth);
+    default:
+      return faker.lorem.word();
+  }
+}
+
+function roundTripBetween(faker: Faker, low: number, high: number): number {
+  return faker.number.int({ min: low, max: high });
+}
+
+function roundTripPick(faker: Faker, values: unknown[]): unknown {
+  return values[roundTripBetween(faker, 0, values.length - 1)];
+}
+
+function roundTripInteger(faker: Faker, schema: RoundTripSchema): number {
+  const low = Number(schema.min);
+  const high = Number(schema.max);
+  if (schema.mult !== undefined) {
+    const step = Number(schema.mult);
+    return roundTripBetween(faker, Math.ceil(low / step), Math.floor(high / step)) * step;
+  }
+  return roundTripBetween(faker, low, high);
+}
+
+function roundTripNumber(faker: Faker, schema: RoundTripSchema): number {
+  const low = Number(schema.min);
+  const high = Number(schema.max);
+  let quarters = roundTripBetween(faker, low, high);
+  if (quarters % 4 === 0) {
+    quarters = quarters + 1 <= high ? quarters + 1 : quarters - 1 >= low ? quarters - 1 : quarters;
+  }
+  return quarters / 4;
+}
+
+function roundTripPad(value: number, width: number): string {
+  return String(value).padStart(width, '0');
+}
+
+function roundTripString(faker: Faker, schema: RoundTripSchema): string {
+  const choices = schema.choices as unknown[] | undefined;
+  if (choices !== undefined && choices.length > 0) {
+    return String(roundTripPick(faker, choices));
+  }
+  const date =
+    roundTripPad(roundTripBetween(faker, 2000, 2030), 4) +
+    '-' +
+    roundTripPad(roundTripBetween(faker, 1, 12), 2) +
+    '-' +
+    roundTripPad(roundTripBetween(faker, 1, 28), 2);
+  const time =
+    roundTripPad(roundTripBetween(faker, 0, 23), 2) +
+    ':' +
+    roundTripPad(roundTripBetween(faker, 0, 59), 2) +
+    ':' +
+    roundTripPad(roundTripBetween(faker, 0, 59), 2);
+  const word = faker.lorem.word();
+  switch (schema.fmt) {
+    case 'date':
+      return date;
+    case 'date-time':
+      return date + 'T' + time + '.' + roundTripPad(roundTripBetween(faker, 0, 999), 3) + 'Z';
+    case 'time':
+      return time;
+    case 'duration':
+      return String(roundTripBetween(faker, 1, 86400)) + 's';
+    case 'uuid': {
+      let uuid = '';
+      for (let i = 0; i < 32; i++) {
+        const digit = i === 12 ? 4 : i === 16 ? roundTripBetween(faker, 8, 11) : roundTripBetween(faker, 0, 15);
+        uuid += digit.toString(16);
+        if (i === 7 || i === 11 || i === 15 || i === 19) {
+          uuid += '-';
+        }
+      }
+      return uuid;
+    }
+    case 'uri':
+      return 'https://example.com/' + word;
+    case 'uri-reference':
+      return '/' + word;
+    case 'uri-template':
+      return 'https://example.com/' + word + '/{id}';
+    case 'email':
+      return word + '@example.com';
+    case 'hostname':
+      return word + '.example.com';
+    case 'ipv4':
+      return [
+        roundTripBetween(faker, 1, 254),
+        roundTripBetween(faker, 0, 255),
+        roundTripBetween(faker, 0, 255),
+        roundTripBetween(faker, 1, 254),
+      ].join('.');
+    case 'ipv6':
+      return '2001:db8::' + roundTripBetween(faker, 1, 65535).toString(16);
+    case 'byte': {
+      const length = roundTripBetween(faker, 1, 12);
+      const bytes: number[] = [];
+      for (let i = 0; i < length; i++) {
+        bytes.push(roundTripBetween(faker, 0, 255));
+      }
+      return Buffer.from(bytes).toString('base64');
+    }
+    case 'decimal':
+      return String(roundTripBetween(faker, 0, 99999)) + '.' + roundTripPad(roundTripBetween(faker, 0, 99), 2);
+    default: {
+      let text = word.padEnd(schema.minLen === undefined ? 0 : Number(schema.minLen), 'a');
+      if (schema.maxLen !== undefined && text.length > Number(schema.maxLen)) {
+        text = text.substring(0, Number(schema.maxLen));
+      }
+      return text;
+    }
+  }
+}
+
+function roundTripArray(faker: Faker, schemas: Record<string, RoundTripSchema>, schema: RoundTripSchema, depth: number): unknown[] {
+  const low = Number(schema.minItems);
+  const count = roundTripBetween(faker, low, depth >= 3 ? low : Number(schema.maxItems));
+  const items: unknown[] = [];
+  const seen = new Set<string>();
+  for (let attempt = 0; items.length < count && attempt < count * 10; attempt++) {
+    const item = roundTripFake(faker, schemas, schema.items as RoundTripSchema, depth + 1);
+    const key = JSON.stringify(item);
+    if (schema.unique !== true || !seen.has(key)) {
+      seen.add(key);
+      items.push(item);
+    }
+  }
+  return items;
+}
+
+function roundTripMap(
+  faker: Faker,
+  schemas: Record<string, RoundTripSchema>,
+  schema: RoundTripSchema,
+  depth: number,
+): Record<string, unknown> {
+  const low = Number(schema.minProps);
+  const count = roundTripBetween(faker, low, depth >= 3 ? low : Number(schema.maxProps));
+  const entries: Record<string, unknown> = {};
+  for (let attempt = 0; Object.keys(entries).length < count && attempt < count * 10; attempt++) {
+    entries['s' + String(roundTripBetween(faker, 100, 999))] = roundTripFake(faker, schemas, schema.values as RoundTripSchema, depth + 1);
+  }
+  return entries;
+}
+
+function roundTripObject(
+  faker: Faker,
+  schemas: Record<string, RoundTripSchema>,
+  schema: RoundTripSchema,
+  depth: number,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  const names = new Set<string>();
+  for (const prop of schema.props as RoundTripSchema[]) {
+    const name = String(prop.name);
+    names.add(name);
+    if (prop.required === true || (depth < 3 && faker.datatype.boolean())) {
+      result[name] = roundTripFake(faker, schemas, prop.schema as RoundTripSchema, depth + 1);
+    }
+  }
+  if (schema.extra !== undefined && depth < 3) {
+    const count = roundTripBetween(faker, 0, 2);
+    for (let i = 0; i < count; i++) {
+      const key = 's' + String(roundTripBetween(faker, 100, 999));
+      if (!names.has(key)) {
+        result[key] = roundTripFake(faker, schemas, schema.extra as RoundTripSchema, depth + 1);
+      }
+    }
+  }
+  return result;
+}

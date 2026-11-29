@@ -4671,4 +4671,1092 @@ public static class ObjectSerializerTest
             );
         }
     }
+
+    /*
+     * D220: every model, filled with random schema-valid values from a seeded faker (Bogus),
+     * encodes to JSON and decodes back to a value equal to the first decode. The schemas come
+     * from the generator as one base64 JSON document.
+     */
+    public class RoundTripTests
+    {
+        private const int RoundTripSeed = 20261129;
+        private const int RoundTripCases = 5;
+
+        private static readonly string[] RoundTripSchemas =
+        [
+            "eyJBY2NvdW50Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7",
+            "InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6",
+            "ZmFsc2V9LHsibmFtZSI6InVzZXJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQi",
+            "OnRydWV9LHsibmFtZSI6InBhc3N3b3JkIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJwYXNz",
+            "d29yZCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkFsbG93YW5jZSI6eyJ0Ijoib2JqZWN0IiwicHJv",
+            "cHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWluTGVuIjoyLCJtYXhM",
+            "ZW4iOjV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNvdW50Iiwic2NoZW1hIjp7InQiOiJp",
+            "bnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MSwibWF4IjoxMH0sInJlcXVpcmVkIjpmYWxzZX0seyJu",
+            "YW1lIjoicmF0aW8iLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MSwi",
+            "bWF4IjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzdGVwIiwic2NoZW1hIjp7InQiOiJp",
+            "bnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDAsIm11bHQiOjV9LCJyZXF1aXJl",
+            "ZCI6ZmFsc2V9LHsibmFtZSI6ImNvZGVzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7",
+            "InQiOiJzdHIifSwibWluSXRlbXMiOjEsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7",
+            "Im5hbWUiOiJsaW1pdHMiLCJzY2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0IjoiaW50Iiwi",
+            "Zm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwibWluUHJvcHMiOjEsIm1heFByb3Bz",
+            "IjoyfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0aWVyIiwic2NoZW1hIjp7InQiOiJyZWYi",
+            "LCJuYW1lIjoiQWxsb3dhbmNlVGllciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBhcnRz",
+            "Iiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiQWxsb3dh",
+            "bmNlVGllciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9XX0s",
+            "IkFsbG93YW5jZVRpZXIiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGV2ZWwiLCJz",
+            "Y2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJl",
+            "cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWF4TGVu",
+            "IjozfSwicmVxdWlyZWQiOmZhbHNlfV19LCJBcGlSZXNwb25zZSI6eyJ0Ijoib2JqZWN0IiwicHJv",
+            "cHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1p",
+            "biI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InR5cGUiLCJzY2hl",
+            "bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hl",
+            "bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkF1ZGl0Ijp7InQiOiJvYmplY3Qi",
+            "LCJwcm9wcyI6W3sibmFtZSI6InRhZ3MiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsi",
+            "dCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi",
+            "bmFtZSI6InNjb3JlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwi",
+            "bWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBheWxvYWQiLCJzY2hlbWEi",
+            "OnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkF2YWlsYWJpbGl0eSI6eyJ0IjoiZW51",
+            "bSIsInZhbHVlcyI6WyJBdmFpbGFibGUiLCJTb2xkIiwib24taG9sZCIsIm8nY2xvY2siLCJhXFxi",
+            "IiwiJGVxIiwiI3t4fSJdfSwiQmluYXJ5VmF1bHQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+            "YW1lIjoic2VhbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6",
+            "ZmFsc2V9LHsibmFtZSI6InNoYXJkcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0",
+            "Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJl",
+            "ZCI6ZmFsc2V9LHsibmFtZSI6ImxhYmVscyIsInNjaGVtYSI6eyJ0IjoibWFwIiwidmFsdWVzIjp7",
+            "InQiOiJzdHIiLCJmbXQiOiJieXRlIn0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sInJlcXVp",
+            "cmVkIjpmYWxzZX1dfSwiQmxvYnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGFi",
+            "ZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwiZXh0cmEiOnsidCI6",
+            "InN0ciIsImZtdCI6ImJ5dGUifX0sIkNhciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
+            "OiJ2ZWhpY2xlVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJjYXIiXX0sInJl",
+            "cXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwbGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVp",
+            "cmVkIjp0cnVlfSx7Im5hbWUiOiJkb29yQ291bnQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6",
+            "ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjp0cnVlfV19LCJDYXRlZ29y",
+            "eSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50",
+            "IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7",
+            "Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJD",
+            "aXJjbGUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoic2hhcGVUeXBlIiwic2NoZW1h",
+            "Ijp7InQiOiJlbnVtIiwidmFsdWVzIjpbIkNpcmNsZSJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFt",
+            "ZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+            "OiJyYWRpdXMiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4",
+            "Ijo0MDAwfSwicmVxdWlyZWQiOnRydWV9XX0sIkNvbG9yIjp7InQiOiJlbnVtIiwidmFsdWVzIjpb",
+            "InJlZCIsImdyZWVuIiwiYmx1ZSJdfSwiQ291bnRlcnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpb",
+            "eyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwi",
+            "ZXh0cmEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH19LCJE",
+            "ZWZhdWx0cyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJyZXRyaWVzIiwic2NoZW1h",
+            "Ijp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJl",
+            "ZCI6ZmFsc2V9LHsibmFtZSI6Im1vZGUiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsi",
+            "bG93IiwibWVkaXVtIiwiaGlnaCJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsYWJlbCIs",
+            "InNjaGVtYSI6eyJ0Ijoic3RyIiwibnVsbGFibGUiOnRydWV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi",
+            "bmFtZSI6ImdyZWV0aW5nIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7",
+            "Im5hbWUiOiJzd2F0Y2giLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJTd2F0Y2gifSwicmVx",
+            "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyYXRpbyIsInNjaGVtYSI6eyJ0IjoibnVtIiwibWluIjow",
+            "LCJtYXgiOjQwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNjYWxlIiwic2NoZW1hIjp7",
+            "InQiOiJudW0iLCJmbXQiOiJmbG9hdCIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZh",
+            "bHNlfSx7Im5hbWUiOiJ3ZWlnaHQiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIs",
+            "Im1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjZWlsaW5nIiwi",
+            "c2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJy",
+            "ZXF1aXJlZCI6ZmFsc2V9XX0sIkRlcGFydG1lbnQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+            "YW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUi",
+            "OiJsZWFkIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRW1wbG95ZWUifSwicmVxdWlyZWQi",
+            "OmZhbHNlfV19LCJEcnlGb29kIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImZvb2RU",
+            "eXBlIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbImRyeSJdfSwicmVxdWlyZWQiOnRy",
+            "dWV9LHsibmFtZSI6IndlaWdodEtnIiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUi",
+            "LCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwcmljZVBlcktn",
+            "Iiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkZWNpbWFsIiwibWluIjowLCJtYXgiOjQwMDB9",
+            "LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkVkZ2VDYXNlcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7",
+            "Im5hbWUiOiJmcmVlRm9ybUFueSIsInNjaGVtYSI6eyJ0IjoiYW55In0sInJlcXVpcmVkIjpmYWxz",
+            "ZX0seyJuYW1lIjoiZmF2b3JpdGVDb2xvciIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkNv",
+            "bG9yIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicGVybWlzc2lvbnNOb3RlIiwic2NoZW1h",
+            "Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhbmQiLCJzY2hlbWEiOnsi",
+            "dCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvciIsInNjaGVtYSI6eyJ0Ijoi",
+            "Ym9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5vdCIsInNjaGVtYSI6eyJ0IjoiYm9v",
+            "bCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNsYXNzIiwic2NoZW1hIjp7InQiOiJzdHIi",
+            "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyZXR1cm4iLCJzY2hlbWEiOnsidCI6InN0ciJ9",
+            "LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InJldHJ5QWZ0ZXIiLCJzY2hlbWEiOnsidCI6InN0",
+            "ciIsImZtdCI6ImR1cmF0aW9uIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZXhwaXJlc0F0",
+            "Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNl",
+            "fSx7Im5hbWUiOiIyZmEiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7",
+            "Im5hbWUiOiJzZXBhcmF0b3IiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJTZXBhcmF0b3Ii",
+            "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJudWxsIiwic2NoZW1hIjp7InQiOiJzdHIifSwi",
+            "cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0cnVlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJl",
+            "cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZmFsc2UiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVx",
+            "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsYXN0RXJyb3IiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5h",
+            "bWUiOiJFcnJvciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im91dGNvbWUiLCJzY2hlbWEi",
+            "OnsidCI6InJlZiIsIm5hbWUiOiJSZXN1bHQifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJj",
+            "dXRvZmYiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6InRpbWUifSwicmVxdWlyZWQiOmZhbHNl",
+            "fSx7Im5hbWUiOiJwaGFzZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJJbi1TdG9j",
+            "ayIsIm9uLWhvbGQiLCJPVVRfT0ZfU1RPQ0siXX0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi",
+            "c2x1ZyIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiY2hvaWNlcyI6WyIxL2FiYyJdfSwicmVxdWlyZWQi",
+            "OmZhbHNlfV19LCJFbXBsb3llZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJuYW1l",
+            "Iiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImRlcGFydG1l",
+            "bnQiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJEZXBhcnRtZW50In0sInJlcXVpcmVkIjpm",
+            "YWxzZX1dfSwiRXJyb3IiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNj",
+            "aGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVx",
+            "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVx",
+            "dWlyZWQiOmZhbHNlfV19LCJGcmVlZm9ybSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
+            "OiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6",
+            "eyJ0IjoiYW55In19LCJMZWRnZXIiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZW50",
+            "cnlJZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAw",
+            "MDAwfSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImVudHJ5SWRzIiwic2NoZW1hIjp7InQiOiJh",
+            "cnJheSIsIml0ZW1zIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAw",
+            "MDB9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkxldHRl",
+            "ciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJraW5kIiwic2NoZW1hIjp7InQiOiJl",
+            "bnVtIiwidmFsdWVzIjpbImxldHRlciJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InBhZ2Vz",
+            "Iiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9",
+            "LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIk1lZGljYXRpb24iOnsidCI6Im9iamVjdCIsInByb3BzIjpb",
+            "eyJuYW1lIjoiZHJ1Z05hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0s",
+            "eyJuYW1lIjoiZG9zYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7",
+            "Im5hbWUiOiJub3RlcyIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwi",
+            "TWVtYmVyTm90Rm91bmQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNj",
+            "aGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVx",
+            "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJkZXRhaWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1",
+            "aXJlZCI6ZmFsc2V9XX0sIk1lbW8iOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibWVt",
+            "b0lkIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InRleHQi",
+            "LCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIk1ldGFkYXRhIjp7InQi",
+            "OiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImNyZWF0ZWRBdCIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+            "IiwiZm10IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0Ijoic3Ry",
+            "In19LCJNb21lbnRzIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxhYmVsIiwic2No",
+            "ZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV0sImV4dHJhIjp7InQiOiJzdHIiLCJm",
+            "bXQiOiJkYXRlLXRpbWUifX0sIk5hdGl2ZVZhbHVlcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7",
+            "Im5hbWUiOiJhZGRyZXNzNCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiaXB2NCJ9LCJyZXF1",
+            "aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImFkZHJlc3M2Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQi",
+            "OiJpcHY2In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiYWRkcmVzc2VzIiwic2NoZW1hIjp7",
+            "InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIiLCJmbXQiOiJpcHY2In0sIm1pbkl0ZW1zIjow",
+            "LCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaG9tZXBhZ2UiLCJzY2hl",
+            "bWEiOnsidCI6InN0ciIsImZtdCI6InVyaSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImFt",
+            "b3VudCIsInNjaGVtYSI6eyJ0IjoibnVtIiwiZm10IjoiZGVjaW1hbCIsIm1pbiI6MCwibWF4Ijo0",
+            "MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhbW91bnRzIiwic2NoZW1hIjp7InQiOiJh",
+            "cnJheSIsIml0ZW1zIjp7InQiOiJudW0iLCJmbXQiOiJkZWNpbWFsIiwibWluIjowLCJtYXgiOjQw",
+            "MDB9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6",
+            "ImxlZGdlciIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGVjaW1hbCJ9LCJyZXF1aXJlZCI6",
+            "ZmFsc2V9LHsibmFtZSI6IndhaXQiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImR1cmF0aW9u",
+            "In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic2luY2UiLCJzY2hlbWEiOnsidCI6InN0ciIs",
+            "ImZtdCI6ImRhdGUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJob3N0Iiwic2NoZW1hIjp7",
+            "InQiOiJzdHIiLCJmbXQiOiJob3N0bmFtZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNv",
+            "bnRhY3QiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImVtYWlsIn0sInJlcXVpcmVkIjpmYWxz",
+            "ZX1dfSwiT3JkZXIiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaWQiLCJzY2hlbWEi",
+            "OnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVk",
+            "IjpmYWxzZX0seyJuYW1lIjoicGV0SWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0",
+            "IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicXVhbnRp",
+            "dHkiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjoxLCJtYXgiOjEwMH0s",
+            "InJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidHJhY2tpbmdJZCIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+            "IiwiZm10IjoidXVpZCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNoaXBEYXRlIiwic2No",
+            "ZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h",
+            "bWUiOiJzdGF0dXMiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsicGxhY2VkIiwiYXBw",
+            "cm92ZWQiLCJkZWxpdmVyZWQiXX0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiY29tcGxldGUi",
+            "LCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQYWNrZXQiOnsidCI6",
+            "Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoia2luZCIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZh",
+            "bHVlcyI6WyJwYWNrZXQiXX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJ3ZWlnaHRLZyIsInNj",
+            "aGVtYSI6eyJ0IjoibnVtIiwiZm10IjoiZG91YmxlIiwibWluIjowLCJtYXgiOjQwMDB9LCJyZXF1",
+            "aXJlZCI6ZmFsc2V9XX0sIlBhcmNlbCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InJl",
+            "ZiIsIm5hbWUiOiJMZXR0ZXIifSx7InQiOiJyZWYiLCJuYW1lIjoiUGFja2V0In1dfSwiUGV0Ijp7",
+            "InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJm",
+            "bXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt",
+            "ZSI6Im5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoi",
+            "Y2F0ZWdvcnkiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJDYXRlZ29yeSJ9LCJyZXF1aXJl",
+            "ZCI6ZmFsc2V9LHsibmFtZSI6InBob3RvVXJscyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVt",
+            "cyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6MywidW5pcXVlIjp0cnVlfSwi",
+            "cmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InRhZ3MiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRl",
+            "bXMiOnsidCI6InJlZiIsIm5hbWUiOiJUYWcifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwi",
+            "cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzdGF0dXMiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2",
+            "YWx1ZXMiOlsiYXZhaWxhYmxlIiwicGVuZGluZyIsInNvbGQiXX0sInJlcXVpcmVkIjpmYWxzZX0s",
+            "eyJuYW1lIjoibG9jYXRpb24iLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImFu",
+            "eSJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6",
+            "ImhvbWVwYWdlVXJsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1cmkifSwicmVxdWlyZWQi",
+            "OmZhbHNlfSx7Im5hbWUiOiJ0aHVtYm5haWxSZWYiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6",
+            "InVyaS1yZWZlcmVuY2UifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsaW5rVGVtcGxhdGUi",
+            "LCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6InVyaS10ZW1wbGF0ZSJ9LCJyZXF1aXJlZCI6ZmFs",
+            "c2V9LHsibmFtZSI6Im93bmVyRW1haWwiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImVtYWls",
+            "In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoid2VpZ2h0S2ciLCJzY2hlbWEiOnsidCI6Im51",
+            "bSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuaWNrbmFt",
+            "ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWluTGVuIjoyLCJtYXhMZW4iOjh9LCJyZXF1aXJlZCI6",
+            "ZmFsc2V9XX0sIlBldEFmdGVyUGFnZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJk",
+            "YXRhIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0",
+            "In0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi",
+            "aGFzX21vcmUiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+            "OiJsYXN0X2lkIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRB",
+            "cmNoaXZlUGFnZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpdGVtcyIsInNjaGVt",
+            "YSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJtaW5JdGVt",
+            "cyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5leHRfY3Vyc29y",
+            "Iiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRDYXRhbG9nUGFn",
+            "ZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpdGVtcyIsInNjaGVtYSI6eyJ0Ijoi",
+            "YXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJtaW5JdGVtcyI6MCwibWF4",
+            "SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5leHRfY3Vyc29yIiwic2NoZW1h",
+            "Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRDcml0ZXJpYSI6eyJ0Ijoib2Jq",
+            "ZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJicmVlZCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVp",
+            "cmVkIjpmYWxzZX0seyJuYW1lIjoibWluX2FnZSIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10Ijoi",
+            "aW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRFdmVu",
+            "dFBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZXZlbnRzIiwic2NoZW1hIjp7",
+            "InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjoz",
+            "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ1cHRvIiwic2NoZW1hIjp7InQiOiJzdHIifSwi",
+            "cmVxdWlyZWQiOmZhbHNlfV19LCJQZXRGb29kIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0",
+            "IjoicmVmIiwibmFtZSI6IkRyeUZvb2QifSx7InQiOiJyZWYiLCJuYW1lIjoiV2V0Rm9vZCJ9XX0s",
+            "IlBldE1hdGNoUGFnZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJwZXRzIiwic2No",
+            "ZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0In0sIm1pbkl0",
+            "ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoib3duZXJzIiwi",
+            "c2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIifSwibWluSXRlbXMiOjAsIm1h",
+            "eEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuZXh0X2N1cnNvciIsInNjaGVt",
+            "YSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0TmV4dFVybFBhZ2UiOnsidCI6",
+            "Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaXRlbXMiLCJzY2hlbWEiOnsidCI6ImFycmF5Iiwi",
+            "aXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjoz",
+            "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuZXh0X3VybCIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+            "IiwiZm10IjoidXJpIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0Tm90ZVBhZ2UiOnsidCI6Im9i",
+            "amVjdCIsInByb3BzIjpbeyJuYW1lIjoicm93cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVt",
+            "cyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxz",
+            "ZX0seyJuYW1lIjoiZm9sbG93aW5nIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZh",
+            "bHNlfV19LCJQZXRPZmZzZXRQYWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Iml0",
+            "ZW1zIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0",
+            "In0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi",
+            "aGFzX21vcmUiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRQ",
+            "YWdlTnVtYmVyUGFnZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpdGVtcyIsInNj",
+            "aGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJtaW5J",
+            "dGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imhhc19tb3Jl",
+            "Iiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0UGFzc3BvcnQi",
+            "OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoicGV0Iiwic2NoZW1hIjp7InQiOiJyZWYi",
+            "LCJuYW1lIjoiUGV0In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidGh1bWJuYWlsIiwic2No",
+            "ZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJieXRlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi",
+            "c2NhbnMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciIsImZtdCI6ImJ5",
+            "dGUifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+            "OiJpc3N1ZWRBdCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1lIn0sInJlcXVp",
+            "cmVkIjpmYWxzZX0seyJuYW1lIjoiYmlvbWV0cmljQ2hpcCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwi",
+            "Zm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldFRyZWF0bWVudCI6eyJ0IjoidW5p",
+            "b24iLCJ2YXJpYW50cyI6W3sidCI6InJlZiIsIm5hbWUiOiJNZWRpY2F0aW9uIn0seyJ0IjoicmVm",
+            "IiwibmFtZSI6IlN1cmdlcnkifV19LCJQZXRXaXRoT3duZXIiOnsidCI6Im9iamVjdCIsInByb3Bz",
+            "IjpbeyJuYW1lIjoiaWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjow",
+            "LCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFtZSIsInNjaGVtYSI6",
+            "eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJjYXRlZ29yeSIsInNjaGVtYSI6",
+            "eyJ0IjoicmVmIiwibmFtZSI6IkNhdGVnb3J5In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi",
+            "cGhvdG9VcmxzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIifSwibWlu",
+            "SXRlbXMiOjAsIm1heEl0ZW1zIjozLCJ1bmlxdWUiOnRydWV9LCJyZXF1aXJlZCI6dHJ1ZX0seyJu",
+            "YW1lIjoidGFncyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFt",
+            "ZSI6IlRhZyJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi",
+            "bmFtZSI6InN0YXR1cyIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJhdmFpbGFibGUi",
+            "LCJwZW5kaW5nIiwic29sZCJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsb2NhdGlvbiIs",
+            "InNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoiYW55In0sIm1pbkl0ZW1zIjowLCJt",
+            "YXhJdGVtcyI6MH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaG9tZXBhZ2VVcmwiLCJzY2hl",
+            "bWEiOnsidCI6InN0ciIsImZtdCI6InVyaSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InRo",
+            "dW1ibmFpbFJlZiIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidXJpLXJlZmVyZW5jZSJ9LCJy",
+            "ZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImxpbmtUZW1wbGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+            "IiwiZm10IjoidXJpLXRlbXBsYXRlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoib3duZXJF",
+            "bWFpbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZW1haWwifSwicmVxdWlyZWQiOmZhbHNl",
+            "fSx7Im5hbWUiOiJ3ZWlnaHRLZyIsInNjaGVtYSI6eyJ0IjoibnVtIiwibWluIjowLCJtYXgiOjQw",
+            "MDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5pY2tuYW1lIiwic2NoZW1hIjp7InQiOiJz",
+            "dHIiLCJtaW5MZW4iOjIsIm1heExlbiI6OH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoib3du",
+            "ZXJOYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9XX0sIlBob3RvIjp7",
+            "InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJm",
+            "bXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt",
+            "ZSI6ImNhcHRpb24iLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt",
+            "ZSI6ImlzUHJpbWFyeSIsInNjaGVtYSI6eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi",
+            "bmFtZSI6InVybCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGhv",
+            "dG9NZXRhZGF0YSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjYXB0aW9uIiwic2No",
+            "ZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJpc1ByaW1hcnkiLCJz",
+            "Y2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0YWtlbkF0Iiwi",
+            "c2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNlfSx7",
+            "Im5hbWUiOiJsb2NhdGlvbiIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlBob3RvTWV0YWRh",
+            "dGFMb2NhdGlvbiJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBob3RvTWV0YWRhdGFMb2NhdGlvbiI6",
+            "eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJsYXQiLCJzY2hlbWEiOnsidCI6Im51bSIs",
+            "ImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h",
+            "bWUiOiJsbmciLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4",
+            "Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfV19LCJQcmlvcml0eSI6eyJ0IjoiZW51bSIsInZhbHVl",
+            "cyI6WzEsMiwzXX0sIlByb2plY3ROb3RGb3VuZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h",
+            "bWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4",
+            "IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hlbWEiOnsi",
+            "dCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlJhbmsiOnsidCI6ImVudW0iLCJ2YWx1ZXMi",
+            "OlsxLDIsM119LCJSZWFkaW5nIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxldmVs",
+            "Iiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiUmVhZGluZ0xldmVsIn0sInJlcXVpcmVkIjp0",
+            "cnVlfSx7Im5hbWUiOiJzaGFwZSIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlJlYWRpbmdT",
+            "aGFwZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImlubGluZUxldmVsIiwic2NoZW1hIjp7",
+            "InQiOiJyZWYiLCJuYW1lIjoiUmVhZGluZ0lubGluZUxldmVsIn0sInJlcXVpcmVkIjpmYWxzZX0s",
+            "eyJuYW1lIjoibm90aGluZyIsInNjaGVtYSI6eyJ0IjoibnVsbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9",
+            "XX0sIlJlYWRpbmdJbmxpbmVMZXZlbCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InN0",
+            "ciJ9LHsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH1dfSwiUmVh",
+            "ZGluZ0xldmVsIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0Ijoic3RyIn0seyJ0IjoiaW50",
+            "IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfV19LCJSZWFkaW5nU2hhcGUiOnsi",
+            "dCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIifSwi",
+            "bWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSx7InQiOiJtYXAiLCJ2YWx1ZXMiOnsidCI6InN0ciJ9",
+            "LCJtaW5Qcm9wcyI6MCwibWF4UHJvcHMiOjJ9XX0sIlJlamVjdGVkUmVxdWVzdCI6eyJ0Ijoib2Jq",
+            "ZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJp",
+            "bnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1l",
+            "c3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlJlcXVpcmVk",
+            "TnVsbGFibGUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibm90ZSIsInNjaGVtYSI6",
+            "eyJ0Ijoic3RyIiwibnVsbGFibGUiOnRydWV9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiUmVzZXJ2YXRp",
+            "b24iOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoicmVzZXJ2YXRpb25JZCIsInNjaGVt",
+            "YSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWly",
+            "ZWQiOnRydWV9LHsibmFtZSI6InF1YW50aXR5Iiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJp",
+            "bnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiUmVzZXJ2YXRp",
+            "b25SZWNlaXB0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InJlY2VpcHRDb2RlIiwi",
+            "c2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImV4cGlyZXNBdCIs",
+            "InNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVkIjp0cnVlfV19",
+            "LCJSZXNlcnZlU3RvY2tSZXNwb25zZSI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InJl",
+            "ZiIsIm5hbWUiOiJSZXNlcnZhdGlvbiJ9LHsidCI6InJlZiIsIm5hbWUiOiJSZXNlcnZhdGlvblJl",
+            "Y2VpcHQifV19LCJSZXN1bHQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoib2siLCJz",
+            "Y2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfV19LCJSb3N0ZXIiOnsidCI6Im9i",
+            "amVjdCIsInByb3BzIjpbeyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1",
+            "aXJlZCI6ZmFsc2V9XSwiZXh0cmEiOnsidCI6InJlZiIsIm5hbWUiOiJDYXRlZ29yeSJ9fSwiU2Vu",
+            "c29ycyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJzaXRlIiwic2NoZW1hIjp7InQi",
+            "OiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV0sImV4dHJhIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQz",
+            "MiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9fSwiU2VwYXJhdG9yIjp7InQiOiJlbnVtIiwidmFsdWVz",
+            "IjpbIiAiLCJAQCIsImEtYiIsImFfYiJdfSwiU2V0UGV0QXZhdGFyUmVxdWVzdCI6eyJ0Ijoib2Jq",
+            "ZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJkYXRhIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJi",
+            "eXRlIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJtaW1lVHlwZSIsInNjaGVtYSI6eyJ0Ijoi",
+            "c3RyIn0sInJlcXVpcmVkIjp0cnVlfV19LCJTZXRQZXRBdmF0YXJUaHVtYm5haWxSZXF1ZXN0Ijp7",
+            "InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LHsidCI6ImFy",
+            "cmF5IiwiaXRlbXMiOnsidCI6InN0ciIsImZtdCI6ImJ5dGUifSwibWluSXRlbXMiOjAsIm1heEl0",
+            "ZW1zIjozfV19LCJTaGFwZSI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InJlZiIsIm5h",
+            "bWUiOiJDaXJjbGUifSx7InQiOiJyZWYiLCJuYW1lIjoiU3F1YXJlIn1dfSwiU2hpcG1lbnQiOnsi",
+            "dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoia2luZCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0s",
+            "InJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJjdXN0b21zQ29kZSIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+            "In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicG9zdGNvZGUiLCJzY2hlbWEiOnsidCI6InN0",
+            "ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlNwYXJzZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7",
+            "Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJl",
+            "eHRyYSI6eyJ0Ijoic3RyIiwibnVsbGFibGUiOnRydWV9fSwiU3F1YXJlIjp7InQiOiJvYmplY3Qi",
+            "LCJwcm9wcyI6W3sibmFtZSI6InNoYXBlVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVl",
+            "cyI6WyJTcXVhcmUiXX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6",
+            "eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic2lkZSIsInNjaGVtYSI6eyJ0",
+            "IjoibnVtIiwiZm10IjoiZG91YmxlIiwibWluIjowLCJtYXgiOjQwMDB9LCJyZXF1aXJlZCI6dHJ1",
+            "ZX1dfSwiU3RhZ2UiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsicGF1c2VkIiwiYWN0aXZlIiwibGl2",
+            "ZSJdfSwiU3RhdGVDb25mbGljdCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb2Rl",
+            "Iiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9",
+            "LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9",
+            "LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlN0b2NrSXRlbSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7",
+            "Im5hbWUiOiJwcmlvcml0eSIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlByaW9yaXR5In0s",
+            "InJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJhdmFpbGFiaWxpdHkiLCJzY2hlbWEiOnsidCI6InJl",
+            "ZiIsIm5hbWUiOiJBdmFpbGFiaWxpdHkifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtYXRy",
+            "aXgiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsi",
+            "dCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sIm1pbkl0ZW1zIjow",
+            "LCJtYXhJdGVtcyI6M30sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxz",
+            "ZX1dfSwiU3RyaWN0VGFnIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2No",
+            "ZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1",
+            "aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJl",
+            "ZCI6ZmFsc2V9XX0sIlN1YnNjcmlwdGlvbiI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
+            "OiJ0aWVyIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiVGllciJ9LCJyZXF1aXJlZCI6ZmFs",
+            "c2V9LHsibmFtZSI6InJhbmsiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJSYW5rIn0sInJl",
+            "cXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJzdGFnZSIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6",
+            "IlN0YWdlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaW50ZXJ2YWwiLCJzY2hlbWEiOnsi",
+            "dCI6ImVudW0iLCJ2YWx1ZXMiOlsibW9udGgiLCJ5ZWFyIl19LCJyZXF1aXJlZCI6ZmFsc2V9XX0s",
+            "IlN1cmdlcnkiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoicHJvY2VkdXJlTmFtZSIs",
+            "InNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJkdXJhdGlvbk1p",
+            "bnV0ZXMiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEw",
+            "MDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibm90ZXMiLCJzY2hlbWEiOnsidCI6InN0",
+            "ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlN3YXRjaCI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJy",
+            "ZWQiLCJncmVlbiIsImJsdWUiXX0sIlRhZyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
+            "OiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAw",
+            "MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIi",
+            "fSwicmVxdWlyZWQiOmZhbHNlfV19LCJUaWVyIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInMiLCJt",
+            "IiwibCJdfSwiVHJlYXRtZW50UmVjb3JkIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0Ijoi",
+            "cmVmIiwibmFtZSI6IlN1cmdlcnkifSx7InQiOiJyZWYiLCJuYW1lIjoiTWVkaWNhdGlvbiJ9XX0s",
+            "IlRyZWVOb2RlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InZhbHVlIiwic2NoZW1h",
+            "Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImNoaWxkIiwic2NoZW1hIjp7",
+            "InQiOiJyZWYiLCJuYW1lIjoiVHJlZU5vZGUifSwicmVxdWlyZWQiOmZhbHNlfV19LCJUcnVjayI6",
+            "eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJ2ZWhpY2xlVHlwZSIsInNjaGVtYSI6eyJ0",
+            "IjoiZW51bSIsInZhbHVlcyI6WyJ0cnVjayJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InBs",
+            "YXRlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InBheWxv",
+            "YWRLZyIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAw",
+            "MDAwfSwicmVxdWlyZWQiOmZhbHNlfV19LCJVbmV4cGVjdGVkRmFpbHVyZSI6eyJ0Ijoib2JqZWN0",
+            "IiwicHJvcHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQz",
+            "MiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3Nh",
+            "Z2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlVwc3RyZWFtRmFp",
+            "bHVyZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQi",
+            "OiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFs",
+            "c2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFs",
+            "c2V9XX0sIlZlaGljbGUiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1l",
+            "IjoiQ2FyIn0seyJ0IjoicmVmIiwibmFtZSI6IlRydWNrIn1dfSwiV2V0Rm9vZCI6eyJ0Ijoib2Jq",
+            "ZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJmb29kVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZh",
+            "bHVlcyI6WyJ3ZXQiXX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJ2b2x1bWVNbCIsInNjaGVt",
+            "YSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWly",
+            "ZWQiOnRydWV9XX19",
+        ];
+
+        private readonly ObjectSerializer _serializer = new();
+
+        [Fact]
+        public void BhvSerialization850EveryModelRoundTripsRandomSchemaValidValuesThroughJson()
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(
+                Convert.FromBase64String(string.Concat(RoundTripSchemas))
+            );
+            var models = new List<(string Name, Func<string, object?> Decode)>
+            {
+                (
+                    "Account",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Account>(json)
+                ),
+                (
+                    "Allowance",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Allowance>(json)
+                ),
+                (
+                    "AllowanceTier",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.AllowanceTier>(json)
+                ),
+                (
+                    "ApiResponse",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.ApiResponse>(json)
+                ),
+                (
+                    "Audit",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Audit>(json)
+                ),
+                (
+                    "Availability",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.Availability>(json)
+                ),
+                (
+                    "BinaryVault",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.BinaryVault>(json)
+                ),
+                (
+                    "Blobs",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Blobs>(json)
+                ),
+                ("Car", json => _serializer.Deserialize<global::PetstoreClient.Models.Car>(json)),
+                (
+                    "Category",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Category>(json)
+                ),
+                (
+                    "Circle",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Circle>(json)
+                ),
+                (
+                    "Color",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Color>(json)
+                ),
+                (
+                    "Counters",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Counters>(json)
+                ),
+                (
+                    "Defaults",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Defaults>(json)
+                ),
+                (
+                    "Department",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Department>(json)
+                ),
+                (
+                    "DryFood",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.DryFood>(json)
+                ),
+                (
+                    "EdgeCases",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.EdgeCases>(json)
+                ),
+                (
+                    "Employee",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Employee>(json)
+                ),
+                (
+                    "Error",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Error>(json)
+                ),
+                (
+                    "Freeform",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Freeform>(json)
+                ),
+                (
+                    "Ledger",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Ledger>(json)
+                ),
+                (
+                    "Letter",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Letter>(json)
+                ),
+                (
+                    "Medication",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Medication>(json)
+                ),
+                (
+                    "MemberNotFound",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.MemberNotFound>(json)
+                ),
+                ("Memo", json => _serializer.Deserialize<global::PetstoreClient.Models.Memo>(json)),
+                (
+                    "Metadata",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Metadata>(json)
+                ),
+                (
+                    "Moments",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Moments>(json)
+                ),
+                (
+                    "NativeValues",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.NativeValues>(json)
+                ),
+                (
+                    "Order",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Order>(json)
+                ),
+                (
+                    "Packet",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Packet>(json)
+                ),
+                (
+                    "Parcel",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Parcel>(json)
+                ),
+                ("Pet", json => _serializer.Deserialize<global::PetstoreClient.Models.Pet>(json)),
+                (
+                    "PetAfterPage",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetAfterPage>(json)
+                ),
+                (
+                    "PetArchivePage",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetArchivePage>(json)
+                ),
+                (
+                    "PetCatalogPage",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetCatalogPage>(json)
+                ),
+                (
+                    "PetCriteria",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.PetCriteria>(json)
+                ),
+                (
+                    "PetEventPage",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetEventPage>(json)
+                ),
+                (
+                    "PetFood",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.PetFood>(json)
+                ),
+                (
+                    "PetMatchPage",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetMatchPage>(json)
+                ),
+                (
+                    "PetNextUrlPage",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetNextUrlPage>(json)
+                ),
+                (
+                    "PetNotePage",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.PetNotePage>(json)
+                ),
+                (
+                    "PetOffsetPage",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetOffsetPage>(json)
+                ),
+                (
+                    "PetPageNumberPage",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetPageNumberPage>(
+                            json
+                        )
+                ),
+                (
+                    "PetPassport",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.PetPassport>(json)
+                ),
+                (
+                    "PetTreatment",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetTreatment>(json)
+                ),
+                (
+                    "PetWithOwner",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PetWithOwner>(json)
+                ),
+                (
+                    "Photo",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Photo>(json)
+                ),
+                (
+                    "PhotoMetadata",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PhotoMetadata>(json)
+                ),
+                (
+                    "PhotoMetadataLocation",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.PhotoMetadataLocation>(
+                            json
+                        )
+                ),
+                (
+                    "Priority",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Priority>(json)
+                ),
+                (
+                    "ProjectNotFound",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.ProjectNotFound>(json)
+                ),
+                ("Rank", json => _serializer.Deserialize<global::PetstoreClient.Models.Rank>(json)),
+                (
+                    "Reading",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Reading>(json)
+                ),
+                (
+                    "ReadingInlineLevel",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.ReadingInlineLevel>(
+                            json
+                        )
+                ),
+                (
+                    "ReadingLevel",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.ReadingLevel>(json)
+                ),
+                (
+                    "ReadingShape",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.ReadingShape>(json)
+                ),
+                (
+                    "RejectedRequest",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.RejectedRequest>(json)
+                ),
+                (
+                    "RequiredNullable",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.RequiredNullable>(
+                            json
+                        )
+                ),
+                (
+                    "Reservation",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Reservation>(json)
+                ),
+                (
+                    "ReservationReceipt",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.ReservationReceipt>(
+                            json
+                        )
+                ),
+                (
+                    "ReserveStockResponse",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.ReserveStockResponse>(
+                            json
+                        )
+                ),
+                (
+                    "Result",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Result>(json)
+                ),
+                (
+                    "Roster",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Roster>(json)
+                ),
+                (
+                    "Sensors",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Sensors>(json)
+                ),
+                (
+                    "Separator",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Separator>(json)
+                ),
+                (
+                    "SetPetAvatarRequest",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.SetPetAvatarRequest>(
+                            json
+                        )
+                ),
+                (
+                    "SetPetAvatarThumbnailRequest",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.SetPetAvatarThumbnailRequest>(
+                            json
+                        )
+                ),
+                (
+                    "Shape",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Shape>(json)
+                ),
+                (
+                    "Shipment",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Shipment>(json)
+                ),
+                (
+                    "Sparse",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Sparse>(json)
+                ),
+                (
+                    "Square",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Square>(json)
+                ),
+                (
+                    "Stage",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Stage>(json)
+                ),
+                (
+                    "StateConflict",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.StateConflict>(json)
+                ),
+                (
+                    "StockItem",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.StockItem>(json)
+                ),
+                (
+                    "StrictTag",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.StrictTag>(json)
+                ),
+                (
+                    "Subscription",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.Subscription>(json)
+                ),
+                (
+                    "Surgery",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Surgery>(json)
+                ),
+                (
+                    "Swatch",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Swatch>(json)
+                ),
+                ("Tag", json => _serializer.Deserialize<global::PetstoreClient.Models.Tag>(json)),
+                ("Tier", json => _serializer.Deserialize<global::PetstoreClient.Models.Tier>(json)),
+                (
+                    "TreatmentRecord",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.TreatmentRecord>(json)
+                ),
+                (
+                    "TreeNode",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.TreeNode>(json)
+                ),
+                (
+                    "Truck",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Truck>(json)
+                ),
+                (
+                    "UnexpectedFailure",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.UnexpectedFailure>(
+                            json
+                        )
+                ),
+                (
+                    "UpstreamFailure",
+                    json =>
+                        _serializer.Deserialize<global::PetstoreClient.Models.UpstreamFailure>(json)
+                ),
+                (
+                    "Vehicle",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.Vehicle>(json)
+                ),
+                (
+                    "WetFood",
+                    json => _serializer.Deserialize<global::PetstoreClient.Models.WetFood>(json)
+                ),
+            };
+            foreach (var (name, decode) in models)
+            {
+                var faker = new Bogus.Faker { Random = new Bogus.Randomizer(RoundTripSeed) };
+                for (var i = 0; i < RoundTripCases; i++)
+                {
+                    var value = RoundTrip.Fake(
+                        faker,
+                        document.RootElement,
+                        document.RootElement.GetProperty(name),
+                        0
+                    );
+                    var json = value is null ? "null" : value.ToJsonString();
+                    var first = decode(json);
+                    var second = decode(_serializer.Serialize(first));
+                    Assert.True(Equals(first, second), name + " " + json);
+                }
+            }
+        }
+    }
+
+    /* Draws a JSON value for a round-trip schema from the faker. */
+    private static class RoundTrip
+    {
+        public static System.Text.Json.Nodes.JsonNode? Fake(
+            Bogus.Faker faker,
+            System.Text.Json.JsonElement schemas,
+            System.Text.Json.JsonElement schema,
+            int depth
+        )
+        {
+            if (
+                schema.TryGetProperty("nullable", out var nullable)
+                && nullable.GetBoolean()
+                && Between(faker, 0, 3) == 0
+            )
+            {
+                return null;
+            }
+            switch (schema.GetProperty("t").GetString())
+            {
+                case "ref":
+                    return Fake(
+                        faker,
+                        schemas,
+                        schemas.GetProperty(schema.GetProperty("name").GetString()!),
+                        depth
+                    );
+                case "null":
+                    return null;
+                case "bool":
+                    return System.Text.Json.Nodes.JsonValue.Create(faker.Random.Bool());
+                case "enum":
+                    return Literal(Pick(faker, schema.GetProperty("values")));
+                case "int":
+                    return System.Text.Json.Nodes.JsonValue.Create(FakeInteger(faker, schema));
+                case "num":
+                    return System.Text.Json.Nodes.JsonValue.Create(FakeNumber(faker, schema));
+                case "str":
+                    return System.Text.Json.Nodes.JsonValue.Create(FakeString(faker, schema));
+                case "array":
+                    return FakeArray(faker, schemas, schema, depth);
+                case "map":
+                    return FakeMap(faker, schemas, schema, depth);
+                case "union":
+                    return Fake(faker, schemas, Pick(faker, schema.GetProperty("variants")), depth);
+                case "object":
+                    return FakeObject(faker, schemas, schema, depth);
+                default:
+                    return System.Text.Json.Nodes.JsonValue.Create(faker.Lorem.Word());
+            }
+        }
+
+        private static long Between(Bogus.Faker faker, long low, long high) =>
+            faker.Random.Long(low, high);
+
+        private static long Number(System.Text.Json.JsonElement schema, string key) =>
+            schema.GetProperty(key).GetInt64();
+
+        private static System.Text.Json.JsonElement Pick(
+            Bogus.Faker faker,
+            System.Text.Json.JsonElement values
+        ) => values[(int)Between(faker, 0, values.GetArrayLength() - 1)];
+
+        private static System.Text.Json.Nodes.JsonNode? Literal(
+            System.Text.Json.JsonElement value
+        ) =>
+            value.ValueKind switch
+            {
+                System.Text.Json.JsonValueKind.Null => null,
+                System.Text.Json.JsonValueKind.Number => System.Text.Json.Nodes.JsonValue.Create(
+                    value.GetInt64()
+                ),
+                _ => System.Text.Json.Nodes.JsonValue.Create(value.GetString()),
+            };
+
+        private static long FakeInteger(Bogus.Faker faker, System.Text.Json.JsonElement schema)
+        {
+            var low = Number(schema, "min");
+            var high = Number(schema, "max");
+            if (schema.TryGetProperty("mult", out var mult))
+            {
+                var step = mult.GetInt64();
+                var first = (long)Math.Ceiling(low / (double)step);
+                var last = (long)Math.Floor(high / (double)step);
+                return Between(faker, first, last) * step;
+            }
+            return Between(faker, low, high);
+        }
+
+        private static double FakeNumber(Bogus.Faker faker, System.Text.Json.JsonElement schema)
+        {
+            var low = Number(schema, "min");
+            var high = Number(schema, "max");
+            var quarters = Between(faker, low, high);
+            if (quarters % 4 == 0)
+            {
+                quarters =
+                    quarters + 1 <= high ? quarters + 1
+                    : quarters - 1 >= low ? quarters - 1
+                    : quarters;
+            }
+            return quarters / 4.0;
+        }
+
+        private static string Pad(long value, int width) =>
+            value.ToString(CultureInfo.InvariantCulture).PadLeft(width, '0');
+
+        private static string Text(long value) => value.ToString(CultureInfo.InvariantCulture);
+
+        private static string FakeString(Bogus.Faker faker, System.Text.Json.JsonElement schema)
+        {
+            if (schema.TryGetProperty("choices", out var choices) && choices.GetArrayLength() > 0)
+            {
+                return Pick(faker, choices).GetString()!;
+            }
+            var date =
+                Pad(Between(faker, 2000, 2030), 4)
+                + "-"
+                + Pad(Between(faker, 1, 12), 2)
+                + "-"
+                + Pad(Between(faker, 1, 28), 2);
+            var time =
+                Pad(Between(faker, 0, 23), 2)
+                + ":"
+                + Pad(Between(faker, 0, 59), 2)
+                + ":"
+                + Pad(Between(faker, 0, 59), 2);
+            var word = faker.Lorem.Word();
+            var format = schema.TryGetProperty("fmt", out var fmt) ? fmt.GetString() : null;
+            switch (format)
+            {
+                case "date":
+                    return date;
+                case "date-time":
+                    return date + "T" + time + "." + Pad(Between(faker, 0, 999), 3) + "Z";
+                case "time":
+                    return time;
+                case "duration":
+                    return Text(Between(faker, 1, 86400)) + "s";
+                case "uuid":
+                    return FakeUuid(faker);
+                case "uri":
+                    return "https://example.com/" + word;
+                case "uri-reference":
+                    return "/" + word;
+                case "uri-template":
+                    return "https://example.com/" + word + "/{id}";
+                case "email":
+                    return word + "@example.com";
+                case "hostname":
+                    return word + ".example.com";
+                case "ipv4":
+                    return Text(Between(faker, 1, 254))
+                        + "."
+                        + Text(Between(faker, 0, 255))
+                        + "."
+                        + Text(Between(faker, 0, 255))
+                        + "."
+                        + Text(Between(faker, 1, 254));
+                case "ipv6":
+                    return "2001:db8::"
+                        + Between(faker, 1, 65535).ToString("x", CultureInfo.InvariantCulture);
+                case "byte":
+                    var bytes = new byte[Between(faker, 1, 12)];
+                    for (var i = 0; i < bytes.Length; i++)
+                    {
+                        bytes[i] = (byte)Between(faker, 0, 255);
+                    }
+                    return Convert.ToBase64String(bytes);
+                case "decimal":
+                    return Text(Between(faker, 0, 99999)) + "." + Pad(Between(faker, 0, 99), 2);
+                default:
+                    var minimum = schema.TryGetProperty("minLen", out var minLen)
+                        ? minLen.GetInt32()
+                        : 0;
+                    var text = word.PadRight(minimum, 'a');
+                    if (
+                        schema.TryGetProperty("maxLen", out var maxLen)
+                        && text.Length > maxLen.GetInt32()
+                    )
+                    {
+                        text = text[..maxLen.GetInt32()];
+                    }
+                    return text;
+            }
+        }
+
+        private static string FakeUuid(Bogus.Faker faker)
+        {
+            var uuid = new System.Text.StringBuilder();
+            for (var i = 0; i < 32; i++)
+            {
+                var digit =
+                    i == 12 ? 4
+                    : i == 16 ? Between(faker, 8, 11)
+                    : Between(faker, 0, 15);
+                uuid.Append(digit.ToString("x", CultureInfo.InvariantCulture));
+                if (i is 7 or 11 or 15 or 19)
+                {
+                    uuid.Append('-');
+                }
+            }
+            return uuid.ToString();
+        }
+
+        private static System.Text.Json.Nodes.JsonArray FakeArray(
+            Bogus.Faker faker,
+            System.Text.Json.JsonElement schemas,
+            System.Text.Json.JsonElement schema,
+            int depth
+        )
+        {
+            var low = Number(schema, "minItems");
+            var count = Between(faker, low, depth >= 3 ? low : Number(schema, "maxItems"));
+            var unique = schema.TryGetProperty("unique", out var flag) && flag.GetBoolean();
+            var items = new System.Text.Json.Nodes.JsonArray();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (var attempt = 0; items.Count < count && attempt < count * 10; attempt++)
+            {
+                var item = Fake(faker, schemas, schema.GetProperty("items"), depth + 1);
+                if (!unique || seen.Add(item is null ? "null" : item.ToJsonString()))
+                {
+                    items.Add(item);
+                }
+            }
+            return items;
+        }
+
+        private static System.Text.Json.Nodes.JsonObject FakeMap(
+            Bogus.Faker faker,
+            System.Text.Json.JsonElement schemas,
+            System.Text.Json.JsonElement schema,
+            int depth
+        )
+        {
+            var low = Number(schema, "minProps");
+            var count = Between(faker, low, depth >= 3 ? low : Number(schema, "maxProps"));
+            var entries = new System.Text.Json.Nodes.JsonObject();
+            for (var attempt = 0; entries.Count < count && attempt < count * 10; attempt++)
+            {
+                entries["s" + Text(Between(faker, 100, 999))] = Fake(
+                    faker,
+                    schemas,
+                    schema.GetProperty("values"),
+                    depth + 1
+                );
+            }
+            return entries;
+        }
+
+        private static System.Text.Json.Nodes.JsonObject FakeObject(
+            Bogus.Faker faker,
+            System.Text.Json.JsonElement schemas,
+            System.Text.Json.JsonElement schema,
+            int depth
+        )
+        {
+            var result = new System.Text.Json.Nodes.JsonObject();
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var prop in schema.GetProperty("props").EnumerateArray())
+            {
+                var name = prop.GetProperty("name").GetString()!;
+                names.Add(name);
+                if (prop.GetProperty("required").GetBoolean() || (depth < 3 && faker.Random.Bool()))
+                {
+                    result[name] = Fake(faker, schemas, prop.GetProperty("schema"), depth + 1);
+                }
+            }
+            if (schema.TryGetProperty("extra", out var extra) && depth < 3)
+            {
+                var count = Between(faker, 0, 2);
+                for (var i = 0; i < count; i++)
+                {
+                    var key = "s" + Text(Between(faker, 100, 999));
+                    if (!names.Contains(key))
+                    {
+                        result[key] = Fake(faker, schemas, extra, depth + 1);
+                    }
+                }
+            }
+            return result;
+        }
+    }
 }

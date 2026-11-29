@@ -573,6 +573,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void processOpts() {
+        final List<String> mappings = unsupportedMappings();
+        if (!mappings.isEmpty()) {
+            LOGGER.warn(UNSUPPORTED_MAPPINGS_WARNING, String.join(", ", mappings));
+        }
         super.processOpts();
         // The keyword warnings and the $defs hoist must see the document before the stock
         // 3.1 normaliser rebuilds array schemas (D184).
@@ -668,6 +672,48 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The one line logged when typeMappings or importMappings is set (D221). Neither option is
+     * supported: a type the caller substitutes cannot be tested by the generated suites or kept
+     * the same in all twelve SDKs.
+     */
+    static final String UNSUPPORTED_MAPPINGS_WARNING =
+            "typeMappings and importMappings are not supported and the generated SDK may not build"
+                    + " or round-trip with them (D221): {}";
+
+    /**
+     * Names the typeMappings and importMappings entries the caller set, as {@code typeMappings
+     * key=value} in key order: every entry of this generator's maps that a freshly constructed
+     * generator of the same class does not have. A generator that cannot be constructed again
+     * (no public no-argument constructor) reports nothing.
+     *
+     * @return the entries the caller set, empty when neither option is used
+     */
+    List<String> unsupportedMappings() {
+        final AbstractBetterCodegen defaults;
+        try {
+            defaults = getClass().getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return List.of();
+        }
+        final List<String> found = new ArrayList<>();
+        addChangedMappings("typeMappings", defaults.typeMapping(), typeMapping(), found);
+        addChangedMappings("importMappings", defaults.importMapping(), importMapping(), found);
+        return found;
+    }
+
+    private static void addChangedMappings(
+            final String option,
+            final Map<String, String> defaults,
+            final Map<String, String> actual,
+            final List<String> found) {
+        for (final Map.Entry<String, String> entry : new java.util.TreeMap<>(actual).entrySet()) {
+            if (!Objects.equals(defaults.get(entry.getKey()), entry.getValue())) {
+                found.add(option + " " + entry.getKey() + "=" + entry.getValue());
+            }
+        }
+    }
+
+    /**
      * Hands the templates the example operation: the first operation, in the order the
      * documents are generated, that needs no path, query, header, cookie or body parameter and
      * no security, is not a stream operation and is not deprecated (an example must not teach a deprecated call, and the
@@ -710,6 +756,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                 }
             }
+        }
+        final Object models = objs.get("models");
+        if (models instanceof List) {
+            objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
         }
         objs.put("hasExampleOperation", example != null);
         if (example != null) {

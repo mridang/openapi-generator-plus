@@ -4202,4 +4202,238 @@ class ObjectSerializerTest {
                 "1.500s",
                 ObjectSerializer.formatDuration(java.time.Duration.ofSeconds(1, 500_000_000)));
     }
+
+    /* D220: every model, filled with random schema-valid values from a seeded faker, encodes to
+     * JSON and decodes back to a value equal to the first decode. The schemas come from the
+     * generator as one base64 JSON document (RoundTripSchemas). */
+    private static final long ROUND_TRIP_SEED = 20261129L;
+
+    private static final int ROUND_TRIP_CASES = 5;
+
+    private static final String[] ROUND_TRIP_SCHEMAS = {
+{{#roundTripSchemaChunks}}
+        "{{{chunk}}}"{{^isLast}},{{/isLast}}
+{{/roundTripSchemaChunks}}
+    };
+
+    private static final List<Map.Entry<String, Class<?>>> ROUND_TRIP_MODELS = List.of(
+{{#roundTripModels}}
+            Map.entry("{{classname}}", {{modelPackage}}.{{classname}}.class){{^isLast}},{{/isLast}}
+{{/roundTripModels}}
+    );
+
+    @Test
+    @DisplayName("bhvSerialization850 every model round-trips random schema-valid values through JSON")
+    void bhvSerialization850EveryModelRoundTripsRandomSchemaValidValuesThroughJson() throws Exception {
+        RoundTrip roundTrip = new RoundTrip();
+        for (Map.Entry<String, Class<?>> model : ROUND_TRIP_MODELS) {
+            net.datafaker.Faker faker = new net.datafaker.Faker(new java.util.Random(ROUND_TRIP_SEED));
+            for (int i = 0; i < ROUND_TRIP_CASES; i++) {
+                String json = roundTrip.mapper.writeValueAsString(
+                        roundTrip.fake(faker, Map.<String, Object>of("t", "ref", "name", model.getKey()), 0));
+                Object first = serializer.deserialize(json, model.getValue());
+                Object second = serializer.deserialize(serializer.serialize(first), model.getValue());
+                assertEquals(first, second, model.getKey() + " " + json);
+            }
+        }
+    }
+
+    /** Draws a JSON value for a round-trip schema from the faker. */
+    @SuppressWarnings("unchecked")
+    private static final class RoundTrip {
+        final com.fasterxml.jackson.databind.ObjectMapper mapper =
+                new com.fasterxml.jackson.databind.ObjectMapper();
+        private final Map<String, Object> schemas;
+
+        RoundTrip() throws Exception {
+            byte[] document = java.util.Base64.getDecoder().decode(String.join("", ROUND_TRIP_SCHEMAS));
+            schemas = mapper.readValue(document, Map.class);
+        }
+
+        @javax.annotation.Nullable
+        Object fake(net.datafaker.Faker faker, Map<String, Object> schema, int depth) {
+            if (Boolean.TRUE.equals(schema.get("nullable")) && between(faker, 0, 3) == 0) {
+                return null;
+            }
+            switch (String.valueOf(schema.get("t"))) {
+                case "ref":
+                    return fake(faker, (Map<String, Object>) schemas.get(schema.get("name")), depth);
+                case "null":
+                    return null;
+                case "bool":
+                    return faker.bool().bool();
+                case "enum":
+                    return pick(faker, (List<Object>) schema.get("values"));
+                case "int":
+                    return fakeInteger(faker, schema);
+                case "num":
+                    return fakeNumber(faker, schema);
+                case "str":
+                    return fakeString(faker, schema);
+                case "array":
+                    return fakeArray(faker, schema, depth);
+                case "map":
+                    return fakeMap(faker, schema, depth);
+                case "union":
+                    return fake(faker, (Map<String, Object>) pick(faker, (List<Object>) schema.get("variants")), depth);
+                case "object":
+                    return fakeObject(faker, schema, depth);
+                default:
+                    return faker.lorem().word();
+            }
+        }
+
+        private static long between(net.datafaker.Faker faker, long low, long high) {
+            return faker.number().numberBetween(low, high + 1);
+        }
+
+        private static long number(Map<String, Object> schema, String key) {
+            return ((Number) schema.get(key)).longValue();
+        }
+
+        private static Object pick(net.datafaker.Faker faker, List<Object> values) {
+            return values.get((int) between(faker, 0, values.size() - 1));
+        }
+
+        private static long fakeInteger(net.datafaker.Faker faker, Map<String, Object> schema) {
+            long low = number(schema, "min");
+            long high = number(schema, "max");
+            if (schema.containsKey("mult")) {
+                long step = number(schema, "mult");
+                return between(faker, -Math.floorDiv(-low, step), Math.floorDiv(high, step)) * step;
+            }
+            return between(faker, low, high);
+        }
+
+        private static double fakeNumber(net.datafaker.Faker faker, Map<String, Object> schema) {
+            long low = number(schema, "min");
+            long high = number(schema, "max");
+            long quarters = between(faker, low, high);
+            if (quarters % 4 == 0) {
+                quarters = quarters + 1 <= high ? quarters + 1 : quarters - 1 >= low ? quarters - 1 : quarters;
+            }
+            return quarters / 4.0;
+        }
+
+        private static String pad(long value, int width) {
+            return String.format("%0" + width + "d", value);
+        }
+
+        private static String fakeString(net.datafaker.Faker faker, Map<String, Object> schema) {
+            List<Object> choices = (List<Object>) schema.get("choices");
+            if (choices != null && !choices.isEmpty()) {
+                return String.valueOf(pick(faker, choices));
+            }
+            String date = pad(between(faker, 2000, 2030), 4) + "-" + pad(between(faker, 1, 12), 2)
+                    + "-" + pad(between(faker, 1, 28), 2);
+            String time = pad(between(faker, 0, 23), 2) + ":" + pad(between(faker, 0, 59), 2)
+                    + ":" + pad(between(faker, 0, 59), 2);
+            String word = faker.lorem().word();
+            switch (String.valueOf(schema.get("fmt"))) {
+                case "date":
+                    return date;
+                case "date-time":
+                    return date + "T" + time + "." + pad(between(faker, 0, 999), 3) + "Z";
+                case "time":
+                    return time;
+                case "duration":
+                    return between(faker, 1, 86400) + "s";
+                case "uuid":
+                    StringBuilder uuid = new StringBuilder();
+                    for (int i = 0; i < 32; i++) {
+                        long digit = i == 12 ? 4 : i == 16 ? between(faker, 8, 11) : between(faker, 0, 15);
+                        uuid.append(Long.toHexString(digit));
+                        if (i == 7 || i == 11 || i == 15 || i == 19) {
+                            uuid.append('-');
+                        }
+                    }
+                    return uuid.toString();
+                case "uri":
+                    return "https://example.com/" + word;
+                case "uri-reference":
+                    return "/" + word;
+                case "uri-template":
+                    return "https://example.com/" + word + "/{id}";
+                case "email":
+                    return word + "@example.com";
+                case "hostname":
+                    return word + ".example.com";
+                case "ipv4":
+                    return between(faker, 1, 254) + "." + between(faker, 0, 255) + "."
+                            + between(faker, 0, 255) + "." + between(faker, 1, 254);
+                case "ipv6":
+                    return "2001:db8::" + Long.toHexString(between(faker, 1, 65535));
+                case "byte":
+                    byte[] bytes = new byte[(int) between(faker, 1, 12)];
+                    for (int i = 0; i < bytes.length; i++) {
+                        bytes[i] = (byte) between(faker, 0, 255);
+                    }
+                    return java.util.Base64.getEncoder().encodeToString(bytes);
+                case "decimal":
+                    return between(faker, 0, 99999) + "." + pad(between(faker, 0, 99), 2);
+                default:
+                    StringBuilder text = new StringBuilder(word);
+                    long minimum = schema.containsKey("minLen") ? number(schema, "minLen") : 0;
+                    while (text.length() < minimum) {
+                        text.append('a');
+                    }
+                    if (schema.containsKey("maxLen") && text.length() > number(schema, "maxLen")) {
+                        text.setLength((int) number(schema, "maxLen"));
+                    }
+                    return text.toString();
+            }
+        }
+
+        private List<Object> fakeArray(net.datafaker.Faker faker, Map<String, Object> schema, int depth) {
+            long low = number(schema, "minItems");
+            long count = between(faker, low, depth >= 3 ? low : number(schema, "maxItems"));
+            List<Object> items = new java.util.ArrayList<>();
+            Set<String> seen = new java.util.HashSet<>();
+            for (int attempt = 0; items.size() < count && attempt < count * 10; attempt++) {
+                Object item = fake(faker, (Map<String, Object>) schema.get("items"), depth + 1);
+                try {
+                    if (!Boolean.TRUE.equals(schema.get("unique")) || seen.add(mapper.writeValueAsString(item))) {
+                        items.add(item);
+                    }
+                } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+            return items;
+        }
+
+        private Map<String, Object> fakeMap(net.datafaker.Faker faker, Map<String, Object> schema, int depth) {
+            long low = number(schema, "minProps");
+            long count = between(faker, low, depth >= 3 ? low : number(schema, "maxProps"));
+            Map<String, Object> entries = new java.util.LinkedHashMap<>();
+            for (int attempt = 0; entries.size() < count && attempt < count * 10; attempt++) {
+                entries.put("s" + between(faker, 100, 999),
+                        fake(faker, (Map<String, Object>) schema.get("values"), depth + 1));
+            }
+            return entries;
+        }
+
+        private Map<String, Object> fakeObject(net.datafaker.Faker faker, Map<String, Object> schema, int depth) {
+            Map<String, Object> object = new java.util.LinkedHashMap<>();
+            Set<String> names = new java.util.HashSet<>();
+            for (Object entry : (List<Object>) schema.get("props")) {
+                Map<String, Object> prop = (Map<String, Object>) entry;
+                String name = String.valueOf(prop.get("name"));
+                names.add(name);
+                if (Boolean.TRUE.equals(prop.get("required")) || (depth < 3 && faker.bool().bool())) {
+                    object.put(name, fake(faker, (Map<String, Object>) prop.get("schema"), depth + 1));
+                }
+            }
+            if (schema.containsKey("extra") && depth < 3) {
+                long count = between(faker, 0, 2);
+                for (int i = 0; i < count; i++) {
+                    String key = "s" + between(faker, 100, 999);
+                    if (!names.contains(key)) {
+                        object.put(key, fake(faker, (Map<String, Object>) schema.get("extra"), depth + 1));
+                    }
+                }
+            }
+            return object;
+        }
+    }
 }

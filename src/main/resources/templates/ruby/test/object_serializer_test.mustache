@@ -3,6 +3,7 @@
 require 'test_helper'
 require 'base64'
 require 'bigdecimal'
+require 'faker'
 require 'ipaddr'
 require 'iso8601'
 require 'tod'
@@ -3076,4 +3077,181 @@ describe {{moduleName}}::ObjectSerializer, 'schema defaults, nullable values, du
     _(meta.additional_properties['note']).must_equal 'x'
   end
 
+end
+
+# D220: every model, filled with random schema-valid values from a seeded faker
+# (the faker gem), encodes to JSON and decodes back to a value equal to the
+# first decode. The schemas come from the generator as one base64 JSON document.
+ROUND_TRIP_SCHEMAS = <<~SCHEMAS
+{{#roundTripSchemaChunks}}
+  {{{chunk}}}
+{{/roundTripSchemaChunks}}
+SCHEMAS
+
+ROUND_TRIP_MODELS = %w[
+{{#roundTripModels}}
+  {{classname}}
+{{/roundTripModels}}
+].freeze
+
+# Draws a JSON value for a round-trip schema from the faker.
+module RoundTripFaker
+  module_function
+
+  def fake(schemas, schema, depth)
+    return nil if schema['nullable'] == true && between(0, 3).zero?
+
+    case schema['t']
+    when 'ref' then fake(schemas, schemas.fetch(schema['name']), depth)
+    when 'null' then nil
+    when 'bool' then Faker::Boolean.boolean
+    when 'enum' then pick(schema['values'])
+    when 'int' then fake_integer(schema)
+    when 'num' then fake_number(schema)
+    when 'str' then fake_string(schema)
+    when 'array' then fake_array(schemas, schema, depth)
+    when 'map' then fake_map(schemas, schema, depth)
+    when 'union' then fake(schemas, pick(schema['variants']), depth)
+    when 'object' then fake_object(schemas, schema, depth)
+    else Faker::Lorem.word
+    end
+  end
+
+  def between(low, high)
+    Faker::Number.between(from: low, to: high)
+  end
+
+  def pick(values)
+    values[between(0, values.size - 1)]
+  end
+
+  def pad(value, width)
+    value.to_s.rjust(width, '0')
+  end
+
+  def fake_integer(schema)
+    low = schema['min']
+    high = schema['max']
+    return between(low, high) unless schema.key?('mult')
+
+    step = schema['mult']
+    between(-(-low / step), high / step) * step
+  end
+
+  def fake_number(schema)
+    low = schema['min']
+    high = schema['max']
+    quarters = between(low, high)
+    if (quarters % 4).zero?
+      quarters = if quarters + 1 <= high
+                   quarters + 1
+                 elsif quarters - 1 >= low
+                   quarters - 1
+                 else
+                   quarters
+                 end
+    end
+    quarters / 4.0
+  end
+
+  def fake_uuid
+    (0...32).map do |index|
+      digit = case index
+              when 12 then 4
+              when 16 then between(8, 11)
+              else between(0, 15)
+              end
+      [7, 11, 15, 19].include?(index) ? "#{digit.to_s(16)}-" : digit.to_s(16)
+    end.join
+  end
+
+  def fake_string(schema)
+    choices = schema['choices']
+    return pick(choices).to_s if choices.is_a?(Array) && !choices.empty?
+
+    date = "#{pad(between(2000, 2030), 4)}-#{pad(between(1, 12), 2)}-#{pad(between(1, 28), 2)}"
+    time = "#{pad(between(0, 23), 2)}:#{pad(between(0, 59), 2)}:#{pad(between(0, 59), 2)}"
+    word = Faker::Lorem.word
+    case schema['fmt']
+    when 'date' then date
+    when 'date-time' then "#{date}T#{time}.#{pad(between(0, 999), 3)}Z"
+    when 'time' then time
+    when 'duration' then "#{between(1, 86_400)}s"
+    when 'uuid' then fake_uuid
+    when 'uri' then "https://example.com/#{word}"
+    when 'uri-reference' then "/#{word}"
+    when 'uri-template' then "https://example.com/#{word}/{id}"
+    when 'email' then "#{word}@example.com"
+    when 'hostname' then "#{word}.example.com"
+    when 'ipv4' then "#{between(1, 254)}.#{between(0, 255)}.#{between(0, 255)}.#{between(1, 254)}"
+    when 'ipv6' then "2001:db8::#{between(1, 65_535).to_s(16)}"
+    when 'byte' then Base64.strict_encode64(Array.new(between(1, 12)) { between(0, 255) }.pack('C*'))
+    when 'decimal' then "#{between(0, 99_999)}.#{pad(between(0, 99), 2)}"
+    else
+      text = word.ljust(schema.fetch('minLen', 0), 'a')
+      schema.key?('maxLen') ? text[0, schema['maxLen']] : text
+    end
+  end
+
+  def fake_array(schemas, schema, depth)
+    low = schema['minItems']
+    count = between(low, depth >= 3 ? low : schema['maxItems'])
+    items = []
+    seen = {}
+    attempt = 0
+    while items.size < count && attempt < count * 10
+      attempt += 1
+      item = fake(schemas, schema['items'], depth + 1)
+      key = JSON.generate(item)
+      next if schema['unique'] == true && seen.key?(key)
+
+      seen[key] = true
+      items << item
+    end
+    items
+  end
+
+  def fake_map(schemas, schema, depth)
+    low = schema['minProps']
+    count = between(low, depth >= 3 ? low : schema['maxProps'])
+    entries = {}
+    attempt = 0
+    while entries.size < count && attempt < count * 10
+      attempt += 1
+      entries["s#{between(100, 999)}"] = fake(schemas, schema['values'], depth + 1)
+    end
+    entries
+  end
+
+  def fake_object(schemas, schema, depth)
+    result = {}
+    names = schema['props'].map { |prop| prop['name'] }
+    schema['props'].each do |prop|
+      next unless prop['required'] == true || (depth < 3 && Faker::Boolean.boolean)
+
+      result[prop['name']] = fake(schemas, prop['schema'], depth + 1)
+    end
+    if schema.key?('extra') && depth < 3
+      between(0, 2).times do
+        key = "s#{between(100, 999)}"
+        result[key] = fake(schemas, schema['extra'], depth + 1) unless names.include?(key)
+      end
+    end
+    result
+  end
+end
+
+describe {{moduleName}}::ObjectSerializer, 'round trip of every model' do
+  it 'bhv_serialization_850 every model round-trips random schema-valid values through JSON' do
+    schemas = JSON.parse(ROUND_TRIP_SCHEMAS.unpack1('m').force_encoding(Encoding::UTF_8))
+    ROUND_TRIP_MODELS.each do |name|
+      Faker::Config.random = Random.new(20_261_129)
+      5.times do
+        json = JSON.generate(RoundTripFaker.fake(schemas, { 't' => 'ref', 'name' => name }, 0))
+        first = {{moduleName}}::ObjectSerializer.deserialize(json, name)
+        second = {{moduleName}}::ObjectSerializer.deserialize({{moduleName}}::ObjectSerializer.serialize(first), name)
+        assert_equal first, second, "#{name} #{json}"
+      end
+    end
+  end
 end

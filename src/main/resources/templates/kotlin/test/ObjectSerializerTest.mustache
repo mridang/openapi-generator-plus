@@ -14,6 +14,14 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import io.kotest.property.Arb
+import io.kotest.property.RandomSource
+import io.kotest.property.arbitrary.Codepoint
+import io.kotest.property.arbitrary.az
+import io.kotest.property.arbitrary.boolean
+import io.kotest.property.arbitrary.long
+import io.kotest.property.arbitrary.next
+import io.kotest.property.arbitrary.string
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -4102,6 +4110,26 @@ class ObjectSerializerTest {
     fun bhvMisc256FractionalSecondKeepsThreeDigits() {
         assertEquals("1.500s", serializer.stringify(java.time.Duration.ofMillis(1500)))
     }
+
+    @Test
+    @DisplayName("bhvSerialization850 every model round-trips random schema-valid values through JSON")
+    fun bhvSerialization850EveryModelRoundTripsRandomSchemaValidValuesThroughJson() {
+        val roundTrip = RoundTrip()
+        val models: List<Pair<String, (String) -> Any?>> = listOf(
+{{#roundTripModels}}
+            "{{classname}}" to { json: String -> serializer.deserialize<{{modelPackage}}.{{classname}}>(json) },
+{{/roundTripModels}}
+        )
+        for ((name, decode) in models) {
+            val random = RandomSource.seeded(ROUND_TRIP_SEED)
+            repeat(ROUND_TRIP_CASES) {
+                val json = roundTrip.mapper.writeValueAsString(roundTrip.fake(random, mapOf("t" to "ref", "name" to name), 0))
+                val first = decode(json)
+                val second = decode(serializer.serialize(first))
+                assertEquals(first, second, "$name $json")
+            }
+        }
+    }
 }
 
 // File-scoped fixture: a property whose wire name begins with a digit.
@@ -4116,4 +4144,177 @@ private data class DigitLeadingName(
 private enum class WireSeparatorEnum {
     @SerialName("@@")
     AT_AT,
+}
+
+// D220: every model, filled with random schema-valid values from a seeded faker
+// (kotest-property), encodes to JSON and decodes back to a value equal to the
+// first decode. The schemas come from the generator as one base64 JSON document.
+private const val ROUND_TRIP_SEED = 20261129L
+
+private const val ROUND_TRIP_CASES = 5
+
+private val ROUND_TRIP_SCHEMAS = listOf(
+{{#roundTripSchemaChunks}}
+    "{{{chunk}}}",
+{{/roundTripSchemaChunks}}
+)
+
+/** Draws a JSON value for a round-trip schema from the faker. */
+private class RoundTrip {
+    val mapper = com.fasterxml.jackson.databind.ObjectMapper()
+
+    private val schemas: Map<String, Any?> = mapper.readValue(
+        java.util.Base64.getDecoder().decode(ROUND_TRIP_SCHEMAS.joinToString("")),
+        Map::class.java,
+    ) as Map<String, Any?>
+
+    fun fake(random: RandomSource, schema: Map<String, Any?>, depth: Int): Any? {
+        if (schema["nullable"] == true && between(random, 0, 3) == 0L) {
+            return null
+        }
+        return when (schema["t"]) {
+            "ref" -> fake(random, schemas[schema["name"].toString()] as Map<String, Any?>, depth)
+            "null" -> null
+            "bool" -> Arb.boolean().next(random)
+            "enum" -> pick(random, schema["values"] as List<Any?>)
+            "int" -> fakeInteger(random, schema)
+            "num" -> fakeNumber(random, schema)
+            "str" -> fakeString(random, schema)
+            "array" -> fakeArray(random, schema, depth)
+            "map" -> fakeMap(random, schema, depth)
+            "union" -> fake(random, pick(random, schema["variants"] as List<Any?>) as Map<String, Any?>, depth)
+            "object" -> fakeObject(random, schema, depth)
+            else -> word(random)
+        }
+    }
+
+    private fun between(random: RandomSource, low: Long, high: Long): Long = Arb.long(low..high).next(random)
+
+    private fun word(random: RandomSource): String = Arb.string(3, 8, Codepoint.az()).next(random)
+
+    private fun number(schema: Map<String, Any?>, key: String): Long = (schema[key] as Number).toLong()
+
+    private fun pick(random: RandomSource, values: List<Any?>): Any? = values[between(random, 0, values.size - 1L).toInt()]
+
+    private fun fakeInteger(random: RandomSource, schema: Map<String, Any?>): Long {
+        val low = number(schema, "min")
+        val high = number(schema, "max")
+        if (schema.containsKey("mult")) {
+            val step = number(schema, "mult")
+            return between(random, -Math.floorDiv(-low, step), Math.floorDiv(high, step)) * step
+        }
+        return between(random, low, high)
+    }
+
+    private fun fakeNumber(random: RandomSource, schema: Map<String, Any?>): Double {
+        val low = number(schema, "min")
+        val high = number(schema, "max")
+        var quarters = between(random, low, high)
+        if (quarters % 4 == 0L) {
+            quarters = if (quarters + 1 <= high) quarters + 1 else if (quarters - 1 >= low) quarters - 1 else quarters
+        }
+        return quarters / 4.0
+    }
+
+    private fun pad(value: Long, width: Int): String = value.toString().padStart(width, '0')
+
+    private fun fakeString(random: RandomSource, schema: Map<String, Any?>): String {
+        val choices = schema["choices"] as List<Any?>?
+        if (!choices.isNullOrEmpty()) {
+            return pick(random, choices).toString()
+        }
+        val date = pad(between(random, 2000, 2030), 4) + "-" + pad(between(random, 1, 12), 2) +
+            "-" + pad(between(random, 1, 28), 2)
+        val time = pad(between(random, 0, 23), 2) + ":" + pad(between(random, 0, 59), 2) +
+            ":" + pad(between(random, 0, 59), 2)
+        val word = word(random)
+        return when (schema["fmt"]) {
+            "date" -> date
+            "date-time" -> date + "T" + time + "." + pad(between(random, 0, 999), 3) + "Z"
+            "time" -> time
+            "duration" -> between(random, 1, 86400).toString() + "s"
+            "uuid" -> buildString {
+                for (i in 0 until 32) {
+                    val digit = when (i) {
+                        12 -> 4L
+                        16 -> between(random, 8, 11)
+                        else -> between(random, 0, 15)
+                    }
+                    append(digit.toString(16))
+                    if (i == 7 || i == 11 || i == 15 || i == 19) {
+                        append('-')
+                    }
+                }
+            }
+            "uri" -> "https://example.com/$word"
+            "uri-reference" -> "/$word"
+            "uri-template" -> "https://example.com/$word/{id}"
+            "email" -> "$word@example.com"
+            "hostname" -> "$word.example.com"
+            "ipv4" -> listOf(between(random, 1, 254), between(random, 0, 255), between(random, 0, 255), between(random, 1, 254))
+                .joinToString(".")
+            "ipv6" -> "2001:db8::" + between(random, 1, 65535).toString(16)
+            "byte" -> java.util.Base64.getEncoder().encodeToString(
+                ByteArray(between(random, 1, 12).toInt()) { between(random, 0, 255).toByte() },
+            )
+            "decimal" -> between(random, 0, 99999).toString() + "." + pad(between(random, 0, 99), 2)
+            else -> {
+                var text = word.padEnd(if (schema.containsKey("minLen")) number(schema, "minLen").toInt() else 0, 'a')
+                if (schema.containsKey("maxLen") && text.length > number(schema, "maxLen")) {
+                    text = text.substring(0, number(schema, "maxLen").toInt())
+                }
+                text
+            }
+        }
+    }
+
+    private fun fakeArray(random: RandomSource, schema: Map<String, Any?>, depth: Int): List<Any?> {
+        val low = number(schema, "minItems")
+        val count = between(random, low, if (depth >= 3) low else number(schema, "maxItems"))
+        val items = mutableListOf<Any?>()
+        val seen = mutableSetOf<String>()
+        var attempt = 0L
+        while (items.size < count && attempt < count * 10) {
+            attempt++
+            val item = fake(random, schema["items"] as Map<String, Any?>, depth + 1)
+            if (schema["unique"] != true || seen.add(mapper.writeValueAsString(item))) {
+                items.add(item)
+            }
+        }
+        return items
+    }
+
+    private fun fakeMap(random: RandomSource, schema: Map<String, Any?>, depth: Int): Map<String, Any?> {
+        val low = number(schema, "minProps")
+        val count = between(random, low, if (depth >= 3) low else number(schema, "maxProps"))
+        val entries = linkedMapOf<String, Any?>()
+        var attempt = 0L
+        while (entries.size < count && attempt < count * 10) {
+            attempt++
+            entries["s" + between(random, 100, 999)] = fake(random, schema["values"] as Map<String, Any?>, depth + 1)
+        }
+        return entries
+    }
+
+    private fun fakeObject(random: RandomSource, schema: Map<String, Any?>, depth: Int): Map<String, Any?> {
+        val result = linkedMapOf<String, Any?>()
+        val names = mutableSetOf<String>()
+        for (entry in schema["props"] as List<Any?>) {
+            val prop = entry as Map<String, Any?>
+            val name = prop["name"].toString()
+            names.add(name)
+            if (prop["required"] == true || (depth < 3 && Arb.boolean().next(random))) {
+                result[name] = fake(random, prop["schema"] as Map<String, Any?>, depth + 1)
+            }
+        }
+        if (schema.containsKey("extra") && depth < 3) {
+            repeat(between(random, 0, 2).toInt()) {
+                val key = "s" + between(random, 100, 999)
+                if (key !in names) {
+                    result[key] = fake(random, schema["extra"] as Map<String, Any?>, depth + 1)
+                }
+            }
+        }
+        return result
+    }
 }

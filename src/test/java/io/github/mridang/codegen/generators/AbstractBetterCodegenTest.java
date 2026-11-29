@@ -1636,4 +1636,22 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("#/components/securitySchemes/Loop",
                         Objects.requireNonNull(schemes.get("Loop")).get$ref()));
     }
+
+    @Test
+    @DisplayName("typeMappings and importMappings set by the caller are named for the D221 warning")
+    void callerMappingsAreNamedForTheWarning() {
+        final List<Executable> checks = new ArrayList<>();
+        for (final String language : CODEGENS.keySet()) {
+            final AbstractBetterCodegen untouched = codegen(language);
+            final AbstractBetterCodegen mapped = codegen(language);
+            mapped.typeMapping().put("DateTime", "MyInstant");
+            mapped.importMapping().put("MyInstant", "com.example.MyInstant");
+            checks.add(() -> assertEquals(List.of(), untouched.unsupportedMappings(), language));
+            checks.add(() -> assertEquals(
+                    List.of("typeMappings DateTime=MyInstant", "importMappings MyInstant=com.example.MyInstant"),
+                    mapped.unsupportedMappings(),
+                    language));
+        }
+        assertAll(checks);
+    }
 }

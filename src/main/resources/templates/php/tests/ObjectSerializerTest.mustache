@@ -3539,3 +3539,280 @@ test('bhv misc 252 an enum wire value containing separators round trips unchange
     $wirePhase = json_decode(ObjectSerializer::serialize($model), true);
     expect($wirePhase['phase'])->toBe('on-hold');
 });
+
+/*
+ * D220: every model, filled with random schema-valid values from a seeded faker
+ * (fakerphp/faker), encodes to JSON and decodes back to a value equal to the
+ * first decode. The schemas come from the generator as one base64 JSON document.
+ */
+test('bhv serialization 850 every model round-trips random schema-valid values through JSON', function (): void {
+    $document = base64_decode(implode('', [
+{{#roundTripSchemaChunks}}
+        '{{{chunk}}}',
+{{/roundTripSchemaChunks}}
+    ]), true);
+    assert(is_string($document));
+    $schemas = roundTripSchema(json_decode($document, true, 512, JSON_THROW_ON_ERROR));
+    $models = [
+{{#roundTripModels}}
+        '{{classname}}' => \{{invokerPackage}}\Models\{{classname}}::class,
+{{/roundTripModels}}
+    ];
+    foreach ($models as $name => $class) {
+        $faker = \Faker\Factory::create();
+        $faker->seed(20261129);
+        for ($i = 0; $i < 5; $i++) {
+            $json = json_encode(roundTripFake($faker, $schemas, ['t' => 'ref', 'name' => $name], 0), JSON_THROW_ON_ERROR);
+            $first = ObjectSerializer::deserialize($json, $class);
+            $second = ObjectSerializer::deserialize(ObjectSerializer::serialize($first), $class);
+            expect(roundTripEquals($first, $second))->toBeTrue($name . ' ' . $json);
+        }
+    }
+});
+
+/**
+ * Draws a JSON value for a round-trip schema from the faker.
+ *
+ * @param array<string, mixed> $schemas
+ * @param array<string, mixed> $schema
+ */
+function roundTripFake(\Faker\Generator $faker, array $schemas, array $schema, int $depth): mixed
+{
+    if (($schema['nullable'] ?? false) === true && $faker->numberBetween(0, 3) === 0) {
+        return null;
+    }
+
+    return match ($schema['t'] ?? null) {
+        'ref' => roundTripFake($faker, $schemas, roundTripSchema($schemas[roundTripText($schema['name'] ?? null)] ?? null), $depth),
+        'null' => null,
+        'bool' => $faker->boolean(),
+        'enum' => roundTripPick($faker, roundTripList($schema['values'] ?? null)),
+        'int' => roundTripInteger($faker, $schema),
+        'num' => roundTripNumber($faker, $schema),
+        'str' => roundTripString($faker, $schema),
+        'array' => roundTripArray($faker, $schemas, $schema, $depth),
+        'map' => roundTripMap($faker, $schemas, $schema, $depth),
+        'union' => roundTripFake($faker, $schemas, roundTripSchema(roundTripPick($faker, roundTripList($schema['variants'] ?? null))), $depth),
+        'object' => roundTripObject($faker, $schemas, $schema, $depth),
+        default => $faker->word(),
+    };
+}
+
+function roundTripEquals(mixed $first, mixed $second): bool
+{
+    if (is_object($first) && method_exists($first, 'equals')) {
+        return $first->equals($second) === true;
+    }
+
+    return $first === $second;
+}
+
+/** @return array<string, mixed> */
+function roundTripSchema(mixed $value): array
+{
+    assert(is_array($value));
+    $schema = [];
+    foreach ($value as $key => $item) {
+        $schema[(string) $key] = $item;
+    }
+
+    return $schema;
+}
+
+/** @return list<mixed> */
+function roundTripList(mixed $value): array
+{
+    assert(is_array($value));
+
+    return array_values($value);
+}
+
+function roundTripText(mixed $value): string
+{
+    assert(is_string($value));
+
+    return $value;
+}
+
+/** @param array<string, mixed> $schema */
+function roundTripInt(array $schema, string $key): int
+{
+    $value = $schema[$key] ?? null;
+    assert(is_int($value));
+
+    return $value;
+}
+
+/** @param list<mixed> $values */
+function roundTripPick(\Faker\Generator $faker, array $values): mixed
+{
+    return $values[$faker->numberBetween(0, count($values) - 1)];
+}
+
+/** @param array<string, mixed> $schema */
+function roundTripInteger(\Faker\Generator $faker, array $schema): int
+{
+    $low = roundTripInt($schema, 'min');
+    $high = roundTripInt($schema, 'max');
+    if (isset($schema['mult'])) {
+        $step = roundTripInt($schema, 'mult');
+
+        return $faker->numberBetween((int) ceil($low / $step), (int) floor($high / $step)) * $step;
+    }
+
+    return $faker->numberBetween($low, $high);
+}
+
+/** @param array<string, mixed> $schema */
+function roundTripNumber(\Faker\Generator $faker, array $schema): float
+{
+    $low = roundTripInt($schema, 'min');
+    $high = roundTripInt($schema, 'max');
+    $quarters = $faker->numberBetween($low, $high);
+    if ($quarters % 4 === 0) {
+        $quarters = $quarters + 1 <= $high ? $quarters + 1 : ($quarters - 1 >= $low ? $quarters - 1 : $quarters);
+    }
+
+    return $quarters / 4.0;
+}
+
+function roundTripPad(int $value, int $width): string
+{
+    return str_pad((string) $value, $width, '0', STR_PAD_LEFT);
+}
+
+/** @param array<string, mixed> $schema */
+function roundTripString(\Faker\Generator $faker, array $schema): string
+{
+    $choices = $schema['choices'] ?? null;
+    if (is_array($choices) && $choices !== []) {
+        return roundTripText(roundTripPick($faker, array_values($choices)));
+    }
+    $date = roundTripPad($faker->numberBetween(2000, 2030), 4) . '-' . roundTripPad($faker->numberBetween(1, 12), 2)
+        . '-' . roundTripPad($faker->numberBetween(1, 28), 2);
+    $time = roundTripPad($faker->numberBetween(0, 23), 2) . ':' . roundTripPad($faker->numberBetween(0, 59), 2)
+        . ':' . roundTripPad($faker->numberBetween(0, 59), 2);
+    $word = $faker->word();
+
+    switch ($schema['fmt'] ?? null) {
+        case 'date':
+            return $date;
+        case 'date-time':
+            return $date . 'T' . $time . '.' . roundTripPad($faker->numberBetween(0, 999), 3) . 'Z';
+        case 'time':
+            return $time;
+        case 'duration':
+            return $faker->numberBetween(1, 86400) . 's';
+        case 'uuid':
+            $uuid = '';
+            for ($i = 0; $i < 32; $i++) {
+                $digit = $i === 12 ? 4 : ($i === 16 ? $faker->numberBetween(8, 11) : $faker->numberBetween(0, 15));
+                $uuid .= dechex($digit);
+                if (in_array($i, [7, 11, 15, 19], true)) {
+                    $uuid .= '-';
+                }
+            }
+
+            return $uuid;
+        case 'uri':
+            return 'https://example.com/' . $word;
+        case 'uri-reference':
+            return '/' . $word;
+        case 'uri-template':
+            return 'https://example.com/' . $word . '/{id}';
+        case 'email':
+            return $word . '@example.com';
+        case 'hostname':
+            return $word . '.example.com';
+        case 'ipv4':
+            return $faker->numberBetween(1, 254) . '.' . $faker->numberBetween(0, 255) . '.'
+                . $faker->numberBetween(0, 255) . '.' . $faker->numberBetween(1, 254);
+        case 'ipv6':
+            return '2001:db8::' . dechex($faker->numberBetween(1, 65535));
+        case 'byte':
+            $bytes = '';
+            $length = $faker->numberBetween(1, 12);
+            for ($i = 0; $i < $length; $i++) {
+                $bytes .= chr($faker->numberBetween(0, 255));
+            }
+
+            return base64_encode($bytes);
+        case 'decimal':
+            return $faker->numberBetween(0, 99999) . '.' . roundTripPad($faker->numberBetween(0, 99), 2);
+        default:
+            $text = str_pad($word, isset($schema['minLen']) ? roundTripInt($schema, 'minLen') : 0, 'a');
+            if (isset($schema['maxLen']) && strlen($text) > roundTripInt($schema, 'maxLen')) {
+                $text = substr($text, 0, roundTripInt($schema, 'maxLen'));
+            }
+
+            return $text;
+    }
+}
+
+/**
+ * @param array<string, mixed> $schemas
+ * @param array<string, mixed> $schema
+ * @return list<mixed>
+ */
+function roundTripArray(\Faker\Generator $faker, array $schemas, array $schema, int $depth): array
+{
+    $low = roundTripInt($schema, 'minItems');
+    $count = $faker->numberBetween($low, $depth >= 3 ? $low : roundTripInt($schema, 'maxItems'));
+    $items = [];
+    $seen = [];
+    for ($attempt = 0; count($items) < $count && $attempt < $count * 10; $attempt++) {
+        $item = roundTripFake($faker, $schemas, roundTripSchema($schema['items'] ?? null), $depth + 1);
+        $key = json_encode($item, JSON_THROW_ON_ERROR);
+        if (($schema['unique'] ?? false) !== true || !isset($seen[$key])) {
+            $seen[$key] = true;
+            $items[] = $item;
+        }
+    }
+
+    return $items;
+}
+
+/**
+ * @param array<string, mixed> $schemas
+ * @param array<string, mixed> $schema
+ */
+function roundTripMap(\Faker\Generator $faker, array $schemas, array $schema, int $depth): \stdClass
+{
+    $low = roundTripInt($schema, 'minProps');
+    $count = $faker->numberBetween($low, $depth >= 3 ? $low : roundTripInt($schema, 'maxProps'));
+    $entries = [];
+    for ($attempt = 0; count($entries) < $count && $attempt < $count * 10; $attempt++) {
+        $entries['s' . $faker->numberBetween(100, 999)] = roundTripFake($faker, $schemas, roundTripSchema($schema['values'] ?? null), $depth + 1);
+    }
+
+    return (object) $entries;
+}
+
+/**
+ * @param array<string, mixed> $schemas
+ * @param array<string, mixed> $schema
+ */
+function roundTripObject(\Faker\Generator $faker, array $schemas, array $schema, int $depth): \stdClass
+{
+    $result = [];
+    $names = [];
+    foreach (roundTripList($schema['props'] ?? null) as $entry) {
+        $prop = roundTripSchema($entry);
+        $name = roundTripText($prop['name'] ?? null);
+        $names[$name] = true;
+        if (($prop['required'] ?? false) === true || ($depth < 3 && $faker->boolean())) {
+            $result[$name] = roundTripFake($faker, $schemas, roundTripSchema($prop['schema'] ?? null), $depth + 1);
+        }
+    }
+    if (isset($schema['extra']) && $depth < 3) {
+        $count = $faker->numberBetween(0, 2);
+        for ($i = 0; $i < $count; $i++) {
+            $key = 's' . $faker->numberBetween(100, 999);
+            if (!isset($names[$key])) {
+                $result[$key] = roundTripFake($faker, $schemas, roundTripSchema($schema['extra']), $depth + 1);
+            }
+        }
+    }
+
+    return (object) $result;
+}

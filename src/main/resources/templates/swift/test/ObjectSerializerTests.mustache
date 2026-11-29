@@ -3428,4 +3428,278 @@ import Testing
         #expect(ObjectSerializer.stringify(decomposed) == decomposed)
         #expect(ObjectSerializer.stringify(decomposed).unicodeScalars.count == 2)
     }
+
+    /* D220: every model, filled with random schema-valid values from a seeded generator, encodes to
+     * JSON and decodes back to a value equal to the first decode. The schemas come from the
+     * generator as one base64 JSON document. */
+    @Test func testBhvSerialization850EveryModelRoundTripsRandomSchemaValidValuesThroughJson() throws {
+        let document = try #require(Data(base64Encoded: roundTripSchemas.joined()))
+        let schemas = try #require(try JSONSerialization.jsonObject(with: document) as? [String: Any])
+        let models: [(String, (Data) throws -> Bool)] = [
+{{#roundTripModels}}
+            ("{{classname}}", { try roundTripMatches($0, as: {{packageName}}.{{classname}}.self) }),
+{{/roundTripModels}}
+        ]
+        for (name, matches) in models {
+            let faker = RoundTripFaker(seed: roundTripSeed, schemas: schemas)
+            for _ in 0..<roundTripCases {
+                let json = try JSONSerialization.data(
+                    withJSONObject: faker.fake(["t": "ref", "name": name], depth: 0), options: [.fragmentsAllowed])
+                #expect(try matches(json), "\(name) \(String(decoding: json, as: UTF8.self))")
+            }
+        }
+    }
+}
+
+private let roundTripSeed: UInt64 = 20_261_129
+
+private let roundTripCases = 5
+
+private let roundTripSchemas = [
+{{#roundTripSchemaChunks}}
+    "{{{chunk}}}",
+{{/roundTripSchemaChunks}}
+]
+
+/* Decodes a model, encodes it and decodes it again, and compares the two decodes. */
+private func roundTripMatches<T: Codable & Equatable>(_ data: Data, as type: T.Type) throws -> Bool {
+    guard let first = try ObjectSerializer.deserialize(data, as: type) else {
+        return false
+    }
+    let second = try ObjectSerializer.deserialize(Data(try ObjectSerializer.serialize(first).utf8), as: type)
+    return first == second
+}
+
+/* SplitMix64: no maintained faker library exists for Swift, so the values come from this small
+ * seeded generator. */
+private struct RoundTripRandom: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        state = seed
+    }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var mixed = state
+        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
+        return mixed ^ (mixed >> 31)
+    }
+}
+
+/* Draws a JSON value for a round-trip schema from the seeded generator. */
+private final class RoundTripFaker {
+    private var random: RoundTripRandom
+    private let schemas: [String: Any]
+
+    init(seed: UInt64, schemas: [String: Any]) {
+        self.random = RoundTripRandom(seed: seed)
+        self.schemas = schemas
+    }
+
+    func fake(_ schema: [String: Any], depth: Int) -> Any {
+        if schema["nullable"] as? Bool == true && between(0, 3) == 0 {
+            return NSNull()
+        }
+        switch schema["t"] as? String {
+        case "ref":
+            return fake(schemas[schema["name"] as? String ?? ""] as? [String: Any] ?? [:], depth: depth)
+        case "null":
+            return NSNull()
+        case "bool":
+            return Bool.random(using: &random)
+        case "enum":
+            return pick(schema["values"] as? [Any] ?? [])
+        case "int":
+            return fakeInteger(schema)
+        case "num":
+            return fakeNumber(schema)
+        case "str":
+            return fakeString(schema)
+        case "array":
+            return fakeArray(schema, depth: depth)
+        case "map":
+            return fakeMap(schema, depth: depth)
+        case "union":
+            return fake(pick(schema["variants"] as? [Any] ?? []) as? [String: Any] ?? [:], depth: depth)
+        case "object":
+            return fakeObject(schema, depth: depth)
+        default:
+            return word()
+        }
+    }
+
+    private func between(_ low: Int, _ high: Int) -> Int {
+        Int.random(in: low...high, using: &random)
+    }
+
+    private func number(_ schema: [String: Any], _ key: String) -> Int {
+        (schema[key] as? NSNumber)?.intValue ?? 0
+    }
+
+    private func pick(_ values: [Any]) -> Any {
+        values[between(0, values.count - 1)]
+    }
+
+    private func word() -> String {
+        let letters = Array("abcdefghijklmnopqrstuvwxyz")
+        var text = ""
+        for _ in 0..<between(3, 8) {
+            text.append(letters[between(0, letters.count - 1)])
+        }
+        return text
+    }
+
+    private func pad(_ value: Int, _ width: Int) -> String {
+        let text = String(value)
+        return String(repeating: "0", count: max(0, width - text.count)) + text
+    }
+
+    private func fakeInteger(_ schema: [String: Any]) -> Int {
+        let low = number(schema, "min")
+        let high = number(schema, "max")
+        if schema["mult"] != nil {
+            let step = number(schema, "mult")
+            let first = Int((Double(low) / Double(step)).rounded(.up))
+            let last = Int((Double(high) / Double(step)).rounded(.down))
+            return between(first, last) * step
+        }
+        return between(low, high)
+    }
+
+    private func fakeNumber(_ schema: [String: Any]) -> Double {
+        let low = number(schema, "min")
+        let high = number(schema, "max")
+        var quarters = between(low, high)
+        if quarters % 4 == 0 {
+            if quarters + 1 <= high {
+                quarters += 1
+            } else if quarters - 1 >= low {
+                quarters -= 1
+            }
+        }
+        return Double(quarters) / 4
+    }
+
+    private func fakeUuid() -> String {
+        var uuid = ""
+        for index in 0..<32 {
+            let digit = index == 12 ? 4 : index == 16 ? between(8, 11) : between(0, 15)
+            uuid += String(digit, radix: 16)
+            if [7, 11, 15, 19].contains(index) {
+                uuid += "-"
+            }
+        }
+        return uuid
+    }
+
+    private func fakeBytes() -> String {
+        var bytes: [UInt8] = []
+        for _ in 0..<between(1, 12) {
+            bytes.append(UInt8(between(0, 255)))
+        }
+        return Data(bytes).base64EncodedString()
+    }
+
+    private func fakeString(_ schema: [String: Any]) -> String {
+        if let choices = schema["choices"] as? [Any], !choices.isEmpty {
+            return "\(pick(choices))"
+        }
+        let date = "\(pad(between(2000, 2030), 4))-\(pad(between(1, 12), 2))-\(pad(between(1, 28), 2))"
+        let time = "\(pad(between(0, 23), 2)):\(pad(between(0, 59), 2)):\(pad(between(0, 59), 2))"
+        let token = word()
+        switch schema["fmt"] as? String {
+        case "date":
+            return date
+        case "date-time":
+            return "\(date)T\(time).\(pad(between(0, 999), 3))Z"
+        case "time":
+            return time
+        case "duration":
+            return "\(between(1, 86_400))s"
+        case "uuid":
+            return fakeUuid()
+        case "uri":
+            return "https://example.com/\(token)"
+        case "uri-reference":
+            return "/\(token)"
+        case "uri-template":
+            return "https://example.com/\(token)/{id}"
+        case "email":
+            return "\(token)@example.com"
+        case "hostname":
+            return "\(token).example.com"
+        case "ipv4":
+            return "\(between(1, 254)).\(between(0, 255)).\(between(0, 255)).\(between(1, 254))"
+        case "ipv6":
+            return "2001:db8::" + String(between(1, 65_535), radix: 16)
+        case "byte":
+            return fakeBytes()
+        case "decimal":
+            return "\(between(0, 99_999)).\(pad(between(0, 99), 2))"
+        default:
+            var text = token
+            let minimum = schema["minLen"] == nil ? 0 : number(schema, "minLen")
+            while text.count < minimum {
+                text += "a"
+            }
+            if schema["maxLen"] != nil && text.count > number(schema, "maxLen") {
+                text = String(text.prefix(number(schema, "maxLen")))
+            }
+            return text
+        }
+    }
+
+    private func fakeArray(_ schema: [String: Any], depth: Int) -> [Any] {
+        let low = number(schema, "minItems")
+        let count = between(low, depth >= 3 ? low : number(schema, "maxItems"))
+        var items: [Any] = []
+        var seen = Set<String>()
+        var attempt = 0
+        while items.count < count && attempt < count * 10 {
+            attempt += 1
+            let item = fake(schema["items"] as? [String: Any] ?? [:], depth: depth + 1)
+            let key = String(describing: item)
+            if schema["unique"] as? Bool != true || seen.insert(key).inserted {
+                items.append(item)
+            }
+        }
+        return items
+    }
+
+    private func fakeMap(_ schema: [String: Any], depth: Int) -> [String: Any] {
+        let low = number(schema, "minProps")
+        let count = between(low, depth >= 3 ? low : number(schema, "maxProps"))
+        var entries: [String: Any] = [:]
+        var attempt = 0
+        while entries.count < count && attempt < count * 10 {
+            attempt += 1
+            entries["s\(between(100, 999))"] = fake(schema["values"] as? [String: Any] ?? [:], depth: depth + 1)
+        }
+        return entries
+    }
+
+    private func fakeObject(_ schema: [String: Any], depth: Int) -> [String: Any] {
+        var result: [String: Any] = [:]
+        var names = Set<String>()
+        for entry in schema["props"] as? [Any] ?? [] {
+            guard let prop = entry as? [String: Any], let name = prop["name"] as? String else {
+                continue
+            }
+            names.insert(name)
+            if prop["required"] as? Bool == true || (depth < 3 && Bool.random(using: &random)) {
+                result[name] = fake(prop["schema"] as? [String: Any] ?? [:], depth: depth + 1)
+            }
+        }
+        if let extra = schema["extra"] as? [String: Any], depth < 3 {
+            for _ in 0..<between(0, 2) {
+                let key = "s\(between(100, 999))"
+                if !names.contains(key) {
+                    result[key] = fake(extra, depth: depth + 1)
+                }
+            }
+        }
+        return result
+    }
 }

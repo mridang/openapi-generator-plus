@@ -59,6 +59,8 @@ dev = [
     "ruff>=0.15,<0.16",
     "types-python-dateutil>=2.8.0",
 {{#generateTests}}
+    # test/test_object_serializer.py draws the D220 round-trip values from it.
+    "faker>=30.0",
     "testcontainers>=4.0.0",
     # conftest.py imports docker itself to join the containers to one network.
     "docker>=7.0.0",
