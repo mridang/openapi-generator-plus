@@ -2630,11 +2630,12 @@ public final class DefaultApiClient implements ApiClient {
             }
             disposition = "\"" + safeName + "\"; " + buildFilenameDirective(fileName);
             contentType = mimeType;
-            try {
-                content = Files.readAllBytes(file.toPath());
-            } catch (IOException e) {
-                throw new IllegalArgumentException("Failed to read file: " + file, e);
+            /* A file is read from disk as the body is sent, never held whole in memory, and is
+             * opened again for every send. */
+            if (!Files.isReadable(file.toPath())) {
+                throw new IllegalArgumentException("Failed to read file: " + file);
             }
+            source = BodySource.ofFile(file.toPath());
         } else if (value instanceof byte[] bytes) {
             validateMultipartFilename(fieldName);
             disposition = "\"" + safeName + "\"; " + buildFilenameDirective(fieldName);

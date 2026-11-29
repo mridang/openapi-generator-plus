@@ -949,7 +949,7 @@ void main() {
       final api = _newPetApiForIntegration();
       final options = AddPetPhotosOptions(
         files: [
-          Uint8List.fromList([1, 2, 3])
+          BodySource.of(Uint8List.fromList([1, 2, 3]))
         ],
         metadata: PhotoMetadata(caption: 'test'),
       );

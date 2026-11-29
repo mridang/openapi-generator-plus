@@ -3394,8 +3394,9 @@ describe 'DefaultApiClientUnit' do
     _(delays).must_be_empty
   end
 
-  it 'bhv_retries_003 a multipart body is not retried' do
-    outcome, envs, delays = run_retry_probe(verb: :post, body: { 'field' => 'value' }) { [503, {}, 'busy'] }
+  it 'bhv_retries_003 a multipart body with a single use file part is not retried' do
+    body = { 'field' => 'value', 'file' => {{moduleName}}::BodySource.once(StringIO.new('file-bytes')) }
+    outcome, envs, delays = run_retry_probe(verb: :post, body: body) { [503, {}, 'busy'] }
 
     _(outcome.status_code).must_equal 503
     _(envs.length).must_equal 1

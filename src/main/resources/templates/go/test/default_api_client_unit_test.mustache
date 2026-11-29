@@ -3278,7 +3278,8 @@ func TestBhvRetries034_DefaultApiClientUnit_AStringBodyIsSentAgainUnchangedOnEve
 
 // A multipart body is a stream of file parts, so it is sent once and a 503 is
 // returned as it is.
-func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing.T) {
+// A multipart body with a single-use file part is sent once: the 503 is returned.
+func TestBhvRetries003_DefaultApiClientUnit_AMultipartBodyWithASingleUseFilePartIsNotRetried(t *testing.T) {
 	t.Parallel()
 	client := &retryScriptClient{maxRetries: 2, replies: []retryScriptReply{
 		{status: 503, retryAfter: "0"}, {status: 200},
@@ -3286,16 +3287,39 @@ func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing
 	params := retryScriptParams()
 	params.method = "POST"
 	params.contentType = "multipart/form-data"
-	params.body = map[string]any{"field": "value"}
-	params.order = []string{"field"}
+	params.body = map[string]any{"note": "x", "file": BodyFromReader(io.MultiReader(strings.NewReader("file-bytes")))}
+	params.order = []string{"note", "file"}
 
 	if err := retryScriptCall(client, nil, params); err == nil {
 		t.Fatal("expected the 503 to be returned, got nil")
 	}
 	if got := len(client.attempts); got != 1 {
-		t.Errorf("expected one attempt for a stream body, got %d", got)
+		t.Errorf("expected one attempt for a multipart body with a single-use file part, got %d", got)
 	}
+}
 
+// A multipart body whose file parts are all replayable is retried like any other body.
+func TestBhvRetries003_DefaultApiClientUnit_AMultipartBodyWhoseFilePartsAreReplayableIsRetried(t *testing.T) {
+	t.Parallel()
+	client := &retryScriptClient{maxRetries: 2, replies: []retryScriptReply{
+		{status: 503, retryAfter: "0"}, {status: 200},
+	}}
+	params := retryScriptParams()
+	params.method = "POST"
+	params.contentType = "multipart/form-data"
+	params.body = map[string]any{"note": "x", "file": BodyFromBytes([]byte("file-bytes"))}
+	params.order = []string{"note", "file"}
+
+	if err := retryScriptCall(client, nil, params); err != nil {
+		t.Fatalf("expected the retry to succeed, got %v", err)
+	}
+	if got := len(client.attempts); got != 2 {
+		t.Errorf("expected two attempts for a replayable multipart body, got %d", got)
+	}
+}
+
+func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing.T) {
+	t.Parallel()
 	once := &retryScriptClient{maxRetries: 2, replies: []retryScriptReply{
 		{status: 503, retryAfter: "0"},
 	}}

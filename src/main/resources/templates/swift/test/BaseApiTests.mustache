@@ -1743,7 +1743,7 @@ import Testing
         #expect(try ObjectSerializer.encodeDuration(.milliseconds(1100)) == "1.100s")
     }
 
-    @Test func testBhvRetries003AMultipartBodyIsNotRetried() throws {
+    @Test func testBhvOperations147MultipartPartsAreBuiltInDeclarationOrder() throws {
         var fields: OrderedParams<Any> = [:]
         let names = ["zulu", "alpha", "mike", "bravo", "yankee", "charlie", "x", "delta", "kilo"]
         for name in names {

@@ -1638,13 +1638,14 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final CodegenParameter p : params) {
             final boolean file = p.isFile || p.isBinary;
             final boolean arrayOfFiles = p.isArray && p.items != null && (p.items.isFile || p.items.isBinary);
-            if (file) {
+            /* A list of files is checked first: the generator may mark the list itself as a file. */
+            if (arrayOfFiles) {
+                p.dataType = "List<BodySource>";
+                p.datatypeWithEnum = "List<BodySource>";
+            } else if (file && !p.isArray) {
                 p.dataType = "BodySource";
                 p.baseType = "BodySource";
                 p.datatypeWithEnum = "BodySource";
-            } else if (arrayOfFiles) {
-                p.dataType = "List<BodySource>";
-                p.datatypeWithEnum = "List<BodySource>";
             }
         }
     }

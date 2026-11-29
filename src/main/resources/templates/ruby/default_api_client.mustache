@@ -194,7 +194,8 @@ module {{moduleName}}
     # with 25% jitter) or the +Retry-After+ header (seconds or an HTTP date,
     # at most 60 s). The {TransportOptions#timeout} budget covers the whole
     # call, retries included, so no retry starts once it is spent. A body that
-    # cannot be sent twice (a multipart form or a stream) is never retried.
+    # cannot be sent twice (a stream, or a multipart form with a single-use
+    # file part) is never retried.
     #
     # @param method [Symbol] HTTP method (:get, :post, :put, :delete, etc.)
     # @param url [String] fully qualified URL

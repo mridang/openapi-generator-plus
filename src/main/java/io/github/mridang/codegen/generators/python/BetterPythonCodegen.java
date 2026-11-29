@@ -572,17 +572,20 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     /**
-     * A multipart file part takes bytes or a {@code BodySource}: a source is read as the body is
-     * sent, so a large file is never held whole in memory. The annotation becomes
-     * {@code Union[bytes, BodySource]}, or {@code List[Union[bytes, BodySource]]} for an array.
+     * A multipart file part is a {@code BodySource}, the type a raw binary body takes: a source is
+     * read as the body is sent, so a large file is never held whole in memory, and bytes are wrapped
+     * with {@code BodySource.of}. The annotation becomes {@code BodySource}, or
+     * {@code List[BodySource]} for an array.
      */
     static void markMultipartFileParts(final CodegenOperation op) {
         if (!op.isMultipart || op.formParams == null) {
             return;
         }
         for (final CodegenParameter p : op.formParams) {
-            if (p.isBinary && p.dataType != null && !p.dataType.contains("BodySource")) {
-                p.dataType = p.dataType.replaceAll("\\bbytes\\b", "Union[bytes, BodySource]");
+            if ((p.isBinary || p.isFile || (p.items != null && (p.items.isBinary || p.items.isFile)))
+                    && p.dataType != null
+                    && !p.dataType.contains("BodySource")) {
+                p.dataType = p.dataType.replaceAll("\\bbytes\\b", "BodySource");
                 p.datatypeWithEnum = p.dataType;
             }
         }

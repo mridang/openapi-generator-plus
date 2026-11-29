@@ -2075,6 +2075,24 @@ final class PetApiTests {
         #expect(mockClient.lastBody == Data([4, 5, 6]))
     }
 
+    /* A multipart body with a single-use file part is never retried. */
+    @Test func testBhvRetries003AMultipartBodyWithASingleUseFilePartIsNotRetried() async throws {
+        let server = try scriptedServer { _ in (Data(), 503, ["Retry-After": "0"]) }
+        defer { server.stop() }
+        let transport = try TransportOptionsBuilder().maxRetries(2).build()
+        let api = PetApi(
+            apiClient: try DefaultApiClient(transportOptions: transport),
+            config: ConfigurationBuilder().baseURL(server.origin).build())
+        let error = await #expect(throws: ApiError.self) {
+            try await api.attachPetFiles(
+                petId: 1,
+                options: AttachPetFilesOptions(
+                    file: BodySource.once(InputStream(data: Data("file-bytes".utf8))), caption: "hello"))
+        }
+        #expect(error?.statusCode == 503)
+        #expect(server.requests.count == 1)
+    }
+
     /* A stream body is never retried. */
     @Test func testBhvRetries032AStreamBodyIsNeverRetried() async throws {
         let server = try scriptedServer { _ in (Data(), 503, ["Retry-After": "0"]) }

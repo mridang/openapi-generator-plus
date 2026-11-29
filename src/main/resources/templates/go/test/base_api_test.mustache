@@ -2270,7 +2270,7 @@ func TestBhvTransport069_BaseApi_CancellationAndContextValuesGivenToACallReachTh
 
 // Query pairs, form pairs and multipart parts go on the wire in the spec
 // declaration order, never in map iteration order.
-func TestBhvRetries003_BaseApi_AMultipartBodyIsNotRetried(t *testing.T) {
+func TestBhvOperations147_BaseApi_QueryFormAndMultipartPartsAreSentInDeclarationOrder(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := {{packageName}}.NewConfigurationBuilder().BaseURL("http://localhost").Build()

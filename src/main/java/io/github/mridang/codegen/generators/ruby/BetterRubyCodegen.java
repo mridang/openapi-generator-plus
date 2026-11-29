@@ -948,10 +948,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of a {@code File}. It runs before the shared pass, which copies the body
-     * type into the signature arguments. Multipart and every other body kind keep the type the
-     * spec maps.
+     * A multipart file part, and each element of a list of files, is a {@code BodySource}, the
+     * type a raw binary body takes, so a file is streamed and never read whole (D234).
      */
     static void markMultipartFileParts(final CodegenOperation op) {
         if (!op.isMultipart || op.formParams == null) {
@@ -962,6 +960,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 p.dataType = "BodySource";
                 p.baseType = "BodySource";
                 p.datatypeWithEnum = "BodySource";
+            } else if (p.isArray && p.items != null && (p.items.isFile || p.items.isBinary)) {
+                p.dataType = "Array<BodySource>";
+                p.baseType = "BodySource";
+                p.datatypeWithEnum = "Array<BodySource>";
             }
         }
     }
@@ -2043,6 +2045,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * included, not just a File.
      */
     private String optionRbsType(CodegenParameter p) {
+        if (p.dataType != null && p.dataType.contains("BodySource")) {
+            /* A multipart file part (D234) is the SDK's BodySource, not a model. */
+            return toRbsType(p.dataType).replaceAll("\\bBodySource\\b", qualifySingleType("BodySource"));
+        }
         final String rbsType = qualifyRbsModelType(toRbsType(p.dataType), p);
         final boolean upload = p.isFile || p.isBinary
                 || (p.items != null && (p.items.isFile || p.items.isBinary));

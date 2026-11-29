@@ -2919,7 +2919,7 @@ void main() {
           1,
           AddPetPhotosOptions(
             files: [
-              Uint8List.fromList([1, 2, 3])
+              BodySource.of(Uint8List.fromList([1, 2, 3]))
             ],
             metadata: PhotoMetadata(
               isPrimary: true,
