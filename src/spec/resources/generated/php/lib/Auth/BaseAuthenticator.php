@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth;
 
+use PetstoreClient\CancellationToken;
+
 /**
  * Abstract base class providing default implementations for optional
  * Authenticator methods. Concrete authenticators should extend this class.
@@ -92,7 +94,7 @@ abstract class BaseAuthenticator implements Authenticator
 
     abstract public function getHost(): string;
 
-    abstract public function getAuthHeaders(): array;
+    abstract public function getAuthHeaders(?CancellationToken $cancellationToken = null): array;
 
     /**
      * @return array<string, string>

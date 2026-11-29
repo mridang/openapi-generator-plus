@@ -38,6 +38,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @param GetFallbackOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\UnexpectedFailureException on HTTP default with a {@see \PetstoreClient\Models\UnexpectedFailure} body
      */
     public function getFallback(string $fallbackId, ?GetFallbackOptions $options = null): \PetstoreClient\Models\Result
@@ -66,6 +67,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\UnexpectedFailureException on HTTP default with a {@see \PetstoreClient\Models\UnexpectedFailure} body
      */
     public function getFallbackWithHttpInfo(string $fallbackId, ?GetFallbackOptions $options = null): ApiResult
@@ -129,6 +131,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             ],
             operationId: 'getFallback',
             urlTemplate: '/fallbacks/{fallbackId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -138,6 +141,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @param GetMemberOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\MemberNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\MemberNotFound} body
      */
     public function getMember(string $memberId, ?GetMemberOptions $options = null): \PetstoreClient\Models\Result
@@ -166,6 +170,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\MemberNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\MemberNotFound} body
      */
     public function getMemberWithHttpInfo(string $memberId, ?GetMemberOptions $options = null): ApiResult
@@ -229,6 +234,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             ],
             operationId: 'getMember',
             urlTemplate: '/members/{memberId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -238,6 +244,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @param GetProjectOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\ProjectNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\ProjectNotFound} body
      */
     public function getProject(string $projectId, ?GetProjectOptions $options = null): \PetstoreClient\Models\Result
@@ -266,6 +273,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\ProjectNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\ProjectNotFound} body
      */
     public function getProjectWithHttpInfo(string $projectId, ?GetProjectOptions $options = null): ApiResult
@@ -329,6 +337,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             ],
             operationId: 'getProject',
             urlTemplate: '/projects/{projectId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -338,6 +347,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @param GetRangeOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\RejectedRequestException on HTTP 4XX with a {@see \PetstoreClient\Models\RejectedRequest} body
      */
     public function getRange(string $rangeId, ?GetRangeOptions $options = null): \PetstoreClient\Models\Result
@@ -366,6 +376,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\RejectedRequestException on HTTP 4XX with a {@see \PetstoreClient\Models\RejectedRequest} body
      */
     public function getRangeWithHttpInfo(string $rangeId, ?GetRangeOptions $options = null): ApiResult
@@ -429,6 +440,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             ],
             operationId: 'getRange',
             urlTemplate: '/ranges/{rangeId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -438,6 +450,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @param GetUpstreamOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\UpstreamFailureException on HTTP 5XX with a {@see \PetstoreClient\Models\UpstreamFailure} body
      */
     public function getUpstream(string $upstreamId, ?GetUpstreamOptions $options = null): \PetstoreClient\Models\Result
@@ -466,6 +479,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\UpstreamFailureException on HTTP 5XX with a {@see \PetstoreClient\Models\UpstreamFailure} body
      */
     public function getUpstreamWithHttpInfo(string $upstreamId, ?GetUpstreamOptions $options = null): ApiResult
@@ -529,6 +543,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             ],
             operationId: 'getUpstream',
             urlTemplate: '/upstreams/{upstreamId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -538,6 +553,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @param TakeLockOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\StateConflictException on HTTP 409 with a {@see \PetstoreClient\Models\StateConflict} body
      * @throws \PetstoreClient\Errors\StateConflictException on HTTP 423 with a {@see \PetstoreClient\Models\StateConflict} body
      */
@@ -567,6 +583,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @return ApiResult<\PetstoreClient\Models\Result>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\StateConflictException on HTTP 409 with a {@see \PetstoreClient\Models\StateConflict} body
      * @throws \PetstoreClient\Errors\StateConflictException on HTTP 423 with a {@see \PetstoreClient\Models\StateConflict} body
      */
@@ -632,6 +649,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
             ],
             operationId: 'takeLock',
             urlTemplate: '/locks/{lockId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }

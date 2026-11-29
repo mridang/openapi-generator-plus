@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth;
 
+use PetstoreClient\CancellationToken;
+
 /**
  * Authenticator for HTTP Bearer token authentication.
  */
@@ -90,7 +92,7 @@ class BearerAuthenticator extends BaseAuthenticator
     }
 
     /** @return array<string, string> */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         /* Dedupe "Bearer " prefix (case-insensitive ASCII): tokens read
          * from env files are commonly stored already-prefixed; emitting

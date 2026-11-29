@@ -516,17 +516,19 @@ describe Petstore::Client::DefaultApiClient do
       assert_cancelled_before_sending
     end
 
-    it 'bhv_transport_083 a cancellation raised into the thread of an in-flight call aborts the request and surfaces unchanged' do
+    it 'bhv_transport_083 cancelling the client-level cancellation token aborts a request already in flight' do
       server, accepted, thread, url = hanging_server
-      cancelled = Class.new(StandardError)
-      client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.timeout(30_000).build)
+      token = Petstore::Client::CancellationToken.new
+      options = Petstore::Client::TransportOptions.builder.timeout(30_000).cancellation_token(token).build
+      client = Petstore::Client::DefaultApiClient.new(options)
       worker = Thread.new { client.send_request(:GET, url, {}, nil) }
       worker.report_on_exception = false
       conn = accepted.pop
-      worker.raise(cancelled.new('stop'))
+      token.cancel
 
-      error = assert_raises(cancelled) { worker.join(10) }
-      _(error.message).must_equal 'stop'
+      error = assert_raises(Petstore::Client::Errors::CancelledError) { worker.join(10) }
+      _(error.message).must_equal 'The call was cancelled'
+      _(error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutError
       _(peer_closed?(conn)).must_equal true
     ensure
       server&.close

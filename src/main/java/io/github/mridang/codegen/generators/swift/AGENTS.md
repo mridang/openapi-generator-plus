@@ -39,7 +39,7 @@ Generates a Swift package (`swift-plus`, class `BetterSwiftCodegen`): `Sources/<
 | Initialisms | `URL`, `ID`, `HTTP` upper case | Swift API Design Guidelines |
 | Union accessor | `actualInstance` plus the generic `actualInstance(as:)` overload | the type witness is a metatype |
 | Async | `async throws` folds sync and async into one method | keyword-coloured async |
-| Cancellation | native `Task` cancellation; a cancelled request throws `CancellationError`, never a timeout error | S7, no new parameter |
+| Cancellation | native `Task` cancellation plus a client-level `TransportOptions` `cancellationToken(_:)`; a cancelled request throws `CancellationError`, never a timeout error | S7, D202 |
 | `format: duration` (`retryAfter`) | standard library `Duration`, wire form `"3600s"` via the `ISO8601Duration` helpers; `stringify` and the form and multipart encoders treat it as a scalar | D145: the native type, exact to the nanosecond |
 | `format: decimal` (D135, D204) | `ExactDecimal` (`exact_decimal.mustache`): a Foundation `Decimal` plus the decimal places it was written with, read from the JSON number text through `ObjectSerializer.numberSourceText(at:)` and written back with the same digits through the task-local `decimalMark` | Foundation `Decimal` drops trailing zeros and `JSONDecoder` never exposes the number text, so the SDK reads it from its own view of the document; a bare `type: number` stays `Double` |
 | `format: date`, `time`, `uri` | `String` | Foundation has no civil date or time type |
@@ -80,8 +80,9 @@ Test: `ClientTests`, `BaseApiTests`, `ApiErrorTests`, `ValueSerializerTests`, `D
 
 ### Cancellation (S7, 2026-11-16)
 Rule: no cancellation parameter; cancelling the calling `Task` aborts the request and surfaces `CancellationError`, which the SDK never rewraps.
+Rule (D202, 2026-11-29): `TransportOptionsBuilder.cancellationToken(_:)` takes an SDK-owned `CancellationToken` (`cancellation_token.mustache`, a `final class`, public `cancel()` and `isCancelled` only; the internal `onCancel(_:)` runs listeners in the order added and returns a remover), stored on `TransportOptions.cancellationToken`. `DefaultApiClient.cancellable` wraps `sendRequest` (the full overload every other one calls, token requests included) and `openStreaming`: a token already cancelled, or a cancelled calling task, throws `CancellationError` before anything is sent; otherwise the call runs in an unstructured child `Task` (it inherits the caller's task-local values) that both the token and `withTaskCancellationHandler` cancel, and any failure once the token is cancelled is raised as `CancellationError`. A stream registers its own token listener that aborts the transfer with `CancellationError` for its whole life, removed when the stream ends. The standard library's `CancellationError` carries no message, so Swift cannot carry `The call was cancelled`.
 Why: `Task` cancellation is the native handle in Swift.
-Where: `default_api_client.mustache` (`classify` and the `CancellationError` rethrow).
+Where: `default_api_client.mustache` (`classify`, the `CancellationError` rethrow and `cancellable`), `cancellation_token.mustache`, `transport_options.mustache`, `stream_transfer.mustache`.
 Test: `DefaultApiClientUnitTests` template.
 
 ### Required plus nullable (S5, D66, 2026-11-16)

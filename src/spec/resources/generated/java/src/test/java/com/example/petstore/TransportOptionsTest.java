@@ -30,6 +30,15 @@ class TransportOptionsTest {
 
   @Test
   @DisplayName(
+      "bhvMisc135 a client-level cancellation token given to the builder is stored on the options")
+  void bhvMisc135TheBuilderStoresTheClientLevelCancellationToken() {
+    CancellationToken token = new CancellationToken();
+    assertSame(
+        token, TransportOptions.builder().cancellationToken(token).build().getCancellationToken());
+  }
+
+  @Test
+  @DisplayName(
       "bhvLifecycle024 a caller-supplied HttpClient conflicts with proxy, CA certificate and"
           + " verifySsl(false)")
   void bhvLifecycle024SuppliedHttpClientConflictsWithSdkProxyAndTlsSettings() {

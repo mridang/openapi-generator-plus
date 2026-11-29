@@ -8,6 +8,7 @@
 import 'dart:convert';
 
 import '../../api_client.dart';
+import '../../cancellation_token.dart';
 import '../../environment.dart';
 import '../../value_serializer.dart';
 import '../base_authenticator.dart';
@@ -109,7 +110,9 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
 
   /// Asynchronously retrieves auth headers with a valid access token.
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
     final extraHeaders = <String, String>{};
     if (_clientAuthMethod == ClientAuthMethod.basic) {
       /* RFC 6749 §2.3.1: application/x-www-form-urlencode the client_id and
@@ -153,6 +156,7 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
       params,
       extraHeaders,
       _refreshUrl,
+      cancellationToken,
     );
     return {'Authorization': 'Bearer $token'};
   }

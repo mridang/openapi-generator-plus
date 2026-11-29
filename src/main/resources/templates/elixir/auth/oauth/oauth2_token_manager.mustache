@@ -147,6 +147,11 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
   option (default `token_url`). If it fails, `params` is POSTed to `token_url`,
   re-running the original grant. A `params` that is already a refresh grant is
   POSTed exactly once.
+
+  The `:cancellation_token` option is the caller's `#{inspect({{moduleName}}.CancellationToken)}`:
+  cancelling it stops the token request in flight and raises
+  `#{inspect({{moduleName}}.Errors.CancelledError)}` here at once. A cancelled
+  refresh is raised as it is and never falls back to the original grant.
   """
   @spec get_access_token(
           pid(),
@@ -157,6 +162,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
         ) :: String.t()
   def get_access_token(manager, token_url, params, extra_headers \\ %{}, opts \\ []) do
     refresh_url = Keyword.get(opts, :refresh_url, token_url)
+    request_opts = Enum.reject([cancellation_token: Keyword.get(opts, :cancellation_token)], fn {_key, value} -> is_nil(value) end)
 
     result =
       Agent.get_and_update(
@@ -175,15 +181,20 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
                 |> maybe_put(params, "client_id")
                 |> maybe_put(params, "client_secret")
 
-              case try_fetch_token(state, refresh_url, refresh_params, extra_headers) do
+              case try_fetch_token(state, refresh_url, refresh_params, {extra_headers, request_opts}) do
                 {:ok, new_state} ->
                   {{:ok, new_state.access_token}, new_state}
+
+                {:cancelled, exception, stacktrace} ->
+                  # A cancelled refresh is the caller's cancellation, not a
+                  # failed refresh: it is raised as it is, with no fallback.
+                  {{:raise, exception, stacktrace}, state}
 
                 :error ->
                   # Refresh failed (e.g. refresh token revoked or expired).
                   # Fall back to re-running the original grant.
                   try do
-                    new_state = fetch_token(state, token_url, params, extra_headers)
+                    new_state = fetch_token(state, token_url, params, {extra_headers, request_opts})
                     {{:ok, new_state.access_token}, new_state}
                   rescue
                     e -> {{:raise, e, __STACKTRACE__}, state}
@@ -192,7 +203,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
 
             true ->
               try do
-                new_state = fetch_token(state, token_url, params, extra_headers)
+                new_state = fetch_token(state, token_url, params, {extra_headers, request_opts})
                 {{:ok, new_state.access_token}, new_state}
               rescue
                 e -> {{:raise, e, __STACKTRACE__}, state}
@@ -241,7 +252,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
           cleared = %{state | access_token: nil, refresh_token: nil, token_expiry: nil}
 
           try do
-            fetched = fetch_token(cleared, token_url, params, extra_headers)
+            fetched = fetch_token(cleared, token_url, params, {extra_headers, []})
             if id_token_check, do: id_token_check.(fetched.id_token)
             new_state = %{fetched | token_exchanged: true}
             {{:ok, new_state.access_token}, new_state}
@@ -269,9 +280,10 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
     end
   end
 
-  defp try_fetch_token(state, token_url, params, extra_headers) do
-    {:ok, fetch_token(state, token_url, params, extra_headers)}
+  defp try_fetch_token(state, token_url, params, request) do
+    {:ok, fetch_token(state, token_url, params, request)}
   rescue
+    e in [{{moduleName}}.Errors.CancelledError] -> {:cancelled, e, __STACKTRACE__}
     _ -> :error
   end
 
@@ -305,7 +317,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
   @spec post_form(pid(), String.t(), %{optional(String.t()) => String.t()}) :: String.t()
   def post_form(manager, url, params) do
     client = Agent.get(manager, & &1.api_client)
-    send_form(client, url, params, %{}).body || ""
+    send_form(client, url, params, {%{}, []}).body || ""
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
       raise {{moduleName}}.Errors.OAuth2TokenError,
@@ -321,12 +333,14 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
     value |> parse_expires_in() |> max(0) |> min(@max_expires_in_seconds)
   end
 
-  defp fetch_token(state, token_url, params, extra_headers) do
-    response = send_form(state.api_client, token_url, params, extra_headers)
+  defp fetch_token(state, token_url, params, request) do
+    response = send_form(state.api_client, token_url, params, request)
     apply_token_response(state, response)
   end
 
-  defp send_form(client, token_url, params, extra_headers) do
+  # `request` is the extra headers of the token request and its transport
+  # options (the caller's `:cancellation_token`, when it gave one).
+  defp send_form(client, token_url, params, {extra_headers, request_opts}) do
     if is_nil(client) do
       raise "ApiClient has not been injected. " <>
               "Ensure the {{clientClassName}} constructor calls set_api_client " <>
@@ -353,7 +367,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManager do
       case client do
         %{__struct__: mod} = c ->
           if function_exported?(mod, :send_request, 6) do
-            mod.send_request(c, :post, token_url, headers, body, no_redirect: true, no_default_headers: true)
+            mod.send_request(c, :post, token_url, headers, body, [no_redirect: true, no_default_headers: true] ++ request_opts)
           else
             mod.send_request(c, :post, token_url, headers, body)
           end

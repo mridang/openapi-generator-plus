@@ -3354,7 +3354,7 @@ func TestBhvRetries013_DefaultApiClientUnit_IsRetryableTransportError_IsTheNetwo
 	}{
 		{"network error", pkgerrors.NewNetworkError("request failed", cause), true},
 		{"timeout error", pkgerrors.NewNetworkTimeoutError("request timed out", cause), false},
-		{"cancellation", fmt.Errorf("request cancelled: %w", context.Canceled), false},
+		{"cancellation", fmt.Errorf("the call was cancelled: %w", context.Canceled), false},
 		{"closed client", ErrClientClosed, false},
 		{"invalid request", fmt.Errorf("%w: bad", ErrInvalidRequest), false},
 	}
@@ -4752,6 +4752,19 @@ func TestBhvStreaming010_DefaultApiClientUnit_TheCallTimeoutBoundsOnlyTheWaitFor
 	if !errors.As(err, &timedOut) {
 		t.Errorf("expected *NetworkTimeoutError while the headers are awaited, got %T: %v", err, err)
 	}
+
+	clientCtx, cancelClient := context.WithCancel(context.Background())
+	t.Cleanup(cancelClient)
+	opts, buildErr := NewTransportOptionsBuilder().Context(clientCtx).Build()
+	if buildErr != nil {
+		t.Fatal(buildErr)
+	}
+	withContext := NewDefaultApiClient(opts)
+	t.Cleanup(func() { _ = withContext.Close() })
+	_, err = withContext.SendStreaming("GET", silent.url("/items/blob"), map[string]string{}, nil, &RequestOptions{Timeout: &timeout})
+	if !errors.As(err, &timedOut) || errors.Is(err, context.Canceled) {
+		t.Errorf("expected *NetworkTimeoutError while the headers are awaited with a client context, got %T: %v", err, err)
+	}
 }
 
 func TestBhvStreaming011_DefaultApiClientUnit_TheIdleTimeoutRaisesANetworkTimeoutErrorWhenTheServerStallsInTheBody(t *testing.T) {
@@ -4936,6 +4949,47 @@ func TestBhvStreaming020_DefaultApiClientUnit_CancellingTheCallAbortsTheStreamAn
 	}
 	if !errors.Is(err, context.Canceled) || errors.As(err, &timedOut) {
 		t.Errorf("expected a cancellation and not a timeout in the body, got %T: %v", err, err)
+	}
+}
+
+func TestBhvStreaming800_DefaultApiClientUnit_CancellingTheClientLevelTokenWhileAStreamedBodyIsOpenAbortsTheNextRead(t *testing.T) {
+	t.Parallel()
+	stalled := serveRaw(t, rawOneChunkThenHold)
+	clientCtx, cancelClient := context.WithCancel(context.Background())
+	t.Cleanup(cancelClient)
+	opts, buildErr := NewTransportOptionsBuilder().Context(clientCtx).Build()
+	if buildErr != nil {
+		t.Fatal(buildErr)
+	}
+	client := NewDefaultApiClient(opts)
+	t.Cleanup(func() { _ = client.Close() })
+
+	response, err := client.SendStreaming("GET", stalled.url("/items/events"), map[string]string{}, nil, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	t.Cleanup(func() { _ = response.Body.Close() })
+	if got := readExactly(t, response.Body, 4); got != "tick" {
+		t.Fatalf("expected the first chunk, got %q", got)
+	}
+	read := make(chan error, 1)
+	go func() {
+		_, err := response.Body.Read(make([]byte, 1))
+		read <- err
+	}()
+	time.Sleep(300 * time.Millisecond)
+	cancelClient()
+	select {
+	case err = <-read:
+	case <-time.After(5 * time.Second):
+		t.Fatal("cancelling the client context did not end the read of the body")
+	}
+	var timedOut *pkgerrors.NetworkTimeoutError
+	if !errors.Is(err, context.Canceled) || errors.As(err, &timedOut) {
+		t.Errorf("expected a cancellation and not a timeout in the body, got %T: %v", err, err)
+	}
+	if err == nil || err.Error() != "the call was cancelled: context canceled" {
+		t.Errorf("expected the message %q, got %v", "the call was cancelled: context canceled", err)
 	}
 }
 

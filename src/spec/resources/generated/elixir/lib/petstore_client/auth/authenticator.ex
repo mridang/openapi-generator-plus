@@ -18,9 +18,25 @@ defmodule PetstoreClient.Auth.Authenticator do
   @doc "Returns the authentication headers to include in every request."
   @callback auth_headers(term()) :: %{optional(String.t()) => String.t()}
 
+  @doc """
+  Returns the authentication headers for one call, given the call's context.
+  Optional: when it is defined it is called instead of `auth_headers/1`.
+
+  The context is a keyword list; `:cancellation_token` is the call's
+  `#{inspect(PetstoreClient.CancellationToken)}` (the call's own, else the
+  client's, else `nil`). An authenticator that makes a request of its own (a
+  token request) passes it on as the request's `:cancellation_token` option, so cancelling
+  the call stops that request too. It runs in the calling process, so the
+  caller's process-local values (the process dictionary, Logger metadata) are
+  visible to it.
+  """
+  @callback auth_headers(term(), keyword()) :: %{optional(String.t()) => String.t()}
+
   @doc "Returns query parameters to include for authentication."
   @callback query_params(term()) :: %{optional(String.t()) => String.t()}
 
   @doc "Returns cookie parameters to include for authentication."
   @callback cookie_params(term()) :: %{optional(String.t()) => String.t()}
+
+  @optional_callbacks auth_headers: 2
 end

@@ -210,10 +210,11 @@ The `Authenticator` interface is the seam for tests: substitute a fake authentic
 ```php statements
 use PetstoreClient\Client;
 use PetstoreClient\Auth\Authenticator;
+use PetstoreClient\CancellationToken;
 
 $fake = new class implements Authenticator {
     public function getHost(): string { return 'https://api.example.com'; }
-    public function getAuthHeaders(): array {
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array {
         return ['Authorization' => 'Bearer test-token'];
     }
     public function getQueryParams(): array { return []; }
@@ -450,7 +451,7 @@ function getDefaultsWithinTwoSeconds(Client $client): void
 
 ### Cancellation
 
-The SDK has no per-call cancellation. Bound a call with `TransportOptions::builder()->timeout(5000)`; a call that exceeds it throws `NetworkTimeoutException`.
+Pass a `CancellationToken` in the options of a call (`cancellationToken:`) or to the transport (`TransportOptions::builder()->cancellationToken($token)`); the two are linked and either one cancels the call. `cancel()` makes the call raise `CancelledException`, never `NetworkTimeoutException` and never an `OpenAPIException`; `isCancelled()` reads the state. An already cancelled token refuses the call before any request, a token request included. The bundled Symfony transport aborts a request in flight, a stream at its next read for as long as its body is open, or a paged iteration; a PSR-18 client is checked before each request only, and a custom `ApiClient` when the call starts. An authenticator receives the token of the call it authenticates as the argument of `getAuthHeaders()`.
 
 ### Raw responses, timeouts and the request id
 

@@ -559,6 +559,90 @@ import Testing
     #expect(await server.waitForClientGone(), "the request was stopped")
   }
 
+  /* Cancelling the client-level token aborts a request already in flight with CancellationError, not a timeout. */
+  @Test func testBhvTransport083TheClientLevelCancellationTokenAbortsARequestAlreadyInFlight()
+    async throws
+  {
+    let server = try silentServer()
+    defer { server.stop() }
+    let token = CancellationToken()
+    let client = try DefaultApiClient(
+      transportOptions: try TransportOptionsBuilder().cancellationToken(token).build())
+    let task = Task {
+      try await client.sendRequest(
+        method: "GET", url: server.url("/slow"), headers: [:], body: nil)
+    }
+    #expect(try await started(server))
+    let cancelledAt = Date()
+    token.cancel()
+    guard case .failure(let failure) = await task.result else {
+      Issue.record("a cancelled call returned a response")
+      return
+    }
+    #expect(failure is CancellationError)
+    #expect(!(failure is NetworkTimeoutError))
+    #expect(token.isCancelled)
+    #expect(Date().timeIntervalSince(cancelledAt) < 5)
+    #expect(await server.waitForClientGone(), "the request was stopped")
+  }
+
+  /* A call whose client-level token is already cancelled throws CancellationError at once and sends nothing. */
+  @Test func testBhvMisc152ACallWhoseTokenIsAlreadyCancelledRejectsAtOnceWithoutSending()
+    async throws
+  {
+    let server = try silentServer()
+    defer { server.stop() }
+    let token = CancellationToken()
+    token.cancel()
+    let client = try DefaultApiClient(
+      transportOptions: try TransportOptionsBuilder().cancellationToken(token).build())
+    let startedAt = Date()
+    await #expect(throws: CancellationError.self) {
+      _ = try await client.sendRequest(
+        method: "GET", url: server.url("/slow"), headers: [:], body: nil)
+    }
+    await #expect(throws: CancellationError.self) {
+      _ = try await client.sendStreaming(
+        method: "GET", url: server.url("/slow"), headers: [:], body: nil, timeout: nil,
+        maxRetries: nil, idleTimeout: nil)
+    }
+    #expect(Date().timeIntervalSince(startedAt) < 1)
+    try await Task.sleep(nanoseconds: 300_000_000)
+    #expect(server.hits == 0, "nothing was sent")
+  }
+
+  /* The client-level token and the cancellation of the call's own task each cancel the same in-flight request. */
+  @Test func testBhvMisc153TheClientTokenOrTheCallTaskCancelsTheSameInFlightRequest() async throws {
+    for byToken in [true, false] {
+      let server = try silentServer()
+      defer { server.stop() }
+      let token = CancellationToken()
+      let client = try DefaultApiClient(
+        transportOptions: try TransportOptionsBuilder().cancellationToken(token).build())
+      let task = Task {
+        try await client.sendRequest(
+          method: "GET", url: server.url("/slow"), headers: [:], body: nil)
+      }
+      #expect(try await started(server))
+      let cancelledAt = Date()
+      if byToken {
+        token.cancel()
+      } else {
+        task.cancel()
+      }
+      guard case .failure(let failure) = await task.result else {
+        Issue.record("a cancelled call returned a response")
+        return
+      }
+      #expect(failure is CancellationError, "cancelled by the token: \(byToken)")
+      #expect(!(failure is NetworkTimeoutError))
+      #expect(token.isCancelled == byToken)
+      #expect(Date().timeIntervalSince(cancelledAt) < 5)
+      #expect(await server.waitForClientGone(), "the request was stopped")
+      #expect(server.hits == 1)
+    }
+  }
+
   /* A timeout still raises the network timeout error when a cancellation handle is supplied but never fires. */
   @Test func testBhvTransport085ATimeoutStillRaisesWhenTheHandleNeverFires() async throws {
     let server = try silentServer()

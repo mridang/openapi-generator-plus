@@ -339,6 +339,35 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
+   * The client-level cancellation token of the transport options, or
+   * `undefined` for none. The API objects merge it into each call they make.
+   *
+   * @internal
+   * @returns the client-level abort signal, or undefined
+   */
+  get cancellationToken(): AbortSignal | undefined {
+    return this.transportOptions.cancellationToken ?? undefined;
+  }
+
+  /**
+   * The per-call options with the client-level cancellation token merged into
+   * their `signal`, so either one cancels the call, the body of a stream
+   * included for as long as it is open.
+   *
+   * @param options the caller's per-call options
+   * @returns the options to send with, carrying the merged signal
+   */
+  private withClientCancellation<O extends SendRequestOptions>(options: O | undefined): O | undefined {
+    const token = this.transportOptions.cancellationToken;
+    if (token == null || options?.signal === token) {
+      return options;
+    }
+    const callSignal = options?.signal;
+    const signal = callSignal == null ? token : AbortSignal.any([token, callSignal]);
+    return { ...(options ?? {}), signal } as O;
+  }
+
+  /**
    * Resolve and cache the dispatcher for this client, so {@link prepareDispatcher}
    * (and any CA read it performs) runs at most once.
    *
@@ -381,7 +410,7 @@ export abstract class AbstractApiClient implements ApiClient {
     }
     this.inFlight++;
     try {
-      return await this.sendCounted(method, url, headers, body, options);
+      return await this.sendCounted(method, url, headers, body, this.withClientCancellation(options));
     } finally {
       this.inFlight--;
       if (this.closed && this.inFlight === 0) {
@@ -528,7 +557,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param body request body (serialized JSON string, raw Buffer for binary, a
    *   `Record<string, unknown>` for multipart form data, or a {@link BodySource}, which is sent
    *   as it is read and never buffered; may be null)
-   * @param options optional per-call flags and the idle timeout
+   * @param callOptions optional per-call flags, the idle timeout and the signal
    * @returns the status, the lower-cased headers and the open body
    */
   async sendStreaming(
@@ -536,11 +565,14 @@ export abstract class AbstractApiClient implements ApiClient {
     url: string,
     headers: Record<string, string>,
     body: string | Buffer | Record<string, unknown> | BodySource | null,
-    options?: SendStreamingOptions
+    callOptions?: SendStreamingOptions
   ): Promise<ApiStreamResponse> {
     if (this.closed) {
       throw new Error(CLOSED_MESSAGE);
     }
+    /* The client-level token is part of the call's signal from here on, so it
+     * also aborts the body for as long as the stream is open. */
+    const options = this.withClientCancellation(callOptions);
     this.inFlight++;
     let finished = false;
     const life: StreamLife = {

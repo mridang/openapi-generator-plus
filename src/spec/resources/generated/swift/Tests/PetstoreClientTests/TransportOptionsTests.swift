@@ -16,6 +16,13 @@ import Testing
 
 @Suite final class TransportOptionsTests {
 
+  @Test func testBhvMisc135TheBuilderStoresTheClientLevelCancellationToken() throws {
+    let token = CancellationToken()
+    #expect(try TransportOptionsBuilder().build().cancellationToken == nil)
+    #expect(
+      try TransportOptionsBuilder().cancellationToken(token).build().cancellationToken === token)
+  }
+
   @Test func testBhvOptions043VerifySslDefaultsToTrue() throws {
     let opts = try TransportOptionsBuilder().build()
     #expect(opts.verifySsl)

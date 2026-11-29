@@ -84,6 +84,10 @@ final class TransportOptions
      *                                               body bytes and returns the decoded bytes. A name
      *                                               must be an HTTP token other than `identity` and is
      *                                               matched without regard to case
+     * @param CancellationToken|null $cancellationToken Client-level cancellation: cancelling it cancels every
+     *                                               call sent through this transport, together with the
+     *                                               token a call is given in its options. Not part of the
+     *                                               printable form
      */
     public function __construct(
         public readonly bool $verifySsl = true,
@@ -99,6 +103,7 @@ final class TransportOptions
         ?int $idleTimeout = 60000,
         public readonly ?int $maxResponseBytes = null,
         array $contentDecoders = [],
+        public readonly ?CancellationToken $cancellationToken = null,
     ) {
         self::assertValidProxy($proxy);
         if ($timeout !== null && $timeout <= 0) {

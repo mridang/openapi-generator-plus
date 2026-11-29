@@ -13,7 +13,10 @@ module {{moduleName}}
   # producer wait instead of buffering the body. A read waits on that queue,
   # which is what the idle timeout bounds. {#close} aborts the connection by
   # stopping the producer instead of draining the body, and {#cancel} is the
-  # same abort for a client that is being closed.
+  # same abort for a client that is being closed. The client-level
+  # {CancellationToken} stays bound to the body until it is over: cancelling
+  # it aborts the connection the same way, and the next read raises
+  # {Errors::CancelledError}.
   #
   # A failure surfaces from a read as the SDK's own error, never as the raw
   # error of the HTTP library.
@@ -60,6 +63,8 @@ module {{moduleName}}
       @headed = false
       @closed = false
       @cancelled = false
+      @call_cancelled = false
+      @unbind = nil
       @ended = false
       @failure = nil
     end
@@ -165,6 +170,8 @@ module {{moduleName}}
     # @return [String, nil] the bytes, or nil at the end of the body
     # @raise [IOError] if the stream was closed
     # @raise [RuntimeError] if the client was closed while the stream was open
+    # @raise [Errors::CancelledError] if the client-level cancellation token
+    #   was cancelled while the stream was open
     # @raise [Errors::StreamError] if the connection failed after the headers
     # @raise [Errors::NetworkTimeoutError] if the body stayed silent for the idle timeout
     def read(length)
@@ -194,7 +201,27 @@ module {{moduleName}}
       halt
     end
 
+    # Lets the client-level cancellation token cancel this body until the body
+    # is over; a token that is already cancelled cancels it at once.
+    #
+    # @param token [CancellationToken] the token of the client
+    # @return [void]
+    def bind_cancellation(token)
+      unbind = token.on_cancel { cancel_call }
+      bound = @lock.synchronize do
+        @unbind = unbind unless @released
+        !@released
+      end
+      unbind.call unless bound
+    end
+
     private
+
+    # The next read raises {Errors::CancelledError}.
+    def cancel_call
+      @call_cancelled = true
+      halt
+    end
 
     def request_path_of(url)
       path = URI.parse(url).path.to_s
@@ -205,6 +232,7 @@ module {{moduleName}}
 
     def check_readable
       raise CLOSED_MESSAGE if @cancelled
+      raise Errors::CancelledError if @call_cancelled
       raise IOError, 'closed stream' if @closed
 
       raise @failure if @failure
@@ -219,6 +247,7 @@ module {{moduleName}}
       settled = false
       event = @idle ? @queue.pop(timeout: @idle) : @queue.pop
       raise CLOSED_MESSAGE if event.nil? && @cancelled
+      raise Errors::CancelledError if event.nil? && @call_cancelled
       raise IOError, 'closed stream' if event.nil? && @closed
 
       settled = true
@@ -317,11 +346,14 @@ module {{moduleName}}
     end
 
     def release
-      callback = @lock.synchronize do
+      callback, unbind = @lock.synchronize do
         taken = @released ? nil : @on_release
         @released = true
-        taken
+        detach = @unbind
+        @unbind = nil
+        [taken, detach]
       end
+      unbind&.call
       callback&.call(self)
     end
   end

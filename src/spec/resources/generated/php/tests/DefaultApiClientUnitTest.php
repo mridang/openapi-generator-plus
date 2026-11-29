@@ -7,6 +7,9 @@ namespace PetstoreClient\Test;
 use PetstoreClient\Auth\ApiKeyLocation;
 use PetstoreClient\BodySource;
 use PetstoreClient\ByteStream;
+use PetstoreClient\CancellationScope;
+use PetstoreClient\CancellationToken;
+use PetstoreClient\CancelledException;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\Errors\NetworkException;
 use PetstoreClient\Errors\NetworkTimeoutException;
@@ -3239,24 +3242,15 @@ test('bhv retries 028 cancelling the caller during the retry wait stops the retr
         return new MockResponse('{}', ['http_code' => 503]);
     });
     $client = new StubbedDefaultApiClient($mock);
-    $client->onPause = static function (float $seconds): void {
-        \Fiber::suspend('waiting to retry');
+    $token = new CancellationToken();
+    $client->onPause = static function (float $seconds) use ($token): void {
+        $token->cancel();
     };
-    $fiber = new \Fiber(
+
+    expect(fn (): mixed => CancellationScope::run(
+        $token,
         static fn (): mixed => $client->sendWithRetries('GET', 'http://example.com/flaky', static fn (): array => [], null)
-    );
-    $fiber->start();
-    expect($fiber->isSuspended())->toBeTrue();
-    $cancel = new \RuntimeException('cancelled by the caller');
-    $caught = null;
-
-    try {
-        $fiber->throw($cancel);
-    } catch (\Throwable $e) {
-        $caught = $e;
-    }
-
-    expect($caught)->toBe($cancel);
+    ))->toThrow(CancelledException::class);
     expect($sent)->toBe(1);
 });
 

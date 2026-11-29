@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Auth\OAuth;
 
 use PetstoreClient\ApiClient;
+use PetstoreClient\CancellationToken;
 use PetstoreClient\Auth\BaseAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
 
@@ -236,7 +237,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements 
      *
      * @throws \LogicException if exchangeCode() has not been called
      */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         if (!$this->tokenManager->isExchanged()) {
             throw new \LogicException('Must call exchangeCode() before making API requests');

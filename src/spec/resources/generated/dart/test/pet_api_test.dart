@@ -20,7 +20,9 @@ class _TestAuth implements Authenticator {
   @override
   Map<String, String> authHeaders() => {'Authorization': 'Bearer test-token'};
   @override
-  Future<Map<String, String>> authHeadersAsync() async => authHeaders();
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async => authHeaders();
   @override
   Map<String, String> queryParams() => {};
   @override
@@ -37,7 +39,9 @@ class _FixedHeaderAuth implements Authenticator {
   @override
   Map<String, String> authHeaders() => {headerName: headerValue};
   @override
-  Future<Map<String, String>> authHeadersAsync() async => authHeaders();
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async => authHeaders();
   @override
   Map<String, String> queryParams() => {};
   @override
@@ -52,7 +56,9 @@ class _PerCallAuth implements Authenticator {
     'Authorization': 'Bearer per-call-token',
   };
   @override
-  Future<Map<String, String>> authHeadersAsync() async => authHeaders();
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async => authHeaders();
   @override
   Map<String, String> queryParams() => {};
   @override
@@ -190,6 +196,12 @@ Future<String> _classify(Future<Object?> Function() call) async {
   }
 }
 
+/// The cancellation the SDK raises: its own `CancelledException` with the
+/// message `The call was cancelled`, never a network or timeout error.
+final Matcher _cancelled = isA<CancelledException>()
+    .having((e) => e.message, 'message', 'The call was cancelled')
+    .having((e) => e.toString(), 'toString', 'The call was cancelled');
+
 void main() {
   setUpAll(() async {
     await setUpContainers();
@@ -277,6 +289,44 @@ void main() {
 
           final result = await api.getExternalPetInfo(1, null, null);
           expect(result.name, equals('Fido'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv misc 035 a call whose token is already cancelled is rejected with the cancellation, not a timeout',
+      () async {
+        var hits = 0;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          hits++;
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"id":1,"name":"Fido","photoUrls":[]}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          final error = await api
+              .getPetById(
+                1,
+                null,
+                GetPetByIdOptions(
+                  cancellationToken: CancellationToken()..cancel(),
+                ),
+              )
+              .then<Object?>((_) => null, onError: (Object e) => e);
+          expect(error, _cancelled);
+          expect(error, isNot(isA<NetworkTimeoutException>()));
+          expect(hits, equals(0));
         } finally {
           await server.close();
         }

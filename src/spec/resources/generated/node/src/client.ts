@@ -23,16 +23,14 @@ import type { StoreApiInterface } from "./api/store-api.js";
 /**
  * Client-level options for Client.
  *
- * - `signal` -- cancels every call made through the client when it fires. It
- *   is merged with the per-call `signal` of each operation (either one
- *   cancels the call) and raises the signal's reason (an `AbortError` by
- *   default), never a timeout error.
  * - `callHook` -- a hook that runs around every operation call: it can edit
  *   the request headers before the send and observe the status or the error
  *   afterwards. Use `chain` to combine several hooks.
+ *
+ * The client-level cancellation is set on the transport options with
+ * `TransportOptions.builder().cancellationToken(signal)`.
  */
 export interface ClientOptions {
-  readonly signal?: AbortSignal;
   readonly callHook?: CallHook;
 }
 
@@ -163,7 +161,10 @@ export interface ClientInterface {
  *
  * // Client-level cancellation
  * const controller = new AbortController();
- * const cancellable = new Client(authenticator, undefined, { signal: controller.signal });
+ * const cancellable = new Client(
+ *   authenticator,
+ *   TransportOptions.builder().cancellationToken(controller.signal).build()
+ * );
  * ```
  */
 export class Client implements ClientInterface {
@@ -227,11 +228,11 @@ export class Client implements ClientInterface {
 
   /**
    * Creates a new client with the given credentials, transport options and
-   * client-level options such as a cancellation signal.
+   * client-level options such as a call hook.
    *
    * @param credentials an authenticator, or one optional credential per security scheme
    * @param transportOptions HTTP transport configuration, or `undefined` for the defaults
-   * @param clientOptions client-level options (e.g. a `signal` that cancels every call)
+   * @param clientOptions client-level options (e.g. a `callHook` that runs around every call)
    */
   constructor(
     credentials: Authenticator | ClientCredentials,
@@ -293,7 +294,6 @@ export class Client implements ClientInterface {
 
     const config = Configuration.builder()
       .baseUrl(host.getHost())
-      .signal(clientOptions?.signal)
       .callHook(clientOptions?.callHook)
       .build();
     this.pet = new PetApi(apiClient, config, authenticator, schemes);
@@ -332,7 +332,7 @@ export class Client implements ClientInterface {
    * @param host API base URL
    * @param accessToken Bearer token, a provider called for every request, or omitted to read the environment variable
    * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
-   * @param clientOptions optional client-level options (e.g. a cancellation `signal`)
+   * @param clientOptions optional client-level options (e.g. a `callHook`)
    * @returns configured client instance
    */
   static withToken(
@@ -359,7 +359,7 @@ export class Client implements ClientInterface {
    *
    * @param authenticator provides host URL and auth headers
    * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
-   * @param clientOptions optional client-level options (e.g. a cancellation `signal`)
+   * @param clientOptions optional client-level options (e.g. a `callHook`)
    * @returns configured client instance
    */
   static withAuthenticator(

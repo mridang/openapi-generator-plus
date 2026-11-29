@@ -22,6 +22,9 @@ defmodule PetstoreClient.ByteStream do
   enumerating it. A failure after the headers raises
   `#{inspect(PetstoreClient.Errors.StreamError)}` from a read; a stall longer than the
   transport's `idle_timeout` raises `#{inspect(PetstoreClient.Errors.NetworkTimeoutError)}`.
+  Cancelling a cancellation token of the call (its own or the client's) while the
+  stream is open aborts the connection: the next read raises
+  `#{inspect(PetstoreClient.Errors.CancelledError)}`, never a timeout.
   Closing the client cancels the streams still open: their next read raises
   `RuntimeError` ("ApiClient has been closed and can no longer send requests").
 
@@ -75,6 +78,7 @@ defmodule PetstoreClient.ByteStream do
   rescue
     error in [
       PetstoreClient.Errors.ApiError,
+      PetstoreClient.Errors.CancelledError,
       PetstoreClient.Errors.NetworkError,
       PetstoreClient.Errors.NetworkTimeoutError,
       PetstoreClient.Errors.StreamError

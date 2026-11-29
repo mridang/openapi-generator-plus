@@ -3086,10 +3086,15 @@ describe("request cancellation against the slow endpoint", () => {
     expect((error as Error).name).toBe("AbortError");
   });
 
-  test("bhv transport 083 a client-level signal aborts the in-flight request with an AbortError", async () => {
+  test("bhv transport 083 a client-level cancellation token aborts the in-flight request with an AbortError", async () => {
     const controller = new AbortController();
-    const config = Configuration.builder().signal(controller.signal).build();
-    const testApi = new TestableApi(new DefaultApiClient(), config);
+    const transport = TransportOptions.builder()
+      .cancellationToken(controller.signal)
+      .build();
+    const testApi = new TestableApi(
+      new DefaultApiClient(transport),
+      Configuration.defaultConfiguration(),
+    );
     const pending = slow(testApi);
     setTimeout(() => controller.abort(), 100);
     const error = await pending;
@@ -3097,13 +3102,16 @@ describe("request cancellation against the slow endpoint", () => {
     expect(error).not.toBeInstanceOf(NetworkTimeoutError);
   }, 15000);
 
-  test("bhv langnode 025 either the client-level or the per-call signal cancels the merged request", async () => {
+  test("bhv langnode 025 either the client-level token or the per-call signal cancels the merged request", async () => {
     const clientController = new AbortController();
     const callController = new AbortController();
-    const config = Configuration.builder()
-      .signal(clientController.signal)
+    const transport = TransportOptions.builder()
+      .cancellationToken(clientController.signal)
       .build();
-    const testApi = new TestableApi(new DefaultApiClient(), config);
+    const testApi = new TestableApi(
+      new DefaultApiClient(transport),
+      Configuration.defaultConfiguration(),
+    );
     const pending = slow(testApi, { signal: callController.signal });
     setTimeout(() => callController.abort(), 100);
     const error = await pending;

@@ -2,6 +2,7 @@
 namespace {{invokerPackage}}\Auth\OAuth;
 
 use {{invokerPackage}}\ApiClient;
+use {{invokerPackage}}\CancellationToken;
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\ApiHttpResponse;
 use {{invokerPackage}}\Auth\BaseAuthenticator;
@@ -407,9 +408,9 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
      *
      * @return array<string, string> the authorization headers
      */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
-        return $this->getDelegate()->getAuthHeaders();
+        return $this->getDelegate()->getAuthHeaders($cancellationToken);
     }
 
     /**

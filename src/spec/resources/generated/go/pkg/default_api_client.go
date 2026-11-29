@@ -149,7 +149,29 @@ func (c *DefaultApiClient) retryPolicy() (int, time.Duration) {
 // never a *NetworkTimeoutError. Close does not cancel a request: cancellation is
 // the call context's alone.
 func (c *DefaultApiClient) cancellationError() error {
-	return fmt.Errorf("request cancelled: %w", context.Canceled)
+	return fmt.Errorf("the call was cancelled: %w", context.Canceled)
+}
+
+// withClientContext merges the client-level context of TransportOptions.Context
+// into the context of one call, so cancelling either one cancels the request.
+// release ends the merge and must run once the request is done with the
+// context. A client context that is already cancelled cancels the merged one
+// before anything is sent.
+func (c *DefaultApiClient) withClientContext(callCtx context.Context) (context.Context, func()) {
+	clientCtx := c.transportOptions.Context()
+	if clientCtx == nil {
+		return callCtx, func() {}
+	}
+	merged, cancel := context.WithCancelCause(callCtx)
+	if clientCtx.Err() != nil {
+		cancel(context.Cause(clientCtx))
+		return merged, func() {}
+	}
+	stop := context.AfterFunc(clientCtx, func() { cancel(context.Cause(clientCtx)) })
+	return merged, func() {
+		stop()
+		cancel(nil)
+	}
 }
 
 // SendRequest sends an HTTP request and returns the response, with
@@ -401,6 +423,8 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 	if opts != nil && opts.Context != nil {
 		callCtx = opts.Context
 	}
+	callCtx, release := c.withClientContext(callCtx)
+	defer release()
 	ctx := callCtx
 	doer := c.doer
 	var callTimeout *time.Duration
@@ -558,6 +582,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	if opts != nil && opts.Context != nil {
 		callCtx = opts.Context
 	}
+	callCtx, release := c.withClientContext(callCtx)
 	budget := time.Duration(0)
 	if c.transportOptions.Timeout() != nil {
 		budget = time.Duration(*c.transportOptions.Timeout()) * time.Millisecond
@@ -585,6 +610,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	} else {
 		reqCtx, cancel = context.WithCancel(callCtx)
 	}
+	context.AfterFunc(reqCtx, release)
 	var headersTimedOut atomic.Bool
 	var headerTimer *time.Timer
 	if budget > 0 {
@@ -624,11 +650,13 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 				"", refusedResponseHeaders(resp.Header), nil, err,
 			)
 		}
-		if errors.Is(callCtx.Err(), context.Canceled) {
-			return nil, c.cancellationError()
-		}
+		/* The headers deadline cancels the request context, which also ends the
+		 * merge with the client-level context, so it is checked first. */
 		if headersTimedOut.Load() {
 			return nil, errors_pkg.NewNetworkTimeoutError("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
+		}
+		if errors.Is(callCtx.Err(), context.Canceled) {
+			return nil, c.cancellationError()
 		}
 		return nil, newTransportError(fmt.Sprintf("request failed: %s", redactedTransportMessage(err)), err)
 	}

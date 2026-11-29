@@ -25,6 +25,7 @@ import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -47,6 +48,7 @@ class DefaultApiClient internal constructor(
 ) : ApiClient {
     internal companion object {
         /** What a read of a stream that [close] cancelled, and a new call after it, is told. */
+        internal const val CANCELLED_MESSAGE = "The call was cancelled"
         internal const val CLOSED_MESSAGE = "ApiClient has been closed and can no longer send requests"
 
         /**
@@ -228,7 +230,9 @@ class DefaultApiClient internal constructor(
             throw IllegalStateException("ApiClient has been closed and can no longer send requests")
         }
         try {
-            return sendWithRetries(method, url, headers, body, noRedirect, stream = false).buffered!!
+            return withClientCancellation {
+                sendWithRetries(method, url, headers, body, noRedirect, stream = false).buffered!!
+            }
         } finally {
             finishRequest()
         }
@@ -254,7 +258,10 @@ class DefaultApiClient internal constructor(
         }
         var handedOver = false
         try {
-            val sent = sendWithRetries(method, url, headers, body, noRedirect = false, stream = true)
+            val sent =
+                withClientCancellation {
+                    sendWithRetries(method, url, headers, body, noRedirect = false, stream = true)
+                }
             handedOver = true
             return sent.streamed!!
         } finally {
@@ -263,6 +270,45 @@ class DefaultApiClient internal constructor(
             }
         }
     }
+
+    /**
+     * Runs one call so that the client-level [TransportOptions.cancellationToken] cancels it
+     * like the caller's own coroutine does: either one cancels the call. A token that is
+     * already cancelled refuses the call before anything is sent.
+     */
+    private suspend fun <T> withClientCancellation(block: suspend () -> T): T {
+        val token = transportOptions.cancellationToken ?: return block()
+        if (token.isCancelled) {
+            throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE)
+        }
+        return try {
+            runCancellable(token, block)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            if (!token.isCancelled || !kotlin.coroutines.coroutineContext.isActive) {
+                throw cancelled
+            }
+            throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE, cancelled)
+        }
+    }
+
+    private suspend fun <T> runCancellable(
+        token: kotlinx.coroutines.Job,
+        block: suspend () -> T,
+    ): T =
+        kotlinx.coroutines.coroutineScope {
+            val call = coroutineContext[kotlinx.coroutines.Job]!!
+            val handle =
+                token.invokeOnCompletion {
+                    if (token.isCancelled) {
+                        call.cancel(kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE))
+                    }
+                }
+            try {
+                block()
+            } finally {
+                handle.dispose()
+            }
+        }
 
     /** Ends one admitted request; the last one out after [close] releases the transport. */
     private fun finishRequest() {
@@ -1054,6 +1100,7 @@ class DefaultApiClient internal constructor(
             handle.abort()
             throw IllegalStateException(CLOSED_MESSAGE)
         }
+        transportOptions.cancellationToken?.let { body.followToken(it) }
         return ApiStreamResponse(status, responseHeaders, body)
     }
 
@@ -1082,7 +1129,9 @@ class DefaultApiClient internal constructor(
     private class IdleTimedOut : java.io.IOException("The response body stayed silent for the idle timeout")
 
     /**
-     * An open streamed body, tracked by the client so [close] can cancel it. A read is bounded by
+     * An open streamed body, tracked by the client so [close] can cancel it, and by the
+     * client-level [TransportOptions.cancellationToken] so cancelling it aborts the body for its
+     * whole life. A read is bounded by
      * the idle timeout; a failure is raised as the SDK's own error, never as the raw error of the
      * HTTP engine. The body counts the wire bytes and refuses to end quietly before the declared
      * `Content-Length`; an encoded body is decoded as it is read.
@@ -1105,6 +1154,10 @@ class DefaultApiClient internal constructor(
         @Volatile private var closed = false
 
         @Volatile private var cancelledByClient = false
+
+        @Volatile private var cancelledByToken = false
+
+        @Volatile private var tokenHandle: kotlinx.coroutines.DisposableHandle? = null
 
         @Volatile private var wireFailure: Throwable? = null
         private var seen = 0L
@@ -1136,6 +1189,9 @@ class DefaultApiClient internal constructor(
                 return 0
             }
             check(!cancelledByClient) { CLOSED_MESSAGE }
+            if (cancelledByToken) {
+                throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE)
+            }
             check(!closed) { "The stream is closed" }
             if (ended) {
                 return -1
@@ -1148,6 +1204,10 @@ class DefaultApiClient internal constructor(
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { readDecoded(buffer) }
                     }
                 if (count < 0) {
+                    // An aborted channel can end quietly: a token cancellation is still one.
+                    if (cancelledByToken) {
+                        throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE)
+                    }
                     ended = true
                     finish()
                 }
@@ -1216,6 +1276,7 @@ class DefaultApiClient internal constructor(
         private fun translate(failure: Throwable): Throwable =
             when {
                 cancelledByClient -> IllegalStateException(CLOSED_MESSAGE)
+                cancelledByToken -> kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE).apply { initCause(failure) }
                 closed -> IllegalStateException("The stream is closed")
                 failure is IdleTimedOut ->
                     NetworkTimeoutException(
@@ -1246,9 +1307,32 @@ class DefaultApiClient internal constructor(
         private fun finish() {
             handle.abort()
             if (released.compareAndSet(false, true)) {
+                tokenHandle?.dispose()
                 openStreams.remove(this)
                 finishRequest()
             }
+        }
+
+        /**
+         * Ties the body to the client-level token: cancelling it aborts the connection, and the
+         * next read raises a [kotlinx.coroutines.CancellationException], never a timeout.
+         */
+        fun followToken(token: kotlinx.coroutines.Job) {
+            val registered =
+                token.invokeOnCompletion {
+                    if (token.isCancelled) {
+                        cancelByToken()
+                    }
+                }
+            tokenHandle = registered
+            if (released.get()) {
+                registered.dispose()
+            }
+        }
+
+        private fun cancelByToken() {
+            cancelledByToken = true
+            finish()
         }
 
         /** Called by [close] of the client: the next read raises the closed-client error. */

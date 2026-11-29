@@ -342,7 +342,7 @@ func (s *SseStream[T]) pause(d time.Duration) error {
 	case <-s.stop:
 		return nil
 	case <-s.ctx.Done():
-		return fmt.Errorf("request cancelled: %w", s.ctx.Err())
+		return fmt.Errorf("the call was cancelled: %w", s.ctx.Err())
 	}
 }
 

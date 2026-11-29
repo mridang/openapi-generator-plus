@@ -9,6 +9,9 @@ use PetstoreClient\Api\Options\ListPetFeedOptions;
 use PetstoreClient\Api\PetApi;
 use PetstoreClient\Api\StoreApi;
 use PetstoreClient\Auth\Authenticator;
+use PetstoreClient\CancellationScope;
+use PetstoreClient\CancellationToken;
+use PetstoreClient\CancelledException;
 use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\Errors\ApiException;
@@ -422,6 +425,36 @@ test('bhv pagination 018 stopping early sends no further request and leaves noth
     expect(in_array('close', methodsOf(Paginator::class), true))->toBeFalse();
 });
 
+test('bhv pagination 019 cancelling mid-iteration aborts the in-flight page request and is not reported as a timeout', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        if (!isset(queryOf($head)['cursor'])) {
+            replyJson($socket, 200, '{"items":[{"id":1,"name":"p0-0","photoUrls":[]}],"next_cursor":"c1"}');
+            return;
+        }
+        holdUntilGone($socket);
+        gone();
+        PHP);
+    $token = new CancellationToken();
+    $items = pagedApi($server, 0)->listPetCatalogPages(new ListPetCatalogOptions(timeout: 20000, cancellationToken: $token))->items();
+    $first = $items->current();
+    expect($first->name)->toBe('p0-0');
+    CancellationScope::cancelAfter($token, 300);
+    $started = microtime(true);
+    $caught = null;
+
+    try {
+        $items->next();
+    } catch (\Throwable $e) {
+        $caught = $e;
+    }
+
+    expect($caught)->toBeInstanceOf(CancelledException::class);
+    expect($caught)->not->toBeInstanceOf(NetworkTimeoutException::class);
+    expect(microtime(true) - $started)->toBeLessThan(10.0);
+    expect($server->awaitClientGone())->toBeTrue();
+    expect($server->hits())->toBe(2);
+});
+
 test('bhv pagination 020 iterating a second time starts again from the starting position', function (): void {
     $server = catalogServer(2, 2);
     $paginator = pagedApi($server)->listPetCatalogPages();
@@ -464,7 +497,7 @@ test('bhv pagination 022 a refreshed credential is used for the next page', func
             return '';
         }
 
-        public function getAuthHeaders(): array
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
         {
             $this->issued->count++;
 

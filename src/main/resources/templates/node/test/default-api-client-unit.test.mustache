@@ -4889,6 +4889,27 @@ describe('DefaultApiClient streaming', () => {
     expect(late).not.toBeInstanceOf(NetworkTimeoutError);
   });
 
+  it('bhv streaming 800 cancelling the client-level cancellation token while a streamed body is open aborts the next read, never as a timeout', async () => {
+    const stalled = await serve(async (self, socket) => {
+      rawHead(socket, 200, 'Transfer-Encoding: chunked');
+      rawChunk(socket, 'ab');
+      await self.release;
+    });
+    const token = new AbortController();
+    const client = clientOf(TransportOptions.builder().cancellationToken(token.signal).build());
+
+    const response = await client.sendStreaming('GET', stalled.url('/items/blob'), {}, null);
+    const reader = response.body.getReader();
+    expect(await readText(reader, 2)).toBe('ab');
+    const pending = reader.read().catch((error: unknown) => error);
+    await pause(300);
+    token.abort();
+    const failure = await within(pending, 10000, 'the read to stop');
+    expect((failure as Error).constructor.name).toBe('DOMException');
+    expect((failure as Error).name).toBe('AbortError');
+    expect(failure).not.toBeInstanceOf(NetworkTimeoutError);
+  });
+
   it('bhv streaming 022 the string form of a stream hides credentials, the query and the data', async () => {
     const server = await serve((_self, socket) => {
       rawHead(socket, 200, 'Content-Length: 7', 'Set-Cookie: sid=secret-cookie');

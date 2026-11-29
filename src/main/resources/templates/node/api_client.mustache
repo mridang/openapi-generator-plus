@@ -66,7 +66,7 @@ export interface SendStreamingOptions extends SendRequestOptions {
  * Per-call options accepted as the trailing argument of every operation.
  *
  * - `signal` -- cancels this call when it fires, in addition to any
- *   client-level signal set on the `Configuration`. Aborting rejects the
+ *   client-level `cancellationToken` of the `TransportOptions`. Aborting rejects the
  *   call with the signal's reason (an `AbortError` by default), never with a
  *   timeout error.
  * - `timeout` -- the end-to-end timeout of this call in milliseconds,

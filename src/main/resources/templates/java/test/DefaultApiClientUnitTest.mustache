@@ -4409,6 +4409,35 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  void bhvTransport083TheClientLevelCancellationTokenAbortsARequestAlreadyInFlight() throws Exception {
+    try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
+      String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
+      CancellationToken token = new CancellationToken();
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().cancellationToken(token).build());
+      java.util.concurrent.atomic.AtomicReference<Throwable> failure =
+          new java.util.concurrent.atomic.AtomicReference<>();
+      Thread caller =
+          new Thread(
+              () -> {
+                try {
+                  client.sendRequest("GET", url, Map.of(), null);
+                } catch (Throwable thrown) {
+                  failure.set(thrown);
+                }
+              });
+      caller.start();
+      Thread.sleep(300);
+      token.cancel();
+      caller.join(5000);
+      assertFalse(caller.isAlive(), "the cancelled call must return promptly");
+      assertTrue(failure.get() instanceof java.util.concurrent.CancellationException, String.valueOf(failure.get()));
+      assertEquals("The call was cancelled", failure.get().getMessage());
+      assertFalse(failure.get() instanceof {{invokerPackage}}.errors.NetworkTimeoutException);
+    }
+  }
+
+  @Test
   void bhvMisc160AnErrorThatIsNotANetworkFailureIsNeverRetried() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(400, "{}"), hits);
@@ -5348,6 +5377,44 @@ class DefaultApiClientUnitTest {
       reading.interrupt();
       reading.join(10_000);
       assertInstanceOf(java.util.concurrent.CancellationException.class, inBody.get());
+      assertFalse(inBody.get() instanceof {{invokerPackage}}.errors.NetworkTimeoutException);
+    }
+  }
+
+  @Test
+  void bhvStreaming800CancellingTheClientLevelTokenWhileAStreamedBodyIsOpenAbortsTheNextRead()
+      throws Exception {
+    try (RawServer stalled =
+        RawServer.serve(
+            (self, socket, hit, head) -> {
+              rawHead(socket, 200, "Transfer-Encoding: chunked");
+              rawChunk(socket, "ab");
+              self.awaitRelease();
+            })) {
+      CancellationToken token = new CancellationToken();
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().cancellationToken(token).build());
+      ApiStreamResponse response =
+          client.sendStreaming("GET", stalled.url("/items/blob"), Map.of(), null, null, null, null);
+      assertEquals("ab", text(response.body().readNBytes(2)));
+      java.util.concurrent.atomic.AtomicReference<Throwable> inBody =
+          new java.util.concurrent.atomic.AtomicReference<>();
+      Thread reading =
+          Thread.ofPlatform()
+              .start(
+                  () -> {
+                    try {
+                      response.body().readNBytes(100);
+                    } catch (Throwable failure) {
+                      inBody.set(failure);
+                    }
+                  });
+      Thread.sleep(300);
+      token.cancel();
+      reading.join(5_000);
+      assertFalse(reading.isAlive(), "the cancelled read must return promptly");
+      assertEquals(java.util.concurrent.CancellationException.class, inBody.get().getClass(), String.valueOf(inBody.get()));
+      assertEquals("The call was cancelled", inBody.get().getMessage());
       assertFalse(inBody.get() instanceof {{invokerPackage}}.errors.NetworkTimeoutException);
     }
   }

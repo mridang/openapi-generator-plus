@@ -7,6 +7,7 @@
 
 import 'dart:async';
 
+import '../cancellation_token.dart';
 import '../environment.dart';
 import 'base_authenticator.dart';
 
@@ -138,7 +139,9 @@ class BearerAuthenticator extends BaseAuthenticator {
   }
 
   @override
-  Future<Map<String, String>> authHeadersAsync() async {
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
     final fixed = _token;
     if (fixed != null) {
       return _header(fixed);

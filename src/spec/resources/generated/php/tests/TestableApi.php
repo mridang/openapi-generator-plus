@@ -7,6 +7,7 @@ namespace PetstoreClient\Test;
 use PetstoreClient\Api\BaseApi;
 use PetstoreClient\ApiResult;
 use PetstoreClient\ByteStream;
+use PetstoreClient\CancellationToken;
 use PetstoreClient\SseStream;
 use PetstoreClient\StreamOptions;
 use PetstoreClient\Auth\Authenticator;
@@ -28,7 +29,8 @@ class TestableApi extends BaseApi
         ?string $contentType,
         ?string $returnType = null,
         ?Authenticator $auth = null,
-        ?int $maxRetries = null
+        ?int $maxRetries = null,
+        ?CancellationToken $cancellationToken = null
     ): mixed {
         return $this->invokeApiForResult(
             $method,
@@ -40,7 +42,8 @@ class TestableApi extends BaseApi
             $contentType,
             $returnType,
             $auth,
-            maxRetries: $maxRetries
+            maxRetries: $maxRetries,
+            cancellationToken: $cancellationToken
         )->data;
     }
 
@@ -121,6 +124,7 @@ class TestableApi extends BaseApi
         array $accepts = ['application/octet-stream'],
         ?string $contentType = null,
         ?Authenticator $auth = null,
+        ?CancellationToken $cancellationToken = null,
     ): ApiResult {
         return $this->invokeApiForStream(
             $method,
@@ -130,7 +134,8 @@ class TestableApi extends BaseApi
             $body,
             $accepts,
             $contentType,
-            $auth
+            $auth,
+            cancellationToken: $cancellationToken
         );
     }
 
