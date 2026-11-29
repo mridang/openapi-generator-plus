@@ -114,7 +114,7 @@ describe TelemetryCallHook do
     RecipeClient.new { raise error }
   end
 
-  it 'bhv_telemetry_001 names the span with the spec operation id and gives it kind client' do
+  it 'bhv_telemetry_001 the span is named with the spec operation id and has kind client' do
     telemetry = RecipeTelemetry.new
 
     api_for(ok_client, telemetry.hook).call('/items/7')
@@ -124,7 +124,7 @@ describe TelemetryCallHook do
     _(span.kind).must_equal :client
   end
 
-  it 'bhv_telemetry_002 sets the request attributes and the status on a 2xx and leaves the span status unset' do
+  it 'bhv_telemetry_002 a 2xx response sets the method URL template server address and status code span unset' do
     telemetry = RecipeTelemetry.new
 
     api_for(ok_client, telemetry.hook).call('/items/7')
@@ -139,7 +139,7 @@ describe TelemetryCallHook do
     _(span.status.code).must_equal OpenTelemetry::Trace::Status::UNSET
   end
 
-  it 'bhv_telemetry_003 sets error.type to the status as text and marks the span as an error' do
+  it 'bhv_telemetry_003 a 4xx or 5xx response sets the error type to the status code and marks the span as an error' do
     [404, 503].each_case do |status|
       telemetry = RecipeTelemetry.new
 
@@ -152,7 +152,7 @@ describe TelemetryCallHook do
     end
   end
 
-  it 'bhv_telemetry_004 sets error.type to the failure token' do
+  it 'bhv_telemetry_004 the error type is timeout network error serialization error cancelled or OTHER as matched' do
     {
       'timeout' => -> { raise {{moduleName}}::Errors::NetworkTimeoutError.new(message: 'timed out') },
       'network_error' => -> { raise {{moduleName}}::Errors::NetworkError.new(message: 'refused') },
@@ -169,7 +169,7 @@ describe TelemetryCallHook do
     end
   end
 
-  it 'bhv_telemetry_005 sets no status code when no response arrived' do
+  it 'bhv_telemetry_005 a call with no response sets no status code on the span' do
     telemetry = RecipeTelemetry.new
 
     _ { api_for(failing_client({{moduleName}}::Errors::NetworkError.new(message: 'refused')), telemetry.hook).call('/items/7') }
@@ -178,7 +178,7 @@ describe TelemetryCallHook do
     _(telemetry.spans.first.attributes).wont_include 'http.response.status_code'
   end
 
-  it 'bhv_telemetry_006 makes the span a child of the active span and sends its id in traceparent' do
+  it 'bhv_telemetry_006 the span is a child of the callers active span and the traceparent names it as parent' do
     telemetry = RecipeTelemetry.new
     client = ok_client
 
@@ -195,7 +195,7 @@ describe TelemetryCallHook do
     _(sent['traceparent']).must_equal "00-#{child.hex_trace_id}-#{child.hex_span_id}-01"
   end
 
-  it 'bhv_telemetry_007 records one span and one count for a call the transport retries' do
+  it 'bhv_telemetry_007 a call retried by the transport records one span and one count' do
     telemetry = RecipeTelemetry.new
     answers = [[503, { 'Retry-After' => '0' }, 'busy'], [200, { 'content-type' => 'application/json' }, '{}']]
     seen = [] # : Array[Integer]
@@ -218,7 +218,7 @@ describe TelemetryCallHook do
     _(telemetry.metric('http.client.request.count').data_points.sum(&:value)).must_equal 1
   end
 
-  it 'bhv_telemetry_008 increments the request count once per call with the attributes of the span' do
+  it 'bhv_telemetry_008 the request count is incremented once per call with the same attributes as the span' do
     telemetry = RecipeTelemetry.new
 
     api_for(ok_client, telemetry.hook).call('/items/7')
@@ -230,7 +230,7 @@ describe TelemetryCallHook do
     _(count.data_points.first.attributes).must_equal telemetry.spans.first.attributes
   end
 
-  it 'bhv_telemetry_009 records one duration in seconds per call with the attributes of the span' do
+  it 'bhv_telemetry_009 the duration histogram records one value in seconds per call with the spans attributes' do
     telemetry = RecipeTelemetry.new
     client = RecipeClient.new do
       waited = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 0.02
@@ -250,7 +250,7 @@ describe TelemetryCallHook do
     _(point.attributes).must_equal telemetry.spans.first.attributes
   end
 
-  it 'bhv_telemetry_010 names the instrumentation scope after the gem and gives it the SDK version' do
+  it 'bhv_telemetry_010 the instrumentation scope is named after the published package and carries the SDK version' do
     telemetry = RecipeTelemetry.new
 
     api_for(ok_client, telemetry.hook).call('/items/7')
@@ -263,7 +263,7 @@ describe TelemetryCallHook do
     _(meter_scope.version).must_equal {{moduleName}}::VERSION
   end
 
-  it 'bhv_telemetry_011 uses the providers it was given' do
+  it 'bhv_telemetry_011 a provider handed to the adapter is used instead of the global one' do
     telemetry = RecipeTelemetry.new
     other = RecipeTelemetry.new
 
@@ -274,7 +274,7 @@ describe TelemetryCallHook do
     _(other.metrics).must_be_empty
   end
 
-  it 'bhv_telemetry_012 does nothing and leaves the call unchanged when no provider is configured' do
+  it 'bhv_telemetry_012 with no provider configured the adapter does nothing and the call is unchanged' do
     plain = ok_client
     hooked = ok_client
 
@@ -285,7 +285,7 @@ describe TelemetryCallHook do
     _(hooked.sent).must_equal plain.sent
   end
 
-  it 'bhv_telemetry_013 ends the span exactly once, also when the call throws' do
+  it 'bhv_telemetry_013 the span ends exactly once also when the call throws' do
     telemetry = RecipeTelemetry.new
     counting = RecipeCountingTracerProvider.new(telemetry.tracer_provider)
     hook = TelemetryCallHook.new(tracer_provider: counting, meter_provider: OpenTelemetry.meter_provider)
@@ -297,7 +297,7 @@ describe TelemetryCallHook do
     _(telemetry.spans.length).must_equal 2
   end
 
-  it 'bhv_telemetry_014 puts no query string, header value or credential in any attribute' do
+  it 'bhv_telemetry_014 no attribute carries a query string a header value or a credential' do
     telemetry = RecipeTelemetry.new
     config = {{moduleName}}::Configuration.builder.base_url('https://api.example.com').call_hook(telemetry.hook).build
     auth = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'secret-credential')
