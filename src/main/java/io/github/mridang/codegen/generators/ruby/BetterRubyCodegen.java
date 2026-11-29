@@ -805,6 +805,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (early != null && early.get("operation") != null) {
             for (final CodegenOperation op : (List<CodegenOperation>) early.get("operation")) {
                 markBinaryUpload(op);
+                markMultipartFileParts(op);
             }
         }
         objs = super.postProcessOperationsWithModels(objs, allModels);
@@ -952,6 +953,19 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * type into the signature arguments. Multipart and every other body kind keep the type the
      * spec maps.
      */
+    static void markMultipartFileParts(final CodegenOperation op) {
+        if (!op.isMultipart || op.formParams == null) {
+            return;
+        }
+        for (final CodegenParameter p : op.formParams) {
+            if ((p.isFile || p.isBinary) && !p.isArray && !p.isMap) {
+                p.dataType = "BodySource";
+                p.baseType = "BodySource";
+                p.datatypeWithEnum = "BodySource";
+            }
+        }
+    }
+
     static void markBinaryUpload(final CodegenOperation op) {
         final CodegenParameter body = op.bodyParam;
         if (body == null
