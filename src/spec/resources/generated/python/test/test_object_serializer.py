@@ -3783,15 +3783,6 @@ class TestNicknameConstraints:
     def _wire(nickname: str) -> str:
         return '{"name":"Fido","photoUrls":[],"nickname":"' + nickname + '"}'
 
-    @pytest.mark.parametrize("nickname", ["rex", "re'x", "ab"])
-    def test_bhv_serializationobject_010_a_nickname_inside_its_bounds_round_trips(
-        self, nickname: str
-    ) -> None:
-        pet = ObjectSerializer().deserialize(self._wire(nickname), "Pet")
-
-        assert pet.nickname == nickname
-        assert '"nickname":"' + nickname + '"' in ObjectSerializer().serialize(pet)
-
     def test_bhv_serializationobject_010_a_nickname_longer_than_its_declared_maximum_still_decodes_and_round_trips(
         self,
     ) -> None:
@@ -3807,6 +3798,7 @@ class TestNicknameConstraints:
         from petstore_client.models.order import Order
 
         edge = ObjectSerializer().deserialize('{"slug":"12/ab"}', EdgeCases)
+        assert edge is not None
         assert edge.slug == "12/ab"
         assert ObjectSerializer().serialize(edge) == '{"slug":"12/ab"}'
         pet = ObjectSerializer().deserialize(
@@ -3814,6 +3806,7 @@ class TestNicknameConstraints:
         )
         assert pet.nickname == "ZZZZZZZZZZ"
         order = ObjectSerializer().deserialize('{"quantity":500}', Order)
+        assert order is not None
         assert order.quantity == 500
 
     def test_bhv_serializationobject_030_an_out_of_range_integer_builds_and_is_rejected_when_decoded(

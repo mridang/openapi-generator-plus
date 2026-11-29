@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../../cancellation_token.dart';
+
 import '../../models/pet_criteria.dart';
 
 /// Options for the getPetTag operation.
@@ -45,6 +47,13 @@ class GetPetTagOptions {
   /// percent-encodings.
   final String? rawQuery;
 
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `CancelledException`
+  /// (`The call was cancelled`). Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const GetPetTagOptions({
     this.colors,
     this.sizes,
@@ -60,5 +69,6 @@ class GetPetTagOptions {
     this.headers,
     this.maxRetries,
     this.rawQuery,
+    this.cancellationToken,
   });
 }

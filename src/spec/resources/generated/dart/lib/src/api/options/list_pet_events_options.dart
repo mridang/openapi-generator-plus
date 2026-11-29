@@ -1,3 +1,5 @@
+import '../../cancellation_token.dart';
+
 /// Options for the listPetEvents operation.
 class ListPetEventsOptions {
   final String? since;
@@ -20,17 +22,26 @@ class ListPetEventsOptions {
   /// percent-encodings.
   final String? rawQuery;
 
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `CancelledException`
+  /// (`The call was cancelled`). Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const ListPetEventsOptions({
     this.since,
     this.timeout,
     this.headers,
     this.maxRetries,
     this.rawQuery,
+    this.cancellationToken,
   });
 
   /// Returns a copy of these options that continues the list at [cursor]: the
   /// same value for every other parameter and the same timeout, headers,
-  /// retry count and raw query. A paged list uses it to send each page with
+  /// retry count, raw query and cancellation token. A paged list uses it to send
+  /// each page with
   /// its own cursor.
   ListPetEventsOptions withCursor(String cursor) => ListPetEventsOptions(
     since: cursor,
@@ -38,5 +49,6 @@ class ListPetEventsOptions {
     headers: headers,
     maxRetries: maxRetries,
     rawQuery: rawQuery,
+    cancellationToken: cancellationToken,
   );
 }

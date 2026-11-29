@@ -10,6 +10,7 @@
 package petstore
 
 import (
+	"context"
 	"crypto/x509"
 	"errors"
 	"fmt"
@@ -126,6 +127,7 @@ type TransportOptions struct {
 	decoderNames     []string // the keys of contentDecoders in registration order
 	httpClient       HttpDoer
 	roundTripper     http.RoundTripper
+	ctx              context.Context
 }
 
 // DefaultIdleTimeout is the longest, in milliseconds, a streamed response body
@@ -281,6 +283,11 @@ func (t *TransportOptions) ContentDecoders() map[string]ContentDecoder {
 	return decoders
 }
 
+// Context returns the client-level cancellation context, or nil when none was
+// set. Cancelling it cancels every call of the client that is in flight and
+// refuses the calls that start afterwards.
+func (t *TransportOptions) Context() context.Context { return t.ctx }
+
 // TransportOptionsBuilder builds immutable TransportOptions instances.
 type TransportOptionsBuilder struct {
 	verifySsl        bool
@@ -301,6 +308,7 @@ type TransportOptionsBuilder struct {
 	decoderErr       error
 	httpClient       HttpDoer
 	roundTripper     http.RoundTripper
+	ctx              context.Context
 }
 
 // HttpClient routes every request through the caller's own HTTP client (any
@@ -514,6 +522,16 @@ func isContentDecoderName(encoding string) bool {
 	return true
 }
 
+// Context sets the client-level cancellation context. It is merged with the
+// context each call takes, so cancelling either one cancels the call: a call
+// in flight stops at once with an error wrapping context.Canceled, never a
+// *NetworkTimeoutError, and a call that starts after it is cancelled sends
+// nothing. nil (the default) sets none.
+func (b *TransportOptionsBuilder) Context(ctx context.Context) *TransportOptionsBuilder {
+	b.ctx = ctx
+	return b
+}
+
 // Build builds and returns an immutable TransportOptions instance.
 //
 // It returns ErrInvalidProxyURL when the proxy URL is invalid, and
@@ -606,6 +624,7 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		decoderNames:     append([]string(nil), b.decoderNames...),
 		httpClient:       b.httpClient,
 		roundTripper:     b.roundTripper,
+		ctx:              b.ctx,
 	}, nil
 }
 

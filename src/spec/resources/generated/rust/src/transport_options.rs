@@ -135,6 +135,11 @@ pub struct TransportOptions {
     /// The response decoders registered on top of the built-in codecs, by
     /// lower-case `Content-Encoding` name, in the order they were registered.
     content_decoders: Vec<(String, ContentDecoder)>,
+    /// The client-level cancellation: cancelling it cancels every call of the
+    /// client that is in flight, and refuses the calls that start afterwards,
+    /// with `CancelledError`, never a timeout. It is merged with the per-call
+    /// token of `RequestOptions`. `None` (the default) sets none.
+    cancellation_token: Option<tokio_util::sync::CancellationToken>,
 }
 
 /// Returns `true` when a header name denotes a credential whose value must
@@ -314,6 +319,11 @@ impl TransportOptions {
     pub fn content_decoders(&self) -> &[(String, ContentDecoder)] {
         &self.content_decoders
     }
+
+    /// The client-level cancellation token, or `None` when none was set.
+    pub fn cancellation_token(&self) -> Option<&tokio_util::sync::CancellationToken> {
+        self.cancellation_token.as_ref()
+    }
 }
 
 /// Builder for creating immutable [`TransportOptions`] instances.
@@ -344,6 +354,7 @@ pub struct TransportOptionsBuilder {
     max_response_bytes: Option<u64>,
     content_decoders: Vec<(String, ContentDecoder)>,
     content_decoder_error: Option<ConfigurationError>,
+    cancellation_token: Option<tokio_util::sync::CancellationToken>,
 }
 
 impl TransportOptionsBuilder {
@@ -368,6 +379,7 @@ impl TransportOptionsBuilder {
             max_response_bytes: None,
             content_decoders: Vec::new(),
             content_decoder_error: None,
+            cancellation_token: None,
         }
     }
 
@@ -534,6 +546,13 @@ impl TransportOptionsBuilder {
         self
     }
 
+    /// Sets the client-level cancellation token (see
+    /// [`TransportOptions::cancellation_token`]); `None` sets none.
+    pub fn cancellation_token(mut self, val: Option<tokio_util::sync::CancellationToken>) -> Self {
+        self.cancellation_token = val;
+        self
+    }
+
     /// Validates the configuration and builds an immutable [`TransportOptions`]
     /// instance.
     ///
@@ -631,6 +650,7 @@ impl TransportOptionsBuilder {
             idle_timeout: self.idle_timeout.filter(|ms| *ms > 0),
             max_response_bytes: self.max_response_bytes,
             content_decoders: self.content_decoders,
+            cancellation_token: self.cancellation_token,
         }
     }
 }

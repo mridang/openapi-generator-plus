@@ -25,6 +25,7 @@ class ListPetOffsetsOptions
      * @param string|null $rawQuery Query text appended after the encoded query parameters exactly as written, for a
      *                              parameter the specification does not declare. It may hold only URL query characters
      *                              and complete percent-encodings.
+     * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
     public function __construct(
         public readonly ?int $offset = null,
@@ -33,6 +34,7 @@ class ListPetOffsetsOptions
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,
         public readonly ?string $rawQuery = null,
+        public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(
@@ -53,7 +55,7 @@ class ListPetOffsetsOptions
 
     /**
      * Returns a copy of these options with another value for the cursor parameter: the same value for
-     * every other parameter, the same timeout, retry count, headers and raw query. A paged list uses it to
+     * every other parameter, the same timeout, retry count, headers, raw query and cancellation. A paged list uses it to
      * send each page with its own cursor.
      *
      * @param int|null $cursor the cursor of the page to request, or null for the first
@@ -67,6 +69,7 @@ class ListPetOffsetsOptions
             headers: $this->headers,
             maxRetries: $this->maxRetries,
             rawQuery: $this->rawQuery,
+            cancellationToken: $this->cancellationToken,
         );
     }
 }

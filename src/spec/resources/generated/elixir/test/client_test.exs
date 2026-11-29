@@ -160,12 +160,6 @@ defmodule PetstoreClient.ClientTest do
     assert_received :fake_client_closed
   end
 
-  test "bhv mocking 007 the real client implements the client behaviour" do
-    behaviours = Keyword.get_values(PetstoreClient.Client.module_info(:attributes), :behaviour)
-
-    assert PetstoreClient.ClientBehaviour in List.flatten(behaviours)
-  end
-
   # An authenticator that tells the test process each time the client releases it.
   defmodule ClosingAuthenticator do
     use PetstoreClient.Auth.BaseAuthenticator
@@ -1116,7 +1110,10 @@ defmodule PetstoreClient.ClientTest do
   end
 
   test "bhv mocking 007 the client holds every group and can be closed" do
+    behaviours = Keyword.get_values(PetstoreClient.Client.module_info(:attributes), :behaviour)
     keys = Map.keys(struct(PetstoreClient.Client))
+
+    assert PetstoreClient.ClientBehaviour in List.flatten(behaviours)
 
     assert :pet in keys
     assert :problems in keys

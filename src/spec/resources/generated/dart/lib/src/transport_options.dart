@@ -7,6 +7,8 @@
 
 import 'package:http/http.dart' as http;
 
+import 'cancellation_token.dart';
+
 /// Decodes a response body sent with one `Content-Encoding`: the body as it
 /// arrived on the wire in, the decoded body out. It may throw when the body is
 /// not valid in its encoding.
@@ -146,6 +148,16 @@ class TransportOptions {
   /// reaches the SDK already decoded.
   final Map<String, ContentDecoder> contentDecoders;
 
+  /// The client-level [CancellationToken], or null for none.
+  ///
+  /// Cancelling it cancels every call made through the client, the requests
+  /// in flight and every later one, including the token requests of an
+  /// authenticator. It is merged with the token a call passes in its options:
+  /// either one cancels that call, a streamed body included for as long as it
+  /// is open. A cancelled call raises `CancelledException`, never
+  /// `NetworkTimeoutException`. It is not part of [toString].
+  final CancellationToken? cancellationToken;
+
   TransportOptions._({
     required this.verifySsl,
     required this.caCertPath,
@@ -161,6 +173,7 @@ class TransportOptions {
     required this.idleTimeout,
     required this.maxResponseBytes,
     required Map<String, ContentDecoder> contentDecoders,
+    required this.cancellationToken,
   }) : _defaultHeaders = Map.unmodifiable(defaultHeaders),
        contentDecoders = Map.unmodifiable(contentDecoders);
 
@@ -246,6 +259,7 @@ class TransportOptionsBuilder {
   int? _idleTimeout = 60000;
   int? _maxResponseBytes;
   final Map<String, ContentDecoder> _contentDecoders = {};
+  CancellationToken? _cancellationToken;
 
   /// Enable or disable TLS certificate verification.
   ///
@@ -418,6 +432,14 @@ class TransportOptionsBuilder {
     return this;
   }
 
+  /// Set the client-level [CancellationToken], merged with the token of each
+  /// call: cancelling either one cancels the call. Pass null to remove it.
+  /// See [TransportOptions.cancellationToken].
+  TransportOptionsBuilder cancellationToken(CancellationToken? val) {
+    _cancellationToken = val;
+    return this;
+  }
+
   /// Build and return an immutable [TransportOptions] instance.
   ///
   /// Throws [ArgumentError] if the proxy URL is invalid, or if a custom
@@ -463,6 +485,7 @@ class TransportOptionsBuilder {
       idleTimeout: _idleTimeout,
       maxResponseBytes: _maxResponseBytes,
       contentDecoders: Map<String, ContentDecoder>.of(_contentDecoders),
+      cancellationToken: _cancellationToken,
     );
   }
 }

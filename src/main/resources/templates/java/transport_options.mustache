@@ -365,6 +365,7 @@ public final class TransportOptions {
         return contentDecoders;
     }
 
+    /**
      * The client-level cancellation: cancelling it cancels every call of the client that is in
      * flight, and refuses the calls that start afterwards, with a
      * {@link java.util.concurrent.CancellationException}, never a timeout. It is merged with the

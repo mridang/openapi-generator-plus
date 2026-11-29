@@ -1,3 +1,5 @@
+import '../../cancellation_token.dart';
+
 /// Options for the listPetsAfter operation.
 class ListPetsAfterOptions {
   /// The id of the last pet of the previous page
@@ -24,6 +26,13 @@ class ListPetsAfterOptions {
   /// percent-encodings.
   final String? rawQuery;
 
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `CancelledException`
+  /// (`The call was cancelled`). Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const ListPetsAfterOptions({
     this.startingAfter,
     this.limit,
@@ -31,11 +40,13 @@ class ListPetsAfterOptions {
     this.headers,
     this.maxRetries,
     this.rawQuery,
+    this.cancellationToken,
   });
 
   /// Returns a copy of these options that continues the list at [cursor]: the
   /// same value for every other parameter and the same timeout, headers,
-  /// retry count and raw query. A paged list uses it to send each page with
+  /// retry count, raw query and cancellation token. A paged list uses it to send
+  /// each page with
   /// its own cursor.
   ListPetsAfterOptions withCursor(String cursor) => ListPetsAfterOptions(
     startingAfter: cursor,
@@ -44,5 +55,6 @@ class ListPetsAfterOptions {
     headers: headers,
     maxRetries: maxRetries,
     rawQuery: rawQuery,
+    cancellationToken: cancellationToken,
   );
 }

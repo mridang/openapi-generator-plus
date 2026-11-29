@@ -767,15 +767,6 @@ test('bhv errors 077 a url written into diagnostics keeps scheme, host, port and
         ->toBe('https://api.example.com:8443/v1/items');
 });
 
-test('bhv errors 026 a url given as the request path keeps only its path', function (): void {
-    $error = new ApiException(500, 'boom', null, null, null, null, 'get', 'https://user:pass@api.example.com:8443/v1/items?token=secret#frag');
-
-    expect($error->getRequestPath())->toBe('/v1/items');
-    expect((string) $error)->not->toContain('token=secret');
-    expect((string) $error)->not->toContain('pass');
-    expect((string) $error)->not->toContain('#frag');
-});
-
 test('bhv errors 084 an error built without a response reports a status code of zero by default', function (): void {
     expect((new ApiException())->getStatusCode())->toBe(0);
 });

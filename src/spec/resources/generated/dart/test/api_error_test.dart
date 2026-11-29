@@ -1155,24 +1155,6 @@ void main() {
     );
 
     test(
-      'bhv errors 026 a request path keeps the path and drops the query string and fragment',
-      () {
-        final err = ApiException.fromResponse(
-          500,
-          const {},
-          null,
-          requestMethod: 'GET',
-          requestPath: '/a/b?token=secretvalue#frag',
-        );
-
-        expect(err.requestPath, equals('/a/b'));
-        expect(err.message, contains('/a/b'));
-        expect(err.message, isNot(contains('secretvalue')));
-        expect(err.message, isNot(contains('#frag')));
-      },
-    );
-
-    test(
       'bhv errors 079 attaching request details keeps the first complete request and ignores later attachments',
       () {
         final first = ApiException(

@@ -215,8 +215,7 @@ defmodule {{moduleName}}.Api.BaseApi do
       security schemes, the no-auth sentinel for `security: []`, or `nil` to use
       the client-level authenticator.
     * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`, `:raw_query`,
-      `:cancellation_token`), as
-      built by `call_settings/2`. Defaults to none.
+      `:cancellation_token`), as built by `call_settings/2`. Defaults to none.
     * `errors` - The error module of each error schema the operation declares, by
       declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`); see
       `{{moduleName}}.Errors.ApiError.from_response/4`. Defaults to none.

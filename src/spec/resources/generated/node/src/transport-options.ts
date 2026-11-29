@@ -366,6 +366,16 @@ export class TransportOptions {
   public readonly fetchOptions: Readonly<Record<string, unknown>> | null;
 
   /**
+   * Client-level cancellation token, or `null` for none. Aborting it cancels
+   * every call of the client: a call in flight, a streamed body that is still
+   * open, a token request and every later call, which then sends nothing. It is
+   * merged with the per-call `signal` of each operation, so either one cancels
+   * the call, and the call rejects with the signal's reason (an `AbortError` by
+   * default), never a timeout error. It is not part of the printable form.
+   */
+  public readonly cancellationToken: AbortSignal | null;
+
+  /**
    * Create transport options directly. Prefer {@link TransportOptions.builder}; the
    * constructor applies the same proxy validation, so an invalid proxy URL is
    * rejected up front however the instance is created.
@@ -389,6 +399,7 @@ export class TransportOptions {
     injectRequestId: boolean;
     fetch?: typeof fetch | null;
     fetchOptions?: Record<string, unknown> | null;
+    cancellationToken?: AbortSignal | null;
   }) {
     assertValidProxy(options.proxy);
     assertFetchCompatible(options);
@@ -429,6 +440,7 @@ export class TransportOptions {
       options.fetchOptions == null
         ? null
         : Object.freeze({ ...options.fetchOptions });
+    this.cancellationToken = options.cancellationToken ?? null;
     Object.freeze(this);
   }
 
@@ -491,6 +503,7 @@ export class TransportOptions {
  * - `idleTimeout` -- `60000` (60 seconds; `0` or `null` disables it)
  * - `maxResponseBytes` -- `null` (no limit)
  * - `contentDecoders` -- none
+ * - `cancellationToken` -- `null` (no client-level cancellation)
  * - `userAgent` -- a package-specific default string
  * - All other fields -- `null` or empty
  */
@@ -510,6 +523,7 @@ export class TransportOptionsBuilder {
   private _injectRequestId: boolean = false;
   private _fetch: typeof fetch | null = null;
   private _fetchOptions: Record<string, unknown> | null = null;
+  private _cancellationToken: AbortSignal | null = null;
 
   /**
    * Enable or disable TLS certificate verification.
@@ -721,6 +735,20 @@ export class TransportOptionsBuilder {
   }
 
   /**
+   * Set the client-level cancellation token. Aborting it cancels every call of
+   * the client, a streamed body that is still open included, and every later
+   * call, which then sends nothing. It is merged with each call's own `signal`,
+   * so either one cancels the call.
+   *
+   * @param cancellationToken the client-level abort signal, or null for none
+   * @returns this builder
+   */
+  cancellationToken(cancellationToken: AbortSignal | null): this {
+    this._cancellationToken = cancellationToken;
+    return this;
+  }
+
+  /**
    * Build and return an immutable TransportOptions instance.
    *
    * @returns the configured transport options
@@ -743,6 +771,7 @@ export class TransportOptionsBuilder {
       fetch: this._fetch,
       fetchOptions:
         this._fetchOptions == null ? null : { ...this._fetchOptions },
+      cancellationToken: this._cancellationToken,
     });
   }
 }

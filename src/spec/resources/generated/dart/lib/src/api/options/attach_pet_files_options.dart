@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../../cancellation_token.dart';
+
 /// Options for the attachPetFiles operation.
 class AttachPetFilesOptions {
   final Uint8List file;
@@ -24,6 +26,13 @@ class AttachPetFilesOptions {
   /// percent-encodings.
   final String? rawQuery;
 
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `CancelledException`
+  /// (`The call was cancelled`). Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const AttachPetFilesOptions({
     required this.file,
     this.caption,
@@ -31,5 +40,6 @@ class AttachPetFilesOptions {
     this.headers,
     this.maxRetries,
     this.rawQuery,
+    this.cancellationToken,
   });
 }

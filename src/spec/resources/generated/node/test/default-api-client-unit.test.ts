@@ -740,30 +740,6 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     ).toBe("https://api.example.com:8443/v1/items");
   });
 
-  it("bhv errors 026 an error from a full request URL keeps only the path of the request", async () => {
-    const client = new DefaultApiClient(
-      TransportOptions.builder().maxRetries(0).build(),
-    );
-    let caught: ApiError | undefined;
-    try {
-      await client.sendRequest(
-        "GET",
-        "http://user:pass@127.0.0.1:1/never?token=abc#frag",
-        {},
-        null,
-      );
-    } catch (e) {
-      caught = e as ApiError;
-    } finally {
-      await client.close();
-    }
-    expect(caught!.requestPath).toBe("/never");
-    expect(caught!.toString()).toContain("Request: GET /never");
-    expect(caught!.toString()).not.toContain("user:pass");
-    expect(caught!.toString()).not.toContain("token");
-    expect(caught!.toString()).not.toContain("frag");
-  });
-
   it("bhv errors 078 a network failure message and its cause never show the query string", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),

@@ -259,6 +259,7 @@ final class TransportOptionsBuilder
         return $this;
     }
 
+    /**
      * Set the client-level cancellation: cancelling the token cancels every call sent through the
      * built transport, the one in flight and every later one. A call that also has a token of its
      * own is cancelled by either. By default there is none.

@@ -71,6 +71,7 @@ public final class TransportOptions {
   @Nullable private final Integer idleTimeout;
   @Nullable private final Long maxResponseBytes;
   private final Map<String, ContentDecoder> contentDecoders;
+  @Nullable private final CancellationToken cancellationToken;
 
   TransportOptions(
       boolean verifySsl,
@@ -87,6 +88,40 @@ public final class TransportOptions {
       @Nullable Integer idleTimeout,
       @Nullable Long maxResponseBytes,
       Map<String, ContentDecoder> contentDecoders) {
+    this(
+        verifySsl,
+        caCertPath,
+        proxy,
+        timeout,
+        followRedirects,
+        maxRedirects,
+        userAgent,
+        defaultHeaders,
+        injectRequestId,
+        httpClient,
+        maxRetries,
+        idleTimeout,
+        maxResponseBytes,
+        contentDecoders,
+        null);
+  }
+
+  TransportOptions(
+      boolean verifySsl,
+      @Nullable String caCertPath,
+      @Nullable String proxy,
+      @Nullable Integer timeout,
+      boolean followRedirects,
+      @Nullable Integer maxRedirects,
+      @Nullable String userAgent,
+      Map<String, String> defaultHeaders,
+      boolean injectRequestId,
+      @Nullable java.net.http.HttpClient httpClient,
+      int maxRetries,
+      @Nullable Integer idleTimeout,
+      @Nullable Long maxResponseBytes,
+      Map<String, ContentDecoder> contentDecoders,
+      @Nullable CancellationToken cancellationToken) {
     Builder.validateProxy(proxy);
     Builder.validateMaxResponseBytes(maxResponseBytes);
     Map<String, ContentDecoder> decoders = new LinkedHashMap<>();
@@ -109,6 +144,7 @@ public final class TransportOptions {
     this.idleTimeout = idleTimeout == null || idleTimeout == 0 ? null : idleTimeout;
     this.maxResponseBytes = maxResponseBytes;
     this.contentDecoders = Collections.unmodifiableMap(decoders);
+    this.cancellationToken = cancellationToken;
   }
 
   /**
@@ -357,6 +393,19 @@ public final class TransportOptions {
   }
 
   /**
+   * The client-level cancellation: cancelling it cancels every call of the client that is in
+   * flight, and refuses the calls that start afterwards, with a {@link
+   * java.util.concurrent.CancellationException}, never a timeout. It is merged with the
+   * interruption of the thread that makes a call: either one cancels the call.
+   *
+   * @return the client-level cancellation token, or {@code null} for none (the default)
+   */
+  @Nullable
+  public CancellationToken getCancellationToken() {
+    return cancellationToken;
+  }
+
+  /**
    * Builder for creating immutable {@link TransportOptions} instances.
    *
    * <p>All fields have sensible defaults:
@@ -389,6 +438,18 @@ public final class TransportOptions {
     @Nullable private Integer idleTimeout = 60000;
     @Nullable private Long maxResponseBytes = null;
     private final Map<String, ContentDecoder> contentDecoders = new LinkedHashMap<>();
+    @Nullable private CancellationToken cancellationToken = null;
+
+    /**
+     * See {@link TransportOptions#getCancellationToken()}.
+     *
+     * @param cancellationToken the client-level cancellation, or {@code null} for none
+     * @return this builder
+     */
+    public Builder cancellationToken(@Nullable CancellationToken cancellationToken) {
+      this.cancellationToken = cancellationToken;
+      return this;
+    }
 
     Builder() {}
 
@@ -709,7 +770,8 @@ public final class TransportOptions {
           maxRetries,
           idleTimeout,
           maxResponseBytes,
-          contentDecoders);
+          contentDecoders,
+          cancellationToken);
     }
   }
 }

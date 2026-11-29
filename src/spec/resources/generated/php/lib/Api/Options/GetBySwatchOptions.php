@@ -27,6 +27,7 @@ class GetBySwatchOptions
      * @param string|null $rawQuery Query text appended after the encoded query parameters exactly as written, for a
      *                              parameter the specification does not declare. It may hold only URL query characters
      *                              and complete percent-encodings.
+     * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
     public function __construct(
         public readonly ?Swatch $querySwatch = null,
@@ -35,6 +36,7 @@ class GetBySwatchOptions
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,
         public readonly ?string $rawQuery = null,
+        public readonly ?\PetstoreClient\CancellationToken $cancellationToken = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(
