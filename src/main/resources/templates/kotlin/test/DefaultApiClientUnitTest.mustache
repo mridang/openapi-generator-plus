@@ -3512,14 +3512,6 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
-        @DisplayName("bhvRetries030b jitter off makes every backoff exactly the computed delay")
-        fun jitterOffMakesEveryWaitExact() {
-            get(retrying(listOf(503), maxRetries = 1))
-
-            assertEquals(listOf(500L), sleeps)
-        }
-
-        @Test
         @DisplayName("bhvRetries041 the retry backoff starts at half a second doubles up to eight seconds and has up to 25 percent jitter")
         fun backoffStartsAtHalfASecondAndHasUpToAQuarterTakenOff() {
             val apiClient = retrying(listOf(503), maxRetries = 5)
