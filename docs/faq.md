@@ -54,6 +54,14 @@ Every model in the specification is round-tripped by the generated test suite (D
 
 Decision D222: a nullable property that has a schema default is written as an explicit `null` when it holds null, so the server and the SDK itself read it back as null rather than as the default. A nullable property with no default is still left out when it is null.
 
+## Can I generate only some of the operations?
+
+Yes. Pass the normaliser rule `FILTER` with `operationId`, `tag`, `method` or `path` values, and the other operations are dropped before any code is written: `--openapi-normalizer "FILTER=operationId:addPet|getPetById ; tag:store"`. The repository's `FILTER_TAGS`, `FILTER_METHODS` and `FILTER_PATHS` rules do the same job. The generator has no option of its own for this (D230).
+
+## Can I add a middleware or interceptor to every request?
+
+Use the call hook to add headers and observe each call's status and error, and pass your own transport to wrap every send, including retries. Body and response changes go through the transport. No middleware chain is added, and the comparison with other SDKs is in D231.
+
 ## Under review
 
 These questions are open. Each one links to its issue, and none is decided.
