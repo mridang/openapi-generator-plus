@@ -1177,8 +1177,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
     var request = URLRequest(url: requestURL)
     request.httpMethod = method
+    /* Foundation on Linux arms the request's timer with whole seconds, so a
+       budget under one second would time the call out before it is sent;
+       the deadline is rounded up there and the SDK's own timer ends the
+       call at the exact budget (see sessionDeadline). */
     if let timeout = requestTimeout {
-      request.timeoutInterval = timeout
+      request.timeoutInterval = DefaultApiClient.sessionDeadline(timeout)
     }
     var streamed: BodySource?
 
