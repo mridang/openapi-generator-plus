@@ -20,6 +20,15 @@ fn test_bhv_config_014_a_default_configuration_carries_no_shared_state() {
 }
 
 #[test]
+fn test_bhv_config_024_there_is_no_process_wide_default_configuration_to_set() {
+    let _ = ConfigurationBuilder::new()
+        .base_url("https://elsewhere.example.com")
+        .build();
+
+    assert_eq!(Configuration::default().base_url(), "/api/v3");
+}
+
+#[test]
 fn test_bhv_config_018_default_constructed_configuration_uses_the_spec_base_url() {
     assert_eq!(Configuration::default().base_url(), "/api/v3");
     assert_eq!(ConfigurationBuilder::new().build().base_url(), "/api/v3");
