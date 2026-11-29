@@ -149,8 +149,9 @@ final class CancellationScope
     public static function bind(?CancellationToken $token): ?CancellationToken
     {
         $previous = self::current();
+        /** @var \Fiber<mixed, mixed, mixed, mixed>|null $fiber */
         $fiber = \Fiber::getCurrent();
-        if (!$fiber instanceof \Fiber) {
+        if ($fiber === null) {
             self::$outside = $token;
 
             return $previous;

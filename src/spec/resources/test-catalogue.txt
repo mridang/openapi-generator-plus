@@ -941,7 +941,7 @@ transport002 | The timeout reaches the transport for this call only
 transport003 | A caller header in any letter case suppresses the injected User-Agent and X-Request-ID
 transport004 | Decodes a br response, with the SDK's own codec where the platform has one and otherwise with a br decoder registered in the transport options
 transport005 | Decompresses gzip response
-transport006 | Decodes a zstd response, with the SDK's own codec where the platform has one and otherwise with a zstd decoder registered in the transport options
+transport006 | Decodes a zstd response, with the SDK's own codec where the platform has one and otherwise with a zstd decoder registered in the transport options | multi
 transport007 | Generates unique request ids
 transport008 | Generates unique X-Request-ID per request
 transport009 | Ignores ambient proxy environment variables when no proxy is configured
@@ -1271,7 +1271,7 @@ errors073 | An error body nested within the shared depth limit, including depths
 errors074 | An error that never received an HTTP response renders its text as the message alone, with no status line.
 errors075 | When a rendered error body is cut at its size limit, the cut never falls inside a multi-byte character.
 errors076 | An error the SDK did not raise is not classified as one of the SDK's own errors, even when it is wrapped.
-errors077 | A URL written into diagnostics keeps its scheme, host, port and path and drops its query string, userinfo and fragment.
+errors077 | A URL written into diagnostics keeps its scheme, host, port and path and drops its query string, userinfo and fragment. | multi
 errors078 | A network or transport failure message, including its underlying causes, never shows the query string of the request URL.
 errors079 | Attaching request details to an error keeps the first complete request and ignores later or incomplete attachments.
 errors080 | A typed HTTP error, and its kind view, is caught by a handler for the SDK root error type and keeps its status code.
@@ -1287,7 +1287,7 @@ transport071 | A single configured timeout applies to every timed phase of a req
 transport072 | A deadline that expires during connection or while sending the body raises the SDK's timeout error, and an unrelated connection failure does not.
 transport073 | A response that claims a compression encoding but holds a corrupt stream raises the SDK's API error rather than returning the raw bytes.
 transport074 | A response compressed with a codec whose library is not installed raises an error rather than returning the still-encoded body.
-transport075 | A zstd body is decoded completely whatever its expansion ratio: neither the SDK's own codec (on a frame that does not declare its decoded size) nor a registered zstd decoder is cut off at a multiple of the compressed size.
+transport075 | A zstd body is decoded completely whatever its expansion ratio: neither the SDK's own codec (on a frame that does not declare its decoded size) nor a registered zstd decoder is cut off at a multiple of the compressed size. | multi
 transport076 | Percent-escapes in the user information of a proxy URL are decoded before the proxy credentials are sent, and a literal plus sign stays a plus sign.
 transport077 | A CA certificate path that cannot be read, names a directory, or contains no certificate fails when the client is built, and the error names that file.
 transport078 | A caller-supplied HTTP client or connection option is refused at construction when a proxy setting is also configured.
@@ -1877,7 +1877,7 @@ operations164 | A call with a missing or nil required parameter raises an argume
 operations165 | A path parameter is written into the request path using the serialization style the operation declares.
 options068 | Configuring a proxy with a SOCKS scheme fails at construction with the documented error message.
 options069 | maxResponseBytes is off by default, keeps a positive value and refuses zero or a negative value with the canonical message
-options800 | A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message.
+options800 | A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. | multi
 options801 | A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing.
 redirects046 | A redirect chain within the configured redirect limit is followed to its target, and a redirect past the limit raises a too-many-redirects error that carries the 3xx status and the canonical message.
 redirects047 | A redirect refusal or a successful redirect in one request does not change the outcome of other requests running at the same time.
@@ -1965,7 +1965,7 @@ serialization130 | A failed serialize reports its detail under the canonical ser
 servers029 | A placeholder introduced by a substituted value, whether from a default or an override, stays literal in the resulting URL and is never expanded again.
 servers030 | A value that is not one of a server variable's declared enum values is rejected with an error.
 transport083 | A cancellation supplied at client level aborts a request that is already in flight.
-transport084 | Cancelling a call through its own handle, or dropping an in-flight call, stops that request at once.
+transport084 | Cancelling a call through its own handle, or dropping an in-flight call, stops that request at once. | multi
 transport085 | A timeout still raises the network timeout error when a cancellation token or signal is supplied but never fires.
 transport086 | A request that exceeds its timeout fails with the network timeout error within the time budget.
 transport087 | A connection that cannot be established raises the SDK's network error.

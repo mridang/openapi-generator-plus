@@ -1937,7 +1937,7 @@ class PetApiTest {
     PetApi petApi =
         new PetApi(recording, Configuration.builder().baseUrl("http://localhost").build());
 
-    for (String invalid : List.of("a b", "a#b", "%zz", "caf\u00e9")) {
+    for (String invalid : List.of("a b", "a#b", "%zz", "café")) {
       assertThatThrownBy(
               () -> petApi.findPetsByStatus(new FindPetsByStatusOptions().rawQuery(invalid)))
           .isExactlyInstanceOf(IllegalArgumentException.class)

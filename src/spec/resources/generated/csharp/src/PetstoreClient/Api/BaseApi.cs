@@ -1017,7 +1017,15 @@ public abstract class BaseApi
                 }
             }
 
-            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? requestUri))
+            /* The path and query are sent exactly as the SDK encoded them: System.Uri would
+               otherwise decode a percent-encoded unreserved character such as %7E in a raw query. */
+            if (
+                !Uri.TryCreate(
+                    url,
+                    new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true },
+                    out Uri? requestUri
+                )
+            )
             {
                 /* A malformed base URL or path is a caller mistake: the built-in argument error,
                    never the native UriFormatException. */

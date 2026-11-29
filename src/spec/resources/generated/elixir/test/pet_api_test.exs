@@ -272,7 +272,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   test "bhv operations 082 docs describe the options struct and never a per-call authenticator" do
-    settings = "Optional per-call settings (`timeout`, `headers`, `max_retries`)"
+    settings = "Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`)"
 
     options_plain =
       "* `options` - " <> settings <> ", the optional parameters (query, header, form, cookie)."
@@ -329,13 +329,13 @@ defmodule PetstoreClient.Api.PetApiTest do
     server = %PetstoreClient.ServerConfiguration{url_template: "http://other.example.com"}
 
     assert_raise ArgumentError,
-                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries\]/,
+                 ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :cancellation_token\]/,
                  fn -> PetstoreClient.Api.PetApi.update_pet(api, 1, pet, nil, server: server) end
   end
 
   test "bhv langelixir 082 an operation rejects a misspelt :content_type opt", %{api: api} do
     assert_raise ArgumentError,
-                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :content_type\]/,
+                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :content_type\]/,
                  fn ->
                    PetstoreClient.Api.PetApi.set_pet_avatar(
                      api,
@@ -990,7 +990,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "bhv misc 083 a raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written" do
     {api, name} = raw_query_api()
 
-    {:ok, _result} =
+    _result =
       PetstoreClient.Api.PetApi.find_pets_by_status(
         api,
         %PetstoreClient.Api.Options.FindPetsByStatusOptions{
@@ -1027,7 +1027,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   test "bhv options 801 a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing" do
     {api, name} = raw_query_api()
 
-    {:ok, _result} =
+    _result =
       PetstoreClient.Api.PetApi.find_pets_by_status(
         api,
         %PetstoreClient.Api.Options.FindPetsByStatusOptions{raw_query: "a=1"}
@@ -1035,7 +1035,7 @@ defmodule PetstoreClient.Api.PetApiTest do
 
     assert query_sent(name) == "a=1"
 
-    {:ok, _result} =
+    _result =
       PetstoreClient.Api.PetApi.find_pets_by_status(
         api,
         %PetstoreClient.Api.Options.FindPetsByStatusOptions{status: "sold", raw_query: ""}

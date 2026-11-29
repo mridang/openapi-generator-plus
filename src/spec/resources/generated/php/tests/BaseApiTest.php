@@ -3574,6 +3574,7 @@ test('bhv streaming 020 cancelling the call aborts its stream and is never raise
     );
     $token = new CancellationToken();
     $stream = $api->stream('GET', '/items/blob', cancellationToken: $token)->data;
+    assert($stream instanceof ByteStream);
     expect($stream->read(4))->toBe('tick');
     CancellationScope::cancelAfter($token, 300);
     $started = microtime(true);
@@ -3599,6 +3600,7 @@ test('bhv streaming 800 cancelling the client level cancellation token while a s
         new Configuration($server->url(''))
     );
     $stream = $api->stream('GET', '/items/blob')->data;
+    assert($stream instanceof ByteStream);
     expect($stream->read(4))->toBe('tick');
     $token->cancel();
     $started = microtime(true);

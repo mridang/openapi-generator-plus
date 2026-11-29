@@ -491,7 +491,7 @@ Every operation takes a trailing `RequestOptions` object (`{ signal?: AbortSigna
 An operation with optional parameters takes them before the signal: pass `undefined` to skip them.
 
 ```typescript file
-import { Client, type Authenticator } from "petstore-client";
+import { Client, TransportOptions, type Authenticator } from "petstore-client";
 
 async function getDefaultsCancelled(
   client: Client,
@@ -499,9 +499,10 @@ async function getDefaultsCancelled(
 ): Promise<void> {
   const controller = new AbortController();
   const perCall = client.store.getDefaults({ signal: controller.signal });
-  const cancellable = new Client(authenticator, undefined, {
-    signal: controller.signal,
-  });
+  const cancellable = new Client(
+    authenticator,
+    TransportOptions.builder().cancellationToken(controller.signal).build(),
+  );
   controller.abort();
   await perCall;
 }

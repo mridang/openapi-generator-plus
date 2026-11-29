@@ -126,6 +126,7 @@ class _UrlRecordingApiClient implements ApiClient {
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async {
     urls.add(url);
     bodies.add(body);

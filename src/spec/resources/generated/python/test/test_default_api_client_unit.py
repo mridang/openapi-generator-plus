@@ -712,7 +712,7 @@ class TestDefaultApiClientUnit:
         )
         assert json.loads(response.body)["headers"]["user-agent"] == "caller-agent"
 
-    def test_bhv_transport_083_cancelling_the_handle_during_a_request_raises_cancelled(
+    def test_bhv_transport_084_cancelling_the_handle_during_a_request_raises_cancelled(
         self,
     ) -> None:
         import urllib3

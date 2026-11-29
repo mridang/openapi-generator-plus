@@ -4701,7 +4701,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
              |> raw_state(max_retries: 2)
              |> upload_call(PetstoreClient.BodySource.once(chunks(["payload"])))
 
-    assert RawServer.hits(server) == 1
+    assert __MODULE__.RawServer.hits(server) == 1
   end
 
   test "bhv retries 033 the last network error is reported once the retries are spent" do

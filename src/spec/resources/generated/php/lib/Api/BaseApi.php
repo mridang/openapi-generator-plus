@@ -457,7 +457,8 @@ class BaseApi
             $errorSchemas,
             $operationId,
             $urlTemplate,
-            $options->idleTimeout
+            $options->idleTimeout,
+            $cancellationToken
         );
         $source = $result->data;
         assert($source instanceof ByteStream);
@@ -590,7 +591,8 @@ class BaseApi
             $errorSchemas,
             $operationId,
             $urlTemplate,
-            $options
+            $options,
+            $cancellationToken
         ): ByteStream {
             $connectionHeaders = $sseHeaders;
             if ($lastEventId !== '') {
@@ -619,7 +621,8 @@ class BaseApi
                 $errorSchemas,
                 $operationId,
                 $urlTemplate,
-                $options->idleTimeout
+                $options->idleTimeout,
+                $cancellationToken
             );
             $stream = $result->data;
             assert($stream instanceof ByteStream);
@@ -679,6 +682,7 @@ class BaseApi
         ?int $timeout = null,
         ?array $headers = null,
         ?int $maxRetries = null,
+        ?string $rawQuery = null,
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
@@ -711,6 +715,7 @@ class BaseApi
                 $timeout,
                 $headers,
                 $maxRetries,
+                $rawQuery,
                 $successTypes,
                 $securityRequirements,
                 $errorSchemas,

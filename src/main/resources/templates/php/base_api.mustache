@@ -648,6 +648,7 @@ class BaseApi
      * @param string[]              $accepts
      * @param array<string, bool>   $allowReservedKeys
      * @param array<string, string>|null $headers
+     * @param string|null           $rawQuery
      * @param array<int|string, string> $successTypes
      * @param list<list<string>>    $securityRequirements
      * @param array<int|string, \Closure(int, array<string, string>|null, string|null, string|null, string|null): ApiException> $errorSchemas
@@ -673,6 +674,7 @@ class BaseApi
         ?int $timeout = null,
         ?array $headers = null,
         ?int $maxRetries = null,
+        ?string $rawQuery = null,
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
@@ -705,6 +707,7 @@ class BaseApi
                 $timeout,
                 $headers,
                 $maxRetries,
+                $rawQuery,
                 $successTypes,
                 $securityRequirements,
                 $errorSchemas,

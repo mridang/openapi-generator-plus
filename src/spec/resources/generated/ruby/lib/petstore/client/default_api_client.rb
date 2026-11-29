@@ -279,7 +279,7 @@ module Petstore::Client
         # The body is part of the call: the client-level token stays bound to it
         # until it is over, so cancelling the token aborts an open stream (D202).
         token = @transport_options.cancellation_token
-        stream = response.body
+        stream = response.body # : untyped
         stream.bind_cancellation(token) if token && stream.is_a?(StreamBody)
         response
       ensure
