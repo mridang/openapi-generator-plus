@@ -626,6 +626,81 @@ void main() {
       },
     );
 
+    // uploadPetScan declares its request body under image/* and its response
+    // under */* (D216): the caller picks the concrete type inside the range,
+    // application/octet-stream is sent when it picks none, the Accept header is
+    // the declared */*, the bytes go out and come back verbatim, and a type
+    // outside the range or a range itself is refused.
+    test(
+      'bhv operations 850 uploadPetScan sends the chosen type inside the declared media range',
+      () async {
+        final contentTypes = <String?>[];
+        final accepts = <String?>[];
+        final bodies = <List<int>>[];
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          contentTypes.add(request.headers.contentType?.toString());
+          accepts.add(request.headers.value('accept'));
+          final builder = BytesBuilder();
+          await for (final chunk in request) {
+            builder.add(chunk);
+          }
+          bodies.add(builder.takeBytes());
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType('image', 'png')
+            ..add(utf8.encode('processed-scan'));
+          await request.response.close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+          const payload = [0x52, 0x49, 0x46, 0x46];
+
+          final chosen = await api.uploadPetScan(
+            1,
+            BodySource.of(payload),
+            null,
+            'image/webp',
+          );
+          expect(utf8.decode(await chosen.readAll()), equals('processed-scan'));
+          final fallback = await api.uploadPetScan(
+            1,
+            BodySource.of(payload),
+            null,
+          );
+          expect(
+            utf8.decode(await fallback.readAll()),
+            equals('processed-scan'),
+          );
+          for (final refused in ['text/plain', 'image/*']) {
+            await expectLater(
+              api.uploadPetScan(1, BodySource.of(payload), null, refused),
+              throwsA(
+                isA<ArgumentError>().having(
+                  (error) => error.message,
+                  'message',
+                  "Unsupported request content-type '$refused' for uploadPetScan; declared types are [image/*]",
+                ),
+              ),
+            );
+          }
+
+          expect(
+            contentTypes,
+            equals(['image/webp', 'application/octet-stream']),
+          );
+          expect(accepts, equals(['*/*', '*/*']));
+          expect(bodies.first, equals(payload));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
     /* A format:binary body goes out verbatim under any selected content type,
      * including application/json; a format:byte JSON body stays base64. */
     test(

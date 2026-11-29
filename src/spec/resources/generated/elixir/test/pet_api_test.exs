@@ -1842,6 +1842,91 @@ defmodule PetstoreClient.Api.PetApiTest do
     Agent.stop(png_name)
   end
 
+  # A module-style api_client for upload_pet_scan: it records the headers and
+  # body of every streamed request and answers with the processed scan.
+  defmodule ScanCapturingApiClient do
+    use Agent
+
+    def start do
+      name = :"#{__MODULE__}-#{System.unique_integer([:positive])}"
+      {:ok, _pid} = Agent.start_link(fn -> [] end, name: name)
+      Process.put(__MODULE__, name)
+      {:ok, name}
+    end
+
+    def captured(name), do: name |> Agent.get(& &1) |> Enum.reverse()
+
+    def send_request(_method, _url, _headers, _body) do
+      %PetstoreClient.ApiHttpResponse{status_code: 200, body: "", headers: %{}}
+    end
+
+    def send_streaming(_method, _url, headers, body) do
+      name = Process.get(__MODULE__)
+      Agent.update(name, fn sent -> [%{headers: headers, body: body} | sent] end)
+
+      %PetstoreClient.ApiStreamResponse{
+        status_code: 200,
+        headers: %{"content-type" => "image/png"},
+        body: ["processed-scan"]
+      }
+    end
+  end
+
+  # upload_pet_scan declares its request body under image/* and its response
+  # under */* (D216): the caller picks the concrete type inside the range,
+  # application/octet-stream is sent when it picks none, the Accept header is
+  # the declared */*, the bytes go out and come back verbatim, and a type
+  # outside the range or a range itself is refused.
+  test "bhv operations 850 upload_pet_scan sends the chosen type inside the declared media range" do
+    payload = <<0x52, 0x49, 0x46, 0x46>>
+    {:ok, name} = ScanCapturingApiClient.start()
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    api = PetstoreClient.Api.PetApi.new(ScanCapturingApiClient, config)
+
+    {:ok, chosen} =
+      PetstoreClient.Api.PetApi.upload_pet_scan(
+        api,
+        1,
+        PetstoreClient.BodySource.of(payload),
+        nil,
+        content_type: "image/webp"
+      )
+
+    assert {:ok, "processed-scan"} = PetstoreClient.ByteStream.read_all(chosen)
+
+    {:ok, fallback} =
+      PetstoreClient.Api.PetApi.upload_pet_scan(api, 1, PetstoreClient.BodySource.of(payload))
+
+    assert {:ok, "processed-scan"} = PetstoreClient.ByteStream.read_all(fallback)
+
+    for refused <- ["text/plain", "image/*"] do
+      error =
+        assert_raise ArgumentError, fn ->
+          PetstoreClient.Api.PetApi.upload_pet_scan(
+            api,
+            1,
+            PetstoreClient.BodySource.of(payload),
+            nil,
+            content_type: refused
+          )
+        end
+
+      assert error.message ==
+               "Unsupported request content-type '#{refused}' for upload_pet_scan; declared types are [image/*]"
+    end
+
+    sent = ScanCapturingApiClient.captured(name)
+
+    assert Enum.map(sent, & &1.headers["Content-Type"]) == [
+             "image/webp",
+             "application/octet-stream"
+           ]
+
+    assert Enum.map(sent, & &1.headers["Accept"]) == ["*/*", "*/*"]
+    assert {^payload, 4} = PetstoreClient.BodySource.open(hd(sent).body)
+    Agent.stop(name)
+  end
+
   # A format:binary body is never re-encoded, even under the JSON selector,
   # while a format:byte JSON body is still a base64 JSON string.
   test "bhv operations 072 set_pet_avatar sends the raw bytes under the application/json selector" do
@@ -3122,6 +3207,24 @@ defmodule PetstoreClient.Api.PetApiTest do
     @impl true
     def upload_pet_document_with_http_info(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :upload_pet_document_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def upload_pet_scan(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :upload_pet_scan, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def upload_pet_scan!(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :upload_pet_scan!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def upload_pet_scan_with_http_info(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :upload_pet_scan_with_http_info, [pet_id]})
       {:error, failure()}
     end
   end

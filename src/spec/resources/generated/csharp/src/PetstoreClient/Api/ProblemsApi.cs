@@ -140,7 +140,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Result>(
                 "GET",
                 path,
@@ -253,7 +252,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Result>(
                 "GET",
                 path,
@@ -366,7 +364,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Result>(
                 "GET",
                 path,
@@ -479,7 +476,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Result>(
                 "GET",
                 path,
@@ -592,7 +588,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Result>(
                 "GET",
                 path,
@@ -707,7 +702,6 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Result>(
                 "PUT",
                 path,

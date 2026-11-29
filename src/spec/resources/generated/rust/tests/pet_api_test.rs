@@ -1156,6 +1156,101 @@ async fn test_bhv_operations_071_pet_api_set_pet_avatar_honours_selected_request
     );
 }
 
+/// One request against a local listener: the raw request is sent back on the
+/// channel and the response is the processed scan as image/png.
+fn new_pet_api_for_scan_capture() -> (PetApi, std::sync::mpsc::Receiver<Vec<u8>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+    let addr = listener.local_addr().unwrap();
+    let base_url = format!("http://{}", addr);
+    let (tx, rx) = std::sync::mpsc::channel::<Vec<u8>>();
+
+    thread::spawn(move || {
+        if let Some(stream) = listener.incoming().next() {
+            let mut stream = stream.unwrap();
+            let mut buf = [0u8; 4096];
+            let n = std::io::Read::read(&mut stream, &mut buf).unwrap_or(0);
+            let _ = tx.send(buf[..n].to_vec());
+            let body = "processed-scan";
+            let response = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: {}\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
+        }
+    });
+
+    thread::sleep(std::time::Duration::from_millis(50));
+
+    let config = ConfigurationBuilder::new().base_url(&base_url).build();
+    let client = DefaultApiClient::new(None);
+    (PetApi::new(Arc::new(client), config, None), rx)
+}
+
+/// uploadPetScan declares its request body under `image/*` and its response
+/// under `*/*` (D216): the caller picks the concrete type inside the range,
+/// `application/octet-stream` is sent when it picks none, the Accept header is
+/// the declared `*/*`, the bytes go out and come back verbatim, and a type
+/// outside the range or a range itself is refused.
+#[tokio::test]
+async fn test_bhv_operations_850_pet_api_upload_pet_scan_sends_the_chosen_type_inside_the_declared_media_range(
+) {
+    let payload: Vec<u8> = vec![0x52, 0x49, 0x46, 0x46];
+    let mut content_types = Vec::new();
+    let mut accepts = Vec::new();
+    let mut bodies = Vec::new();
+    for selector in [Some("image/webp"), None] {
+        let (api, rx) = new_pet_api_for_scan_capture();
+        let mut scan = api
+            .upload_pet_scan(1, BodySource::from(payload.clone()), None, selector)
+            .await
+            .expect("upload_pet_scan failed");
+        assert_eq!(
+            scan.read_all().await.expect("read the scan"),
+            b"processed-scan".to_vec()
+        );
+        let raw = rx.recv().expect("expected a captured request");
+        let (headers, body) = split_http_request(&raw);
+        let header_text = String::from_utf8_lossy(headers).to_ascii_lowercase();
+        let header = |name: &str| {
+            header_text
+                .lines()
+                .find_map(|line| {
+                    line.strip_prefix(&format!("{}: ", name))
+                        .map(str::to_string)
+                })
+                .unwrap_or_default()
+        };
+        content_types.push(header("content-type"));
+        accepts.push(header("accept"));
+        bodies.push(body.to_vec());
+    }
+    let config = ConfigurationBuilder::new()
+        .base_url("http://localhost")
+        .build();
+    let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
+    for refused in ["text/plain", "image/*"] {
+        let err = api
+            .upload_pet_scan(1, BodySource::from(payload.clone()), None, Some(refused))
+            .await
+            .expect_err("a type outside the declared range must be rejected");
+        assert_eq!(
+            err.downcast_ref::<ConfigurationError>(),
+            Some(&ConfigurationError::InvalidArgument(format!(
+                "Unsupported request content-type '{}' for upload_pet_scan; declared types are [image/*]",
+                refused
+            )))
+        );
+    }
+
+    assert_eq!(
+        content_types,
+        vec!["image/webp", "application/octet-stream"]
+    );
+    assert_eq!(accepts, vec!["*/*", "*/*"]);
+    assert_eq!(bodies[0], payload);
+}
+
 /// The `application/json` selector on setPetAvatar does not JSON-encode a binary
 /// body: the raw bytes reach the wire unchanged with the selected Content-Type.
 #[tokio::test]
@@ -3667,6 +3762,39 @@ impl PetApiTrait for FakePetApi {
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "upload_pet_document_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn upload_pet_scan(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_scan({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn upload_pet_scan_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_scan_with_http_info({:?}, options={})",
             pet_id,
             options.is_some()
         ));

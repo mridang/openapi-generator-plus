@@ -5863,6 +5863,172 @@ impl PetApi {
 
         self.base.invoke_api_for_result::<ApiResponse>(params).await
     }
+
+    /// Upload a scan of the pet's paperwork
+    /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+    /// * `request_content_type`: the request Content-Type to send, one of
+    ///   `image/*`; `None` sends the first declared one. Only the header changes:
+    ///   the caller supplies a body the server accepts for the chosen type.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    pub async fn upload_pet_scan(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ByteStream, crate::Error> {
+        let result = self
+            .upload_pet_scan_with_http_info(pet_id, body, options, request_content_type)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiError
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiError::new(
+                status_code,
+                "Expected a response body for upload_pet_scan but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the upload_pet_scan operation and returns the full API result.
+    pub async fn upload_pet_scan_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ByteStream>, crate::Error> {
+        /* The shared implementation below takes the resolved Content-Type as an
+         * argument. The first declared request content-type,
+         * application/octet-stream, is the default
+         * when the caller passes no `request_content_type`. */
+        self.upload_pet_scan_invoke(
+            pet_id,
+            body,
+            options,
+            request_content_type.unwrap_or("application/octet-stream"),
+        )
+        .await
+        .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the upload_pet_scan operation. The resolved
+    /// request Content-Type is taken as an argument so the public entry points
+    /// can either default to the first declared content-type or honour an
+    /// explicit selection.
+    async fn upload_pet_scan_invoke(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: &str,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+        /* Reject an unrecognised request content-type client-side so a typo
+         * never rides the wire as an undeclared Content-Type (matching
+         * java/elixir and the other SDKs). The default entry point always
+         * passes a declared type, so only an explicit bad selector trips this. */
+        const DECLARED_CONSUMES: &[&str] = &["image/*"];
+        /* D216: a concrete type inside a declared media range is accepted; a
+         * range itself is never sent as a Content-Type. */
+        let chosen = request_content_type
+            .split(';')
+            .next()
+            .unwrap_or("")
+            .trim()
+            .to_lowercase();
+        let chosen_concrete = chosen.matches('/').count() == 1
+            && !chosen.starts_with('/')
+            && !chosen.ends_with('/')
+            && !chosen.contains('*')
+            && !chosen.contains(' ');
+        let in_declared_range =
+            chosen_concrete && ["image/"].iter().any(|prefix| chosen.starts_with(prefix));
+        if request_content_type.contains('*')
+            || (!DECLARED_CONSUMES.contains(&request_content_type) && !in_declared_range)
+        {
+            return Err(Box::new(
+                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                    "Unsupported request content-type '{}' for upload_pet_scan; declared types are [{}]",
+                    request_content_type,
+                    DECLARED_CONSUMES.join(", ")
+                )),
+            ));
+        }
+
+        let mut path = "/pet/{petId}/scan".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* Binary (`type: string, format: binary`) request body. The parameter is
+         * a `BodySource`: a body of bytes, a file or a stream that is sent as it
+         * is read and must reach the wire UNCHANGED — JSON-serializing it would
+         * emit a byte array like `[255,216,...]` and base64 would re-encode it,
+         * either of which corrupts the payload. It goes straight to invoke_api
+         * with the declared Content-Type
+         * (application/octet-stream) preserved. */
+        let request_source: Option<BodySource> = Some(body);
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.upload_pet_scan",
+            method: "PUT",
+            path: &path,
+            operation_id: "uploadPetScan",
+            url_template: "/pet/{petId}/scan",
+            query_params,
+            header_params,
+            body: request_body,
+            source: request_source,
+            multipart,
+            accepts: vec!["*/*"],
+            content_type: request_content_type,
+            return_type: "ByteStream",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        /* A binary response is returned as a stream, not read yet; the call
+         * returns once the response headers have arrived. */
+        self.base.invoke_api_for_stream(params).await
+    }
 }
 
 /// The contract of [`PetApi`]: every operation of the Pet API group and its
@@ -6274,6 +6440,22 @@ pub trait PetApiTrait {
 
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    fn upload_pet_scan(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    fn upload_pet_scan_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
 }
 
 impl PetApiTrait for PetApi {
@@ -6889,5 +7071,26 @@ impl PetApiTrait for PetApi {
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::upload_pet_document_with_http_info(self, pet_id, options, request_content_type)
+    }
+    fn upload_pet_scan(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ByteStream, crate::Error>> {
+        PetApi::upload_pet_scan(self, pet_id, body, options, request_content_type)
+    }
+
+    fn upload_pet_scan_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
+        PetApi::upload_pet_scan_with_http_info(self, pet_id, body, options, request_content_type)
     }
 }

@@ -1435,6 +1435,8 @@ describe("mockable client", () => {
       "uploadPetCertificateWithHttpInfo",
       "uploadPetDocument",
       "uploadPetDocumentWithHttpInfo",
+      "uploadPetScan",
+      "uploadPetScanWithHttpInfo",
     ];
     for (const name of petListed) {
       expect(
@@ -1618,6 +1620,8 @@ describe("mockable client", () => {
         "uploadPetCertificateWithHttpInfo",
         "uploadPetDocument",
         "uploadPetDocumentWithHttpInfo",
+        "uploadPetScan",
+        "uploadPetScanWithHttpInfo",
       ].sort(),
     );
     const problemsClass = Object.getOwnPropertyNames(ProblemsApi.prototype)

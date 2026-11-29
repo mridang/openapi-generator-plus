@@ -14,8 +14,6 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/go-json-experiment/json/jsontext"
-
 	"petstore/pkg/internal/exactdecimal"
 
 	"petstore/pkg/internal/protoduration"
@@ -232,50 +230,73 @@ func (o NativeValues) MarshalJSON() ([]byte, error) {
 	return b, nil
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *NativeValues) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *NativeValues) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out NativeValues
-	err := readObject(dec, "NativeValues", func(key string) error {
-		switch key {
-		case "address4":
-			return decodeChecked(dec, &out.Address4, key, checkIPv4)
-		case "address6":
-			return decodeChecked(dec, &out.Address6, key, checkIPv6)
-		case "addresses":
-			return decodeValue(dec, &out.Addresses)
-		case "homepage":
-			return decodeChecked(dec, &out.Homepage, key, checkAbsoluteURI)
-		case "amount":
-			return decodeChecked(dec, &out.Amount, key, checkDecimalNumber)
-		case "amounts":
-			return decodeChecked(dec, &out.Amounts, key, checkDecimalNumber)
-		case "ledger":
-			return decodeChecked(dec, &out.Ledger, key, checkDecimalString)
-		case "wait":
-			return decodeValue(dec, &out.Wait)
-		case "since":
-			return decodeValue(dec, &out.Since)
-		case "host":
-			return decodeValue(dec, &out.Host)
-		case "contact":
-			return decodeValue(dec, &out.Contact)
-		}
-		return dec.SkipValue()
-	})
+func (o *NativeValues) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "NativeValues")
 	if err != nil {
 		return err
+	}
+	var out NativeValues
+	if value, ok := members["address4"]; ok {
+		if err := decodeChecked(value, &out.Address4, "address4", checkIPv4); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["address6"]; ok {
+		if err := decodeChecked(value, &out.Address6, "address6", checkIPv6); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["addresses"]; ok {
+		if err := unmarshalValue(value, &out.Addresses); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["homepage"]; ok {
+		if err := decodeChecked(value, &out.Homepage, "homepage", checkAbsoluteURI); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["amount"]; ok {
+		if err := decodeChecked(value, &out.Amount, "amount", checkDecimalNumber); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["amounts"]; ok {
+		if err := decodeChecked(value, &out.Amounts, "amounts", checkDecimalNumber); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["ledger"]; ok {
+		if err := decodeChecked(value, &out.Ledger, "ledger", checkDecimalString); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["wait"]; ok {
+		if err := unmarshalValue(value, &out.Wait); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["since"]; ok {
+		if err := unmarshalValue(value, &out.Since); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["host"]; ok {
+		if err := unmarshalValue(value, &out.Host); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["contact"]; ok {
+		if err := unmarshalValue(value, &out.Contact); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

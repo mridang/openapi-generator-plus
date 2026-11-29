@@ -8,10 +8,10 @@ public struct FindPetsByStatusOptions: Sendable {
   /// Filter criteria as key-value pairs
   public let filter: [String: String]?
   /// Only return pets born on or after this date
-  public let bornAfter: String?
+  public let bornAfter: DateComponents?
   public let n2ndPage: Int?
   /// Reference date for the report
-  public let reportDate: String?
+  public let reportDate: DateComponents?
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
   public let timeout: Int?
@@ -27,8 +27,8 @@ public struct FindPetsByStatusOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    status: String? = nil, filter: [String: String]? = nil, bornAfter: String? = nil,
-    n2ndPage: Int? = nil, reportDate: String? = nil, timeout: Int? = nil,
+    status: String? = nil, filter: [String: String]? = nil, bornAfter: DateComponents? = nil,
+    n2ndPage: Int? = nil, reportDate: DateComponents? = nil, timeout: Int? = nil,
     headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
     self.status = status

@@ -49,6 +49,7 @@ import com.example.petstore.api.options.SetPetPreferencesOptions
 import com.example.petstore.api.options.UpdatePetOptions
 import com.example.petstore.api.options.UploadPetCertificateOptions
 import com.example.petstore.api.options.UploadPetDocumentOptions
+import com.example.petstore.api.options.UploadPetScanOptions
 import com.example.petstore.models.ApiResponse
 import com.example.petstore.models.Pet
 import com.example.petstore.models.PetAfterPage
@@ -563,4 +564,20 @@ interface PetApiInterface {
         options: UploadPetDocumentOptions,
         requestContentType: String? = null,
     ): ApiResult<ApiResponse>
+
+    /** The `uploadPetScan` operation. */
+    suspend fun uploadPetScan(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetScanOptions? = null,
+        requestContentType: String? = null,
+    ): ByteStream
+
+    /** The `uploadPetScan` operation with its status code, headers and body. */
+    suspend fun uploadPetScanWithHttpInfo(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetScanOptions? = null,
+        requestContentType: String? = null,
+    ): ApiResult<ByteStream>
 }

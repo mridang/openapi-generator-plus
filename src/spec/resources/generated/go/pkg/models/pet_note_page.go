@@ -11,8 +11,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // PetNotePage is a model class generated from the OpenAPI schema.
@@ -84,32 +82,28 @@ func (o PetNotePage) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *PetNotePage) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *PetNotePage) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out PetNotePage
-	err := readObject(dec, "PetNotePage", func(key string) error {
-		switch key {
-		case "rows":
-			return decodeValue(dec, &out.Rows)
-		case "following":
-			return decodeValue(dec, &out.Following)
-		}
-		return dec.SkipValue()
-	})
+func (o *PetNotePage) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "PetNotePage")
 	if err != nil {
 		return err
+	}
+	var out PetNotePage
+	if value, ok := members["rows"]; ok {
+		if err := unmarshalValue(value, &out.Rows); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["following"]; ok {
+		if err := unmarshalValue(value, &out.Following); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

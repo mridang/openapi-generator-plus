@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Truck is a model class generated from the OpenAPI schema.
@@ -90,52 +88,47 @@ func (o Truck) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Truck) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Truck) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Truck
-	seenVehicleType := false
-	seenPlate := false
-	err := readObject(dec, "Truck", func(key string) error {
-		switch key {
-		case "vehicleType":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'vehicleType' must not be null in Truck")
-			}
-			seenVehicleType = true
-			return decodeValue(dec, &out.VehicleType)
-		case "plate":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'plate' must not be null in Truck")
-			}
-			seenPlate = true
-			return decodeValue(dec, &out.Plate)
-		case "payloadKg":
-			return decodeValue(dec, &out.PayloadKg)
-		}
-		return dec.SkipValue()
-	})
+func (o *Truck) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Truck")
 	if err != nil {
 		return err
 	}
-	if !seenVehicleType {
+	var out Truck
+	if value, ok := members["vehicleType"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'vehicleType' must not be null in Truck")
+		}
+		if err := unmarshalValue(value, &out.VehicleType); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["plate"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'plate' must not be null in Truck")
+		}
+		if err := unmarshalValue(value, &out.Plate); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["payloadKg"]; ok {
+		if err := unmarshalValue(value, &out.PayloadKg); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["vehicleType"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator
 		 * default, or a schema default) is satisfied by that default when absent. */
 		var defaultVehicleType string = "truck"
 		out.VehicleType = defaultVehicleType
 	}
-	if !seenPlate {
+	if _, ok := members["plate"]; !ok {
 		return fmt.Errorf("required field 'plate' is missing in Truck")
 	}
 	*o = out

@@ -25,7 +25,6 @@ import (
 	"regexp"
 	"sort"
 
-	"github.com/go-json-experiment/json/jsontext"
 	"github.com/shopspring/decimal"
 )
 
@@ -112,33 +111,48 @@ func EncodeFields(data []byte, fields ...Field) ([]byte, error) {
 // list or map are checked the same way, and a null passes. A value that is not
 // well-formed JSON is left to the decode that follows.
 func CheckValue(key string, value []byte, quoted bool) error {
-	dec := jsontext.NewDecoder(bytes.NewReader(value), jsontext.AllowDuplicateNames(true), jsontext.AllowInvalidUTF8(true))
-	for {
-		token, err := dec.ReadToken()
-		if err != nil {
-			return nil
+	dec := json.NewDecoder(bytes.NewReader(value))
+	dec.UseNumber()
+	var decoded any
+	if err := dec.Decode(&decoded); err != nil {
+		return nil
+	}
+	return checkDecoded(key, decoded, quoted)
+}
+
+func checkDecoded(key string, value any, quoted bool) error {
+	switch v := value.(type) {
+	case nil:
+		return nil
+	case []any:
+		for _, item := range v {
+			if err := checkDecoded(key, item, quoted); err != nil {
+				return err
+			}
 		}
-		switch token.Kind() {
-		case '0':
-			if quoted {
-				return fmt.Errorf("field %q is a decimal written as a JSON string, not the bare number %s", key, token.String())
+		return nil
+	case map[string]any:
+		for _, item := range v {
+			if err := checkDecoded(key, item, quoted); err != nil {
+				return err
 			}
-		case '"':
-			/* A string read right after the opening brace or a value is an object
-			 * key, not a decimal: the object then holds an odd number of tokens. */
-			if kind, length := dec.StackIndex(dec.StackDepth()); kind == '{' && length%2 == 1 {
-				continue
-			}
-			text := token.String()
-			if !quoted {
-				return fmt.Errorf("field %q is a decimal written as a bare JSON number, not the string %q", key, text)
-			}
-			if !plainDecimal.MatchString(text) {
-				return fmt.Errorf("field %q is not a plain decimal number: %q", key, text)
-			}
-		case 't', 'f':
-			return fmt.Errorf("field %q is a decimal, not %v", key, token.Bool())
 		}
+		return nil
+	case json.Number:
+		if quoted {
+			return fmt.Errorf("field %q is a decimal written as a JSON string, not the bare number %s", key, v)
+		}
+		return nil
+	case string:
+		if !quoted {
+			return fmt.Errorf("field %q is a decimal written as a bare JSON number, not the string %q", key, v)
+		}
+		if !plainDecimal.MatchString(v) {
+			return fmt.Errorf("field %q is not a plain decimal number: %q", key, v)
+		}
+		return nil
+	default:
+		return fmt.Errorf("field %q is a decimal, not %v", key, v)
 	}
 }
 

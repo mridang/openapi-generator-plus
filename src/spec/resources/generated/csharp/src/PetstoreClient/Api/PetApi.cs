@@ -318,6 +318,10 @@ public class PetApi : BaseApi, IPetApi
 
     private static readonly string[] UploadPetDocumentAccepts = ["application/json"];
 
+    private static readonly string[] UploadPetScanAccepts = ["*/*"];
+
+    private static readonly string[] UploadPetScanMediaRangePrefixes = ["image/"];
+
     /// <summary>Initializes a new instance of <see cref="PetApi"/> with defaults.</summary>
     public PetApi()
         : base() { }
@@ -401,7 +405,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Pet>(
                 "POST",
                 path,
@@ -537,7 +540,6 @@ public class PetApi : BaseApi, IPetApi
             "application/json",
             []
         );
-
         return await InvokeApiForResultAsync<List<Photo>>(
                 "POST",
                 path,
@@ -641,7 +643,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetTreatment>(
                 "POST",
                 path,
@@ -768,7 +769,6 @@ public class PetApi : BaseApi, IPetApi
                 [new("X-Caption-Format", "commonmark")]
             );
         }
-
         return await InvokeApiForResultAsync<ApiResponse>(
                 "POST",
                 path,
@@ -885,7 +885,6 @@ public class PetApi : BaseApi, IPetApi
         {
             headerParams["Cookie"] = string.Join("; ", cookieParts);
         }
-
         return await InvokeApiForResultAsync<object?>(
                 "DELETE",
                 path,
@@ -998,7 +997,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForStreamAsync(
                 "GET",
                 path,
@@ -1096,7 +1094,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<List<Pet>>(
                 "GET",
                 path,
@@ -1250,7 +1247,6 @@ public class PetApi : BaseApi, IPetApi
                     false
                 )!;
         }
-
         return await InvokeApiForResultAsync<List<Pet>>(
                 "GET",
                 path,
@@ -1365,7 +1361,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Pet>(
                 "GET",
                 path,
@@ -1480,7 +1475,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Pet>(
                 "GET",
                 path,
@@ -1574,7 +1568,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForStreamAsync(
                 "GET",
                 path,
@@ -1676,7 +1669,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<byte[]>(
                 "GET",
                 path,
@@ -1801,7 +1793,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Pet>(
                 "GET",
                 path,
@@ -1972,7 +1963,6 @@ public class PetApi : BaseApi, IPetApi
                     false
                 )!;
         }
-
         return await InvokeApiForResultAsync<Pet>(
                 "GET",
                 path,
@@ -2110,7 +2100,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Pet>(
                 "GET",
                 path,
@@ -2213,7 +2202,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetPassport>(
                 "GET",
                 path,
@@ -2326,7 +2314,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForStreamAsync(
                 "GET",
                 path,
@@ -2534,7 +2521,6 @@ public class PetApi : BaseApi, IPetApi
         {
             headerParams["Cookie"] = string.Join("; ", cookieParts);
         }
-
         return await InvokeApiForResultAsync<string>(
                 "GET",
                 path,
@@ -2802,7 +2788,6 @@ public class PetApi : BaseApi, IPetApi
                     false
                 )!;
         }
-
         return await InvokeApiForResultAsync<Pet>(
                 "GET",
                 path,
@@ -2917,7 +2902,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Pet>(
                 "GET",
                 path,
@@ -3012,7 +2996,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetArchivePage>(
                 "GET",
                 path,
@@ -3122,7 +3105,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetCatalogPage>(
                 "GET",
                 path,
@@ -3249,7 +3231,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetEventPage>(
                 "GET",
                 path,
@@ -3382,7 +3363,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         if (pageUrl != null)
         {
             path = pageUrl;
@@ -3510,7 +3490,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetMatchPage>(
                 "GET",
                 path,
@@ -3614,7 +3593,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         if (pageUrl != null)
         {
             path = pageUrl;
@@ -3743,7 +3721,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetNotePage>(
                 "GET",
                 path,
@@ -3885,7 +3862,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetOffsetPage>(
                 "GET",
                 path,
@@ -4028,7 +4004,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetPageNumberPage>(
                 "GET",
                 path,
@@ -4171,7 +4146,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<PetAfterPage>(
                 "GET",
                 path,
@@ -4295,7 +4269,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         /* Multi-consume operation: reject an unrecognised requestContentType
          * client-side so a typo never rides the wire as an undeclared
          * Content-Type (matching java/elixir and the other SDKs); null defaults
@@ -4312,7 +4285,6 @@ public class PetApi : BaseApi, IPetApi
             }
             effectiveRequestContentType = requestContentType;
         }
-
         return await InvokeApiForResultAsync<object?>(
                 "PUT",
                 path,
@@ -4398,7 +4370,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<object?>(
                 "PUT",
                 path,
@@ -4577,7 +4548,6 @@ public class PetApi : BaseApi, IPetApi
                 false
             )!;
         }
-
         return await InvokeApiForResultAsync<ApiResponse>(
                 "POST",
                 path,
@@ -4685,7 +4655,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Pet>(
                 "PUT",
                 path,
@@ -4806,7 +4775,6 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["file"] = options.File;
-
         return await InvokeApiForResultAsync<ApiResponse>(
                 "POST",
                 path,
@@ -4956,7 +4924,6 @@ public class PetApi : BaseApi, IPetApi
         {
             formBody["swatch"] = options.Swatch;
         }
-
         /* Multi-consume operation: reject an unrecognised requestContentType
          * client-side so a typo never rides the wire as an undeclared
          * Content-Type (matching java/elixir and the other SDKs); null defaults
@@ -4973,7 +4940,6 @@ public class PetApi : BaseApi, IPetApi
             }
             effectiveRequestContentType = requestContentType;
         }
-
         return await InvokeApiForResultAsync<ApiResponse>(
                 "POST",
                 path,
@@ -4988,6 +4954,148 @@ public class PetApi : BaseApi, IPetApi
                 operationName: "PetApi.UploadPetDocument",
                 operationId: "uploadPetDocument",
                 urlTemplate: "/pet/{petId}/documents",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Upload a scan of the pet's paperwork
+    /// </summary>
+    /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="body"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[ByteStream]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ByteStream> UploadPetScanAsync(
+        long petId,
+        BodySource body,
+        UploadPetScanOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<ByteStream>> task = UploadPetScanWithHttpInfoAsync(
+            petId,
+            body,
+            options,
+            requestContentType,
+            cancellationToken
+        );
+        ApiResult<ByteStream> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Upload a scan of the pet's paperwork (with HTTP info)
+    /// </summary>
+    /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="body"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ApiResult<ByteStream>> UploadPetScanWithHttpInfoAsync(
+        long petId,
+        BodySource body,
+        UploadPetScanOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/scan";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        /* Multi-consume operation: reject an unrecognised requestContentType
+         * client-side so a typo never rides the wire as an undeclared
+         * Content-Type (matching java/elixir and the other SDKs); null defaults
+         * to the first declared type. */
+        string effectiveRequestContentType = "application/octet-stream";
+        if (requestContentType != null)
+        {
+            string[] declaredContentTypes = { "image/*" };
+            /* D216: a concrete type inside a declared media range is accepted;
+             * a range itself is never sent as a Content-Type. */
+            string chosenEssence = requestContentType.Split(';', 2)[0].Trim();
+            int chosenSlash = chosenEssence.IndexOf('/', System.StringComparison.Ordinal);
+            bool chosenConcrete =
+                chosenSlash > 0
+                && chosenSlash == chosenEssence.LastIndexOf('/')
+                && chosenSlash < chosenEssence.Length - 1
+                && !chosenEssence.Contains('*', System.StringComparison.Ordinal)
+                && !chosenEssence.Contains(' ', System.StringComparison.Ordinal);
+            bool inDeclaredRange =
+                chosenConcrete
+                && System.Array.Exists(
+                    UploadPetScanMediaRangePrefixes,
+                    prefix =>
+                        chosenEssence.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase)
+                );
+            if (
+                requestContentType.Contains('*', System.StringComparison.Ordinal)
+                || (
+                    System.Array.IndexOf(declaredContentTypes, requestContentType) < 0
+                    && !inDeclaredRange
+                )
+            )
+            {
+                throw new System.ArgumentException(
+                    $"Unsupported request content-type '{requestContentType}' for UploadPetScan; declared types are [{string.Join(", ", declaredContentTypes)}]"
+                );
+            }
+            effectiveRequestContentType = requestContentType;
+        }
+        return await InvokeApiForStreamAsync(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                body,
+                UploadPetScanAccepts,
+                effectiveRequestContentType,
+                null,
+                rawBody: true,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.UploadPetScan",
+                operationId: "uploadPetScan",
+                urlTemplate: "/pet/{petId}/scan",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

@@ -286,6 +286,8 @@ type PetApiInterface interface {
 	UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	UploadPetDocument(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
+	UploadPetScan(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ByteStream, error)
+	UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
 }
 
 var _ PetApiInterface = (*PetApi)(nil)
@@ -6070,5 +6072,145 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 		Data:       dataPtr,
 		RawBody:    response.Body,
 		Headers:    response.Headers,
+	}, nil
+}
+
+// UploadPetScan Upload a scan of the pet's paperwork
+// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries and WithRequestContentType.
+//
+// Declared errors:
+//   - HTTP 404: *NotFoundError
+//
+// The response body is returned unread as a *ByteStream: read it, then Close it
+// (Close aborts the connection, so close it when you stop early too).
+//
+// PUT /pet/{petId}/scan
+func (a *PetApi) UploadPetScan(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ByteStream, error) {
+	result, err := a.UploadPetScanWithHTTPInfo(ctx, petId, body, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("UploadPetScan", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// UploadPetScanWithHTTPInfo performs the UploadPetScan operation and returns the full API result.
+func (a *PetApi) UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.UploadPetScan", err)
+	}
+
+	path := "/pet/{petId}/scan"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any = body
+	/* This operation declares more than one request Content-Type. The optional
+	 * WithRequestContentType call option lets the caller choose among the
+	 * declared types; when omitted it defaults to the first declared type,
+	 * preserving the historical behaviour of always sending
+	 * "application/octet-stream". An unrecognised selector is
+	 * rejected client-side so a typo never rides the wire as an undeclared
+	 * Content-Type (matching java/elixir and the other SDKs), rather than being
+	 * silently dropped in favour of the first type.
+	 * NOTE: this only changes the Content-Type header — the caller must still
+	 * supply a body the selected content-type accepts; a binary body is sent
+	 * byte-for-byte under any selected type, application/json included. The declared types are,
+	 * in order:
+	 *   - image/*
+	 */
+	declaredConsumes := []string{"image/*"}
+	requestContentTypeValue := "application/octet-stream"
+	if settings.contentType != nil {
+		/* D216: a concrete type inside a declared media range is accepted; a
+		 * range itself is never sent as a Content-Type. */
+		chosen, _, _ := strings.Cut(*settings.contentType, ";")
+		chosen = strings.ToLower(strings.TrimSpace(chosen))
+		chosenConcrete := strings.Count(chosen, "/") == 1 && !strings.HasPrefix(chosen, "/") &&
+			!strings.HasSuffix(chosen, "/") && !strings.Contains(chosen, "*") && !strings.Contains(chosen, " ")
+		matched := false
+		if !strings.Contains(*settings.contentType, "*") {
+			for _, declared := range declaredConsumes {
+				if declared == *settings.contentType {
+					matched = true
+				}
+			}
+			for _, prefix := range []string{"image/"} {
+				if chosenConcrete && strings.HasPrefix(chosen, prefix) {
+					matched = true
+				}
+			}
+		}
+		if matched {
+			requestContentTypeValue = *settings.contentType
+		}
+		if !matched {
+			return nil, fmt.Errorf(
+				"unsupported request content-type %q for UploadPetScan; declared types are %s",
+				*settings.contentType, bracketedList(declaredConsumes))
+		}
+	}
+
+	streamed, err := a.invokeApiForStream(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "uploadPetScan",
+		urlTemplate:  "/pet/{petId}/scan",
+		call:         call,
+		order:        []string{},
+		method:       "PUT",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"*/*"},
+		contentType:  requestContentTypeValue,
+		returnType:   "ByteStream",
+		rawBody:      true,
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	/* The success response is binary: the body is handed over unread, as a
+	 * ByteStream the caller reads and closes, never buffered here. */
+	data := NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body)
+	return &ApiResult[ByteStream]{
+		StatusCode: streamed.StatusCode,
+		Data:       data,
+		RawBody:    "",
+		Headers:    data.Headers(),
 	}, nil
 }

@@ -916,6 +916,13 @@ class TestEveryOperationTakesOptions:
             False,
         ),
         (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "upload_pet_scan",
+            "UploadPetScanOptions",
+            True,
+        ),
+        (
             "petstore_client.api.problems_api",
             "ProblemsApi",
             "get_fallback",

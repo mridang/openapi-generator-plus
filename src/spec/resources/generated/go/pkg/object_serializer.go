@@ -13,11 +13,10 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
 	"math"
 	"reflect"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -29,8 +28,6 @@ import (
 	"petstore/pkg/models"
 
 	"cloud.google.com/go/civil"
-	jsonv2 "github.com/go-json-experiment/json"
-	"github.com/go-json-experiment/json/jsontext"
 	"github.com/shopspring/decimal"
 )
 
@@ -214,9 +211,9 @@ func isJSONNull(data []byte) bool {
 }
 
 // maxJSONDepth caps how deeply a response JSON document can be nested.
-// The JSON v2 decoder stops at 10000 levels and the models decode recursively
-// through the host call stack, so a deeply nested `{"a":{"a":...}}` payload is
-// refused before any decoding. The 1000-deep cap is uniform across all 12 SDKs
+// Go's encoding/json stops only at 10000 levels and recurses through the host
+// call stack, so a deeply nested `{"a":{"a":...}}` payload is refused before
+// any decoding. The 1000-deep cap is uniform across all 12 SDKs
 // (java/kotlin Jackson, python, csharp, rust with serde's own limit disabled,
 // etc.).
 const maxJSONDepth = 1000
@@ -249,31 +246,109 @@ func deserialize(data []byte, target any) error {
 		return err
 	}
 
-	if err := jsonv2.Unmarshal(data, target, decodeOptions); err != nil {
-		detail := err.Error()
-		if errors.Is(err, io.ErrUnexpectedEOF) {
-			/* The canonical wording for a document that stops early. */
-			detail = "unexpected end of JSON input"
+	if holdsBytes(reflect.TypeOf(target)) {
+		if err := checkStrictBase64(data); err != nil {
+			return newSerializationError(fmt.Sprintf("failed to deserialize JSON: %v", err), err)
 		}
+	}
+
+	if holdsDuration(reflect.TypeOf(target)) {
+		decoded, err := protoduration.DecodeJSON(data)
+		if err != nil {
+			return newSerializationError(
+				fmt.Sprintf("failed to deserialize JSON: %v", err),
+				err,
+			)
+		}
+		data = decoded
+	}
+
+	if err := json.Unmarshal(data, target); err != nil {
 		return newSerializationError(
-			fmt.Sprintf("failed to deserialize JSON: %s", detail),
+			fmt.Sprintf("failed to deserialize JSON: %v", err),
 			err,
 		)
 	}
 	return nil
 }
 
-// decodeOptions are the JSON v2 options a response body is decoded with, the
-// same ones the models use: a key that appears twice keeps its last value,
-// invalid UTF-8 inside a string is replaced rather than refused, and a
-// time.Duration (on its own or in a list or map) is read from its
-// protobuf-JSON string in the same pass. A model decodes itself in one pass
-// through its UnmarshalJSONFrom.
-var decodeOptions = jsonv2.JoinOptions(
-	jsontext.AllowDuplicateNames(true),
-	jsontext.AllowInvalidUTF8(true),
-	jsonv2.WithUnmarshalers(jsonv2.UnmarshalFunc(protoduration.DecodeValue)),
-)
+// holdsDuration reports whether t is a time.Duration, or a pointer, slice,
+// array or map whose elements eventually are, so a decode into it must first
+// turn the protobuf-JSON strings into nanoseconds. A model is not: it decodes
+// its own duration fields.
+func holdsDuration(t reflect.Type) bool {
+	for t != nil {
+		if t == durationType {
+			return true
+		}
+		switch t.Kind() {
+		case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map:
+			t = t.Elem()
+		default:
+			return false
+		}
+	}
+	return false
+}
+
+// holdsBytes reports whether t is a []byte, or a pointer, slice, array or map
+// whose elements eventually are, so the base64 text in the document is checked
+// strictly before the decode. A model is not: it checks its own byte fields.
+func holdsBytes(t reflect.Type) bool {
+	for t != nil {
+		switch t.Kind() {
+		case reflect.Slice:
+			if t.Elem().Kind() == reflect.Uint8 {
+				return true
+			}
+			t = t.Elem()
+		case reflect.Pointer, reflect.Array, reflect.Map:
+			t = t.Elem()
+		default:
+			return false
+		}
+	}
+	return false
+}
+
+// strictBase64 matches RFC 4648 section 4 base64: the standard alphabet, a
+// length that is a multiple of four and '=' padding, with no whitespace,
+// newline or URL-safe '-' and '_'.
+var strictBase64 = regexp.MustCompile(`^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$`)
+
+// checkStrictBase64 rejects a format:byte document whose base64 text is not
+// strict, since encoding/json skips '\r' and '\n' inside base64 text. Every
+// string of a list or map is checked; a document that is not well-formed JSON
+// is left to the decode that follows.
+func checkStrictBase64(data []byte) error {
+	var decoded any
+	if json.Unmarshal(data, &decoded) != nil {
+		return nil
+	}
+	return checkBase64Value(decoded)
+}
+
+func checkBase64Value(value any) error {
+	switch v := value.(type) {
+	case string:
+		if !strictBase64.MatchString(v) {
+			return fmt.Errorf("%q is not valid base64 (RFC 4648 standard alphabet with padding)", v)
+		}
+	case []any:
+		for _, item := range v {
+			if err := checkBase64Value(item); err != nil {
+				return err
+			}
+		}
+	case map[string]any:
+		for _, item := range v {
+			if err := checkBase64Value(item); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
 
 /* checkNullElements fails with a *SerializationError when the target is a slice,
  * array or map whose element type cannot hold nil and the JSON carries a null

@@ -12,16 +12,14 @@ package models
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
+	"reflect"
 	"regexp"
+	"slices"
+	"time"
 
 	"petstore/pkg/internal/exactdecimal"
 	"petstore/pkg/internal/protoduration"
-
-	jsonv2 "github.com/go-json-experiment/json"
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // marshalJSON marshals a value to compact JSON with HTML escaping turned off.
@@ -66,111 +64,106 @@ func withoutDeclaredKeys[V any](extras map[string]V, declared ...string) map[str
 	return result
 }
 
-// decodeOptions are the JSON v2 options every model decode runs with. A key
-// that appears twice keeps its last value and invalid UTF-8 inside a string is
-// replaced rather than refused, as encoding/json did, and a time.Duration is
-// read from its protobuf-JSON string ("3600s") in the same pass.
-var decodeOptions = jsonv2.JoinOptions(
-	jsontext.AllowDuplicateNames(true),
-	jsontext.AllowInvalidUTF8(true),
-	jsonv2.WithUnmarshalers(jsonv2.UnmarshalFunc(protoduration.DecodeValue)),
-)
-
-// unmarshalModel decodes data into a model through its UnmarshalJSONFrom, so
-// the encoding/json entry point (UnmarshalJSON) and the JSON v2 one apply the
-// same checks and return the same errors. Anything after the one JSON value is
-// refused.
-func unmarshalModel(data []byte, model jsonv2.UnmarshalerFrom) error {
-	dec := jsontext.NewDecoder(bytes.NewReader(data), decodeOptions)
-	if err := model.UnmarshalJSONFrom(dec); err != nil {
-		return err
-	}
-	if _, err := dec.ReadToken(); err != io.EOF {
-		if err == nil {
-			err = errors.New("unexpected data after the top-level JSON value")
-		}
-		return err
-	}
-	return nil
-}
-
-// unmarshalValue decodes data into target with the model decode options: a
-// model through unmarshalModel, anything else (a list, a map, a scalar, a
-// union) through JSON v2.
-func unmarshalValue(data []byte, target any) error {
-	if model, ok := target.(jsonv2.UnmarshalerFrom); ok {
-		return unmarshalModel(data, model)
-	}
-	return jsonv2.Unmarshal(data, target, decodeOptions)
-}
-
-// decodeValue decodes the next JSON value of dec into out.
-func decodeValue[T any](dec *jsontext.Decoder, out *T) error {
-	return jsonv2.UnmarshalDecode(dec, out, decodeOptions)
-}
-
-// decodeChecked reads the next JSON value of dec, hands it to check under the
-// property's wire name and then decodes it into out. The value is read once
-// from the stream; check sees its JSON text.
-func decodeChecked[T any](dec *jsontext.Decoder, out *T, key string, check func(key string, value []byte) error) error {
-	value, err := dec.ReadValue()
-	if err != nil {
-		return err
-	}
-	if err := check(key, value); err != nil {
-		return err
-	}
-	return jsonv2.Unmarshal(value, out, decodeOptions)
-}
-
-// readObject reads one JSON object from dec and calls field with each key, in
-// document order, with the value next on the stream; field must consume that
-// value. Keys match the declared wire names exactly: a key that differs only
-// in letter case is a different key. A null reads as an object with no keys,
-// so the caller's checks for required keys still run. Any other JSON value is
+// readObject reads data as one JSON object with encoding/json and returns its
+// members by key. Keys match the declared wire names exactly: a key that
+// differs only in letter case is a different key, and a key that appears twice
+// keeps its last value. A null reads as an object with no keys, so the
+// caller's checks for required keys still run. Any other JSON value is
 // refused, naming the model.
-func readObject(dec *jsontext.Decoder, model string, field func(key string) error) error {
-	switch kind := dec.PeekKind(); kind {
-	case 'n':
-		_, err := dec.ReadToken()
-		return err
-	case '{':
-	case '"', '0', 't', 'f', '[':
-		return fmt.Errorf("cannot unmarshal a JSON %s into %s: expected an object", jsonKindName(kind), model)
+func readObject(data []byte, model string) (map[string]json.RawMessage, error) {
+	if kind := jsonKindName(data); kind != "" {
+		return nil, fmt.Errorf("cannot unmarshal a JSON %s into %s: expected an object", kind, model)
+	}
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return nil, err
+	}
+	return members, nil
+}
+
+// jsonKindName names the kind of the JSON value data starts with as an error
+// message reads it, or returns the empty string for an object, a null and
+// anything else, which encoding/json then accepts or rejects.
+func jsonKindName(data []byte) string {
+	trimmed := bytes.TrimLeft(data, " \t\r\n")
+	if len(trimmed) == 0 {
+		return ""
+	}
+	switch c := trimmed[0]; {
+	case c == '"':
+		return "string"
+	case c == 't', c == 'f':
+		return "boolean"
+	case c == '[':
+		return "array"
+	case c == '-', c >= '0' && c <= '9':
+		return "number"
 	default:
-		_, err := dec.ReadToken()
-		return err
+		return ""
 	}
-	if _, err := dec.ReadToken(); err != nil {
-		return err
+}
+
+// undeclaredKeys returns the keys of members that are not one of the declared
+// wire names, in sorted order so an error names the same key every time.
+func undeclaredKeys(members map[string]json.RawMessage, declared ...string) []string {
+	var keys []string
+	for key := range members {
+		if !slices.Contains(declared, key) {
+			keys = append(keys, key)
+		}
 	}
-	for dec.PeekKind() != '}' {
-		name, err := dec.ReadToken()
+	slices.Sort(keys)
+	return keys
+}
+
+// isJSONNull reports whether value is the JSON literal null.
+func isJSONNull(value json.RawMessage) bool {
+	return string(bytes.TrimSpace(value)) == "null"
+}
+
+// durationType is the reflect type of a time.Duration.
+var durationType = reflect.TypeOf(time.Duration(0))
+
+// holdsDuration reports whether t is a time.Duration, or a pointer, slice,
+// array or map whose elements eventually are, so a decode into it must first
+// turn the protobuf-JSON strings into nanoseconds. A model is not: it decodes
+// its own duration fields.
+func holdsDuration(t reflect.Type) bool {
+	for t != nil {
+		if t == durationType {
+			return true
+		}
+		switch t.Kind() {
+		case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map:
+			t = t.Elem()
+		default:
+			return false
+		}
+	}
+	return false
+}
+
+// unmarshalValue decodes data into target with encoding/json. A model, a set
+// and a union decode themselves through their UnmarshalJSON; a time.Duration,
+// alone or in a list or map, is read from its protobuf-JSON string ("3600s").
+func unmarshalValue(data []byte, target any) error {
+	if holdsDuration(reflect.TypeOf(target)) {
+		rewritten, err := protoduration.DecodeJSON(data)
 		if err != nil {
 			return err
 		}
-		if err := field(name.String()); err != nil {
-			return err
-		}
+		data = rewritten
 	}
-	_, err := dec.ReadToken()
-	return err
+	return json.Unmarshal(data, target)
 }
 
-// jsonKindName names a JSON kind as an error message reads it.
-func jsonKindName(kind jsontext.Kind) string {
-	switch kind {
-	case '"':
-		return "string"
-	case '0':
-		return "number"
-	case 't', 'f':
-		return "boolean"
-	case '[':
-		return "array"
-	default:
-		return kind.String()
+// decodeChecked hands the JSON text of a property to check under the
+// property's wire name and then decodes it into out.
+func decodeChecked(value json.RawMessage, out any, key string, check func(key string, value []byte) error) error {
+	if err := check(key, value); err != nil {
+		return err
 	}
+	return unmarshalValue(value, out)
 }
 
 // readDiscriminator returns the string under the discriminator key name of
@@ -178,32 +171,70 @@ func jsonKindName(kind jsontext.Kind) string {
 // matches exactly, so a differently cased key is not the discriminator; a
 // missing key or a null gives the empty string, and the last of several wins.
 func readDiscriminator(data []byte, model, name string) (string, error) {
-	dec := jsontext.NewDecoder(bytes.NewReader(data), decodeOptions)
+	members, err := readObject(data, model)
+	if err != nil {
+		return "", err
+	}
 	value := ""
-	err := readObject(dec, model, func(key string) error {
-		if key != name {
-			return dec.SkipValue()
+	if raw, ok := members[name]; ok && !isJSONNull(raw) {
+		if err := json.Unmarshal(raw, &value); err != nil {
+			return "", err
 		}
-		if dec.PeekKind() == 'n' {
-			_, err := dec.ReadToken()
-			return err
-		}
-		return decodeValue(dec, &value)
-	})
-	return value, err
+	}
+	return value, nil
 }
 
 // jsonString returns the text of a JSON string value, and false for any other
 // JSON value, which the decode that follows accepts or rejects.
 func jsonString(value []byte) (string, bool) {
-	if jsontext.Value(value).Kind() != '"' {
+	trimmed := bytes.TrimLeft(value, " \t\r\n")
+	if len(trimmed) == 0 || trimmed[0] != '"' {
 		return "", false
 	}
 	var text string
-	if jsonv2.Unmarshal(value, &text, decodeOptions) != nil {
+	if json.Unmarshal(value, &text) != nil {
 		return "", false
 	}
 	return text, true
+}
+
+// strictBase64 matches RFC 4648 section 4 base64: the standard alphabet, a
+// length that is a multiple of four and '=' padding, with no whitespace,
+// newline or URL-safe '-' and '_'.
+var strictBase64 = regexp.MustCompile(`^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$`)
+
+// checkBase64 rejects a format:byte value under key that is not strict base64
+// before encoding/json decodes it, since encoding/json skips '\r' and '\n'
+// inside base64 text. Every string of a list or map of byte strings is checked
+// the same way; a null or a value of another JSON type is left to the decode.
+func checkBase64(key string, value []byte) error {
+	var decoded any
+	if json.Unmarshal(value, &decoded) != nil {
+		return nil
+	}
+	return checkBase64Value(key, decoded)
+}
+
+func checkBase64Value(key string, value any) error {
+	switch v := value.(type) {
+	case string:
+		if !strictBase64.MatchString(v) {
+			return fmt.Errorf("field %q is not valid base64 (RFC 4648 standard alphabet with padding)", key)
+		}
+	case []any:
+		for _, item := range v {
+			if err := checkBase64Value(key, item); err != nil {
+				return err
+			}
+		}
+	case map[string]any:
+		for _, item := range v {
+			if err := checkBase64Value(key, item); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // checkDecimalNumber rejects a `type: number` decimal that is not a bare JSON

@@ -34,9 +34,9 @@ public protocol PetApiProtocol: Sendable {
   func downloadPetDocumentWithHTTPInfo(
     petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions?
   ) async throws -> ApiResult<ByteStream>
-  func findPetsBornOn(bornOn: String, options: FindPetsBornOnOptions?) async throws -> [Pet]
-  func findPetsBornOnWithHTTPInfo(bornOn: String, options: FindPetsBornOnOptions?) async throws
-    -> ApiResult<[Pet]>
+  func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions?) async throws -> [Pet]
+  func findPetsBornOnWithHTTPInfo(bornOn: DateComponents, options: FindPetsBornOnOptions?)
+    async throws -> ApiResult<[Pet]>
   @available(*, deprecated, message: "This operation is deprecated.")
   func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
   @available(*, deprecated, message: "This operation is deprecated.")
@@ -81,9 +81,9 @@ public protocol PetApiProtocol: Sendable {
     -> ByteStream
   func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64, options: GetPetPhotoOptions?)
     async throws -> ApiResult<ByteStream>
-  func getPetSummary(petId: Int64, asOf: String, options: GetPetSummaryOptions) async throws
+  func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions) async throws
     -> String
-  func getPetSummaryWithHTTPInfo(petId: Int64, asOf: String, options: GetPetSummaryOptions)
+  func getPetSummaryWithHTTPInfo(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
     async throws -> ApiResult<String>
   func getPetTag(petId: Int64, tagName: String, options: GetPetTagOptions?) async throws -> Pet
   func getPetTagWithHTTPInfo(petId: Int64, tagName: String, options: GetPetTagOptions?) async throws
@@ -169,6 +169,12 @@ public protocol PetApiProtocol: Sendable {
   func uploadPetDocumentWithHTTPInfo(
     petId: Int64, options: UploadPetDocumentOptions, requestContentType: String?
   ) async throws -> ApiResult<ApiResponse>
+  func uploadPetScan(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
+  ) async throws -> ByteStream
+  func uploadPetScanWithHTTPInfo(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
+  ) async throws -> ApiResult<ByteStream>
 }
 
 extension PetApiProtocol {
@@ -245,12 +251,12 @@ extension PetApiProtocol {
   }
 
   /// The `findPetsBornOn` operation with every optional parameter left out.
-  public func findPetsBornOn(bornOn: String) async throws -> [Pet] {
+  public func findPetsBornOn(bornOn: DateComponents) async throws -> [Pet] {
     try await findPetsBornOn(bornOn: bornOn, options: nil)
   }
 
   /// The `findPetsBornOnWithHTTPInfo` operation with every optional parameter left out.
-  public func findPetsBornOnWithHTTPInfo(bornOn: String) async throws -> ApiResult<[Pet]> {
+  public func findPetsBornOnWithHTTPInfo(bornOn: DateComponents) async throws -> ApiResult<[Pet]> {
     try await findPetsBornOnWithHTTPInfo(bornOn: bornOn, options: nil)
   }
 
@@ -364,16 +370,16 @@ extension PetApiProtocol {
   }
 
   /// The `getPetSummary` operation with every optional parameter left out.
-  public func getPetSummary(petId: Int64, asOf: String, options: GetPetSummaryOptions) async throws
-    -> String
+  public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
+    async throws -> String
   {
     try await getPetSummary(petId: petId, asOf: asOf, options: options)
   }
 
   /// The `getPetSummaryWithHTTPInfo` operation with every optional parameter left out.
-  public func getPetSummaryWithHTTPInfo(petId: Int64, asOf: String, options: GetPetSummaryOptions)
-    async throws -> ApiResult<String>
-  {
+  public func getPetSummaryWithHTTPInfo(
+    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
+  ) async throws -> ApiResult<String> {
     try await getPetSummaryWithHTTPInfo(petId: petId, asOf: asOf, options: options)
   }
 
@@ -616,5 +622,18 @@ extension PetApiProtocol {
     async throws -> ApiResult<ApiResponse>
   {
     try await uploadPetDocumentWithHTTPInfo(petId: petId, options: options, requestContentType: nil)
+  }
+
+  /// The `uploadPetScan` operation with every optional parameter left out.
+  public func uploadPetScan(petId: Int64, body: BodySource) async throws -> ByteStream {
+    try await uploadPetScan(petId: petId, body: body, options: nil, requestContentType: nil)
+  }
+
+  /// The `uploadPetScanWithHTTPInfo` operation with every optional parameter left out.
+  public func uploadPetScanWithHTTPInfo(petId: Int64, body: BodySource) async throws -> ApiResult<
+    ByteStream
+  > {
+    try await uploadPetScanWithHTTPInfo(
+      petId: petId, body: body, options: nil, requestContentType: nil)
   }
 }

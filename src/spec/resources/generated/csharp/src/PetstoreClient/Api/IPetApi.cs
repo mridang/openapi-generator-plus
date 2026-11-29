@@ -577,4 +577,22 @@ public interface IPetApi
         string? requestContentType = null,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>The <c>UploadPetScan</c> operation.</summary>
+    Task<ByteStream> UploadPetScanAsync(
+        long petId,
+        BodySource body,
+        UploadPetScanOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>UploadPetScan</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<ByteStream>> UploadPetScanWithHttpInfoAsync(
+        long petId,
+        BodySource body,
+        UploadPetScanOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    );
 }

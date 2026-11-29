@@ -11,8 +11,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // PetPassport is a model class generated from the OpenAPI schema.
@@ -127,38 +125,43 @@ func (o PetPassport) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *PetPassport) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *PetPassport) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out PetPassport
-	err := readObject(dec, "PetPassport", func(key string) error {
-		switch key {
-		case "pet":
-			return decodeValue(dec, &out.Pet)
-		case "thumbnail":
-			return decodeValue(dec, &out.Thumbnail)
-		case "scans":
-			return decodeValue(dec, &out.Scans)
-		case "issuedAt":
-			return decodeValue(dec, &out.IssuedAt)
-		case "biometricChip":
-			return decodeValue(dec, &out.BiometricChip)
-		}
-		return dec.SkipValue()
-	})
+func (o *PetPassport) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "PetPassport")
 	if err != nil {
 		return err
+	}
+	var out PetPassport
+	if value, ok := members["pet"]; ok {
+		if err := unmarshalValue(value, &out.Pet); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["thumbnail"]; ok {
+		if err := decodeChecked(value, &out.Thumbnail, "thumbnail", checkBase64); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["scans"]; ok {
+		if err := decodeChecked(value, &out.Scans, "scans", checkBase64); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["issuedAt"]; ok {
+		if err := unmarshalValue(value, &out.IssuedAt); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["biometricChip"]; ok {
+		if err := decodeChecked(value, &out.BiometricChip, "biometricChip", checkBase64); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

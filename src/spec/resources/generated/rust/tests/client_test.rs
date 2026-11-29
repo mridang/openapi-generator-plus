@@ -1593,6 +1593,39 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn upload_pet_scan(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ByteStream, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_scan({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn upload_pet_scan_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_scan_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
 }
 
 /// A hand-written fake of the ProblemsApi group: it implements every operation, records each
@@ -2684,6 +2717,8 @@ fn test_bhv_mocking_001_every_group_has_a_trait_the_class_implements() {
     assert!(pet_listed.contains(&"upload_pet_certificate_with_http_info".to_string()));
     assert!(pet_listed.contains(&"upload_pet_document".to_string()));
     assert!(pet_listed.contains(&"upload_pet_document_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"upload_pet_scan".to_string()));
+    assert!(pet_listed.contains(&"upload_pet_scan_with_http_info".to_string()));
     fn is_problems_group<T: ProblemsApiTrait>(_: &T) {}
     is_problems_group(&client.problems);
     let (problems_listed, _) = read_group("src/api/problems_api.rs", "ProblemsApiTrait");

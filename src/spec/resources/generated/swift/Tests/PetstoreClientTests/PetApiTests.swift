@@ -362,6 +362,56 @@ final class PetApiTests {
     )
   }
 
+  // uploadPetScan declares its request body under image/* and its response
+  // under */* (D216): the caller picks the concrete type inside the range,
+  // application/octet-stream is sent when it picks none, the Accept header is
+  // the declared */*, the bytes go out and come back verbatim, and a type
+  // outside the range or a range itself is refused.
+  @Test func testBhvOperations850UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange()
+    async throws
+  {
+    let payload = Data([0x52, 0x49, 0x46, 0x46])
+    var contentTypes: [String] = []
+    var accepts: [String] = []
+    var bodies: [Data] = []
+    for selector in ["image/webp", nil] as [String?] {
+      let client = MockApiClient()
+      client.responseStatusCode = 200
+      client.responseBody = Data("processed-scan".utf8).base64EncodedString()
+      client.responseHeaders = ["Content-Type": "image/png"]
+      let api = PetApi(
+        apiClient: client, config: ConfigurationBuilder().baseURL("https://example.com").build())
+      let scan = try await api.uploadPetScan(
+        petId: 1, body: BodySource.of(payload), requestContentType: selector)
+      #expect(String(decoding: try await scan.readAll(), as: UTF8.self) == "processed-scan")
+      contentTypes.append(client.lastHeaders["Content-Type"] ?? "")
+      accepts.append(client.lastHeaders["Accept"] ?? "")
+      bodies.append(client.lastBody ?? Data())
+    }
+    let api = PetApi(
+      apiClient: MockApiClient(),
+      config: ConfigurationBuilder().baseURL("https://example.com").build())
+    for refused in ["text/plain", "image/*"] {
+      let error = await #expect(throws: ConfigurationError.self) {
+        _ = try await api.uploadPetScan(
+          petId: 1, body: BodySource.of(payload), requestContentType: refused)
+      }
+      guard case .invalidArgument(let message)? = error else {
+        Issue.record(
+          "expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+        return
+      }
+      #expect(
+        message
+          == "Unsupported request content-type '\(refused)' for uploadPetScan; declared types are [image/*]"
+      )
+    }
+
+    #expect(contentTypes == ["image/webp", "application/octet-stream"])
+    #expect(accepts == ["*/*", "*/*"])
+    #expect(bodies.first == payload)
+  }
+
   /* A format: binary body is sent verbatim under the JSON selector too:
    * the selector only changes the header, never the bytes. */
   @Test func testBhvOperations072SetPetAvatarSendsRawBytesUnderTheJsonSelector() async throws {
@@ -787,8 +837,9 @@ final class PetApiTests {
   @Test func testBhvOperations017TextPlainResponseReturnsString() async throws {
     let mockApi = petApiForMock(statusCode: 200, body: "all quiet", contentType: "text/plain")
     let summary = try await mockApi.getPetSummary(
-      petId: 5, asOf: "2024-01-15",
-      options: GetPetSummaryOptions(session: "abc", days: ["2024-01-16"]))
+      petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+      options: GetPetSummaryOptions(
+        session: "abc", days: [DateComponents(year: 2024, month: 1, day: 16)]))
     #expect(summary == "all quiet")
   }
 
@@ -1228,7 +1279,8 @@ final class PetApiTests {
     _ = try await api.setPetPreferences(
       petId: 1,
       options: SetPetPreferencesOptions(
-        nickname: "a", tags: ["x"], note: "n", renewalDate: "2024-01-15",
+        nickname: "a", tags: ["x"], note: "n",
+        renewalDate: DateComponents(year: 2024, month: 1, day: 15),
         reminder: ISO8601DateFormatter().date(from: "2024-01-15T10:30:00Z")))
 
     let body = String(data: mockClient.lastBody ?? Data(), encoding: .utf8) ?? ""
@@ -1297,7 +1349,7 @@ final class PetApiTests {
     let api = PetApi(
       apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
     let error = await #expect(throws: ConfigurationError.self) {
-      _ = try await api.findPetsBornOn(bornOn: "")
+      _ = try await api.findPetsBornOn(bornOn: DateComponents())
     }
     guard case .invalidArgument(let message)? = error else {
       Issue.record("expected invalidArgument")
@@ -1314,7 +1366,7 @@ final class PetApiTests {
     let api = PetApi(
       apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
     await #expect(throws: ConfigurationError.self) {
-      _ = try await api.findPetsBornOn(bornOn: "")
+      _ = try await api.findPetsBornOn(bornOn: DateComponents())
     }
     #expect(mockClient.lastURL.isEmpty)
   }
@@ -1356,7 +1408,7 @@ final class PetApiTests {
     let api = PetApi(apiClient: mockClient, config: config)
 
     let error = await #expect(throws: ConfigurationError.self) {
-      _ = try await api.findPetsBornOn(bornOn: "")
+      _ = try await api.findPetsBornOn(bornOn: DateComponents())
     }
     guard case .invalidArgument(let message)? = error else {
       Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
@@ -1521,8 +1573,13 @@ final class PetApiTests {
     let api = PetApi(apiClient: mockClient, config: config)
 
     let summary = try await api.getPetSummary(
-      petId: 5, asOf: "2024-01-15",
-      options: GetPetSummaryOptions(session: "abc", days: ["2024-01-16", "2024-01-17"]))
+      petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+      options: GetPetSummaryOptions(
+        session: "abc",
+        days: [
+          DateComponents(year: 2024, month: 1, day: 16),
+          DateComponents(year: 2024, month: 1, day: 17),
+        ]))
 
     #expect(summary == "all quiet")
     #expect(
@@ -1557,7 +1614,8 @@ final class PetApiTests {
 
     let error = await #expect(throws: ConfigurationError.self) {
       _ = try await api.getPetSummary(
-        petId: 5, asOf: "2024-01-15", options: GetPetSummaryOptions(session: ""))
+        petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+        options: GetPetSummaryOptions(session: ""))
     }
     guard case .invalidArgument(let message)? = error else {
       Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
@@ -1577,7 +1635,8 @@ final class PetApiTests {
     let api = PetApi(apiClient: mockClient, config: config)
 
     _ = try await api.getPetSummary(
-      petId: 5, asOf: "2024-01-15", options: GetPetSummaryOptions(session: "a=b/c%20d"))
+      petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+      options: GetPetSummaryOptions(session: "a=b/c%20d"))
 
     #expect(mockClient.lastHeaders["Cookie"] == "session=a=b/c%20d")
   }
@@ -1594,7 +1653,8 @@ final class PetApiTests {
 
     let error = await #expect(throws: ConfigurationError.self) {
       _ = try await api.getPetSummary(
-        petId: 5, asOf: "2024-01-15", options: GetPetSummaryOptions(session: value))
+        petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+        options: GetPetSummaryOptions(session: value))
     }
     guard case .invalidArgument(let message)? = error else {
       Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
@@ -1763,7 +1823,9 @@ final class PetApiTests {
     let api = PetApi(apiClient: mockClient, config: config)
 
     _ = try await api.findPetsByStatus(
-      options: FindPetsByStatusOptions(bornAfter: "2024-01-01", reportDate: "2024-01-01"))
+      options: FindPetsByStatusOptions(
+        bornAfter: DateComponents(year: 2024, month: 1, day: 1),
+        reportDate: DateComponents(year: 2024, month: 1, day: 1)))
 
     #expect(
       mockClient.lastURL.contains("bornAfter=2024-01-01"),
@@ -1785,18 +1847,22 @@ final class PetApiTests {
     let api = PetApi(apiClient: mockClient, config: config)
 
     _ = try await api.findPetsByStatus(
-      options: FindPetsByStatusOptions(bornAfter: "2024-01-01", reportDate: "2024-01-02"))
+      options: FindPetsByStatusOptions(
+        bornAfter: DateComponents(year: 2024, month: 1, day: 1),
+        reportDate: DateComponents(year: 2024, month: 1, day: 2)))
     #expect(
       mockClient.lastURL.contains("bornAfter=2024-01-01&")
         || mockClient.lastURL.hasSuffix("bornAfter=2024-01-01"))
     #expect(mockClient.lastHeaders["Report-Date"] == "2024-01-02")
 
-    _ = try await api.findPetsBornOn(bornOn: "2024-01-03")
+    _ = try await api.findPetsBornOn(bornOn: DateComponents(year: 2024, month: 1, day: 3))
     #expect(mockClient.lastURL.hasSuffix("/pet/born-on/2024-01-03"))
 
     mockClient.responseBody = "{\"code\":200,\"type\":\"\",\"message\":\"ok\"}"
     _ = try await api.setPetPreferences(
-      petId: 1, options: SetPetPreferencesOptions(nickname: "Rex", renewalDate: "2024-01-04"))
+      petId: 1,
+      options: SetPetPreferencesOptions(
+        nickname: "Rex", renewalDate: DateComponents(year: 2024, month: 1, day: 4)))
     let body = String(data: mockClient.lastBody ?? Data(), encoding: .utf8) ?? ""
     #expect(body.split(separator: "&").map(String.init).contains("renewalDate=2024-01-04"))
   }
@@ -1810,8 +1876,9 @@ final class PetApiTests {
     let api = PetApi(apiClient: mockClient, config: config)
 
     _ = try await api.getPetSummary(
-      petId: 5, asOf: "2024-01-15",
-      options: GetPetSummaryOptions(session: "abc", days: ["2024-02-01"]))
+      petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+      options: GetPetSummaryOptions(
+        session: "abc", days: [DateComponents(year: 2024, month: 2, day: 1)]))
 
     #expect(mockClient.lastURL.hasSuffix("/pet/5/summary/;asOf=2024-01-15?days=2024-02-01"))
   }
@@ -1827,8 +1894,13 @@ final class PetApiTests {
     let api = PetApi(apiClient: mockClient, config: config)
 
     _ = try await api.getPetSummary(
-      petId: 5, asOf: "2024-01-15",
-      options: GetPetSummaryOptions(session: "abc", days: ["2024-01-15", "2024-02-01"]))
+      petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+      options: GetPetSummaryOptions(
+        session: "abc",
+        days: [
+          DateComponents(year: 2024, month: 1, day: 15),
+          DateComponents(year: 2024, month: 2, day: 1),
+        ]))
 
     #expect(mockClient.lastURL.hasSuffix("?days=2024-01-15&days=2024-02-01"))
   }
@@ -1843,7 +1915,7 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    _ = try await api.findPetsBornOn(bornOn: "2024-01-01")
+    _ = try await api.findPetsBornOn(bornOn: DateComponents(year: 2024, month: 1, day: 1))
 
     #expect(
       mockClient.lastURL.contains("/pet/born-on/2024-01-01"),
@@ -1864,7 +1936,9 @@ final class PetApiTests {
     let api = PetApi(apiClient: mockClient, config: config)
 
     _ = try await api.setPetPreferences(
-      petId: 1, options: SetPetPreferencesOptions(nickname: "Rex", renewalDate: "2024-01-01"))
+      petId: 1,
+      options: SetPetPreferencesOptions(
+        nickname: "Rex", renewalDate: DateComponents(year: 2024, month: 1, day: 1)))
 
     let body = String(data: mockClient.lastBody ?? Data(), encoding: .utf8) ?? ""
     let pairs = body.split(separator: "&").map(String.init)
@@ -2016,7 +2090,7 @@ final class PetApiTests {
     let api = PetApi(apiClient: mockClient, config: config)
     let error = await #expect(throws: ConfigurationError.self) {
       _ = try await api.getPetSummary(
-        petId: 5, asOf: "", options: GetPetSummaryOptions(session: "abc", days: nil))
+        petId: 5, asOf: DateComponents(), options: GetPetSummaryOptions(session: "abc", days: nil))
     }
     guard case .invalidArgument(let message)? = error else {
       Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
@@ -2035,7 +2109,8 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
     _ = try await api.getPetSummary(
-      petId: 5, asOf: "2024-01-15", options: GetPetSummaryOptions(session: "abc", days: nil))
+      petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+      options: GetPetSummaryOptions(session: "abc", days: nil))
     #expect(mockClient.lastHeaders["Cookie"] == "session=abc")
   }
 
@@ -2579,7 +2654,8 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func findPetsBornOn(bornOn: String, options: FindPetsBornOnOptions?) async throws -> [Pet]
+  public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions?) async throws
+    -> [Pet]
   {
     let parts: [String] = [
       String(describing: bornOn)
@@ -2590,7 +2666,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func findPetsBornOnWithHTTPInfo(bornOn: String, options: FindPetsBornOnOptions?)
+  public func findPetsBornOnWithHTTPInfo(bornOn: DateComponents, options: FindPetsBornOnOptions?)
     async throws -> ApiResult<[Pet]>
   {
     let parts: [String] = [
@@ -2831,8 +2907,8 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func getPetSummary(petId: Int64, asOf: String, options: GetPetSummaryOptions) async throws
-    -> String
+  public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
+    async throws -> String
   {
     let parts: [String] = [
       String(describing: petId),
@@ -2844,9 +2920,9 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func getPetSummaryWithHTTPInfo(petId: Int64, asOf: String, options: GetPetSummaryOptions)
-    async throws -> ApiResult<String>
-  {
+  public func getPetSummaryWithHTTPInfo(
+    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
+  ) async throws -> ApiResult<String> {
     let parts: [String] = [
       String(describing: petId),
       String(describing: asOf),
@@ -3308,6 +3384,30 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     ]
     var call = "uploadPetDocumentWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func uploadPetScan(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
+  ) async throws -> ByteStream {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "uploadPetScan(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func uploadPetScanWithHTTPInfo(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
+  ) async throws -> ApiResult<ByteStream> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "uploadPetScanWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }

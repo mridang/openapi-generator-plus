@@ -1392,7 +1392,8 @@ public class BaseApi: @unchecked Sendable {
   /// date-time, a uuid, or an enum.
   static func isMultipartPrimitive(_ value: Any) -> Bool {
     return value is Bool || value is any BinaryInteger || value is any BinaryFloatingPoint
-      || value is Date || value is UUID || value is Duration || value is any RawRepresentable
+      || value is Date || value is DateComponents || value is UUID || value is Duration
+      || value is any RawRepresentable
   }
 
   /// Validates and escapes a value destined for a quoted multipart header.

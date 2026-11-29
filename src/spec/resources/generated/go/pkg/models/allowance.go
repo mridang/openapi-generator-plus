@@ -11,8 +11,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Allowance is a model class generated from the OpenAPI schema.
@@ -162,44 +160,58 @@ func (o Allowance) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Allowance) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Allowance) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Allowance
-	err := readObject(dec, "Allowance", func(key string) error {
-		switch key {
-		case "label":
-			return decodeValue(dec, &out.Label)
-		case "count":
-			return decodeValue(dec, &out.Count)
-		case "ratio":
-			return decodeValue(dec, &out.Ratio)
-		case "step":
-			return decodeValue(dec, &out.Step)
-		case "codes":
-			return decodeValue(dec, &out.Codes)
-		case "limits":
-			return decodeValue(dec, &out.Limits)
-		case "tier":
-			return decodeValue(dec, &out.Tier)
-		case "parts":
-			return decodeValue(dec, &out.Parts)
-		}
-		return dec.SkipValue()
-	})
+func (o *Allowance) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Allowance")
 	if err != nil {
 		return err
+	}
+	var out Allowance
+	if value, ok := members["label"]; ok {
+		if err := unmarshalValue(value, &out.Label); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["count"]; ok {
+		if err := unmarshalValue(value, &out.Count); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["ratio"]; ok {
+		if err := unmarshalValue(value, &out.Ratio); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["step"]; ok {
+		if err := unmarshalValue(value, &out.Step); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["codes"]; ok {
+		if err := unmarshalValue(value, &out.Codes); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["limits"]; ok {
+		if err := unmarshalValue(value, &out.Limits); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["tier"]; ok {
+		if err := unmarshalValue(value, &out.Tier); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["parts"]; ok {
+		if err := unmarshalValue(value, &out.Parts); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

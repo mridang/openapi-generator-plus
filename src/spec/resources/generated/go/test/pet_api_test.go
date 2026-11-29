@@ -26,6 +26,7 @@ import (
 	"os"
 	"reflect"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -677,6 +678,63 @@ func TestBhvOperations071_PetApi_SetPetAvatarHonoursSelectedRequestContentType(t
 	}
 	if capturedContentType != "image/png" {
 		t.Errorf("expected selected Content-Type image/png, got %q", capturedContentType)
+	}
+}
+
+// TestBhvOperations850 checks an operation whose request body is declared under
+// image/* and whose response is declared under */* (D216): the caller picks the
+// concrete type inside the range, application/octet-stream is sent when it
+// picks none, the Accept header is the declared */*, the bytes go out and come
+// back verbatim, and a type outside the range or a range itself is refused.
+func TestBhvOperations850_PetApi_UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange(t *testing.T) {
+	t.Parallel()
+	payload := []byte{0x52, 0x49, 0x46, 0x46}
+	var mu sync.Mutex
+	var contentTypes, accepts []string
+	var bodies [][]byte
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		defer mu.Unlock()
+		contentTypes = append(contentTypes, r.Header.Get("Content-Type"))
+		accepts = append(accepts, r.Header.Get("Accept"))
+		bodies = append(bodies, body)
+		w.Header().Set("Content-Type", "image/png")
+		w.WriteHeader(200)
+		_, _ = w.Write([]byte("processed-scan"))
+	}))
+	defer server.Close()
+	api := newPetApiForMock(t, server)
+
+	for _, selector := range [][]petstore.RequestOption{{petstore.WithRequestContentType("image/webp")}, nil} {
+		scan, err := api.UploadPetScan(context.Background(), int64(1), petstore.BodyFromBytes(payload), selector...)
+		if err != nil {
+			t.Fatalf("UploadPetScan failed: %v", err)
+		}
+		data, err := scan.ReadAll()
+		_ = scan.Close()
+		if err != nil || string(data) != "processed-scan" {
+			t.Errorf("expected the response bytes back, got %q (%v)", data, err)
+		}
+	}
+	for _, refused := range []string{"text/plain", "image/*"} {
+		_, err := api.UploadPetScan(context.Background(), int64(1), petstore.BodyFromBytes(payload), petstore.WithRequestContentType(refused))
+		want := fmt.Sprintf("unsupported request content-type %q for UploadPetScan; declared types are [image/*]", refused)
+		if err == nil || err.Error() != want {
+			t.Errorf("expected %q, got %v", want, err)
+		}
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	if strings.Join(contentTypes, ",") != "image/webp,application/octet-stream" {
+		t.Errorf("expected Content-Type image/webp then application/octet-stream, got %v", contentTypes)
+	}
+	if strings.Join(accepts, ",") != "*/*,*/*" {
+		t.Errorf("expected Accept */* on both calls, got %v", accepts)
+	}
+	if len(bodies) == 0 || !bytes.Equal(bodies[0], payload) {
+		t.Errorf("expected the raw request bytes, got %v", bodies)
 	}
 }
 

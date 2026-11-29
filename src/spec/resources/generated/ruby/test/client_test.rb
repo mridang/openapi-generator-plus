@@ -607,6 +607,10 @@ describe 'Client' do
     _(listed).must_include 'upload_pet_document_with_http_info'
     _(group).must_respond_to :upload_pet_document
     _(group).must_respond_to :upload_pet_document_with_http_info
+    _(listed).must_include 'upload_pet_scan'
+    _(listed).must_include 'upload_pet_scan_with_http_info'
+    _(group).must_respond_to :upload_pet_scan
+    _(group).must_respond_to :upload_pet_scan_with_http_info
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'problems_api.rbs')).fetch(0))
     listed = interface_methods(source, '_ProblemsApiInterface')
     group = Petstore::Client::Api::ProblemsApi.new(nil, TEST_CONFIGURATION)

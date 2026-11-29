@@ -67,6 +67,7 @@ import 'options/set_pet_preferences_options.dart';
 import 'options/update_pet_options.dart';
 import 'options/upload_pet_certificate_options.dart';
 import 'options/upload_pet_document_options.dart';
+import 'options/upload_pet_scan_options.dart';
 
 /// Abstract base class for per-operation server URLs for getExternalPetInfo.
 abstract class GetExternalPetInfoServer {
@@ -612,6 +613,19 @@ abstract interface class PetApiInterface {
   Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
     int petId,
     UploadPetDocumentOptions options, [
+    String? requestContentType,
+  ]);
+  Future<ByteStream> uploadPetScan(
+    int petId,
+    BodySource body,
+    UploadPetScanOptions? options, [
+    String? requestContentType,
+  ]);
+
+  Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(
+    int petId,
+    BodySource body,
+    UploadPetScanOptions? options, [
     String? requestContentType,
   ]);
 }
@@ -4473,6 +4487,130 @@ class PetApi extends BaseApi implements PetApiInterface {
 
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
+    );
+  }
+
+  /// Upload a scan of the pet's paperwork
+  /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ByteStream> uploadPetScan(
+    int petId,
+    BodySource body,
+    UploadPetScanOptions? options, [
+    String? requestContentType,
+  ]) async {
+    final result = await uploadPetScanWithHttpInfo(
+      petId,
+      body,
+      options,
+      requestContentType,
+    );
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as ByteStream` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for uploadPetScan but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the uploadPetScan operation and returns the full API result.
+  /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
+  /// consumed, so close it when you stop early.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(
+    int petId,
+    BodySource body,
+    UploadPetScanOptions? options, [
+    String? requestContentType,
+  ]) async {
+    var path = '/pet/{petId}/scan';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody = body;
+    /* Reject an unrecognised requestContentType client-side so a typo never
+     * rides the wire as an undeclared Content-Type (matching java/elixir and
+     * the other SDKs); null defaults to the first declared type below. */
+    const declaredConsumes = ['image/*'];
+    /* D216: a concrete type inside a declared media range is accepted; a
+     * range itself is never sent as a Content-Type. */
+    final chosen = (requestContentType ?? '')
+        .split(';')
+        .first
+        .trim()
+        .toLowerCase();
+    final chosenConcrete =
+        '/'.allMatches(chosen).length == 1 &&
+        !chosen.startsWith('/') &&
+        !chosen.endsWith('/') &&
+        !chosen.contains('*') &&
+        !chosen.contains(' ');
+    final inDeclaredRange =
+        chosenConcrete && const <String>['image/'].any(chosen.startsWith);
+    if (requestContentType != null &&
+        (requestContentType.contains('*') ||
+            (!declaredConsumes.contains(requestContentType) &&
+                !inDeclaredRange))) {
+      throw ArgumentError(
+        "Unsupported request content-type '$requestContentType' for uploadPetScan; declared types are $declaredConsumes",
+      );
+    }
+
+    return invokeApiForStream(
+      method: 'PUT',
+      operation: 'PetApi.uploadPetScan',
+      operationId: 'uploadPetScan',
+      urlTemplate: '/pet/{petId}/scan',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['*/*'],
+      contentType: requestContentType ?? 'application/octet-stream',
+      rawBody: true,
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
     );
   }
 }

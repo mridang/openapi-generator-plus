@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // SetPetAvatarRequest is a model class generated from the OpenAPI schema.
@@ -78,47 +76,39 @@ func (o SetPetAvatarRequest) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *SetPetAvatarRequest) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *SetPetAvatarRequest) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out SetPetAvatarRequest
-	seenData := false
-	seenMimeType := false
-	err := readObject(dec, "SetPetAvatarRequest", func(key string) error {
-		switch key {
-		case "data":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'data' must not be null in SetPetAvatarRequest")
-			}
-			seenData = true
-			return decodeValue(dec, &out.Data)
-		case "mimeType":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'mimeType' must not be null in SetPetAvatarRequest")
-			}
-			seenMimeType = true
-			return decodeValue(dec, &out.MimeType)
-		}
-		return dec.SkipValue()
-	})
+func (o *SetPetAvatarRequest) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "SetPetAvatarRequest")
 	if err != nil {
 		return err
 	}
-	if !seenData {
+	var out SetPetAvatarRequest
+	if value, ok := members["data"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'data' must not be null in SetPetAvatarRequest")
+		}
+		if err := decodeChecked(value, &out.Data, "data", checkBase64); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["mimeType"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'mimeType' must not be null in SetPetAvatarRequest")
+		}
+		if err := unmarshalValue(value, &out.MimeType); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["data"]; !ok {
 		return fmt.Errorf("required field 'data' is missing in SetPetAvatarRequest")
 	}
-	if !seenMimeType {
+	if _, ok := members["mimeType"]; !ok {
 		return fmt.Errorf("required field 'mimeType' is missing in SetPetAvatarRequest")
 	}
 	*o = out

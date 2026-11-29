@@ -585,8 +585,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - bornOn: Date of birth to match
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-  public func findPetsBornOn(bornOn: String, options: FindPetsBornOnOptions? = nil) async throws
-    -> [Pet]
+  public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions? = nil)
+    async throws -> [Pet]
   {
     let result = try await findPetsBornOnWithHTTPInfo(bornOn: bornOn, options: options)
     guard let data = result.data else {
@@ -601,9 +601,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Performs the findPetsBornOn operation and returns the full API result.
-  public func findPetsBornOnWithHTTPInfo(bornOn: String, options: FindPetsBornOnOptions? = nil)
-    async throws -> ApiResult<[Pet]>
-  {
+  public func findPetsBornOnWithHTTPInfo(
+    bornOn: DateComponents, options: FindPetsBornOnOptions? = nil
+  ) async throws -> ApiResult<[Pet]> {
     try ValueSerializer.requirePathParam("bornOn", bornOn, operation: "PetApi.findPetsBornOn")
 
     var path = "/pet/born-on/{bornOn}"
@@ -1402,8 +1402,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// ```json
   /// hello
   /// ```
-  public func getPetSummary(petId: Int64, asOf: String, options: GetPetSummaryOptions) async throws
-    -> String
+  public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
+    async throws -> String
   {
     let result = try await getPetSummaryWithHTTPInfo(petId: petId, asOf: asOf, options: options)
     guard let data = result.data else {
@@ -1421,9 +1421,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundError`` on HTTP 404
-  public func getPetSummaryWithHTTPInfo(petId: Int64, asOf: String, options: GetPetSummaryOptions)
-    async throws -> ApiResult<String>
-  {
+  public func getPetSummaryWithHTTPInfo(
+    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
+  ) async throws -> ApiResult<String> {
     try ValueSerializer.requirePathParam("asOf", asOf, operation: "PetApi.getPetSummary")
     guard !options.session.isEmpty else {
       throw ConfigurationError.invalidArgument(
@@ -1446,8 +1446,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let val = options.days {
       queryParams["days"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "days", value: val, location: "query", schemaType: "[String]", collectionFormat: "multi",
-          style: "form", explode: true), allowReserved: false)
+          "days", value: val, location: "query", schemaType: "[DateComponents]",
+          collectionFormat: "multi", style: "form", explode: true), allowReserved: false)
     }
 
     var headerParams: [String: String] = [:]
@@ -2521,7 +2521,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     } else {
       effectiveRequestContentType = "image/jpeg"
     }
-
     let requestBody: Any? = body
     let params = InvokeAPIParams(
       method: "PUT",
@@ -2949,7 +2948,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     } else {
       effectiveRequestContentType = "multipart/form-data"
     }
-
     /* This operation accepts multipart/form-data alongside a raw binary
      * content-type (e.g. application/octet-stream). When the caller
      * selects multipart, send the assembled form fields as a multipart
@@ -2981,5 +2979,105 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     )
 
     return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
+  /// Upload a scan of the pet's paperwork
+  /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - body: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func uploadPetScan(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil,
+    requestContentType: String? = nil
+  ) async throws -> ByteStream {
+    let result = try await uploadPetScanWithHTTPInfo(
+      petId: petId, body: body, options: options, requestContentType: requestContentType)
+    guard let data = result.data else {
+      throw ApiError(
+        statusCode: result.statusCode,
+        message: "Expected a response body for uploadPetScan but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the uploadPetScan operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func uploadPetScanWithHTTPInfo(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil,
+    requestContentType: String? = nil
+  ) async throws -> ApiResult<ByteStream> {
+
+    var path = "/pet/{petId}/scan"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    /* This operation declares more than one request content-type. The
+     * optional `requestContentType` selector lets the caller pick one of
+     * the declared types; a nil value defaults to the first declared type.
+     * An unrecognized value is rejected client-side so a typo never rides
+     * the wire as an undeclared Content-Type (matching java/elixir and the
+     * other SDKs), rather than being silently dropped. */
+    let declaredRequestContentTypes = ["image/*"]
+    let effectiveRequestContentType: String
+    if let requestContentType {
+      /* D216: a concrete type inside a declared media range is accepted; a
+       * range itself is never sent as a Content-Type. */
+      let chosen =
+        (requestContentType.split(separator: ";", maxSplits: 1).first.map(String.init) ?? "")
+        .trimmingCharacters(in: .whitespaces).lowercased()
+      let chosenConcrete =
+        chosen.filter { $0 == "/" }.count == 1 && !chosen.hasPrefix("/")
+        && !chosen.hasSuffix("/") && !chosen.contains("*") && !chosen.contains(" ")
+      let inDeclaredRange = chosenConcrete && ["image/"].contains { chosen.hasPrefix($0) }
+      guard !requestContentType.contains("*"),
+        declaredRequestContentTypes.contains(requestContentType) || inDeclaredRange
+      else {
+        throw ConfigurationError.invalidArgument(
+          "Unsupported request content-type '\(requestContentType)' for uploadPetScan; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]"
+        )
+      }
+      effectiveRequestContentType = requestContentType
+    } else {
+      effectiveRequestContentType = "application/octet-stream"
+    }
+    let requestBody: Any? = body
+    let params = InvokeAPIParams(
+      method: "PUT",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["*/*"],
+      contentType: effectiveRequestContentType,
+      returnType: "ByteStream",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.uploadPetScan",
+      operationId: "uploadPetScan",
+      urlTemplate: "/pet/{petId}/scan",
+      rawBody: true,
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForStream(params)
   }
 }

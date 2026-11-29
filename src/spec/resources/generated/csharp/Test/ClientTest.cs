@@ -711,6 +711,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("UploadPetCertificateWithHttpInfoAsync", PetListed);
         Assert.Contains("UploadPetDocumentAsync", PetListed);
         Assert.Contains("UploadPetDocumentWithHttpInfoAsync", PetListed);
+        Assert.Contains("UploadPetScanAsync", PetListed);
+        Assert.Contains("UploadPetScanWithHttpInfoAsync", PetListed);
         Assert.True(typeof(IProblemsApi).IsAssignableFrom(typeof(ProblemsApi)));
         var ProblemsListed = typeof(IProblemsApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("GetFallbackAsync", ProblemsListed);
