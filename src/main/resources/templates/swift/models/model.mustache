@@ -179,7 +179,20 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{^vendorExtensions.isNarrowInt}}
 {{#vendorExtensions.hasTextCodecItems}}
 {{#vendorExtensions.textCodecOptional}}
-        self.{{name}} = try container.decode{{^required}}IfPresent{{/required}}([String]{{#required}}?{{/required}}.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+{{^required}}
+{{#defaultValue}}
+        /* An absent key takes the schema default (D225); an explicit null stays nil. */
+        self.{{name}} = container.contains(.{{name}})
+            ? try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+            : {{{.}}}
+{{/defaultValue}}
+{{^defaultValue}}
+        self.{{name}} = try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+{{/defaultValue}}
+{{/required}}
+{{#required}}
+        self.{{name}} = try container.decode([String]?.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+{{/required}}
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
         self.{{name}} = try container.decode([String].self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
@@ -202,7 +215,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         // through the same text decoder as the present-key path.
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
-            : try ObjectSerializer.{{vendorExtensions.textDecoder}}({{{.}}})
+            : {{#vendorExtensions.defaultIsNative}}{{{.}}}{{/vendorExtensions.defaultIsNative}}{{^vendorExtensions.defaultIsNative}}try ObjectSerializer.{{vendorExtensions.textDecoder}}({{{.}}}){{/vendorExtensions.defaultIsNative}}
 {{/defaultValue}}
 {{^defaultValue}}
         self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
@@ -433,7 +446,20 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{^vendorExtensions.isNarrowInt}}
 {{#vendorExtensions.hasTextCodecItems}}
 {{#vendorExtensions.textCodecOptional}}
-        self.{{name}} = try container.decode{{^required}}IfPresent{{/required}}([String]{{#required}}?{{/required}}.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+{{^required}}
+{{#defaultValue}}
+        /* An absent key takes the schema default (D225); an explicit null stays nil. */
+        self.{{name}} = container.contains(.{{name}})
+            ? try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+            : {{{.}}}
+{{/defaultValue}}
+{{^defaultValue}}
+        self.{{name}} = try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+{{/defaultValue}}
+{{/required}}
+{{#required}}
+        self.{{name}} = try container.decode([String]?.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+{{/required}}
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
         self.{{name}} = try container.decode([String].self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
@@ -456,7 +482,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         // through the same text decoder as the present-key path.
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
-            : try ObjectSerializer.{{vendorExtensions.textDecoder}}({{{.}}})
+            : {{#vendorExtensions.defaultIsNative}}{{{.}}}{{/vendorExtensions.defaultIsNative}}{{^vendorExtensions.defaultIsNative}}try ObjectSerializer.{{vendorExtensions.textDecoder}}({{{.}}}){{/vendorExtensions.defaultIsNative}}
 {{/defaultValue}}
 {{^defaultValue}}
         self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }

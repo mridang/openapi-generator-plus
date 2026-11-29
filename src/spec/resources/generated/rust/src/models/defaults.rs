@@ -165,6 +165,66 @@ fn default_limits() -> Option<std::collections::HashMap<String, i32>> {
     ]))
 }
 
+/// Serde default for the optional `since` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `since` deserializes to `Some("2024-01-02".parse::<chrono::NaiveDate>().expect("the default is a date"))` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_since() -> Option<chrono::NaiveDate> {
+    Some(
+        "2024-01-02"
+            .parse::<chrono::NaiveDate>()
+            .expect("the default is a date"),
+    )
+}
+
+/// Serde default for the optional `swatches` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `swatches` deserializes to `Some(vec![Swatch::Red, Swatch::Blue])` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_swatches() -> Option<Vec<Swatch>> {
+    Some(vec![Swatch::Red, Swatch::Blue])
+}
+
+/// Serde default for the optional `dates` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `dates` deserializes to `Some(vec!["2024-01-02".parse::<chrono::NaiveDate>().expect("the default is a date"), "2024-03-04".parse::<chrono::NaiveDate>().expect("the default is a date")])` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_dates() -> Option<Vec<chrono::NaiveDate>> {
+    Some(vec![
+        "2024-01-02"
+            .parse::<chrono::NaiveDate>()
+            .expect("the default is a date"),
+        "2024-03-04"
+            .parse::<chrono::NaiveDate>()
+            .expect("the default is a date"),
+    ])
+}
+
+/// Serde default for the optional `stamps` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `stamps` deserializes to `Some(vec!["2024-01-02T03:04:05Z".parse::<crate::date_time::DateTime>().expect("the default is a date-time")])` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_stamps() -> Option<Vec<crate::date_time::DateTime>> {
+    Some(vec!["2024-01-02T03:04:05Z"
+        .parse::<crate::date_time::DateTime>()
+        .expect("the default is a date-time")])
+}
+
+/// Serde default for the optional `categories` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `categories` deserializes to `Some(vec![Category::new().with_id(1).with_name(String::from("first"))])` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_categories() -> Option<Vec<Category>> {
+    Some(vec![Category::new()
+        .with_id(1)
+        .with_name(String::from("first"))])
+}
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Defaults {
     #[serde(
@@ -236,6 +296,36 @@ pub struct Defaults {
         serialize_with = "crate::object_serializer::sorted_map::option"
     )]
     pub limits: Option<std::collections::HashMap<String, i32>>,
+    #[serde(
+        rename = "since",
+        default = "default_since",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub since: Option<chrono::NaiveDate>,
+    #[serde(
+        rename = "swatches",
+        default = "default_swatches",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub swatches: Option<Vec<Swatch>>,
+    #[serde(
+        rename = "dates",
+        default = "default_dates",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub dates: Option<Vec<chrono::NaiveDate>>,
+    #[serde(
+        rename = "stamps",
+        default = "default_stamps",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub stamps: Option<Vec<crate::date_time::DateTime>>,
+    #[serde(
+        rename = "categories",
+        default = "default_categories",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub categories: Option<Vec<Category>>,
 }
 
 impl Defaults {
@@ -264,6 +354,26 @@ impl Defaults {
                 (String::from("low"), 1),
                 (String::from("high"), 9),
             ])),
+            since: Some(
+                "2024-01-02"
+                    .parse::<chrono::NaiveDate>()
+                    .expect("the default is a date"),
+            ),
+            swatches: Some(vec![Swatch::Red, Swatch::Blue]),
+            dates: Some(vec![
+                "2024-01-02"
+                    .parse::<chrono::NaiveDate>()
+                    .expect("the default is a date"),
+                "2024-03-04"
+                    .parse::<chrono::NaiveDate>()
+                    .expect("the default is a date"),
+            ]),
+            stamps: Some(vec!["2024-01-02T03:04:05Z"
+                .parse::<crate::date_time::DateTime>()
+                .expect("the default is a date-time")]),
+            categories: Some(vec![Category::new()
+                .with_id(1)
+                .with_name(String::from("first"))]),
         }
     }
 
@@ -362,6 +472,46 @@ impl Defaults {
         self.limits = Some(limits);
         self
     }
+
+    /// Returns this value with `since` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_since(mut self, since: chrono::NaiveDate) -> Self {
+        self.since = Some(since);
+        self
+    }
+
+    /// Returns this value with `swatches` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_swatches(mut self, swatches: Vec<Swatch>) -> Self {
+        self.swatches = Some(swatches);
+        self
+    }
+
+    /// Returns this value with `dates` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_dates(mut self, dates: Vec<chrono::NaiveDate>) -> Self {
+        self.dates = Some(dates);
+        self
+    }
+
+    /// Returns this value with `stamps` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_stamps(mut self, stamps: Vec<crate::date_time::DateTime>) -> Self {
+        self.stamps = Some(stamps);
+        self
+    }
+
+    /// Returns this value with `categories` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_categories(mut self, categories: Vec<Category>) -> Self {
+        self.categories = Some(categories);
+        self
+    }
 }
 
 /* Hand-written `Default` impl (the derive is suppressed above) so that
@@ -427,6 +577,41 @@ impl Default for Defaults {
                 (String::from("low"), 1),
                 (String::from("high"), 9),
             ])),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            since: Some(
+                "2024-01-02"
+                    .parse::<chrono::NaiveDate>()
+                    .expect("the default is a date"),
+            ),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            swatches: Some(vec![Swatch::Red, Swatch::Blue]),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            dates: Some(vec![
+                "2024-01-02"
+                    .parse::<chrono::NaiveDate>()
+                    .expect("the default is a date"),
+                "2024-03-04"
+                    .parse::<chrono::NaiveDate>()
+                    .expect("the default is a date"),
+            ]),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            stamps: Some(vec!["2024-01-02T03:04:05Z"
+                .parse::<crate::date_time::DateTime>()
+                .expect("the default is a date-time")]),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            categories: Some(vec![Category::new()
+                .with_id(1)
+                .with_name(String::from("first"))]),
         }
     }
 }

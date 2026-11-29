@@ -585,11 +585,13 @@ PetstoreClient.Defaults: conforms to Swift.Equatable
 PetstoreClient.Defaults: conforms to Swift.Hashable
 PetstoreClient.Defaults: conforms to Swift.Sendable
 PetstoreClient.Defaults: conforms to Swift.SendableMetatype
-PetstoreClient.Defaults: func copy(retries: Int?? = .none, mode: DefaultsModeEnum?? = .none, label: String?? = .none, greeting: String?? = .none, swatch: Swatch?? = .none, ratio: Double?? = .none, scale: Float?? = .none, weight: Double?? = .none, ceiling: Int64?? = .none, enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none) -> Defaults
+PetstoreClient.Defaults: func copy(retries: Int?? = .none, mode: DefaultsModeEnum?? = .none, label: String?? = .none, greeting: String?? = .none, swatch: Swatch?? = .none, ratio: Double?? = .none, scale: Float?? = .none, weight: Double?? = .none, ceiling: Int64?? = .none, enabled: Bool?? = .none, tags: [String]?? = .none, limits: [String: Int]?? = .none, since: DateComponents?? = .none, swatches: [Swatch]?? = .none, dates: [DateComponents]?? = .none, stamps: [Date]?? = .none, categories: [Category]?? = .none) -> Defaults
 PetstoreClient.Defaults: func encode(to: any Encoder) throws
 PetstoreClient.Defaults: init(from: any Decoder) throws
-PetstoreClient.Defaults: init(retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum(rawValue: "medium"), label: String? = "untitled", greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b", swatch: Swatch? = Swatch(rawValue: "green"), ratio: Double? = 1.5, scale: Float? = 0.25, weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true, tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9])
+PetstoreClient.Defaults: init(retries: Int? = 3, mode: DefaultsModeEnum? = DefaultsModeEnum(rawValue: "medium"), label: String? = "untitled", greeting: String? = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b", swatch: Swatch? = Swatch(rawValue: "green"), ratio: Double? = 1.5, scale: Float? = 0.25, weight: Double? = 2, ceiling: Int64? = 9_000_000_000, enabled: Bool? = true, tags: [String]? = ["alpha", "beta"], limits: [String: Int]? = ["low": 1, "high": 9], since: DateComponents? = DateComponents(year: 2024, month: 1, day: 2), swatches: [Swatch]? = [Swatch.red, Swatch.blue], dates: [DateComponents]? = [DateComponents(year: 2024, month: 1, day: 2), DateComponents(year: 2024, month: 3, day: 4)], stamps: [Date]? = [Date(timeIntervalSince1970: 1_704_164_645)], categories: [Category]? = [Category(id: 1, name: "first")])
+PetstoreClient.Defaults: let categories: [Category]?
 PetstoreClient.Defaults: let ceiling: Int64?
+PetstoreClient.Defaults: let dates: [DateComponents]?
 PetstoreClient.Defaults: let enabled: Bool?
 PetstoreClient.Defaults: let greeting: String?
 PetstoreClient.Defaults: let label: String?
@@ -598,7 +600,10 @@ PetstoreClient.Defaults: let mode: DefaultsModeEnum?
 PetstoreClient.Defaults: let ratio: Double?
 PetstoreClient.Defaults: let retries: Int?
 PetstoreClient.Defaults: let scale: Float?
+PetstoreClient.Defaults: let since: DateComponents?
+PetstoreClient.Defaults: let stamps: [Date]?
 PetstoreClient.Defaults: let swatch: Swatch?
+PetstoreClient.Defaults: let swatches: [Swatch]?
 PetstoreClient.Defaults: let tags: [String]?
 PetstoreClient.Defaults: let weight: Double?
 PetstoreClient.DefaultsModeEnum: case high

@@ -1457,15 +1457,42 @@ fn test_bhv_serializationobject_850_a_boolean_array_or_object_default_applies_to
         ])),
         filled.limits
     );
-    let given: Defaults =
-        serde_json::from_str(r#"{"enabled":false,"tags":["x"],"limits":{"mid":5}}"#)
-            .expect("failed to deserialize Defaults");
+    assert_eq!(chrono::NaiveDate::from_ymd_opt(2024, 1, 2), filled.since);
+    assert_eq!(Some(vec![Swatch::Red, Swatch::Blue]), filled.swatches);
+    assert_eq!(
+        Some(vec![
+            chrono::NaiveDate::from_ymd_opt(2024, 1, 2).expect("a valid date"),
+            chrono::NaiveDate::from_ymd_opt(2024, 3, 4).expect("a valid date"),
+        ]),
+        filled.dates
+    );
+    assert_eq!(
+        Some(vec![petstore::date_time::DateTime::from(
+            chrono::NaiveDate::from_ymd_opt(2024, 1, 2)
+                .and_then(|date| date.and_hms_opt(3, 4, 5))
+                .expect("a valid date-time")
+                .and_utc()
+        )]),
+        filled.stamps
+    );
+    assert_eq!(
+        Some(vec![Category::new()
+            .with_id(1)
+            .with_name(String::from("first"))]),
+        filled.categories
+    );
+    let given: Defaults = serde_json::from_str(
+        r#"{"enabled":false,"tags":["x"],"limits":{"mid":5},"swatches":["green"],"categories":[]}"#,
+    )
+    .expect("failed to deserialize Defaults");
     assert_eq!(Some(false), given.enabled);
     assert_eq!(Some(vec![String::from("x")]), given.tags);
     assert_eq!(
         Some(std::collections::HashMap::from([(String::from("mid"), 5)])),
         given.limits
     );
+    assert_eq!(Some(vec![Swatch::Green]), given.swatches);
+    assert_eq!(Some(vec![]), given.categories);
 }
 
 #[test]
