@@ -151,7 +151,7 @@ func TestBhvTelemetry001_OtelHook_TheSpanIsNamedWithTheSpecOperationIdAndHasKind
 	}
 }
 
-func TestBhvTelemetry002_OtelHook_A2xxSetsTheRequestAttributesAndLeavesTheSpanStatusUnset(t *testing.T) {
+func TestBhvTelemetry002_OtelHook_A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset(t *testing.T) {
 	t.Parallel()
 	h := newOtelHarness(t, otelOkReply())
 	if err := h.get(t); err != nil {
@@ -173,7 +173,7 @@ func TestBhvTelemetry002_OtelHook_A2xxSetsTheRequestAttributesAndLeavesTheSpanSt
 	}
 }
 
-func TestBhvTelemetry003_OtelHook_A4xxOr5xxSetsErrorTypeToTheStatusAndMarksTheSpanAsAnError(t *testing.T) {
+func TestBhvTelemetry003_OtelHook_A4xxOr5xxResponseSetsTheErrorTypeToTheStatusCodeAndMarksTheSpanAsAnError(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{404, 503} {
 		h := newOtelHarness(t, otelStubReply{status: status, body: `{"message":"x"}`})
@@ -190,7 +190,7 @@ func TestBhvTelemetry003_OtelHook_A4xxOr5xxSetsErrorTypeToTheStatusAndMarksTheSp
 	}
 }
 
-func TestBhvTelemetry004_OtelHook_ErrorTypeIsATokenForTheTimeoutNetworkDecodeCancelAndAnyOtherError(t *testing.T) {
+func TestBhvTelemetry004_OtelHook_TheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched(t *testing.T) {
 	t.Parallel()
 	cases := map[string]otelStubReply{
 		"timeout":             {err: apierrors.NewNetworkTimeoutError("timed out", nil)},
@@ -214,7 +214,7 @@ func TestBhvTelemetry004_OtelHook_ErrorTypeIsATokenForTheTimeoutNetworkDecodeCan
 	}
 }
 
-func TestBhvTelemetry005_OtelHook_ACallWithNoResponseSetsNoStatusCode(t *testing.T) {
+func TestBhvTelemetry005_OtelHook_ACallWithNoResponseSetsNoStatusCodeOnTheSpan(t *testing.T) {
 	t.Parallel()
 	h := newOtelHarness(t, otelStubReply{err: apierrors.NewNetworkError("refused", nil)})
 	_ = h.get(t)
@@ -226,7 +226,7 @@ func TestBhvTelemetry005_OtelHook_ACallWithNoResponseSetsNoStatusCode(t *testing
 // The core trace context is registered here as well, so the test also proves
 // that the header ends up naming the client span; the registration is global,
 // hence the test does not run in parallel.
-func TestBhvTelemetry006_OtelHook_TheSpanIsAChildOfTheCallersSpanAndTheTraceparentSentNamesTheClientSpan(t *testing.T) {
+func TestBhvTelemetry006_OtelHook_TheSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentNamesItAsParent(t *testing.T) {
 	{{packageName}}.SetTraceContextPropagator(func(ctx context.Context, headers map[string]string) {
 		propagation.TraceContext{}.Inject(ctx, propagation.MapCarrier(headers))
 	})
@@ -291,7 +291,7 @@ func (c *otelReplayClient) SendRequestWithOptions(method, url string, headers ma
 	return c.otelStubClient.SendRequestWithOptions(method, url, headers, body, opts)
 }
 
-func TestBhvTelemetry008_OtelHook_TheRequestCountIsIncrementedOncePerCallWithTheAttributesOfTheSpan(t *testing.T) {
+func TestBhvTelemetry008_OtelHook_TheRequestCountIsIncrementedOncePerCallWithTheSameAttributesAsTheSpan(t *testing.T) {
 	t.Parallel()
 	h := newOtelHarness(t, otelStubReply{status: 404, body: `{}`})
 	callerContext, caller := h.tracer.Tracer("caller").Start(context.Background(), "caller")
@@ -322,7 +322,7 @@ func TestBhvTelemetry008_OtelHook_TheRequestCountIsIncrementedOncePerCallWithThe
 	}
 }
 
-func TestBhvTelemetry009_OtelHook_TheDurationHistogramRecordsOneValueInSecondsWithTheAttributesOfTheSpan(t *testing.T) {
+func TestBhvTelemetry009_OtelHook_TheDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes(t *testing.T) {
 	t.Parallel()
 	h := newOtelHarness(t, otelOkReply())
 	if err := h.get(t); err != nil {
@@ -343,7 +343,7 @@ func TestBhvTelemetry009_OtelHook_TheDurationHistogramRecordsOneValueInSecondsWi
 	}
 }
 
-func TestBhvTelemetry010_OtelHook_TheInstrumentationScopeIsNamedAfterThePackageAndCarriesTheSdkVersion(t *testing.T) {
+func TestBhvTelemetry010_OtelHook_TheInstrumentationScopeIsNamedAfterThePublishedPackageAndCarriesTheSDKVersion(t *testing.T) {
 	t.Parallel()
 	h := newOtelHarness(t, otelOkReply())
 	if err := h.get(t); err != nil {
@@ -436,7 +436,7 @@ func (s countingSpan) End(opts ...trace.SpanEndOption) {
 	s.Span.End(opts...)
 }
 
-func TestBhvTelemetry013_OtelHook_TheSpanEndsExactlyOnceAlsoWhenTheCallFails(t *testing.T) {
+func TestBhvTelemetry013_OtelHook_TheSpanEndsExactlyOnceAlsoWhenTheCallThrows(t *testing.T) {
 	t.Parallel()
 	for _, reply := range []otelStubReply{otelOkReply(), {err: apierrors.NewNetworkError("refused", nil)}, {status: 500, body: `{}`}} {
 		var ends atomic.Int32
