@@ -204,6 +204,24 @@ defmodule PetstoreClient.DefaultApiClientTest do
     assert err.status_code == 0
   end
 
+  test "bhv misc 268 a server presenting a certificate from a trusted CA is rejected when the hostname does not match" do
+    uri = URI.parse(System.fetch_env!("CHASM_HTTPS_URL"))
+    {:ok, address} = :inet.getaddr(String.to_charlist(uri.host), :inet)
+    ip_url = "https://#{:inet.ntoa(address)}:#{uri.port}"
+
+    transport =
+      PetstoreClient.TransportOptions.new(
+        verify_ssl: true,
+        ca_cert_path: System.fetch_env!("CA_CERT_PATH")
+      )
+
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    assert_raise PetstoreClient.Errors.NetworkError, fn ->
+      PetstoreClient.DefaultApiClient.send_request(client, :get, "#{ip_url}/test/echo", %{}, nil)
+    end
+  end
+
   test "bhv misc 269 a self-signed endpoint is reached when verification is off and rejected when it is on" do
     chasm_url = System.fetch_env!("CHASM_HTTPS_URL")
 
@@ -417,6 +435,22 @@ defmodule PetstoreClient.DefaultApiClientTest do
       PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new(timeout: 5000))
 
     assert PetstoreClient.DefaultApiClient.send_request(roomy, :get, chain, %{}, nil).status_code ==
+             200
+  end
+
+  test "bhv retries 019 each call starts a fresh timeout budget" do
+    chasm_url = System.fetch_env!("CHASM_HTTP_URL")
+    chain = "#{chasm_url}/test/redirect/chain/1"
+
+    client =
+      PetstoreClient.DefaultApiClient.new(
+        PetstoreClient.TransportOptions.new(timeout: 2500, max_retries: 0)
+      )
+
+    assert PetstoreClient.DefaultApiClient.send_request(client, :get, chain, %{}, nil).status_code ==
+             200
+
+    assert PetstoreClient.DefaultApiClient.send_request(client, :get, chain, %{}, nil).status_code ==
              200
   end
 
