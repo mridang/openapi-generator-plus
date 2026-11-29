@@ -1,6 +1,6 @@
 # JSON codec design (issue #107, item F31 of #131)
 
-Status: proposal for owner review. Nothing here is built. It turns the baseline in [json-performance.md](json-performance.md) and the harness in [../../benchmarks/](../../benchmarks/README.md) into a plan for all twelve SDKs (java, kotlin, csharp, php, python, ruby, node, dart, go, rust, swift, elixir). Every claim about a language names the generated file it was read in; a claim I did not read is marked "not verified". Every verdict that needs a number says which number, and where there is no number yet the plan makes the measurement the first step (the measure-first rule of #131).
+Status: declined by the owner on 2026-11-29 (D214, [decisions](../decisions.md)). No SDK ships a generated JSON codec: every SDK reads and writes JSON with its language's standard or de-facto JSON library, and the Go one-pass decoder on JSON v2 (D143) was replaced by the standard `encoding/json`. The proposal below is kept as a record only; nothing in it is built or planned.
 
 ## Goal
 

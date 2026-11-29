@@ -521,6 +521,74 @@ describe {{moduleName}}::Api::PetApi do
     end
   end
 
+  describe '#upload_pet_scan' do
+    # One request: captures its Content-Type, Accept and body, and answers with
+    # the processed scan as image/png.
+    def capture_scan_request
+      server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
+      port = server.addr[1]
+      captured = Queue.new
+      thread = Thread.new do
+        client = begin
+          server.accept
+        rescue StandardError
+          next
+        end
+        headers = {}
+        client.gets # request line
+        while (line = client.gets)
+          break if line.strip.empty?
+
+          name, value = line.split(':', 2)
+          headers[name.to_s.strip.downcase] = value.to_s.strip
+        end
+        content_length = headers['content-length'].to_i
+        body = content_length.positive? ? client.read(content_length).to_s : ''
+        captured << [headers['content-type'], headers['accept'], body]
+        scan = 'processed-scan'
+        client.print("HTTP/1.1 200 OK\r\nContent-Type: image/png\r\n" \
+                     "Content-Length: #{scan.bytesize}\r\nConnection: close\r\n\r\n#{scan}")
+        client.close
+      end
+      config = {{moduleName}}::Configuration.new(base_url: "http://127.0.0.1:#{port}", default_headers: {})
+      api = {{moduleName}}::Api::PetApi.new(nil, config)
+      [api, server, thread, captured]
+    end
+
+    # upload_pet_scan declares its request body under image/* and its response
+    # under */* (D216): the caller picks the concrete type inside the range,
+    # application/octet-stream is sent when it picks none, the Accept header is
+    # the declared */*, the bytes go out and come back verbatim, and a type
+    # outside the range or a range itself is refused.
+    it 'bhv_operations_850 sends the chosen type inside the declared media range' do
+      payload = 'RIFF'.b
+      sent = []
+      ['image/webp', nil].each do |selector|
+        api, server, thread, captured = capture_scan_request
+        begin
+          scan = api.upload_pet_scan(1, {{moduleName}}::BodySource.of(payload), request_content_type: selector)
+          _(scan.read_all).must_equal 'processed-scan'
+          sent << captured.pop
+        ensure
+          server.close
+          thread.join(2)
+        end
+      end
+      api = {{moduleName}}::Api::PetApi.new(nil, {{moduleName}}::Configuration.new(base_url: 'http://127.0.0.1:9', default_headers: {}))
+      %w[text/plain image/*].each do |refused|
+        error = _(lambda {
+          api.upload_pet_scan(1, {{moduleName}}::BodySource.of(payload), request_content_type: refused)
+        }).must_raise ArgumentError
+        _(error.message).must_equal "Unsupported request content-type '#{refused}' for upload_pet_scan; " \
+                                    'declared types are [image/*]'
+      end
+
+      _(sent.map { |entry| entry[0] }).must_equal ['image/webp', 'application/octet-stream']
+      _(sent.map { |entry| entry[1] }).must_equal ['*/*', '*/*']
+      _(sent[0][2].b).must_equal payload
+    end
+  end
+
   describe '#get_pet_avatar' do
     it 'bhv_operations_045 getting a pet avatar returns the avatar bytes' do
       result = @api.get_pet_avatar(1)

@@ -11,8 +11,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // PetNextUrlPage is a model class generated from the OpenAPI schema.
@@ -85,32 +83,28 @@ func (o PetNextUrlPage) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *PetNextUrlPage) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *PetNextUrlPage) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out PetNextUrlPage
-	err := readObject(dec, "PetNextUrlPage", func(key string) error {
-		switch key {
-		case "items":
-			return decodeValue(dec, &out.Items)
-		case "next_url":
-			return decodeChecked(dec, &out.NextUrl, key, checkAbsoluteURI)
-		}
-		return dec.SkipValue()
-	})
+func (o *PetNextUrlPage) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "PetNextUrlPage")
 	if err != nil {
 		return err
+	}
+	var out PetNextUrlPage
+	if value, ok := members["items"]; ok {
+		if err := unmarshalValue(value, &out.Items); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["next_url"]; ok {
+		if err := decodeChecked(value, &out.NextUrl, "next_url", checkAbsoluteURI); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

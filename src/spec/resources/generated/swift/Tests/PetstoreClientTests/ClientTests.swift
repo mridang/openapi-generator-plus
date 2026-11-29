@@ -1678,7 +1678,8 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func findPetsBornOn(bornOn: String, options: FindPetsBornOnOptions?) async throws -> [Pet]
+  public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions?) async throws
+    -> [Pet]
   {
     let parts: [String] = [
       String(describing: bornOn)
@@ -1689,7 +1690,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func findPetsBornOnWithHTTPInfo(bornOn: String, options: FindPetsBornOnOptions?)
+  public func findPetsBornOnWithHTTPInfo(bornOn: DateComponents, options: FindPetsBornOnOptions?)
     async throws -> ApiResult<[Pet]>
   {
     let parts: [String] = [
@@ -1930,8 +1931,8 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func getPetSummary(petId: Int64, asOf: String, options: GetPetSummaryOptions) async throws
-    -> String
+  public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
+    async throws -> String
   {
     let parts: [String] = [
       String(describing: petId),
@@ -1943,9 +1944,9 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func getPetSummaryWithHTTPInfo(petId: Int64, asOf: String, options: GetPetSummaryOptions)
-    async throws -> ApiResult<String>
-  {
+  public func getPetSummaryWithHTTPInfo(
+    petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
+  ) async throws -> ApiResult<String> {
     let parts: [String] = [
       String(describing: petId),
       String(describing: asOf),
@@ -2407,6 +2408,30 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     ]
     var call = "uploadPetDocumentWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func uploadPetScan(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
+  ) async throws -> ByteStream {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "uploadPetScan(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func uploadPetScanWithHTTPInfo(
+    petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
+  ) async throws -> ApiResult<ByteStream> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "uploadPetScanWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }
@@ -3323,6 +3348,8 @@ private func environmentClient(
     #expect(petListed.contains("uploadPetCertificateWithHTTPInfo"))
     #expect(petListed.contains("uploadPetDocument"))
     #expect(petListed.contains("uploadPetDocumentWithHTTPInfo"))
+    #expect(petListed.contains("uploadPetScan"))
+    #expect(petListed.contains("uploadPetScanWithHTTPInfo"))
     func isProblemsApi<T: ProblemsApiProtocol>(_ group: T) {}
     isProblemsApi(client.problems)
     let problemsListed = try operationNames(

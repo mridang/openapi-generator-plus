@@ -1960,7 +1960,8 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
     let summary = try await api.getPetSummary(
-      petId: 5, asOf: "2024-01-15", options: GetPetSummaryOptions(session: "abc"))
+      petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+      options: GetPetSummaryOptions(session: "abc"))
     #expect(summary == "all quiet")
   }
 
@@ -1973,7 +1974,8 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
     let summary = try await api.getPetSummary(
-      petId: 5, asOf: "2024-01-15", options: GetPetSummaryOptions(session: "abc"))
+      petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15),
+      options: GetPetSummaryOptions(session: "abc"))
     #expect(summary == "{\"ok\":true}")
   }
 

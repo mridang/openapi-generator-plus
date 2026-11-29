@@ -12,10 +12,6 @@ import (
 {{#hasDurationImport}}
 	"time"
 {{/hasDurationImport}}
-{{#hasJsontextImport}}
-
-	"github.com/go-json-experiment/json/jsontext"
-{{/hasJsontextImport}}
 {{#hasExactDecimalImport}}
 
 	"{{packageName}}/pkg/internal/exactdecimal"
@@ -470,7 +466,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	return append(b, extra[1:]...), nil
 }
 
-{{>models/unmarshal_from}}
+{{>models/unmarshal_json}}
 {{/isAdditionalPropertiesTrue}}
 {{#isUnevaluatedPropertiesFalse}}
 // MarshalJSON implements the json.Marshaler interface.
@@ -500,7 +496,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{/vendorExtensions.hasRewrittenFields}}
 }
 
-{{>models/unmarshal_from}}
+{{>models/unmarshal_json}}
 {{/isUnevaluatedPropertiesFalse}}
 {{^isUnevaluatedPropertiesFalse}}
 {{^isAdditionalPropertiesTrue}}
@@ -531,7 +527,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{/vendorExtensions.hasRewrittenFields}}
 }
 
-{{>models/unmarshal_from}}
+{{>models/unmarshal_json}}
 {{/isAdditionalPropertiesTrue}}
 {{/isUnevaluatedPropertiesFalse}}
 {{/anyOf}}

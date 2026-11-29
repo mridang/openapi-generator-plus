@@ -930,6 +930,9 @@ defmodule PetstoreClient.ClientTest do
     assert :upload_pet_document in pet_listed
     assert :upload_pet_document! in pet_listed
     assert :upload_pet_document_with_http_info in pet_listed
+    assert :upload_pet_scan in pet_listed
+    assert :upload_pet_scan! in pet_listed
+    assert :upload_pet_scan_with_http_info in pet_listed
 
     problems_behaviours =
       PetstoreClient.Api.ProblemsApi.module_info(:attributes)

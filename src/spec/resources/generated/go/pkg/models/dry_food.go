@@ -13,8 +13,6 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/go-json-experiment/json/jsontext"
-
 	"petstore/pkg/internal/exactdecimal"
 
 	"github.com/shopspring/decimal"
@@ -102,52 +100,47 @@ func (o DryFood) MarshalJSON() ([]byte, error) {
 	return b, nil
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *DryFood) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *DryFood) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out DryFood
-	seenFoodType := false
-	seenWeightKg := false
-	err := readObject(dec, "DryFood", func(key string) error {
-		switch key {
-		case "foodType":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'foodType' must not be null in DryFood")
-			}
-			seenFoodType = true
-			return decodeValue(dec, &out.FoodType)
-		case "weightKg":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'weightKg' must not be null in DryFood")
-			}
-			seenWeightKg = true
-			return decodeValue(dec, &out.WeightKg)
-		case "pricePerKg":
-			return decodeChecked(dec, &out.PricePerKg, key, checkDecimalNumber)
-		}
-		return dec.SkipValue()
-	})
+func (o *DryFood) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "DryFood")
 	if err != nil {
 		return err
 	}
-	if !seenFoodType {
+	var out DryFood
+	if value, ok := members["foodType"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'foodType' must not be null in DryFood")
+		}
+		if err := unmarshalValue(value, &out.FoodType); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["weightKg"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'weightKg' must not be null in DryFood")
+		}
+		if err := unmarshalValue(value, &out.WeightKg); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["pricePerKg"]; ok {
+		if err := decodeChecked(value, &out.PricePerKg, "pricePerKg", checkDecimalNumber); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["foodType"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator
 		 * default, or a schema default) is satisfied by that default when absent. */
 		var defaultFoodType string = "dry"
 		out.FoodType = defaultFoodType
 	}
-	if !seenWeightKg {
+	if _, ok := members["weightKg"]; !ok {
 		return fmt.Errorf("required field 'weightKg' is missing in DryFood")
 	}
 	*o = out

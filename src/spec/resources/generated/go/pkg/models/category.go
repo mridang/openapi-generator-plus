@@ -11,8 +11,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Category is a model class generated from the OpenAPI schema.
@@ -88,32 +86,28 @@ func (o Category) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Category) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Category) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Category
-	err := readObject(dec, "Category", func(key string) error {
-		switch key {
-		case "id":
-			return decodeValue(dec, &out.Id)
-		case "name":
-			return decodeValue(dec, &out.Name)
-		}
-		return dec.SkipValue()
-	})
+func (o *Category) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Category")
 	if err != nil {
 		return err
+	}
+	var out Category
+	if value, ok := members["id"]; ok {
+		if err := unmarshalValue(value, &out.Id); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["name"]; ok {
+		if err := unmarshalValue(value, &out.Name); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

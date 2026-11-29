@@ -50,6 +50,7 @@ import com.example.petstore.api.options.SetPetPreferencesOptions;
 import com.example.petstore.api.options.UpdatePetOptions;
 import com.example.petstore.api.options.UploadPetCertificateOptions;
 import com.example.petstore.api.options.UploadPetDocumentOptions;
+import com.example.petstore.api.options.UploadPetScanOptions;
 import com.example.petstore.auth.Authenticator;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.models.ApiResponse;
@@ -4773,6 +4774,206 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "uploadPetDocument",
         "/pet/{petId}/documents",
+        callRawQuery);
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ByteStream uploadPetScan(Long petId, BodySource body) {
+    return uploadPetScan(petId, body, null);
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ApiResult<ByteStream> uploadPetScanWithHttpInfo(Long petId, BodySource body) {
+    return uploadPetScanWithHttpInfo(petId, body, null);
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork Accepts the scan in any image format and returns the
+   * processed scan in whatever format the server chooses.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ByteStream uploadPetScan(
+      Long petId, BodySource body, @Nullable UploadPetScanOptions options) {
+    return requireBody(uploadPetScanWithHttpInfo(petId, body, options), "uploadPetScan");
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Overload that selects the request content-type among the types this operation declares
+   * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
+   * Passing {@code null} defaults to the first declared type, matching the overload without a
+   * selector.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param requestContentType the request content-type to send, or {@code null} for the default
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ByteStream uploadPetScan(
+      Long petId,
+      BodySource body,
+      @Nullable UploadPetScanOptions options,
+      @Nullable String requestContentType) {
+    return requireBody(
+        uploadPetScanWithHttpInfo(petId, body, options, requestContentType), "uploadPetScan");
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Overload that selects the request content-type among the types this operation declares
+   * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
+   * Passing {@code null} defaults to the first declared type.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param requestContentType the request content-type to send, or {@code null} for the default
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ApiResult<ByteStream> uploadPetScanWithHttpInfo(
+      Long petId,
+      BodySource body,
+      @Nullable UploadPetScanOptions options,
+      @Nullable String requestContentType) {
+    return uploadPetScanInternal(petId, body, options, requestContentType);
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork Accepts the scan in any image format and returns the
+   * processed scan in whatever format the server chooses.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ApiResult<ByteStream> uploadPetScanWithHttpInfo(
+      Long petId, BodySource body, @Nullable UploadPetScanOptions options) {
+    return uploadPetScanInternal(petId, body, options, null);
+  }
+
+  private ApiResult<ByteStream> uploadPetScanInternal(
+      Long petId,
+      BodySource body,
+      @Nullable UploadPetScanOptions options,
+      @Nullable String requestContentType) {
+    if (petId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petId' when calling PetApi.uploadPetScan");
+    }
+    if (body == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'body' when calling PetApi.uploadPetScan");
+    }
+    String path =
+        "/pet/{petId}/scan"
+            .replace(
+                "{" + "petId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "petId", petId, "path", "Long", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    /* This operation declares more than one request content-type. The
+     * optional {@code requestContentType} selector lets the caller pick
+     * among the declared types; when unset (null) it defaults to the first
+     * declared type, preserving the historical single-type behaviour. An
+     * unrecognised selector is rejected client-side so a typo never rides
+     * the wire as an undeclared Content-Type. */
+    String effectiveRequestContentType = "application/octet-stream";
+    if (requestContentType != null) {
+      java.util.List<String> declaredContentTypes = java.util.List.of("image/*");
+      /* D216: a concrete type inside a declared media range is accepted;
+       * a range itself is never sent as a Content-Type. */
+      String chosenEssence =
+          requestContentType.split(";", 2)[0].trim().toLowerCase(java.util.Locale.ROOT);
+      int chosenSlash = chosenEssence.indexOf('/');
+      boolean chosenConcrete =
+          chosenSlash > 0
+              && chosenSlash == chosenEssence.lastIndexOf('/')
+              && chosenSlash < chosenEssence.length() - 1
+              && chosenEssence.indexOf('*') < 0
+              && chosenEssence.indexOf(' ') < 0;
+      boolean inDeclaredRange =
+          chosenConcrete
+              && java.util.stream.Stream.of("image/").anyMatch(chosenEssence::startsWith);
+      if (requestContentType.indexOf('*') >= 0
+          || !(declaredContentTypes.contains(requestContentType) || inDeclaredRange)) {
+        throw new IllegalArgumentException(
+            "Unsupported request content-type '"
+                + requestContentType
+                + "' for uploadPetScan; declared types are "
+                + declaredContentTypes);
+      }
+      effectiveRequestContentType = requestContentType;
+    }
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForStream(
+        "uploadPetScan",
+        "PUT",
+        path,
+        queryParams,
+        headerParams,
+        body,
+        new String[] {"*/*"},
+        effectiveRequestContentType,
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        "uploadPetScan",
+        "/pet/{petId}/scan",
         callRawQuery);
   }
 

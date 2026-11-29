@@ -11,8 +11,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // PhotoMetadata is a model class generated from the OpenAPI schema.
@@ -110,36 +108,38 @@ func (o PhotoMetadata) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *PhotoMetadata) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *PhotoMetadata) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out PhotoMetadata
-	err := readObject(dec, "PhotoMetadata", func(key string) error {
-		switch key {
-		case "caption":
-			return decodeValue(dec, &out.Caption)
-		case "isPrimary":
-			return decodeValue(dec, &out.IsPrimary)
-		case "takenAt":
-			return decodeValue(dec, &out.TakenAt)
-		case "location":
-			return decodeValue(dec, &out.Location)
-		}
-		return dec.SkipValue()
-	})
+func (o *PhotoMetadata) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "PhotoMetadata")
 	if err != nil {
 		return err
+	}
+	var out PhotoMetadata
+	if value, ok := members["caption"]; ok {
+		if err := unmarshalValue(value, &out.Caption); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["isPrimary"]; ok {
+		if err := unmarshalValue(value, &out.IsPrimary); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["takenAt"]; ok {
+		if err := unmarshalValue(value, &out.TakenAt); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["location"]; ok {
+		if err := unmarshalValue(value, &out.Location); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

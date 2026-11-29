@@ -730,6 +730,8 @@ class ClientTest {
         assertTrue("uploadPetCertificateWithHttpInfo" in petListed)
         assertTrue("uploadPetDocument" in petListed)
         assertTrue("uploadPetDocumentWithHttpInfo" in petListed)
+        assertTrue("uploadPetScan" in petListed)
+        assertTrue("uploadPetScanWithHttpInfo" in petListed)
         assertTrue(
             com.example.petstore.api.ProblemsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.ProblemsApi::class.java),
         )

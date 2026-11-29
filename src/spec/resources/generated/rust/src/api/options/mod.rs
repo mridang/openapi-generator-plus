@@ -70,6 +70,8 @@ mod upload_pet_certificate_options;
 pub use upload_pet_certificate_options::*;
 mod upload_pet_document_options;
 pub use upload_pet_document_options::*;
+mod upload_pet_scan_options;
+pub use upload_pet_scan_options::*;
 mod get_fallback_options;
 pub use get_fallback_options::*;
 mod get_member_options;

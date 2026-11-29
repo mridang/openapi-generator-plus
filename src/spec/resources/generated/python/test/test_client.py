@@ -867,6 +867,8 @@ class TestMocking:
         assert "upload_pet_certificate_with_http_info" in pet_listed
         assert "upload_pet_document" in pet_listed
         assert "upload_pet_document_with_http_info" in pet_listed
+        assert "upload_pet_scan" in pet_listed
+        assert "upload_pet_scan_with_http_info" in pet_listed
         problems_group: ProblemsApiProtocol = client.problems
         problems_listed = _public_names(ProblemsApiProtocol)
         assert problems_group is client.problems

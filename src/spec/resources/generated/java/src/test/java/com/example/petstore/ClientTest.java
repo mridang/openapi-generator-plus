@@ -529,6 +529,8 @@ class ClientTest {
     assertTrue(petListed.contains("uploadPetCertificateWithHttpInfo"));
     assertTrue(petListed.contains("uploadPetDocument"));
     assertTrue(petListed.contains("uploadPetDocumentWithHttpInfo"));
+    assertTrue(petListed.contains("uploadPetScan"));
+    assertTrue(petListed.contains("uploadPetScanWithHttpInfo"));
     assertTrue(
         com.example.petstore.api.ProblemsApiInterface.class.isAssignableFrom(
             com.example.petstore.api.ProblemsApi.class));

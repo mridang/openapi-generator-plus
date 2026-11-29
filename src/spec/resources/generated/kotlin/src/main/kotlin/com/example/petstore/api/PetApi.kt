@@ -52,6 +52,7 @@ import com.example.petstore.api.options.SetPetPreferencesOptions
 import com.example.petstore.api.options.UpdatePetOptions
 import com.example.petstore.api.options.UploadPetCertificateOptions
 import com.example.petstore.api.options.UploadPetDocumentOptions
+import com.example.petstore.api.options.UploadPetScanOptions
 import com.example.petstore.auth.Authenticator
 import com.example.petstore.errors.ApiException
 import com.example.petstore.models.ApiResponse
@@ -215,7 +216,6 @@ class PetApi :
      * Add a new pet to the store
      * @param pet Create a new pet in the store (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -248,7 +248,6 @@ class PetApi :
         var path = "/pet"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Pet>(
             "POST",
             path,
@@ -273,7 +272,6 @@ class PetApi :
      * Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
      * @param petId  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<Photo>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -350,7 +348,6 @@ class PetApi :
      * @param petId  (required)
      * @param petTreatment  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetTreatment
      * @throws ApiException if fails to make API call
      */
@@ -392,7 +389,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetTreatment>(
             "POST",
             path,
@@ -417,7 +413,6 @@ class PetApi :
      * Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
      * @param petId  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -491,7 +486,6 @@ class PetApi :
      * Deletes a pet
      * @param petId Pet id to delete (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      */
@@ -542,7 +536,6 @@ class PetApi :
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
-
         return invokeApiForResult<Unit>(
             "DELETE",
             path,
@@ -568,7 +561,6 @@ class PetApi :
      * @param petId  (required)
      * @param documentId  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -614,7 +606,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForStream(
             "GET",
             path,
@@ -637,7 +628,6 @@ class PetApi :
      * List pets born on a given date
      * @param bornOn Date of birth to match (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      */
@@ -674,7 +664,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<List<Pet>>(
             "GET",
             path,
@@ -697,7 +686,6 @@ class PetApi :
     /**
      * Finds Pets by status
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -753,7 +741,6 @@ class PetApi :
             headerParams["Report-Date"] =
                 ValueSerializer.serializeStyled("Report-Date", options!!.reportDate, "header", "LocalDate", null, "simple", false) as String
         }
-
         return invokeApiForResult<List<Pet>>(
             "GET",
             path,
@@ -778,7 +765,6 @@ class PetApi :
      * @param petId  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @param server the server to send the request to; when null the default server is used
-
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -823,7 +809,6 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Pet>(
             "GET",
             path,
@@ -848,7 +833,6 @@ class PetApi :
      * @param petId  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @param server the server to send the request to; when null the default server is used
-
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -893,7 +877,6 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Pet>(
             "GET",
             path,
@@ -918,7 +901,6 @@ class PetApi :
      * Returns the raw image bytes of the pet's current avatar.
      * @param petId  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -956,7 +938,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForStream(
             "GET",
             path,
@@ -980,7 +961,6 @@ class PetApi :
      * Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
      * @param petId  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return ByteArray
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1018,7 +998,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<ByteArray>(
             "GET",
             path,
@@ -1046,7 +1025,6 @@ class PetApi :
      * Example — Large breed ID: `42`
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @param server the server to send the request to; when null the default server is used
-
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1096,7 +1074,6 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Pet>(
             "GET",
             path,
@@ -1120,7 +1097,6 @@ class PetApi :
      * Look up a pet by name (simple string path param + required query)
      * @param name  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1188,7 +1164,6 @@ class PetApi :
                 "simple",
                 false,
             ) as String
-
         return invokeApiForResult<Pet>(
             "GET",
             path,
@@ -1211,7 +1186,6 @@ class PetApi :
     /**
      * Look up a pet by note (required query parameters whose value may be null)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1259,7 +1233,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Pet>(
             "GET",
             path,
@@ -1284,7 +1257,6 @@ class PetApi :
      * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow.
      * @param petId  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetPassport
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1322,7 +1294,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetPassport>(
             "GET",
             path,
@@ -1348,7 +1319,6 @@ class PetApi :
      * @param petId  (required)
      * @param photoId  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return ByteStream
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1394,7 +1364,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForStream(
             "GET",
             path,
@@ -1422,7 +1391,6 @@ class PetApi :
      * @param petId  (required)
      * @param asOf Summary date, sent as a matrix-style path segment (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return String
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1502,7 +1470,6 @@ class PetApi :
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
-
         return invokeApiForResult<String>(
             "GET",
             path,
@@ -1527,7 +1494,6 @@ class PetApi :
      * @param petId  (required)
      * @param tagName  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1646,7 +1612,6 @@ class PetApi :
                     false,
                 ) as String
         }
-
         return invokeApiForResult<Pet>(
             "GET",
             path,
@@ -1671,7 +1636,6 @@ class PetApi :
      * @param petId  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @param server the server to send the request to; when null the default server is used
-
      * @return Pet
      * @throws ApiException if fails to make API call
      */
@@ -1716,7 +1680,6 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Pet>(
             "GET",
             path,
@@ -1739,7 +1702,6 @@ class PetApi :
     /**
      * Lists archived pets; it looks paged, and the generator option says it is not
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetArchivePage
      * @throws ApiException if fails to make API call
      */
@@ -1770,7 +1732,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetArchivePage>(
             "GET",
             path,
@@ -1793,7 +1754,6 @@ class PetApi :
     /**
      * Lists the pet catalog one page at a time with a next-cursor token
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetCatalogPage
      * @throws ApiException if fails to make API call
      */
@@ -1832,7 +1792,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetCatalogPage>(
             "GET",
             path,
@@ -1880,7 +1839,6 @@ class PetApi :
     /**
      * Lists pet events; only the generator option says it is paged
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetEventPage
      * @throws ApiException if fails to make API call
      */
@@ -1911,7 +1869,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetEventPage>(
             "GET",
             path,
@@ -1959,7 +1916,6 @@ class PetApi :
     /**
      * Lists the pet feed one page at a time with a Link header
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<Pet>
      * @throws ApiException if fails to make API call
      */
@@ -1996,7 +1952,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         if (pageUrl != null) {
             path = pageUrl
             queryParams.clear()
@@ -2042,7 +1997,6 @@ class PetApi :
     /**
      * Finds pets and their owners; two lists make it ambiguous, so it is not paged
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetMatchPage
      * @throws ApiException if fails to make API call
      */
@@ -2073,7 +2027,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetMatchPage>(
             "GET",
             path,
@@ -2096,7 +2049,6 @@ class PetApi :
     /**
      * Lists pets with the URL of the next page in the body
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetNextUrlPage
      * @throws ApiException if fails to make API call
      */
@@ -2134,7 +2086,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         if (pageUrl != null) {
             path = pageUrl
             queryParams.clear()
@@ -2181,7 +2132,6 @@ class PetApi :
     /**
      * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetNotePage
      * @throws ApiException if fails to make API call
      */
@@ -2212,7 +2162,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetNotePage>(
             "GET",
             path,
@@ -2260,7 +2209,6 @@ class PetApi :
     /**
      * Lists pets by offset and limit; the list ends on an empty page
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetOffsetPage
      * @throws ApiException if fails to make API call
      */
@@ -2299,7 +2247,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetOffsetPage>(
             "GET",
             path,
@@ -2347,7 +2294,6 @@ class PetApi :
     /**
      * Lists pets one numbered page at a time; the list ends on an empty page
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetPageNumberPage
      * @throws ApiException if fails to make API call
      */
@@ -2386,7 +2332,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetPageNumberPage>(
             "GET",
             path,
@@ -2434,7 +2379,6 @@ class PetApi :
     /**
      * Lists pets after the id of the last one; the has_more flag says when the list ends
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return PetAfterPage
      * @throws ApiException if fails to make API call
      */
@@ -2473,7 +2417,6 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<PetAfterPage>(
             "GET",
             path,
@@ -2525,9 +2468,7 @@ class PetApi :
      * @param petId  (required)
      * @param body  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
-
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -2565,7 +2506,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         // Reject an unrecognised requestContentType client-side so a typo never
         // rides the wire as an undeclared Content-Type (matching java/elixir and
         // the other SDKs); null defaults to the first declared type.
@@ -2578,7 +2518,6 @@ class PetApi :
                     "Unsupported request content-type '$requestContentType' for setPetAvatar; declared types are $declaredConsumes",
                 )
             }
-
         return invokeApiForResult<Unit>(
             "PUT",
             path,
@@ -2604,7 +2543,6 @@ class PetApi :
      * @param petId  (required)
      * @param setPetAvatarThumbnailRequest  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
@@ -2640,7 +2578,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Unit>(
             "PUT",
             path,
@@ -2665,7 +2602,6 @@ class PetApi :
      * Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
      * @param petId  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2771,7 +2707,6 @@ class PetApi :
      * @param petId ID of pet to update (required)
      * @param pet Pet object that needs to be updated (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Pet
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -2815,7 +2750,6 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Pet>(
             "PUT",
             path,
@@ -2840,7 +2774,6 @@ class PetApi :
      * Attaches a single adoption certificate document. No metadata fields are required alongside the file.
      * @param petId  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2908,9 +2841,7 @@ class PetApi :
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param petId  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
-
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2986,7 +2917,6 @@ class PetApi :
                     "Unsupported request content-type '$requestContentType' for uploadPetDocument; declared types are $declaredConsumes",
                 )
             }
-
         return invokeApiForResult<ApiResponse>(
             "POST",
             path,
@@ -3003,6 +2933,99 @@ class PetApi :
             callRawQuery = callRawQuery,
             operationId = "uploadPetDocument",
             urlTemplate = "/pet/{petId}/documents",
+        )
+    }
+
+    /**
+     * Upload a scan of the pet's paperwork
+     * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+     * @param petId  (required)
+     * @param body  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
+     * @return ByteStream
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun uploadPetScan(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetScanOptions?,
+        requestContentType: String?,
+    ): ByteStream =
+        uploadPetScanWithHttpInfo(petId, body, options, requestContentType).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for uploadPetScan but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [uploadPetScan] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun uploadPetScanWithHttpInfo(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetScanOptions?,
+        requestContentType: String?,
+    ): ApiResult<ByteStream> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.uploadPetScan"
+        }
+        requireNotNull(body) {
+            "Missing the required parameter 'body' when calling PetApi.uploadPetScan"
+        }
+        var path =
+            "/pet/{petId}/scan"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        // Reject an unrecognised requestContentType client-side so a typo never
+        // rides the wire as an undeclared Content-Type (matching java/elixir and
+        // the other SDKs); null defaults to the first declared type.
+        val declaredConsumes = listOf("image/*")
+        val effectiveRequestContentType =
+            when {
+                requestContentType == null -> "application/octet-stream"
+            /* D216: a concrete type inside a declared media range is accepted;
+             * a range itself is never sent as a Content-Type. */
+                '*' !in requestContentType &&
+                    (
+                        requestContentType in declaredConsumes ||
+                            requestContentType.substringBefore(';').trim().lowercase().let { essence ->
+                                essence.count { it == '/' } == 1 &&
+                                    !essence.startsWith('/') &&
+                                    !essence.endsWith('/') &&
+                                    ' ' !in essence &&
+                                    listOf("image/").any { essence.startsWith(it) }
+                            }
+                    ) -> requestContentType
+                else -> throw IllegalArgumentException(
+                    "Unsupported request content-type '$requestContentType' for uploadPetScan; declared types are $declaredConsumes",
+                )
+            }
+        return invokeApiForStream(
+            "PUT",
+            path,
+            queryParams,
+            headerParams,
+            body,
+            arrayOf("*/*"),
+            effectiveRequestContentType,
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "uploadPetScan",
+            urlTemplate = "/pet/{petId}/scan",
         )
     }
 }

@@ -2661,6 +2661,99 @@ module Petstore::Client
           request_options: options
         )
       end
+
+      # Upload a scan of the pet's paperwork
+      # Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+      # @param pet_id [Integer]
+      # @param body [BodySource]
+      # @param options [UploadPetScanOptions] per-call options: the optional timeout, headers and max_retries
+      # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/*); defaults to 'application/octet-stream' when nil
+      # @return [ByteStream]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def upload_pet_scan(pet_id, body, options = nil, request_content_type: nil)
+        result = upload_pet_scan_with_http_info(pet_id, body, options, request_content_type: request_content_type)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiError instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiError.new(
+            message: 'Expected a response body for upload_pet_scan but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def upload_pet_scan_with_http_info(pet_id, body, options = nil, request_content_type: nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_scan"
+        end
+
+        if body.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'body' when calling PetApi.upload_pet_scan"
+        end
+
+        path = '/pet/{petId}/scan'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(body, 'BodySource')
+        # This operation declares multiple request content-types. The optional
+        # `request_content_type:` selector lets the caller choose among the declared
+        # types; when nil it defaults to the first declared type. An
+        # unrecognised selector is rejected client-side so a typo never rides
+        # the wire as an undeclared Content-Type (matching java/elixir and the
+        # other SDKs), rather than being silently dropped.
+        # NOTE: this only changes the Content-Type header — the caller must still
+        # supply a body the selected content-type accepts.
+        declared_consumes = ['image/*']
+        # D216: a concrete type inside a declared media range is accepted; a
+        # range itself is never sent as a Content-Type.
+        chosen = request_content_type.to_s.split(';', 2).first.to_s.strip.downcase
+        chosen_concrete = chosen.count('/') == 1 && !chosen.start_with?('/') &&
+                          !chosen.end_with?('/') && !chosen.include?('*') && !chosen.include?(' ')
+        in_declared_range = chosen_concrete && ['image/'].any? { |prefix| chosen.start_with?(prefix) }
+        resolved_content_type =
+          if request_content_type.nil?
+            'application/octet-stream'
+          elsif !request_content_type.include?('*') &&
+                (declared_consumes.include?(request_content_type) || in_declared_range)
+            request_content_type
+          else
+            raise ArgumentError,
+                  "Unsupported request content-type '#{request_content_type}' for " \
+                  "upload_pet_scan; declared types are [#{declared_consumes.join(', ')}]"
+          end
+        invoke_api_for_stream(
+          :PUT, path, query_params, header_params, request_body,
+          ['*/*'],
+          resolved_content_type,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          raw_body: true,
+          operation_id: 'PetApi.upload_pet_scan',
+          spec_operation_id: 'uploadPetScan',
+          url_template: '/pet/{petId}/scan',
+          request_options: options
+        )
+      end
     end
   end
 end

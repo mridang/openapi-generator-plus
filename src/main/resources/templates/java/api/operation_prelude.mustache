@@ -181,7 +181,22 @@
         if (requestContentType != null) {
             java.util.List<String> declaredContentTypes =
                     java.util.List.of({{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}});
+{{#vendorExtensions.op.hasMediaRangeConsumes}}
+            /* D216: a concrete type inside a declared media range is accepted;
+             * a range itself is never sent as a Content-Type. */
+            String chosenEssence = requestContentType.split(";", 2)[0].trim().toLowerCase(java.util.Locale.ROOT);
+            int chosenSlash = chosenEssence.indexOf('/');
+            boolean chosenConcrete = chosenSlash > 0 && chosenSlash == chosenEssence.lastIndexOf('/')
+                    && chosenSlash < chosenEssence.length() - 1
+                    && chosenEssence.indexOf('*') < 0 && chosenEssence.indexOf(' ') < 0;
+            boolean inDeclaredRange = chosenConcrete
+                    && java.util.stream.Stream.of({{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}).anyMatch(chosenEssence::startsWith);
+            if (requestContentType.indexOf('*') >= 0
+                    || !(declaredContentTypes.contains(requestContentType) || inDeclaredRange)) {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{^vendorExtensions.op.hasMediaRangeConsumes}}
             if (!declaredContentTypes.contains(requestContentType)) {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
                 throw new IllegalArgumentException(
                         "Unsupported request content-type '"
                                 + requestContentType

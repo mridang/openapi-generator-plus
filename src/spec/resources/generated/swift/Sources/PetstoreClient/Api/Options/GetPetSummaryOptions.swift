@@ -5,7 +5,7 @@ public struct GetPetSummaryOptions: Sendable {
   /// Session token: \"a<b>\" & it's required
   public let session: String
   /// Extra dates to summarise
-  public let days: [String]?
+  public let days: [DateComponents]?
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
   public let timeout: Int?
@@ -21,8 +21,8 @@ public struct GetPetSummaryOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    session: String, days: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
-    maxRetries: Int? = nil, rawQuery: String? = nil
+    session: String, days: [DateComponents]? = nil, timeout: Int? = nil,
+    headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
     self.session = session
     self.days = days

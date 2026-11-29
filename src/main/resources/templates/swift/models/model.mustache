@@ -177,31 +177,39 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/defaultValue}}
 {{/vendorExtensions.isNarrowInt}}
 {{^vendorExtensions.isNarrowInt}}
-{{#vendorExtensions.isDuration}}
+{{#vendorExtensions.hasTextCodecItems}}
+{{#vendorExtensions.textCodecOptional}}
+        self.{{name}} = try container.decode{{^required}}IfPresent{{/required}}([String]{{#required}}?{{/required}}.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+{{/vendorExtensions.textCodecOptional}}
+{{^vendorExtensions.textCodecOptional}}
+        self.{{name}} = try container.decode([String].self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
+{{/vendorExtensions.textCodecOptional}}
+{{/vendorExtensions.hasTextCodecItems}}
+{{^vendorExtensions.hasTextCodecItems}}
+{{#vendorExtensions.hasTextCodec}}
 {{#required}}
 {{#isNullable}}
-        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDuration($0) }
+        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
 {{/isNullable}}
 {{^isNullable}}
-        self.{{name}} = try ObjectSerializer.decodeDuration(try container.decode(String.self, forKey: .{{name}}))
+        self.{{name}} = try ObjectSerializer.{{vendorExtensions.textDecoder}}(try container.decode(String.self, forKey: .{{name}}))
 {{/isNullable}}
 {{/required}}
 {{^required}}
 {{#defaultValue}}
         // When the key is absent, apply the schema default. The default literal
-        // is the wire-format String (e.g. "3600s"), so decode it through
-        // decodeDuration to convert it to the Swift Duration type, matching
-        // the present-key path and the non-duration default branch below.
+        // is the wire-format String (e.g. "3600s" or "2024-01-01"), so decode it
+        // through the same text decoder as the present-key path.
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDuration($0) }
-            : try ObjectSerializer.decodeDuration({{{.}}})
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
+            : try ObjectSerializer.{{vendorExtensions.textDecoder}}({{{.}}})
 {{/defaultValue}}
 {{^defaultValue}}
-        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDuration($0) }
+        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
 {{/defaultValue}}
 {{/required}}
-{{/vendorExtensions.isDuration}}
-{{^vendorExtensions.isDuration}}
+{{/vendorExtensions.hasTextCodec}}
+{{^vendorExtensions.hasTextCodec}}
 {{#required}}
 {{#defaultValue}}
 {{^isEnum}}
@@ -238,7 +246,8 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/vendorExtensions.siblingDefaultIsEnum}}
 {{/defaultValue}}
 {{/required}}
-{{/vendorExtensions.isDuration}}
+{{/vendorExtensions.hasTextCodec}}
+{{/vendorExtensions.hasTextCodecItems}}
 {{/vendorExtensions.isNarrowInt}}
 {{/vendorExtensions.isDecimalString}}
 {{/vars}}
@@ -299,20 +308,29 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/required}}
 {{/vendorExtensions.isDecimalString}}
 {{^vendorExtensions.isDecimalString}}
-{{#vendorExtensions.isDuration}}
+{{#vendorExtensions.hasTextCodecItems}}
+{{#vendorExtensions.textCodecOptional}}
+        try container.encode{{^required}}IfPresent{{/required}}(try {{name}}.map { try $0.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) } }, forKey: .{{name}})
+{{/vendorExtensions.textCodecOptional}}
+{{^vendorExtensions.textCodecOptional}}
+        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+{{/vendorExtensions.textCodecOptional}}
+{{/vendorExtensions.hasTextCodecItems}}
+{{^vendorExtensions.hasTextCodecItems}}
+{{#vendorExtensions.hasTextCodec}}
 {{#required}}
 {{#isNullable}}
-        try container.encode(try {{name}}.map { try ObjectSerializer.encodeDuration($0) }, forKey: .{{name}})
+        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
 {{/isNullable}}
 {{^isNullable}}
-        try container.encode(try ObjectSerializer.encodeDuration({{name}}), forKey: .{{name}})
+        try container.encode(try ObjectSerializer.{{vendorExtensions.textEncoder}}({{name}}), forKey: .{{name}})
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try {{name}}.map { try ObjectSerializer.encodeDuration($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
 {{/required}}
-{{/vendorExtensions.isDuration}}
-{{^vendorExtensions.isDuration}}
+{{/vendorExtensions.hasTextCodec}}
+{{^vendorExtensions.hasTextCodec}}
 {{#isUuid}}
 {{#required}}
         try container.encode({{name}}{{#isNullable}}?{{/isNullable}}.uuidString.lowercased(), forKey: .{{name}})
@@ -344,7 +362,8 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{/isUuid}}
-{{/vendorExtensions.isDuration}}
+{{/vendorExtensions.hasTextCodec}}
+{{/vendorExtensions.hasTextCodecItems}}
 {{/vendorExtensions.isDecimalString}}
 {{/vars}}
     }
@@ -412,31 +431,39 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/defaultValue}}
 {{/vendorExtensions.isNarrowInt}}
 {{^vendorExtensions.isNarrowInt}}
-{{#vendorExtensions.isDuration}}
+{{#vendorExtensions.hasTextCodecItems}}
+{{#vendorExtensions.textCodecOptional}}
+        self.{{name}} = try container.decode{{^required}}IfPresent{{/required}}([String]{{#required}}?{{/required}}.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+{{/vendorExtensions.textCodecOptional}}
+{{^vendorExtensions.textCodecOptional}}
+        self.{{name}} = try container.decode([String].self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
+{{/vendorExtensions.textCodecOptional}}
+{{/vendorExtensions.hasTextCodecItems}}
+{{^vendorExtensions.hasTextCodecItems}}
+{{#vendorExtensions.hasTextCodec}}
 {{#required}}
 {{#isNullable}}
-        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDuration($0) }
+        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
 {{/isNullable}}
 {{^isNullable}}
-        self.{{name}} = try ObjectSerializer.decodeDuration(try container.decode(String.self, forKey: .{{name}}))
+        self.{{name}} = try ObjectSerializer.{{vendorExtensions.textDecoder}}(try container.decode(String.self, forKey: .{{name}}))
 {{/isNullable}}
 {{/required}}
 {{^required}}
 {{#defaultValue}}
         // When the key is absent, apply the schema default. The default literal
-        // is the wire-format String (e.g. "3600s"), so decode it through
-        // decodeDuration to convert it to the Swift Duration type, matching
-        // the present-key path and the non-duration default branch below.
+        // is the wire-format String (e.g. "3600s" or "2024-01-01"), so decode it
+        // through the same text decoder as the present-key path.
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDuration($0) }
-            : try ObjectSerializer.decodeDuration({{{.}}})
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
+            : try ObjectSerializer.{{vendorExtensions.textDecoder}}({{{.}}})
 {{/defaultValue}}
 {{^defaultValue}}
-        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDuration($0) }
+        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
 {{/defaultValue}}
 {{/required}}
-{{/vendorExtensions.isDuration}}
-{{^vendorExtensions.isDuration}}
+{{/vendorExtensions.hasTextCodec}}
+{{^vendorExtensions.hasTextCodec}}
 {{#required}}
 {{#defaultValue}}
 {{^isEnum}}
@@ -473,7 +500,8 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/vendorExtensions.siblingDefaultIsEnum}}
 {{/defaultValue}}
 {{/required}}
-{{/vendorExtensions.isDuration}}
+{{/vendorExtensions.hasTextCodec}}
+{{/vendorExtensions.hasTextCodecItems}}
 {{/vendorExtensions.isNarrowInt}}
 {{/vendorExtensions.isDecimalString}}
 {{/vars}}
@@ -516,20 +544,29 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/required}}
 {{/vendorExtensions.isDecimalString}}
 {{^vendorExtensions.isDecimalString}}
-{{#vendorExtensions.isDuration}}
+{{#vendorExtensions.hasTextCodecItems}}
+{{#vendorExtensions.textCodecOptional}}
+        try container.encode{{^required}}IfPresent{{/required}}(try {{name}}.map { try $0.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) } }, forKey: .{{name}})
+{{/vendorExtensions.textCodecOptional}}
+{{^vendorExtensions.textCodecOptional}}
+        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+{{/vendorExtensions.textCodecOptional}}
+{{/vendorExtensions.hasTextCodecItems}}
+{{^vendorExtensions.hasTextCodecItems}}
+{{#vendorExtensions.hasTextCodec}}
 {{#required}}
 {{#isNullable}}
-        try container.encode(try {{name}}.map { try ObjectSerializer.encodeDuration($0) }, forKey: .{{name}})
+        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
 {{/isNullable}}
 {{^isNullable}}
-        try container.encode(try ObjectSerializer.encodeDuration({{name}}), forKey: .{{name}})
+        try container.encode(try ObjectSerializer.{{vendorExtensions.textEncoder}}({{name}}), forKey: .{{name}})
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try {{name}}.map { try ObjectSerializer.encodeDuration($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
 {{/required}}
-{{/vendorExtensions.isDuration}}
-{{^vendorExtensions.isDuration}}
+{{/vendorExtensions.hasTextCodec}}
+{{^vendorExtensions.hasTextCodec}}
 {{#isUuid}}
 {{#required}}
         try container.encode({{name}}{{#isNullable}}?{{/isNullable}}.uuidString.lowercased(), forKey: .{{name}})
@@ -561,7 +598,8 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{/isUuid}}
-{{/vendorExtensions.isDuration}}
+{{/vendorExtensions.hasTextCodec}}
+{{/vendorExtensions.hasTextCodecItems}}
 {{/vendorExtensions.isDecimalString}}
 {{/vars}}
 

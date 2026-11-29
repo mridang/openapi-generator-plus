@@ -11,8 +11,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Audit is a model class generated from the OpenAPI schema.
@@ -98,34 +96,33 @@ func (o Audit) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Audit) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Audit) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Audit
-	err := readObject(dec, "Audit", func(key string) error {
-		switch key {
-		case "tags":
-			return decodeValue(dec, &out.Tags)
-		case "score":
-			return decodeValue(dec, &out.Score)
-		case "payload":
-			return decodeValue(dec, &out.Payload)
-		}
-		return dec.SkipValue()
-	})
+func (o *Audit) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Audit")
 	if err != nil {
 		return err
+	}
+	var out Audit
+	if value, ok := members["tags"]; ok {
+		if err := unmarshalValue(value, &out.Tags); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["score"]; ok {
+		if err := unmarshalValue(value, &out.Score); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["payload"]; ok {
+		if err := unmarshalValue(value, &out.Payload); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

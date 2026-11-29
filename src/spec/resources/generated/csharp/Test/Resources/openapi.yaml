@@ -445,6 +445,45 @@ paths:
         '404':
           description: Pet not found
 
+  # ─── Scan ────────────────────────────────────────────────────────────────────
+  # Case 15: binary request under a media range (image/*) and binary response
+  # under the any-type range (*/*). The caller picks the concrete request
+  # Content-Type inside the range; Accept is sent as declared (D216).
+
+  /pet/{petId}/scan:
+    put:
+      tags:
+        - pet
+      summary: Upload a scan of the pet's paperwork
+      description: >-
+        Accepts the scan in any image format and returns the processed scan in
+        whatever format the server chooses.
+      operationId: uploadPetScan
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          image/*:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: The processed scan
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Pet not found
+
   # ─── Photo gallery ───────────────────────────────────────────────────────────
   # Case 5: binary request, multipart file + JSON object part  (encoding block)
   # Case 6: binary request, multipart array of files

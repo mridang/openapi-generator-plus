@@ -78,6 +78,7 @@ from .options.set_pet_preferences_options import SetPetPreferencesOptions
 from .options.update_pet_options import UpdatePetOptions
 from .options.upload_pet_certificate_options import UploadPetCertificateOptions
 from .options.upload_pet_document_options import UploadPetDocumentOptions
+from .options.upload_pet_scan_options import UploadPetScanOptions
 
 
 class GetExternalPetInfoServer(ABC):
@@ -861,6 +862,26 @@ class PetApiProtocol(Protocol):
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[ApiResponse]":
         """The ``upload_pet_document`` operation with its status code, headers and body."""
+        ...
+
+    async def upload_pet_scan(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[UploadPetScanOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> ByteStream:
+        """The ``upload_pet_scan`` operation."""
+        ...
+
+    async def upload_pet_scan_with_http_info(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[UploadPetScanOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> "ApiResult[ByteStream]":
+        """The ``upload_pet_scan`` operation with its status code, headers and body."""
         ...
 
 
@@ -3973,7 +3994,7 @@ class PetApi(BaseApi):
         :param pet_id:  (required)
         :param body:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (image/jpeg, image/png, application/json); defaults to the first declared type when omitted.
+        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/jpeg``, ``image/png``, ``application/json``); defaults to the first declared type when omitted.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
@@ -3998,7 +4019,7 @@ class PetApi(BaseApi):
         :param pet_id:  (required)
         :param body:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (image/jpeg, image/png, application/json); defaults to the first declared type when omitted.
+        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/jpeg``, ``image/png``, ``application/json``); defaults to the first declared type when omitted.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -4435,7 +4456,7 @@ class PetApi(BaseApi):
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (multipart/form-data, application/octet-stream); defaults to the first declared type when omitted.
+        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``multipart/form-data``, ``application/octet-stream``); defaults to the first declared type when omitted.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -4469,7 +4490,7 @@ class PetApi(BaseApi):
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (multipart/form-data, application/octet-stream); defaults to the first declared type when omitted.
+        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``multipart/form-data``, ``application/octet-stream``); defaults to the first declared type when omitted.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -4539,5 +4560,128 @@ class PetApi(BaseApi):
             operation_name="upload_pet_document",
             operation_id="uploadPetDocument",
             url_template="/pet/{petId}/documents",
+            request_options=options,
+        )
+
+    async def upload_pet_scan(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[UploadPetScanOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> ByteStream:
+        """Upload a scan of the pet's paperwork
+        Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+        :param pet_id:  (required)
+        :param body:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
+        :return: ByteStream
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.upload_pet_scan_with_http_info(
+            pet_id,
+            body,
+            options=options,
+            request_content_type=request_content_type,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for upload_pet_scan but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def upload_pet_scan_with_http_info(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[UploadPetScanOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> "ApiResult[ByteStream]":
+        """Upload a scan of the pet's paperwork (with HTTP info)
+        Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+        :param pet_id:  (required)
+        :param body:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_scan"
+            )
+
+        if body is None:
+            raise ValueError(
+                "Missing the required parameter 'body' when calling PetApi.upload_pet_scan"
+            )
+
+        path = "/pet/{petId}/scan"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = body
+        # This operation declares more than one request content type. The
+        # optional request_content_type selector overrides the Content-Type
+        # header; when omitted it defaults to the first declared type. An
+        # unrecognised selector is rejected client-side (ValueError) so a typo
+        # never rides the wire as an undeclared Content-Type (matching
+        # java/elixir and the other SDKs), rather than being passed through.
+        _declared_consumes = ["image/*"]
+        if request_content_type is None:
+            content_type = "application/octet-stream"
+        else:
+            # D216: a concrete type inside a declared media range is accepted;
+            # a range itself is never sent as a Content-Type.
+            _chosen = request_content_type.split(";", 1)[0].strip().lower()
+            _concrete = (
+                _chosen.count("/") == 1
+                and not _chosen.startswith("/")
+                and not _chosen.endswith("/")
+                and "*" not in _chosen
+                and " " not in _chosen
+            )
+            _in_range = _concrete and any(
+                _chosen.startswith(prefix) for prefix in ["image/"]
+            )
+            if "*" in request_content_type or not (
+                request_content_type in _declared_consumes or _in_range
+            ):
+                raise ValueError(
+                    f"Unsupported request content-type '{request_content_type}' for "
+                    f"upload_pet_scan; declared types are [{', '.join(_declared_consumes)}]"
+                )
+            content_type = request_content_type
+        return await self._invoke_api_for_stream(
+            "PUT",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["*/*"],
+            content_type,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            raw_body=True,
+            operation_name="upload_pet_scan",
+            operation_id="uploadPetScan",
+            url_template="/pet/{petId}/scan",
             request_options=options,
         )

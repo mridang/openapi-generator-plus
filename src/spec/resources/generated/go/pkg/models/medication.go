@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Medication is a model class generated from the OpenAPI schema.
@@ -94,41 +92,38 @@ func (o Medication) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Medication) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Medication) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Medication
-	seenDrugName := false
-	err := readObject(dec, "Medication", func(key string) error {
-		switch key {
-		case "drugName":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'drugName' must not be null in Medication")
-			}
-			seenDrugName = true
-			return decodeValue(dec, &out.DrugName)
-		case "dosage":
-			return decodeValue(dec, &out.Dosage)
-		case "notes":
-			return decodeValue(dec, &out.Notes)
-		}
-		return dec.SkipValue()
-	})
+func (o *Medication) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Medication")
 	if err != nil {
 		return err
 	}
-	if !seenDrugName {
+	var out Medication
+	if value, ok := members["drugName"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'drugName' must not be null in Medication")
+		}
+		if err := unmarshalValue(value, &out.DrugName); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["dosage"]; ok {
+		if err := unmarshalValue(value, &out.Dosage); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["notes"]; ok {
+		if err := unmarshalValue(value, &out.Notes); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["drugName"]; !ok {
 		return fmt.Errorf("required field 'drugName' is missing in Medication")
 	}
 	*o = out

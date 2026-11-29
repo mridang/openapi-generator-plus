@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Subscription is a model class generated from the OpenAPI schema.
@@ -171,53 +169,51 @@ func (o Subscription) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Subscription) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Subscription) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Subscription
-	seenTier := false
-	seenRank := false
-	err := readObject(dec, "Subscription", func(key string) error {
-		switch key {
-		case "tier":
-			seenTier = true
-			return decodeValue(dec, &out.Tier)
-		case "rank":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'rank' must not be null in Subscription")
-			}
-			seenRank = true
-			return decodeValue(dec, &out.Rank)
-		case "stage":
-			return decodeValue(dec, &out.Stage)
-		case "interval":
-			return decodeValue(dec, &out.Interval)
-		}
-		return dec.SkipValue()
-	})
+func (o *Subscription) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Subscription")
 	if err != nil {
 		return err
 	}
+	var out Subscription
+	if value, ok := members["tier"]; ok {
+		if err := unmarshalValue(value, &out.Tier); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["rank"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'rank' must not be null in Subscription")
+		}
+		if err := unmarshalValue(value, &out.Rank); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["stage"]; ok {
+		if err := unmarshalValue(value, &out.Stage); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["interval"]; ok {
+		if err := unmarshalValue(value, &out.Interval); err != nil {
+			return err
+		}
+	}
 	/* Rather than pre-seed optional fields that declare a schema default
-	 * before decoding, the decode records which keys it read and gives each
+	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
-	if !seenTier {
+	if _, ok := members["tier"]; !ok {
 		var defaultTier Tier = TierMedium
 		out.Tier = &defaultTier
 	}
-	if !seenRank {
+	if _, ok := members["rank"]; !ok {
 		return fmt.Errorf("required field 'rank' is missing in Subscription")
 	}
 	*o = out

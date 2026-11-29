@@ -172,7 +172,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Account>(
                 "POST",
                 path,
@@ -252,7 +251,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<object?>(
                 "DELETE",
                 path,
@@ -293,7 +291,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForJsonLinesAsync<Order>(
                 "GET",
                 path,
@@ -375,7 +372,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<ApiResponse>(
                 "GET",
                 path,
@@ -502,7 +498,6 @@ public class StoreApi : BaseApi, IStoreApi
                     false
                 )!;
         }
-
         return await InvokeApiForResultAsync<Category>(
                 "GET",
                 path,
@@ -579,7 +574,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Defaults>(
                 "GET",
                 path,
@@ -659,7 +653,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Department>(
                 "GET",
                 path,
@@ -739,7 +732,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<List<Dictionary<string, Category>>>(
                 "GET",
                 path,
@@ -819,7 +811,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Dictionary<string, int>>(
                 "GET",
                 path,
@@ -899,7 +890,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<List<List<int>>>(
                 "GET",
                 path,
@@ -1037,7 +1027,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Memo>(
                 "GET",
                 path,
@@ -1117,7 +1106,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<decimal>(
                 "GET",
                 path,
@@ -1255,7 +1243,6 @@ public class StoreApi : BaseApi, IStoreApi
                     false
                 )!;
         }
-
         return await InvokeApiForResultAsync<NativeValues>(
                 "GET",
                 path,
@@ -1358,7 +1345,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Order>(
                 "GET",
                 path,
@@ -1457,7 +1443,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Order>(
                 "GET",
                 path,
@@ -1549,7 +1534,6 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<StockItem>(
                 "GET",
                 path,
@@ -1626,7 +1610,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Swatch>(
                 "GET",
                 path,
@@ -1706,7 +1689,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<List<Dictionary<string, Swatch>>>(
                 "GET",
                 path,
@@ -1788,7 +1770,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<List<Dictionary<string, DateTimeOffset>>>(
                 "GET",
                 path,
@@ -1865,7 +1846,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<TreeNode>(
                 "GET",
                 path,
@@ -1952,7 +1932,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<object?>(
                 "HEAD",
                 path,
@@ -2032,7 +2011,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<List<decimal>>(
                 "GET",
                 path,
@@ -2119,7 +2097,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<object?>(
                 "OPTIONS",
                 path,
@@ -2260,7 +2237,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Memo>(
                 "PATCH",
                 path,
@@ -2347,7 +2323,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<Order>(
                 "POST",
                 path,
@@ -2431,7 +2406,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<ReserveStockResponse>(
                 "POST",
                 path,
@@ -2583,7 +2557,6 @@ public class StoreApi : BaseApi, IStoreApi
         {
             headerParams["X-Filter"] = SerializeContentParameter(options.XFilter, "header");
         }
-
         return await InvokeApiForResultAsync<List<Order>>(
                 "GET",
                 path,
@@ -2645,7 +2618,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<object?>(
                 "POST",
                 path,
@@ -2732,7 +2704,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForResultAsync<object?>(
                 "TRACE",
                 path,
@@ -2773,7 +2744,6 @@ public class StoreApi : BaseApi, IStoreApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForSseAsync<string>(
                 "GET",
                 path,
@@ -2831,7 +2801,6 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
         Dictionary<string, string> headerParams = [];
-
         return await InvokeApiForSseAsync<Order>(
                 "GET",
                 path,

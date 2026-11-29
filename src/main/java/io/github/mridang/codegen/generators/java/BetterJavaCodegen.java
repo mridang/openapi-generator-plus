@@ -213,8 +213,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     if (op.vendorExtensions == null) {
                         op.vendorExtensions = new HashMap<>();
                     }
-                    final boolean hasMultipleConsumes =
-                            op.consumes != null && op.consumes.size() > 1;
+                    final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put("hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);
                 }

@@ -424,6 +424,70 @@ public class PetApiTest
         Assert.Equal("image/png", pngClient.CapturedHeaders["Content-Type"]);
     }
 
+    private static readonly string[] ScanContentTypes = ["image/webp", "application/octet-stream"];
+
+    private static readonly string[] ScanAccepts = ["*/*", "*/*"];
+
+    private static readonly string[] ScanRefusedTypes = ["text/plain", "image/*"];
+
+    private static readonly byte[] ScanPayload = [0x52, 0x49, 0x46, 0x46];
+
+    private sealed class ScanHandler : HttpMessageHandler
+    {
+        public List<string> ContentTypes { get; } = new();
+
+        public List<string> Accepts { get; } = new();
+
+        public List<byte[]> Bodies { get; } = new();
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            ContentTypes.Add(request.Content?.Headers.ContentType?.ToString() ?? string.Empty);
+            Accepts.Add(request.Headers.Accept.ToString());
+            Bodies.Add(request.Content == null
+                ? []
+                : await request.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false));
+            var content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes("processed-scan"));
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = content };
+        }
+    }
+
+    [Fact]
+    public async Task BhvOperations850UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange()
+    {
+        // uploadPetScan declares its request body under image/* and its
+        // response under */* (D216): the caller picks the concrete type inside
+        // the range, application/octet-stream is sent when it picks none, the
+        // Accept header is the declared */*, the bytes go out and come back
+        // verbatim, and a type outside the range or a range itself is refused.
+        using var handler = new ScanHandler();
+        var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
+        var api = new PetApi(new DefaultApiClient(transport), Configuration.Builder().BaseUrl("http://localhost").Build());
+
+        await using (ByteStream scan = await api.UploadPetScanAsync(1L, BodySource.Of(ScanPayload), requestContentType: "image/webp"))
+        {
+            Assert.Equal("processed-scan", System.Text.Encoding.UTF8.GetString(await scan.ReadAllAsync()));
+        }
+        await using (ByteStream scan = await api.UploadPetScanAsync(1L, BodySource.Of(ScanPayload)))
+        {
+            Assert.Equal("processed-scan", System.Text.Encoding.UTF8.GetString(await scan.ReadAllAsync()));
+        }
+        foreach (string refused in ScanRefusedTypes)
+        {
+            var ex = await Assert.ThrowsAsync<ArgumentException>(
+                () => api.UploadPetScanAsync(1L, BodySource.Of(ScanPayload), requestContentType: refused));
+            Assert.Equal(
+                $"Unsupported request content-type '{refused}' for UploadPetScan; declared types are [image/*]",
+                ex.Message);
+        }
+
+        Assert.Equal(ScanContentTypes, handler.ContentTypes);
+        Assert.Equal(ScanAccepts, handler.Accepts);
+        Assert.Equal(ScanPayload, handler.Bodies[0]);
+    }
+
     [Fact]
     public async Task BhvOperations073SetPetAvatarStreamsRawBytesWithDeclaredContentType()
     {

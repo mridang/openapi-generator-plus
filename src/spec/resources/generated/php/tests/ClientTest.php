@@ -572,6 +572,7 @@ test('bhv mocking 001 every API group has an interface listing its operations an
     expect($petListed)->toContain('updatePet')->toContain('updatePetWithHttpInfo');
     expect($petListed)->toContain('uploadPetCertificate')->toContain('uploadPetCertificateWithHttpInfo');
     expect($petListed)->toContain('uploadPetDocument')->toContain('uploadPetDocumentWithHttpInfo');
+    expect($petListed)->toContain('uploadPetScan')->toContain('uploadPetScanWithHttpInfo');
     expect((new \ReflectionClass(\PetstoreClient\Api\ProblemsApi::class))->implementsInterface(\PetstoreClient\Api\ProblemsApiInterface::class))->toBeTrue();
     $problemsListed = get_class_methods(\PetstoreClient\Api\ProblemsApiInterface::class);
     expect($problemsListed)->toContain('getFallback')->toContain('getFallbackWithHttpInfo');

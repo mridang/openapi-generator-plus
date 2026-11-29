@@ -1527,7 +1527,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         // param (e.g. setPetAvatar's application/json envelope) the caller is
         // responsible for supplying a body the server accepts.
         final List<String> declaredConsumes = declaredConsumes(op);
-        if (declaredConsumes.size() > 1) {
+        if (offersRequestContentTypeSelector(op)) {
             final StringBuilder union = new StringBuilder();
             final List<Map<String, Object>> consumeOptions = new ArrayList<>();
             for (int i = 0; i < declaredConsumes.size(); i++) {
@@ -1538,9 +1538,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 union.append('\'').append(mediaType).append('\'');
                 final Map<String, Object> co = new HashMap<>();
                 co.put("mediaType", mediaType);
+                co.put("mediaTypeDoc", blockCommentSafe(mediaType));
                 consumeOptions.add(co);
             }
-            fields.add(wrapperField("requestContentType", union.toString(), true));
+            /* A media range (D216) admits any concrete type within it, so the
+             * selector is then a plain string. */
+            final boolean anyRange = declaredConsumes.stream().anyMatch(AbstractBetterCodegen::isMediaRange);
+            fields.add(wrapperField("requestContentType", anyRange ? "string" : union.toString(), true));
             d.put("hasContentTypeSelector", true);
             d.put("contentTypeOptions", consumeOptions);
         } else {

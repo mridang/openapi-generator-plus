@@ -57,6 +57,7 @@ use PetstoreClient\Api\Options\SetPetPreferencesOptions;
 use PetstoreClient\Api\Options\UpdatePetOptions;
 use PetstoreClient\Api\Options\UploadPetCertificateOptions;
 use PetstoreClient\Api\Options\UploadPetDocumentOptions;
+use PetstoreClient\Api\Options\UploadPetScanOptions;
 
 /**
  * PetApi provides methods for the Pet API group.
@@ -4112,6 +4113,134 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'uploadPetDocument',
             urlTemplate: '/pet/{petId}/documents',
             cancellationToken: $options->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Upload a scan of the pet's paperwork
+     * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+     * @param UploadPetScanOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function uploadPetScan(int $petId, \PetstoreClient\BodySource $body, ?UploadPetScanOptions $options = null, ?string $requestContentType = null): ByteStream
+    {
+        $apiResult = $this->uploadPetScanWithHttpInfo($petId, $body, $options, $requestContentType);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for uploadPetScan but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var ByteStream $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param UploadPetScanOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/octet-stream)
+     * @return ApiResult<ByteStream>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function uploadPetScanWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?UploadPetScanOptions $options = null, ?string $requestContentType = null): ApiResult
+    {
+        $path = '/pet/{petId}/scan';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'petId',
+            $petId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = $body;
+
+        /* Reject an unrecognised $requestContentType client-side so a typo never rides
+         * the wire as an undeclared Content-Type (matching java/elixir and the
+         * other SDKs); null defaults to the first declared type below. */
+        $declaredConsumes = ['image/*'];
+        /* D216: a concrete type inside a declared media range is accepted;
+         * a range itself is never sent as a Content-Type. */
+        $inDeclaredRange = false;
+        if ($requestContentType !== null) {
+            $chosenEssence = strtolower(trim(explode(';', $requestContentType, 2)[0]));
+            $chosenSlash = strpos($chosenEssence, '/');
+            $chosenConcrete = $chosenSlash !== false && $chosenSlash > 0
+                && $chosenSlash === strrpos($chosenEssence, '/')
+                && $chosenSlash < strlen($chosenEssence) - 1
+                && !str_contains($chosenEssence, '*') && !str_contains($chosenEssence, ' ');
+            foreach (['image/'] as $rangePrefix) {
+                if ($chosenConcrete && str_starts_with($chosenEssence, $rangePrefix)) {
+                    $inDeclaredRange = true;
+                }
+            }
+        }
+        if (
+            $requestContentType !== null && (str_contains($requestContentType, '*')
+            || (!in_array($requestContentType, $declaredConsumes, true) && !$inDeclaredRange))
+        ) {
+            throw new \InvalidArgumentException(
+                "Unsupported request content-type '" . $requestContentType
+                    . "' for uploadPetScan; declared types are [" . implode(', ', $declaredConsumes) . ']'
+            );
+        }
+        /** @var ApiResult<ByteStream> $result */
+        $result = $this->invokeApiForStream(
+            'PUT',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['*/*'],
+            $requestContentType ?? 'application/octet-stream',
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            rawBody: true,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'uploadPetScan',
+            urlTemplate: '/pet/{petId}/scan',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }

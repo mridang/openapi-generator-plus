@@ -3169,8 +3169,8 @@ langgo129 | The README Usage fence and the quickstart hold the same statements, 
 langgo130 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
 langgo131 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
 langgo132 | The SDK Makefile has an examples target that builds every file under examples
-langgo133 | A model decoded through JSON v2 reports a missing required key with the same error as encoding/json
-langgo134 | A model decoded through JSON v2 matches keys exactly, so a mis-cased key does not fill the declared field
+langgo133 | A model decoded straight through encoding/json reports a missing required key with the same error as the SDK deserializer
+langgo134 | A model decoded straight through encoding/json matches keys exactly, so a mis-cased key does not fill the declared field
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
@@ -3386,5 +3386,6 @@ serializationwire501 | A form-urlencoded field whose Encoding Object sets allowR
 serializationwire502 | A form-urlencoded field whose Encoding Object declares a style, such as pipeDelimited, is written with that style's separator and the form rules, while the other fields of the form are encoded as before
 serializationwire503 | A multipart part whose Encoding Object declares a Content-Type and a part header with a fixed value is sent with that Content-Type and that header after its Content-Disposition
 operations501 | An operation that declares several response media types is answered in the one the caller names in the per-call Accept header, which replaces the declared list on the wire
+operations850 | An operation whose request body is declared under a media range (image/*) sends the concrete Content-Type the caller picks inside the range, application/octet-stream when it picks none, and the declared Accept (*/*); the bytes go out and come back verbatim, and a type outside the range or a range itself is refused with the canonical unsupported request content-type error
 headers501 | The typed response headers of an operation read each declared header from the raw response headers in its declared type, whatever the case of the header name, and leave an absent header empty
 headers502 | A declared response header whose value does not parse as its declared type, such as a non-numeric integer, raises the serialization error naming the header

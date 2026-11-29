@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // PetWithOwner A pet record extended with owner information
@@ -303,79 +301,105 @@ func (o PetWithOwner) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *PetWithOwner) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *PetWithOwner) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out PetWithOwner
-	seenName := false
-	seenPhotoUrls := false
-	seenOwnerName := false
-	err := readObject(dec, "PetWithOwner", func(key string) error {
-		switch key {
-		case "id":
-			return decodeValue(dec, &out.Id)
-		case "name":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'name' must not be null in PetWithOwner")
-			}
-			seenName = true
-			return decodeValue(dec, &out.Name)
-		case "category":
-			return decodeValue(dec, &out.Category)
-		case "photoUrls":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'photoUrls' must not be null in PetWithOwner")
-			}
-			seenPhotoUrls = true
-			return decodeValue(dec, &out.PhotoUrls)
-		case "tags":
-			return decodeValue(dec, &out.Tags)
-		case "status":
-			return decodeValue(dec, &out.Status)
-		case "location":
-			return decodeValue(dec, &out.Location)
-		case "homepageUrl":
-			return decodeChecked(dec, &out.HomepageUrl, key, checkAbsoluteURI)
-		case "thumbnailRef":
-			return decodeValue(dec, &out.ThumbnailRef)
-		case "linkTemplate":
-			return decodeValue(dec, &out.LinkTemplate)
-		case "ownerEmail":
-			return decodeValue(dec, &out.OwnerEmail)
-		case "weightKg":
-			return decodeValue(dec, &out.WeightKg)
-		case "nickname":
-			return decodeValue(dec, &out.Nickname)
-		case "ownerName":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'ownerName' must not be null in PetWithOwner")
-			}
-			seenOwnerName = true
-			return decodeValue(dec, &out.OwnerName)
-		}
-		return dec.SkipValue()
-	})
+func (o *PetWithOwner) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "PetWithOwner")
 	if err != nil {
 		return err
 	}
-	if !seenName {
+	var out PetWithOwner
+	if value, ok := members["id"]; ok {
+		if err := unmarshalValue(value, &out.Id); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["name"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'name' must not be null in PetWithOwner")
+		}
+		if err := unmarshalValue(value, &out.Name); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["category"]; ok {
+		if err := unmarshalValue(value, &out.Category); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["photoUrls"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'photoUrls' must not be null in PetWithOwner")
+		}
+		if err := unmarshalValue(value, &out.PhotoUrls); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["tags"]; ok {
+		if err := unmarshalValue(value, &out.Tags); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["status"]; ok {
+		if err := unmarshalValue(value, &out.Status); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["location"]; ok {
+		if err := unmarshalValue(value, &out.Location); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["homepageUrl"]; ok {
+		if err := decodeChecked(value, &out.HomepageUrl, "homepageUrl", checkAbsoluteURI); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["thumbnailRef"]; ok {
+		if err := unmarshalValue(value, &out.ThumbnailRef); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["linkTemplate"]; ok {
+		if err := unmarshalValue(value, &out.LinkTemplate); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["ownerEmail"]; ok {
+		if err := unmarshalValue(value, &out.OwnerEmail); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["weightKg"]; ok {
+		if err := unmarshalValue(value, &out.WeightKg); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["nickname"]; ok {
+		if err := unmarshalValue(value, &out.Nickname); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["ownerName"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'ownerName' must not be null in PetWithOwner")
+		}
+		if err := unmarshalValue(value, &out.OwnerName); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["name"]; !ok {
 		return fmt.Errorf("required field 'name' is missing in PetWithOwner")
 	}
-	if !seenPhotoUrls {
+	if _, ok := members["photoUrls"]; !ok {
 		return fmt.Errorf("required field 'photoUrls' is missing in PetWithOwner")
 	}
-	if !seenOwnerName {
+	if _, ok := members["ownerName"]; !ok {
 		return fmt.Errorf("required field 'ownerName' is missing in PetWithOwner")
 	}
 	*o = out

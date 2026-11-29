@@ -1368,7 +1368,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 deco.put("signatureArgs", reordered);
                 hasArgs = !reordered.isEmpty();
             }
-            final boolean multiConsume = op.consumes != null && op.consumes.size() > 1;
+            final boolean multiConsume = offersRequestContentTypeSelector(op);
             deco.put("cancellationLeadComma", hasArgs || multiConsume);
             op.vendorExtensions.put("op", deco);
             markBinaryStream(op, deco);

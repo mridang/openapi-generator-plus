@@ -24,7 +24,7 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
   /// Example: 3600s
   public let wait: Duration?
   /// Example: 2024-02-29
-  public let since: String?
+  public let since: DateComponents?
   /// Example: example.com
   public let host: String?
   /// Example: a@example.com
@@ -48,8 +48,8 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
   public init(
     address4: String? = nil, address6: String? = nil, addresses: [String]? = nil,
     homepage: String? = nil, amount: ExactDecimal? = nil, amounts: [ExactDecimal]? = nil,
-    ledger: ExactDecimal? = nil, wait: Duration? = nil, since: String? = nil, host: String? = nil,
-    contact: String? = nil
+    ledger: ExactDecimal? = nil, wait: Duration? = nil, since: DateComponents? = nil,
+    host: String? = nil, contact: String? = nil
   ) {
     self.address4 = address4
     self.address6 = address6
@@ -70,7 +70,7 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
   public func copy(
     address4: String?? = .none, address6: String?? = .none, addresses: [String]?? = .none,
     homepage: String?? = .none, amount: ExactDecimal?? = .none, amounts: [ExactDecimal]?? = .none,
-    ledger: ExactDecimal?? = .none, wait: Duration?? = .none, since: String?? = .none,
+    ledger: ExactDecimal?? = .none, wait: Duration?? = .none, since: DateComponents?? = .none,
     host: String?? = .none, contact: String?? = .none
   ) -> NativeValues {
     return NativeValues(
@@ -106,7 +106,9 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
     self.wait = try container.decodeIfPresent(String.self, forKey: .wait).map {
       try ObjectSerializer.decodeDuration($0)
     }
-    self.since = try container.decodeIfPresent(String.self, forKey: .since)
+    self.since = try container.decodeIfPresent(String.self, forKey: .since).map {
+      try ObjectSerializer.decodeDate($0)
+    }
     self.host = try container.decodeIfPresent(String.self, forKey: .host)
     self.contact = try container.decodeIfPresent(String.self, forKey: .contact)
     try ObjectSerializer.requireIpAddress(self.address4, format: "ipv4", property: "address4")
@@ -132,7 +134,8 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ledger.map { $0.description }, forKey: .ledger)
     try container.encodeIfPresent(
       try wait.map { try ObjectSerializer.encodeDuration($0) }, forKey: .wait)
-    try container.encodeIfPresent(ObjectSerializer.ordered(since), forKey: .since)
+    try container.encodeIfPresent(
+      try since.map { try ObjectSerializer.encodeDate($0) }, forKey: .since)
     try container.encodeIfPresent(ObjectSerializer.ordered(host), forKey: .host)
     try container.encodeIfPresent(ObjectSerializer.ordered(contact), forKey: .contact)
   }

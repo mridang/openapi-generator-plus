@@ -89,11 +89,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         typeMapping.put("double", "Double");
         typeMapping.put("number", "Double");
         typeMapping.put("decimal", "ExactDecimal");
-        typeMapping.put("date", "String");
+        typeMapping.put("date", "DateComponents");
         typeMapping.put("DateTime", "Date");
-        // 4.8: format:time and format:duration. Foundation has no civil-time
-        // type (Date is an instant, not a wall-clock HH:MM:SS), so `time`
-        // stays a String validated at the call site. `duration` maps to
+        // 4.8: format:time and format:duration. A time of day is a Foundation
+        // DateComponents holding hour, minute, second and nanosecond, as a
+        // calendar date holds year, month and day (D215). `duration` maps to
         // the standard library's Duration (D145), which keeps every
         // nanosecond and needs macOS 13 / iOS 16 / tvOS 16 / watchOS 9. The
         // wire format is google.protobuf.Duration's protobuf-JSON form
@@ -101,7 +101,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         // ISO8601Duration.swift file ships parseProtobufDuration /
         // formatProtobufDuration helpers to convert between Duration and
         // that decimal-seconds string.
-        typeMapping.put("time", "String");
+        typeMapping.put("time", "DateComponents");
         typeMapping.put("duration", "Duration");
         typeMapping.put("array", "Array");
         typeMapping.put("List", "Array");
@@ -127,6 +127,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                                 "Double",
                                 "Data",
                                 "Date",
+                                "DateComponents",
                                 "Duration",
                                 "TimeInterval",
                                 "UUID",
@@ -710,6 +711,27 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * The ObjectSerializer codec suffix of a format the model reads and writes
+     * as text (D145, D215): {@code Duration}, {@code Date} or {@code Time}, or
+     * the empty string for any other format.
+     *
+     * @param format the OpenAPI format, or null
+     * @return the codec suffix, or the empty string
+     */
+    private static String textCodecFor(final @Nullable String format) {
+        if ("duration".equals(format)) {
+            return "Duration";
+        }
+        if ("date".equals(format)) {
+            return "Date";
+        }
+        if ("time".equals(format)) {
+            return "Time";
+        }
+        return "";
+    }
+
+    /**
      * Surfaces {@code format: duration} to the model template under the
      * {@code isDuration} vendor extension.
      *
@@ -729,6 +751,23 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             org.openapitools.codegen.CodegenProperty property) {
         super.postProcessModelProperty(model, property);
         property.vendorExtensions.put("isDuration", "duration".equals(property.dataFormat));
+        /* D215: a duration, a calendar date and a time of day are native types
+         * (Duration, DateComponents) whose Codable forms are not the wire text,
+         * so the model reads and writes them through ObjectSerializer. */
+        final String textCodec = textCodecFor(property.dataFormat);
+        final boolean scalarText = !textCodec.isEmpty() && !property.isContainer;
+        final String itemFormat =
+                property.isArray && property.items != null ? property.items.dataFormat : null;
+        final String itemCodec = textCodecFor(itemFormat);
+        final boolean listText = !itemCodec.isEmpty() && !property.getUniqueItems();
+        property.vendorExtensions.put("hasTextCodec", scalarText);
+        property.vendorExtensions.put("hasTextCodecItems", listText);
+        property.vendorExtensions.put("textCodecOptional", !property.required || property.isNullable);
+        if (scalarText || listText) {
+            final String codec = scalarText ? textCodec : itemCodec;
+            property.vendorExtensions.put("textDecoder", "decode" + codec);
+            property.vendorExtensions.put("textEncoder", "encode" + codec);
+        }
         property.vendorExtensions.put(
                 "isDecimalString",
                 "ExactDecimal".equals(property.dataType) && "string".equals(property.openApiType));

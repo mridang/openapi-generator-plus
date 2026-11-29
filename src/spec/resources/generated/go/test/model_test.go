@@ -18,8 +18,6 @@ import (
 	"reflect"
 	"strings"
 	"testing"
-
-	jsonv2 "github.com/go-json-experiment/json"
 )
 
 /* Go tooling (gopls, staticcheck SA1019) only recognises a deprecation when a
@@ -28,7 +26,7 @@ import (
  * that the description stays in the same doc comment. hasDeprecatedParagraph is
  * shared with pet_api_test.go. */
 
-func TestBhvLanggo055_Model_ModelDeprecatedSchemaCarriesAdeprecatedParagraph(t *testing.T) {
+func TestBhvLanggo055_Model_DeprecatedSchemaCarriesADeprecatedParagraph(t *testing.T) {
 	t.Parallel()
 	path := "../pkg/models/tag.go"
 	file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ParseComments)
@@ -61,7 +59,7 @@ func TestBhvLanggo055_Model_ModelDeprecatedSchemaCarriesAdeprecatedParagraph(t *
 
 // A model's externalDocs description reaches its doc comment as written, with no
 // HTML entity in place of the quote, apostrophe, ampersand or angle brackets.
-func TestBhvSerializationobject227_Model_AModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities(t *testing.T) {
+func TestBhvSerializationobject227_Model_ExternalDocsDescriptionKeepsTheSpecProseVerbatim(t *testing.T) {
 	t.Parallel()
 	path := "../pkg/models/account.go"
 	file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ParseComments)
@@ -82,7 +80,7 @@ func TestBhvSerializationobject227_Model_AModelExternalDocsDescriptionIsDocument
 	t.Fatalf("no type declared in %s", path)
 }
 
-func TestBhvLanggo056_Model_ModelDeprecatedFieldKeepsItsDescriptionAndStartsAdeprecatedParagraph(t *testing.T) {
+func TestBhvLanggo056_Model_DeprecatedFieldKeepsItsDescriptionAndStartsADeprecatedParagraph(t *testing.T) {
 	t.Parallel()
 	path := "../pkg/models/pet.go"
 	file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ParseComments)
@@ -112,7 +110,7 @@ func TestBhvLanggo056_Model_ModelDeprecatedFieldKeepsItsDescriptionAndStartsAdep
 
 /* The allowed values of an enum are public: a caller can list them and ask a
  * value whether it is one of them. */
-func TestBhvLanggo057_Model_ModelEnumsExposeTheirAllowedValues(t *testing.T) {
+func TestBhvLanggo057_Model_EnumsExposeTheirAllowedValues(t *testing.T) {
 	t.Parallel()
 	inline := models.AllDefaultsModeEnumValues()
 	if len(inline) != 3 || inline[0] != models.DefaultsModeEnumLow || inline[2] != models.DefaultsModeEnumHigh {
@@ -131,7 +129,7 @@ func TestBhvLanggo057_Model_ModelEnumsExposeTheirAllowedValues(t *testing.T) {
 }
 
 /* An integer enum member is PascalCase like every other enum member. */
-func TestBhvModels021_Model_EachMemberOfAnIntegerBackedEnumCarriesItsDeclaredNumberAsItsValue(t *testing.T) {
+func TestBhvModels021_Model_IntegerEnumMembersFollowTheEnumCasing(t *testing.T) {
 	t.Parallel()
 	if models.PriorityNumber1 != 1 || models.PriorityNumber2 != 2 || models.PriorityNumber3 != 3 {
 		t.Errorf("expected Number1 to Number3 to carry 1 to 3, got %d %d %d", models.PriorityNumber1, models.PriorityNumber2, models.PriorityNumber3)
@@ -140,7 +138,7 @@ func TestBhvModels021_Model_EachMemberOfAnIntegerBackedEnumCarriesItsDeclaredNum
 
 // F866: a default written next to a $ref initialises the property, both when the
 // model is built and when a payload leaves the key out.
-func TestBhvSerializationobject001_Model_AReferencePropertyWithASiblingDefaultStartsAtThatDefault(t *testing.T) {
+func TestBhvSerializationobject001_Model_ASiblingDefaultNextToARefInitialisesTheProperty(t *testing.T) {
 	t.Parallel()
 	item := models.NewStockItem(models.PriorityNumber1)
 	if item.Availability == nil || *item.Availability != models.AvailabilityOnHold {
@@ -148,7 +146,7 @@ func TestBhvSerializationobject001_Model_AReferencePropertyWithASiblingDefaultSt
 	}
 }
 
-func TestBhvSerializationobject050_Model_DecodingAPayloadWithoutThePropertyGivesTheDefault(t *testing.T) {
+func TestBhvSerializationobject050_Model_ASiblingDefaultNextToARefFillsAnAbsentKeyOnDecode(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	if err := json.Unmarshal([]byte(`{"priority":1}`), &item); err != nil {
@@ -159,7 +157,7 @@ func TestBhvSerializationobject050_Model_DecodingAPayloadWithoutThePropertyGives
 	}
 }
 
-func TestBhvLanggo058_Model_ModelAvalueSentNextToAsiblingDefaultWinsOnDecode(t *testing.T) {
+func TestBhvLanggo058_Model_AValueSentNextToASiblingDefaultWinsOnDecode(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	if err := json.Unmarshal([]byte(`{"priority":1,"availability":"Sold"}`), &item); err != nil {
@@ -172,7 +170,7 @@ func TestBhvLanggo058_Model_ModelAvalueSentNextToAsiblingDefaultWinsOnDecode(t *
 
 // F316: building a model never validates; an unknown enum value is accepted at
 // construction and rejected loudly only when a payload is decoded.
-func TestBhvSerializationobject029_Model_BuildingAModelNeverValidatesTheValuesItIsGiven(t *testing.T) {
+func TestBhvSerializationobject029_Model_ConstructionNeverValidatesAnEnumValue(t *testing.T) {
 	t.Parallel()
 	unknown := models.Availability("not-a-member")
 	item := models.NewStockItem(models.Priority(99)).WithAvailability(unknown)
@@ -182,7 +180,7 @@ func TestBhvSerializationobject029_Model_BuildingAModelNeverValidatesTheValuesIt
 }
 
 // Copying a model never validates the values it is given.
-func TestBhvMisc105_Model_CopyingAModelNeverValidatesTheValuesItIsGiven(t *testing.T) {
+func TestBhvMisc105_Model_CopyingNeverValidatesTheValuesItIsGiven(t *testing.T) {
 	t.Parallel()
 	copied := models.NewStockItem(models.Priority(1)).WithAvailability(models.Availability("not-a-member")).WithAvailability(models.Availability(""))
 	if copied.Availability == nil || *copied.Availability != "" {
@@ -190,7 +188,7 @@ func TestBhvMisc105_Model_CopyingAModelNeverValidatesTheValuesItIsGiven(t *testi
 	}
 }
 
-func TestBhvSerializationobject182_Model_UnknownEnumValueOnDeserializeThrows(t *testing.T) {
+func TestBhvSerializationobject182_Model_DecodingAnUnknownEnumValueFailsLoudly(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	if err := json.Unmarshal([]byte(`{"priority":1,"availability":"not-a-member"}`), &item); err == nil {
@@ -202,7 +200,7 @@ func TestBhvSerializationobject182_Model_UnknownEnumValueOnDeserializeThrows(t *
 }
 
 // The text form of an enum member is exactly its declared wire value.
-func TestBhvSerialization001_Model_TheTextFormOfAnEnumMemberIsExactlyItsDeclaredWireValue(t *testing.T) {
+func TestBhvSerialization001_Model_EnumTextFormIsTheDeclaredWireValue(t *testing.T) {
 	t.Parallel()
 	if got := models.AvailabilityOclock.String(); got != "o'clock" {
 		t.Errorf("expected the text form to be the wire value o'clock, got %q", got)
@@ -216,7 +214,7 @@ func TestBhvSerialization001_Model_TheTextFormOfAnEnumMemberIsExactlyItsDeclared
 }
 
 // An enum member held by a model is written with its exact wire string, casing included.
-func TestBhvSerialization002_Model_AnEnumMemberHeldByAModelIsWrittenAsItsExactDeclaredWireString(t *testing.T) {
+func TestBhvSerialization002_Model_HeldEnumMemberIsWrittenWithItsExactWireString(t *testing.T) {
 	t.Parallel()
 	item := models.NewStockItem(models.PriorityNumber1).WithAvailability(models.AvailabilityAvailable)
 	data, err := json.Marshal(item)
@@ -229,7 +227,7 @@ func TestBhvSerialization002_Model_AnEnumMemberHeldByAModelIsWrittenAsItsExactDe
 }
 
 // A wire value that an enum declares decodes to the member carrying exactly that value.
-func TestBhvSerialization003_Model_AWireValueAnEnumDeclaresDecodesToTheMemberCarryingExactlyThatValue(t *testing.T) {
+func TestBhvSerialization003_Model_DecodingAWireValueYieldsTheMemberCarryingIt(t *testing.T) {
 	t.Parallel()
 	var availability models.Availability
 	if err := json.Unmarshal([]byte(`"on-hold"`), &availability); err != nil {
@@ -249,7 +247,7 @@ func TestBhvSerialization003_Model_AWireValueAnEnumDeclaresDecodesToTheMemberCar
 
 // A generated enum lists its declared members, maps each to its wire value and
 // refuses any value outside them.
-func TestBhvSerialization004_Model_AGeneratedEnumListsItsMembersMapsEachToItsWireValueAndRefusesOtherValues(t *testing.T) {
+func TestBhvSerialization004_Model_EnumListsItsMembersAndRefusesAnyOtherValue(t *testing.T) {
 	t.Parallel()
 	members := models.AllAvailabilityValues()
 	if len(members) != 7 {
@@ -277,7 +275,7 @@ func TestBhvSerialization004_Model_AGeneratedEnumListsItsMembersMapsEachToItsWir
 
 // Models whose decimal fields hold numerically equal values compare equal. Go has
 // no decimal type, so the literals 1.5 and 1.50 are the same float64.
-func TestBhvModels018_Model_ModelsWhoseDecimalFieldsAreNumericallyEqualCompareEqualWhateverTheirTrailingZeros(t *testing.T) {
+func TestBhvModels018_Model_NumericallyEqualDecimalFieldsCompareEqual(t *testing.T) {
 	t.Parallel()
 	a := models.NewDryFood(1.5)
 	b := models.NewDryFood(1.50)
@@ -290,7 +288,7 @@ func TestBhvModels018_Model_ModelsWhoseDecimalFieldsAreNumericallyEqualCompareEq
 }
 
 // A generated model whose schema allows undeclared properties reports that it does.
-func TestBhvModels022_Model_AGeneratedModelWhoseSchemaAllowsUndeclaredPropertiesReportsThatItDoes(t *testing.T) {
+func TestBhvModels022_Model_ModelWithUndeclaredPropertiesHasAnAdditionalPropertiesBucket(t *testing.T) {
 	t.Parallel()
 	if _, ok := reflect.TypeOf(models.Metadata{}).FieldByName("AdditionalProperties"); !ok {
 		t.Error("expected Metadata, whose schema allows undeclared properties, to carry AdditionalProperties")
@@ -301,7 +299,7 @@ func TestBhvModels022_Model_AGeneratedModelWhoseSchemaAllowsUndeclaredProperties
 }
 
 // Model keys are written in the order the schema declares them, never sorted.
-func TestBhvSerialization011_Model_QueryParametersAndModelKeysAreWrittenInTheOrderGivenByTheCallerOrSchema(t *testing.T) {
+func TestBhvSerialization011_Model_KeysAreWrittenInDeclaredOrder(t *testing.T) {
 	t.Parallel()
 	item := models.NewStockItem(models.PriorityNumber1).WithAvailability(models.AvailabilitySold)
 	data, err := json.Marshal(item)
@@ -317,7 +315,7 @@ func TestBhvSerialization011_Model_QueryParametersAndModelKeysAreWrittenInTheOrd
 
 // format: password is masked in the model's string form, and the wire form still
 // carries the real value. The receiver keeps the real value too.
-func TestBhvSerializationobject007_Model_APasswordFormatPropertyIsMaskedInToStringAndKeptOnTheWire(t *testing.T) {
+func TestBhvSerializationobject007_Model_PasswordIsMaskedInTheStringForm(t *testing.T) {
 	t.Parallel()
 	password := "hunter2"
 	account := models.Account{Username: "u", Password: &password}
@@ -340,7 +338,7 @@ func TestBhvSerializationobject007_Model_APasswordFormatPropertyIsMaskedInToStri
 }
 
 // A model's string form shows the contents of its list, map and byte fields rather than their addresses.
-func TestBhvMisc113_Model_AModelsStringFormShowsTheContentsOfItsListMapAndByteFields(t *testing.T) {
+func TestBhvMisc113_Model_AStringFormShowsTheContentsOfListMapAndByteFields(t *testing.T) {
 	t.Parallel()
 	seal := []byte{0x01, 0x02, 0x03}
 	shards := [][]byte{{0x04, 0x05}}
@@ -359,7 +357,7 @@ func TestBhvMisc113_Model_AModelsStringFormShowsTheContentsOfItsListMapAndByteFi
 }
 
 // Extra properties are written as top-level keys beside the declared fields.
-func TestBhvSerialization067_Model_ExtraPropertiesSetOnAModelAreWrittenAsTopLevelKeysBesideItsDeclaredFields(t *testing.T) {
+func TestBhvSerialization067_Model_AdditionalPropertiesAreWrittenAsTopLevelKeys(t *testing.T) {
 	t.Parallel()
 	meta := models.Metadata{AdditionalProperties: map[string]string{"owner": "team-a", "tier": "2"}}
 	data, err := json.Marshal(meta)
@@ -379,7 +377,7 @@ func TestBhvSerialization067_Model_ExtraPropertiesSetOnAModelAreWrittenAsTopLeve
 }
 
 // Building a model in code never validates it: values are kept as given and nothing is raised.
-func TestBhvSerialization068_Model_BuildingAModelInCodeDoesNotValidateItSoWrongTypesAreKeptAsGiven(t *testing.T) {
+func TestBhvSerialization068_Model_BuildingAModelNeverValidatesIt(t *testing.T) {
 	t.Parallel()
 	empty := models.StockItem{}
 	if empty.Priority != 0 || empty.Availability != nil {
@@ -392,7 +390,7 @@ func TestBhvSerialization068_Model_BuildingAModelInCodeDoesNotValidateItSoWrongT
 }
 
 // Schema constraint keywords are not enforced on decode, so an out-of-bound value is accepted.
-func TestBhvSerialization069_Model_SchemaConstraintsSuchAsMaximumPatternAndLengthAreNotEnforced(t *testing.T) {
+func TestBhvSerialization069_Model_ConstraintKeywordsAreNotEnforced(t *testing.T) {
 	t.Parallel()
 	var order models.Order
 	if err := json.Unmarshal([]byte(`{"quantity":2147483647}`), &order); err != nil {
@@ -404,7 +402,7 @@ func TestBhvSerialization069_Model_SchemaConstraintsSuchAsMaximumPatternAndLengt
 }
 
 // A JSON null is accepted where a field is optional and decodes to nil instead of failing.
-func TestBhvSerialization070_Model_AJSONNullIsAcceptedWhereAFieldIsOptionalOrNullableAndDecodesToNull(t *testing.T) {
+func TestBhvSerialization070_Model_ANullOnAnOptionalFieldDecodesToNil(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	if err := json.Unmarshal([]byte(`{"priority":1,"availability":null}`), &item); err != nil {
@@ -416,7 +414,7 @@ func TestBhvSerialization070_Model_AJSONNullIsAcceptedWhereAFieldIsOptionalOrNul
 }
 
 // Keys the model does not declare are skipped without error, whether one or several, scalar or nested.
-func TestBhvSerialization072_Model_KeysTheModelDoesNotDeclareAreSkippedWithoutErrorAtAnyDepthAndInAnyNumber(t *testing.T) {
+func TestBhvSerialization072_Model_UndeclaredKeysAreSkipped(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	payload := `{"priority":1,"unknownScalar":"x","unknownNumber":3,"unknownNested":{"a":[1,{"b":2}]},"unknownNull":null}`
@@ -429,7 +427,7 @@ func TestBhvSerialization072_Model_KeysTheModelDoesNotDeclareAreSkippedWithoutEr
 }
 
 // A required field that is missing or null fails decoding with an error naming that field.
-func TestBhvSerialization073_Model_ARequiredFieldThatIsMissingOrNullFailsDecodingWithAnErrorNamingThatField(t *testing.T) {
+func TestBhvSerialization073_Model_AMissingOrNullRequiredFieldNamesItself(t *testing.T) {
 	t.Parallel()
 	for _, payload := range []string{`{"id":1}`, `{"id":1,"username":null}`} {
 		var account models.Account
@@ -441,7 +439,7 @@ func TestBhvSerialization073_Model_ARequiredFieldThatIsMissingOrNullFailsDecodin
 }
 
 // Nested arrays serialize back to the same nested shape they were decoded from.
-func TestBhvSerialization074_Model_NestedArraysSerializeBackToTheSameNestedShapeTheyWereDecodedFrom(t *testing.T) {
+func TestBhvSerialization074_Model_NestedArraysRoundTripToTheSameShape(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	if err := json.Unmarshal([]byte(`{"priority":1,"matrix":[[1,2],[3]]}`), &item); err != nil {
@@ -457,7 +455,7 @@ func TestBhvSerialization074_Model_NestedArraysSerializeBackToTheSameNestedShape
 }
 
 // An enum value decodes from its wire casing to the matching member.
-func TestBhvSerialization075_Model_AnEnumValueDecodesFromItsWireCasingToTheMatchingMember(t *testing.T) {
+func TestBhvSerialization075_Model_AnEnumValueDecodesFromItsWireCasing(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	if err := json.Unmarshal([]byte(`{"priority":1,"availability":"on-hold"}`), &item); err != nil {
@@ -470,7 +468,7 @@ func TestBhvSerialization075_Model_AnEnumValueDecodesFromItsWireCasingToTheMatch
 
 // Copying a model with named changes returns a new instance with only those fields changed, leaves
 // the original untouched, and keeps unnamed fields and additional properties.
-func TestBhvSerialization079_Model_CopyingAModelWithNamedChangesReturnsANewInstanceWithOnlyThoseFieldsChanged(t *testing.T) {
+func TestBhvSerialization079_Model_CopyChangesOnlyTheNamedFields(t *testing.T) {
 	t.Parallel()
 	original := models.Metadata{AdditionalProperties: map[string]string{"owner": "team-a"}}
 	changed := original.WithAdditionalProperties(map[string]string{"owner": "team-b"})
@@ -489,7 +487,7 @@ func TestBhvSerialization079_Model_CopyingAModelWithNamedChangesReturnsANewInsta
 }
 
 // A value whose JSON type does not match the schema raises an error and is never coerced.
-func TestBhvSerialization081_Model_AValueWhoseJSONTypeDoesNotMatchTheSchemaRaisesAnErrorAndIsNeverCoerced(t *testing.T) {
+func TestBhvSerialization081_Model_AWrongJsonTypeIsRefusedNotCoerced(t *testing.T) {
 	t.Parallel()
 	for _, payload := range []string{`{"priority":"1"}`, `{"priority":1,"availability":1}`, `{"priority":1,"availability":{}}`} {
 		var item models.StockItem
@@ -505,7 +503,7 @@ func TestBhvSerialization081_Model_AValueWhoseJSONTypeDoesNotMatchTheSchemaRaise
 
 // Two models built from the same values are equal, and a change in any nested value makes them unequal.
 // Models of two different types cannot be passed to each other's Equal, so the compiler rejects that call.
-func TestBhvEquality001_ModelEqual_ModelsBuiltFromTheSameValuesAreEqualAndANestedChangeMakesThemUnequal(t *testing.T) {
+func TestBhvEquality001_ModelEqual_ComparesNestedValues(t *testing.T) {
 	t.Parallel()
 	build := func() models.Pet {
 		id := int64(7)
@@ -565,7 +563,7 @@ func TestBhvEquality001_ModelEqual_ModelsBuiltFromTheSameValuesAreEqualAndANeste
 }
 
 // Equality reaches a nested model, a list element and a map value, and comparing with nil returns false.
-func TestBhvEquality002_ModelEqual_ModelsDecodedFromTheSameJSONAreEqualAndANestedChangeMakesThemUnequal(t *testing.T) {
+func TestBhvEquality002_ModelEqual_ReachesNestedModelsListsAndMaps(t *testing.T) {
 	t.Parallel()
 	pet := `{"name":"Rex","photoUrls":["a"],"category":{"id":1,"name":"Dogs"},"tags":[{"id":2,"name":"calm"}]}`
 	roster := `{"label":"l","a":{"id":1,"name":"x"}}`
@@ -605,7 +603,7 @@ func TestBhvEquality002_ModelEqual_ModelsDecodedFromTheSameJSONAreEqualAndANeste
 	}
 }
 
-func TestBhvMisc093_Model_AdditionalPropertiesWithNumericNamesAreWrittenAsMembersBesideTheNamedFields(t *testing.T) {
+func TestBhvMisc093_Model_NumericAdditionalPropertyNamesAreTopLevelKeys(t *testing.T) {
 	t.Parallel()
 	meta := models.Metadata{AdditionalProperties: map[string]string{"404": "missing", "7": "seven"}}
 	data, err := json.Marshal(meta)
@@ -621,7 +619,7 @@ func TestBhvMisc093_Model_AdditionalPropertiesWithNumericNamesAreWrittenAsMember
 	}
 }
 
-func TestBhvMisc137_Model_AGeneratedEnumListsItsDeclaredValuesAndReportsWhetherAValueIsOneOfThem(t *testing.T) {
+func TestBhvMisc137_Model_AnEnumReportsWhetherAValueIsOneOfItsDeclaredValues(t *testing.T) {
 	t.Parallel()
 	for _, member := range models.AllAvailabilityValues() {
 		if !member.IsValid() {
@@ -633,14 +631,14 @@ func TestBhvMisc137_Model_AGeneratedEnumListsItsDeclaredValuesAndReportsWhetherA
 	}
 }
 
-func TestBhvMisc138_Model_ConvertingAnEnumMemberToTextYieldsItsWireValue(t *testing.T) {
+func TestBhvMisc138_Model_AnEnumMemberConvertsToItsWireValueText(t *testing.T) {
 	t.Parallel()
 	if got := models.AvailabilityOclock.String(); got != "o'clock" {
 		t.Errorf("expected the text form to be the wire value o'clock, got %q", got)
 	}
 }
 
-func TestBhvMisc139_Model_ACollectionPassedIntoAModelIsCopiedSoLaterSourceChangesDoNotReachIt(t *testing.T) {
+func TestBhvMisc139_Model_ACollectionPassedInIsCopiedSoLaterChangesDoNotReachTheModel(t *testing.T) {
 	t.Parallel()
 	source := map[string]string{"owner": "team-a"}
 	item := models.Metadata{}.WithAdditionalProperties(source)
@@ -651,7 +649,7 @@ func TestBhvMisc139_Model_ACollectionPassedIntoAModelIsCopiedSoLaterSourceChange
 	}
 }
 
-func TestBhvMisc140_Model_BuildingAModelWithoutARequiredPropertyFailsWithAnErrorNamingIt(t *testing.T) {
+func TestBhvMisc140_Model_ABuildWithoutARequiredPropertyFailsNamingIt(t *testing.T) {
 	t.Parallel()
 	var account models.Account
 	err := json.Unmarshal([]byte(`{"id":1}`), &account)
@@ -660,7 +658,7 @@ func TestBhvMisc140_Model_BuildingAModelWithoutARequiredPropertyFailsWithAnError
 	}
 }
 
-func TestBhvMisc141_Model_AModelBuiltWithoutAValueForAPropertyWithASchemaDefaultHoldsThatDefault(t *testing.T) {
+func TestBhvMisc141_Model_AModelBuiltWithoutAValueHoldsTheSchemaDefault(t *testing.T) {
 	t.Parallel()
 	item := models.NewStockItem(models.PriorityNumber1)
 	if item.Availability == nil || *item.Availability != models.AvailabilityOnHold {
@@ -668,7 +666,7 @@ func TestBhvMisc141_Model_AModelBuiltWithoutAValueForAPropertyWithASchemaDefault
 	}
 }
 
-func TestBhvMisc142_Model_ValuesStoredInAdditionalPropertiesAreReturnedUnchangedWhenReadBackByKey(t *testing.T) {
+func TestBhvMisc142_Model_AdditionalPropertiesReadBackUnchangedAndHoldExactlyTheStoredEntries(t *testing.T) {
 	t.Parallel()
 	item := models.Metadata{}.WithAdditionalProperties(map[string]string{"owner": "team-a", "tier": "gold"})
 	if item.AdditionalProperties["owner"] != "team-a" || item.AdditionalProperties["tier"] != "gold" || len(item.AdditionalProperties) != 2 {
@@ -676,7 +674,7 @@ func TestBhvMisc142_Model_ValuesStoredInAdditionalPropertiesAreReturnedUnchanged
 	}
 }
 
-func TestBhvMisc143_Model_AModelWithAnAdditionalPropertiesMapKeepsThoseEntriesAndItsCopyComparesEqual(t *testing.T) {
+func TestBhvMisc143_Model_AdditionalPropertiesMapSurvivesCopyAndEquality(t *testing.T) {
 	t.Parallel()
 	item := models.Metadata{}.WithAdditionalProperties(map[string]string{"owner": "team-a", "tier": "gold"})
 	copied := item.WithAdditionalProperties(item.AdditionalProperties)
@@ -688,7 +686,7 @@ func TestBhvMisc143_Model_AModelWithAnAdditionalPropertiesMapKeepsThoseEntriesAn
 	}
 }
 
-func TestBhvMisc144_Model_ValidatingAModelRefusesAStringGivenForANumericField(t *testing.T) {
+func TestBhvMisc144_Model_ValidationRefusesAStringForANumericField(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
 	if err := json.Unmarshal([]byte(`{"priority":"1"}`), &item); err == nil {
@@ -696,7 +694,7 @@ func TestBhvMisc144_Model_ValidatingAModelRefusesAStringGivenForANumericField(t 
 	}
 }
 
-func TestBhvMisc146_Model_CopyingAModelWithNoChangesYieldsANewInstanceThatComparesEqualToTheOriginal(t *testing.T) {
+func TestBhvMisc146_Model_CopyWithNoChangesIsANewEqualInstance(t *testing.T) {
 	t.Parallel()
 	original := models.NewStockItem(models.PriorityNumber1)
 	copied := *original
@@ -705,7 +703,7 @@ func TestBhvMisc146_Model_CopyingAModelWithNoChangesYieldsANewInstanceThatCompar
 	}
 }
 
-func TestBhvMisc147_Model_ACopyOfAModelHoldsTheSameNestedObjectAsTheOriginalRatherThanADuplicate(t *testing.T) {
+func TestBhvMisc147_Model_CopyOfANestedObjectHoldsTheSameObject(t *testing.T) {
 	t.Parallel()
 	parent := models.TreeNode{}.WithValue("root").WithChild(models.TreeNode{}.WithValue("leaf"))
 	copied := parent.WithValue("copied")
@@ -714,7 +712,7 @@ func TestBhvMisc147_Model_ACopyOfAModelHoldsTheSameNestedObjectAsTheOriginalRath
 	}
 }
 
-func TestBhvMisc148_Model_ACopyOfAModelSerializesToTheSameWireFormWithItsChangesApplied(t *testing.T) {
+func TestBhvMisc148_Model_CopyWithChangesSerializesLikeTheChangesBuiltFresh(t *testing.T) {
 	t.Parallel()
 	item := models.NewStockItem(models.PriorityNumber1).WithAvailability(models.AvailabilitySold)
 	copied := item.WithAvailability(models.AvailabilityOnHold)
@@ -731,7 +729,7 @@ func TestBhvMisc148_Model_ACopyOfAModelSerializesToTheSameWireFormWithItsChanges
 	}
 }
 
-func TestBhvMisc150_Model_ModelsWithEqualFieldValuesCompareEqualAndModelsWhoseFieldsDifferDoNot(t *testing.T) {
+func TestBhvMisc150_Model_EqualFieldValuesCompareEqualAndDifferentOnesUnequal(t *testing.T) {
 	t.Parallel()
 	first := models.NewStockItem(models.PriorityNumber1)
 	same := models.NewStockItem(models.PriorityNumber1)
@@ -744,7 +742,7 @@ func TestBhvMisc150_Model_ModelsWithEqualFieldValuesCompareEqualAndModelsWhoseFi
 	}
 }
 
-func TestBhvMisc151_Model_AModelHoldingAMapComparesEqualToAnotherWhenTheMapsHoldTheSameEntries(t *testing.T) {
+func TestBhvMisc151_Model_AMapFieldComparesEveryEntry(t *testing.T) {
 	t.Parallel()
 	first := models.Metadata{}.WithAdditionalProperties(map[string]string{"a": "1", "b": "2"})
 	same := models.Metadata{}.WithAdditionalProperties(map[string]string{"a": "1", "b": "2"})
@@ -758,7 +756,7 @@ func TestBhvMisc151_Model_AModelHoldingAMapComparesEqualToAnotherWhenTheMapsHold
 }
 
 // Reading the undeclared keys returns a copy, so changing it leaves the instance unchanged.
-func TestBhvMisc145_Model_ReadingTheUndeclaredKeysReturnsACopySoChangingItLeavesTheInstanceUnchanged(t *testing.T) {
+func TestBhvMisc145_Model_ReadingTheUndeclaredKeysReturnsACopy(t *testing.T) {
 	t.Parallel()
 	meta := models.Metadata{AdditionalProperties: map[string]string{"owner": "team-a"}}
 	read := meta.GetAdditionalProperties()
@@ -772,21 +770,21 @@ func TestBhvMisc145_Model_ReadingTheUndeclaredKeysReturnsACopySoChangingItLeaves
 	}
 }
 
-// A model decoded through JSON v2 reports a missing required key with the same error as encoding/json.
-func TestBhvLanggo133_Model_AModelDecodedThroughJSONV2ReportsAMissingRequiredKeyAsEncodingJsonDoes(t *testing.T) {
+// A model decoded straight through encoding/json reports a missing required key with the same error as the SDK deserializer.
+func TestBhvLanggo133_Model_StdlibDecodeReportsAMissingRequiredKey(t *testing.T) {
 	t.Parallel()
 	var account models.Account
-	err := jsonv2.Unmarshal([]byte(`{"id":1}`), &account)
+	err := json.Unmarshal([]byte(`{"id":1}`), &account)
 	if err == nil || !strings.Contains(err.Error(), "required field 'username' is missing in Account") {
 		t.Errorf("expected the missing username to be reported, got %v", err)
 	}
 }
 
-// A model decoded through JSON v2 matches keys exactly, so a mis-cased key does not fill the declared field.
-func TestBhvLanggo134_Model_AModelDecodedThroughJSONV2MatchesKeysExactlySoAMisCasedKeyIsNotFilled(t *testing.T) {
+// A model decoded straight through encoding/json matches keys exactly, so a mis-cased key does not fill the declared field.
+func TestBhvLanggo134_Model_StdlibDecodeMatchesKeysExactly(t *testing.T) {
 	t.Parallel()
 	var category models.Category
-	if err := jsonv2.Unmarshal([]byte(`{"NAME":"Other"}`), &category); err != nil {
+	if err := json.Unmarshal([]byte(`{"NAME":"Other"}`), &category); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if category.Name != nil {

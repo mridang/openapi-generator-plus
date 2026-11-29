@@ -346,11 +346,11 @@ async fn {{operationId}}_or_report(
     options: Option<&{{{dataType}}}>,
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgs}}
-{{#consumes.1}}
+{{#vendorExtensions.op.hasMultipleConsumes}}
     request_content_type: Option<&str>,
-{{/consumes.1}}
+{{/vendorExtensions.op.hasMultipleConsumes}}
 ) {
-    match client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}server, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}options{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#consumes.1}}, request_content_type{{/consumes.1}}).await {
+    match client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}server, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}options{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, request_content_type{{/vendorExtensions.op.hasMultipleConsumes}}).await {
 {{#returnType}}
         Ok(value) => println!("Found: {value:?}"),
 {{/returnType}}
@@ -434,7 +434,7 @@ async fn download(
 {{/vendorExtensions.op.signatureArgs}}
 {{/binaryStreamOperation}}
 ) -> Result<u64, Box<dyn std::error::Error + Send + Sync>> {
-    let mut stream = client.{{#binaryStreamOperation}}{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#consumes.1}}, None{{/consumes.1}}).await?{{/binaryStreamOperation}};
+    let mut stream = client.{{#binaryStreamOperation}}{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, None{{/vendorExtensions.op.hasMultipleConsumes}}).await?{{/binaryStreamOperation}};
     println!("{}", stream.status_code());
     let mut size = 0;
     while let Some(chunk) = stream.next().await {
@@ -477,7 +477,7 @@ async fn read_json_lines(
 {{/vendorExtensions.op.signatureArgs}}
 {{/jsonLinesStreamOperation}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#jsonLinesStreamOperation}}{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#consumes.1}}, None{{/consumes.1}}, None).await?{{/jsonLinesStreamOperation}};
+    let mut feed = client.{{#jsonLinesStreamOperation}}{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, None{{/vendorExtensions.op.hasMultipleConsumes}}, None).await?{{/jsonLinesStreamOperation}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?);
     }
@@ -512,7 +512,7 @@ async fn read_events(
 {{/vendorExtensions.op.signatureArgs}}
 {{/sseStreamOperation}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#sseStreamOperation}}{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#consumes.1}}, None{{/consumes.1}}, None).await?{{/sseStreamOperation}};
+    let mut feed = client.{{#sseStreamOperation}}{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, None{{/vendorExtensions.op.hasMultipleConsumes}}, None).await?{{/sseStreamOperation}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?.data);
     }

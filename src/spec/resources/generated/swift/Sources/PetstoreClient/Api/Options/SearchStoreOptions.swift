@@ -5,7 +5,7 @@ public struct SearchStoreOptions: Sendable {
   /// JSON-encoded query parameter (OAS `content`, not `schema`)
   public let q: PhotoMetadata?
   public let labels: [String]?
-  public let at: String?
+  public let at: DateComponents?
   public let xFilter: [String: String]?
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
@@ -22,7 +22,7 @@ public struct SearchStoreOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    q: PhotoMetadata? = nil, labels: [String]? = nil, at: String? = nil,
+    q: PhotoMetadata? = nil, labels: [String]? = nil, at: DateComponents? = nil,
     xFilter: [String: String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
     maxRetries: Int? = nil, rawQuery: String? = nil
   ) {

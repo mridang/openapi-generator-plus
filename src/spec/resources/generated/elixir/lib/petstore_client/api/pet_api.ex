@@ -1141,6 +1141,33 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback upload_pet_scan(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+
+  @callback upload_pet_scan!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.ByteStream.t()
+
+  @callback upload_pet_scan_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 end
 
 defmodule PetstoreClient.Api.PetApi do
@@ -7713,6 +7740,219 @@ defmodule PetstoreClient.Api.PetApi do
       "ApiResponse",
       auth,
       Keyword.put(call, :operation, {"uploadPetDocument", "/pet/{petId}/documents"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Upload a scan of the pet's paperwork
+
+  Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+
+  ## Parameters
+    * `pet_id` - integer()
+    * `body` - PetstoreClient.BodySource.t()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `image/*`; defaults to `application/octet-stream`).
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, PetstoreClient.ByteStream.t()}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+
+  """
+  @spec upload_pet_scan(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ByteStream.t()} | {:error, Exception.t()}
+  @impl true
+  def upload_pet_scan(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
+    case upload_pet_scan_with_http_info(api, pet_id, body, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiError rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiError.exception(
+           message: "Expected a response body for upload_pet_scan but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `upload_pet_scan`. Raises on error.
+  """
+  @spec upload_pet_scan!(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil,
+          keyword()
+        ) ::
+          PetstoreClient.ByteStream.t()
+  @impl true
+  def upload_pet_scan!(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
+    case upload_pet_scan(api, pet_id, body, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `upload_pet_scan` but returns the full `ApiResult`.
+  """
+  @spec upload_pet_scan_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.UploadPetScanOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def upload_pet_scan_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        body,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :raw_query,
+        :cancellation_token,
+        :idle_timeout,
+        :content_type
+      ])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # A binary response is returned as a `ByteStream`, read as it arrives: the
+    # call is made as a stream.
+    call = Keyword.put(call, :stream, true)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_scan"
+    end
+
+    if is_nil(body) do
+      raise ArgumentError,
+            "Missing the required parameter 'body' when calling PetApi.upload_pet_scan"
+    end
+
+    path = "/pet/{petId}/scan"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    # A format:binary body is a BodySource, sent as it is read whichever declared
+    # content-type is selected; the tag keeps it out of the serializer.
+    request_body = {:raw_body, PetstoreClient.BodySource.validate!(body)}
+    # multiple-declared-consumes: this operation declares more than one request
+    # content-type (image/*). The caller MAY select among the declared
+    # types via the optional `:content_type` key in `opts`; when omitted it
+    # defaults to the FIRST declared content-type ("application/octet-stream"), so existing
+    # callers keep sending the first type unchanged. An unrecognised value is
+    # rejected so a typo cannot send an undeclared Content-Type on the wire.
+    declared_content_types = ["image/*"]
+
+    content_type =
+      case Keyword.get(opts, :content_type) do
+        nil ->
+          "application/octet-stream"
+
+        selected ->
+          # D216: a concrete type inside a declared media range is accepted; a
+          # range itself is never sent as a Content-Type.
+          chosen =
+            selected |> String.split(";", parts: 2) |> hd() |> String.trim() |> String.downcase()
+
+          chosen_concrete =
+            length(String.split(chosen, "/")) == 2 and not String.starts_with?(chosen, "/") and
+              not String.ends_with?(chosen, "/") and not String.contains?(chosen, ["*", " "])
+
+          in_declared_range =
+            chosen_concrete and Enum.any?(["image/"], &String.starts_with?(chosen, &1))
+
+          if not String.contains?(selected, "*") and
+               (selected in declared_content_types or in_declared_range) do
+            selected
+          else
+            raise ArgumentError,
+                  "Unsupported request content-type '#{selected}' for upload_pet_scan; " <>
+                    "declared types are [#{Enum.join(declared_content_types, ", ")}]"
+          end
+      end
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :PUT,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["*/*"],
+      content_type,
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"uploadPetScan", "/pet/{petId}/scan"}),
       %{}
     )
   end

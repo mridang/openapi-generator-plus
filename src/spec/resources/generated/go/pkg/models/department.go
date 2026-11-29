@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Department is a model class generated from the OpenAPI schema.
@@ -81,39 +79,33 @@ func (o Department) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Department) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Department) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Department
-	seenName := false
-	err := readObject(dec, "Department", func(key string) error {
-		switch key {
-		case "name":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'name' must not be null in Department")
-			}
-			seenName = true
-			return decodeValue(dec, &out.Name)
-		case "lead":
-			return decodeValue(dec, &out.Lead)
-		}
-		return dec.SkipValue()
-	})
+func (o *Department) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Department")
 	if err != nil {
 		return err
 	}
-	if !seenName {
+	var out Department
+	if value, ok := members["name"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'name' must not be null in Department")
+		}
+		if err := unmarshalValue(value, &out.Name); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["lead"]; ok {
+		if err := unmarshalValue(value, &out.Lead); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["name"]; !ok {
 		return fmt.Errorf("required field 'name' is missing in Department")
 	}
 	*o = out

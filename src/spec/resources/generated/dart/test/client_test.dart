@@ -926,6 +926,8 @@ void main() {
         expect(petInterface, contains(' uploadPetCertificateWithHttpInfo('));
         expect(petInterface, contains(' uploadPetDocument('));
         expect(petInterface, contains(' uploadPetDocumentWithHttpInfo('));
+        expect(petInterface, contains(' uploadPetScan('));
+        expect(petInterface, contains(' uploadPetScanWithHttpInfo('));
         final problemsGroup = client.problems as ProblemsApiInterface;
         expect(problemsGroup, isA<ProblemsApi>());
         final problemsSource = File(

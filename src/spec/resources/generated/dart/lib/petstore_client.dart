@@ -231,6 +231,7 @@ export 'src/api/options/set_pet_preferences_options.dart';
 export 'src/api/options/update_pet_options.dart';
 export 'src/api/options/upload_pet_certificate_options.dart';
 export 'src/api/options/upload_pet_document_options.dart';
+export 'src/api/options/upload_pet_scan_options.dart';
 export 'src/api/options/get_fallback_options.dart';
 export 'src/api/options/get_member_options.dart';
 export 'src/api/options/get_project_options.dart';

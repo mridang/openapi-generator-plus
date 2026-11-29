@@ -1643,17 +1643,18 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     }
                     model.oneOf = variants;
                 }
-                markDecodeFields(modelsMap, modelMap, model);
+                markDecodeFields(modelMap, model);
             }
         }
         return result;
     }
 
     /**
-     * Prepares the one-pass decode of a struct model (#107). Each model reads
-     * its JSON object once through {@code UnmarshalJSONFrom} on a JSON v2
-     * {@code jsontext.Decoder}, so the template needs to know per property what
-     * to do while reading and after the object ends. Logic-less Mustache cannot
+     * Prepares the decode of a struct model (D214). Each model reads its JSON
+     * object with {@code encoding/json} into its members by exact key and
+     * decodes each declared property with {@code encoding/json}, so the
+     * template needs to know per property what to check before and after the
+     * values are decoded. Logic-less Mustache cannot
      * combine the required, nullable and default flags, so they are combined
      * here:
      *
@@ -1670,19 +1671,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      *       decodeAppliesOptionalDefaults} when one property has an optional default
      *   <li>{@code hasDecodeCheck} and {@code decodeCheck}: the check that sees
      *       the value's JSON text before it is decoded (absolute URI, IPv4,
-     *       IPv6, canonical UUID, decimal shape)
+     *       IPv6, canonical UUID, decimal shape, strict base64)
      * </ul>
      *
-     * <p>The file then imports {@code jsontext}, flagged as {@code
-     * hasJsontextImport}. Enums and unions decode through {@code UnmarshalJSON}
-     * and are left unmarked.
+     * <p>Enums and unions decode through their own {@code UnmarshalJSON} and are
+     * left unmarked.
      *
-     * @param modelsMap the file context of the model
      * @param modelMap the model context, which carries the unevaluatedProperties flag
      * @param model the model to mark
      */
-    private static void markDecodeFields(
-            final ModelsMap modelsMap, final ModelMap modelMap, final CodegenModel model) {
+    private static void markDecodeFields(final ModelMap modelMap, final CodegenModel model) {
         if (model.isEnum
                 || (model.oneOf != null && !model.oneOf.isEmpty())
                 || (model.anyOf != null && !model.anyOf.isEmpty())) {
@@ -1712,7 +1710,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             property.vendorExtensions.put("decodeCheck", check);
         }
         model.vendorExtensions.put("decodeAppliesOptionalDefaults", appliesOptionalDefaults);
-        modelsMap.put("hasJsontextImport", true);
     }
 
     /**
@@ -1740,6 +1737,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
         if (property.isUuid) {
             return "checkUuid";
+        }
+        if (property.dataType != null && property.dataType.endsWith("[]byte")) {
+            /* encoding/json skips CR and LF inside base64 text; the wire form is strict. */
+            return "checkBase64";
         }
         return "";
     }
@@ -1979,8 +1980,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     // derive that boolean here, mirroring the hasRequiredOptionsParam
                     // pattern above. Existing call sites omit the variadic argument
                     // and keep sending the first declared type unchanged.
-                    final boolean hasMultipleConsumes =
-                            op.consumes != null && op.consumes.size() > 1;
+                    final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put(
                             "hasMultipleConsumes", hasMultipleConsumes);
                     stampContentParams(op);

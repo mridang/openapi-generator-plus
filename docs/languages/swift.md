@@ -15,9 +15,9 @@ On Linux the package uses `FoundationNetworking`.
 | OpenAPI type and format | Swift type | Notes |
 |---|---|---|
 | `string` | `String` | Also used for `email`, `hostname`, `ipv4`, `ipv6`, `password` and unknown formats. |
-| `string` / `date` | `String` | Foundation has no calendar-date type. The value is not validated. |
+| `string` / `date` | `DateComponents` | Foundation's calendar fields: year, month and day, written `yyyy-MM-dd`. A text of another shape or a day the Gregorian calendar does not have fails the decode (D215). |
 | `string` / `date-time` | `Date` | An instant. The original UTC offset is not kept. |
-| `string` / `time` | `String` | Foundation has no wall-clock time type. |
+| `string` / `time` | `DateComponents` | Foundation's calendar fields: hour, minute, second and nanosecond, written `HH:mm:ss` with `.SSS` only when the millisecond part is not zero (D81, D215). |
 | `string` / `duration` | `Duration` | The standard library type, exact to the nanosecond. The wire form is the protobuf-JSON string such as `"3600s"`, converted by `parseProtobufDuration` and `formatProtobufDuration`. |
 | `string` / `uuid` | `UUID` | |
 | `string` / `byte` | `Data` | Base64 through the standard coder. |
@@ -90,6 +90,7 @@ Response bodies are decoded by `URLSession`, with a bundled inflater for gzip an
 - The default configuration is `Configuration.default`.
 - Pass your own `URLSession` with `TransportOptions.session(_:)`.
 - **Response decoders.** `TransportOptionsBuilder.contentDecoder(_:_:)` registers a decoder (`TransportOptions.ContentDecoder`, `@Sendable (Data) throws -> Data`, the encoded body bytes in, the decoded bytes out) for a `Content-Encoding` name. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding goes through the decoder, which replaces a built-in codec of the same name; a streamed call advertises only the built-in codecs. A name that is not an HTTP token, or is `identity`, is refused (D205). A codec that `URLSession` decodes itself cannot be replaced, because the body reaches the SDK already decoded. On Linux libcurl decodes gzip, deflate, br and zstd itself and refuses any other encoding before the SDK sees the response, so there a registered decoder never takes effect.
+- **Media ranges (D216).** An operation may declare its request or response body under a media range such as `image/*` or `*/*`. A range is never sent as the Content-Type: the `requestContentType:` argument takes a concrete type inside the range (`image/webp` for `image/*`), `application/octet-stream` is sent when you choose none and the first declared type is a range, and a type outside the declared types and ranges, or a range itself, is refused before the request with `Unsupported request content-type '<type>' for <operation>; declared types are [...]`. The Accept header is the declared list, and a binary body goes out and comes back as raw bytes.
 - `TransportOptions` takes `maxResponseBytes` (off by default): a buffered response whose body, raw or decompressed, passes it fails with `ResponseTooLargeError` (D138); a zero or negative value throws `ConfigurationError.invalidMaxResponseBytes` at `build()`. The body is read through a delegate that counts each chunk URLSession delivers (decoded when it decoded gzip or deflate) and the task's received bytes, refuses a larger `Content-Length` up front, and cancels the task as soon as a count passes the limit; with the limit set, a session the SDK built is copied per call so the counting delegate can be its delegate.
 - A buffered call advertises `gzip, deflate` and then each registered content decoder (D205); a stream call asks for the identity encoding. `URLSession` decodes.
 - Initialisms are upper case (`URL`, `ID`, `HTTP`).

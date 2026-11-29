@@ -180,7 +180,27 @@
      * unrecognised selector at runtime too — a typo must never ride the wire as
      * an undeclared Content-Type (matching java/python and the other SDKs). */
     const declaredContentTypes = [{{#vendorExtensions.op.contentTypeOptions}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.contentTypeOptions}}];
+{{^vendorExtensions.op.hasMediaRangeConsumes}}
     if (requestContentType != null && !declaredContentTypes.includes(requestContentType)) {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{#vendorExtensions.op.hasMediaRangeConsumes}}
+    /* D216: a concrete type inside a declared media range is accepted; a range
+     * itself is never sent as a Content-Type. */
+    const chosen = (requestContentType ?? '').split(';')[0].trim().toLowerCase();
+    const chosenConcrete =
+      chosen.split('/').length === 2 &&
+      !chosen.startsWith('/') &&
+      !chosen.endsWith('/') &&
+      !chosen.includes('*') &&
+      !chosen.includes(' ');
+    const inDeclaredRange =
+      chosenConcrete && [{{#vendorExtensions.op.mediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}].some((prefix) => chosen.startsWith(prefix));
+    if (
+      requestContentType != null &&
+      (requestContentType.includes('*') ||
+        (!declaredContentTypes.includes(requestContentType) && !inDeclaredRange))
+    ) {
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
       throw new TypeError(
         `Unsupported request content-type '${requestContentType}' for {{nickname}}; declared types are [${declaredContentTypes.join(', ')}]`
       );
