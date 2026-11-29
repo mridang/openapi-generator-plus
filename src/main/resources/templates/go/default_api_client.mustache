@@ -11,12 +11,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"mime/multipart"
 	"net"
 	"net/http"
-	"net/textproto"
 	"net/url"
-	"os"
 	"slices"
 	"sort"
 	"strings"
@@ -309,11 +306,11 @@ func (c *DefaultApiClient) prepareRequest(method string, headers map[string]stri
 		}
 		bodyReader = bytes.NewReader(b)
 	case map[string]any:
-		buf, contentType, err := buildTransportMultipartBody(b)
+		built, contentType, err := buildTransportMultipartBody(b)
 		if err != nil {
 			return nil, nil, nil, fmt.Errorf("failed to build multipart body: %w", err)
 		}
-		bodyReader = buf
+		source = built
 		mergeHeaders(merged, map[string]string{"Content-Type": contentType})
 	default:
 		return nil, nil, nil, fmt.Errorf("%w: unsupported body type %T", ErrInvalidRequest, body)
@@ -1501,148 +1498,15 @@ func isTextContentType(contentType string) bool {
 		strings.HasSuffix(mediaType, "+xml")
 }
 
-// buildTransportMultipartBody constructs a multipart/form-data request body from
-// a map of form field names to values. Values may be []byte (sent as file parts),
-// strings/numbers/bools (sent as text parts), or any other type (JSON-serialized).
-func buildTransportMultipartBody(formFields map[string]any) (*bytes.Buffer, string, error) {
-	body := &bytes.Buffer{}
-	writer := multipart.NewWriter(body)
-
-	for _, fieldName := range orderedKeys(formFields, nil) {
-		value := formFields[fieldName]
-		// Gap W2: every Content-Disposition header below interpolates
-		// fieldName into a quoted name="..." parameter, so the name
-		// must be validated for CR/LF/NUL and quote-escaped exactly
-		// like the filename has been since Gap BI.
-		if err := validateMultipartFieldName(fieldName); err != nil {
-			return nil, "", err
-		}
-		escapedFieldName := escapeQuotes(fieldName)
-		switch v := value.(type) {
-		case []byte:
-			if err := validateMultipartFilename(fieldName); err != nil {
-				return nil, "", err
-			}
-			partHeader := make(textproto.MIMEHeader)
-			partHeader.Set("Content-Disposition",
-				fmt.Sprintf(`form-data; name="%s"; %s`, escapedFieldName, buildFilenameDirective(fieldName)))
-			partHeader.Set("Content-Type", mimeTypeForFilename(fieldName))
-			part, err := writer.CreatePart(partHeader)
-			if err != nil {
-				return nil, "", err
-			}
-			if _, err := part.Write(v); err != nil {
-				return nil, "", err
-			}
-		case *os.File:
-			// *os.File is the SDK's own file type; without this case it would
-			// fall to the default branch and json.Marshal to "{}", silently
-			// corrupting the upload. Stream it as a file part for parity with
-			// base_api's writeMultipartField.
-			if v == nil {
-				continue
-			}
-			if err := validateMultipartFilename(fieldName); err != nil {
-				return nil, "", err
-			}
-			partHeader := make(textproto.MIMEHeader)
-			partHeader.Set("Content-Disposition",
-				fmt.Sprintf(`form-data; name="%s"; %s`, escapedFieldName, buildFilenameDirective(fieldName)))
-			partHeader.Set("Content-Type", mimeTypeForFilename(fieldName))
-			part, err := writer.CreatePart(partHeader)
-			if err != nil {
-				return nil, "", err
-			}
-			if _, err := v.Seek(0, io.SeekStart); err != nil {
-				return nil, "", fmt.Errorf("failed to rewind multipart file %q: %w", fieldName, err)
-			}
-			if _, err := io.Copy(part, v); err != nil {
-				return nil, "", err
-			}
-		case io.Reader:
-			if err := validateMultipartFilename(fieldName); err != nil {
-				return nil, "", err
-			}
-			partHeader := make(textproto.MIMEHeader)
-			partHeader.Set("Content-Disposition",
-				fmt.Sprintf(`form-data; name="%s"; %s`, escapedFieldName, buildFilenameDirective(fieldName)))
-			partHeader.Set("Content-Type", mimeTypeForFilename(fieldName))
-			part, err := writer.CreatePart(partHeader)
-			if err != nil {
-				return nil, "", err
-			}
-			if _, err := io.Copy(part, v); err != nil {
-				return nil, "", err
-			}
-		case string:
-			if err := writer.WriteField(fieldName, v); err != nil {
-				return nil, "", err
-			}
-		case bool:
-			if err := writer.WriteField(fieldName, fmt.Sprintf("%t", v)); err != nil {
-				return nil, "", err
-			}
-		case int, int64, float64:
-			if err := writer.WriteField(fieldName, fmt.Sprintf("%v", v)); err != nil {
-				return nil, "", err
-			}
-		case []any:
-			for _, item := range v {
-				if b, ok := item.([]byte); ok {
-					if err := validateMultipartFilename(fieldName); err != nil {
-						return nil, "", err
-					}
-					partHeader := make(textproto.MIMEHeader)
-					partHeader.Set("Content-Disposition",
-						fmt.Sprintf(`form-data; name="%s"; %s`, escapedFieldName, buildFilenameDirective(fieldName)))
-					partHeader.Set("Content-Type", mimeTypeForFilename(fieldName))
-					part, err := writer.CreatePart(partHeader)
-					if err != nil {
-						return nil, "", err
-					}
-					if _, err := part.Write(b); err != nil {
-						return nil, "", err
-					}
-				} else {
-					jsonBytes, err := serialize(item)
-					if err != nil {
-						return nil, "", fmt.Errorf("failed to serialize multipart field %q: %w", fieldName, err)
-					}
-					partHeader := make(textproto.MIMEHeader)
-					partHeader.Set("Content-Disposition",
-						fmt.Sprintf(`form-data; name="%s"`, escapedFieldName))
-					partHeader.Set("Content-Type", "application/json")
-					part, err := writer.CreatePart(partHeader)
-					if err != nil {
-						return nil, "", err
-					}
-					if _, err := part.Write(jsonBytes); err != nil {
-						return nil, "", err
-					}
-				}
-			}
-		default:
-			jsonBytes, err := serialize(v)
-			if err != nil {
-				return nil, "", fmt.Errorf("failed to serialize multipart field %q: %w", fieldName, err)
-			}
-			partHeader := make(textproto.MIMEHeader)
-			partHeader.Set("Content-Disposition",
-				fmt.Sprintf(`form-data; name="%s"`, escapedFieldName))
-			partHeader.Set("Content-Type", "application/json")
-			part, err := writer.CreatePart(partHeader)
-			if err != nil {
-				return nil, "", err
-			}
-			if _, err := part.Write(jsonBytes); err != nil {
-				return nil, "", err
-			}
-		}
-	}
-
-	if err := writer.Close(); err != nil {
+// buildTransportMultipartBody builds the multipart/form-data body of a map of
+// form fields for a direct transport call, with the same streamed body as the
+// generated operations: file parts (*BodySource) are read as the body is sent.
+// It returns the body and the Content-Type that carries its boundary.
+func buildTransportMultipartBody(formFields map[string]any) (*BodySource, string, error) {
+	boundary := uuid.New().String()
+	source, err := buildMultipartBodyOrdered(formFields, boundary, nil)
+	if err != nil {
 		return nil, "", err
 	}
-
-	return body, writer.FormDataContentType(), nil
+	return source, "multipart/form-data; boundary=" + boundary, nil
 }

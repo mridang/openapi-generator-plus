@@ -20,7 +20,7 @@ The module also builds for `GOOS=wasip1 GOARCH=wasm`.
 | `string` / `duration` | `time.Duration` | The standard library type (D145). The models and the serializer write it as the protobuf-JSON string such as `"3600s"`, not ISO 8601 and not `encoding/json`'s nanosecond count. |
 | `string` / `uuid` | `uuid.UUID` | From `github.com/google/uuid`. Written in lower case. |
 | `string` / `byte` | `[]byte` | Written as padded standard base64; anything else, a line break included, fails the decode. |
-| `string` / `binary`, file bodies | `*ByteStream` (an `io.ReadCloser`) for downloads, `*BodySource` for a raw upload (a multipart file part stays `io.Reader`) | The response body is read as you consume it and the request body is sent as it is read, see Streaming. |
+| `string` / `binary`, file bodies | `*ByteStream` (an `io.ReadCloser`) for downloads, `*BodySource` for a raw upload and for a multipart file part | The response body is read as you consume it and the request body is sent as it is read, see Streaming. |
 | `string` / `uri` | `string` | Checked as an absolute URI on decode. Not `url.URL`, because `url.Parse` lowercases the scheme, so the text would not round-trip (D146). |
 | `integer` / `int32` | `int32` | |
 | `integer` / `int64` | `int64` | |
@@ -195,7 +195,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - A bare `type: number` (no format) is `float64` and loses exactness; `format: decimal` is the exact `decimal.Decimal`.
 - Schema constraints (`pattern`, `minLength`, `maximum` and so on) are not enforced by the client unless `ValidateConstraints` is on (D189, see Idiom notes). The server owns validation.
 - `allOf` with a discriminator is not implemented yet. Only `oneOf` with a discriminator is.
-- A multipart request body and a JSON, text or form response body are read whole into memory. A raw binary request body and a binary, JSON Lines or server-sent events response are streams.
+- A JSON, text or form request body and a JSON, text or form response body are read whole into memory. A raw binary or multipart request body and a binary, JSON Lines or server-sent events response are streams.
 - SOCKS proxies are not supported.
 - Callbacks and webhooks, XML bodies, Link Objects and mutual TLS are out of scope in every language.
 - Operations are blocking only, as a plain function call that blocks until the call finishes or the context ends, by decision D111. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.
