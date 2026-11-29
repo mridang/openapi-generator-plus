@@ -224,6 +224,23 @@ class RecordingCloseConnection < Faraday::Connection
   end
 end
 
+# A DefaultApiClient that owns the Faraday connection it is given: the
+# connection is built by the client's own seam rather than supplied through
+# TransportOptions (a supplied connection belongs to the caller and is never
+# closed by the client), so closing the client closes this connection.
+class OwnedConnectionApiClient < {{moduleName}}::DefaultApiClient
+  def initialize(transport_options, connection)
+    super(transport_options)
+    @owned_connection = connection
+  end
+
+  private
+
+  def build_connection
+    @owned_connection
+  end
+end
+
 # A DefaultApiClient whose retry waits are recorded in +pauses+ instead of
 # slept, and whose backoff jitter is +jitter_sample+ when one is given.
 class SeamDefaultApiClient < {{moduleName}}::DefaultApiClient

@@ -787,7 +787,7 @@ module Petstore::Client
       asked = response && retry_after(response.headers)
       return asked if asked
 
-      backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min
+      backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min.to_f
       backoff * (1.0 - (RETRY_JITTER * jitter))
     end
 

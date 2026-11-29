@@ -49,6 +49,33 @@ module {{moduleName}}
   #     end
   #   end
   module CallHook
+    class ChainObserver
+      def initialize(observers)
+        @observers = observers
+      end
+
+      def finish(outcome)
+        @observers.each do |each|
+          each.finish(outcome)
+        rescue StandardError
+          nil
+        end
+      end
+    end
+
+    # The hook +chain+ returns: it starts each hook and wraps their observers.
+    class Chain
+      def initialize(hooks)
+        @hooks = hooks
+      end
+
+      def start(info, headers)
+        observers = @hooks.filter_map { |hook| hook.start(info, headers) }
+        ChainObserver.new(observers.reverse)
+      end
+    end
+    private_constant :ChainObserver, :Chain
+
     # A hook that starts +hooks+ in the order given and finishes their
     # observers in the reverse order. A hook that returns +nil+ from +start+
     # is skipped when finishing; an error raised by the +finish+ of one
@@ -57,31 +84,7 @@ module {{moduleName}}
     # @param hooks [Array<#start>] the hooks to run, in order
     # @return [#start] one hook that runs them all
     def self.chain(*hooks)
-      observer_class = Class.new do
-        def initialize(observers)
-          @observers = observers
-        end
-
-        def finish(outcome)
-          @observers.each do |each|
-            each.finish(outcome)
-          rescue StandardError
-            nil
-          end
-        end
-      end
-      chain_class = Class.new do
-        def initialize(hooks, observer_class)
-          @hooks = hooks
-          @observer_class = observer_class
-        end
-
-        def start(info, headers)
-          observers = @hooks.filter_map { |hook| hook.start(info, headers) }
-          @observer_class.new(observers.reverse)
-        end
-      end
-      chain_class.new(hooks, observer_class)
+      Chain.new(hooks)
     end
   end
 end

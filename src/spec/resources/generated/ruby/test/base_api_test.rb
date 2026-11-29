@@ -2359,8 +2359,7 @@ describe Petstore::Client::Api::BaseApi do
       end
     end
     connection = Faraday.new('https://api.example.com') { |f| f.adapter :test, stubs }
-    client = SeamDefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(connection).build)
-    client
+    SeamDefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(connection).build)
   end
 
   it 'bhv_retries_032 a stream body is never retried' do

@@ -2600,7 +2600,6 @@ describe 'DefaultApiClientUnit' do
     client = SeamDefaultApiClient.new(with_connection(stub_connection(stubs), options || Petstore::Client::TransportOptions.builder.build),
                                       jitter_sample: random)
     delays = client.pauses
-    outcome = nil
     outcome = begin
       client.send_request(verb, 'http://localhost/r', headers, body, retry_headers: retry_headers,
                                                                      max_retries: call_max_retries,
@@ -2664,7 +2663,6 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = SeamDefaultApiClient.new(with_connection(stub_connection(stubs)))
-    outcome = nil
     outcome = client.send_request(:QUERY, 'http://localhost/r', {}, 'q=1')
 
     _(outcome.status_code).must_equal 200
@@ -2703,7 +2701,6 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.follow_redirects(true).build))
-    outcome = nil
     outcome = client.send_request(:POST, 'http://localhost/r', {}, 'payload')
 
     _(outcome.status_code).must_equal 200
@@ -2771,7 +2768,6 @@ describe 'DefaultApiClientUnit' do
       end
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.follow_redirects(true).build))
-    outcome = nil
     outcome = begin
       client.send_request(:POST, 'https://localhost/start', {}, body)
     rescue Petstore::Client::Errors::ApiError => e
@@ -2912,7 +2908,6 @@ describe 'DefaultApiClientUnit' do
       stub.get('/landing') { [200, { 'content-type' => 'text/plain' }, 'landed'] }
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), Petstore::Client::TransportOptions.builder.follow_redirects(true).build))
-    outcome = nil
     outcome = client.send_request(:GET, 'http://localhost/start', {}, nil)
 
     _(outcome.status_code).must_equal 200
@@ -3044,7 +3039,6 @@ describe 'DefaultApiClientUnit' do
                                         waiting << true
                                         sleep
                                       })
-    caller_thread = nil
     caller_thread = Thread.new { client.send_request('GET', 'http://localhost/r', {}, nil) }
     waiting.pop
     caller_thread.kill
@@ -3390,7 +3384,7 @@ describe 'DefaultApiClientUnit' do
       end
     end
     conn = stub_connection(stubs, RecordingCloseConnection)
-    client = Petstore::Client::DefaultApiClient.new(with_connection(conn, single_attempt))
+    client = OwnedConnectionApiClient.new(single_attempt, conn)
     worker = Thread.new { client.send_request(:GET, 'http://localhost/slow', {}, nil) }
     started.pop
     client.close

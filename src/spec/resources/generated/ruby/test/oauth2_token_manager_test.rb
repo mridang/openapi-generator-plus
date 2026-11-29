@@ -949,11 +949,11 @@ module FakeClockPolls
 
   def pause(seconds)
     pauses << seconds
-    @now = monotonic_now + seconds
+    @monotonic_now = monotonic_now + seconds
   end
 
   def monotonic_now
-    @now ||= 0.0
+    @monotonic_now ||= 0.0
   end
 end
 
