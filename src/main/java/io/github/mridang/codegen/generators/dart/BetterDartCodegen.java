@@ -660,6 +660,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             "test/event_stream_test.mustache",
                             "test",
                             "event_stream_test.dart"));
+            supportingFiles.add(
+                    new SupportingFile(
+                            "test/default_api_client_web_test.mustache",
+                            "test",
+                            "default_api_client_web_test.dart"));
         }
     }
 
