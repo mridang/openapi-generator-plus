@@ -871,7 +871,18 @@ defmodule {{moduleName}}.Api.BaseApi do
   defp replayable?(%{{moduleName}}.BodySource{replayable: replayable}), do: replayable
   defp replayable?(body) when is_function(body), do: false
   defp replayable?(%_{}), do: false
+  defp replayable?(parts) when is_list(parts), do: Enum.all?(parts, &part_replayable?/1)
   defp replayable?(_body), do: true
+
+  # A multipart body is replayable when every file part in it is.
+  defp part_replayable?({:raw, value}), do: part_replayable?(value)
+  defp part_replayable?({:file, _filename, value}), do: part_replayable?(value)
+  defp part_replayable?({:file, _filename, value, _content_type}), do: part_replayable?(value)
+  defp part_replayable?({:encoded_part, value, _content_type, _headers}), do: part_replayable?(value)
+  defp part_replayable?({name, value}) when is_binary(name), do: part_replayable?(value)
+  defp part_replayable?(list) when is_list(list), do: Enum.all?(list, &part_replayable?/1)
+  defp part_replayable?(%{{moduleName}}.BodySource{replayable: replayable}), do: replayable
+  defp part_replayable?(_value), do: true
 
   defp unauthorized?({:ok, %{status_code: 401}}), do: true
   defp unauthorized?(_result), do: false
