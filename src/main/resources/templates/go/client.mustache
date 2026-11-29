@@ -95,6 +95,36 @@ func (c *{{clientClassName}}) Close() error {
 	return c.apiClient.Close()
 }
 
+// {{clientClassName}}Interface is the top-level client: one accessor per API group,
+// typed as the group's interface, plus Close. *{{clientClassName}} implements it,
+// so code that depends on it can be handed a fake.
+type {{clientClassName}}Interface interface {
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+	// {{classname}} returns the API operations for the {{classname}} group.
+	{{classname}}() {{classname}}Interface
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+	// Close releases the transport the client built.
+	Close() error
+}
+
+var _ {{clientClassName}}Interface = (*{{clientClassName}})(nil)
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+
+// {{classname}} returns the API operations for the {{classname}} group, the
+// {{baseName}} field.
+func (c *{{clientClassName}}) {{classname}}() {{classname}}Interface {
+	return c.{{baseName}}
+}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+
 // New{{clientClassName}} creates a new client with the given authenticator and transport options.
 //
 // The authenticator provides the host URL and auth headers, and is applied to

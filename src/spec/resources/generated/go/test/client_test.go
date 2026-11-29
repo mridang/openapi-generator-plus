@@ -466,6 +466,27 @@ type fakeStoreApi struct {
 	petstore.StoreApiInterface
 }
 
+func TestBhvMocking007_Client_ClientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose(t *testing.T) {
+	t.Parallel()
+	client, err := petstore.NewClientWithToken("http://127.0.0.1:1", "test-token", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var viaInterface petstore.ClientInterface = client
+	if viaInterface.PetApi() != client.Pet {
+		t.Errorf("expected PetApi() to return the Pet group")
+	}
+	if viaInterface.ProblemsApi() != client.Problems {
+		t.Errorf("expected ProblemsApi() to return the Problems group")
+	}
+	if viaInterface.StoreApi() != client.Store {
+		t.Errorf("expected StoreApi() to return the Store group")
+	}
+	if err := viaInterface.Close(); err != nil {
+		t.Errorf("expected Close to succeed, got %v", err)
+	}
+}
+
 func TestBhvMocking008_Client_ClientBuiltFromFakesClosesWithoutError(t *testing.T) {
 	t.Parallel()
 	client := &petstore.Client{
@@ -972,7 +993,10 @@ func TestBhvMisc030_Client_APastDeadlineIsATimeoutAndSendsNothing(t *testing.T) 
 	_, err = client.Pet.GetPetById(ctx, int64(1), nil)
 	var timeoutErr *apierrors.NetworkTimeoutError
 	if !errors.As(err, &timeoutErr) {
-		t.Errorf("expected a NetworkTimeoutError for a passed deadline, got %T: %v", err, err)
+		t.Fatalf("expected a NetworkTimeoutError for a passed deadline, got %T: %v", err, err)
+	}
+	if timeoutErr.Msg() != "the call timed out before it was sent" {
+		t.Errorf("unexpected message %q", timeoutErr.Msg())
 	}
 	select {
 	case <-hits:
