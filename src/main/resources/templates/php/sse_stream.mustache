@@ -1,6 +1,7 @@
 {{>api_info}}
 namespace {{invokerPackage}};
 
+use Psr\Clock\ClockInterface;
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\Errors\NetworkException;
 use {{invokerPackage}}\Errors\SerializationException;
@@ -73,6 +74,8 @@ final class SseStream implements \IteratorAggregate
         string $lastEventId,
         ?\Closure $pause,
         bool $singleUseBody,
+        private readonly ClockInterface $clock,
+        private readonly Sleeper $sleeper,
     ) {
         /* A single use body was read by the first request, so a reconnect has nothing to send. */
         $this->maxReconnects = $singleUseBody ? 0 : ($given->maxReconnects ?? ($hasBody ? 0 : 5));
@@ -81,9 +84,7 @@ final class SseStream implements \IteratorAggregate
         $this->lastEventId = $lastEventId;
         $this->current = $first;
         $this->parser = new EventStream($first, $this->maxEventBytes, $lastEventId);
-        $this->pause = $pause ?? static function (int $millis): void {
-            usleep($millis * 1000);
-        };
+        $this->pause = $pause ?? fn (int $millis) => $this->sleeper->sleep($millis / 1000.0);
     }
 
     /**
@@ -110,12 +111,28 @@ final class SseStream implements \IteratorAggregate
         string $path,
         ?\Closure $pause = null,
         bool $singleUseBody = false,
+        ?ClockInterface $clock = null,
+        ?Sleeper $sleeper = null,
     ): self {
         $given = $options ?? new StreamOptions();
         $lastEventId = $given->lastEventId ?? '';
         $first = self::connectTo($opener, $lastEventId, $method, $path);
 
-        return new self($opener, $decoder, $terminator, $given, $hasBody, $method, $path, $first, $lastEventId, $pause, $singleUseBody);
+        return new self(
+            $opener,
+            $decoder,
+            $terminator,
+            $given,
+            $hasBody,
+            $method,
+            $path,
+            $first,
+            $lastEventId,
+            $pause,
+            $singleUseBody,
+            $clock ?? new SystemClock(),
+            $sleeper ?? new SystemSleeper(),
+        );
     }
 
     /** The status of the response of the connection that is open. */
@@ -346,7 +363,7 @@ final class SseStream implements \IteratorAggregate
                 $this->consecutive,
                 $this->reconnectDelay,
                 $this->serverRetry,
-                self::retryAfterOf($cause),
+                $this->retryAfterOf($cause),
                 mt_rand() / (mt_getrandmax() + 1)
             ));
             try {
@@ -368,7 +385,7 @@ final class SseStream implements \IteratorAggregate
     }
 
     /** The wait a `Retry-After` header asks for after a 429, 502, 503 or 504, in milliseconds. */
-    private static function retryAfterOf(?ApiException $failure): ?int
+    private function retryAfterOf(?ApiException $failure): ?int
     {
         if ($failure === null || $failure instanceof NetworkException) {
             return null;
@@ -390,6 +407,6 @@ final class SseStream implements \IteratorAggregate
             return null;
         }
 
-        return min(60, max(0, $at - time())) * 1000;
+        return min(60, max(0, $at - $this->clock->now()->getTimestamp())) * 1000;
     }
 }

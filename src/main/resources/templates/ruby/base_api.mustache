@@ -417,6 +417,7 @@ module {{moduleName}}
         ::{{moduleName}}::SseStream.open(
           opener: opener, decoder: stream_decoder(item_type), terminator: terminator, options: options,
           has_body: !body.nil?, single_use_body: body.is_a?(::{{moduleName}}::BodySource) && !body.replayable?,
+          clock: ::{{moduleName}}.clock_of(@api_client),
           method: method.to_s.upcase, path: request_path_of(path)
         )
       end
