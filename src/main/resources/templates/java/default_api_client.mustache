@@ -2532,44 +2532,62 @@ public final class DefaultApiClient implements ApiClient {
                                     closeStream(previous);
                                 }
                                 opened.clear();
-                                return new java.io.SequenceInputStream(
-                                        new PartStreams(segments, opened));
+                                return new PartStreams(segments, opened);
                             }
                         });
         return known ? HttpRequest.BodyPublishers.fromPublisher(publisher, total) : publisher;
     }
 
-    /** The segments of a multipart body as streams, one after another; a source opens when reached. */
-    private static final class PartStreams implements java.util.Enumeration<InputStream> {
+    /** The segments of a multipart body read one after another; a source opens when reached. */
+    private static final class PartStreams extends InputStream {
         private final List<Object> segments;
         private final List<InputStream> opened;
         private int next;
+        private @Nullable InputStream current;
 
         PartStreams(List<Object> segments, List<InputStream> opened) {
             this.segments = segments;
             this.opened = opened;
         }
 
-        @Override
-        public boolean hasMoreElements() {
-            return next < segments.size();
+        /** The stream of the segment being read, opening the next one when needed. */
+        private @Nullable InputStream current() throws IOException {
+            if (current == null && next < segments.size()) {
+                Object segment = segments.get(next++);
+                if (segment instanceof byte[] bytes) {
+                    current = new java.io.ByteArrayInputStream(bytes);
+                } else {
+                    InputStream stream = ((BodySource) segment).open();
+                    /* closing what a single use body hands out does nothing, because the stream
+                     * is the caller's */
+                    opened.add(stream);
+                    current = stream;
+                }
+            }
+            return current;
         }
 
         @Override
-        public InputStream nextElement() {
-            Object segment = segments.get(next++);
-            if (segment instanceof byte[] bytes) {
-                return new java.io.ByteArrayInputStream(bytes);
+        public int read() throws IOException {
+            byte[] one = new byte[1];
+            int count = read(one, 0, 1);
+            return count < 0 ? -1 : one[0] & 0xFF;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int length) throws IOException {
+            if (length == 0) {
+                return 0;
             }
-            try {
-                InputStream stream = ((BodySource) segment).open();
-                /* closing what a single use body hands out does nothing, because the stream
-                 * is the caller's */
-                opened.add(stream);
-                return stream;
-            } catch (IOException e) {
-                throw new java.io.UncheckedIOException(e);
+            InputStream stream;
+            while ((stream = current()) != null) {
+                int count = stream.read(buffer, offset, length);
+                if (count >= 0) {
+                    return count;
+                }
+                current = null;
             }
+            return -1;
         }
     }
 

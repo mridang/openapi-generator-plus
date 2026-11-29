@@ -1097,10 +1097,14 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                         /* A multipart body is built again for every hop from its parts, so each
                            file part reopens its source and every hop carries the same bytes. */
                         next.Content = BuildMultipartContent(formParts, _serializer, multipartBoundary);
-                        if (contentType != null && next.Content.Headers.ContentType != null)
+                        if (
+                            contentType != null
+                            && next.Content.Headers.ContentType != null
+                            && System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType).MediaType
+                                is string hopType
+                        )
                         {
-                            next.Content.Headers.ContentType.MediaType =
-                                System.Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType).MediaType;
+                            next.Content.Headers.ContentType.MediaType = hopType;
                         }
                     }
                     else if (nextBody != null)
