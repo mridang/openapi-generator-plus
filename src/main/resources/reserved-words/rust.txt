@@ -54,5 +54,6 @@ unsized
 virtual
 yield
 # Weak keywords (special meaning in certain contexts)
+gen
 macro_rules
 union

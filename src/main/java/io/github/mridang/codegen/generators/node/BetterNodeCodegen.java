@@ -189,6 +189,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                                 // must not treat them as model classes.
                                 "Temporal.PlainTime", "Temporal.Duration"));
 
+        /*
+         * Reserved words are the ECMAScript reserved words and strict-mode restricted identifiers
+         * (https://tc39.es/ecma262/#sec-keywords-and-reserved-words, https://tc39.es/ecma262/#sec-identifiers-static-semantics-early-errors)
+         * plus the TypeScript predefined type names and contextual keywords that cannot name a generated
+         * type (https://www.typescriptlang.org/docs/handbook/2/everyday-types.html). The contextual words
+         * stay listed because a generated type or module binding with that name fails to compile.
+         */
         reservedWords = loadReservedWords("/reserved-words/node.txt");
 
         additionalProperties.put(CodegenConstants.MODEL_PROPERTY_NAMING, "original");

@@ -193,6 +193,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                 "time.Duration",
                                 "decimal.Decimal"));
 
+        /*
+         * Reserved words are the Go keywords (https://go.dev/ref/spec#Keywords) and the predeclared
+         * identifiers (https://go.dev/ref/spec#Predeclared_identifiers) in {@code reserved-words/go.txt}.
+         */
         reservedWords = loadReservedWords("/reserved-words/go.txt");
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,

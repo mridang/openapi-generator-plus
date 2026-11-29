@@ -172,6 +172,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         instantiationTypes.put("map", "\\Ds\\Map");
         instantiationTypes.put("list", "\\Ds\\Vector");
 
+        /*
+         * Reserved words are the PHP reserved keywords (https://www.php.net/manual/en/reserved.keywords.php)
+         * as {@code token_get_all()} returns them, in {@code reserved-words/php.txt}.
+         */
         reservedWords = loadReservedWords("/reserved-words/php.txt");
 
         cliOptions.add(CliOption.newString(CodegenConstants.INVOKER_PACKAGE,

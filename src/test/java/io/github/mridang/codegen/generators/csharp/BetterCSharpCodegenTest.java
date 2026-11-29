@@ -209,4 +209,18 @@ class BetterCSharpCodegenTest {
     assertThat(entries.get(1)).containsEntry("isBasic", true);
     assertThat(entries.get(2)).containsEntry("isOAuth", true).containsEntry("namespaceSuffix", "OAuth");
   }
+
+  /** Exposes the protected reserved-word lookup of BetterCSharpCodegen to this test. */
+  private static final class ReservedWordProbe extends BetterCSharpCodegen {
+    boolean isReserved(String word) {
+      return isReservedWord(word);
+    }
+  }
+
+  @Test
+  void treatsContextualRecordAsAnIdentifierAndKeepsReservedKeywords() {
+    final ReservedWordProbe codegen = new ReservedWordProbe();
+    assertThat(codegen.isReserved("record")).isFalse();
+    assertThat(codegen.isReserved("volatile")).isTrue();
+  }
 }

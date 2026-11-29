@@ -521,4 +521,16 @@ class BetterNodeCodegenTest {
         assertEquals("Array<number>", op.returnType);
         assertEquals(null, array.items.vendorExtensions.get("isDecimalLeaf"));
     }
+
+    /** Exposes the protected reserved-word lookup of BetterNodeCodegen to this test. */
+    private static final class ReservedWordProbe extends BetterNodeCodegen {
+      boolean isReserved(String word) {
+        return isReservedWord(word);
+      }
+    }
+
+    @Test
+    void reservesEvalAsAStrictModeRestrictedIdentifier() {
+        assertTrue(new ReservedWordProbe().isReserved("eval"));
+    }
 }

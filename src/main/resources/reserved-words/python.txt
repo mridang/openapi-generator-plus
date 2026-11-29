@@ -1,6 +1,5 @@
 # Python reserved words and keywords
 # Source: keyword.kwlist (Python 3)
-# Note: exec and print are included for Python 2 compatibility
 # Note: true, false, none are lowercased versions of True, False, None
 and
 as
@@ -15,7 +14,6 @@ del
 elif
 else
 except
-exec
 false
 finally
 for
@@ -31,7 +29,6 @@ nonlocal
 not
 or
 pass
-print
 raise
 return
 true

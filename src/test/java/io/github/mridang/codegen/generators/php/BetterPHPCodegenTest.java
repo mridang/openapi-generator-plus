@@ -344,4 +344,16 @@ class BetterPHPCodegenTest {
         defaulted.defaultValue = "3";
         assertEquals(false, BetterPHPCodegen.isPhpNullable(defaulted));
     }
+
+    /** Exposes the protected reserved-word lookup of BetterPHPCodegen to this test. */
+    private static final class ReservedWordProbe extends BetterPHPCodegen {
+      boolean isReserved(String word) {
+        return isReservedWord(word);
+      }
+    }
+
+    @Test
+    void reservesHaltCompilerKeyword() {
+        assertTrue(new ReservedWordProbe().isReserved("__halt_compiler"));
+    }
 }

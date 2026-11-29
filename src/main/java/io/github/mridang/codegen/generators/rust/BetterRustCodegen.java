@@ -192,6 +192,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                                 "uuid::Uuid",
                                 "rust_decimal::Decimal"));
 
+        /*
+         * Reserved words are the Rust strict, reserved and 2024-edition keywords from the language reference
+         * (https://doc.rust-lang.org/reference/keywords.html) in {@code reserved-words/rust.txt}, with the weak
+         * keywords ({@code macro_rules}, {@code union}) kept so field names never shadow them.
+         */
         reservedWords = loadReservedWords("/reserved-words/rust.txt");
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,

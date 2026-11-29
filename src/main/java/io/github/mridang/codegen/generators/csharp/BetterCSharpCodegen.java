@@ -137,6 +137,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         instantiationTypes.put("set", "HashSet");
         instantiationTypes.put("map", "Dictionary");
 
+        /*
+         * Reserved words are the C# reserved keywords from the language keyword reference
+         * (https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/) plus the
+         * compiler's {@code __arglist} family. Contextual keywords such as {@code record} are legal
+         * identifiers and are not listed in {@code reserved-words/csharp.txt}.
+         */
         reservedWords = loadReservedWords("/reserved-words/csharp.txt");
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
