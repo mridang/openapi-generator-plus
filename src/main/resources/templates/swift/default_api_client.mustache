@@ -312,6 +312,21 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
         timeout: Int? = nil, maxRetries callRetries: Int? = nil, sendDefaultHeaders: Bool = true
     ) async throws -> ApiHttpResponse {
+        return try await cancellable {
+            try await self.sendCancellable(
+                method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
+                refreshHeaders: refreshHeaders, timeout: timeout, maxRetries: callRetries,
+                sendDefaultHeaders: sendDefaultHeaders)
+        }
+    }
+
+    /// The body of ``sendRequest(method:url:headers:body:noRedirect:refreshHeaders:timeout:maxRetries:sendDefaultHeaders:)``,
+    /// run under the client-level cancellation.
+    private func sendCancellable(
+        method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
+        refreshHeaders: (@Sendable () async throws -> [String: String])?,
+        timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool
+    ) async throws -> ApiHttpResponse {
         /* A line break in a header value would start a header line of its own. */
         for (name, value) in headers where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
             throw ConfigurationError.invalidArgument(
@@ -401,6 +416,22 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /// (unless the caller set one), so a compressed body is decoded as it
     /// arrives; the JSON Lines calls use it.
     func openStreaming(
+        method: String, url: String, headers: [String: String], body: Any?,
+        timeout: Int?, maxRetries callRetries: Int?, idleTimeout: Int?,
+        refreshHeaders: (@Sendable () async throws -> [String: String])?,
+        acceptCompression: Bool
+    ) async throws -> ApiStreamResponse {
+        return try await cancellable {
+            try await self.openCancellable(
+                method: method, url: url, headers: headers, body: body, timeout: timeout,
+                maxRetries: callRetries, idleTimeout: idleTimeout, refreshHeaders: refreshHeaders,
+                acceptCompression: acceptCompression)
+        }
+    }
+
+    /// The body of ``openStreaming(method:url:headers:body:timeout:maxRetries:idleTimeout:refreshHeaders:acceptCompression:)``,
+    /// run under the client-level cancellation.
+    private func openCancellable(
         method: String, url: String, headers: [String: String], body: Any?,
         timeout: Int?, maxRetries callRetries: Int?, idleTimeout: Int?,
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
@@ -501,8 +532,15 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         }
         let registry = openStreams
         let invalidated = built
+        /* The client-level token covers the stream for its whole life: cancelling
+           it while the body is open aborts the connection, and the next read
+           throws CancellationError. */
+        let detach = transportOptions.cancellationToken?.onCancel { [weak transfer] in
+            transfer?.abort(CancellationError())
+        }
         transfer.onEnd { [unowned transfer] in
             registry.remove(transfer)
+            detach?()
             invalidated?.finishTasksAndInvalidate()
         }
 
@@ -563,6 +601,38 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         return ApiStreamResponse(
             statusCode: http.statusCode, headers: responseHeaders, body: transfer.takeStream(),
             close: { transfer.abort(nil) }, control: transfer)
+    }
+
+    /// Runs `operation` under the client-level cancellation, merged with the
+    /// cancellation of the calling task: either one cancels it.
+    ///
+    /// Without a ``TransportOptions/cancellationToken`` the operation runs as it
+    /// is. With one, a token cancelled already throws `CancellationError` before
+    /// anything is sent; otherwise the operation runs in a child task (which
+    /// inherits the caller's task-local values) that the token and the caller's
+    /// own cancellation both cancel, and a failure once the token is cancelled
+    /// is raised as `CancellationError`, never as the timeout error.
+    private func cancellable<R: Sendable>(
+        _ operation: @escaping @Sendable () async throws -> R
+    ) async throws -> R {
+        guard let token = transportOptions.cancellationToken else {
+            return try await operation()
+        }
+        if token.isCancelled || Task.isCancelled {
+            throw CancellationError()
+        }
+        let work = Task { try await operation() }
+        let detach = token.onCancel { work.cancel() }
+        defer { detach() }
+        do {
+            return try await withTaskCancellationHandler {
+                try await work.value
+            } onCancel: {
+                work.cancel()
+            }
+        } catch let error where token.isCancelled && !(error is CancellationError) {
+            throw CancellationError()
+        }
     }
 
     /// Runs `send` and sends it again after a retryable failure, within the one

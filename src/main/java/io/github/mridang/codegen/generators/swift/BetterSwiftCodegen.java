@@ -897,6 +897,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("api_result.mustache", srcDir, "ApiResult.swift"),
             new SupportingFileSpec("api_stream_response.mustache", srcDir, "ApiStreamResponse.swift"),
             new SupportingFileSpec("body_source.mustache", srcDir, "BodySource.swift"),
+            new SupportingFileSpec("cancellation_token.mustache", srcDir, "CancellationToken.swift"),
             new SupportingFileSpec("paginator.mustache", srcDir, "Paginator.swift"),
             new SupportingFileSpec("page.mustache", srcDir, "Page.swift"),
             new SupportingFileSpec("link_header.mustache", srcDir, "LinkHeader.swift"),

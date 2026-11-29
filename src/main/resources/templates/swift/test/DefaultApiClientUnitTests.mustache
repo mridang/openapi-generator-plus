@@ -1288,6 +1288,30 @@ import FoundationNetworking
         #expect(!(bodyFailure is NetworkTimeoutError))
     }
 
+    /* Cancelling the client-level token while a streamed body is open aborts the next read with CancellationError, never a timeout. */
+    @Test func testBhvStreaming800CancellingTheClientTokenWhileABodyIsOpenAbortsTheNextReadWithTheCancellation() async throws {
+        let server = try RawServer { connection, _, _ in
+            connection.head(200, "Transfer-Encoding: chunked")
+            connection.chunk("ab")
+            connection.awaitClientClose()
+        }
+        defer { server.stop() }
+        let token = CancellationToken()
+        let client = try DefaultApiClient(
+            transportOptions: try TransportOptionsBuilder().cancellationToken(token).idleTimeout(30000).build())
+        let stream = ByteStream(response: try await open(server, client: client))
+        var iterator = stream.makeAsyncIterator()
+        #expect(text(try await take(2, from: &iterator)) == "ab")
+        let cancelledAt = Date()
+        token.cancel()
+        let error = await #expect(throws: CancellationError.self) {
+            _ = try await iterator.next()
+        }
+        #expect(!(error is NetworkTimeoutError))
+        #expect(Date().timeIntervalSince(cancelledAt) < 5, "the read ended by the token and not by a timeout")
+        #expect(await server.waitForClientGone(), "the connection was aborted")
+    }
+
     /* The string form of a stream and of its response shows the status and the bytes delivered, never credentials, the query or the data. */
     @Test func testBhvStreaming022TheStringFormOfAStreamHidesCredentialsTheQueryAndTheData() async throws {
         let server = try RawServer { connection, _, _ in

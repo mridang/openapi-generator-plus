@@ -137,9 +137,14 @@ dropped from the supported set in a major release.
 
 ## Cancellation
 
-The SDK has no cancellation API of its own: cancel the Swift `Task` that made
-the call and the in-flight `URLSession` task is cancelled with it, the call
-throwing `CancellationError`. To bound how long a call can take, set the
+Cancel the Swift `Task` that made the call and the in-flight `URLSession` task
+is cancelled with it, the call throwing `CancellationError`. A
+`CancellationToken` set with `TransportOptions.builder().cancellationToken(token)`
+does the same for every call of the client: `token.cancel()` cancels the calls
+in flight, an open streamed body included, and refuses the later ones before
+anything is sent, with the same `CancellationError`. The standard library's
+`CancellationError` carries no message, so the SDK cannot attach the text
+"The call was cancelled" the other SDKs use. To bound how long a call can take, set the
 request timeout on `TransportOptions`; a call that exceeds it fails with
 `NetworkTimeoutError`. A call that is waiting for an OAuth2 token another call
 is already fetching stops waiting at once; the fetch finishes for the others.

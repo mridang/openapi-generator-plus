@@ -497,6 +497,82 @@ import Testing
         #expect(result.data != nil, "Data should not be nil for vendor JSON MIME type application/problem+json")
     }
 
+    // MARK: - An authenticator that makes a request
+
+    /// A value the caller sets in its own task, for the authenticator to read.
+    private enum CallerContext {
+        @TaskLocal static var value: String?
+    }
+
+    /// An authenticator that fetches its credential with a request of its own,
+    /// recording the caller's task-local value it saw.
+    private final class FetchingAuth: BaseAuthenticator, @unchecked Sendable {
+        private let lock = NSLock()
+        private var seenValue: String?
+        private let client: DefaultApiClient
+        private let tokenURL: String
+
+        init(client: DefaultApiClient, tokenURL: String) {
+            self.client = client
+            self.tokenURL = tokenURL
+            super.init()
+        }
+
+        var seen: String? { lock.withLock { seenValue } }
+
+        override func host() -> String { return "" }
+        override func authHeaders() async throws -> [String: String] {
+            let value = CallerContext.value
+            lock.withLock { seenValue = value }
+            let response = try await client.sendRequest(
+                method: "POST", url: tokenURL, headers: [:], body: nil, noRedirect: true)
+            return ["X-From-Auth": response.body]
+        }
+        override func queryParams() -> [String: String] { return [:] }
+        override func cookieParams() -> [String: String] { return [:] }
+    }
+
+    @Test func testBhvMisc061AnAuthenticatorMakingARequestGetsTheCallerCancellationAndContextAndItsHeadersAreSent() async throws {
+        let api = try LoopbackServer { _, _ in .ok("{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}") }
+        defer { api.stop() }
+        let tokenServer = try LoopbackServer { _, _ in
+            LoopbackResponse(status: 200, headers: ["Content-Type": "text/plain"], body: Data("auth-value".utf8))
+        }
+        defer { tokenServer.stop() }
+        let client = try DefaultApiClient(transportOptions: nil)
+        let config = ConfigurationBuilder().baseURL(api.origin).build()
+        let auth = FetchingAuth(client: client, tokenURL: tokenServer.origin + "/token")
+        _ = try await CallerContext.$value.withValue("caller-context") {
+            try await PetApi(apiClient: client, config: config, authenticator: auth).getPetById(petId: 1)
+        }
+        #expect(auth.seen == "caller-context")
+        #expect(tokenServer.requests.count == 1)
+        #expect(api.requests.first?.header("X-From-Auth") == "auth-value")
+
+        let silent = try RawServer { connection, _, _ in connection.awaitClientClose() }
+        defer { silent.stop() }
+        let stalled = FetchingAuth(client: client, tokenURL: silent.url("/token"))
+        let call = Task {
+            try await CallerContext.$value.withValue("cancelled-caller") {
+                try await PetApi(apiClient: client, config: config, authenticator: stalled).getPetById(petId: 1)
+            }
+        }
+        for _ in 0..<500 where silent.hits == 0 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(silent.hits == 1, "the authenticator's request reached its server")
+        #expect(stalled.seen == "cancelled-caller")
+        call.cancel()
+        guard case .failure(let failure) = await call.result else {
+            Issue.record("a cancelled call returned a result")
+            return
+        }
+        #expect(failure is CancellationError)
+        #expect(!(failure is NetworkTimeoutError))
+        #expect(await silent.waitForClientGone(), "the caller's cancellation stopped the authenticator's request")
+        #expect(api.requests.count == 1, "the cancelled call sent nothing to the API")
+    }
+
     // MARK: - Auth header injection
 
     @Test func testBhvAuthintegration010AuthHeadersAreForwardedOnTheRequest() async throws {
