@@ -2142,8 +2142,8 @@ describe('ObjectSerializer', () => {
       const scans = (passport as PetPassport).scans as unknown as Uint8Array[];
       expect(scans).toHaveLength(2);
       expect(scans[0] instanceof Uint8Array).toBe(true);
-      expect(scans[0]!.toString('utf-8')).toBe('alpha');
-      expect(scans[1]!.toString('utf-8')).toBe('beta');
+      expect(new TextDecoder().decode(scans[0]!)).toBe('alpha');
+      expect(new TextDecoder().decode(scans[1]!)).toBe('beta');
     });
 
     test('bhv serializationobject 079 byte scalar and array fields round trip through base64', () => {

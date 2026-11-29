@@ -130,7 +130,7 @@ describe('PetApi', () => {
     const result = await api.getPetAvatarThumbnail(1);
 
     expect(result instanceof Uint8Array).toBe(true);
-    expect(result.toString('utf8')).toBe('test-image');
+    expect(new TextDecoder().decode(result)).toBe('test-image');
   });
 
   test('bhv operations 074 setting a pet avatar thumbnail uploads the thumbnail bytes', async () => {
@@ -588,8 +588,8 @@ describe('PetApi', () => {
     try {
       const result = await mockApi.getPetAvatarThumbnail(1);
       expect(result instanceof Uint8Array).toBe(true);
-      expect(result).toEqual(Buffer.from('test-image'));
-      expect(result.toString('utf8')).toBe('test-image');
+      expect(result).toEqual(new TextEncoder().encode('test-image'));
+      expect(new TextDecoder().decode(result)).toBe('test-image');
     } finally {
       close();
     }
