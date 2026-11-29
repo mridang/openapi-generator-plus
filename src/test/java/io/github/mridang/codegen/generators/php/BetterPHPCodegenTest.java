@@ -1,10 +1,15 @@
 package io.github.mridang.codegen.generators.php;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.ProbeGenerator;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -355,5 +360,39 @@ class BetterPHPCodegenTest {
     @Test
     void reservesHaltCompilerKeyword() {
         assertTrue(new ReservedWordProbe().isReserved("__halt_compiler"));
+    }
+
+    /*
+     * A model return type is passed to the deserializer as a class constant, not a
+     * quoted class name: Rector rewrites the string form, and its parallel run can
+     * skip a large file, so the generated code must already be in the final form.
+     */
+    @Test
+    void aModelReturnTypeIsPassedAsAClassConstant() throws IOException {
+        final Path work = Path.of("target", "probe-php-return-class").toAbsolutePath();
+        Files.createDirectories(work);
+        final Path spec = work.resolve("openapi.yaml");
+        Files.writeString(
+            spec,
+            "openapi: 3.0.3\n"
+                + "info:\n  title: Probe\n  version: '1'\n"
+                + "paths:\n  /thing:\n    get:\n      operationId: getThing\n"
+                + "      responses:\n        '200':\n          description: ok\n"
+                + "          content:\n            application/json:\n"
+                + "              schema:\n                $ref: '#/components/schemas/Thing'\n"
+                + "components:\n  schemas:\n    Thing:\n      type: object\n"
+                + "      properties:\n        name:\n          type: string\n");
+        final Path out = work.resolve("php-plus");
+        ProbeGenerator.generate(
+            "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
+        final String api;
+        try (var files = Files.walk(out)) {
+            final Path file = files
+                .filter(f -> f.getFileName().toString().equals("DefaultApi.php"))
+                .findFirst().orElseThrow();
+            api = Files.readString(file);
+        }
+        assertTrue(api.contains("\\Models\\Thing::class,"), "model return type as ::class");
+        assertFalse(api.contains("Models\\Thing',"), "no quoted model class name");
     }
 }

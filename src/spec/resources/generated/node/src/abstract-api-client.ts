@@ -595,10 +595,7 @@ export abstract class AbstractApiClient implements ApiClient {
       if (!retryable || multipart || spent || attemptNumber >= maxRetries) {
         return finish();
       }
-      const delay = AbstractApiClient.retryDelayMs(
-        attemptNumber,
-        response?.headers,
-      );
+      const delay = this.retryDelayMs(attemptNumber, response?.headers);
       if (timeout != null && delay >= timeout - (performance.now() - started)) {
         return finish();
       }
@@ -612,7 +609,13 @@ export abstract class AbstractApiClient implements ApiClient {
           { requestMethod: method },
         );
       }
-      await AbstractApiClient.sleep(delay, [deadline, callerSignal]);
+      const live = [deadline, callerSignal].filter(
+        (signal): signal is AbortSignal => signal != null,
+      );
+      await this.pause(
+        delay,
+        live.length > 0 ? AbortSignal.any(live) : undefined,
+      );
       if (callerSignal?.aborted) {
         throw callerSignal.reason;
       }
@@ -1029,7 +1032,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param headers the lower-cased headers of the response that failed, if any
    * @returns the delay in milliseconds
    */
-  private static retryDelayMs(
+  private retryDelayMs(
     attempt: number,
     headers: Readonly<Record<string, string>> | undefined,
   ): number {
@@ -1037,7 +1040,7 @@ export abstract class AbstractApiClient implements ApiClient {
     if (asked !== null) {
       return asked;
     }
-    return Math.min(500 * 2 ** attempt, 8000) * (1 - 0.25 * Math.random());
+    return Math.min(500 * 2 ** attempt, 8000) * (1 - 0.25 * this.jitter());
   }
 
   /**
@@ -1060,20 +1063,15 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
-   * Wait for `ms` milliseconds, or less when one of the signals fires.
+   * Waits between two attempts. A seam so tests can run without sleeping. The
+   * wait ends early when the signal fires meanwhile.
    *
-   * @param ms how long to wait
-   * @param signals cancellation signals to stop waiting on; absent ones are skipped
+   * @param ms how long to wait in milliseconds
+   * @param signal ends the wait early when it fires; absent for none
+   * @returns a promise that settles when the wait is over
    */
-  private static sleep(
-    ms: number,
-    signals: ReadonlyArray<AbortSignal | undefined>,
-  ): Promise<void> {
+  protected pause(ms: number, signal?: AbortSignal): Promise<void> {
     return new Promise<void>((resolve) => {
-      const live = signals.filter(
-        (signal): signal is AbortSignal => signal != null,
-      );
-      const signal = live.length > 0 ? AbortSignal.any(live) : undefined;
       if (signal?.aborted) {
         resolve();
         return;
@@ -1088,6 +1086,15 @@ export abstract class AbstractApiClient implements ApiClient {
       }, ms);
       signal?.addEventListener("abort", onAbort, { once: true });
     });
+  }
+
+  /**
+   * A random number in [0, 1) used to jitter the backoff. A seam for tests.
+   *
+   * @returns the jitter sample
+   */
+  protected jitter(): number {
+    return Math.random();
   }
 
   /**
