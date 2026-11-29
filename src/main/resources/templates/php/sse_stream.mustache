@@ -76,6 +76,7 @@ final class SseStream implements \IteratorAggregate
         bool $singleUseBody,
         private readonly ClockInterface $clock,
         private readonly Sleeper $sleeper,
+        private readonly bool $jitter,
     ) {
         /* A single use body was read by the first request, so a reconnect has nothing to send. */
         $this->maxReconnects = $singleUseBody ? 0 : ($given->maxReconnects ?? ($hasBody ? 0 : 5));
@@ -96,6 +97,7 @@ final class SseStream implements \IteratorAggregate
      * @param \Closure(int): void|null     $pause      waits for the given milliseconds; a seam for tests
      * @param bool                         $singleUseBody whether the request body can be read only once, so
      *                                                    the stream is never reconnected
+     * @param bool                         $jitter     whether the reconnect wait has up to 25% of jitter taken off
      *
      * @return SseStream<mixed>
      *
@@ -113,6 +115,7 @@ final class SseStream implements \IteratorAggregate
         bool $singleUseBody = false,
         ?ClockInterface $clock = null,
         ?Sleeper $sleeper = null,
+        bool $jitter = true,
     ): self {
         $given = $options ?? new StreamOptions();
         $lastEventId = $given->lastEventId ?? '';
@@ -132,6 +135,7 @@ final class SseStream implements \IteratorAggregate
             $singleUseBody,
             $clock ?? new SystemClock(),
             $sleeper ?? new SystemSleeper(),
+            $jitter,
         );
     }
 
@@ -364,7 +368,7 @@ final class SseStream implements \IteratorAggregate
                 $this->reconnectDelay,
                 $this->serverRetry,
                 $this->retryAfterOf($cause),
-                mt_rand() / (mt_getrandmax() + 1)
+                $this->jitter ? mt_rand() / (mt_getrandmax() + 1) : 0.0
             ));
             try {
                 $next = self::connectTo($this->opener, $this->lastEventId, $this->method, $this->path);

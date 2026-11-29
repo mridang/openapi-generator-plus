@@ -26,12 +26,14 @@ import (
 	"petstore/pkg/auth"
 	"petstore/pkg/auth/oauth"
 	apierrors "petstore/pkg/errors"
+	"petstore/pkg/internal/clock"
 )
 
 // fakeTokenClient implements auth.ApiClient for token manager tests.
 type fakeTokenClient struct {
 	responses      []fakeResponse
 	index          int32
+	clock          clock.Clock
 	LastBody       string
 	LastURL        string
 	LastNoRedirect bool
@@ -76,6 +78,27 @@ func (c *fakeTokenClient) SendRequestWithOptions(method, url string, headers map
 
 func newFakeTokenClient(responses ...fakeResponse) *fakeTokenClient {
 	return &fakeTokenClient{responses: responses}
+}
+
+// Clock hands the token manager the test's clock, which it reads time from.
+func (c *fakeTokenClient) Clock() clock.Clock {
+	if c.clock == nil {
+		return clock.System{}
+	}
+	return c.clock
+}
+
+// injectedClock is a hand-written clock that the test moves by hand; Sleep only
+// advances it, so nothing waits in real time.
+type injectedClock struct {
+	now time.Time
+}
+
+func (c *injectedClock) Now() time.Time                  { return c.now }
+func (c *injectedClock) Since(t time.Time) time.Duration { return c.now.Sub(t) }
+func (c *injectedClock) Sleep(_ context.Context, d time.Duration) error {
+	c.now = c.now.Add(d)
+	return nil
 }
 
 // F1075: a token request is a form POST that asks for JSON, whatever the
@@ -258,6 +281,44 @@ func TestBhvAuthoauthtwotokenmgr025_OAuth2TokenManager_ReturnsCachedTokenWhenNot
 	// Only one HTTP call should have been made (index should be 1)
 	if atomic.LoadInt32(&client.index) != 1 {
 		t.Errorf("expected 1 HTTP call, got %d", atomic.LoadInt32(&client.index))
+	}
+}
+
+func TestBhvAuthoauthtwotokenmgr800_OAuth2TokenManager_AnInjectedClockDecidesWhenACachedTokenExpires(t *testing.T) {
+	t.Parallel()
+	clk := &injectedClock{now: time.Unix(1_700_000_000, 0)}
+	client := newFakeTokenClient(
+		fakeResponse{body: `{"access_token":"token-1","expires_in":60}`, statusCode: 200},
+		fakeResponse{body: `{"access_token":"token-2","expires_in":60}`, statusCode: 200},
+	)
+	client.clock = clk
+
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	params := map[string]string{"grant_type": "client_credentials"}
+	const tokenURL = "https://auth.example.com/token"
+
+	if _, err := manager.GetAccessToken(tokenURL, params); err != nil {
+		t.Fatalf("unexpected error on first call: %v", err)
+	}
+	if got := atomic.LoadInt32(&client.index); got != 1 {
+		t.Fatalf("expected 1 token request, got %d", got)
+	}
+
+	clk.now = clk.now.Add(29 * time.Second)
+	if token, err := manager.GetAccessToken(tokenURL, params); err != nil || token != "token-1" {
+		t.Fatalf("expected the cached token-1 at 29 s, got %q, %v", token, err)
+	}
+	if got := atomic.LoadInt32(&client.index); got != 1 {
+		t.Fatalf("expected still 1 token request at 29 s, got %d", got)
+	}
+
+	clk.now = clk.now.Add(2 * time.Second)
+	if token, err := manager.GetAccessToken(tokenURL, params); err != nil || token != "token-2" {
+		t.Fatalf("expected a fresh token-2 at 31 s, got %q, %v", token, err)
+	}
+	if got := atomic.LoadInt32(&client.index); got != 2 {
+		t.Fatalf("expected 2 token requests at 31 s, got %d", got)
 	}
 }
 

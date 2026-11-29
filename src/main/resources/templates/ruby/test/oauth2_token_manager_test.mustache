@@ -495,13 +495,15 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
     manager.api_client = client
 
     params = { 'grant_type' => 'client_credentials' }
-    first = manager.get_access_token('https://auth.example.com/token', params)
-    clock.advance(29)
-    reused = manager.get_access_token('https://auth.example.com/token', params)
-    clock.advance(2)
-    refetched = manager.get_access_token('https://auth.example.com/token', params)
+    _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'first'
+    _(client.call_count).must_equal 1
 
-    _([first, reused, refetched]).must_equal %w[first first second]
+    clock.advance(29)
+    _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'first'
+    _(client.call_count).must_equal 1
+
+    clock.advance(2)
+    _(manager.get_access_token('https://auth.example.com/token', params)).must_equal 'second'
     _(client.call_count).must_equal 2
   end
 

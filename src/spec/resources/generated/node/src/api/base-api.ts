@@ -30,6 +30,7 @@ import { AbstractApiClient } from "../abstract-api-client.js";
 import type { ApiStreamResponse } from "../api-stream-response.js";
 import { BodySource } from "../body-source.js";
 import { ByteStream } from "../byte-stream.js";
+import { systemClock, type Clock } from "../clock.js";
 import { JsonLinesStream } from "../json-lines-stream.js";
 import { SseStream } from "../sse-stream.js";
 import type { StreamOptions } from "../stream-options.js";
@@ -109,6 +110,15 @@ export abstract class BaseApi {
     return this.apiClient instanceof AbstractApiClient
       ? this.apiClient.cancellationToken
       : undefined;
+  }
+
+  /**
+   * The clock of the client's transport: the system clock unless the transport carries another.
+   *
+   * @returns the clock for deadlines, stream reconnects and Retry-After dates
+   */
+  private clockOf(): Clock {
+    return this.apiClient.clock ?? systemClock;
   }
 
   /**
@@ -505,6 +515,10 @@ export abstract class BaseApi {
       method,
       BaseApi.pathOf(path),
       signal,
+      this.clockOf(),
+      this.apiClient instanceof AbstractApiClient
+        ? this.apiClient.jitter
+        : true,
     );
   }
 
@@ -543,7 +557,7 @@ export abstract class BaseApi {
     ) {
       ConstraintValidator.validate(body, bodyType);
     }
-    const callStart = Date.now();
+    const callStart = this.clockOf().monotonic();
     const callTimeout = requestOptions?.timeout;
     const callMaxRetries = requestOptions?.maxRetries;
     /* Only a stream call carries an idle timeout, in its StreamOptions. */
@@ -712,7 +726,7 @@ export abstract class BaseApi {
      * request never reaches the transport (misc030). */
     if (
       typeof callTimeout === "number" &&
-      Date.now() - callStart >= callTimeout
+      this.clockOf().monotonic() - callStart >= callTimeout
     ) {
       throw new NetworkTimeoutError("The call timed out before it was sent", {
         requestMethod: method.toUpperCase(),

@@ -193,7 +193,7 @@ defmodule PetstoreClient.DefaultApiClient do
       are not added to this call. Used for the identity provider's token
       endpoint and OpenID Connect discovery, so an `Authorization` or API-key
       default header meant for the API never reaches another host.
-    * `:deadline` -- a `System.monotonic_time(:millisecond)` instant by which the
+    * `:deadline` -- a `monotonic_ms/0` instant of the client clock by which the
       whole call, redirects included, must be over. Without it the call has
       `TransportOptions.timeout` from now. Used by the retry loop in
       `Api.BaseApi`, so the attempts of one operation share a single budget.
@@ -244,7 +244,7 @@ defmodule PetstoreClient.DefaultApiClient do
     # `no_redirect: true` to refuse to follow any 3xx for this single
     # request, regardless of the transport-level follow_redirects setting.
     no_redirect = Keyword.get(request_opts, :no_redirect, false)
-    ensure_not_past_deadline!(Keyword.get(request_opts, :deadline))
+    ensure_not_past_deadline!(client, Keyword.get(request_opts, :deadline))
 
     response =
       with_transport_errors(fn ->
@@ -351,7 +351,7 @@ defmodule PetstoreClient.DefaultApiClient do
     no_redirect = Keyword.get(request_opts, :no_redirect, false)
     idle_timeout = Keyword.get(request_opts, :idle_timeout, opts.idle_timeout)
     idle_timeout = if idle_timeout == 0, do: nil, else: idle_timeout
-    ensure_not_past_deadline!(Keyword.get(request_opts, :deadline))
+    ensure_not_past_deadline!(client, Keyword.get(request_opts, :deadline))
 
     response =
       with_transport_errors(fn ->
@@ -1387,7 +1387,7 @@ defmodule PetstoreClient.DefaultApiClient do
       cancellation_token: tokens
     }
 
-    case PetstoreClient.StreamBody.open(spec, deadline) do
+    case PetstoreClient.StreamBody.open(spec, deadline, PetstoreClient.Clock.for_client(client)) do
       {:ok, status, response_headers, stream} ->
         %{status: status, headers: response_headers, stream: stream}
 
@@ -1410,10 +1410,10 @@ defmodule PetstoreClient.DefaultApiClient do
   # cancel shuts it down (closing its connection) at once.
   # A deadline spent before the first hop (while the credential was obtained,
   # say) is a timeout: the request never reaches the transport (misc030).
-  defp ensure_not_past_deadline!(nil), do: :ok
+  defp ensure_not_past_deadline!(_client, nil), do: :ok
 
-  defp ensure_not_past_deadline!(deadline) do
-    if deadline <= System.monotonic_time(:millisecond) do
+  defp ensure_not_past_deadline!(client, deadline) do
+    if deadline <= PetstoreClient.Clock.for_client(client).monotonic_ms() do
       raise PetstoreClient.Errors.NetworkTimeoutError,
         message: "The call timed out before it was sent",
         status_code: 0
@@ -1424,7 +1424,9 @@ defmodule PetstoreClient.DefaultApiClient do
 
   defp run_hop(deadline, req_fun, client, {call_timeout, tokens}) when tokens != [] do
     total =
-      if deadline, do: max(deadline - System.monotonic_time(:millisecond), 0), else: :infinity
+      if deadline,
+        do: max(deadline - PetstoreClient.Clock.for_client(client).monotonic_ms(), 0),
+        else: :infinity
 
     task = Task.async(req_fun)
 
@@ -1455,7 +1457,7 @@ defmodule PetstoreClient.DefaultApiClient do
         end
 
       _deadline ->
-        total = max(deadline - System.monotonic_time(:millisecond), 0)
+        total = max(deadline - PetstoreClient.Clock.for_client(client).monotonic_ms(), 0)
 
         # Req/Finch's :receive_timeout is per-chunk inactivity
         # (it resets on every received packet), so a slow-trickle response
@@ -1525,7 +1527,7 @@ defmodule PetstoreClient.DefaultApiClient do
     deadline =
       case {given_deadline, call_timeout || client.transport_options.timeout} do
         {nil, nil} -> nil
-        {nil, total} -> System.monotonic_time(:millisecond) + total
+        {nil, total} -> PetstoreClient.Clock.for_client(client).monotonic_ms() + total
         {given, _total} -> given
       end
 

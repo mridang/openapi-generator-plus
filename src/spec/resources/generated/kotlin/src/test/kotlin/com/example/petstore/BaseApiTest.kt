@@ -966,8 +966,7 @@ class BaseApiTest {
                 val status = statuses[minOf(seen.size - 1, statuses.size - 1)]
                 respond("{}", HttpStatusCode.fromValue(status), headersOf("Content-Type", "application/json"))
             }
-        val client = DefaultApiClient(HttpClient(engine))
-        client.sleeper = { }
+        val client = DefaultApiClient(HttpClient(engine), TransportOptions.builder().clock(FakeClock()).build())
         return Pair(client, seen)
     }
 
@@ -1187,12 +1186,15 @@ class BaseApiTest {
                 DefaultApiClient(
                     TransportOptions
                         .builder()
-                        .httpClient(HttpClient(engine) { followRedirects = false })
-                        .timeout(null)
+                        .httpClient(
+                            HttpClient(engine) {
+                                followRedirects = false
+                            },
+                        ).timeout(null)
                         .maxRetries(1)
+                        .clock(FakeClock())
                         .build(),
                 )
-            client.sleeper = { }
             val ok = runBlocking { PerCallApi(client).call() }
             assertEquals(200, ok.statusCode)
             assertEquals(2, seen.size)
@@ -1264,9 +1266,9 @@ class BaseApiTest {
                     .httpClient(HttpClient(engine) { followRedirects = false })
                     .timeout(5000L)
                     .maxRetries(2)
+                    .clock(FakeClock())
                     .build()
             val client = DefaultApiClient(transport)
-            client.sleeper = { }
             runBlocking { PerCallApi(client).call() }
             assertEquals(3, seen.size)
             assertEquals("config", seen[2].headers["X-Layer"])
@@ -1296,9 +1298,9 @@ class BaseApiTest {
                             .httpClient(HttpClient(engine) { followRedirects = false })
                             .timeout(5000L)
                             .maxRetries(2)
+                            .clock(FakeClock())
                             .build(),
                     )
-                client.sleeper = { }
                 return Pair(client, seen)
             }
             val (overridden, seenOverridden) = retryingClient()
@@ -3399,8 +3401,15 @@ class BaseApiTest {
                 followRedirects = false
                 install(io.ktor.client.plugins.HttpTimeout)
             }
-        val client = DefaultApiClient(http, TransportOptions.builder().maxRetries(2).build())
-        client.sleeper = { }
+        val client =
+            DefaultApiClient(
+                http,
+                TransportOptions
+                    .builder()
+                    .maxRetries(2)
+                    .clock(FakeClock())
+                    .build(),
+            )
         return Pair(client, seen)
     }
 

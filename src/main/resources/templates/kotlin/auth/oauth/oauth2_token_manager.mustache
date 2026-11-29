@@ -420,7 +420,7 @@ class OAuth2TokenManager {
             val expiresIn = minOf(parseExpiresIn(expiresInElement), MAX_EXPIRES_IN_SECONDS)
             this.tokenExpiryMs =
                 if (expiresIn > 0L) {
-                    val bufferSecs = minOf(expiresIn / 2L, EXPIRY_SAFETY_MARGIN_SECONDS)
+                    val bufferSecs = minOf((expiresIn + 1L) / 2L, EXPIRY_SAFETY_MARGIN_SECONDS)
                     clock.now().toEpochMilliseconds() + (expiresIn - bufferSecs) * 1000L
                 } else {
                     clock.now().toEpochMilliseconds()

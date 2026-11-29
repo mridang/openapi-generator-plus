@@ -41,6 +41,16 @@ import Foundation
 ///  4. TransportOptions.injectRequestID -- injected if not already set
 public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   private let transportOptions: TransportOptions
+
+  /// The clock of ``TransportOptions/clock``: the time every deadline, retry and wait reads.
+  public var clock: any SDKClock {
+    transportOptions.clock
+  }
+
+  /// The jitter setting of ``TransportOptions/jitter``.
+  public var jitter: Bool {
+    transportOptions.jitter
+  }
   private let session: URLSession
   private let sessionDelegate: SessionDelegate?
   /* The close lifecycle: a request is counted in before it starts and out
@@ -564,7 +574,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /* The call timeout covers the wait for the headers and stops there. */
     let timer: Task<Void, Never>? = budget.map { seconds in
       Task {
-        try? await Task.sleep(nanoseconds: UInt64(max(seconds, 0) * 1_000_000_000))
+        try? await self.clock.sleep(for: .seconds(max(seconds, 0)))
         if !Task.isCancelled { transfer.expire() }
       }
     }
@@ -667,11 +677,13 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     statusCode: (R) -> Int, retryAfter: (R) -> String?, discard: (R) -> Void,
     send: ([String: String], TimeInterval?) async throws -> R
   ) async throws -> R {
-    let started = Date()
+    let clock = self.clock
+    let started = clock.uptime().timeInterval
     var current = headers
     var attempt = 0
     while true {
-      let remaining: TimeInterval? = total.map { $0 - Date().timeIntervalSince(started) }
+      let remaining: TimeInterval? = total.map { $0 - (clock.uptime().timeInterval - started) }
+      let jitter: Double = transportOptions.jitter ? Double.random(in: 0..<1) : 0
       var delay: TimeInterval = 0
       var failure: Error?
       var response: R?
@@ -682,11 +694,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         }
         response = received
         delay = DefaultApiClient.retryDelay(
-          attempt: attempt, retryAfter: retryAfter(received))
+          attempt: attempt, retryAfter: retryAfter(received), now: clock.now(), jitter: jitter)
       } catch let error where DefaultApiClient.isRetryableError(error, method: method) {
         if attempt >= maxRetries { throw error }
         failure = error
-        delay = DefaultApiClient.retryDelay(attempt: attempt, retryAfter: nil)
+        delay = DefaultApiClient.retryDelay(
+          attempt: attempt, retryAfter: nil, now: clock.now(), jitter: jitter)
       }
       /* The wait must fit in what is left of the one end-to-end budget;
          otherwise the last outcome stands. */
@@ -695,7 +708,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         throw failure ?? CancellationError()
       }
       if let response = response { discard(response) }
-      try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+      try await clock.sleep(for: .seconds(delay))
       attempt += 1
       if let refresh = refreshHeaders {
         current = BaseApi.mergeHeaders(current, overriding: try await refresh())
@@ -948,11 +961,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       }
       var next = request
       var followed = 0
-      let started = Date()
+      let clock = self.clock
+      let started = clock.uptime().timeInterval
       while true {
-        let remaining = effectiveTimeout.map { max($0 - Date().timeIntervalSince(started), 0.001) }
+        let remaining = effectiveTimeout.map {
+          max($0 - (clock.uptime().timeInterval - started), 0.001)
+        }
         (data, response, task) = try await DefaultApiClient.performDataTask(
-          on: activeSession, for: next,
+          on: activeSession, for: next, clock: clock,
           taskDelegate: onTask,
           redirects: redirects, redirectsFollowed: followed, source: streamed, deadline: remaining,
           bounded: bounded)
@@ -1691,6 +1707,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   private static func performDataTask(
     on session: URLSession,
     for request: URLRequest,
+    clock: any SDKClock,
     taskDelegate: URLSessionTaskDelegate? = nil,
     redirects: SessionDelegate? = nil,
     redirectsFollowed: Int = 0,
@@ -1751,7 +1768,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
        the SDK enforces the budget itself and reports it as a timeout. */
     let timer: Task<Void, Never>? = deadline.map { seconds in
       Task {
-        try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+        try? await clock.sleep(for: .seconds(seconds))
         if !Task.isCancelled { box.expire() }
       }
     }

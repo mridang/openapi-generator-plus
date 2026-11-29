@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient;
 
+use Psr\Clock\ClockInterface;
+
 /**
  * Builder for creating immutable {@see TransportOptions} instances.
  *
@@ -64,6 +66,9 @@ final class TransportOptionsBuilder
 
     /** @var int Maximum number of automatic retries (0 disables). */
     private int $maxRetries = 2;
+    private bool $jitter = true;
+    private ?ClockInterface $clock = null;
+    private ?Sleeper $sleeper = null;
 
     /** @var int|null The longest a streamed response body may stay silent in milliseconds. Defaults to 60000ms. */
     private ?int $idleTimeout = 60000;
@@ -218,6 +223,47 @@ final class TransportOptionsBuilder
     }
 
     /**
+     * Set whether a retry wait has up to 25% of jitter taken off.
+     *
+     * `true` (the default) spreads retries out; `false` waits exactly the computed backoff, or
+     * exactly the `Retry-After` delay, so a caller with its own pacing gets a fixed wait.
+     *
+     * @param bool $jitter whether to jitter the retry waits
+     * @return self this builder
+     */
+    public function jitter(bool $jitter): self
+    {
+        $this->jitter = $jitter;
+        return $this;
+    }
+
+    /**
+     * Set the clock the SDK reads time from: token expiry, the OIDC discovery cache, Retry-After
+     * dates, call deadlines and the transport budget. `null` (the default) uses {@see SystemClock}.
+     *
+     * @param ClockInterface|null $clock a PSR-20 clock, or null for the system clock
+     * @return self this builder
+     */
+    public function clock(?ClockInterface $clock): self
+    {
+        $this->clock = $clock;
+        return $this;
+    }
+
+    /**
+     * Set the wait between two attempts (retry backoff, SSE reconnect delay, device-flow polling).
+     * `null` (the default) waits in real time.
+     *
+     * @param Sleeper|null $sleeper the sleeper, or null for the real wait
+     * @return self this builder
+     */
+    public function sleeper(?Sleeper $sleeper): self
+    {
+        $this->sleeper = $sleeper;
+        return $this;
+    }
+
+    /**
      * Set the longest a streamed response body may stay silent, in milliseconds.
      *
      * Applies only to a call that returns a stream (a binary operation): the
@@ -307,6 +353,9 @@ final class TransportOptionsBuilder
             maxResponseBytes: $this->maxResponseBytes,
             contentDecoders: $this->contentDecoders,
             cancellationToken: $this->cancellationToken,
+            clock: $this->clock,
+            sleeper: $this->sleeper,
+            jitter: $this->jitter,
         );
     }
 }

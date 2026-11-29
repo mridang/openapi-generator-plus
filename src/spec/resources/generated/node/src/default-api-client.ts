@@ -7,6 +7,7 @@
 
 import { AbstractApiClient } from "./abstract-api-client.js";
 import { TransportOptions } from "./transport-options.js";
+import { systemClock, type Clock } from "./clock.js";
 import * as fs from "node:fs";
 import * as nodeCrypto from "node:crypto";
 import * as zlib from "node:zlib";
@@ -47,8 +48,16 @@ export class DefaultApiClient extends AbstractApiClient {
    */
   constructor(transportOptions: TransportOptions);
 
-  constructor(transportOptions?: TransportOptions) {
-    super(transportOptions);
+  /**
+   * Create a client configured from the given {@link TransportOptions} and clock.
+   *
+   * @param transportOptions transport configuration to apply
+   * @param clock the clock for time reads and waits; the system clock when omitted
+   */
+  constructor(transportOptions: TransportOptions | undefined, clock: Clock);
+
+  constructor(transportOptions?: TransportOptions, clock: Clock = systemClock) {
+    super(transportOptions, clock);
     this.dispatcher = DefaultApiClient.buildDispatcher(this.transportOptions);
   }
 

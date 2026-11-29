@@ -13,6 +13,7 @@ import { ApiError } from "../src/errors/api-error.js";
 import { OpenAPIError } from "../src/errors/open-api-error.js";
 import type { ApiClient, SendRequestOptions } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
+import { FakeClock } from "./fake-clock.js";
 import {
   OAuth2DeviceAuthorizationAuthenticator,
   type DeviceAuthorization,
@@ -20,6 +21,8 @@ import {
 import { DeviceAuthDeviceAuthorizationAuthenticator } from "../src/index.js";
 
 class MockApiClient implements ApiClient {
+  constructor(readonly clock: FakeClock = new FakeClock()) {}
+
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
@@ -56,10 +59,12 @@ class MockApiClient implements ApiClient {
 describe("OAuth2TokenManager", () => {
   let tokenManager: OAuth2TokenManager;
   let mockClient: MockApiClient;
+  let clock: FakeClock;
 
   beforeEach(() => {
     tokenManager = new OAuth2TokenManager();
-    mockClient = new MockApiClient();
+    clock = new FakeClock();
+    mockClient = new MockApiClient(clock);
     tokenManager.setApiClient(mockClient);
   });
 
@@ -125,6 +130,26 @@ describe("OAuth2TokenManager", () => {
     expect(tokenManager.getRefreshToken()).toBe("refresh-456");
   });
 
+  test("bhv authoauthtwotokenmgr 800 an injected clock decides when a cached token expires", async () => {
+    mockClient.responseBody = JSON.stringify({
+      access_token: "token-1",
+      expires_in: 60,
+    });
+    const url = "https://auth.example.com/token";
+    const grant = { grant_type: "client_credentials" };
+
+    await tokenManager.getAccessToken(url, grant);
+    expect(mockClient.callCount).toBe(1);
+
+    clock.advance(29_000);
+    await tokenManager.getAccessToken(url, grant);
+    expect(mockClient.callCount).toBe(1);
+
+    clock.advance(2_000);
+    await tokenManager.getAccessToken(url, grant);
+    expect(mockClient.callCount).toBe(2);
+  });
+
   test("bhv authoauthtwotokenmgr 025 returns cached token when not expired", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "token-1",
@@ -160,8 +185,7 @@ describe("OAuth2TokenManager", () => {
     });
 
     // Simulate token expiry by manipulating time
-    const originalNow = Date.now;
-    Date.now = () => originalNow() + 120_000;
+    clock.advance(120_000);
 
     mockClient.responseBody = JSON.stringify({
       access_token: "token-2",
@@ -175,7 +199,6 @@ describe("OAuth2TokenManager", () => {
       },
     );
 
-    Date.now = originalNow;
     expect(token).toBe("token-2");
   });
 
@@ -212,6 +235,7 @@ describe("OAuth2TokenManager", () => {
     // performs a fresh network round-trip.
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -246,6 +270,7 @@ describe("OAuth2TokenManager", () => {
   test("bhv authoauthtwotokenmgr 017 ignores non string refresh token", async () => {
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         const body =
@@ -287,6 +312,7 @@ describe("OAuth2TokenManager", () => {
     // MUST NOT clobber the cached refresh_token.
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         if (n === 1) {
@@ -386,6 +412,7 @@ describe("OAuth2TokenManager", () => {
     // immediately stale so the very next call refetches.
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         if (n === 1) {
@@ -640,6 +667,7 @@ describe("OAuth2TokenManager", () => {
   test("bhv authoauthtwotokenmgr 012 expires in of zero is stale at once", async () => {
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -674,6 +702,7 @@ describe("OAuth2TokenManager", () => {
     for (const raw of ["0x10", "1e3", "3600d", "Infinity", "+3600"]) {
       let calls = 0;
       const stepClient: ApiClient = {
+        clock,
         async sendRequest(): Promise<ApiHttpResponse> {
           calls++;
           return {
@@ -851,6 +880,7 @@ describe("OAuth2TokenManager", () => {
     const bodies: URLSearchParams[] = [];
     const urls: string[] = [];
     const client: ApiClient = {
+      clock,
       async sendRequest(
         _method,
         url,
@@ -936,6 +966,7 @@ describe("OAuth2TokenManager", () => {
   test("bhv authoauthtwotokenmgr 035 token request is a form post accepting json", async () => {
     const headers: Array<Record<string, string>> = [];
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(
         _method,
         _url,
@@ -1122,25 +1153,20 @@ describe("OAuth2TokenManager", () => {
 
   test("bhv authoauthtwotokenmgr 039 token without expires in is cached indefinitely", async () => {
     mockClient.responseBody = JSON.stringify({ access_token: "forever" });
-    const originalNow = Date.now;
 
-    try {
-      await tokenManager.getAccessToken("https://auth.example.com/token", {
+    await tokenManager.getAccessToken("https://auth.example.com/token", {
+      grant_type: "client_credentials",
+    });
+    clock.advance(10 * 365 * 24 * 3600 * 1000);
+    const token = await tokenManager.getAccessToken(
+      "https://auth.example.com/token",
+      {
         grant_type: "client_credentials",
-      });
-      Date.now = () => originalNow() + 10 * 365 * 24 * 3600 * 1000;
-      const token = await tokenManager.getAccessToken(
-        "https://auth.example.com/token",
-        {
-          grant_type: "client_credentials",
-        },
-      );
+      },
+    );
 
-      expect(token).toBe("forever");
-      expect(mockClient.callCount).toBe(1);
-    } finally {
-      Date.now = originalNow;
-    }
+    expect(token).toBe("forever");
+    expect(mockClient.callCount).toBe(1);
   });
 
   test("bhv authoauthtwotokenmgr 003 a refresh response without expires in clears the stale expiry", async () => {
@@ -1158,29 +1184,24 @@ describe("OAuth2TokenManager", () => {
     ]);
     const manager = new OAuth2TokenManager();
     manager.setApiClient(client);
-    const originalNow = Date.now;
 
-    try {
+    await manager.getAccessToken(
+      "https://auth.example.com/token",
+      originalParams,
+    );
+    clock.advance(2 * 3600 * 1000);
+    expect(
       await manager.getAccessToken(
         "https://auth.example.com/token",
         originalParams,
-      );
-      Date.now = () => originalNow() + 2 * 3600 * 1000;
-      expect(
-        await manager.getAccessToken(
-          "https://auth.example.com/token",
-          originalParams,
-        ),
-      ).toBe("second");
-      expect(
-        await manager.getAccessToken(
-          "https://auth.example.com/token",
-          originalParams,
-        ),
-      ).toBe("second");
-    } finally {
-      Date.now = originalNow;
-    }
+      ),
+    ).toBe("second");
+    expect(
+      await manager.getAccessToken(
+        "https://auth.example.com/token",
+        originalParams,
+      ),
+    ).toBe("second");
     expect(bodies.map((b) => b.get("grant_type"))).toEqual([
       "authorization_code",
       "refresh_token",
@@ -1272,6 +1293,7 @@ describe("OAuth2TokenManager", () => {
     // token is reused for the first half of its life instead of never.
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -1314,6 +1336,7 @@ describe("OAuth2TokenManager", () => {
   test("bhv authoauthtwotokenmgr 007 expires in applies one margin capped at half the lifetime", async () => {
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -1325,28 +1348,24 @@ describe("OAuth2TokenManager", () => {
     };
     const manager = new OAuth2TokenManager();
     manager.setApiClient(stepClient);
-    const originalNow = Date.now;
 
-    try {
-      await manager.getAccessToken("https://auth.example.com/token", {
+    await manager.getAccessToken("https://auth.example.com/token", {
+      grant_type: "client_credentials",
+    });
+    clock.advance(31_000);
+    const second = await manager.getAccessToken(
+      "https://auth.example.com/token",
+      {
         grant_type: "client_credentials",
-      });
-      Date.now = () => originalNow() + 31_000;
-      const second = await manager.getAccessToken(
-        "https://auth.example.com/token",
-        {
-          grant_type: "client_credentials",
-        },
-      );
-      expect(second).toBe("half2");
-    } finally {
-      Date.now = originalNow;
-    }
+      },
+    );
+    expect(second).toBe("half2");
   });
 
   test("bhv authoauthtwotokenmgr 005 an expires in beyond one year is clamped to one year", async () => {
     let n = 0;
     const stepClient: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         n++;
         return {
@@ -1361,23 +1380,18 @@ describe("OAuth2TokenManager", () => {
     };
     const manager = new OAuth2TokenManager();
     manager.setApiClient(stepClient);
-    const originalNow = Date.now;
 
-    try {
-      await manager.getAccessToken("https://auth.example.com/token", {
+    await manager.getAccessToken("https://auth.example.com/token", {
+      grant_type: "client_credentials",
+    });
+    clock.advance(31_536_000_000);
+    const second = await manager.getAccessToken(
+      "https://auth.example.com/token",
+      {
         grant_type: "client_credentials",
-      });
-      Date.now = () => originalNow() + 31_536_000_000;
-      const second = await manager.getAccessToken(
-        "https://auth.example.com/token",
-        {
-          grant_type: "client_credentials",
-        },
-      );
-      expect(second).toBe("clamp2");
-    } finally {
-      Date.now = originalNow;
-    }
+      },
+    );
+    expect(second).toBe("clamp2");
   });
 
   const refusedWithoutEcho = async (tokenType: unknown): Promise<void> => {
@@ -1612,6 +1626,7 @@ describe("OAuth2TokenManager", () => {
       },
     ];
     const client: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         return queued.shift()!;
       },
@@ -1635,6 +1650,7 @@ describe("OAuth2TokenManager", () => {
   test("bhv auth 027 a cancelled token refresh is rethrown and the original grant is not run as a fallback", async () => {
     let calls = 0;
     const client: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         calls++;
         if (calls === 1) {
@@ -1670,6 +1686,7 @@ describe("OAuth2TokenManager", () => {
   test("bhv auth 030 token state set and read from several threads never shows a value that was not set", async () => {
     let calls = 0;
     const client: ApiClient = {
+      clock,
       async sendRequest(): Promise<ApiHttpResponse> {
         calls++;
         return {

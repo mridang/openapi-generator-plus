@@ -1349,6 +1349,9 @@ class BaseApi:
             urlsplit(path).path,
             single_use_body=isinstance(body, BodySource) and not body.replayable,
             clock=clock_of(self._api_client),
+            jitter=self._api_client.transport_options.jitter
+            if isinstance(self._api_client, DefaultApiClient)
+            else True,
         )
 
     async def _invoke_api(

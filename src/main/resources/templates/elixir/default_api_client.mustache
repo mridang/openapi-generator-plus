@@ -186,7 +186,7 @@ defmodule {{moduleName}}.DefaultApiClient do
       are not added to this call. Used for the identity provider's token
       endpoint and OpenID Connect discovery, so an `Authorization` or API-key
       default header meant for the API never reaches another host.
-    * `:deadline` -- a `System.monotonic_time(:millisecond)` instant by which the
+    * `:deadline` -- a `monotonic_ms/0` instant of the client clock by which the
       whole call, redirects included, must be over. Without it the call has
       `TransportOptions.timeout` from now. Used by the retry loop in
       `Api.BaseApi`, so the attempts of one operation share a single budget.
@@ -1327,7 +1327,7 @@ defmodule {{moduleName}}.DefaultApiClient do
       cancellation_token: tokens
     }
 
-    case {{moduleName}}.StreamBody.open(spec, deadline) do
+    case {{moduleName}}.StreamBody.open(spec, deadline, {{moduleName}}.Clock.for_client(client)) do
       {:ok, status, response_headers, stream} ->
         %{status: status, headers: response_headers, stream: stream}
 

@@ -506,7 +506,7 @@ public sealed class OAuth2TokenManager
             long seconds = ParseExpiresIn(expiresIn);
             refreshAt = seconds > 0L
                 ? _timeProvider.GetUtcNow().AddSeconds(
-                    seconds - Math.Min(MaxExpirySafetyMarginSeconds, seconds / 2d))
+                    seconds - Math.Min(MaxExpirySafetyMarginSeconds, (seconds + 1L) / 2L))
                 : _timeProvider.GetUtcNow();
         }
         _snapshot = new TokenSnapshot(accessTokenValue, refreshAt);

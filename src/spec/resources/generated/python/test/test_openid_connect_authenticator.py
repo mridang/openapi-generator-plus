@@ -48,6 +48,15 @@ def _create_authenticator() -> OpenIdConnectAuthenticator:
     )
 
 
+def _clocked(stub: MagicMock, clock: Any) -> Any:
+    """A default client that carries ``clock`` and sends its requests through ``stub``."""
+    from petstore_client.default_api_client import DefaultApiClient
+
+    client = DefaultApiClient(clock=clock)
+    client.send_request = stub.send_request
+    return client
+
+
 def _create_authenticator_with_discovery() -> tuple[
     OpenIdConnectAuthenticator, MagicMock
 ]:
@@ -490,29 +499,26 @@ class TestDiscoveryCacheLifetime:
         assert _parse_max_age(headers) == expected
 
     def test_bhv_authoidc_001_a_max_age_beyond_one_year_is_clamped_to_one_year(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
 
         auth = _create_authenticator()
         mock_client = _discovery_client("max-age=9999999999")
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
+        auth.set_api_client(_clocked(mock_client, fake_clock))
+        fake_clock.set(1000.0)
+        auth.build_authorization_url()
+        fake_clock.set(1000.0 + 31535999)
+        auth.build_authorization_url()
+        assert mock_client.send_request.call_count == 1
 
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            auth.build_authorization_url()
-            clock.monotonic.return_value = 1000.0 + 31535999
-            auth.build_authorization_url()
-            assert mock_client.send_request.call_count == 1
-
-            clock.monotonic.return_value = 1000.0 + 31536000
-            auth.build_authorization_url()
+        fake_clock.set(1000.0 + 31536000)
+        auth.build_authorization_url()
 
         assert mock_client.send_request.call_count == 2
 
-    def test_bhv_authoidc_009_failed_rediscovery_keeps_the_old_delegate(self) -> None:
-        from unittest.mock import patch
+    def test_bhv_authoidc_009_failed_rediscovery_keeps_the_old_delegate(
+        self, fake_clock: Any
+    ) -> None:
 
         auth = _create_authenticator()
         discovery = _discovery_client("max-age=100").send_request.return_value
@@ -538,25 +544,21 @@ class TestDiscoveryCacheLifetime:
             )
 
         mock_client.send_request.side_effect = respond
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
-
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            auth.exchange_code("the-code")
-            answers["discovery_up"] = False
-            clock.monotonic.return_value = 1100.0
-            with pytest.raises(InternalServerErrorException) as exc_info:
-                auth.get_auth_headers()
-            assert type(exc_info.value) is InternalServerErrorException
-            answers["discovery_up"] = True
-            clock.monotonic.return_value = 1101.0
-            assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
+        auth.set_api_client(_clocked(mock_client, fake_clock))
+        fake_clock.set(1000.0)
+        auth.exchange_code("the-code")
+        answers["discovery_up"] = False
+        fake_clock.set(1100.0)
+        with pytest.raises(InternalServerErrorException) as exc_info:
+            auth.get_auth_headers()
+        assert type(exc_info.value) is InternalServerErrorException
+        answers["discovery_up"] = True
+        fake_clock.set(1101.0)
+        assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
 
     def test_bhv_authoidc_020_rediscovery_after_max_age_expiry_keeps_the_exchanged_session(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
 
         auth = _create_authenticator()
         mock_client = _discovery_client("max-age=100")
@@ -576,36 +578,29 @@ class TestDiscoveryCacheLifetime:
             )
 
         mock_client.send_request.side_effect = respond
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
-
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            auth.exchange_code("the-code")
-            clock.monotonic.return_value = 1100.0
-            # The cached document has expired: it is fetched again, and the code
-            # exchange made before it must still count.
-            assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
+        auth.set_api_client(_clocked(mock_client, fake_clock))
+        fake_clock.set(1000.0)
+        auth.exchange_code("the-code")
+        fake_clock.set(1100.0)
+        # The cached document has expired: it is fetched again, and the code
+        # exchange made before it must still count.
+        assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
 
     def test_bhv_authoidc_031_a_cached_discovery_document_is_fetched_again_once_its_max_age_has_elapsed(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
 
         auth = _create_authenticator()
         mock_client = _discovery_client("max-age=100")
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
+        auth.set_api_client(_clocked(mock_client, fake_clock))
+        fake_clock.set(1000.0)
+        auth.build_authorization_url()
+        fake_clock.set(1099.0)
+        auth.build_authorization_url()
+        assert mock_client.send_request.call_count == 1
 
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            auth.build_authorization_url()
-            clock.monotonic.return_value = 1099.0
-            auth.build_authorization_url()
-            assert mock_client.send_request.call_count == 1
-
-            clock.monotonic.return_value = 1100.0
-            auth.build_authorization_url()
+        fake_clock.set(1100.0)
+        auth.build_authorization_url()
 
         assert mock_client.send_request.call_count == 2
 
@@ -637,9 +632,8 @@ class TestDiscoveryCacheLifetime:
         assert mock_client.send_request.call_count == 1
 
     def test_bhv_auth_029_after_the_cached_discovery_document_expires_later_calls_use_the_newly_fetched_endpoints(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
 
         auth = _create_authenticator()
         documents = [
@@ -675,17 +669,12 @@ class TestDiscoveryCacheLifetime:
             )
 
         mock_client.send_request.side_effect = respond
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
-
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            assert urlparse(auth.build_authorization_url()).netloc == "auth.example.com"
-            clock.monotonic.return_value = 1100.0
-            assert (
-                urlparse(auth.build_authorization_url()).netloc == "auth2.example.com"
-            )
-            auth.exchange_code("the-code")
+        auth.set_api_client(_clocked(mock_client, fake_clock))
+        fake_clock.set(1000.0)
+        assert urlparse(auth.build_authorization_url()).netloc == "auth.example.com"
+        fake_clock.set(1100.0)
+        assert urlparse(auth.build_authorization_url()).netloc == "auth2.example.com"
+        auth.exchange_code("the-code")
 
         assert (
             mock_client.send_request.call_args[0][1]
@@ -873,9 +862,8 @@ class TestOidcPkceAndInvalidation:
         assert re.fullmatch(r"[A-Za-z0-9_-]{43}", params["nonce"][0])
 
     def test_bhv_authoidc_021_rediscovery_keeps_the_pkce_verifier_of_the_authorization_url(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
 
         auth = _create_authenticator()
         mock_client = MagicMock()
@@ -905,15 +893,12 @@ class TestOidcPkceAndInvalidation:
             )
 
         mock_client.send_request.side_effect = respond
-        auth.set_api_client(mock_client)
-        module = "petstore_client.auth.oauth.openid_connect_authenticator.time"
-
-        with patch(module) as clock:
-            clock.monotonic.return_value = 1000.0
-            params = parse_qs(urlparse(auth.build_authorization_url()).query)
-            endpoints["token_endpoint"] = "https://auth.example.com/moved/token"
-            clock.monotonic.return_value = 1100.0
-            auth.exchange_code("the-code")
+        auth.set_api_client(_clocked(mock_client, fake_clock))
+        fake_clock.set(1000.0)
+        params = parse_qs(urlparse(auth.build_authorization_url()).query)
+        endpoints["token_endpoint"] = "https://auth.example.com/moved/token"
+        fake_clock.set(1100.0)
+        auth.exchange_code("the-code")
 
         token_call = mock_client.send_request.call_args
         assert token_call[0][1] == "https://auth.example.com/moved/token"

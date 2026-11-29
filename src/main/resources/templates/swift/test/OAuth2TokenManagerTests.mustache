@@ -443,11 +443,13 @@ import Testing
         let tokenURL = "https://auth.example.com/token"
 
         _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
+        #expect(client.callCount == 1, "the first call fetches a token, got \(client.callCount) token requests")
+
         clock.advance(29)
         _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
         #expect(client.callCount == 1, "the token is cached for 30 s, got \(client.callCount) token requests")
 
-        clock.advance(31)
+        clock.advance(2)
         _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
         #expect(client.callCount == 2, "the token expired after 30 s, got \(client.callCount) token requests")
     }

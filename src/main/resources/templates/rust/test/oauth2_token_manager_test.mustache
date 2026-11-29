@@ -239,13 +239,15 @@ async fn test_bhv_authoauthtwotokenmgr_800_an_injected_clock_decides_when_a_cach
     let url = "https://auth.example.com/token";
 
     let first = manager.get_access_token(url, &params).await.expect("should succeed");
+    assert_eq!("first", first);
+    assert_eq!(1, client.requests().len());
+
     clock.advance(std::time::Duration::from_secs(29));
     let cached = manager.get_access_token(url, &params).await.expect("should succeed");
-    assert_eq!("first", first);
     assert_eq!("first", cached);
     assert_eq!(1, client.requests().len());
 
-    clock.advance(std::time::Duration::from_secs(31));
+    clock.advance(std::time::Duration::from_secs(2));
     let fresh = manager.get_access_token(url, &params).await.expect("should succeed");
     assert_eq!("second", fresh);
     assert_eq!(2, client.requests().len());

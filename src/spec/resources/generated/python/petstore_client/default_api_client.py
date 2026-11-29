@@ -26,7 +26,6 @@ import socket
 import ssl
 import random
 import threading
-import time
 import uuid
 import zlib
 from email.utils import parsedate_to_datetime
@@ -40,6 +39,7 @@ import urllib3.exceptions
 from petstore_client.api_http_response import ApiHttpResponse
 from petstore_client.api_stream_response import ApiStreamResponse
 from petstore_client.body_source import BodySource, OpenedBody
+from petstore_client.clock import Clock, SystemClock
 from petstore_client.errors import (
     ApiException,
     NetworkException,
@@ -251,9 +251,7 @@ def _is_retryable_status(status: int) -> bool:
     return status in (408, 409, 429) or (500 <= status <= 599 and status != 501)
 
 
-def _retry_after_seconds(
-    retry_after: Optional[str], now: Optional[float] = None
-) -> Optional[float]:
+def _retry_after_seconds(retry_after: Optional[str], *, now: float) -> Optional[float]:
     """Seconds a ``Retry-After`` header asks to wait (delta seconds or an HTTP date, capped at 60 s).
 
     ``None`` when the header is absent or unusable.
@@ -270,14 +268,14 @@ def _retry_after_seconds(
         when = None
     if when is None:
         return None
-    current = time.time() if now is None else now
-    return min(max(when - current, 0.0), _RETRY_AFTER_CAP_S)
+    return min(max(when - now, 0.0), _RETRY_AFTER_CAP_S)
 
 
 def _retry_delay(
     attempt: int,
     retry_after: Optional[str] = None,
-    now: Optional[float] = None,
+    *,
+    now: float,
     jitter: Optional[float] = None,
 ) -> float:
     """Seconds to wait before retry number ``attempt + 1``.
@@ -289,10 +287,11 @@ def _retry_delay(
     Args:
         attempt: Zero-based number of the attempt that just failed.
         retry_after: The ``Retry-After`` response header, if any.
-        now: Current wall-clock time in epoch seconds (for tests).
-        jitter: A value in ``[0, 1)`` scaling the jitter (for tests).
+        now: The current wall-clock time in epoch seconds, from the client's clock.
+        jitter: A value in ``[0, 1)`` scaling the jitter. ``0.0`` gives the exact
+            computed delay (the ``jitter=False`` option); ``None`` draws one at random.
     """
-    hinted = _retry_after_seconds(retry_after, now)
+    hinted = _retry_after_seconds(retry_after, now=now)
     if hinted is not None:
         return hinted
     base = min(_RETRY_BASE_DELAY_S * 2 ** min(attempt, 10), _RETRY_MAX_DELAY_S)
@@ -708,6 +707,7 @@ class DefaultApiClient:
         self,
         transport_options: Optional[TransportOptions] = None,
         pool_manager: Optional[Any] = None,
+        clock: Optional[Clock] = None,
     ) -> None:
         """Create a new DefaultApiClient.
 
@@ -718,6 +718,8 @@ class DefaultApiClient:
                 defaults (timeout, redirect policy, user agent, request id,
                 default headers) still apply on top of it. The client never
                 closes it, so the caller manages its lifecycle.
+            clock: The source of time for deadlines, retry backoff and
+                Retry-After dates. ``None`` uses :class:`SystemClock`.
 
         Raises:
             ValueError: If ``pool_manager`` is combined with a proxy, a custom
@@ -727,6 +729,7 @@ class DefaultApiClient:
         if transport_options is None:
             transport_options = TransportOptions.builder().build()
         self._transport_options = transport_options
+        self._clock: Clock = SystemClock() if clock is None else clock
         self._closed = False
         self._released = False
         self._active = 0
@@ -829,6 +832,11 @@ class DefaultApiClient:
     def transport_options(self) -> TransportOptions:
         """The transport options this client applies."""
         return self._transport_options
+
+    @property
+    def clock(self) -> Clock:
+        """The clock this client reads and waits on."""
+        return self._clock
 
     def close(self) -> None:
         """Close the client gracefully; calling it again does nothing.
@@ -1224,7 +1232,7 @@ class DefaultApiClient:
         request_kwargs: Dict[str, Any] = {}
         deadline: Optional[float] = None
         if deadline_at is not None:
-            remaining_seconds = deadline_at - time.monotonic()
+            remaining_seconds = deadline_at - self._clock.monotonic()
             if remaining_seconds <= 0:
                 raise NetworkTimeoutException(
                     message="The call timed out before it was sent"
@@ -1234,7 +1242,7 @@ class DefaultApiClient:
         elif self._transport_options.timeout is not None:
             timeout_seconds = self._transport_options.timeout / 1000.0
             request_kwargs["timeout"] = urllib3.Timeout(total=timeout_seconds)
-            deadline = time.monotonic() + timeout_seconds
+            deadline = self._clock.monotonic() + timeout_seconds
 
         # --- Redirects ---
         # Gap BH / Bucket 4.1: urllib3's built-in redirect handling (via
@@ -1317,9 +1325,8 @@ class DefaultApiClient:
         except (OSError, AttributeError):
             return None
 
-    @staticmethod
     def _read_within(
-        response: Any, deadline: Optional[float], limit: Optional[int] = None
+        self, response: Any, deadline: Optional[float], limit: Optional[int] = None
     ) -> bytes:
         """Read the whole body before ``deadline``, the instant the call must end by.
 
@@ -1352,7 +1359,7 @@ class DefaultApiClient:
         total = 0
         while True:
             if deadline is not None:
-                remaining = deadline - time.monotonic()
+                remaining = deadline - self._clock.monotonic()
                 if remaining <= 0:
                     DefaultApiClient._abort_response(response)
                     raise NetworkTimeoutException(
@@ -1403,7 +1410,9 @@ class DefaultApiClient:
         # trickles the body cannot hold the call past the budget one socket read at a time.
         deadline = deadline_at
         if deadline is None and self._transport_options.timeout is not None:
-            deadline = time.monotonic() + self._transport_options.timeout / 1000.0
+            deadline = (
+                self._clock.monotonic() + self._transport_options.timeout / 1000.0
+            )
         response = self._open(method, url, headers, body, no_redirect, deadline)
         try:
             # The body read happens INSIDE the transport try/catch so a
@@ -1682,7 +1691,7 @@ class DefaultApiClient:
 
             hop_kwargs = dict(request_kwargs)
             if deadline is not None:
-                remaining = deadline - time.monotonic()
+                remaining = deadline - self._clock.monotonic()
                 if remaining <= 0:
                     raise NetworkTimeoutException(
                         message="Request timed out: the timeout budget was used up before the redirect was followed"

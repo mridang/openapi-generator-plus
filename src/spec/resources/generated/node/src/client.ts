@@ -13,6 +13,7 @@ import type { CredentialProvider } from "./auth/credentials.js";
 import { Configuration } from "./configuration.js";
 import { DefaultApiClient } from "#transport";
 import { TransportOptions } from "./transport-options.js";
+import { systemClock, type Clock } from "./clock.js";
 import { PetApi } from "./api/pet-api.js";
 import type { PetApiInterface } from "./api/pet-api.js";
 import { ProblemsApi } from "./api/problems-api.js";
@@ -32,6 +33,11 @@ import type { StoreApiInterface } from "./api/store-api.js";
  */
 export interface ClientOptions {
   readonly callHook?: CallHook;
+  /**
+   * The clock the client reads time from and waits on: token expiry, OIDC discovery, the
+   * per-call deadline, retry backoff and event stream reconnects. The system clock by default.
+   */
+  readonly clock?: Clock;
 }
 
 /**
@@ -286,7 +292,10 @@ export class Client implements ClientInterface {
     }
 
     const transport = transportOptions ?? TransportOptions.builder().build();
-    const apiClient: DefaultApiClient = new DefaultApiClient(transport);
+    const apiClient: DefaultApiClient = new DefaultApiClient(
+      transport,
+      clientOptions?.clock ?? systemClock,
+    );
     this.ownedClient = apiClient;
 
     for (const credential of held) {

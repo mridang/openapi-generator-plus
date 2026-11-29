@@ -53,6 +53,8 @@ public sealed class SseStream<T>
     private ByteStream _current;
     private EventStream.SseParser _parser;
     private string _lastEventId;
+    private readonly System.TimeProvider _timeProvider;
+    private readonly bool _jitter;
     private long? _serverRetry;
     private int _consecutive;
     private long _delivered;
@@ -68,10 +70,14 @@ public sealed class SseStream<T>
         string method,
         string path,
         ByteStream first,
-        string lastEventId
+        string lastEventId,
+        System.TimeProvider timeProvider,
+        bool jitter
     )
     {
         _opener = opener;
+        _timeProvider = timeProvider;
+        _jitter = jitter;
         _decoder = decoder;
         _terminator = terminator;
         /* A single use body has been read to its end, so a reconnect has nothing to send. */
@@ -108,6 +114,8 @@ public sealed class SseStream<T>
         bool singleUseBody,
         string method,
         string path,
+        System.TimeProvider timeProvider,
+        bool jitter,
         CancellationToken cancellationToken
     )
     {
@@ -131,7 +139,9 @@ public sealed class SseStream<T>
             method,
             path,
             first,
-            lastEventId
+            lastEventId,
+            timeProvider,
+            jitter
         );
     }
 
@@ -335,12 +345,12 @@ public sealed class SseStream<T>
                 attempt,
                 _reconnectDelay,
                 _serverRetry,
-                RetryAfterOf(cause),
-                DefaultApiClient.Jitter()
+                RetryAfterOf(cause, _timeProvider.GetUtcNow()),
+                DefaultApiClient.JitterSample(_jitter)
             );
             if (wait > 0)
             {
-                await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellationToken)
+                await Task.Delay(TimeSpan.FromMilliseconds(wait), _timeProvider, cancellationToken)
                     .ConfigureAwait(false);
             }
             try
@@ -362,7 +372,7 @@ public sealed class SseStream<T>
         }
     }
 
-    private static long? RetryAfterOf(ApiException? failure)
+    private static long? RetryAfterOf(ApiException? failure, DateTimeOffset now)
     {
         if (
             failure is not null
@@ -375,10 +385,7 @@ public sealed class SseStream<T>
             {
                 if (string.Equals(header.Key, "retry-after", StringComparison.OrdinalIgnoreCase))
                 {
-                    TimeSpan? parsed = DefaultApiClient.ParseRetryAfter(
-                        header.Value,
-                        DateTimeOffset.UtcNow
-                    );
+                    TimeSpan? parsed = DefaultApiClient.ParseRetryAfter(header.Value, now);
                     return parsed is { } delay ? (long)delay.TotalMilliseconds : null;
                 }
             }

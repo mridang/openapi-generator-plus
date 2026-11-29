@@ -136,6 +136,16 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * Whether retry and reconnect waits have up to 25% of jitter taken off.
+     *
+     * @internal Not part of the public API; read by the SDK's call path.
+     */
+    public function usesJitter(): bool
+    {
+        return $this->transportOptions->jitter;
+    }
+
+    /**
      * The client-level cancellation of this transport ({@see TransportOptions::$cancellationToken}),
      * which {@see \{{invokerPackage}}\Api\BaseApi} links with the token of each call.
      *

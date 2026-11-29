@@ -206,6 +206,8 @@ class OAuth2TokenManagerTest {
         val params = mapOf("grant_type" to "client_credentials")
 
         assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
+        assertEquals(1, client.urls.size)
+
         clock.advance(29.seconds)
         assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
         assertEquals(1, client.urls.size)

@@ -169,6 +169,13 @@ module {{moduleName}}
     # @return [#now, #monotonic, #sleep]
     attr_reader :clock
 
+    # Whether retry and reconnect waits have up to 25% of jitter taken off.
+    #
+    # @return [Boolean] the +jitter+ setting of the transport options
+    def jitter
+      @transport_options.jitter
+    end
+
     # Create a client with default transport settings.
     #
     # Equivalent to +DefaultApiClient.new(TransportOptions.builder.build)+.

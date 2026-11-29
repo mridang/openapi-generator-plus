@@ -125,6 +125,8 @@ public class OAuth2TokenManagerTest
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
 
         Assert.Equal("fresh", await manager.GetAccessTokenAsync(url, parameters, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Equal(1, client.CallCount);
+
         time.Advance(TimeSpan.FromSeconds(29));
         Assert.Equal("fresh", await manager.GetAccessTokenAsync(url, parameters, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(1, client.CallCount);

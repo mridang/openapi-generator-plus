@@ -8,6 +8,8 @@
 package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
+import com.example.petstore.Clock
+import com.example.petstore.SystemClock
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.OAuth2TokenException
@@ -22,9 +24,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import java.security.SecureRandom
-import java.time.Instant
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** Longest discovery cache lifetime honoured (one year). */
 private const val MAX_DISCOVERY_MAX_AGE_SECONDS: Long = 31_536_000L
@@ -78,7 +81,11 @@ open class OpenIdConnectAuthenticator(
     private var delegate: OAuth2AuthorizationCodeAuthenticator? = null
 
     @Volatile
-    private var discoveryExpiry: Instant = Instant.EPOCH
+    /** The clock discovery expiry and the id_token expiry are measured with: the client's clock. */
+    private val clock: Clock
+        get() = apiClient?.clock ?: SystemClock
+
+    private var discoveryExpiry: Instant = Instant.fromEpochMilliseconds(0)
 
     /** The issuer named by the last discovery document. */
     @Volatile
@@ -116,7 +123,7 @@ open class OpenIdConnectAuthenticator(
      */
     private suspend fun resolveDelegate(): OAuth2AuthorizationCodeAuthenticator {
         val fresh = delegate
-        if (fresh != null && Instant.now().isBefore(discoveryExpiry)) {
+        if (fresh != null && clock.now() < discoveryExpiry) {
             return fresh
         }
         return discoveryLock.withLock { discoverLocked() }
@@ -129,7 +136,7 @@ open class OpenIdConnectAuthenticator(
      */
     private suspend fun discoverLocked(): OAuth2AuthorizationCodeAuthenticator {
         val cached = delegate
-        if (cached != null && Instant.now().isBefore(discoveryExpiry)) {
+        if (cached != null && clock.now() < discoveryExpiry) {
             return cached
         }
 
@@ -213,7 +220,7 @@ open class OpenIdConnectAuthenticator(
         resolved.pkceVerifier = cached?.pkceVerifier
         this.delegate = resolved
         this.discoveredIssuer = issuer
-        this.discoveryExpiry = Instant.now().plusSeconds(parseMaxAge(response.headers))
+        this.discoveryExpiry = clock.now() + parseMaxAge(response.headers).seconds
         return resolved
     }
 
@@ -351,7 +358,7 @@ open class OpenIdConnectAuthenticator(
         val exp =
             (claims["exp"] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
                 ?: throw OAuth2TokenException("The id_token is malformed")
-        if (Instant.now().epochSecond >= exp + ID_TOKEN_CLOCK_SKEW_SECONDS) {
+        if (clock.now().epochSeconds >= exp + ID_TOKEN_CLOCK_SKEW_SECONDS) {
             throw OAuth2TokenException("The id_token has expired")
         }
     }

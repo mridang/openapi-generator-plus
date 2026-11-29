@@ -27,6 +27,9 @@ import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
+import kotlin.time.TimeMark
 
 /**
  * Default implementation of [ApiClient] using Ktor.
@@ -184,19 +187,13 @@ class DefaultApiClient internal constructor(
             sendRequest(method, url, headers, body, noRedirect = true)
         }
 
-    /**
-     * Pause between two attempts. Internal test seam: a test replaces it to run the backoff
-     * without waiting; production code always suspends with [kotlinx.coroutines.delay], which
-     * a cancelled caller interrupts.
-     */
-    internal var sleeper: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) }
+    /** The clock this client reads time from: the one set in its [TransportOptions]. */
+    override val clock: Clock
+        get() = transportOptions.clock
 
-    /** Source of the backoff jitter, a value in `[0, 1)`. Internal test seam. */
-    internal var jitterSource: () -> Double = {
-        java.util.concurrent.ThreadLocalRandom
-            .current()
-            .nextDouble()
-    }
+    /** Whether retry and reconnect waits are reduced by up to 25% of jitter: [TransportOptions.jitter]. */
+    override val jitter: Boolean
+        get() = transportOptions.jitter
 
     /**
      * Send an HTTP request and return the response, sending it again after a retryable failure.
@@ -336,7 +333,7 @@ class DefaultApiClient internal constructor(
         // `timeout` is one end-to-end budget for the whole call: every attempt, every redirect
         // hop, the body read and every wait between retries draw from it.
         val callSettings = kotlin.coroutines.coroutineContext[CallSettings]
-        val budget = TimeoutBudget(callSettings?.timeout ?: transportOptions.timeout)
+        val budget = TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout)
         /* A single-use body has been read to its end by the first request, so there is nothing to
          * send again: it is never retried and the first outcome is reported unchanged. */
         val maxRetries = if (body is BodySource && !body.isReplayable) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
@@ -353,7 +350,7 @@ class DefaultApiClient internal constructor(
                     // failure is never retried.
                     if (!RetryPolicy.isIdempotentMethod(method) || isTlsFailure(e)) throw e
                     val pause = retryPause(attempt, maxRetries, null, budget) ?: throw e
-                    sleeper(pause)
+                    clock.sleep(pause.milliseconds)
                     attempt++
                     continue
                 }
@@ -367,7 +364,7 @@ class DefaultApiClient internal constructor(
                 return response
             }
             response.discard()
-            sleeper(pause)
+            clock.sleep(pause.milliseconds)
             attempt++
         }
     }
@@ -405,7 +402,19 @@ class DefaultApiClient internal constructor(
         if (attempt >= maxRetries) {
             return null
         }
-        val pause = RetryPolicy.delayMillis(attempt, retryAfter, jitterSource())
+        val pause =
+            RetryPolicy.delayMillis(
+                attempt,
+                retryAfter,
+                if (jitter) {
+                    java.util.concurrent.ThreadLocalRandom
+                        .current()
+                        .nextDouble()
+                } else {
+                    0.0
+                },
+                clock.now(),
+            )
         val remaining = budget.remainingMillis()
         return if (remaining != null && pause >= remaining) null else pause
     }
@@ -1478,12 +1487,13 @@ private class BodySourceContent(
  * sent. A null timeout means no budget.
  */
 internal class TimeoutBudget(
+    private val clock: Clock,
     private val timeoutMillis: Long?,
 ) {
-    private val deadline: Long? = timeoutMillis?.let { System.nanoTime() + it * 1_000_000L }
+    private val deadline: TimeMark? = timeoutMillis?.let { clock.markNow() + it.milliseconds }
 
     /** Milliseconds left, or null when there is no timeout. May be zero or negative once spent. */
-    fun remainingMillis(): Long? = deadline?.let { (it - System.nanoTime()) / 1_000_000L }
+    fun remainingMillis(): Long? = deadline?.let { -it.elapsedNow().inWholeMilliseconds }
 
     /** The error of an end-to-end timeout that ran out while the response headers were awaited. */
     fun expired(cause: Throwable): NetworkTimeoutException =
@@ -1509,7 +1519,7 @@ internal class TimeoutBudget(
         client: HttpClient,
     ) {
         val end = deadline
-        val remaining = if (end == null) null else (end - System.nanoTime()) / 1_000_000L
+        val remaining = end?.let { -it.elapsedNow().inWholeMilliseconds }
         if (remaining != null && remaining <= 0) {
             throw NetworkTimeoutException(
                 "Request timed out: the $timeoutMillis ms end-to-end timeout was spent before the next hop",
@@ -1531,7 +1541,7 @@ internal class TimeoutBudget(
     /** Arms [builder] with the remaining budget, or throws when it is spent. */
     fun applyTo(builder: HttpRequestBuilder) {
         val end = deadline ?: return
-        val remaining = (end - System.nanoTime()) / 1_000_000L
+        val remaining = -end.elapsedNow().inWholeMilliseconds
         if (remaining <= 0) {
             throw NetworkTimeoutException(
                 "Request timed out: the $timeoutMillis ms end-to-end timeout was spent before the next hop",
@@ -1575,7 +1585,7 @@ internal object RetryPolicy {
         attempt: Int,
         retryAfter: String?,
         jitter: Double,
-        now: java.time.Instant = java.time.Instant.now(),
+        now: Instant,
     ): Long {
         val requested = parseRetryAfter(retryAfter, now)
         if (requested != null) {
@@ -1588,7 +1598,7 @@ internal object RetryPolicy {
     /** The `Retry-After` value in milliseconds, capped at 60 s, or null when absent or unusable. */
     fun parseRetryAfter(
         value: String?,
-        now: java.time.Instant,
+        now: Instant,
     ): Long? {
         val text = value?.trim()
         if (text.isNullOrEmpty()) {
@@ -1600,10 +1610,7 @@ internal object RetryPolicy {
         }
         return try {
             val date = java.time.ZonedDateTime.parse(text, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME)
-            java.time.Duration
-                .between(now, date.toInstant())
-                .toMillis()
-                .coerceIn(0L, MAX_RETRY_AFTER_MILLIS)
+            (date.toInstant().toEpochMilli() - now.toEpochMilliseconds()).coerceIn(0L, MAX_RETRY_AFTER_MILLIS)
         } catch (_: java.time.format.DateTimeParseException) {
             null
         }

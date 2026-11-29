@@ -13,6 +13,7 @@ import com.example.petstore.errors.NetworkException;
 import com.example.petstore.errors.SerializationException;
 import com.example.petstore.errors.StreamException;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
@@ -67,6 +68,8 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
       new java.util.concurrent.atomic.AtomicLong();
   @Nullable private ServerSentEvent<T> pending;
   private volatile boolean done;
+  private final Clock clock;
+  private final boolean jitter;
 
   private SseStream(
       Function<String, ByteStream> opener,
@@ -75,11 +78,15 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
       StreamOptions given,
       boolean hasBody,
       boolean singleUseBody,
+      Clock clock,
+      boolean jitter,
       String method,
       String path,
       ByteStream first,
       String lastEventId) {
     this.opener = opener;
+    this.clock = clock;
+    this.jitter = jitter;
     this.decoder = decoder;
     this.terminator = terminator;
     Integer reconnects = given.getMaxReconnects();
@@ -119,7 +126,17 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
       boolean hasBody,
       String method,
       String path) {
-    return open(opener, decoder, terminator, options, hasBody, false, method, path);
+    return open(
+        opener,
+        decoder,
+        terminator,
+        options,
+        hasBody,
+        false,
+        new SystemClock(),
+        true,
+        method,
+        path);
   }
 
   /**
@@ -146,6 +163,8 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
       @Nullable StreamOptions options,
       boolean hasBody,
       boolean singleUseBody,
+      Clock clock,
+      boolean jitter,
       String method,
       String path) {
     StreamOptions given = options == null ? new StreamOptions() : options;
@@ -159,6 +178,8 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
         given,
         hasBody,
         singleUseBody,
+        clock,
+        jitter,
         method,
         path,
         first,
@@ -357,7 +378,7 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
               reconnectDelay,
               serverRetry,
               retryAfterOf(cause),
-              java.util.concurrent.ThreadLocalRandom.current().nextDouble()));
+              jitter ? java.util.concurrent.ThreadLocalRandom.current().nextDouble() : 0.0));
       try {
         ByteStream next = connect();
         current = next;
@@ -377,14 +398,14 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
   }
 
   @Nullable
-  private static Long retryAfterOf(@Nullable RuntimeException failure) {
+  private Long retryAfterOf(@Nullable RuntimeException failure) {
     if (failure instanceof ApiException api && !(failure instanceof NetworkException)) {
       int status = api.getStatusCode();
       Map<String, String> headers = api.getResponseHeaders();
       if (headers != null && (status == 429 || status == 502 || status == 503 || status == 504)) {
         String value = headers.get("retry-after");
         if (value != null) {
-          long millis = DefaultApiClient.retryAfterMillis(value, java.time.Instant.now());
+          long millis = DefaultApiClient.retryAfterMillis(value, clock.instant());
           return millis >= 0 ? millis : null;
         }
       }
@@ -425,7 +446,7 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
       return;
     }
     try {
-      Thread.sleep(millis);
+      clock.sleep(Duration.ofMillis(millis));
     } catch (InterruptedException interrupted) {
       Thread.currentThread().interrupt();
       CancellationException cancelled = new CancellationException("The call was cancelled");

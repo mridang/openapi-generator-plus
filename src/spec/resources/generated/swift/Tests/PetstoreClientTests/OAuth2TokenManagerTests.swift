@@ -15,6 +15,8 @@ import Testing
   // MARK: - Mock ApiClient
 
   private final class MockApiClient: ApiClient, @unchecked Sendable {
+    /// The clock the token manager reads; the system clock unless a test sets its own.
+    var clock: any SDKClock = SystemClock()
     var responses: [ApiHttpResponse] = []
     var lastMethod: String = ""
     var lastURL: String = ""
@@ -53,7 +55,31 @@ import Testing
   /// Mock client that counts requests and serves the same response, optionally
   /// stalling briefly so concurrent callers all queue up against the same
   /// in-flight refresh task.
+  /// A clock a test moves forward itself: a wait ends at once and only `advance` moves time on.
+  private final class FakeTokenClock: SDKClock, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _elapsed: TimeInterval = 0
+
+    func advance(_ seconds: TimeInterval) {
+      lock.withLock { _elapsed += seconds }
+    }
+
+    func now() -> Date {
+      Date(timeIntervalSince1970: 1_700_000_000 + lock.withLock { _elapsed })
+    }
+
+    func uptime() -> Duration {
+      .seconds(lock.withLock { _elapsed })
+    }
+
+    func sleep(for duration: Duration) async throws {
+      advance(TimeInterval(duration.components.seconds))
+    }
+  }
+
   private final class CountingMockApiClient: ApiClient, @unchecked Sendable {
+    /// The clock the token manager reads; the system clock unless a test sets its own.
+    var clock: any SDKClock = SystemClock()
     private let lock = NSLock()
     private var _callCount = 0
     private let responseBody: String
@@ -425,6 +451,38 @@ import Testing
     let now: TimeInterval = 1_000_000
     #expect(OAuth2TokenManager.expiry(for: 0, now: now) == now)
     #expect(OAuth2TokenManager.expiry(for: -5, now: now) == now)
+  }
+
+  /// An injected clock decides when a cached token expires: a 60 s token is served from the cache
+  /// for 30 s (its margin is half its lifetime), then fetched again.
+  @Test func testBhvAuthoauthtwotokenmgr800AnInjectedClockDecidesWhenACachedTokenExpires()
+    async throws
+  {
+    let clock = FakeTokenClock()
+    let client = CountingMockApiClient(
+      responseBody: "{\"access_token\":\"fake60\",\"expires_in\":60}",
+      delayNanos: 0
+    )
+    client.clock = clock
+    let manager = OAuth2TokenManager()
+    manager.setApiClient(client)
+    let params = ["grant_type": "client_credentials"]
+    let tokenURL = "https://auth.example.com/token"
+
+    _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
+    #expect(
+      client.callCount == 1,
+      "the first call fetches a token, got \(client.callCount) token requests")
+
+    clock.advance(29)
+    _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
+    #expect(
+      client.callCount == 1, "the token is cached for 30 s, got \(client.callCount) token requests")
+
+    clock.advance(2)
+    _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
+    #expect(
+      client.callCount == 2, "the token expired after 30 s, got \(client.callCount) token requests")
   }
 
   @Test
@@ -1553,8 +1611,8 @@ import Testing
 
   // MARK: - Device authorization (RFC 8628)
 
-  /// A clock the device authenticator's sleep moves forward, recording every wait.
-  private final class FakeDeviceClock: @unchecked Sendable {
+  /// A clock the device flow polls on: a wait moves it forward and is recorded, so nothing waits.
+  private final class FakeDeviceClock: SDKClock, @unchecked Sendable {
     private let lock = NSLock()
     private var _now: TimeInterval = 1_000
     private var _waits: [Int] = []
@@ -1563,11 +1621,16 @@ import Testing
       lock.withLock { _waits }
     }
 
-    func now() -> TimeInterval {
-      lock.withLock { _now }
+    func now() -> Date {
+      Date(timeIntervalSince1970: lock.withLock { _now })
     }
 
-    func sleep(_ seconds: Int) {
+    func uptime() -> Duration {
+      .seconds(lock.withLock { _now })
+    }
+
+    func sleep(for duration: Duration) async throws {
+      let seconds = Int(duration.components.seconds)
       lock.withLock {
         _waits.append(seconds)
         _now += TimeInterval(seconds)
@@ -1586,9 +1649,8 @@ import Testing
       tokenURL: "https://auth.example.com/token",
       scopes: scopes
     )
+    client.clock = clock
     auth.setApiClient(client)
-    auth.sleep = { seconds in clock.sleep(seconds) }
-    auth.now = { clock.now() }
     return auth
   }
 
@@ -1802,9 +1864,8 @@ import Testing
     let clock = FakeDeviceClock()
     let auth = try DeviceAuthDeviceAuthorizationAuthenticator(
       host: "https://api.example.com", clientId: "device-client")
+    client.clock = clock
     auth.setApiClient(client)
-    auth.sleep = { seconds in clock.sleep(seconds) }
-    auth.now = { clock.now() }
 
     let authorization = try await auth.requestDeviceAuthorization()
     try await auth.pollForToken(authorization)

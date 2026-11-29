@@ -90,9 +90,11 @@ class SseStream(Generic[T]):
         last_event_id: str,
         single_use_body: bool = False,
         clock: Optional[Clock] = None,
+        jitter: bool = True,
     ) -> None:
         self._opener = opener
         self._clock: Clock = SystemClock() if clock is None else clock
+        self._jitter = jitter
         self._decoder = decoder
         self._terminator = terminator
         # A single use body has been read to its end, so a reconnect has nothing to send.
@@ -125,6 +127,7 @@ class SseStream(Generic[T]):
         path: str,
         single_use_body: bool = False,
         clock: Optional[Clock] = None,
+        jitter: bool = True,
     ) -> 'SseStream[T]':
         """Open the first connection of an event stream; a failure of that request is raised here.
 
@@ -141,12 +144,14 @@ class SseStream(Generic[T]):
                 whatever the options say.
             clock: The source of time for the reconnect wait and the ``Retry-After`` date; ``None``
                 uses :class:`SystemClock`.
+            jitter: Whether the reconnect wait has up to 25% of jitter taken off; ``False`` waits
+                exactly the computed delay.
         """
         given = options if options is not None else StreamOptions()
         last_event_id = given.last_event_id or ''
         first = await cls._connect_to(opener, last_event_id, method, path)
         return cls(
-            opener, decoder, terminator, given, has_body, method, path, first, last_event_id, single_use_body, clock
+            opener, decoder, terminator, given, has_body, method, path, first, last_event_id, single_use_body, clock, jitter
         )
 
     @property
@@ -277,7 +282,7 @@ class SseStream(Generic[T]):
                 self._reconnect_delay,
                 self._server_retry,
                 _retry_after_of(cause, self._clock),
-                random.random(),
+                random.random() if self._jitter else 0.0,
             )
             if wait > 0:
                 await self._clock.asleep(wait / 1000.0)

@@ -45,8 +45,8 @@ impl StreamOptions {
     }
 
     /// The first wait before a reconnect; it doubles up to 30 seconds and is
-    /// reduced by up to 25% of jitter. A `retry` value from the server replaces
-    /// it. The default is 1 second.
+    /// reduced by up to 25% of jitter (turned off by the retry `jitter` option).
+    /// A `retry` value from the server replaces it. The default is 1 second.
     pub fn reconnect_delay(mut self, reconnect_delay: Duration) -> Self {
         self.reconnect_delay = Some(reconnect_delay);
         self

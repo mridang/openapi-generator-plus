@@ -204,11 +204,11 @@ void main() {
       await manager.getAccessToken(tokenUrl, params);
       expect(client.requestCount, equals(1));
 
-      client.clock.advance(const Duration(seconds: 10));
+      client.clock.advance(const Duration(seconds: 29));
       await manager.getAccessToken(tokenUrl, params);
       expect(client.requestCount, equals(1));
 
-      client.clock.advance(const Duration(seconds: 51));
+      client.clock.advance(const Duration(seconds: 2));
       client.enqueue('{"access_token":"token-2","expires_in":60}');
       expect(await manager.getAccessToken(tokenUrl, params), equals('token-2'));
       expect(client.requestCount, equals(2));

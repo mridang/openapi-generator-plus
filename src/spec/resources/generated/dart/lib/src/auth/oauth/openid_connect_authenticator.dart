@@ -11,6 +11,7 @@ import 'dart:typed_data';
 
 import '../../api_client.dart';
 import '../../cancellation_token.dart';
+import '../../clock.dart';
 import '../../environment.dart';
 import '../../errors/api_exception.dart';
 import '../../errors/oauth2_token_exception.dart';
@@ -43,6 +44,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   final String _redirectUri;
   final List<String> _scopes;
   ApiClient? _apiClient;
+  Clock _clock = const SystemClock();
   OAuth2AuthorizationCodeAuthenticator? _delegate;
   String _authorizationEndpoint = '';
   String _tokenEndpoint = '';
@@ -115,6 +117,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   @override
   void setApiClient(ApiClient client) {
     _apiClient = client;
+    _clock = client is ClockedApiClient ? client.clock : const SystemClock();
   }
 
   /// Builds the authorization URL using the discovered authorization endpoint.
@@ -176,7 +179,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     if (exp is! num) {
       throw OAuth2TokenException('The id_token is malformed');
     }
-    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final now = _clock.now().millisecondsSinceEpoch ~/ 1000;
     if (now >= exp + _idTokenClockSkewSeconds) {
       throw OAuth2TokenException('The id_token has expired');
     }
@@ -245,7 +248,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   Future<OAuth2AuthorizationCodeAuthenticator>? _pendingDiscovery;
 
   Future<OAuth2AuthorizationCodeAuthenticator> _resolveDelegate() {
-    if (_delegate != null && DateTime.now().isBefore(_discoveryExpiry)) {
+    if (_delegate != null && _clock.now().isBefore(_discoveryExpiry)) {
       return Future.value(_delegate!);
     }
     final pending = _pendingDiscovery;
@@ -355,7 +358,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
       );
     }
 
-    final expiry = DateTime.now().add(
+    final expiry = _clock.now().add(
       Duration(seconds: _parseMaxAge(response.headers)),
     );
     _discoveredIssuer = issuer is String ? issuer : null;

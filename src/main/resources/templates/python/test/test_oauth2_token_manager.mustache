@@ -445,13 +445,15 @@ class TestOAuth2TokenManager:
 
         params = {'grant_type': 'client_credentials'}
         fake_clock.set(1000.0)
-        first = manager.get_access_token('https://auth.example.com/token', params)
-        fake_clock.advance(29)
-        reused = manager.get_access_token('https://auth.example.com/token', params)
-        fake_clock.advance(2)
-        refetched = manager.get_access_token('https://auth.example.com/token', params)
+        assert manager.get_access_token('https://auth.example.com/token', params) == 'first'
+        assert mock_client.send_request.call_count == 1
 
-        assert (first, reused, refetched) == ('first', 'first', 'second')
+        fake_clock.advance(29)
+        assert manager.get_access_token('https://auth.example.com/token', params) == 'first'
+        assert mock_client.send_request.call_count == 1
+
+        fake_clock.advance(2)
+        assert manager.get_access_token('https://auth.example.com/token', params) == 'second'
         assert mock_client.send_request.call_count == 2
 
     def test_bhv_authoauthtwotokenmgr_004_a_token_with_a_60_second_lifetime_is_reused_and_not_fetched_on_every_call(self, fake_clock: Any) -> None:

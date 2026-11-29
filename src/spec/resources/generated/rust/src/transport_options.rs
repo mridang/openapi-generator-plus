@@ -10,6 +10,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crate::clock::{Clock, SystemClock};
 use crate::errors::configuration_error::ConfigurationError;
 
 /// Decodes a response body sent with one `Content-Encoding`.
@@ -110,7 +111,7 @@ pub struct TransportOptions {
     /// A call is retried after a network failure that happened before a
     /// response, and after a response with status 408, 409, 429 or 500-599
     /// (not 501). The wait starts at 0.5 s and doubles up to 8 s, with 25%
-    /// jitter, and a `Retry-After` header (seconds or an HTTP date, at most
+    /// jitter (see `jitter`), and a `Retry-After` header (seconds or an HTTP date, at most
     /// 60 s) replaces it. The retries share the end-to-end `timeout`, and a
     /// request with a multipart body is never retried. Defaults to 2.
     max_retries: u32,
@@ -140,6 +141,13 @@ pub struct TransportOptions {
     /// with `CancelledError`, never a timeout. It is merged with the per-call
     /// token of `RequestOptions`. `None` (the default) sets none.
     cancellation_token: Option<tokio_util::sync::CancellationToken>,
+    /// The source of time the SDK reads and waits on: the wall clock, the
+    /// monotonic instant, and the sleeps of retries, the reconnect delay of an
+    /// event stream and device flow polling. Defaults to [`SystemClock`].
+    clock: Arc<dyn Clock>,
+    /// Whether a retry backoff takes up to 25% off its delay. Defaults to `true`;
+    /// `false` makes the backoff exactly the computed delay.
+    jitter: bool,
 }
 
 /// Returns `true` when a header name denotes a credential whose value must
@@ -216,6 +224,7 @@ impl std::fmt::Debug for TransportOptions {
             .field("default_headers", &redact_headers(&self.default_headers))
             .field("inject_request_id", &self.inject_request_id)
             .field("max_retries", &self.max_retries)
+            .field("jitter", &self.jitter)
             .field("idle_timeout", &self.idle_timeout)
             .field("max_response_bytes", &self.max_response_bytes)
             .field(
@@ -324,6 +333,16 @@ impl TransportOptions {
     pub fn cancellation_token(&self) -> Option<&tokio_util::sync::CancellationToken> {
         self.cancellation_token.as_ref()
     }
+
+    /// The clock the SDK reads the time from and waits on. See [`Clock`].
+    pub fn clock(&self) -> Arc<dyn Clock> {
+        self.clock.clone()
+    }
+
+    /// Whether a retry backoff takes up to 25% off its delay. See `jitter` on the builder.
+    pub fn jitter(&self) -> bool {
+        self.jitter
+    }
 }
 
 /// Builder for creating immutable [`TransportOptions`] instances.
@@ -355,6 +374,8 @@ pub struct TransportOptionsBuilder {
     content_decoders: Vec<(String, ContentDecoder)>,
     content_decoder_error: Option<ConfigurationError>,
     cancellation_token: Option<tokio_util::sync::CancellationToken>,
+    clock: Arc<dyn Clock>,
+    jitter: bool,
 }
 
 impl TransportOptionsBuilder {
@@ -380,6 +401,8 @@ impl TransportOptionsBuilder {
             content_decoders: Vec::new(),
             content_decoder_error: None,
             cancellation_token: None,
+            clock: Arc::new(SystemClock),
+            jitter: true,
         }
     }
 
@@ -553,6 +576,20 @@ impl TransportOptionsBuilder {
         self
     }
 
+    /// Sets the clock the SDK reads the time from and waits on (see [`Clock`]).
+    /// The default is [`SystemClock`]; a test passes a clock it moves forward itself.
+    pub fn clock(mut self, val: Arc<dyn Clock>) -> Self {
+        self.clock = val;
+        self
+    }
+
+    /// Sets whether a retry backoff takes up to 25% off its delay. `true` (the
+    /// default) jitters the backoff; `false` makes it exactly the computed delay.
+    pub fn jitter(mut self, val: bool) -> Self {
+        self.jitter = val;
+        self
+    }
+
     /// Validates the configuration and builds an immutable [`TransportOptions`]
     /// instance.
     ///
@@ -650,6 +687,8 @@ impl TransportOptionsBuilder {
             max_response_bytes: self.max_response_bytes,
             content_decoders: self.content_decoders,
             cancellation_token: self.cancellation_token,
+            clock: self.clock,
+            jitter: self.jitter,
         }
     }
 }

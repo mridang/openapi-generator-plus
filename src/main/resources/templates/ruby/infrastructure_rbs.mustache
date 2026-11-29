@@ -338,7 +338,7 @@
     MAX_RECONNECT_DELAY_MS: Integer
     RETRY_AFTER_CAP_MS: Integer
     RECONNECTABLE_STATUSES: Array[Integer]
-    def self.open: (opener: _Opener, decoder: (^(String) -> untyped)?, terminator: String?, options: StreamOptions?, has_body: bool, method: String, path: String, ?single_use_body: bool, ?clock: untyped) -> SseStream
+    def self.open: (opener: _Opener, decoder: (^(String) -> untyped)?, terminator: String?, options: StreamOptions?, has_body: bool, method: String, path: String, ?single_use_body: bool, ?clock: untyped, ?jitter: bool) -> SseStream
     def self.connect_to: (_Opener, String, String, String) -> ByteStream
     def self.reconnect_wait_ms: (Integer, Integer, Integer?, Integer?, Float) -> Integer
     def status_code: () -> Integer
@@ -349,7 +349,7 @@
     def inspect: () -> String
     def to_s: () -> String
     private
-    def initialize: (_Opener, (^(String) -> untyped)?, String?, StreamOptions, bool, bool, String, String, ByteStream, String, ?clock: untyped) -> void
+    def initialize: (_Opener, (^(String) -> untyped)?, String?, StreamOptions, bool, bool, String, String, ByteStream, String, ?clock: untyped, ?jitter: bool) -> void
     def read_next: () -> ServerSentEvent?
     def advance: () -> ServerSentEvent?
     def deliver: (EventStream::RawEvent) -> ServerSentEvent?
@@ -669,6 +669,7 @@
       def self.decode: (String?) -> untyped
     end
     attr_reader clock: untyped
+    def jitter: () -> bool
 
     def initialize: (?TransportOptions?, ?clock: untyped) -> void
     def send_request: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?) -> ApiHttpResponse

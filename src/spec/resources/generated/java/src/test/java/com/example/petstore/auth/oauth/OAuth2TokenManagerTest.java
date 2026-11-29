@@ -18,10 +18,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiHttpResponse;
+import com.example.petstore.Clock;
 import com.example.petstore.DefaultApiClient;
 import com.example.petstore.errors.OAuth2ServerException;
 import com.example.petstore.errors.OAuth2TokenException;
 import com.example.petstore.errors.OpenAPIException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -65,6 +68,33 @@ class OAuth2TokenManagerTest {
 
     assertEquals("The token manager has been stopped.", failure.getMessage());
     assertEquals(0, sent.get());
+  }
+
+  @Test
+  void bhvAuthOauthTwoTokenMgr800AnInjectedClockDecidesWhenACachedTokenExpires() {
+    AtomicInteger requests = new AtomicInteger();
+    FakeClock clock = new FakeClock();
+    OAuth2TokenManager manager = new OAuth2TokenManager();
+    manager.setApiClient(
+        withClock(
+            (method, url, headers, body) -> {
+              requests.incrementAndGet();
+              return new ApiHttpResponse(
+                  200, "{\"access_token\":\"fresh\",\"expires_in\":60}", Map.of());
+            },
+            clock));
+    Map<String, String> params = Map.of("grant_type", "client_credentials");
+
+    assertEquals("fresh", manager.getAccessToken(TOKEN_URL, params));
+    assertEquals(1, requests.get());
+
+    clock.advance(Duration.ofSeconds(29));
+    assertEquals("fresh", manager.getAccessToken(TOKEN_URL, params));
+    assertEquals(1, requests.get());
+
+    clock.advance(Duration.ofSeconds(2));
+    assertEquals("fresh", manager.getAccessToken(TOKEN_URL, params));
+    assertEquals(2, requests.get());
   }
 
   @Test
@@ -1695,6 +1725,61 @@ class OAuth2TokenManagerTest {
     return new ApiHttpResponse(status, body, Map.of());
   }
 
+  /**
+   * A hand-written clock that moves only when the test or the SDK sleeps on it. Each sleep is
+   * recorded in whole seconds, so a test can read back the waits the SDK made.
+   */
+  static final class FakeClock implements Clock {
+    private Instant now = Instant.parse("2026-01-01T00:00:00Z");
+    private long nanos;
+    private final java.util.List<Long> slept;
+
+    FakeClock(java.util.List<Long> slept) {
+      this.slept = slept;
+    }
+
+    FakeClock() {
+      this(new java.util.ArrayList<>());
+    }
+
+    void advance(Duration duration) {
+      now = now.plus(duration);
+      nanos += duration.toNanos();
+    }
+
+    @Override
+    public Instant instant() {
+      return now;
+    }
+
+    @Override
+    public long nanoTime() {
+      return nanos;
+    }
+
+    @Override
+    public void sleep(Duration duration) {
+      slept.add(duration.getSeconds());
+      advance(duration);
+    }
+  }
+
+  /** The client with the given clock in place of the transport's own. */
+  static ApiClient withClock(ApiClient client, Clock clock) {
+    return new ApiClient() {
+      @Override
+      public ApiHttpResponse sendRequest(
+          String method, String url, Map<String, String> headers, @Nullable Object body) {
+        return client.sendRequest(method, url, headers, body);
+      }
+
+      @Override
+      public Clock clock() {
+        return clock;
+      }
+    };
+  }
+
   private static OAuth2DeviceAuthorizationAuthenticator deviceAuthenticator(
       ApiClient client, java.util.List<Long> slept) {
     OAuth2DeviceAuthorizationAuthenticator auth =
@@ -1704,8 +1789,7 @@ class OAuth2TokenManagerTest {
             DEVICE_URL,
             TOKEN_URL,
             java.util.List.of("read", "write"));
-    auth.setApiClient(client);
-    auth.sleeper = slept::add;
+    auth.setApiClient(withClock(client, new FakeClock(slept)));
     return auth;
   }
 
@@ -1872,7 +1956,6 @@ class OAuth2TokenManagerTest {
   @Test
   void bhvAuthOauthTwoDevice704PollingPastExpiresInIsATokenError() {
     java.util.List<String> urls = new java.util.ArrayList<>();
-    AtomicInteger seconds = new AtomicInteger();
     OAuth2DeviceAuthorizationAuthenticator auth =
         deviceAuthenticator(
             sequenceClient(
@@ -1880,8 +1963,6 @@ class OAuth2TokenManagerTest {
                 new java.util.ArrayList<>(),
                 answer(400, "{\"error\":\"authorization_pending\"}")),
             new java.util.ArrayList<>());
-    auth.sleeper = s -> seconds.addAndGet((int) s);
-    auth.monotonicNanos = () -> java.util.concurrent.TimeUnit.SECONDS.toNanos(seconds.get());
 
     OAuth2TokenException failure =
         assertThrowsExactly(OAuth2TokenException.class, () -> auth.pollForToken(deviceCode(12, 5)));
@@ -1917,15 +1998,16 @@ class OAuth2TokenManagerTest {
     DeviceAuthDeviceAuthorizationAuthenticator auth =
         new DeviceAuthDeviceAuthorizationAuthenticator("https://api.example.com", "my-client");
     auth.setApiClient(
-        sequenceClient(
-            urls,
-            bodies,
-            answer(
-                200,
-                "{\"device_code\":\"dc\",\"user_code\":\"uc\","
-                    + "\"verification_uri\":\"https://auth.example.com/activate\",\"expires_in\":600}"),
-            answer(200, "{\"access_token\":\"device-token\",\"expires_in\":3600}")));
-    auth.sleeper = s -> {};
+        withClock(
+            sequenceClient(
+                urls,
+                bodies,
+                answer(
+                    200,
+                    "{\"device_code\":\"dc\",\"user_code\":\"uc\","
+                        + "\"verification_uri\":\"https://auth.example.com/activate\",\"expires_in\":600}"),
+                answer(200, "{\"access_token\":\"device-token\",\"expires_in\":3600}")),
+            new FakeClock()));
 
     auth.pollForToken(auth.requestDeviceAuthorization());
 

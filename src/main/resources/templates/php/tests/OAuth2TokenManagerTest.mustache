@@ -178,13 +178,15 @@ test('bhv authoauthtwotokenmgr 800 an injected clock decides when a cached token
     $manager->setApiClient($api);
 
     $params = ['grant_type' => 'client_credentials'];
-    $first = $manager->getAccessToken('https://auth.example.com/token', $params);
-    $clock->advance(29);
-    $reused = $manager->getAccessToken('https://auth.example.com/token', $params);
-    $clock->advance(2);
-    $refetched = $manager->getAccessToken('https://auth.example.com/token', $params);
+    expect($manager->getAccessToken('https://auth.example.com/token', $params))->toBe('first');
+    expect($calls)->toBe(1);
 
-    expect([$first, $reused, $refetched])->toBe(['first', 'first', 'second']);
+    $clock->advance(29);
+    expect($manager->getAccessToken('https://auth.example.com/token', $params))->toBe('first');
+    expect($calls)->toBe(1);
+
+    $clock->advance(2);
+    expect($manager->getAccessToken('https://auth.example.com/token', $params))->toBe('second');
     expect($calls)->toBe(2);
 });
 

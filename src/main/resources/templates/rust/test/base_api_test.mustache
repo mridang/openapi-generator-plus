@@ -2227,6 +2227,7 @@ struct ScriptedApiClient {
     budget: Option<std::time::Duration>,
     authorizations: Mutex<Vec<Option<String>>>,
     deadlines: Mutex<Vec<Option<std::time::Instant>>>,
+    clock: Option<Arc<SleepRecordingClock>>,
 }
 
 impl ScriptedApiClient {
@@ -2237,7 +2238,22 @@ impl ScriptedApiClient {
             budget,
             authorizations: Mutex::new(Vec::new()),
             deadlines: Mutex::new(Vec::new()),
+            clock: None,
         })
+    }
+
+    /* The scripted client on a clock that records its waits instead of sleeping. */
+    fn recording(script: Vec<Scripted>, retries: u32) -> (Arc<Self>, Arc<SleepRecordingClock>) {
+        let clock = Arc::new(SleepRecordingClock::new());
+        let client = Arc::new(ScriptedApiClient {
+            script: Mutex::new(script),
+            retries,
+            budget: None,
+            authorizations: Mutex::new(Vec::new()),
+            deadlines: Mutex::new(Vec::new()),
+            clock: Some(clock.clone()),
+        });
+        (client, clock)
     }
 
     fn calls(&self) -> usize {
@@ -2296,6 +2312,53 @@ impl {{packageName}}::api_client::ApiClient for ScriptedApiClient {
 
     fn request_timeout(&self) -> Option<std::time::Duration> {
         self.budget
+    }
+
+    fn clock(&self) -> Arc<dyn Clock> {
+        match &self.clock {
+            Some(clock) => clock.clone(),
+            None => Arc::new(SystemClock),
+        }
+    }
+}
+
+/// A clock that never waits: each sleep is recorded and moves its time on by the duration.
+struct SleepRecordingClock {
+    wall: std::time::SystemTime,
+    origin: std::time::Instant,
+    slept: Mutex<Vec<std::time::Duration>>,
+}
+
+impl SleepRecordingClock {
+    fn new() -> Self {
+        Self {
+            wall: std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000),
+            origin: std::time::Instant::now(),
+            slept: Mutex::new(Vec::new()),
+        }
+    }
+
+    fn sleeps(&self) -> Vec<std::time::Duration> {
+        self.slept.lock().unwrap().clone()
+    }
+
+    fn elapsed(&self) -> std::time::Duration {
+        self.slept.lock().unwrap().iter().sum()
+    }
+}
+
+impl Clock for SleepRecordingClock {
+    fn now(&self) -> std::time::SystemTime {
+        self.wall + self.elapsed()
+    }
+
+    fn instant(&self) -> std::time::Instant {
+        self.origin + self.elapsed()
+    }
+
+    fn sleep(&self, duration: std::time::Duration) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'static>> {
+        self.slept.lock().unwrap().push(duration);
+        Box::pin(std::future::ready(()))
     }
 }
 
@@ -2469,19 +2532,17 @@ async fn test_bhv_retries_039_every_retry_is_a_fresh_request_that_carries_the_sa
 
 #[tokio::test]
 async fn test_bhv_retries_026_waits_for_a_retry_after_given_in_seconds() {
-    let client = ScriptedApiClient::new(
+    let (client, clock) = ScriptedApiClient::recording(
         vec![Scripted::Status(429, Some("1")), Scripted::Status(200, None)],
         2,
-        None,
     );
-    let started = std::time::Instant::now();
 
     retrying_api(&client)
         .delete_pet(1, None)
         .await
         .expect("the retry succeeds");
 
-    assert!(started.elapsed() >= std::time::Duration::from_millis(900), "waited {:?}", started.elapsed());
+    assert_eq!(vec![std::time::Duration::from_secs(1)], clock.sleeps());
 }
 
 #[tokio::test]
@@ -3430,20 +3491,19 @@ async fn test_bhv_retries_049_the_max_retries_setting_allows_that_many_retries_a
 
 #[tokio::test]
 async fn test_bhv_retries_050_a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left_until_that_date() {
-    let when = (chrono::Utc::now() + chrono::TimeDelta::seconds(2))
+    let when = chrono::DateTime::from_timestamp(1_700_000_002, 0)
+        .expect("a valid instant")
         .format("%a, %d %b %Y %H:%M:%S GMT")
         .to_string();
     let when: &'static str = Box::leak(when.into_boxed_str());
-    let client = ScriptedApiClient::new(
+    let (client, clock) = ScriptedApiClient::recording(
         vec![Scripted::Status(503, Some(when)), Scripted::Status(200, None)],
         2,
-        None,
     );
-    let started = std::time::Instant::now();
 
     retrying_api(&client).delete_pet(1, None).await.expect("the retry succeeds");
 
-    assert!(started.elapsed() >= std::time::Duration::from_millis(900), "{:?}", started.elapsed());
+    assert_eq!(vec![std::time::Duration::from_secs(2)], clock.sleeps());
     assert_eq!(2, client.calls());
 }
 

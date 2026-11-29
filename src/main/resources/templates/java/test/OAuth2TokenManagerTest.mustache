@@ -73,6 +73,8 @@ class OAuth2TokenManagerTest {
         Map<String, String> params = Map.of("grant_type", "client_credentials");
 
         assertEquals("fresh", manager.getAccessToken(TOKEN_URL, params));
+        assertEquals(1, requests.get());
+
         clock.advance(Duration.ofSeconds(29));
         assertEquals("fresh", manager.getAccessToken(TOKEN_URL, params));
         assertEquals(1, requests.get());

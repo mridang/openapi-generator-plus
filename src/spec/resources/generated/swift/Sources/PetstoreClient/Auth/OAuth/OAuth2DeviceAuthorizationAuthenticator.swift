@@ -69,12 +69,6 @@ public class OAuth2DeviceAuthorizationAuthenticator: BaseAuthenticator, HttpAwar
   private let refreshURL: String
   private let scopes: [String]
   let tokenManager: OAuth2TokenManager
-  /* The wait between polls and the clock that measures the authorization's
-     lifetime. Internal so the tests replace both and never wait. */
-  var sleep: @Sendable (Int) async throws -> Void = { seconds in
-    try await Task.sleep(nanoseconds: UInt64(max(seconds, 0)) * 1_000_000_000)
-  }
-  var now: @Sendable () -> TimeInterval = { MonotonicClock.now() }
 
   /// Creates a new device authorization authenticator.
   ///
@@ -180,14 +174,17 @@ public class OAuth2DeviceAuthorizationAuthenticator: BaseAuthenticator, HttpAwar
       "client_id": clientID,
       "device_code": authorization.deviceCode,
     ]
-    let started = now()
+    let clock = tokenManager.sdkClock
+    let started = clock.uptime().timeInterval
     var interval = authorization.interval
     while true {
-      if now() - started + TimeInterval(interval) > TimeInterval(authorization.expiresIn) {
+      if clock.uptime().timeInterval - started + TimeInterval(interval)
+        > TimeInterval(authorization.expiresIn)
+      {
         throw OAuth2TokenError.invalidResponse(
           "Device authorization expired before the user approved it")
       }
-      try await sleep(interval)
+      try await clock.sleep(for: .seconds(interval))
       do {
         try await tokenManager.exchange(tokenURL: tokenURL, params: params)
         return

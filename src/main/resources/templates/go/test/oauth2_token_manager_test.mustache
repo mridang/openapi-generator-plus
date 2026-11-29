@@ -299,20 +299,20 @@ func TestBhvAuthoauthtwotokenmgr800_OAuth2TokenManager_AnInjectedClockDecidesWhe
 		t.Fatalf("expected 1 token request, got %d", got)
 	}
 
-	clk.now = clk.now.Add(10 * time.Second)
+	clk.now = clk.now.Add(29 * time.Second)
 	if token, err := manager.GetAccessToken(tokenURL, params); err != nil || token != "token-1" {
-		t.Fatalf("expected the cached token-1 at 10 s, got %q, %v", token, err)
+		t.Fatalf("expected the cached token-1 at 29 s, got %q, %v", token, err)
 	}
 	if got := atomic.LoadInt32(&client.index); got != 1 {
-		t.Fatalf("expected still 1 token request at 10 s, got %d", got)
+		t.Fatalf("expected still 1 token request at 29 s, got %d", got)
 	}
 
-	clk.now = clk.now.Add(51 * time.Second)
+	clk.now = clk.now.Add(2 * time.Second)
 	if token, err := manager.GetAccessToken(tokenURL, params); err != nil || token != "token-2" {
-		t.Fatalf("expected a fresh token-2 at 61 s, got %q, %v", token, err)
+		t.Fatalf("expected a fresh token-2 at 31 s, got %q, %v", token, err)
 	}
 	if got := atomic.LoadInt32(&client.index); got != 2 {
-		t.Fatalf("expected 2 token requests at 61 s, got %d", got)
+		t.Fatalf("expected 2 token requests at 31 s, got %d", got)
 	}
 }
 

@@ -145,7 +145,7 @@ module Petstore::Client
         ::Petstore::Client::ConstraintValidator.validate(body) if @config.validate_constraints && !body.nil?
         raw_query = request_options&.raw_query
         validate_raw_query(raw_query)
-        started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        started_at = ::Petstore::Client.clock_of(@api_client).monotonic
         url = if path.start_with?('http://', 'https://')
                 path
               else
@@ -422,6 +422,8 @@ module Petstore::Client
         ::Petstore::Client::SseStream.open(
           opener: opener, decoder: stream_decoder(item_type), terminator: terminator, options: options,
           has_body: !body.nil?, single_use_body: body.is_a?(::Petstore::Client::BodySource) && !body.replayable?,
+          clock: ::Petstore::Client.clock_of(@api_client),
+          jitter: @api_client.respond_to?(:jitter) ? @api_client.jitter : true,
           method: method.to_s.upcase, path: request_path_of(path)
         )
       end
@@ -724,7 +726,7 @@ module Petstore::Client
         timeout = call_options[:timeout]
         return call_options unless timeout
 
-        elapsed_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).floor
+        elapsed_ms = ((::Petstore::Client.clock_of(@api_client).monotonic - started_at) * 1000).floor
         raise ::Petstore::Client::Errors::NetworkTimeoutError.new(message: 'The call timed out before it was sent') if elapsed_ms >= timeout
 
         call_options.merge(timeout: timeout - elapsed_ms)

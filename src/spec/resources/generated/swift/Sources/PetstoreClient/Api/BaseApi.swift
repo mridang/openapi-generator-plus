@@ -362,14 +362,15 @@ public class BaseApi: @unchecked Sendable {
   ) {
     try Self.validatePerCall(
       timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
-    let callStart = Date()
+    let clock = apiClient.clock
+    let callStart = clock.uptime()
     let call = try await prepareCall(params, run: run)
     var headers = call.headers
     let requestURL = call.url
     /* A deadline spent while the credential was being obtained is a timeout: the
      * request never reaches the transport (misc030). */
     if let timeout = params.timeout,
-      Date().timeIntervalSince(callStart) * 1000 >= Double(timeout)
+      clock.uptime() - callStart >= .milliseconds(timeout)
     {
       throw NetworkTimeoutError(
         message: "The call timed out before it was sent",
@@ -856,7 +857,8 @@ public class BaseApi: @unchecked Sendable {
       hasBody: params.body != nil,
       singleUseBody: (params.body as? BodySource).map { !$0.isReplayable } ?? false,
       method: params.method,
-      path: ApiError.pathOfRequestURL(resolveURL(params.path)))
+      path: ApiError.pathOfRequestURL(resolveURL(params.path)),
+      clock: apiClient.clock, jitter: apiClient.jitter)
   }
 
   /// Invoke an API operation and return the full result including status code,

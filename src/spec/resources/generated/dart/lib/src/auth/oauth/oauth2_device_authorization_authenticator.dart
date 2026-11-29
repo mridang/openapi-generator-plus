@@ -8,6 +8,7 @@
 import 'dart:convert';
 
 import '../../api_client.dart';
+import '../../clock.dart';
 import '../../cancellation_token.dart';
 import '../../environment.dart';
 import '../../errors/oauth2_server_exception.dart';
@@ -107,7 +108,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
   final String _refreshUrl;
   final List<String> _scopes;
   final OAuth2TokenManager _tokenManager;
-  final Stopwatch _clock = Stopwatch()..start();
+  Clock _clock = const SystemClock();
   bool _tokenObtained = false;
 
   /// Creates a new device authorization authenticator.
@@ -146,6 +147,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
 
   @override
   void setApiClient(ApiClient client) {
+    _clock = client is ClockedApiClient ? client.clock : const SystemClock();
     _tokenManager.setApiClient(client);
   }
 
@@ -206,11 +208,11 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
 
   /// Waits for [delay] before a poll. Overridable so a test does not have to
   /// wait for real time.
-  Future<void> sleepBeforePoll(Duration delay) => Future<void>.delayed(delay);
+  Future<void> sleepBeforePoll(Duration delay) => _clock.sleep(delay);
 
   /// A monotonic clock reading in milliseconds. Overridable so a test can
   /// move time on.
-  int monotonicMilliseconds() => _clock.elapsedMilliseconds;
+  int monotonicMilliseconds() => _clock.elapsed().inMilliseconds;
 
   /* A device authorization response that is not a JSON object, or lacks a
    * code or the verification URI, cannot be shown to the user. */

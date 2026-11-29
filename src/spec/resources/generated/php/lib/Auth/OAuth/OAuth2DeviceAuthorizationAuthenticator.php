@@ -14,7 +14,12 @@ declare(strict_types=1);
 namespace PetstoreClient\Auth\OAuth;
 
 use PetstoreClient\ApiClient;
+use PetstoreClient\AbstractApiClient;
 use PetstoreClient\CancellationToken;
+use PetstoreClient\Sleeper;
+use PetstoreClient\SystemClock;
+use PetstoreClient\SystemSleeper;
+use Psr\Clock\ClockInterface;
 use PetstoreClient\Auth\BaseAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
 use PetstoreClient\Errors\OAuth2ServerException;
@@ -69,11 +74,11 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
     /** @var OAuth2TokenManager Token lifecycle manager. */
     private readonly OAuth2TokenManager $tokenManager;
 
-    /** @var \Closure(int): void The wait between polls, in seconds; the tests replace it. */
-    private \Closure $sleep;
+    /** @var ClockInterface The clock the polls are timed on; the client's clock once it is set. */
+    private ClockInterface $clock;
 
-    /** @var \Closure(): float The monotonic clock, in seconds; the tests replace it. */
-    private \Closure $clock;
+    /** @var Sleeper The wait between polls; the client's sleeper once it is set. */
+    private Sleeper $sleeper;
 
     /**
      * Create a new device authorization authenticator.
@@ -100,10 +105,8 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
         $this->refreshUrl = $refreshUrl ?? $tokenUrl;
         $this->scopes = $scopes;
         $this->tokenManager = new OAuth2TokenManager();
-        $this->sleep = static function (int $seconds): void {
-            sleep($seconds);
-        };
-        $this->clock = static fn (): float => hrtime(true) / 1e9;
+        $this->clock = new SystemClock();
+        $this->sleeper = new SystemSleeper();
     }
 
     /**
@@ -114,6 +117,8 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
     public function setApiClient(ApiClient $apiClient): void
     {
         $this->tokenManager->setApiClient($apiClient);
+        $this->clock = SystemClock::of($apiClient);
+        $this->sleeper = $apiClient instanceof AbstractApiClient ? $apiClient->sleeper() : new SystemSleeper();
     }
 
     /**
@@ -176,13 +181,13 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
      */
     public function pollForToken(DeviceAuthorization $authorization): void
     {
-        $started = ($this->clock)();
+        $started = (float) $this->clock->now()->format('U.u');
         $interval = $authorization->interval;
         while (true) {
-            if (($this->clock)() - $started + $interval > $authorization->expiresIn) {
+            if ((float) $this->clock->now()->format('U.u') - $started + $interval > $authorization->expiresIn) {
                 throw new OAuth2TokenException('Device authorization expired before the user approved it');
             }
-            ($this->sleep)($interval);
+            $this->sleeper->sleep((float) $interval);
             try {
                 $this->tokenManager->exchange($this->tokenUrl, [
                     'grant_type' => self::DEVICE_CODE_GRANT,

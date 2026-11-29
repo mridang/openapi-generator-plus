@@ -30,6 +30,13 @@ from petstore_client.auth.oauth.oauth2_device_authorization_authenticator import
 )
 
 
+def _clocked(stub: Any, clock: Any) -> DefaultApiClient:
+    """A default client that carries ``clock`` and sends its requests through ``stub``."""
+    client = DefaultApiClient(clock=clock)
+    client.send_request = stub.send_request
+    return client
+
+
 class TestOAuth2TokenManager:
     def test_bhv_authoauthtwotokenmgr_042_a_token_server_error_names_the_status_and_any_error_code_and_description(
         self,
@@ -447,13 +454,11 @@ class TestOAuth2TokenManager:
         assert mock_client.send_request.call_count == 1
 
     def test_bhv_authoauthtwotokenmgr_007_expires_in_applies_one_margin_capped_at_half_the_lifetime(
-        self,
+        self, fake_clock: Any
     ) -> None:
         # F910: one safety margin, capped at half the lifetime. A token with
         # expires_in=60 is reused for 30 s instead of being refetched on
         # every call.
-        from unittest.mock import patch
-
         manager = OAuth2TokenManager()
         mock_client = MagicMock()
         mock_client.send_request.side_effect = [
@@ -468,25 +473,65 @@ class TestOAuth2TokenManager:
                 headers={"content-type": "application/json"},
             ),
         ]
-        manager.set_api_client(mock_client)
+        manager.set_api_client(_clocked(mock_client, fake_clock))
 
         params = {"grant_type": "client_credentials"}
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            first = manager.get_access_token("https://auth.example.com/token", params)
-            clock.time.return_value = 1029.0
-            cached = manager.get_access_token("https://auth.example.com/token", params)
-            clock.time.return_value = 1031.0
-            second = manager.get_access_token("https://auth.example.com/token", params)
+        fake_clock.set(1000.0)
+        first = manager.get_access_token("https://auth.example.com/token", params)
+        fake_clock.set(1029.0)
+        cached = manager.get_access_token("https://auth.example.com/token", params)
+        fake_clock.set(1031.0)
+        second = manager.get_access_token("https://auth.example.com/token", params)
 
         assert (first, cached, second) == ("edge1", "edge1", "edge2")
         assert mock_client.send_request.call_count == 2
 
-    def test_bhv_authoauthtwotokenmgr_004_a_token_with_a_60_second_lifetime_is_reused_and_not_fetched_on_every_call(
-        self,
+    def test_bhv_authoauthtwotokenmgr_800_an_injected_clock_decides_when_a_cached_token_expires(
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
+        # The injected clock is the only time source. A token with expires_in=60 keeps a
+        # 30 s margin, so it is served for 29 s and fetched again once 31 s have passed.
+        manager = OAuth2TokenManager()
+        mock_client = MagicMock()
+        mock_client.send_request.side_effect = [
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "first", "expires_in": 60}),
+                headers={"content-type": "application/json"},
+            ),
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": "second", "expires_in": 60}),
+                headers={"content-type": "application/json"},
+            ),
+        ]
+        manager.set_api_client(_clocked(mock_client, fake_clock))
 
+        params = {"grant_type": "client_credentials"}
+        fake_clock.set(1000.0)
+        assert (
+            manager.get_access_token("https://auth.example.com/token", params)
+            == "first"
+        )
+        assert mock_client.send_request.call_count == 1
+
+        fake_clock.advance(29)
+        assert (
+            manager.get_access_token("https://auth.example.com/token", params)
+            == "first"
+        )
+        assert mock_client.send_request.call_count == 1
+
+        fake_clock.advance(2)
+        assert (
+            manager.get_access_token("https://auth.example.com/token", params)
+            == "second"
+        )
+        assert mock_client.send_request.call_count == 2
+
+    def test_bhv_authoauthtwotokenmgr_004_a_token_with_a_60_second_lifetime_is_reused_and_not_fetched_on_every_call(
+        self, fake_clock: Any
+    ) -> None:
         manager = OAuth2TokenManager()
         mock_client = MagicMock()
         mock_client.send_request.return_value = ApiHttpResponse(
@@ -494,25 +539,22 @@ class TestOAuth2TokenManager:
             body=json.dumps({"access_token": "short", "expires_in": 60}),
             headers={"content-type": "application/json"},
         )
-        manager.set_api_client(mock_client)
+        manager.set_api_client(_clocked(mock_client, fake_clock))
 
         params = {"grant_type": "client_credentials"}
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            first = manager.get_access_token("https://auth.example.com/token", params)
-            clock.time.return_value = 1010.0
-            second = manager.get_access_token("https://auth.example.com/token", params)
-            clock.time.return_value = 1020.0
-            third = manager.get_access_token("https://auth.example.com/token", params)
+        fake_clock.set(1000.0)
+        first = manager.get_access_token("https://auth.example.com/token", params)
+        fake_clock.set(1010.0)
+        second = manager.get_access_token("https://auth.example.com/token", params)
+        fake_clock.set(1020.0)
+        third = manager.get_access_token("https://auth.example.com/token", params)
 
         assert (first, second, third) == ("short", "short", "short")
         assert mock_client.send_request.call_count == 1
 
     def test_bhv_authoauthtwotokenmgr_012_expires_in_of_zero_is_stale_at_once(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
-
         manager = OAuth2TokenManager()
         mock_client = MagicMock()
         mock_client.send_request.side_effect = [
@@ -527,13 +569,12 @@ class TestOAuth2TokenManager:
                 headers={"content-type": "application/json"},
             ),
         ]
-        manager.set_api_client(mock_client)
+        manager.set_api_client(_clocked(mock_client, fake_clock))
 
         params = {"grant_type": "client_credentials"}
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            first = manager.get_access_token("https://auth.example.com/token", params)
-            second = manager.get_access_token("https://auth.example.com/token", params)
+        fake_clock.set(1000.0)
+        first = manager.get_access_token("https://auth.example.com/token", params)
+        second = manager.get_access_token("https://auth.example.com/token", params)
 
         assert (first, second) == ("zero1", "zero2")
         assert mock_client.send_request.call_count == 2
@@ -989,11 +1030,15 @@ _FIRST_GRANT = {
 }
 
 
-def _manager_replying(*replies: object) -> tuple[OAuth2TokenManager, MagicMock]:
+def _manager_replying(
+    *replies: object, clock: Any = None
+) -> tuple[OAuth2TokenManager, MagicMock]:
     manager = OAuth2TokenManager()
     mock_client = MagicMock()
     mock_client.send_request.side_effect = list(replies)
-    manager.set_api_client(mock_client)
+    manager.set_api_client(
+        mock_client if clock is None else _clocked(mock_client, clock)
+    )
     return manager, mock_client
 
 
@@ -1048,26 +1093,24 @@ class TestRefreshGrant:
         assert _form(calls[2]) == {key: [value] for key, value in _FIRST_GRANT.items()}
 
     def test_bhv_authoauthtwotokenmgr_003_a_refresh_response_without_expires_in_clears_the_stale_expiry(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
-
         manager, client = _manager_replying(
             _token_reply(access_token="a1", refresh_token="r1", expires_in=100),
             _token_reply(access_token="a2"),
             _token_reply(access_token="a3"),
+            clock=fake_clock,
         )
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
-            clock.time.return_value = 1005.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a1"
-            assert client.send_request.call_count == 1
+        fake_clock.set(1000.0)
+        manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
+        fake_clock.set(1005.0)
+        assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a1"
+        assert client.send_request.call_count == 1
 
-            clock.time.return_value = 1051.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
-            clock.time.return_value = 9999999.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
+        fake_clock.set(1051.0)
+        assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
+        fake_clock.set(9999999.0)
+        assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
 
         assert client.send_request.call_count == 2
         assert manager.exchanged is False
@@ -1087,21 +1130,19 @@ class TestRefreshGrant:
         assert call[0][2]["Accept"] == "application/json"
 
     def test_bhv_authoauthtwotokenmgr_005_an_expires_in_beyond_one_year_is_clamped_to_one_year(
-        self,
+        self, fake_clock: Any
     ) -> None:
-        from unittest.mock import patch
-
         manager, client = _manager_replying(
             _token_reply(access_token="a1", expires_in=9999999999),
             _token_reply(access_token="a2", expires_in=3600),
+            clock=fake_clock,
         )
-        with patch("petstore_client.auth.oauth.oauth2_token_manager.time") as clock:
-            clock.time.return_value = 1000.0
-            manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
-            clock.time.return_value = 1000.0 + 31_536_000 - 120.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a1"
-            clock.time.return_value = 1000.0 + 31_536_000 - 59.0
-            assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
+        fake_clock.set(1000.0)
+        manager.get_access_token(_TOKEN_URL, _FIRST_GRANT)
+        fake_clock.set(1000.0 + 31_536_000 - 120.0)
+        assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a1"
+        fake_clock.set(1000.0 + 31_536_000 - 59.0)
+        assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a2"
 
         assert client.send_request.call_count == 2
 
