@@ -1216,6 +1216,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public void processOpenAPI(final OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
+        // The barrel exports a file only when the registration above emits it. Two of those
+        // files are shared by several schemes, so the barrel needs the disjunction as one flag.
+        additionalProperties.put(
+                "hasClientAuthMethod", hasOAuth2ClientCredentials || hasOAuth2Password);
+        additionalProperties.put("hasOAuth2TokenManager", hasAnyOAuth2 || hasOpenIdConnect);
         final List<Map<String, Object>> read = new ArrayList<>();
         final Object shared = additionalProperties.get("securitySchemeEnvVars");
         if (shared instanceof List && openAPI.getComponents() != null

@@ -2,7 +2,9 @@ package io.github.mridang.codegen.generators;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.helpers.GeneratedReferenceChecker;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -46,6 +48,13 @@ class FixtureVocabularyLeakTest {
     /** Generated with client-like options: unit tests on, golden-only tests off. */
     private static final Map<String, Object> CLIENT_LIKE_OPTIONS =
             Map.of("generateUnitTests", "true", "skipFormatter", "true");
+
+    /** Options for the official document: no golden-only tests, and no formatter (it runs in Docker). */
+    private static final Map<String, Object> OFFICIAL_OPTIONS =
+            Map.of("generateTests", "false", "skipFormatter", "true");
+
+    /** The official Swagger Petstore 3.0 document, a test resource with no vocabulary of ours. */
+    private static final String OFFICIAL_SPEC_RESOURCE = "petstore3.openapi.json";
 
     /**
      * Fixture-specific words that carry no "pet" in their spelling and so are
@@ -95,6 +104,48 @@ class FixtureVocabularyLeakTest {
                         + "is a template literal that ships to every customer, including those whose spec has\n"
                         + "no such type. Derive the value from the spec or an option instead.\n\n"
                         + String.join("\n", violations));
+    }
+
+    /**
+     * Generates every SDK from the official Swagger Petstore 3.0 document and checks two things.
+     *
+     * <p>First, no vocabulary of OUR fixture appears in the output: a word counts only when the
+     * fixture declares it and the official document does not, so the words both specs share
+     * (Pet, Order, petstore) are never reported. Second, every local file a generated SDK imports,
+     * exports, includes or requires exists in its output, checked by {@link
+     * GeneratedReferenceChecker} without compiling anything.
+     */
+    @Test
+    void officialPetstoreOutputIsFixtureFreeAndSelfContained() throws IOException {
+        final String official = readResource(OFFICIAL_SPEC_RESOURCE);
+        final Set<String> forbidden = new LinkedHashSet<>();
+        for (final String word : forbiddenVocabulary()) {
+            if (!lower(official).contains(lower(word))) {
+                forbidden.add(word);
+            }
+        }
+        assertTrue(!forbidden.isEmpty(), "the fixture declares no vocabulary the official document lacks");
+
+        final String specPath = resourcePath(OFFICIAL_SPEC_RESOURCE).toString();
+        final List<String> leaks = new ArrayList<>();
+        final List<String> dangling = new ArrayList<>();
+        for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+            final Path out = Path.of("target", "leakcheck-official", generator).toAbsolutePath();
+            if (Files.exists(out)) {
+                deleteRecursively(out);
+            }
+            ProbeGenerator.generate(generator, OFFICIAL_OPTIONS, out, specPath);
+            leaks.addAll(scanForVocabulary(generator, out, forbidden));
+            dangling.addAll(GeneratedReferenceChecker.check(generator, out));
+        }
+
+        assertTrue(
+                leaks.isEmpty() && dangling.isEmpty(),
+                "SDKs generated from the official Swagger Petstore 3.0 document fail the check.\n\n"
+                        + "Fixture vocabulary in the output (a template literal that ships to every customer):\n"
+                        + (leaks.isEmpty() ? "  (none)" : String.join("\n", leaks))
+                        + "\n\nLocal references that do not resolve to a file in the output:\n"
+                        + (dangling.isEmpty() ? "  (none)" : String.join("\n", dangling)));
     }
 
     /**
@@ -224,7 +275,12 @@ class FixtureVocabularyLeakTest {
             deleteRecursively(out);
         }
         ProbeGenerator.generate(generator, CLIENT_LIKE_OPTIONS, out);
+        return scanForVocabulary(generator, out, forbidden);
+    }
 
+    /** Reports every forbidden word found in a generated SDK, file name or contents. */
+    private static List<String> scanForVocabulary(
+            String generator, Path out, Set<String> forbidden) throws IOException {
         final List<String> found = new ArrayList<>();
         try (Stream<Path> files = Files.walk(out)) {
             for (final Path file : files.filter(Files::isRegularFile).collect(Collectors.toList())) {
@@ -290,6 +346,22 @@ class FixtureVocabularyLeakTest {
             }
         }
         return false;
+    }
+
+    private static Path resourcePath(String name) {
+        final URL url = FixtureVocabularyLeakTest.class.getClassLoader().getResource(name);
+        if (url == null) {
+            throw new IllegalStateException("test resource not found on the classpath: " + name);
+        }
+        try {
+            return Path.of(url.toURI());
+        } catch (URISyntaxException notAUri) {
+            throw new IllegalStateException("test resource has no file path: " + name, notAUri);
+        }
+    }
+
+    private static String readResource(String name) throws IOException {
+        return Files.readString(resourcePath(name), StandardCharsets.UTF_8);
     }
 
     private static String lower(String value) {

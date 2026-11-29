@@ -767,10 +767,11 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      * The composer name used when no packageName is configured.
      *
      * @param invokerPackage the PHP root namespace
-     * @return {@code openapi/<namespace in lower case>}
+     * @return {@code openapi/<namespace in lower case, with backslashes as hyphens>}, a valid
+     *     Composer name (a namespace separator is not allowed in one, and would need escaping)
      */
     private static String defaultComposerName(String invokerPackage) {
-        return "openapi/" + invokerPackage.toLowerCase(java.util.Locale.ROOT);
+        return "openapi/" + invokerPackage.toLowerCase(java.util.Locale.ROOT).replace('\\', '-');
     }
 
     /**

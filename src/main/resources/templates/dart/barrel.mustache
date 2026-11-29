@@ -27,14 +27,9 @@ export 'src/auth/bearer_authenticator.dart';
 export 'src/auth/digest_authenticator.dart';
 {{/hasDigestAuth}}
 export 'src/auth/http_aware_authenticator.dart';
-{{#hasOAuth2ClientCredentials}}
+{{#hasClientAuthMethod}}
 export 'src/auth/oauth/client_auth_method.dart';
-{{/hasOAuth2ClientCredentials}}
-{{^hasOAuth2ClientCredentials}}
-{{#hasOAuth2Password}}
-export 'src/auth/oauth/client_auth_method.dart';
-{{/hasOAuth2Password}}
-{{/hasOAuth2ClientCredentials}}
+{{/hasClientAuthMethod}}
 {{#hasOAuth2AuthorizationCode}}
 export 'src/auth/oauth/oauth2_authorization_code_authenticator.dart';
 {{/hasOAuth2AuthorizationCode}}
@@ -50,14 +45,9 @@ export 'src/auth/oauth/oauth2_implicit_authenticator.dart';
 {{#hasOAuth2Password}}
 export 'src/auth/oauth/oauth2_password_authenticator.dart';
 {{/hasOAuth2Password}}
-{{#hasAnyOAuth2}}
+{{#hasOAuth2TokenManager}}
 export 'src/auth/oauth/oauth2_token_manager.dart';
-{{/hasAnyOAuth2}}
-{{^hasAnyOAuth2}}
-{{#hasOpenIdConnect}}
-export 'src/auth/oauth/oauth2_token_manager.dart';
-{{/hasOpenIdConnect}}
-{{/hasAnyOAuth2}}
+{{/hasOAuth2TokenManager}}
 {{#hasOpenIdConnect}}
 export 'src/auth/oauth/openid_connect_authenticator.dart';
 {{/hasOpenIdConnect}}

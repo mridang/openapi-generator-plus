@@ -988,6 +988,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         sourceFolder = getPropertyOrDefault(CodegenConstants.SOURCE_FOLDER, sourceFolder);
         invokerPackage = getPropertyOrDefault(CodegenConstants.INVOKER_PACKAGE, invokerPackage);
         additionalProperties.put("invokerPackage", invokerPackage);
+        // Without an explicit package the models and APIs would sit in the unnamed package
+        // (`package ;`, and imports of bare names), which Java cannot compile. They default
+        // beneath the invoker package, as the client already does.
+        apiPackage = getPropertyOrDefault(CodegenConstants.API_PACKAGE, invokerPackage + ".api");
+        modelPackage = getPropertyOrDefault(CodegenConstants.MODEL_PACKAGE, invokerPackage + ".model");
 
         final String groupId = getPropertyOrDefault(CodegenConstants.GROUP_ID, invokerPackage);
         additionalProperties.put("groupId", groupId);

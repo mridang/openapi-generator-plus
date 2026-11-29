@@ -620,6 +620,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         sourceFolder = getPropertyOrDefault("sourceFolder", sourceFolder);
         invokerPackage = getPropertyOrDefault("invokerPackage", invokerPackage);
         additionalProperties.put("invokerPackage", invokerPackage);
+        // Without an explicit package the models and APIs would sit in the root package, so
+        // `package` is empty and imports name a bare class or a leading-dot path, which Kotlin
+        // cannot compile. They default beneath the invoker package, as the client already does.
+        apiPackage = getPropertyOrDefault("apiPackage", invokerPackage + ".api");
+        modelPackage = getPropertyOrDefault("modelPackage", invokerPackage + ".model");
 
         final String groupId = getPropertyOrDefault("groupId", invokerPackage);
         additionalProperties.put("groupId", groupId);
