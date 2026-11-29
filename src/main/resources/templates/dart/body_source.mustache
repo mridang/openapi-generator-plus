@@ -35,11 +35,13 @@ final class BodySource {
     Stream<List<int>> Function()? factory,
     Stream<List<int>>? stream,
     int? length,
+    List<Object>? parts,
   })  : _bytes = bytes,
         _path = path,
         _factory = factory,
         _stream = stream,
-        _length = length;
+        _length = length,
+        _parts = parts;
 
   /// A replayable body of bytes held in memory; its length is known. The
   /// bytes are copied.
@@ -71,6 +73,22 @@ final class BodySource {
   factory BodySource.once(Stream<List<int>> stream, {int? length}) =>
       BodySource._(_Kind.once, stream: stream, length: _checked(length));
 
+  /// A multipart request body, streamed: [parts] are sent in order, each a
+  /// list of bytes or a [BodySource] that is read as it is sent, never
+  /// buffered. It is replayable only when every file part is, and its length
+  /// is the sum of the parts when every one of them is known. The transport
+  /// builds it for a multipart/form-data request; each part is a list of bytes
+  /// or a [BodySource].
+  factory BodySource.multipart(List<Object> parts) {
+    for (final part in parts) {
+      if (part is! List<int> && part is! BodySource) {
+        throw ArgumentError(
+            'A multipart part is a list of bytes or a BodySource');
+      }
+    }
+    return BodySource._(_Kind.multipart, parts: List<Object>.of(parts));
+  }
+
   static int? _checked(int? length) {
     if (length != null && length < 0) {
       throw ArgumentError('The length of a body cannot be negative');
@@ -84,16 +102,38 @@ final class BodySource {
   final Stream<List<int>> Function()? _factory;
   final Stream<List<int>>? _stream;
   final int? _length;
+  final List<Object>? _parts;
   bool _taken = false;
 
   /// Whether the body can be sent again, which is what a retry or a redirect
-  /// needs; false only for [BodySource.once].
-  bool get isReplayable => _kind != _Kind.once;
+  /// needs; false for [BodySource.once], and for a multipart body with a single
+  /// use file part.
+  bool get isReplayable {
+    if (_kind == _Kind.multipart) {
+      return _parts!.every((part) => part is! BodySource || part.isReplayable);
+    }
+    return _kind != _Kind.once;
+  }
 
   /// The number of bytes when it is known, else null and the body is sent
   /// chunked. Throws an [ArgumentError] when the size of a file cannot be
   /// read.
   int? get length {
+    if (_kind == _Kind.multipart) {
+      var total = 0;
+      for (final part in _parts!) {
+        if (part is List<int>) {
+          total += part.length;
+          continue;
+        }
+        final size = (part as BodySource).length;
+        if (size == null) {
+          return null;
+        }
+        total += size;
+      }
+      return total;
+    }
     if (_kind == _Kind.file) {
       try {
         return fileLength(_path!);
@@ -121,6 +161,8 @@ final class BodySource {
         }
         _taken = true;
         return _stream!;
+      case _Kind.multipart:
+        return _chained(_parts!);
     }
   }
 
@@ -138,11 +180,24 @@ final class BodySource {
   }
 }
 
+/// The parts of a multipart body, one after another: the bytes of a part, or
+/// the stream of a file part, read as it is sent.
+Stream<List<int>> _chained(List<Object> parts) async* {
+  for (final part in parts) {
+    if (part is BodySource) {
+      yield* part.open();
+    } else {
+      yield part as List<int>;
+    }
+  }
+}
+
 enum _Kind {
   bytes('bytes'),
   file('file'),
   factory('factory'),
-  once('single use');
+  once('single use'),
+  multipart('multipart');
 
   const _Kind(this.label);
 

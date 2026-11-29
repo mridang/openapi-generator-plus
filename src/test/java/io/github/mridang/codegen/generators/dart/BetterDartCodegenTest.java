@@ -17,6 +17,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 
 class BetterDartCodegenTest {
@@ -421,5 +423,25 @@ class BetterDartCodegenTest {
     assertThat(nullableView).containsEntry("dartNonNull", false);
     assertThat(kinds).containsExactly(true, false, false, true);
     assertThat(BetterDartCodegen.tagConstraintNullability(null)).containsExactly(false, false, false, false);
+  }
+
+  @Test
+  void multipartFileFieldsAreBodySourcesAndListsOfThem() {
+    final CodegenOperation op = new CodegenOperation();
+    op.isMultipart = true;
+    final CodegenParameter file = new CodegenParameter();
+    file.isFile = true;
+    file.dataType = "Uint8List";
+    final CodegenParameter files = new CodegenParameter();
+    files.isArray = true;
+    files.dataType = "List<Uint8List>";
+    final CodegenProperty fileItems = new CodegenProperty();
+    fileItems.isFile = true;
+    files.items = fileItems;
+    op.formParams = new java.util.ArrayList<>(java.util.List.of(file, files));
+    op.allParams = new java.util.ArrayList<>(op.formParams);
+    BetterDartCodegen.markMultipartFiles(op);
+    assertThat(file.dataType).isEqualTo("BodySource");
+    assertThat(files.dataType).isEqualTo("List<BodySource>");
   }
 }
