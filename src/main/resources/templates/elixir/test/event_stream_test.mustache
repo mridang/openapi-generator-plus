@@ -65,7 +65,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert lines("a\r\nb\r\nc") == ["a", "b", "c"]
   end
 
-  test "bhv streaming 004 a JSON Lines line that does not decode raises a serialization error naming the 1-based line and ends the stream after the items before it" do
+  test "bhv streaming 004 a JSON Lines line that does not decode raises a serialization error naming its line" do
     decoder = fn line ->
       case Integer.parse(line) do
         {number, ""} -> number
@@ -99,7 +99,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert_raise SerializationError, fn -> Enum.to_list(events) end
   end
 
-  test "bhv sse001 an SSE stream yields the id, event, data and retry fields of each event with message as the default" do
+  test "bhv sse001 an SSE stream yields the id event data and retry of each event with message as default" do
     assert [first, second] = parse("id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n")
     assert first == %{id: "7", event: "tick", data: "one", retry: 250}
     assert second.event == "message"
@@ -115,7 +115,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert [%{data: "one\ntwo"}] = parse(": a comment\ndata: one\n: another\ndata: two\n\n")
   end
 
-  test "bhv sse003 an SSE stream drops a leading byte order mark, accepts CR, LF and CRLF line ends and removes one space after the colon" do
+  test "bhv sse003 an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends" do
     for end_of_line <- ["\n", "\r", "\r\n"] do
       text = "﻿data: a" <> end_of_line <> "data:  b" <> end_of_line <> end_of_line
       assert [%{data: "a\n b"}] = parse(text), inspect(end_of_line)
@@ -135,7 +135,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert EventStream.last_event_id(parser) == "9"
   end
 
-  test "bhv sse005 an SSE data payload is decoded as the declared schema and a payload that does not decode raises a serialization error and ends the stream" do
+  test "bhv sse005 an SSE data payload that does not decode raises a serialization error and ends the stream" do
     decoder = fn data ->
       case Integer.parse(data) do
         {number, ""} -> number
@@ -151,7 +151,7 @@ defmodule {{moduleName}}.EventStreamTest do
     refute_received {:data, 3}
   end
 
-  test "bhv sse008 an SSE reconnect waits the server retry value, else the reconnect delay doubling to a cap" do
+  test "bhv sse008 an SSE reconnect waits the server retry value else a delay that doubles up to a cap" do
     assert EventStream.reconnect_wait(3, 1000, 250, nil, 0.0) == 250
     assert EventStream.reconnect_wait(1, 1000, nil, nil, 0.0) == 1000
     assert EventStream.reconnect_wait(2, 1000, nil, nil, 0.0) == 2000
@@ -161,7 +161,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert EventStream.reconnect_wait(1, 1000, nil, 5000, 0.0) == 5000, "Retry-After replaces it"
   end
 
-  test "bhv sse009 an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure" do
+  test "bhv sse009 an SSE GET stream stops after five failed reconnects by default and raises the last failure" do
     {stream, agent} = sse([""])
 
     assert_raise StreamError, fn -> Enum.to_list(stream) end
@@ -178,7 +178,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert_received {:data, "c"}
   end
 
-  test "bhv sse011 an SSE stream does not reconnect after a 204, a 4xx status or a response that is not an event stream" do
+  test "bhv sse011 an SSE stream does not reconnect after a 204 a 4xx or a non event stream response" do
     {none, agent} = sse([no_content()])
     assert data_of(none) == []
     assert length(ids(agent)) == 1
@@ -208,7 +208,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert EventStream.retry(parser) == nil
   end
 
-  test "bhv sse016 an SSE request with a body is not reconnected unless the caller turns reconnect on" do
+  test "bhv sse016 an SSE request with a body is reconnected only when reconnect is on never a single use body" do
     {off, agent} = sse(["data: a\n\n", "data: b\n\n"], [reconnect_delay: 1], has_body: true)
     assert data_of(off) == ["a"]
     assert length(ids(agent)) == 1
@@ -223,7 +223,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert length(ids(once_agent)) == 1, "a single use body is never sent again"
   end
 
-  test "bhv sse017 an SSE event with an id and no data is not dispatched but updates the last event id and a reconnect resumes from it" do
+  test "bhv sse017 an SSE event with an id and no data is not dispatched but updates the last event id" do
     {stream, agent} = sse(["data: a\nid: 1\n\nid: 2\n\n", "data: b\nid: 3\n\n", no_content()])
 
     assert data_of(stream) == ["a", "b"]
@@ -235,7 +235,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert parse("data: no newline at all") == []
   end
 
-  test "bhv sse020 an SSE reconnect sends Last-Event-ID only when the last event id is not empty" do
+  test "bhv sse020 an SSE reconnect sends Last Event ID only when the last event id is not empty" do
     {stream, agent} = sse(["data: a\n\n", "data: b\nid: 5\n\n", no_content()])
 
     assert data_of(stream) == ["a", "b"]
@@ -252,7 +252,7 @@ defmodule {{moduleName}}.EventStreamTest do
     assert data_of(stream) == ["a"]
   end
 
-  test "bhv sse022 an SSE event named error raises the API error with the status and the data and any other name is an item" do
+  test "bhv sse022 an SSE error event raises the API error with the status and data and is not reconnected" do
     {stream, agent} = sse(["event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n", "data: again\n\n"])
     parent = self()
 

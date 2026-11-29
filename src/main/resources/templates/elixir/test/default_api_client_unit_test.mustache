@@ -106,7 +106,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
   # ── Basic HTTP tests ────────────────────────────────────────────────────────
 
-  test "bhv transport 054 sends GET request and returns response" do
+  test "bhv transport 054 sends get request and returns response" do
     base_url = start_server(200, "application/json", ~s({"method":"GET"}))
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/echo", %{}, nil)
@@ -114,7 +114,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert String.contains?(response.body, "GET")
   end
 
-  test "bhv transport 081 a caller-supplied HTTP client carries every request with its URL and headers unchanged" do
+  test "bhv transport 081 a caller supplied HTTP client is the one every request is sent through unchanged" do
     test_pid = self()
 
     adapter = fn request ->
@@ -136,7 +136,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert Req.Request.get_header(second, "x-caller") == ["second"]
   end
 
-  test "bhv transport 040 a custom adapter in req_options receives the request with the SDK defaults on top" do
+  test "bhv transport 040 injected http client receives the request with sdk defaults applied" do
     test_pid = self()
 
     adapter = fn request ->
@@ -173,7 +173,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # follow-up requests it makes, a token fetch or a retry, still go out); one
   # that starts after close raises the canonical error; the release of what the
   # SDK started is claimed by exactly one caller, once nothing is in flight.
-  test "bhv lifecycle 020 close never closes a caller-supplied transport" do
+  test "bhv lifecycle 020 close never closes a caller supplied http client" do
     adapter = fn request -> {request, Req.Response.new(status: 200, body: "")} end
     transport = {{moduleName}}.TransportOptions.new(req_options: [adapter: adapter])
     first = {{moduleName}}.DefaultApiClient.new(transport)
@@ -186,7 +186,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert response.status_code == 200
   end
 
-  test "bhv lifecycle 019 close lets an admitted request finish, refuses a new one and lets one caller claim the release" do
+  test "bhv lifecycle 019 close lets an in flight request finish and refuses a new one" do
     adapter = fn request -> {request, Req.Response.new(status: 200, body: "")} end
     transport = {{moduleName}}.TransportOptions.new(req_options: [adapter: adapter])
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -213,7 +213,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv lifecycle 022 the release is not claimable while any of several admitted requests is in flight" do
+  test "bhv lifecycle 022 closing releases the transport at once when idle and a second close is a no op" do
     client = {{moduleName}}.DefaultApiClient.new()
 
     assert {{moduleName}}.DefaultApiClient.begin_request(client) == :ok
@@ -227,7 +227,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert {{moduleName}}.DefaultApiClient.claim_release(client)
   end
 
-  test "bhv transport 028 a deadline handed to send_request replaces the transport timeout for that call" do
+  test "bhv transport 028 a per call timeout replaces the transport timeout" do
     adapter = fn request ->
       Process.sleep(500)
       {request, Req.Response.new(status: 200, body: "")}
@@ -249,7 +249,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv transport 092 a caller-supplied HTTP client receives every request the SDK makes" do
+  test "bhv transport 092 a caller supplied HTTP client or connection pool receives the SDKs request" do
     test_pid = self()
 
     adapter = fn request ->
@@ -263,7 +263,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert_receive {:seen, "http://custom.invalid/seen"}, 5000
   end
 
-  test "bhv transport 087 a connection that cannot be established raises the SDK's network error" do
+  test "bhv transport 087 a connection that cannot be established raises the SDKs network error" do
     client = {{moduleName}}.DefaultApiClient.new()
 
     err =
@@ -274,7 +274,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.status_code == 0
   end
 
-  test "bhv transport 070 a per-call timeout bounds the request deadline, not the transport timeout" do
+  test "bhv transport 070 a per call timeout is passed to the transport and never exceeded by the request deadline" do
     adapter = fn request ->
       Process.sleep(2_000)
       {request, Req.Response.new(status: 200, body: "")}
@@ -291,7 +291,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert System.monotonic_time(:millisecond) - started < 1_500
   end
 
-  test "bhv serializationwire 052 sends POST with JSON body" do
+  test "bhv serializationwire 052 sends post with json body" do
     base_url = start_server(200, "application/json", ~s({"method":"POST","body":"key"}))
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(
@@ -303,7 +303,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert String.contains?(response.body, "key")
   end
 
-  test "bhv transport 051 response headers are returned with the response" do
+  test "bhv transport 051 returns response headers" do
     base_url = start_server(200, "application/json", "ok", [{"X-Test-Header", "test-value"}])
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/echo", %{}, nil)
@@ -318,7 +318,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert header_value == "test-value"
   end
 
-  test "bhv transport 050 returns non-2xx status code" do
+  test "bhv transport 050 returns non 2xx status code" do
     base_url = start_server(404, "text/plain", "not found")
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/not-found", %{}, nil)
@@ -326,7 +326,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert response.body == "not found"
   end
 
-  test "bhv transport 055 a PUT request is sent with the PUT method" do
+  test "bhv transport 055 sends put request" do
     base_url = start_server(200, "application/json", ~s({"method":"PUT"}))
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :put, "#{base_url}/echo", %{}, "update")
@@ -334,7 +334,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert String.contains?(response.body, "PUT")
   end
 
-  test "bhv transport 053 a DELETE request is sent with the DELETE method" do
+  test "bhv transport 053 sends delete request" do
     base_url = start_server(200, "application/json", ~s({"method":"DELETE"}))
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :delete, "#{base_url}/echo", %{}, nil)
@@ -342,7 +342,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert String.contains?(response.body, "DELETE")
   end
 
-  test "bhv serializationwire 051 returns JSON body for vendor JSON content type" do
+  test "bhv serializationwire 051 returns json body for vendor json content type" do
     base_url = start_server(200, "application/vnd.api+json", ~s({"format":"vendor"}))
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/vendor-json", %{}, nil)
@@ -350,7 +350,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert String.contains?(response.body, "vendor")
   end
 
-  test "bhv transport 044 joins multi-value response headers" do
+  test "bhv transport 044 joins multi value response headers" do
     # Manually build a TCP server that sends two X-Custom-Value headers
     {:ok, listen_socket} =
       :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
@@ -392,7 +392,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
   # ── Header injection tests ──────────────────────────────────────────────────
 
-  test "bhv misc 100 a multipart body keeps its declared subtype and falls back to form-data when it is unsafe" do
+  test "bhv misc 100 a multipart request keeps its declared subtype with a boundary or falls back to form data" do
     for {declared, expected} <- [
           {nil, "multipart/form-data; boundary="},
           {"multipart/related", "multipart/related; boundary="},
@@ -409,7 +409,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv transport 041 injects custom User-Agent header" do
+  test "bhv transport 041 injects custom user agent" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(user_agent: "MyApp/1.0")
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -418,7 +418,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["user-agent"] == "MyApp/1.0"
   end
 
-  test "bhv misc 299 a caller header overrides the transport default header of the same role" do
+  test "bhv misc 299 a header set by the caller is sent with its own value overriding the transport default" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(user_agent: "MyApp/1.0", default_headers: %{"X-Probe" => "transport"})
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -436,7 +436,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["x-probe"] == "caller"
   end
 
-  test "bhv misc 273 the request-id header carries a UUID v4 when enabled and is omitted when disabled" do
+  test "bhv misc 273 the request id header carries a UUID v4 when enabled and is omitted when disabled" do
     {enabled_url, _port} = start_header_capture_server()
 
     enabled = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(inject_request_id: true))
@@ -451,7 +451,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(off_headers, "x-request-id")
   end
 
-  test "bhv misc 267 a caller-supplied HTTP client's own default headers are sent on the wire with each request" do
+  test "bhv misc 267 a caller supplied HTTP clients own default headers are sent on the wire with each request" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(req_options: [headers: [{"x-client-default", "kept"}]])
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -461,7 +461,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["x-client-default"] == "kept"
   end
 
-  test "bhv misc 266 default headers supplied by the caller replace the SDK user agent and request id regardless of case" do
+  test "bhv misc 266 default headers the caller supplies replace the SDK user agent and request id on the wire" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(inject_request_id: true, default_headers: %{"USER-AGENT" => "Caller/2.0", "x-request-id" => "caller-42"})
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -472,13 +472,13 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["x-request-id"] == "caller-42"
   end
 
-  test "bhv misc 298 a client cannot be constructed from a malformed proxy URL" do
+  test "bhv misc 298 a malformed proxy URL fails construction with an invalid proxy URL error" do
     assert_raise ArgumentError, ~r/Invalid proxy URL/, fn ->
       {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(proxy: "http://[::1:3128"))
     end
   end
 
-  test "bhv transport 042 injects default User-Agent when not explicitly set" do
+  test "bhv transport 042 injects default user agent when not explicitly set" do
     {base_url, _port} = start_header_capture_server()
     client = {{moduleName}}.DefaultApiClient.new()
     {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/test", %{}, nil)
@@ -486,7 +486,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["user-agent"] == "{{userAgentDefault}}"
   end
 
-  test "bhv transport 043 injects X-Request-ID when enabled" do
+  test "bhv transport 043 injects request id" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(inject_request_id: true)
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -496,7 +496,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert String.length(headers["x-request-id"]) > 0
   end
 
-  test "bhv transport 036 does not inject X-Request-ID when disabled" do
+  test "bhv transport 036 does not inject request id when disabled" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(inject_request_id: false)
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -505,7 +505,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(headers, "x-request-id")
   end
 
-  test "bhv options 006 does not override caller-provided X-Request-ID" do
+  test "bhv options 006 does not override caller request id" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(inject_request_id: true)
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -516,7 +516,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["x-request-id"] == "caller-id"
   end
 
-  test "bhv transport 047 a caller header replaces a default header of another casing" do
+  test "bhv transport 047 lets a caller header replace a default of another case" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(default_headers: %{"accept" => "text/plain"})
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -529,7 +529,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["accept"] == "application/json"
   end
 
-  test "bhv headers 030 a default header in another case replaces the negotiated one instead of being sent beside it" do
+  test "bhv headers 030 a default header in another case replaces the negotiated one instead of joining it" do
     test_pid = self()
 
     adapter = fn request ->
@@ -552,7 +552,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert_receive {:accept, ["application/json"]}
   end
 
-  test "bhv transport 026 a caller's lower-case accept-encoding suppresses the SDK's own" do
+  test "bhv transport 026 a callers lower case accept encoding suppresses the SDKs own" do
     {base_url, _port} = start_header_capture_server()
     client = {{moduleName}}.DefaultApiClient.new()
 
@@ -564,7 +564,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["accept-encoding"] == "identity"
   end
 
-  test "bhv redirects 016 no_default_headers keeps the transport default headers off the call" do
+  test "bhv redirects 016 no Default Headers leaves the transport default headers off a request" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(default_headers: %{"X-Api-Key" => "for-the-api"})
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -577,7 +577,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(headers, "x-api-key")
   end
 
-  test "bhv redirects 056 no_default_headers sends no transport default header and the next normal request sends it again" do
+  test "bhv redirects 056 a request opting out of default headers sends none and the next request sends them again" do
     {opted_out_url, _} = start_header_capture_server()
     {normal_url, _} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(default_headers: %{"X-Api-Key" => "for-the-api"})
@@ -596,7 +596,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert normal["x-api-key"] == "for-the-api"
   end
 
-  test "bhv transport 038 generates unique X-Request-ID per request" do
+  test "bhv transport 038 generates unique request ids" do
     # Need two separate header capture servers for two requests
     {base_url1, _} = start_header_capture_server()
     {base_url2, _} = start_header_capture_server()
@@ -609,7 +609,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers1["x-request-id"] != headers2["x-request-id"]
   end
 
-  test "bhv transport 039 includes transport-level default headers" do
+  test "bhv transport 039 includes transport default headers" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(default_headers: %{"X-Custom" => "custom-value"})
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -618,7 +618,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["x-custom"] == "custom-value"
   end
 
-  test "bhv options 005 caller headers override transport default headers" do
+  test "bhv options 005 caller headers override defaults" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(default_headers: %{"Accept" => "text/plain"})
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -629,7 +629,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["accept"] == "application/json"
   end
 
-  test "bhv transport 008 generates unique X-Request-ID per request" do
+  test "bhv transport 008 generates unique X Request ID per request" do
     {base_url1, _} = start_header_capture_server()
     {base_url2, _} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(inject_request_id: true)
@@ -641,7 +641,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers1["x-request-id"] != headers2["x-request-id"]
   end
 
-  test "bhv transport 011 includes transport-level default headers" do
+  test "bhv transport 011 includes transport level default headers" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(default_headers: %{"X-Custom" => "custom-value"})
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -650,7 +650,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["x-custom"] == "custom-value"
   end
 
-  test "bhv transport 014 injects X-Request-ID header with UUID format" do
+  test "bhv transport 014 injects X Request ID header with UUID format" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(inject_request_id: true)
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -668,7 +668,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert response.headers["x-custom-value"] == "val1, val2"
   end
 
-  test "bhv transport 027 a decoded body drops the Content-Encoding and Content-Length headers" do
+  test "bhv transport 027 a decoded body drops the Content Encoding and Content Length headers" do
     base_url = start_server(200, "text/plain", :zlib.gzip("decoded"), [{"Content-Encoding", "gzip"}])
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/gzip", %{}, nil)
@@ -677,7 +677,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(response.headers, "content-length")
   end
 
-  test "bhv transport 034 decompresses a valid gzip-encoded response body" do
+  test "bhv transport 034 decompresses a valid gzip encoded response body" do
     base_url = start_server(200, "text/plain", :zlib.gzip("gzipped body"), [{"Content-Encoding", "gzip"}])
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/gzip", %{}, nil)
@@ -702,26 +702,26 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert response.status_code == 200
   end
 
-  test "bhv transport 076 percent-escapes in the proxy user information are decoded and a literal plus sign stays a plus sign" do
+  test "bhv transport 076 percent escapes in a proxy URLs user information are decoded before the credentials are sent" do
     transport = {{moduleName}}.TransportOptions.new(proxy: "http://us%40er:p%2Bss+x@127.0.0.1:3128")
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
     assert {{moduleName}}.DefaultApiClient.proxy_auth_header(client) == "Basic " <> Base.encode64("us@er:p+ss+x")
   end
 
-  test "bhv transport 046 leaves the proxy auth header null when no proxy is configured" do
+  test "bhv transport 046 leaves proxy auth header null when no proxy configured" do
     opts = {{moduleName}}.DefaultApiClient.request_options({{moduleName}}.TransportOptions.new())
     connect_options = Keyword.get(opts, :connect_options, [])
     assert Keyword.get(connect_options, :proxy_headers) == nil
   end
 
-  test "bhv transport 048 a nonexistent ca cert path fails even when verify ssl is false" do
+  test "bhv transport 048 nonexistent ca cert path fails even when verify ssl is false" do
     path = "/nonexistent/ca-#{System.unique_integer([:positive])}.pem"
     transport = {{moduleName}}.TransportOptions.new(ca_cert_path: path, verify_ssl: false)
     assert_raise ArgumentError, fn -> {{moduleName}}.DefaultApiClient.new(transport) end
   end
 
-  test "bhv headers 031 a request header value containing a carriage return or line feed is refused before the request is sent" do
+  test "bhv headers 031 a request header value with a carriage return or line feed is refused before sending" do
     {:ok, listen_socket} = :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(listen_socket)
 
@@ -752,7 +752,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     :ok = :gen_tcp.close(listen_socket)
   end
 
-  test "bhv options 061 a user agent set on transport options is kept as given, and none leaves it unset" do
+  test "bhv options 061 a user agent set on transport options is kept as given and none sends no User Agent header" do
     {base_url, _port} = start_header_capture_server()
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(user_agent: "MyApp/2.0"))
     {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/test", %{}, nil)
@@ -770,7 +770,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute agent == "{{userAgentDefault}}"
   end
 
-  test "bhv transport 052 sends an empty User-Agent header when the option is the empty string" do
+  test "bhv transport 052 sends an empty User Agent header when the option is the empty string" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(user_agent: "")
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -779,12 +779,12 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["user-agent"] == ""
   end
 
-  test "bhv transport 056 sensitive header names include api key header names" do
+  test "bhv transport 056 sensitive header names includes api key header names" do
     redacted = {{moduleName}}.TransportOptions.redact_headers(%{"X-Api-Key" => "secret-value"})
     assert redacted == %{"X-Api-Key" => "***"}
   end
 
-  test "bhv transport 057 sensitive header names include the static triple" do
+  test "bhv transport 057 sensitive header names includes static triple" do
     headers = %{
       "Authorization" => "a",
       "Proxy-Authorization" => "b",
@@ -844,7 +844,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # Proxy-Authorization) is ALWAYS stripped on a cross-origin hop,
   # regardless of whether the spec declared any apiKey-in-header schemes.
   # Non-sensitive headers must survive the hop.
-  test "bhv redirects 012 strips Authorization / Cookie / Proxy-Authorization on cross-origin redirect (OpenAPI 3.1)" do
+  test "bhv redirects 012 cross origin redirect strips sensitive headers" do
     # Target server records every header that arrived.
     {target_url, _} = start_header_capture_server()
     # Source server replies with a 302 pointing at the target (different port
@@ -913,7 +913,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     "http://127.0.0.1:#{port}"
   end
 
-  test "bhv redirects 013 keeps Authorization and Cookie on a same-origin redirect" do
+  test "bhv redirects 013 keeps Authorization and Cookie on a same origin redirect" do
     base_url = start_same_origin_redirect_server()
     client = {{moduleName}}.DefaultApiClient.new()
 
@@ -933,7 +933,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["x-trace"] == "keep"
   end
 
-  test "bhv redirects 052 strips any header named like a credential on a cross-origin redirect" do
+  test "bhv redirects 052 a redirect to a different origin removes Authorization Cookie and secret headers" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -962,7 +962,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # 3.1: spec-declared apiKey-in-header names are merged into the
   # cross-origin sensitive-header allowlist at codegen time, so an API key
   # sent in a custom header (e.g. X-API-Key) is stripped on the hop too.
-  test "bhv redirects 011 strips spec-declared apiKey header on cross-origin redirect (OpenAPI 3.1)" do
+  test "bhv redirects 011 api key header stripped on cross origin redirect" do
     api_key_header_names = [{{#apiKeyHeaderNames}}"{{name}}"{{^-last}}, {{/-last}}{{/apiKeyHeaderNames}}]
     api_key_header = List.first(api_key_header_names)
 
@@ -985,7 +985,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
   {{/hasApiKeyHeaderNames}}
 
-  test "bhv langelixir 049 the downgrade? predicate flags HTTPS to HTTP only" do
+  test "bhv langelixir 049 a redirect from HTTPS to HTTP is the only change flagged as a downgrade" do
     # Direct unit test against the predicate. TLS endpoints aren't practical
     # to stand up in a hermetic unit test, so we drive the predicate that
     # the redirect loop uses to make the abort decision.
@@ -1011,16 +1011,16 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
            )
   end
 
-  test "bhv retries 046 a 307 that keeps the scheme does not refuse the body replay" do
+  test "bhv retries 046 a request body is resent unchanged when a 307 redirect keeps the same scheme" do
     https = "https://api.example.com/x"
     refute {{moduleName}}.DefaultApiClient.refuse_body_replay?(307, https, "https://api.example.com/y", ~s({"a":1}))
   end
 
-  test "bhv retries 051 a request with a body is refused with status 307 when a redirect downgrades https to http" do
+  test "bhv retries 051 a request with a body fails with status 307 when a redirect downgrades https to http" do
     assert {{moduleName}}.DefaultApiClient.refuse_body_replay?(307, "https://api.example.com/x", "http://api.example.com/y", ~s({"a":1}))
   end
 
-  test "bhv redirects 054 a redirect chain past the timeout budget fails with a timeout error shared across hops" do
+  test "bhv redirects 054 a redirect chain past the timeout budget fails with a timeout error shared across all hops" do
     adapter = fn request ->
       Process.sleep(200)
 
@@ -1051,7 +1051,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv redirects 055 a redirect whose target is not http or https is refused with an error" do
+  test "bhv redirects 055 a redirect to a scheme other than http or https is refused with an error" do
     client = routed_client(%{"https://scheme.invalid/start" => {302, [{"location", "ftp://files.invalid/x"}], ""}})
 
     assert_raise {{moduleName}}.Errors.ApiError, fn ->
@@ -1059,7 +1059,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv misc 274 a non-2xx response is returned to the caller with its status code intact" do
+  test "bhv misc 274 a non 2xx response is returned to the caller with its status code intact" do
     client = routed_client(%{"https://status.invalid/missing" => {404, [], "nope"}})
 
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "https://status.invalid/missing", %{}, nil)
@@ -1067,7 +1067,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert response.status_code == 404
   end
 
-  test "bhv misc 285 a response with a content encoding the SDK cannot decode is refused with the exact message" do
+  test "bhv misc 285 a response with an encoding the SDK cannot decode is refused with the unsupported message" do
     client = routed_client(%{"https://encoding.invalid/x" => {200, [{"content-encoding", "compress"}], "data"}})
 
     err =
@@ -1078,7 +1078,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.message == "Unsupported Content-Encoding 'compress'"
   end
 
-  test "bhv misc 282 a network failure raised after the connection drops keeps the transport error as its cause" do
+  test "bhv misc 282 a network failure after the connection drops keeps the transport error as its cause" do
     adapter = fn request -> {request, %Req.TransportError{reason: :closed}} end
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(req_options: [adapter: adapter]))
 
@@ -1090,7 +1090,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert %Req.TransportError{} = err.cause
   end
 
-  test "bhv misc 265 a redirect to a non-HTTP scheme surfaces as an API error carrying the redirect status" do
+  test "bhv misc 265 a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status" do
     client = routed_client(%{"https://scheme.invalid/start" => {302, [{"location", "ftp://files.invalid/x"}], ""}})
 
     error = assert_raise {{moduleName}}.Errors.ApiError, fn ->
@@ -1100,7 +1100,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert error.status_code == 302
   end
 
-  test "bhv retries 011 a 308 from HTTPS to HTTP refuses the replay of a real body" do
+  test "bhv retries 011 a 308 from https to http with a body raises an error since the body is never replayed" do
     https = "https://api.example.com/x"
     http = "http://api.example.com/y"
 
@@ -1113,7 +1113,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute {{moduleName}}.DefaultApiClient.refuse_body_replay?(303, https, http, "x")
   end
 
-  test "bhv retries 017 a 307 from HTTPS to HTTP refuses the replay of a real body" do
+  test "bhv retries 017 https to http downgrade refuses body replay on 307" do
     https = "https://api.example.com/x"
     http = "http://api.example.com/y"
 
@@ -1124,7 +1124,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute {{moduleName}}.DefaultApiClient.refuse_body_replay?(307, https, http, "")
   end
 
-  test "bhv retries 016 HTTPS to HTTPS is no downgrade, so a 307 body is not refused" do
+  test "bhv retries 016 a body is replayed across an https to https redirect because no security is downgraded" do
     https = "https://api.example.com/x"
 
     refute {{moduleName}}.DefaultApiClient.refuse_body_replay?(
@@ -1132,28 +1132,28 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
            )
   end
 
-  test "bhv serializationwire 054 decode_text_body honours a little-endian BOM on a bare utf-16 label" do
+  test "bhv serializationwire 054 decodes a little endian BOM utf 16 body as little endian" do
     body = <<0xFF, 0xFE, 0x41, 0x00, 0x42, 0x00>>
 
     assert {{moduleName}}.DefaultApiClient.decode_text_body(body, "text/plain; charset=utf-16") ==
              "AB"
   end
 
-  test "bhv serializationwire 031 decode_text_body honours a big-endian BOM on a bare utf-16 label" do
+  test "bhv serializationwire 031 decodes bom less utf 16 body as big endian" do
     body = <<0xFE, 0xFF, 0x00, 0x41, 0x00, 0x42>>
 
     assert {{moduleName}}.DefaultApiClient.decode_text_body(body, "text/plain; charset=utf-16") ==
              "AB"
   end
 
-  test "bhv serializationwire 030 decode_text_body reads a bare utf-16 body without a BOM as big-endian" do
+  test "bhv serializationwire 030 decodes a big endian BOM utf 16 body as big endian" do
     body = <<0x00, 0x41, 0x00, 0x42>>
 
     assert {{moduleName}}.DefaultApiClient.decode_text_body(body, "text/plain; charset=utf-16") ==
              "AB"
   end
 
-  test "bhv serializationwire 033 decode_text_body decodes windows-1252 including the C1 range" do
+  test "bhv serializationwire 033 decodes response body using declared charset" do
     body = <<0x80, 0x20, 0x93, 0x68, 0x69, 0x94, 0x20, 0xE9>>
 
     for label <- ["windows-1252", "cp1252", "Windows-1252"] do
@@ -1162,7 +1162,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv redirects 038 a 307 over plain HTTP replays the body to the target" do
+  test "bhv redirects 038 a 307 or 308 redirect keeps the method and resends the original body with its Content Type" do
     # Sanity check: the guard is strictly HTTPS->HTTP. Pure-HTTP 307 chains
     # must continue to round-trip the body untouched.
     {target_url, _} = start_header_capture_server()
@@ -1183,7 +1183,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # redirect-scheme-refusal-silent: a redirect whose Location points at a
   # non-http(s) scheme (file:, javascript:, data:) must raise a typed SDK
   # error rather than silently returning the 3xx response.
-  test "bhv redirects 020 redirect to non-http(s) Location raises ApiError" do
+  test "bhv redirects 020 a redirect to a non http or https scheme raises an API exception" do
     {source_url, _} = start_redirect_server(302, "file:///etc/passwd")
 
     client = {{moduleName}}.DefaultApiClient.new()
@@ -1199,7 +1199,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute {{moduleName}}.Errors.NetworkError.network_error?(err)
   end
 
-  test "bhv retries 020 the refused body replay across an HTTPS to HTTP redirect names both URLs without credentials" do
+  test "bhv retries 020 refuses to replay POST body when redirected from HTTPS to HTTP" do
     assert {{moduleName}}.DefaultApiClient.replay_refusal_message(
              "https://user:pw@api.example.com/a?token=SECRET",
              "http://api.example.com/b?token=SECRET#frag"
@@ -1208,7 +1208,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
                "https://api.example.com/a -> http://api.example.com/b"
   end
 
-  test "bhv redirects 007 returns the redirect response when following is disabled" do
+  test "bhv redirects 007 returns redirect response when disabled" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -1218,7 +1218,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute_receive {:captured_headers, _}, 200
   end
 
-  test "bhv redirects 017 a redirect is followed when it is not suppressed" do
+  test "bhv redirects 017 psr18 follows redirect when not suppressed" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -1228,7 +1228,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert_receive {:captured_headers, _}, 5000
   end
 
-  test "bhv redirects 021 send_request/6 with no_redirect: true returns the raw 307 response" do
+  test "bhv redirects 021 a 307 is returned verbatim when redirects are turned off for the call" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(307, "#{target_url}/echo")
 
@@ -1250,7 +1250,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert {{moduleName}}.DefaultApiClient.send_request(client, :get, source_url, %{}, nil).status_code == 302
   end
 
-  test "bhv misc 225 a 3xx response with no Location header is returned as the final response instead of raising" do
+  test "bhv misc 225 a 3xx response with no Location header is returned to the caller as the final response" do
     source = start_server(302, "text/plain", "")
 
     transport = {{moduleName}}.TransportOptions.new(follow_redirects: true)
@@ -1259,7 +1259,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert {{moduleName}}.DefaultApiClient.send_request(client, :get, source, %{}, nil).status_code == 302
   end
 
-  test "bhv misc 224 transport default headers are not sent on a request that goes to another origin after a redirect" do
+  test "bhv misc 224 transport default headers are not sent to another origin after a redirect" do
     {target_url, _port} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, target_url)
 
@@ -1271,7 +1271,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(headers, "x-probe")
   end
 
-  test "bhv redirects 031 a 3xx without a Location header is returned unchanged instead of failing" do
+  test "bhv redirects 031 a 3xx response without a Location header is returned unchanged instead of failing" do
     source = start_server(302, "text/plain", "")
 
     transport = {{moduleName}}.TransportOptions.new(follow_redirects: true, max_redirects: 0)
@@ -1280,7 +1280,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert {{moduleName}}.DefaultApiClient.send_request(client, :get, source, %{}, nil).status_code == 302
   end
 
-  test "bhv redirects 024 a same origin redirect keeps the proxy and authorization headers" do
+  test "bhv redirects 024 same origin redirect keeps sensitive headers" do
     base_url = start_same_origin_redirect_server()
     client = {{moduleName}}.DefaultApiClient.new()
 
@@ -1299,7 +1299,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert headers["proxy-authorization"] == "Basic Zm9v"
   end
 
-  test "bhv redirects 025 strips default headers and credential-named headers on a cross-origin redirect" do
+  test "bhv redirects 025 strips default headers and credential named headers on a cross origin redirect" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -1339,7 +1339,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv redirects 039 a request with no body keeps its method when a redirect goes from HTTPS to plain HTTP" do
+  test "bhv redirects 039 a bodyless request is followed across a redirect from https to http since no body is sent" do
     client =
       routed_client(%{
         "https://secure.invalid/start" => {307, [{"location", "http://plain.invalid/next"}], ""},
@@ -1353,7 +1353,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert second.method == :get
   end
 
-  test "bhv redirects 046 a chain within the redirect limit is followed and one past it raises too many redirects" do
+  test "bhv redirects 046 a redirect chain past the configured limit raises a too many redirects error with the 3xx status" do
     routes = %{
       "https://limit.invalid/start" => {302, [{"location", "https://limit.invalid/next"}], ""},
       "https://limit.invalid/next" => {200, [{"content-type", "application/json"}], ~s({"ok":true})}
@@ -1373,7 +1373,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.message == "Too many redirects (exceeded 0)"
   end
 
-  test "bhv redirects 047 a refused redirect in one request does not change a redirect followed at the same time" do
+  test "bhv redirects 047 a redirect refusal in one request does not change the outcome of concurrent requests" do
     routes = %{
       "https://race.invalid/start" => {302, [{"location", "https://race.invalid/next"}], ""},
       "https://race.invalid/next" => {200, [{"content-type", "application/json"}], ~s({"ok":true})}
@@ -1398,7 +1398,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert Task.await(refusal).status_code == 302
   end
 
-  test "bhv redirects 050 the follow-up method matches the RFC 9110 table for 301, 302, 303, 307 and 308" do
+  test "bhv redirects 050 for redirects 301 302 303 307 and 308 the follow up method and body match RFC 9110" do
     assert DefaultApiClient.redirect_method(301, :post) == :get
     assert DefaultApiClient.redirect_method(302, :post) == :get
     assert DefaultApiClient.redirect_method(303, :post) == :get
@@ -1407,13 +1407,13 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert DefaultApiClient.redirect_method(308, :post) == :post
   end
 
-  test "bhv redirects 051 a 303 turns a follow-up into a GET except that a HEAD request stays HEAD" do
+  test "bhv redirects 051 a 303 turns a follow up request into a GET except that a HEAD request stays HEAD" do
     assert DefaultApiClient.redirect_method(303, :post) == :get
     assert DefaultApiClient.redirect_method(303, :get) == :get
     assert DefaultApiClient.redirect_method(303, :head) == :head
   end
 
-  test "bhv redirects 053 keeps Authorization on a same-origin redirect and drops it when the scheme changes" do
+  test "bhv redirects 053 authorization is kept on same origin redirects and removed when the scheme changes" do
     same =
       routed_client(%{
         "https://same.invalid/start" => {302, [{"location", "https://same.invalid/next"}], ""},
@@ -1440,7 +1440,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv redirects 040 a 303 redirect from HTTPS to plain HTTP is followed rather than refused" do
+  test "bhv redirects 040 a 303 from https to http is followed while a 301 or 302 that carries a body is refused" do
     for status <- [303] do
       client =
         routed_client(%{
@@ -1463,7 +1463,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv redirects 041 a redirect that turns a POST into a GET sends the follow-up with no Content-Length or Content-Type" do
+  test "bhv redirects 041 a 301 302 or 303 that turns a POST into a GET sends no Content Length or Content Type" do
     client =
       routed_client(%{
         "https://api.invalid/start" => {302, [{"location", "https://api.invalid/landing"}], ""},
@@ -1484,7 +1484,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert Req.Request.get_header(second, "content-type") == []
   end
 
-  test "bhv redirects 042 a 307 redirect of a bodyless POST keeps the request a POST and sends Content-Length zero" do
+  test "bhv redirects 042 a 307 redirect of a bodyless POST stays a POST and sends Content Length zero" do
     client =
       routed_client(%{
         "https://api.invalid/start" => {307, [{"location", "https://api.invalid/landing"}], ""},
@@ -1517,7 +1517,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
            ]
   end
 
-  test "bhv redirects 044 a cross-origin redirect keeps the SDK's own proxy credential and drops the caller's authorization and token headers" do
+  test "bhv redirects 044 on a cross origin redirect the SDK keeps its own proxy credential and drops authorization headers" do
     client =
       routed_client(
         %{
@@ -1544,7 +1544,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert Req.Request.get_header(second, "x-auth-token") == []
   end
 
-  test "bhv misc 124 a request body is not replayed across a 301 redirect from HTTPS to plain HTTP, and the call fails instead" do
+  test "bhv misc 124 a request body is not replayed across a 301 from HTTPS to HTTP and the call fails" do
     client =
       routed_client(%{
         "https://secure.invalid/start" => {301, [{"location", "http://plain.invalid/next"}], ""},
@@ -1558,7 +1558,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert [_first] = collect_hops()
   end
 
-  test "bhv misc 128 a cross-origin redirect never removes the proxy credential that the shared transport applies to every request" do
+  test "bhv misc 128 a cross origin redirect never removes the proxy credential applied to every request" do
     client =
       routed_client(
         %{
@@ -1578,7 +1578,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert Keyword.get(connect_options, :proxy_headers) == [{"proxy-authorization", proxy_header}]
   end
 
-  test "bhv misc 129 a proxy credential the SDK adds is not sent again when a redirect moves an HTTPS request to a different origin" do
+  test "bhv misc 129 a proxy credential the SDK adds is not sent again when a redirect changes origin" do
     client =
       routed_client(
         %{
@@ -1609,7 +1609,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(target_headers, "authorization")
   end
 
-  test "bhv redirects 026 throws ApiError when maxRedirects is exceeded" do
+  test "bhv redirects 026 throws Api Exception when max Redirects is exceeded" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -1624,7 +1624,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.status_code == 302
   end
 
-  test "bhv redirects 010 a 3xx whose Location is absent or unparseable comes back as the response, never an exception" do
+  test "bhv redirects 010 a 3xx whose Location is absent or unparseable comes back as the redirect response" do
     client = {{moduleName}}.DefaultApiClient.new()
 
     no_location = start_server(302, "text/plain", "")
@@ -1636,7 +1636,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv redirects 019 redirect refusal messages never carry a query-parameter credential" do
+  test "bhv redirects 019 redirect refusal messages never carry a query parameter credential" do
     {source_url, _} = start_redirect_server(302, "file:///etc/passwd?api_key=SECRET")
 
     client = {{moduleName}}.DefaultApiClient.new()
@@ -1659,7 +1659,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
   # A malformed or non-HTTP request URL is a caller mistake: ArgumentError,
   # never a NetworkError.
-  test "bhv errors 040 malformed request URL raises ArgumentError" do
+  test "bhv errors 040 malformed request URL raises Argument Error" do
     client = {{moduleName}}.DefaultApiClient.new()
 
     for url <- ["http://[::1", "file:///etc/passwd", "not a url"] do
@@ -1676,7 +1676,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # be read or parsed must fail fast at construction rather than silently
   # falling back to the system trust store (security theater). It is a
   # configuration mistake, so it raises ArgumentError, not ApiError.
-  test "bhv errors 041 non-existent caCertPath raises ArgumentError at construction" do
+  test "bhv errors 041 non existent ca Cert Path throws Argument Error at construction" do
     transport = {{moduleName}}.TransportOptions.new(ca_cert_path: "/nonexistent/ca.pem")
 
     err =
@@ -1687,7 +1687,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(err)
   end
 
-  test "bhv transport 077 a ca certificate path that names a directory fails when the client is built, naming that path" do
+  test "bhv transport 077 an unreadable directory or empty CA certificate path fails at build naming the file" do
     dir = Path.join(System.tmp_dir!(), "ca-dir-#{System.unique_integer([:positive])}")
     File.mkdir_p!(dir)
     on_exit(fn -> File.rm_rf(dir) end)
@@ -1700,7 +1700,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.message =~ inspect(dir)
   end
 
-  test "bhv errors 039 a caCertPath that is not PEM raises ArgumentError at construction" do
+  test "bhv errors 039 garbage PEM ca Cert Path throws Argument Error at construction" do
     path = Path.join(System.tmp_dir!(), "garbage-ca-#{System.unique_integer([:positive])}.pem")
     File.write!(path, "this is not a certificate")
     on_exit(fn -> File.rm(path) end)
@@ -1762,7 +1762,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
   # A connection that dies after the headers arrived is a NetworkError with no
   # status: the response never completed.
-  test "bhv errors 038 a body truncated after the headers raises NetworkError with status 0" do
+  test "bhv errors 038 a body truncated after the headers throws Network Error with status 0" do
     base_url = start_partial_body_server(:close)
     client = {{moduleName}}.DefaultApiClient.new()
 
@@ -1774,7 +1774,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.status_code == 0
   end
 
-  test "bhv errors 043 a body-read failure after the headers keeps the transport error as the cause" do
+  test "bhv errors 043 wraps a body read failure in Network Exception" do
     base_url = start_partial_body_server(:close)
     client = {{moduleName}}.DefaultApiClient.new()
 
@@ -1786,7 +1786,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.cause != nil
   end
 
-  test "bhv transport 029 a body that stalls after the headers raises NetworkTimeoutError with status 0" do
+  test "bhv transport 029 a response body that stalls after the headers throws Network Timeout Exception" do
     base_url = start_partial_body_server(:stall)
     transport = {{moduleName}}.TransportOptions.new(timeout: 300)
     client = {{moduleName}}.DefaultApiClient.new(transport)
@@ -1802,7 +1802,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # network-error: a request that gets no HTTP response (connection refused)
   # raises NetworkError with status 0, keeping the Req exception as `cause`.
   # Req's default transient retry is off, so it fails once and fast.
-  test "bhv transport 032 connection refused raises NetworkError" do
+  test "bhv transport 032 connection refused raises Network Error" do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false])
     {:ok, port} = :inet.port(socket)
     :ok = :gen_tcp.close(socket)
@@ -1830,7 +1830,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
   # network-timeout-error: a request that exceeds the configured timeout
   # raises NetworkTimeoutError with status 0.
-  test "bhv errors 078 a network failure message and its cause never show the query string" do
+  test "bhv errors 078 a transport failure message never shows the query string of the request URL" do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false])
     {:ok, port} = :inet.port(socket)
     :ok = :gen_tcp.close(socket)
@@ -1852,7 +1852,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute inspect(err) =~ "secretvalue"
   end
 
-  test "bhv transport 058 a timeout raises the network timeout error" do
+  test "bhv transport 058 timeout raises Network Timeout Error" do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(socket)
 
@@ -1887,7 +1887,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # Cancellation is the process exit that ends the call: a caller shut down
   # while its request is in flight ends with no reply, and the SDK never
   # surfaces an error of its own for it.
-  test "bhv transport 060 cancelling an in-flight call aborts the request without reporting a timeout" do
+  test "bhv transport 060 cancelling an in flight call aborts the request without reporting a timeout" do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(socket)
     test_pid = self()
@@ -1950,7 +1950,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     :gen_tcp.close(socket)
   end
 
-  test "bhv transport 083 a cancellation of the owning process aborts a request already in flight" do
+  test "bhv transport 083 a cancellation supplied at client level aborts a request that is already in flight" do
     {socket, port} = start_watching_server()
     pid = start_caller(port, 30_000)
 
@@ -1960,7 +1960,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     :gen_tcp.close(socket)
   end
 
-  test "bhv misc 262 cancelling the pending request surfaces as the process exit and is never wrapped" do
+  test "bhv misc 262 cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped" do
     {socket, port} = start_watching_server()
     pid = start_caller(port, 30_000)
     ref = Process.monitor(pid)
@@ -1972,7 +1972,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     :gen_tcp.close(socket)
   end
 
-  test "bhv transport 085 a timeout still raises the network timeout error when nothing ever cancels the call" do
+  test "bhv transport 085 a timeout still raises the network timeout error when an unused cancellation token is supplied" do
     {socket, port} = start_watching_server()
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(timeout: 300, max_retries: 0))
 
@@ -1989,7 +1989,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     :gen_tcp.close(socket)
   end
 
-  test "bhv transport 068 a call made with a cancellation that has already happened raises the cancellation error and sends no request" do
+  test "bhv transport 068 a call whose cancellation has already happened raises the cancellation error and sends nothing" do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(socket)
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_retries: 0))
@@ -2007,7 +2007,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # The request runs in a task of the calling process: the call's token reaches
   # it, the caller is in its `$callers` (the caller context a task inherits),
   # and cancelling the token kills that task.
-  test "bhv transport 069 the call's cancellation and its caller context reach the transport request, and cancelling the call cancels that request" do
+  test "bhv transport 069 cancellation and context values given to a call reach the transport and cancelling cancels it" do
     test_pid = self()
 
     adapter = fn request ->
@@ -2038,7 +2038,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert %{{moduleName}}.Errors.CancelledError{} = Task.await(task, 1_000)
   end
 
-  test "bhv misc 153 a cancellation set on the client or on the call cancels the same in-flight request" do
+  test "bhv misc 153 a cancel signal set on the client or on a call cancels the same in flight request" do
     for place <- [:client, :call] do
       {socket, port} = start_watching_server()
       token = {{moduleName}}.CancellationToken.new()
@@ -2063,7 +2063,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv misc 029 a deadline the caller sets around the call is the caller's own timeout, never an SDK error" do
+  test "bhv misc 029 a cancellation or deadline set by the caller surfaces as the callers own error" do
     {socket, port} = start_watching_server()
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(timeout: 30_000, max_retries: 0))
 
@@ -2105,7 +2105,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.message == "failed to read CA certificate from #{inspect(path)}: no such file or directory"
   end
 
-  test "bhv misc 270 a missing CA certificate file is rejected even when certificate verification is disabled" do
+  test "bhv misc 270 a missing CA certificate file is rejected even when verification is off naming the file" do
     path = "/nonexistent/ca-#{System.unique_integer([:positive])}.pem"
     transport = {{moduleName}}.TransportOptions.new(verify_ssl: false, ca_cert_path: path)
 
@@ -2114,7 +2114,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.message =~ inspect(path)
   end
 
-  test "bhv transport 072 a deadline that expires while sending the body raises the timeout error, a refused connection does not" do
+  test "bhv transport 072 a deadline that expires during connection or body send raises the timeout error not a connection error" do
     timeout_adapter = fn request -> {request, %Req.TransportError{reason: :timeout}} end
     timing_out = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(req_options: [adapter: timeout_adapter]))
 
@@ -2154,7 +2154,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # `:timeout` option: the idle timer and the connect handshake. Leaving one of
   # them at the library's own default is what makes the same expired budget
   # surface under two different types.
-  test "bhv transport 071 the timeout option arms every deadline the stack has" do
+  test "bhv transport 071 a single configured timeout applies to every timed phase of a request and the overall deadline" do
     transport = {{moduleName}}.TransportOptions.new(timeout: 3_000)
     opts = {{moduleName}}.DefaultApiClient.request_options(transport)
 
@@ -2203,7 +2203,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert_receive {:hop, "/second", ["Bearer secret"]}
   end
 
-  test "bhv redirects 015 send_request/6 with no_redirect: true returns the raw 302 response" do
+  test "bhv redirects 015 no redirect returns307 response" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
@@ -2219,7 +2219,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute_receive {:captured_headers, _}, 200
   end
 
-  test "bhv redirects 022 send_request/6 with no_redirect: true returns the raw 308 response" do
+  test "bhv redirects 022 a 308 is returned verbatim when redirects are turned off for the call" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(308, "#{target_url}/echo")
 
@@ -2234,7 +2234,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute_receive {:captured_headers, _}, 200
   end
 
-  test "bhv redirects 014 no_redirect: false follows the redirect to completion" do
+  test "bhv redirects 014 no redirect false follows redirects as before" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(307, "#{target_url}/echo")
 
@@ -2293,7 +2293,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     "http://127.0.0.1:#{port}"
   end
 
-  test "bhv redirects 018 raises ApiError when the redirect budget is exhausted" do
+  test "bhv redirects 018 raises Api Error when the redirect budget is exhausted" do
     base_url = start_infinite_redirect_server(10)
 
     transport =
@@ -2309,7 +2309,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.status_code == 302
   end
 
-  test "bhv transport 033 Content-Encoding: identity passes the body through undecoded" do
+  test "bhv transport 033 a content encoding of identity passes the body through undecoded" do
     base_url = start_server(200, "text/plain", "plain", [{"Content-Encoding", "identity"}])
     client = {{moduleName}}.DefaultApiClient.new()
 
@@ -2329,7 +2329,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # java/python/ruby/go/php already wrap the decompression failure. Canonical =
   # wrap as ApiError. RED before the elixir fix (the non-magic-bytes gunzip
   # clause returned the corrupt bytes verbatim), GREEN after.
-  test "bhv transport 030 Gap AL: surfaces ApiError when gzip header lies about a plain body" do
+  test "bhv transport 030 a gzip content encoding over a plaintext body surfaces an API error" do
     base_url =
       start_server(
         200,
@@ -2356,7 +2356,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # An unrecognised Content-Encoding the client cannot decode hits the
   # decompressor's default clause and must surface a typed ApiError carrying the
   # response status, never a NetworkError and never the body still encoded.
-  test "bhv transport 074 a response compressed with a codec whose library is not installed raises an error, never the encoded body" do
+  test "bhv transport 074 a response compressed with an uninstalled codec raises an error not the encoded body" do
     base_url =
       start_server(
         200,
@@ -2376,7 +2376,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.message == "Received a br-encoded response but the br library is unavailable"
   end
 
-  test "bhv errors 042 unsupported Content-Encoding surfaces ApiError with the real status" do
+  test "bhv errors 042 surfaces Api Error for an unsupported Content Encoding" do
     base_url =
       start_server(
         200,
@@ -2400,7 +2400,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # A zero-byte body that still advertises `Content-Encoding: gzip` has nothing
   # to inflate. The client must return the empty body unchanged, never raise on
   # the absent gzip stream.
-  test "bhv transport 037 empty body declared gzip passes through as empty" do
+  test "bhv transport 037 empty gzip body passes through as empty" do
     base_url =
       start_server(
         200,
@@ -2417,7 +2417,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
   # A body that carries the gzip magic bytes but is truncated is also a
   # response that arrived but cannot be used.
-  test "bhv transport 073 corrupt gzip body with the magic bytes raises ApiError with the real status" do
+  test "bhv transport 073 a response claiming a compression encoding with a corrupt stream raises the API error" do
     base_url =
       start_server(
         503,
@@ -2437,7 +2437,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   # HTTP "deflate" is the zlib-wrapped format (RFC 1950).
-  test "bhv transport 035 decompresses a zlib-wrapped deflate response" do
+  test "bhv transport 035 decompresses a zlib wrapped deflate response" do
     base_url =
       start_server(
         200,
@@ -2453,7 +2453,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert response.body == "deflated body"
   end
 
-  test "bhv transport 049 a raw headerless deflate body raises ApiError with the real status" do
+  test "bhv transport 049 raw headerless deflate surfaces Api Exception with the real status" do
     base_url =
       start_server(
         200,
@@ -2477,7 +2477,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # Without a caller-supplied Accept-Encoding the client advertises exactly the
   # codecs it can decode: gzip and deflate always, br only with the optional
   # :brotli NIF loaded, zstd only on an OTP that ships :zstd.
-  test "bhv serializationwire 029 advertises the codecs it can decode in Accept-Encoding by default" do
+  test "bhv serializationwire 029 advertises the codecs it can decode in Accept Encoding by default" do
     {base_url, _port} = start_header_capture_server()
     client = {{moduleName}}.DefaultApiClient.new()
     {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/test", %{}, nil)
@@ -2491,7 +2491,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert length(advertised) == 2 + Enum.count(["br", "zstd"], &(&1 in advertised))
   end
 
-  test "bhv transport 045 a caller-supplied Accept-Encoding is sent as given" do
+  test "bhv transport 045 keeps a caller supplied Accept Encoding" do
     {base_url, _port} = start_header_capture_server()
     client = {{moduleName}}.DefaultApiClient.new()
 
@@ -2510,14 +2510,14 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # A redirect's origin is scheme + host + port, and an implicit default port is
   # the same origin as the explicit one: credentials must not be stripped on
   # https://h -> https://h:443.
-  test "bhv redirects 030 same_origin? treats an implicit and an explicit default port as one origin" do
+  test "bhv redirects 030 an explicit default port is the same origin as the implicit one" do
     assert {{moduleName}}.DefaultApiClient.same_origin?("https://h.example/a", "https://h.example:443/b")
     assert {{moduleName}}.DefaultApiClient.same_origin?("https://h.example:443/a", "https://h.example/b")
     assert {{moduleName}}.DefaultApiClient.same_origin?("http://h.example/a", "http://h.example:80/b")
     assert {{moduleName}}.DefaultApiClient.same_origin?("https://H.Example/a", "https://h.example/b")
   end
 
-  test "bhv redirects 034 same_origin? separates a different scheme, host or port" do
+  test "bhv redirects 034 origin comparison separates a different scheme host or port" do
     refute {{moduleName}}.DefaultApiClient.same_origin?("https://h.example/a", "http://h.example/b")
     refute {{moduleName}}.DefaultApiClient.same_origin?("https://h.example/a", "https://other.example/b")
     refute {{moduleName}}.DefaultApiClient.same_origin?("https://h.example/a", "https://h.example:8443/b")
@@ -2527,14 +2527,14 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
   # ── Multipart filename directive (Gap BI / Gap F) ──────────────────────────
 
-  test "bhv serializationwire 044 build_content_disposition emits RFC 5987 filename* for non-ASCII names" do
+  test "bhv serializationwire 044 multipart filename non ascii emits rfc 5987" do
     cd = {{moduleName}}.DefaultApiClient.build_content_disposition("file", "日本.pdf")
     assert String.contains?(cd, "filename*=UTF-8''")
     assert String.contains?(cd, "%E6%97%A5%E6%9C%AC")
     assert String.contains?(cd, "filename=\"")
   end
 
-  test "bhv serialization 124 a non-ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form" do
+  test "bhv serialization 124 a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form" do
     cd = {{moduleName}}.DefaultApiClient.build_content_disposition("file", "日本.pdf")
     assert String.contains?(cd, "filename=\"__.pdf\""), "Expected the ASCII fallback, got: #{cd}"
     assert String.contains?(cd, "filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf"), "Expected the RFC 5987 form, got: #{cd}"
@@ -2542,7 +2542,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert {{moduleName}}.DefaultApiClient.build_content_disposition("doc", "résumé.pdf") =~ "filename*=UTF-8''r%C3%A9sum%C3%A9.pdf"
   end
 
-  test "bhv serializationwire 028 build_content_disposition falls back to one underscore per code point" do
+  test "bhv serializationwire 028 a non BMP character in a multipart filename becomes one underscore" do
     assert {{moduleName}}.DefaultApiClient.build_content_disposition("file", "résumé*(1).pdf") ==
              ~s|Content-Disposition: form-data; name="file"; filename="r_sum_*(1).pdf"; | <>
                "filename*=UTF-8''r%C3%A9sum%C3%A9%2A%281%29.pdf"
@@ -2552,18 +2552,18 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
                "filename*=UTF-8''%F0%9F%98%80.png"
   end
 
-  test "bhv serializationwire 041 build_content_disposition omits filename* for ASCII-only names" do
+  test "bhv serializationwire 041 multipart filename ascii only omits filename star" do
     cd = {{moduleName}}.DefaultApiClient.build_content_disposition("file", "file.png")
     assert String.contains?(cd, "filename=\"file.png\"")
     refute String.contains?(cd, "filename*=")
   end
 
-  test "bhv serializationwire 042 build_content_disposition backslash-escapes quotes in the filename" do
+  test "bhv serializationwire 042 multipart filename backslash escapes quotes" do
     cd = {{moduleName}}.DefaultApiClient.build_content_disposition("file", "a\"b.txt")
     assert String.contains?(cd, "a\\\"b.txt")
   end
 
-  test "bhv serializationwire 043 build_content_disposition rejects filenames containing CRLF" do
+  test "bhv serializationwire 043 multipart filename crlf rejected" do
     for bad <- ["a\rb.pdf", "a\nb.pdf", "a\r\nb.pdf"] do
       assert_raise ArgumentError, fn ->
         {{moduleName}}.DefaultApiClient.build_content_disposition("file", bad)
@@ -2574,7 +2574,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     {{moduleName}}.DefaultApiClient.build_content_disposition("file", "file.png")
   end
 
-  test "bhv serializationwire 050 build_content_disposition rejects filenames containing NUL" do
+  test "bhv serializationwire 050 rejects multipart filename containing NUL" do
     assert_raise ArgumentError, fn ->
       {{moduleName}}.DefaultApiClient.build_content_disposition("file", "a" <> <<0>> <> "b.pdf")
     end
@@ -2583,18 +2583,18 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # ── 4.8: format:time / format:duration round-trip ──────────────────────────
 
   describe "4.8 format: time" do
-    test "bhv langelixir 050 stringify/1 emits ISO-8601 for Time.t()" do
+    test "bhv langelixir 050 a time value is written as an ISO 8601 time string" do
       t = ~T[12:30:45]
       assert {{moduleName}}.ObjectSerializer.stringify(t) == "12:30:45"
     end
 
-    test "bhv serialization 041 convert_to_type parses ISO-8601 to Time.t() under typespec key" do
+    test "bhv serialization 041 a time string in hours minutes and seconds form parses into a time value with those fields" do
       result = {{moduleName}}.ObjectSerializer.convert_to_type("12:30:45", "Time.t()")
       assert %Time{} = result
       assert result.hour == 12 and result.minute == 30 and result.second == 45
     end
 
-    test "bhv langelixir 051 convert_to_type parses ISO-8601 to Time.t() under bare key" do
+    test "bhv langelixir 051 an ISO 8601 time string is parsed into a time value under its bare type key" do
       result = {{moduleName}}.ObjectSerializer.convert_to_type("12:30:45", "Time")
       assert %Time{} = result
     end
@@ -2608,7 +2608,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   describe "4.8 format: duration" do
-    test "bhv langelixir 053 convert_to_type parses protobuf duration to Duration.t() under typespec key" do
+    test "bhv langelixir 053 a protobuf duration string is parsed into a duration value under its type key" do
       result = {{moduleName}}.ObjectSerializer.convert_to_type("5400s", "Duration.t()")
       assert %Duration{second: 5400} = result
     end
@@ -2623,7 +2623,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     # A NEGATIVE duration must serialize with a leading minus and round-trip
     # back to the same signed total — the protobuf-JSON grammar allows `-?`.
-    test "bhv serializationobject 105 negative duration carries the sign and round-trips" do
+    test "bhv serializationobject 105 negative duration carries the sign" do
       d = Duration.new!(second: -90)
       pb = {{moduleName}}.ObjectSerializer.stringify(d)
       assert pb == "-90s"
@@ -2635,7 +2635,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     # A sub-0.0001s magnitude must emit fixed-point fractional digits, never
     # scientific notation (e.g. "0.00005s", not "5.0e-5s"). 50 microseconds is
     # below 1e-4 seconds and exercises the fractional padding path.
-    test "bhv langelixir 055 sub-0.0001s magnitude emits fixed-point digits, no scientific notation" do
+    test "bhv langelixir 055 a very small duration is written as fixed point digits never in scientific notation" do
       d = Duration.new!(microsecond: {50, 6})
       pb = {{moduleName}}.ObjectSerializer.stringify(d)
       assert pb == "0.000050s"
@@ -2647,7 +2647,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   describe "multipart parts" do
-    test "bhv serializationwire 048 primitives are plain text parts and only a map is an application/json part" do
+    test "bhv serializationwire 048 multipart primitive parts are plain text and only models are json" do
       body =
         {{moduleName}}.DefaultApiClient.build_multipart_body(
           [
@@ -2674,7 +2674,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   describe "multipart raw bytes" do
-    test "bhv serializationwire 056 a raw bytes part without an extension is application/octet-stream" do
+    test "bhv serializationwire 056 an unknown file extension falls back to application octet stream" do
       body =
         {{moduleName}}.DefaultApiClient.build_multipart_body([{"blob", {:raw, <<1, 2, 3>>}}], "b")
 
@@ -2686,7 +2686,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
   describe "redirect_method/2 (RFC 9110 section 15.4)" do
 
-    test "bhv redirects 029 a redirect rewrites the method only as RFC 9110 section 15.4 allows" do
+    test "bhv redirects 029 a redirect rewrites the method only as RFC 9110 section 15 4 allows" do
       assert DefaultApiClient.redirect_method(301, :post) == :get
       assert DefaultApiClient.redirect_method(302, :post) == :get
       assert DefaultApiClient.redirect_method(303, :put) == :get
@@ -2695,7 +2695,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
       assert DefaultApiClient.redirect_method(308, :delete) == :delete
     end
 
-    test "bhv redirects 048 the 301 and 302 statuses turn only POST into GET" do
+    test "bhv redirects 048 a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs" do
       for status <- [301, 302] do
         assert DefaultApiClient.redirect_method(status, :post) == :get
         assert DefaultApiClient.redirect_method(status, :put) == :put
@@ -2714,7 +2714,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
       assert DefaultApiClient.redirect_method(303, :head) == :head
     end
 
-    test "bhv redirects 049 a 307 or 308 keeps the method of the follow-up" do
+    test "bhv redirects 049 a 307 or 308 repeats the request with the same method and body and redirects are followed" do
       for status <- [307, 308], method <- [:post, :put, :patch, :delete, :get, :head] do
         assert DefaultApiClient.redirect_method(status, method) == method
       end
@@ -2722,20 +2722,20 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   describe "the ApiClient behaviour" do
-    test "bhv lifecycle 038 close/1 is optional, so a minimal custom transport need not implement it" do
+    test "bhv lifecycle 038 a caller transport with no close operation is valid and closing repeatedly succeeds" do
       optional = {{moduleName}}.ApiClient.behaviour_info(:optional_callbacks)
 
       assert {:close, 1} in optional
       assert {:close, 1} in {{moduleName}}.ApiClient.behaviour_info(:callbacks)
     end
 
-    test "bhv langelixir 056 the default transport implements close/1" do
+    test "bhv langelixir 056 the default transport implements the close operation" do
       assert Code.ensure_loaded?({{moduleName}}.DefaultApiClient)
       assert function_exported?({{moduleName}}.DefaultApiClient, :close, 1)
     end
   end
 
-  test "bhv errors 098 a missing CA certificate path names the certificate and the not-found cause at construction" do
+  test "bhv errors 098 a CA certificate path that does not exist fails construction naming the certificate" do
     path = "/nonexistent/ca-#{System.unique_integer([:positive])}.pem"
     transport = {{moduleName}}.TransportOptions.new(ca_cert_path: path)
 
@@ -2747,17 +2747,17 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
 
   describe "misc multipart and charset" do
-    test "bhv misc 095 a body with bytes invalid in its charset replaces each bad byte with U+FFFD" do
+    test "bhv misc 095 a response body with bytes invalid in its charset decodes each bad byte to U FFFD" do
       assert {{moduleName}}.DefaultApiClient.decode_text_body(<<"a", 0xFF, "b">>, "text/plain; charset=utf-8") == "a\uFFFDb"
     end
 
-    test "bhv misc 096 a text part carries only its Content-Disposition header" do
+    test "bhv misc 096 a multipart part has no Content Transfer Encoding and a text part only its disposition" do
       body = {{moduleName}}.DefaultApiClient.build_multipart_body([{"note", "hi"}], "B")
       assert body =~ "Content-Disposition: form-data; name=\"note\""
       refute body =~ "Content-Transfer-Encoding"
     end
 
-    test "bhv misc 097 each array element is sent as its own part in order, and a scalar field is sent as one part" do
+    test "bhv misc 097 each element of a multipart array field is sent as its own part in order" do
       body = {{moduleName}}.DefaultApiClient.build_multipart_body([{"tag", ["a", "b"]}], "B")
       assert length(Regex.scan(~r/name="tag"/, body)) == 2
       assert body =~ ~r/\r\n\r\na\r\n.*\r\n\r\nb\r\n/s
@@ -2770,22 +2770,22 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
 
   describe "multipart filename directive" do
-    test "bhv misc 099 every multipart filename becomes one canonical content directive, with a quoted ASCII fallback and an extended form only when the name needs it" do
+    test "bhv misc 099 every multipart filename becomes one canonical content disposition" do
       directive = {{moduleName}}.DefaultApiClient.build_content_disposition("file", "naïve.txt")
       assert directive =~ "filename*=UTF-8''na%C3%AFve.txt"
     end
   end
 
 
-  test "bhv misc 125 a 307 redirect that upgrades HTTP to HTTPS keeps the body" do
+  test "bhv misc 125 a 307 redirect that stays on one scheme or upgrades to HTTPS is not refused" do
     refute {{moduleName}}.DefaultApiClient.refuse_body_replay?(307, "http://api.example.com/x", "https://api.example.com/y", ~s({"a":1}))
   end
 
-  test "bhv misc 126 a HEAD request redirected by 303 is followed as HEAD" do
+  test "bhv misc 126 a HEAD request redirected with a 303 is followed as HEAD rather than converted to GET" do
     assert {{moduleName}}.DefaultApiClient.redirect_method(303, :head) == :head
   end
 
-  test "bhv misc 127 a Location that holds only a query keeps the redirected path and replaces its query" do
+  test "bhv misc 127 a Location holding only a query keeps the redirected path and replaces its query" do
     client =
       routed_client(%{
         "https://query.invalid/v1/items/1?page=1" => {302, [{"location", "?page=2"}], ""},
@@ -2797,7 +2797,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert URI.to_string(second.url) == "https://query.invalid/v1/items/1?page=2"
   end
 
-  test "bhv misc 130 a credential removed by a cross-origin hop is not restored when a later hop returns to the original origin" do
+  test "bhv misc 130 credentials removed by a cross origin redirect are not restored on a later return" do
     client =
       routed_client(%{
         "https://home.invalid/start" => {302, [{"location", "https://away.invalid/hop"}], ""},
@@ -2810,7 +2810,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(back.headers, "authorization")
   end
 
-  test "bhv misc 131 a supplied session follows a redirect under the SDK rules" do
+  test "bhv misc 131 a session the caller supplies still has the SDKs redirect rules applied" do
     client =
       routed_client(%{
         "https://session.invalid/start" => {302, [{"location", "https://session.invalid/landing"}], ""},
@@ -2822,7 +2822,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert [_first, _second] = collect_hops()
   end
 
-  test "bhv misc 132 a per-call header with a credential word in its name is dropped on a cross-origin redirect" do
+  test "bhv misc 132 a header set for a single call is treated as a credential header when a redirect is followed" do
     client =
       routed_client(%{
         "https://call.invalid/start" => {302, [{"location", "https://other.invalid/end"}], ""},
@@ -2834,7 +2834,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(second.headers, "x-call-token")
   end
 
-  test "bhv misc 133 a 300 or 305 response with a Location is returned unfollowed" do
+  test "bhv misc 133 a 300 or 305 response is returned as it is even when it carries a Location header" do
     for status <- [300, 305] do
       client = routed_client(%{"https://multi.invalid/start" => {status, [{"location", "https://multi.invalid/elsewhere"}], ""}})
 
@@ -2846,11 +2846,11 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
 
-  test "bhv misc 165 a request body is replayed across a redirect that keeps the same plain-text scheme" do
+  test "bhv misc 165 a request body is replayed across a redirect that keeps the same plain text scheme" do
     refute {{moduleName}}.DefaultApiClient.refuse_body_replay?(307, "http://api.example.com/x", "http://api.example.com/y", ~s({"a":1}))
   end
 
-  test "bhv misc 027 a transport failure with no HTTP response becomes a timeout or network error and keeps its cause" do
+  test "bhv misc 027 a transport failure with no response becomes a timeout or network error with its cause" do
     closed = fn request -> {request, %Req.TransportError{reason: :closed}} end
     timed_out = fn request -> {request, %Req.TransportError{reason: :timeout}} end
 
@@ -2881,7 +2881,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert %Req.TransportError{reason: :timeout} = timeout_err.cause
   end
 
-  test "bhv misc 030 a request whose deadline has already passed raises a timeout and never reaches the transport" do
+  test "bhv misc 030 a request whose deadline has already passed raises a timeout error and sends nothing" do
     test_pid = self()
 
     adapter = fn request ->
@@ -2899,7 +2899,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute_received :reached_transport
   end
 
-  test "bhv misc 031 a proxy credential is sent to the proxy exactly when the proxy URL includes user information" do
+  test "bhv misc 031 a proxy credential is sent to the proxy exactly when the proxy URL has user information" do
     with_credentials = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(proxy: "http://user:pass@127.0.0.1:3128"))
     without_credentials = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(proxy: "http://127.0.0.1:3128"))
 
@@ -2907,7 +2907,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert {{moduleName}}.DefaultApiClient.proxy_auth_header(without_credentials) == nil
   end
 
-  test "bhv misc 032 the raw response exposes its status code, body and headers under public names" do
+  test "bhv misc 032 the raw HTTP response exposes its status code body and headers under public names" do
     base_url = start_server(200, "application/json", ~s({"method":"GET"}), [{"X-Test-Header", "test-value"}])
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/echo", %{}, nil)
@@ -2918,7 +2918,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert response.headers["x-test-header"] == "test-value"
   end
 
-  test "bhv misc 037 a response body that is not decoded keeps its Content-Length header" do
+  test "bhv misc 037 a response body that is not decoded keeps its Content Length header" do
     base_url = start_server(200, "text/plain", "", [{"Content-Encoding", "gzip"}])
     client = {{moduleName}}.DefaultApiClient.new()
     response = {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{base_url}/empty-gzip", %{}, nil)
@@ -2926,7 +2926,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert response.headers["content-length"] == "0"
   end
 
-  test "bhv misc 039 a well-formed gzip stream whose content is zero or empty is returned as that content" do
+  test "bhv misc 039 a well formed gzip or deflate stream of empty or zero content is returned as that content" do
     client = {{moduleName}}.DefaultApiClient.new()
     zero_url = start_server(200, "text/plain", :zlib.gzip("0"), [{"Content-Encoding", "gzip"}])
     blank_url = start_server(200, "text/plain", :zlib.gzip(""), [{"Content-Encoding", "gzip"}])
@@ -3118,7 +3118,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv transport 094 a per-call timeout bounds the whole call, body included" do
+  test "bhv transport 094 a per call timeout bounds the whole call including the body and a trickling body fails in budget" do
     server =
       RawServer.start(fn _server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Content-Type: application/octet-stream", "Content-Length: 100000"])
@@ -3170,7 +3170,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     "http://127.0.0.1:#{port}"
   end
 
-  test "bhv transport 801 a registered decoder is advertised and decodes its encoding" do
+  test "bhv transport 801 a registered decoder is advertised in Accept Encoding after the built in codecs and decodes it" do
     base_url = start_content_encoding_reverse_server()
 
     reverse = fn encoded -> encoded |> :binary.bin_to_list() |> Enum.reverse() |> :binary.list_to_bin() end
@@ -3197,7 +3197,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert byte_size(response.body) == 4_000_000
   end
 
-  test "bhv transport 095 a buffered body past max_response_bytes raises ResponseTooLargeError and no limit reads it" do
+  test "bhv transport 095 with a response size limit a larger buffered body fails with the too large error" do
     body = String.duplicate("a", 4096)
     limited_url = start_server(200, "text/plain", body)
     limited = DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_response_bytes: 1024, max_retries: 0))
@@ -3220,7 +3220,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert response.body == body
   end
 
-  test "bhv transport 096 a gzip body that inflates past max_response_bytes raises ResponseTooLargeError" do
+  test "bhv transport 096 with a response size limit a small compressed body that inflates past it fails the same way" do
     encoded = :zlib.gzip(:binary.copy(<<0>>, 100_000))
     assert byte_size(encoded) < 1024
     base_url = start_server(200, "application/octet-stream", encoded, [{"Content-Encoding", "gzip"}])
@@ -3280,7 +3280,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv streaming 001 a binary stream delivers the bytes in order and returns before the body has ended" do
+  test "bhv streaming 001 a binary stream call delivers the bytes in order and returns before the body has ended" do
     server =
       RawServer.start(fn server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Content-Type: application/octet-stream", "Transfer-Encoding: chunked"])
@@ -3300,7 +3300,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert Enum.to_list(response.body) == ["second"], "then the rest, in order"
   end
 
-  test "bhv streaming 010 the call timeout bounds only the wait for the headers, not the body" do
+  test "bhv streaming 010 the call timeout bounds only the wait for the response headers not the body" do
     server =
       RawServer.start(fn _server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Transfer-Encoding: chunked"])
@@ -3315,7 +3315,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert Enum.join(response.body) == "abcd", "the body outlived the 400 ms timeout"
   end
 
-  test "bhv streaming 011 the idle timeout raises a network timeout error when the server stalls in the middle of the body" do
+  test "bhv streaming 011 the idle timeout raises a network timeout error when the server stalls mid body" do
     assert {{moduleName}}.TransportOptions.new().idle_timeout == 60_000, "the default is 60 seconds"
     assert {{moduleName}}.TransportOptions.new(idle_timeout: 0).idle_timeout == nil, "0 disables it"
     assert {{moduleName}}.TransportOptions.new(idle_timeout: nil).idle_timeout == nil, "nil disables it"
@@ -3342,7 +3342,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert RawServer.hits(server) == 1, "a stalled body is not retried"
   end
 
-  test "bhv streaming 013 a body shorter than its Content-Length raises a network error and is never a silent short success" do
+  test "bhv streaming 013 a body shorter than its Content Length raises a network error never a silent short success" do
     server =
       RawServer.start(fn _server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Content-Length: 10"])
@@ -3431,7 +3431,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert_receive :client_gone, 10_000, "the stalled body was dropped"
   end
 
-  test "bhv streaming 800 cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout" do
+  test "bhv streaming 800 cancelling the client cancellation token mid stream aborts the next read with the cancellation error" do
     stalled =
       RawServer.start(fn server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Transfer-Encoding: chunked"])
@@ -3466,7 +3466,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     end
   end
 
-  test "bhv streaming 022 the string form of a stream hides credentials, the query and the data" do
+  test "bhv streaming 022 the string form of a stream hides credentials the query and the data" do
     server =
       RawServer.start(fn _server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Content-Length: 7", "Set-Cookie: sid=secret-cookie"])
@@ -3488,7 +3488,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert inspect(stream) == "#{{moduleName}}.ByteStream<status_code: 200, bytes_delivered: 7>"
   end
 
-  test "bhv streaming 029 the read-all helper of a byte stream returns every byte in order and leaves it closed" do
+  test "bhv streaming 029 the read all helper of a byte stream returns every byte in order and closes the stream" do
     payload = for i <- 0..99_999, into: <<>>, do: <<rem(i * 31, 256)>>
 
     server =
@@ -3504,7 +3504,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert_raise RuntimeError, fn -> Enum.to_list(stream) end
   end
 
-  test "bhv streaming 031 closing a live endless stream returns promptly and does not wait for the server" do
+  test "bhv streaming 031 closing a live endless stream returns promptly without waiting for the server to finish" do
     server =
       RawServer.start(fn server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Transfer-Encoding: chunked"])
@@ -3520,7 +3520,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert System.monotonic_time(:millisecond) - started < 2_000, "close aborted the connection instead of waiting for the endless body"
   end
 
-  test "bhv streaming 032 a reset or truncation after the headers raises a StreamError that is a network error" do
+  test "bhv streaming 032 a reset or truncation after the headers raises a stream error which is a network error" do
     reset =
       RawServer.start(fn _server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Transfer-Encoding: chunked"])
@@ -3557,7 +3557,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert [_first] = Enum.take(stream, 1)
     assert_receive :client_gone, 10_000, "leaving the scope dropped the connection"
   end
-  test "bhv streaming 006 a gzip encoded stream is decoded incrementally so the first item arrives before the body ends" do
+  test "bhv streaming 006 a gzip encoded stream is decoded incrementally so the first item arrives early" do
     zstream = :zlib.open()
     :ok = :zlib.deflateInit(zstream, :default, :deflated, 31, 8, :default)
     first = zstream |> :zlib.deflate("line1\n", :sync) |> IO.iodata_to_binary()
@@ -3581,7 +3581,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     RawServer.release(server)
   end
 
-  test "bhv streaming 007 a corrupt compressed stream raises an API error with the real status and the decoder error as its cause, and is not retried" do
+  test "bhv streaming 007 a corrupt compressed stream raises an API error with the real status and is not retried" do
     server =
       RawServer.start(fn _server, socket, _hit, _head ->
         RawServer.head(socket, 200, ["Content-Encoding: gzip", "Content-Length: 19"])
