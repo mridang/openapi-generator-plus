@@ -87,12 +87,13 @@
     attr_reader default_headers: Hash[String, String]
     attr_reader inject_request_id: bool
     attr_reader max_retries: Integer
+    attr_reader jitter: bool
     attr_reader connection: untyped
     attr_reader idle_timeout: (Integer | Float)?
     attr_reader max_response_bytes: Integer?
     attr_reader content_decoders: Hash[String, _ContentDecoder]
     attr_reader cancellation_token: CancellationToken?
-    def initialize: (verify_ssl: bool, ca_cert_path: String?, proxy: String?, timeout: Numeric?, follow_redirects: bool, max_redirects: Integer?, user_agent: String?, default_headers: Hash[String, String], inject_request_id: bool, ?max_retries: Integer, ?connection: untyped, ?idle_timeout: (Integer | Float)?, ?max_response_bytes: Integer?, ?content_decoders: Hash[String, _ContentDecoder], ?cancellation_token: CancellationToken?) -> void
+    def initialize: (verify_ssl: bool, ca_cert_path: String?, proxy: String?, timeout: Numeric?, follow_redirects: bool, max_redirects: Integer?, user_agent: String?, default_headers: Hash[String, String], inject_request_id: bool, ?max_retries: Integer, ?jitter: bool, ?connection: untyped, ?idle_timeout: (Integer | Float)?, ?max_response_bytes: Integer?, ?content_decoders: Hash[String, _ContentDecoder], ?cancellation_token: CancellationToken?) -> void
     def self.builder: () -> TransportOptions::Builder
     def self.follows_redirects?: (untyped) -> bool
     def self.validate_proxy!: (String?) -> void
@@ -122,6 +123,7 @@
       def default_headers: (Hash[String, String]) -> Builder
       def inject_request_id: (bool) -> Builder
       def max_retries: (Integer) -> Builder
+      def jitter: (bool) -> Builder
       def connection: (untyped) -> Builder
       def idle_timeout: ((Integer | Float)?) -> Builder
       def max_response_bytes: (Integer?) -> Builder
@@ -336,7 +338,7 @@
     MAX_RECONNECT_DELAY_MS: Integer
     RETRY_AFTER_CAP_MS: Integer
     RECONNECTABLE_STATUSES: Array[Integer]
-    def self.open: (opener: _Opener, decoder: (^(String) -> untyped)?, terminator: String?, options: StreamOptions?, has_body: bool, method: String, path: String, ?single_use_body: bool) -> SseStream
+    def self.open: (opener: _Opener, decoder: (^(String) -> untyped)?, terminator: String?, options: StreamOptions?, has_body: bool, method: String, path: String, ?single_use_body: bool, ?clock: untyped) -> SseStream
     def self.connect_to: (_Opener, String, String, String) -> ByteStream
     def self.reconnect_wait_ms: (Integer, Integer, Integer?, Integer?, Float) -> Integer
     def status_code: () -> Integer
@@ -347,7 +349,7 @@
     def inspect: () -> String
     def to_s: () -> String
     private
-    def initialize: (_Opener, (^(String) -> untyped)?, String?, StreamOptions, bool, bool, String, String, ByteStream, String) -> void
+    def initialize: (_Opener, (^(String) -> untyped)?, String?, StreamOptions, bool, bool, String, String, ByteStream, String, ?clock: untyped) -> void
     def read_next: () -> ServerSentEvent?
     def advance: () -> ServerSentEvent?
     def deliver: (EventStream::RawEvent) -> ServerSentEvent?
@@ -630,6 +632,14 @@
     def close: () -> void
   end
 
+  class SystemClock
+    def now: () -> Time
+    def monotonic: () -> Float
+    def sleep: (Numeric) -> void
+  end
+
+  def self.clock_of: (untyped) -> untyped
+
   class DefaultApiClient < ApiClient
     EXTRA_SENSITIVE_HEADER_NAMES: Array[String]
     IDEMPOTENT_METHODS: Array[String]
@@ -658,7 +668,9 @@
       def self.encode: (untyped) -> String?
       def self.decode: (String?) -> untyped
     end
-    def initialize: (?TransportOptions?) -> void
+    attr_reader clock: untyped
+
+    def initialize: (?TransportOptions?, ?clock: untyped) -> void
     def send_request: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?) -> ApiHttpResponse
     def send_streaming: (Symbol | String, String, Hash[String, String], untyped, ?no_redirect: bool, ?retry_headers: (^() -> Hash[String, String])?, ?no_default_headers: bool, ?timeout: (Numeric | false)?, ?max_retries: Integer?, ?idle_timeout: (Integer | Float)?) -> ApiStreamResponse
     def close: () -> void
@@ -1042,8 +1054,6 @@
         def request_device_authorization: () -> DeviceAuthorization
         def poll_for_token: (DeviceAuthorization) -> void
         private
-        def pause: (Integer) -> void
-        def monotonic_now: () -> Float
         def parse_device_authorization: (String) -> DeviceAuthorization
       end
 {{/hasOAuth2DeviceAuthorization}}

@@ -314,6 +314,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
             new SupportingFileSpec("gem.mustache", LIB_FOLDER, resolvedGemName + ".rb"),
             new SupportingFileSpec("configuration.mustache", libPath, "configuration.rb"),
+            new SupportingFileSpec("clock.mustache", libPath, "clock.rb"),
             new SupportingFileSpec("transport_options.mustache", libPath, "transport_options.rb"),
             new SupportingFileSpec("server_configuration.mustache", libPath, "server_configuration.rb"),
             new SupportingFileSpec("server_variable.mustache", libPath, "server_variable.rb"),
