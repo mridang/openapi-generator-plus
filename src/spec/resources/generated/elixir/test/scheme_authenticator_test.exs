@@ -33,6 +33,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
      [{"api_key", "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY"}]},
     {PetstoreClient.Auth.SessionCookieAuthenticator,
      [{"api_key", "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY"}]},
+    {PetstoreClient.Auth.ApiKeySchemeAuthenticator,
+     [{"api_key", "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY"}]},
     {PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator,
      [
        {"client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID"},
@@ -276,6 +278,7 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
           PetstoreClient.Auth.InternalApiKeyAuthenticator,
           PetstoreClient.Auth.ApiKeyQueryAuthenticator,
           PetstoreClient.Auth.SessionCookieAuthenticator,
+          PetstoreClient.Auth.ApiKeySchemeAuthenticator,
           PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator,
           PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator,
           PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator,

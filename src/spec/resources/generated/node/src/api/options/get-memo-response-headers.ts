@@ -14,6 +14,8 @@ export class GetMemoResponseHeaders {
    * Example: false
    */
   readonly xArchived: boolean | undefined;
+  /** When the memo expires */
+  readonly xExpiresAt: Date | undefined;
 
   private constructor(headers: Readonly<Record<string, string>>) {
     this.xRevision = readHeader(headers, "X-Revision", (value) =>
@@ -24,6 +26,9 @@ export class GetMemoResponseHeaders {
     );
     this.xArchived = readHeader(headers, "X-Archived", (value) =>
       parseBooleanHeader("X-Archived", "boolean", value),
+    );
+    this.xExpiresAt = readHeader(headers, "X-Expires-At", (value) =>
+      parseDateTimeHeader("X-Expires-At", "date-time", value),
     );
   }
 
@@ -93,4 +98,22 @@ function parseBooleanHeader(
     return false;
   }
   throw invalidHeader(wireName, kind, value);
+}
+
+/** An RFC 3339 date-time with an explicit offset, read as a date-time property is read. */
+function parseDateTimeHeader(
+  wireName: string,
+  kind: string,
+  value: string,
+): Date {
+  const date = new Date(value);
+  if (
+    !/^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(
+      value,
+    ) ||
+    Number.isNaN(date.getTime())
+  ) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return date;
 }

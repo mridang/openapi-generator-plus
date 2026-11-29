@@ -907,6 +907,7 @@ fn petstore::ConfigurationBuilder::server(self, &petstore::ServerConfiguration, 
 fn petstore::ConfigurationBuilder::validate_constraints(self, bool) -> Self
 fn petstore::Credentials::new() -> Self
 fn petstore::Credentials::with_admin_basic(self, impl petstore::Authenticator + 'static) -> Self
+fn petstore::Credentials::with_api_key(self, impl petstore::Authenticator + 'static) -> Self
 fn petstore::Credentials::with_api_key_header(self, impl petstore::Authenticator + 'static) -> Self
 fn petstore::Credentials::with_api_key_query(self, impl petstore::Authenticator + 'static) -> Self
 fn petstore::Credentials::with_archive_digest(self, impl petstore::Authenticator + 'static) -> Self
@@ -1307,6 +1308,7 @@ fn petstore::api::options::GetMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetMemoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::GetMemoResponseHeaders::x_archived(&self) -> Option<bool>
+fn petstore::api::options::GetMemoResponseHeaders::x_expires_at(&self) -> Option<petstore::date_time::DateTime>
 fn petstore::api::options::GetMemoResponseHeaders::x_labels(&self) -> Option<&[String]>
 fn petstore::api::options::GetMemoResponseHeaders::x_revision(&self) -> Option<i32>
 fn petstore::api::options::GetMultiServerPetInfoOptions::header(self, &str, &str) -> Self
@@ -1532,6 +1534,7 @@ fn petstore::api::options::PatchMemoOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::PatchMemoOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::PatchMemoResponseHeaders::from_headers(&HashMap<String, String>) -> Result<Self, petstore::errors::SerializationError>
 fn petstore::api::options::PatchMemoResponseHeaders::x_archived(&self) -> Option<bool>
+fn petstore::api::options::PatchMemoResponseHeaders::x_expires_at(&self) -> Option<petstore::date_time::DateTime>
 fn petstore::api::options::PatchMemoResponseHeaders::x_labels(&self) -> Option<&[String]>
 fn petstore::api::options::PatchMemoResponseHeaders::x_revision(&self) -> Option<i32>
 fn petstore::api::options::PlaceOrderOptions::header(self, &str, &str) -> Self
@@ -1640,6 +1643,7 @@ fn petstore::auth::AdminBasicAuthenticator::new(&str, Option<&str>, Option<&str>
 fn petstore::auth::ApiKeyAuthenticator::new(&str, &str, &str, petstore::auth::ApiKeyLocation) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::auth::ApiKeyHeaderAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::auth::ApiKeyQueryAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::auth::ApiKeySchemeAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::auth::ArchiveDigestAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::auth::BasicAuthenticator::new(&str, &str, &str) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::auth::BearerAuthenticator::new(&str, &str) -> Result<Self, petstore::errors::ConfigurationError>
@@ -2479,6 +2483,7 @@ impl Debug for petstore::auth::ApiKeyAuthenticator
 impl Debug for petstore::auth::ApiKeyHeaderAuthenticator
 impl Debug for petstore::auth::ApiKeyLocation
 impl Debug for petstore::auth::ApiKeyQueryAuthenticator
+impl Debug for petstore::auth::ApiKeySchemeAuthenticator
 impl Debug for petstore::auth::ArchiveDigestAuthenticator
 impl Debug for petstore::auth::BasicAuthenticator
 impl Debug for petstore::auth::BearerAuthenticator
@@ -2817,6 +2822,7 @@ impl Default for petstore::models::WetFood
 impl Deref for petstore::auth::AdminBasicAuthenticator
 impl Deref for petstore::auth::ApiKeyHeaderAuthenticator
 impl Deref for petstore::auth::ApiKeyQueryAuthenticator
+impl Deref for petstore::auth::ApiKeySchemeAuthenticator
 impl Deref for petstore::auth::ArchiveDigestAuthenticator
 impl Deref for petstore::auth::InternalApiKeyAuthenticator
 impl Deref for petstore::auth::PetStoreBasicAuthenticator
@@ -3268,6 +3274,7 @@ impl petstore::Authenticator for petstore::auth::AdminBasicAuthenticator
 impl petstore::Authenticator for petstore::auth::ApiKeyAuthenticator
 impl petstore::Authenticator for petstore::auth::ApiKeyHeaderAuthenticator
 impl petstore::Authenticator for petstore::auth::ApiKeyQueryAuthenticator
+impl petstore::Authenticator for petstore::auth::ApiKeySchemeAuthenticator
 impl petstore::Authenticator for petstore::auth::ArchiveDigestAuthenticator
 impl petstore::Authenticator for petstore::auth::BasicAuthenticator
 impl petstore::Authenticator for petstore::auth::BearerAuthenticator
@@ -3616,6 +3623,7 @@ mod petstore::auth::api_key_authenticator
 mod petstore::auth::api_key_header_authenticator
 mod petstore::auth::api_key_location
 mod petstore::auth::api_key_query_authenticator
+mod petstore::auth::api_key_scheme_authenticator
 mod petstore::auth::archive_digest_authenticator
 mod petstore::auth::internal_api_key_authenticator
 mod petstore::auth::oauth
@@ -3814,6 +3822,7 @@ struct petstore::auth::AdminBasicAuthenticator(_)
 struct petstore::auth::ApiKeyAuthenticator
 struct petstore::auth::ApiKeyHeaderAuthenticator(_)
 struct petstore::auth::ApiKeyQueryAuthenticator(_)
+struct petstore::auth::ApiKeySchemeAuthenticator(_)
 struct petstore::auth::ArchiveDigestAuthenticator(_)
 struct petstore::auth::BasicAuthenticator
 struct petstore::auth::BearerAuthenticator

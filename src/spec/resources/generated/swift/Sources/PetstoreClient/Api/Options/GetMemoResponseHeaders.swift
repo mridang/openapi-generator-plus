@@ -11,11 +11,14 @@ public struct GetMemoResponseHeaders: Sendable {
   /// Whether the memo is archived
   /// Example: false
   public let xArchived: Bool?
+  /// When the memo expires
+  public let xExpiresAt: Date?
 
-  private init(xRevision: Int?, xLabels: [String]?, xArchived: Bool?) {
+  private init(xRevision: Int?, xLabels: [String]?, xArchived: Bool?, xExpiresAt: Date?) {
     self.xRevision = xRevision
     self.xLabels = xLabels
     self.xArchived = xArchived
+    self.xExpiresAt = xExpiresAt
   }
 
   /// Reads the declared headers from a raw response header map, matching
@@ -33,6 +36,9 @@ public struct GetMemoResponseHeaders: Sendable {
       xLabels: lookup(headers, "X-Labels").map(items),
       xArchived: try lookup(headers, "X-Archived").map { raw in
         try parse(raw, "X-Archived", "boolean") { Bool($0) }
+      },
+      xExpiresAt: try lookup(headers, "X-Expires-At").map { raw in
+        try parse(raw, "X-Expires-At", "date-time") { ObjectSerializer.parseDate($0) }
       }
     )
   }

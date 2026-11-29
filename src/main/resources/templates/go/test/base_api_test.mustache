@@ -3858,9 +3858,9 @@ func TestBhvHooks012_BaseApi_FinishGetsTheStatusHeadersAndTheSameTypedAPIErrorTh
 
 func TestBhvHooks013_BaseApi_FinishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	gone := server.URL
-	server.Close()
+	/* Port 1 refuses the connection; a closed test server's port can be taken by a
+	 * parallel test, which then answers this request. */
+	gone := "http://127.0.0.1:1"
 	hook := &hookRecorder{}
 	api := hookedApi(t, gone, hook, nil, nil)
 

@@ -279,6 +279,24 @@ public sealed class SchemeAuthenticatorTest
                 }
             );
         }
+        foreach (string variable in ApiKeySchemeAuthenticatorVariables)
+        {
+            WithEnvironment(
+                Complete(
+                    ApiKeySchemeAuthenticatorVariables,
+                    ApiKeySchemeAuthenticatorFields,
+                    variable,
+                    ""
+                ),
+                () =>
+                {
+                    var ex = Assert.Throws<InvalidOperationException>(() =>
+                        new PetstoreClient.Auth.ApiKeySchemeAuthenticator(Host)
+                    );
+                    Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
+                }
+            );
+        }
         foreach (string variable in MachineAuthClientCredentialsAuthenticatorVariables)
         {
             WithEnvironment(
@@ -447,6 +465,20 @@ public sealed class SchemeAuthenticatorTest
                 Assert.Contains(ExplicitValue("apiKey"), Carried(passed));
             }
         );
+        WithEnvironment(
+            Complete(ApiKeySchemeAuthenticatorVariables, ApiKeySchemeAuthenticatorFields),
+            () =>
+            {
+                var fromEnvironment = new PetstoreClient.Auth.ApiKeySchemeAuthenticator(Host);
+                Assert.Contains(EnvValue("apiKey"), Carried(fromEnvironment));
+
+                var passed = new PetstoreClient.Auth.ApiKeySchemeAuthenticator(
+                    Host,
+                    ExplicitValue("apiKey")
+                );
+                Assert.Contains(ExplicitValue("apiKey"), Carried(passed));
+            }
+        );
     }
 
     [Fact]
@@ -499,6 +531,20 @@ public sealed class SchemeAuthenticatorTest
                 new PetstoreClient.Auth.SessionCookieAuthenticator(Host, "tok\r\nInjected: yes")
             );
             var masked = new PetstoreClient.Auth.SessionCookieAuthenticator(
+                Host,
+                ExplicitValue("apiKey")
+            );
+            Assert.DoesNotContain(
+                ExplicitValue("apiKey"),
+                masked.ToString(),
+                StringComparison.Ordinal
+            );
+        }
+        {
+            Assert.Throws<ArgumentException>(() =>
+                new PetstoreClient.Auth.ApiKeySchemeAuthenticator(Host, "tok\r\nInjected: yes")
+            );
+            var masked = new PetstoreClient.Auth.ApiKeySchemeAuthenticator(
                 Host,
                 ExplicitValue("apiKey")
             );
@@ -695,6 +741,17 @@ public sealed class SchemeAuthenticatorTest
             () =>
             {
                 var auth = new PetstoreClient.Auth.SessionCookieAuthenticator(
+                    Host,
+                    apiKey: ExplicitValue("apiKey")
+                );
+                Assert.Contains(ExplicitValue("apiKey"), Carried(auth));
+            }
+        );
+        WithEnvironment(
+            Complete(ApiKeySchemeAuthenticatorVariables, ApiKeySchemeAuthenticatorFields),
+            () =>
+            {
+                var auth = new PetstoreClient.Auth.ApiKeySchemeAuthenticator(
                     Host,
                     apiKey: ExplicitValue("apiKey")
                 );
@@ -932,6 +989,13 @@ public sealed class SchemeAuthenticatorTest
 
     private static readonly string[] SessionCookieAuthenticatorFields = ["apiKey"];
 
+    private static readonly string[] ApiKeySchemeAuthenticatorVariables =
+    [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY",
+    ];
+
+    private static readonly string[] ApiKeySchemeAuthenticatorFields = ["apiKey"];
+
     private static readonly string[] MachineAuthClientCredentialsAuthenticatorVariables =
     [
         "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID",
@@ -1115,6 +1179,16 @@ public sealed class SchemeAuthenticatorTest
                 () =>
                 {
                     var auth = new PetstoreClient.Auth.SessionCookieAuthenticator(Host);
+                    Assert.Contains(EnvValue("apiKey"), Carried(auth));
+                }
+            );
+        }
+        {
+            WithEnvironment(
+                Complete(ApiKeySchemeAuthenticatorVariables, ApiKeySchemeAuthenticatorFields),
+                () =>
+                {
+                    var auth = new PetstoreClient.Auth.ApiKeySchemeAuthenticator(Host);
                     Assert.Contains(EnvValue("apiKey"), Carried(auth));
                 }
             );
@@ -1352,6 +1426,19 @@ public sealed class SchemeAuthenticatorTest
                 () =>
                 {
                     var auth = new PetstoreClient.Auth.SessionCookieAuthenticator(
+                        Host,
+                        apiKey: ExplicitValue("apiKey")
+                    );
+                    Assert.Contains(ExplicitValue("apiKey"), Carried(auth));
+                }
+            );
+        }
+        {
+            WithEnvironment(
+                Complete(ApiKeySchemeAuthenticatorVariables, ApiKeySchemeAuthenticatorFields),
+                () =>
+                {
+                    var auth = new PetstoreClient.Auth.ApiKeySchemeAuthenticator(
                         Host,
                         apiKey: ExplicitValue("apiKey")
                     );
@@ -1651,6 +1738,26 @@ public sealed class SchemeAuthenticatorTest
                     {
                         var ex = Assert.Throws<InvalidOperationException>(() =>
                             new PetstoreClient.Auth.SessionCookieAuthenticator(Host)
+                        );
+                        Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
+                    }
+                );
+            }
+        }
+        {
+            foreach (string variable in ApiKeySchemeAuthenticatorVariables)
+            {
+                WithEnvironment(
+                    Complete(
+                        ApiKeySchemeAuthenticatorVariables,
+                        ApiKeySchemeAuthenticatorFields,
+                        variable,
+                        ""
+                    ),
+                    () =>
+                    {
+                        var ex = Assert.Throws<InvalidOperationException>(() =>
+                            new PetstoreClient.Auth.ApiKeySchemeAuthenticator(Host)
                         );
                         Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                     }
@@ -2080,6 +2187,26 @@ public sealed class SchemeAuthenticatorTest
             }
         }
         {
+            foreach (string variable in ApiKeySchemeAuthenticatorVariables)
+            {
+                WithEnvironment(
+                    Complete(
+                        ApiKeySchemeAuthenticatorVariables,
+                        ApiKeySchemeAuthenticatorFields,
+                        variable,
+                        null
+                    ),
+                    () =>
+                    {
+                        var ex = Assert.Throws<InvalidOperationException>(() =>
+                            new PetstoreClient.Auth.ApiKeySchemeAuthenticator(Host)
+                        );
+                        Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
+                    }
+                );
+            }
+        }
+        {
             foreach (string variable in MachineAuthClientCredentialsAuthenticatorVariables)
             {
                 WithEnvironment(
@@ -2384,6 +2511,26 @@ public sealed class SchemeAuthenticatorTest
                     {
                         var ex = Assert.Throws<InvalidOperationException>(() =>
                             new PetstoreClient.Auth.SessionCookieAuthenticator(Host)
+                        );
+                        Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
+                    }
+                );
+            }
+        }
+        {
+            foreach (string variable in ApiKeySchemeAuthenticatorVariables)
+            {
+                WithEnvironment(
+                    Complete(
+                        ApiKeySchemeAuthenticatorVariables,
+                        ApiKeySchemeAuthenticatorFields,
+                        variable,
+                        null
+                    ),
+                    () =>
+                    {
+                        var ex = Assert.Throws<InvalidOperationException>(() =>
+                            new PetstoreClient.Auth.ApiKeySchemeAuthenticator(Host)
                         );
                         Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
                     }
@@ -2715,6 +2862,15 @@ public sealed class SchemeAuthenticatorTest
 
             Assert.Single(Carried(auth));
             Assert.Equal(ExplicitValue("apiKey"), auth.GetCookieParams()["SESSION_ID"]);
+        }
+        {
+            var auth = new PetstoreClient.Auth.ApiKeySchemeAuthenticator(
+                Host,
+                apiKey: ExplicitValue("apiKey")
+            );
+
+            Assert.Single(Carried(auth));
+            Assert.Equal(ExplicitValue("apiKey"), auth.GetAuthHeaders()["X-Legacy-Key"]);
         }
     }
 

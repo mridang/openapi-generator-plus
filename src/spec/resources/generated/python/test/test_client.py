@@ -296,6 +296,7 @@ class TestClientSchemeCredentials:
             "internal_api_key",
             "api_key_query",
             "session_cookie",
+            "api_key",
             "machine_auth",
             "legacy_auth",
             "user_auth",
@@ -317,6 +318,7 @@ class TestClientSchemeCredentials:
             "internal_api_key",
             "api_key_query",
             "session_cookie",
+            "api_key",
             "machine_auth",
             "legacy_auth",
             "user_auth",
@@ -375,6 +377,11 @@ class TestClientSchemeCredentials:
         client = Client(session_cookie=held)
 
         assert _schemes(client) == {"sessionCookie": held}
+        held = BearerAuthenticator("https://api_key.example.com", "tok")
+
+        client = Client(api_key=held)
+
+        assert _schemes(client) == {"api_key": held}
         held = BearerAuthenticator("https://machine_auth.example.com", "tok")
 
         client = Client(machine_auth=held)

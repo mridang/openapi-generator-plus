@@ -619,6 +619,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = try SessionCookieAuthenticator(
       host: "https://api.example.com", apiKey: nil,
       environment: ["SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY": "env-value"])
+    _ = try ApiKeySchemeAuthenticator(
+      host: "https://api.example.com", apiKey: nil,
+      environment: ["SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY": "env-value"])
     _ = try MachineAuthClientCredentialsAuthenticator(
       host: "https://api.example.com", clientId: nil, clientSecret: nil,
       environment: [
@@ -678,6 +681,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = try ApiKeyQueryAuthenticator(
       host: "https://api.example.com", apiKey: "explicit-value", environment: [:])
     _ = try SessionCookieAuthenticator(
+      host: "https://api.example.com", apiKey: "explicit-value", environment: [:])
+    _ = try ApiKeySchemeAuthenticator(
       host: "https://api.example.com", apiKey: "explicit-value", environment: [:])
     _ = try MachineAuthClientCredentialsAuthenticator(
       host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
@@ -756,6 +761,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     do {
       let hostAlone: (String) throws -> SessionCookieAuthenticator = {
         try SessionCookieAuthenticator(host: $0)
+      }
+      _ = hostAlone
+    }
+    do {
+      let hostAlone: (String) throws -> ApiKeySchemeAuthenticator = {
+        try ApiKeySchemeAuthenticator(host: $0)
       }
       _ = hostAlone
     }
@@ -877,6 +888,15 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       )
       #expect(throws: missing) {
         _ = try SessionCookieAuthenticator(
+          host: "https://api.example.com", apiKey: nil, environment: [:])
+      }
+    }
+    do {
+      let missing = ConfigurationError.invalidArgument(
+        "Missing the credential 'apiKey': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY environment variable"
+      )
+      #expect(throws: missing) {
+        _ = try ApiKeySchemeAuthenticator(
           host: "https://api.example.com", apiKey: nil, environment: [:])
       }
     }
@@ -1353,6 +1373,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       InternalApiKeyAuthenticator.self,
       ApiKeyQueryAuthenticator.self,
       SessionCookieAuthenticator.self,
+      ApiKeySchemeAuthenticator.self,
       MachineAuthClientCredentialsAuthenticator.self,
       LegacyAuthPasswordAuthenticator.self,
       UserAuthAuthorizationCodeAuthenticator.self,
@@ -1390,6 +1411,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       declared.contains {
         ObjectIdentifier($0) == ObjectIdentifier(SessionCookieAuthenticator.self)
       })
+    #expect(
+      declared.contains { ObjectIdentifier($0) == ObjectIdentifier(ApiKeySchemeAuthenticator.self) }
+    )
     #expect(
       declared.contains {
         ObjectIdentifier($0) == ObjectIdentifier(MachineAuthClientCredentialsAuthenticator.self)

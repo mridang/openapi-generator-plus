@@ -120,6 +120,10 @@ class Client implements \PetstoreClient\ClientInterface
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
      *                                              requirement none of them meets sends no credential.
+     * @param Authenticator|null  $apiKey        The credential of the `api_key` security scheme. Each
+     *                                              operation uses the scheme its security requirement names;
+     *                                              once any scheme credential is given, an operation whose
+     *                                              requirement none of them meets sends no credential.
      * @param Authenticator|null  $machineAuth        The credential of the `machineAuth` security scheme. Each
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
@@ -162,6 +166,7 @@ class Client implements \PetstoreClient\ClientInterface
         ?Authenticator $internalApiKey = null,
         ?Authenticator $apiKeyQuery = null,
         ?Authenticator $sessionCookie = null,
+        ?Authenticator $apiKey = null,
         ?Authenticator $machineAuth = null,
         ?Authenticator $legacyAuth = null,
         ?Authenticator $userAuth = null,
@@ -197,6 +202,9 @@ class Client implements \PetstoreClient\ClientInterface
         }
         if ($sessionCookie instanceof \PetstoreClient\Auth\Authenticator) {
             $schemeAuthenticators['sessionCookie'] = $sessionCookie;
+        }
+        if ($apiKey instanceof \PetstoreClient\Auth\Authenticator) {
+            $schemeAuthenticators['api_key'] = $apiKey;
         }
         if ($machineAuth instanceof \PetstoreClient\Auth\Authenticator) {
             $schemeAuthenticators['machineAuth'] = $machineAuth;
@@ -332,6 +340,7 @@ class Client implements \PetstoreClient\ClientInterface
             null,
             null,
             null,
+            null,
             $callHook
         );
     }
@@ -362,6 +371,7 @@ class Client implements \PetstoreClient\ClientInterface
             $authenticator,
             $transportOptions,
             $apiClient,
+            null,
             null,
             null,
             null,
@@ -426,6 +436,7 @@ class Client implements \PetstoreClient\ClientInterface
             $authenticator,
             $transportOptions,
             new Psr18ApiClient($httpClient, $requestFactory, $streamFactory, $transportOptions),
+            null,
             null,
             null,
             null,

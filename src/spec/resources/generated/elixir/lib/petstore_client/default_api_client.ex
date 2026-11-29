@@ -1290,7 +1290,8 @@ defmodule PetstoreClient.DefaultApiClient do
     "cookie",
     "proxy-authorization",
     "x-api-key",
-    "x-internal-key"
+    "x-internal-key",
+    "x-legacy-key"
   ]
 
   # Mint forwards an http:// target through the connection to the proxy and

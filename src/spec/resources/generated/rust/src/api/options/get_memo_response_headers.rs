@@ -16,6 +16,8 @@ pub struct GetMemoResponseHeaders {
     /// false
     /// ```
     x_archived: Option<bool>,
+    /// When the memo expires
+    x_expires_at: Option<crate::date_time::DateTime>,
 }
 
 /// Returns the value of the header called `name`, compared without case.
@@ -59,6 +61,12 @@ impl GetMemoResponseHeaders {
                     _ => Err(invalid("X-Archived", "boolean", item)),
                 })
                 .transpose()?,
+            x_expires_at: header_value(headers, "X-Expires-At")
+                .map(|item| {
+                    item.parse::<crate::date_time::DateTime>()
+                        .map_err(|_| invalid("X-Expires-At", "date-time", item))
+                })
+                .transpose()?,
         })
     }
 
@@ -79,5 +87,10 @@ impl GetMemoResponseHeaders {
     /// ```
     pub fn x_archived(&self) -> Option<bool> {
         self.x_archived
+    }
+
+    /// When the memo expires
+    pub fn x_expires_at(&self) -> Option<crate::date_time::DateTime> {
+        self.x_expires_at
     }
 }

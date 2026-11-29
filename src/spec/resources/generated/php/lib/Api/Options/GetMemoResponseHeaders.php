@@ -26,11 +26,13 @@ final class GetMemoResponseHeaders
      * @param list<string>|null $xLabels The `X-Labels` header: The labels of the memo
      * @param bool|null $xArchived The `X-Archived` header: Whether the memo is archived
      *     Example: false
+     * @param \DateTime|null $xExpiresAt The `X-Expires-At` header: When the memo expires
      */
     public function __construct(
         public readonly ?int $xRevision = null,
         public readonly ?array $xLabels = null,
         public readonly ?bool $xArchived = null,
+        public readonly ?\DateTime $xExpiresAt = null,
     ) {
     }
 
@@ -54,11 +56,14 @@ final class GetMemoResponseHeaders
         );
         $raw = $lower['x-archived'] ?? null;
         $xArchived = $raw === null ? null : self::parseBool('X-Archived', $raw);
+        $raw = $lower['x-expires-at'] ?? null;
+        $xExpiresAt = $raw === null ? null : self::parseDateTime('X-Expires-At', $raw);
 
         return new self(
             xRevision: $xRevision,
             xLabels: $xLabels,
             xArchived: $xArchived,
+            xExpiresAt: $xExpiresAt,
         );
     }
 
@@ -93,5 +98,23 @@ final class GetMemoResponseHeaders
                 "Response header '$name' is not a valid boolean: '$value'"
             ),
         };
+    }
+
+    /**
+     * An RFC 3339 date-time with an offset, read as a date-time property is read.
+     *
+     * @throws SerializationException when the value is not one
+     */
+    private static function parseDateTime(string $name, string $value): \DateTime
+    {
+        try {
+            return \PetstoreClient\ObjectSerializer::parseRfc3339($value);
+        } catch (\InvalidArgumentException $e) {
+            throw new SerializationException(
+                "Response header '$name' is not a valid date-time: '$value'",
+                0,
+                $e
+            );
+        }
     }
 }

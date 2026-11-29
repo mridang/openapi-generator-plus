@@ -91,6 +91,7 @@ class Client : ClientInterface {
      * @param internalApiKey credential for the `internalApiKey` security scheme, or null for none
      * @param apiKeyQuery credential for the `apiKeyQuery` security scheme, or null for none
      * @param sessionCookie credential for the `sessionCookie` security scheme, or null for none
+     * @param apiKey credential for the `api_key` security scheme, or null for none
      * @param machineAuth credential for the `machineAuth` security scheme, or null for none
      * @param legacyAuth credential for the `legacyAuth` security scheme, or null for none
      * @param userAuth credential for the `userAuth` security scheme, or null for none
@@ -112,6 +113,7 @@ class Client : ClientInterface {
         internalApiKey: com.example.petstore.auth.InternalApiKeyAuthenticator? = null,
         apiKeyQuery: com.example.petstore.auth.ApiKeyQueryAuthenticator? = null,
         sessionCookie: com.example.petstore.auth.SessionCookieAuthenticator? = null,
+        apiKey: com.example.petstore.auth.ApiKeySchemeAuthenticator? = null,
         machineAuth: com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator? = null,
         legacyAuth: com.example.petstore.auth.oauth.LegacyAuthPasswordAuthenticator? = null,
         userAuth: com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator? = null,
@@ -131,6 +133,7 @@ class Client : ClientInterface {
             "internalApiKey" to internalApiKey,
             "apiKeyQuery" to apiKeyQuery,
             "sessionCookie" to sessionCookie,
+            "api_key" to apiKey,
             "machineAuth" to machineAuth,
             "legacyAuth" to legacyAuth,
             "userAuth" to userAuth,

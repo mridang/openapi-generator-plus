@@ -1251,6 +1251,7 @@ var sensitiveHeaderAllowlist = []string{
 	"Proxy-Authorization",
 	"X-API-Key",
 	"X-Internal-Key",
+	"X-Legacy-Key",
 }
 
 // sameOrigin reports whether two URLs share scheme, host, and effective

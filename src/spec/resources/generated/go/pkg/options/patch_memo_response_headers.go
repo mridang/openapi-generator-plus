@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	pkgerrors "petstore/pkg/errors"
+	"petstore/pkg/models"
 )
 
 // PatchMemoResponseHeaders holds the headers a successful PatchMemo response
@@ -15,9 +16,10 @@ import (
 // NewPatchMemoResponseHeadersFrom from the headers of the raw response
 // (ApiResult.Headers); a header the response did not carry reads as nil.
 type PatchMemoResponseHeaders struct {
-	xRevision *int32
-	xLabels   []string
-	xArchived *bool
+	xRevision  *int32
+	xLabels    []string
+	xArchived  *bool
+	xExpiresAt *models.DateTime
 }
 
 // XRevision returns the X-Revision response header, or nil when the response did not carry it.
@@ -43,11 +45,18 @@ func (h *PatchMemoResponseHeaders) XArchived() *bool {
 	return h.xArchived
 }
 
+// XExpiresAt returns the X-Expires-At response header, or nil when the response did not carry it.
+//
+// When the memo expires
+func (h *PatchMemoResponseHeaders) XExpiresAt() *models.DateTime {
+	return h.xExpiresAt
+}
+
 // NewPatchMemoResponseHeadersFrom reads the declared headers from the raw response
 // headers, matching each name without regard to case. A string is kept as
 // sent, an integer is base 10 with an optional sign, a number is a decimal
-// float, a boolean is exactly true or false, and an array is split on commas
-// with each item trimmed. A value that does not parse is a
+// float, a boolean is exactly true or false, a date-time is RFC 3339 with an
+// offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
 func NewPatchMemoResponseHeadersFrom(headers map[string]string) (*PatchMemoResponseHeaders, error) {
 	byName := make(map[string]string, len(headers))
@@ -78,6 +87,13 @@ func NewPatchMemoResponseHeadersFrom(headers map[string]string) (*PatchMemoRespo
 		}
 		result.xArchived = &value
 	}
+	if raw, ok := byName["x-expires-at"]; ok {
+		value, err := parsePatchMemoResponseHeadersXExpiresAt(raw)
+		if err != nil {
+			return nil, err
+		}
+		result.xExpiresAt = &value
+	}
 	return result, nil
 }
 
@@ -99,4 +115,13 @@ func parsePatchMemoResponseHeadersXArchived(raw string) (bool, error) {
 		return false, nil
 	}
 	return false, pkgerrors.NewSerializationError(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Archived", "boolean", raw), nil)
+}
+
+// parsePatchMemoResponseHeadersXExpiresAt reads one date-time value of the X-Expires-At header.
+func parsePatchMemoResponseHeadersXExpiresAt(raw string) (models.DateTime, error) {
+	var value models.DateTime
+	if err := value.UnmarshalText([]byte(raw)); err != nil {
+		return value, pkgerrors.NewSerializationError(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "X-Expires-At", "date-time", raw), nil)
+	}
+	return value, nil
 }

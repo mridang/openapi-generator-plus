@@ -45,6 +45,7 @@ pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
     "proxy-authorization",
     "x-api-key",
     "x-internal-key",
+    "x-legacy-key",
 ];
 
 /// Default implementation of [`ApiClient`] using reqwest.
@@ -1493,10 +1494,7 @@ fn build_http_client(opts: &TransportOptions) -> Client {
      * turned off so a certificate from any public or OS-installed CA is refused,
      * matching the SDKs that pin to the given CA. */
     if let Some(pem) = opts.ca_cert_pem() {
-        builder = builder.tls_built_in_root_certs(false);
-        for cert in root_certificates(pem) {
-            builder = builder.add_root_certificate(cert);
-        }
+        builder = builder.tls_certs_only(root_certificates(pem));
     }
 
     if let Some(proxy_url) = opts.proxy() {
@@ -3065,6 +3063,11 @@ mod tests {
         assert!(
             names.contains(&"x-internal-key"),
             "expected spec apiKey header 'x-internal-key' in {:?}",
+            names
+        );
+        assert!(
+            names.contains(&"x-legacy-key"),
+            "expected spec apiKey header 'x-legacy-key' in {:?}",
             names
         );
     }

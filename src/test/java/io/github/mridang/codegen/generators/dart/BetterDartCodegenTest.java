@@ -224,6 +224,42 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void theLibraryExportsOnlyAuthenticatorFilesThatWereGenerated() throws java.io.IOException {
+    final Path work = Path.of("target", "dart-api-key-scheme").toAbsolutePath();
+    java.nio.file.Files.createDirectories(work);
+    final Path spec = work.resolve("openapi.yaml");
+    java.nio.file.Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Keyed\n  version: '1'\n"
+            + "paths:\n  /ping:\n    get:\n      operationId: ping\n"
+            + "      security: [{api_key: []}]\n"
+            + "      responses:\n        '200':\n          description: ok\n"
+            + "components:\n  securitySchemes:\n    api_key:\n      type: apiKey\n"
+            + "      in: header\n      name: X-Key\n");
+    final Path out = work.resolve("out");
+    io.github.mridang.codegen.generators.ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "keyed", "skipFormatter", "true"), out, spec.toString());
+    final Path lib = out.resolve("lib");
+    final List<String> missing = new java.util.ArrayList<>();
+    try (java.util.stream.Stream<Path> barrels = java.nio.file.Files.list(lib)) {
+      for (final Path barrel : (Iterable<Path>) barrels.filter(f -> f.toString().endsWith(".dart"))::iterator) {
+        final java.util.regex.Matcher export =
+            java.util.regex.Pattern.compile("^export '([^']+)'", java.util.regex.Pattern.MULTILINE)
+                .matcher(java.nio.file.Files.readString(barrel));
+        while (export.find()) {
+          if (!java.nio.file.Files.isRegularFile(lib.resolve(export.group(1)))) {
+            missing.add(export.group(1));
+          }
+        }
+      }
+    }
+    assertThat(missing).isEmpty();
+    assertThat(lib.resolve("src/auth/api_key_scheme_authenticator.dart")).isRegularFile();
+    assertThat(lib.resolve("src/auth/api_key_authenticator.dart")).isRegularFile();
+  }
+
+  @Test
   void anOAuthWrapperIsNamedAfterItsFlow() {
     assertThat(BetterDartCodegen.wrapperClassName("machineAuth", "OAuth2ClientCredentialsAuthenticator"))
         .isEqualTo("MachineAuthClientCredentialsAuthenticator");

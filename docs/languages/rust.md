@@ -4,7 +4,7 @@ The `rust-plus` generator (`BetterRustCodegen`) produces an async Rust crate wit
 
 ## Versions and support policy
 
-The generated `Cargo.toml` sets `edition = "2021"` and `rust-version = "1.85"`, and the generated README says Rust 1.85 or newer. Rust has no end-of-life policy, only a current stable release, so 1.85 is a chosen minimum supported Rust version rather than a support window. It is kept as long as it is not newer than the oldest release that is still supported elsewhere. `clippy.toml` carries the same `msrv`. The generator builds and checks the golden crate in a Rust 1.96 toolchain image.
+The generated `Cargo.toml` sets `edition = "2021"` and `rust-version = "1.89"`, and the generated README says Rust 1.89 or newer. Rust has no end-of-life policy, only a current stable release, so the floor is set by the dependencies: it is the highest `rust-version` any crate in the dependency tree declares when the lock file is resolved fresh. Today that is `uuid` 1.29, which needs 1.89 (`darling` 0.24 through `serde_with`, `encoding_rs`, the `icu` crates under `url` and `home` need 1.88). The 2021 edition's resolver does not pick older versions to suit `rust-version`, so a lower floor would fail with "rustc is not supported by the following packages". `clippy.toml` carries the same `msrv`. The generator builds and checks the golden crate in a Rust 1.96 toolchain image.
 
 The crate forbids `unsafe` code (`unsafe_code = "forbid"`).
 
@@ -47,7 +47,7 @@ Runtime dependencies, from the generated `Cargo.toml`:
 
 | Crate | Version | Used for |
 |---|---|---|
-| `reqwest` | 0.12 | HTTP, with `json`, `multipart`, `http2`, `charset` and `rustls-tls-native-roots` |
+| `reqwest` | 0.13 | HTTP, with `json`, `multipart`, `stream`, `http2`, `charset` and `rustls`, which builds rustls on the aws-lc-rs provider and verifies certificates against the platform roots (0.13 renamed `rustls-tls-native-roots`) |
 | `tokio` | 1 | Async runtime |
 | `tokio-util` | 0.7, no default features | `CancellationToken`, the per-call and client-level cancellation (D202) |
 | `serde`, `serde_repr`, `serde_json` | 1, 0.1, 1 | JSON. `serde_json` uses `unbounded_depth`, `preserve_order` and `raw_value` (the source text of a decimal number) |
@@ -232,7 +232,7 @@ These are ideas from a type review in November 2026. None of them is decided, an
 
 - `url::Url` for `uri`. It is already in the dependency tree through `reqwest`, but it normalises on parse, so values would not round trip byte for byte.
 - `#[non_exhaustive]` on generated enums, so a new server value is not a breaking change for callers who match on them.
-- Edition 2024, which 1.85 already supports.
+- Edition 2024, which 1.89 already supports.
 - `jiff` in place of chrono is not recommended by the review for now.
 
 Trace context: a request carries the span active in the context of the call, never one the SDK builds itself. `invoke_api` reads `Context::current()` once on its first poll and uses that value at every injection point, so a span attached on the caller's thread survives a move to another runtime thread; a caller may also use `FutureExt::with_context`.

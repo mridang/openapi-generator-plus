@@ -331,11 +331,11 @@
 @type PetstoreClient.Api.Options.WatchOrdersOptions.t() :: %PetstoreClient.Api.Options.WatchOrdersOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, status: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.PetApi.t() :: %PetstoreClient.Api.PetApi{api_client: term(), authenticator: term(), config: PetstoreClient.Configuration.t(), scheme_authenticators: %{optional(String.t()) => term()}}
 @type PetstoreClient.Api.ProblemsApi.t() :: %PetstoreClient.Api.ProblemsApi{api_client: term(), authenticator: term(), config: PetstoreClient.Configuration.t(), scheme_authenticators: %{optional(String.t()) => term()}}
-@type PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders{x_archived: boolean() | nil, x_labels: [String.t()] | nil, x_revision: integer() | nil}
+@type PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders{x_archived: boolean() | nil, x_expires_at: DateTime.t() | nil, x_labels: [String.t()] | nil, x_revision: integer() | nil}
 @type PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders{x_revision: integer() | nil}
 @type PetstoreClient.Api.ResponseHeaders.ListPetFeedResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.ListPetFeedResponseHeaders{link: String.t() | nil}
 @type PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders{allow: String.t() | nil}
-@type PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders{x_archived: boolean() | nil, x_labels: [String.t()] | nil, x_revision: integer() | nil}
+@type PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders.t() :: %PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders{x_archived: boolean() | nil, x_expires_at: DateTime.t() | nil, x_labels: [String.t()] | nil, x_revision: integer() | nil}
 @type PetstoreClient.Api.StoreApi.t() :: %PetstoreClient.Api.StoreApi{api_client: term(), authenticator: term(), config: PetstoreClient.Configuration.t(), scheme_authenticators: %{optional(String.t()) => term()}}
 @type PetstoreClient.ApiHttpResponse.t() :: %PetstoreClient.ApiHttpResponse{body: String.t(), headers: %{optional(String.t()) => String.t()}, status_code: integer()}
 @type PetstoreClient.ApiResult.t() :: %PetstoreClient.ApiResult{data: term() | nil, headers: %{optional(String.t()) => String.t()}, raw_body: String.t(), status_code: integer()}
@@ -770,6 +770,7 @@ def PetstoreClient.Auth.ApiKeyLocation.cookie/0
 def PetstoreClient.Auth.ApiKeyLocation.header/0
 def PetstoreClient.Auth.ApiKeyLocation.query/0
 def PetstoreClient.Auth.ApiKeyQueryAuthenticator.new/2
+def PetstoreClient.Auth.ApiKeySchemeAuthenticator.new/2
 def PetstoreClient.Auth.ArchiveDigestAuthenticator.new/3
 def PetstoreClient.Auth.BasicAuthenticator.new/3 (String.t(), String.t() | nil, String.t() | nil) :: t()
 def PetstoreClient.Auth.BearerAuthenticator.new/2 (String.t(), String.t() | nil | (-> String.t())) :: t()
@@ -1679,6 +1680,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticator
 defmodule PetstoreClient.Auth.ApiKeyHeaderAuthenticator
 defmodule PetstoreClient.Auth.ApiKeyLocation
 defmodule PetstoreClient.Auth.ApiKeyQueryAuthenticator
+defmodule PetstoreClient.Auth.ApiKeySchemeAuthenticator
 defmodule PetstoreClient.Auth.ArchiveDigestAuthenticator
 defmodule PetstoreClient.Auth.Authenticator
 defmodule PetstoreClient.Auth.BaseAuthenticator
@@ -1878,11 +1880,11 @@ defstruct PetstoreClient.Api.Options.ListPetPageNumbersOptions [:headers, :max_r
 defstruct PetstoreClient.Api.Options.ListPetsAfterOptions [:headers, :limit, :max_retries, :raw_query, :starting_after, :timeout]
 defstruct PetstoreClient.Api.PetApi [:api_client, :authenticator, :config, :scheme_authenticators]
 defstruct PetstoreClient.Api.ProblemsApi [:api_client, :authenticator, :config, :scheme_authenticators]
-defstruct PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders [:x_archived, :x_labels, :x_revision]
+defstruct PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders [:x_archived, :x_expires_at, :x_labels, :x_revision]
 defstruct PetstoreClient.Api.ResponseHeaders.HeadMemoResponseHeaders [:x_revision]
 defstruct PetstoreClient.Api.ResponseHeaders.ListPetFeedResponseHeaders [:link]
 defstruct PetstoreClient.Api.ResponseHeaders.OptionsMemoResponseHeaders [:allow]
-defstruct PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders [:x_archived, :x_labels, :x_revision]
+defstruct PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders [:x_archived, :x_expires_at, :x_labels, :x_revision]
 defstruct PetstoreClient.Api.StoreApi [:api_client, :authenticator, :config, :scheme_authenticators]
 defstruct PetstoreClient.ApiHttpResponse [:body, :headers, :status_code]
 defstruct PetstoreClient.ApiResult [:data, :headers, :raw_body, :status_code]

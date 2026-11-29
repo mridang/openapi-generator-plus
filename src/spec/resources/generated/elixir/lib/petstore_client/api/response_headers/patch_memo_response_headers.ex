@@ -22,16 +22,19 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
 
         false
 
+  * `x_expires_at` - The `X-Expires-At` header. When the memo expires
   """
   @type t :: %__MODULE__{
           x_revision: integer() | nil,
           x_labels: [String.t()] | nil,
-          x_archived: boolean() | nil
+          x_archived: boolean() | nil,
+          x_expires_at: DateTime.t() | nil
         }
 
   defstruct x_revision: nil,
             x_labels: nil,
-            x_archived: nil
+            x_archived: nil,
+            x_expires_at: nil
 
   @doc """
   Reads the declared headers from a response header map, matching each name in any letter
@@ -50,7 +53,12 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
         with_value(header(lowered, "x-revision"), &parse_integer(&1, "X-Revision", "integer")),
       x_labels: with_value(header(lowered, "x-labels"), &split/1),
       x_archived:
-        with_value(header(lowered, "x-archived"), &parse_boolean(&1, "X-Archived", "boolean"))
+        with_value(header(lowered, "x-archived"), &parse_boolean(&1, "X-Archived", "boolean")),
+      x_expires_at:
+        with_value(
+          header(lowered, "x-expires-at"),
+          &parse_date_time(&1, "X-Expires-At", "date-time")
+        )
     }
   end
 
@@ -71,6 +79,13 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
   defp parse_boolean("true", _wire_name, _kind), do: true
   defp parse_boolean("false", _wire_name, _kind), do: false
   defp parse_boolean(value, wire_name, kind), do: invalid!(wire_name, kind, value)
+
+  defp parse_date_time(value, wire_name, kind) do
+    case DateTime.from_iso8601(value) do
+      {:ok, date_time, _offset} -> date_time
+      _ -> invalid!(wire_name, kind, value)
+    end
+  end
 
   @spec invalid!(String.t(), String.t(), String.t()) :: no_return()
   defp invalid!(wire_name, kind, value) do

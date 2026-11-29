@@ -47,13 +47,13 @@ final class {{className}}
 {{/isString}}
 {{^isString}}
         $raw = $lower['{{lowerWireName}}'] ?? null;
-        ${{varName}} = $raw === null ? null : {{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', $raw){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', $raw){{/isBoolean}};
+        ${{varName}} = $raw === null ? null : {{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', $raw){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', $raw){{/isBoolean}}{{#isDateTime}}self::parseDateTime('{{wireName}}', $raw){{/isDateTime}};
 {{/isString}}
 {{/isArray}}
 {{#isArray}}
         $raw = $lower['{{lowerWireName}}'] ?? null;
         ${{varName}} = $raw === null ? null : array_map(
-            static fn (string $item): {{phpItemType}} => {{#isString}}trim($item){{/isString}}{{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', trim($item)){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', trim($item)){{/isBoolean}},
+            static fn (string $item): {{phpItemType}} => {{#isString}}trim($item){{/isString}}{{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', trim($item)){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', trim($item)){{/isBoolean}}{{#isDateTime}}self::parseDateTime('{{wireName}}', trim($item)){{/isDateTime}},
             explode(',', $raw),
         );
 {{/isArray}}
@@ -117,4 +117,24 @@ final class {{className}}
         };
     }
 {{/parsesBool}}
+{{#parsesDateTime}}
+
+    /**
+     * An RFC 3339 date-time with an offset, read as a date-time property is read.
+     *
+     * @throws SerializationException when the value is not one
+     */
+    private static function parseDateTime(string $name, string $value): \DateTime
+    {
+        try {
+            return \{{invokerPackage}}\ObjectSerializer::parseRfc3339($value);
+        } catch (\InvalidArgumentException $e) {
+            throw new SerializationException(
+                "Response header '$name' is not a valid date-time: '$value'",
+                0,
+                $e
+            );
+        }
+    }
+{{/parsesDateTime}}
 }

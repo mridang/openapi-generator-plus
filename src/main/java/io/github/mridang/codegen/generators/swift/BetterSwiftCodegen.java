@@ -310,7 +310,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
      * D168: writes {@code <OperationId>ResponseHeaders.swift} next to the operation's Options
      * file when its success responses declare headers. The shared decorator pass has filled
      * {@code vendorExtensions.op.responseHeaders} by now; a {@code Decimal} number row reads its
-     * value with {@code Decimal(string:)}, every other row with its type's string initializer.
+     * value with {@code Decimal(string:)}, a date-time row with {@code ObjectSerializer.parseDate},
+     * every other row with its type's string initializer.
      *
      * @param op the operation
      */
@@ -331,6 +332,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
             final Map<String, Object> copy = new HashMap<>(row);
             copy.put("isDecimal", "ExactDecimal".equals(row.get("itemDataType")));
+            /* A header read as a string is a String whatever its format (a uuid, a date), so the
+             * value is assignable; a date-time is a Date. */
+            final String item = Boolean.TRUE.equals(row.get("isString"))
+                    ? "String"
+                    : Boolean.TRUE.equals(row.get("isDateTime")) ? "Date" : String.valueOf(row.get("itemDataType"));
+            copy.put("fieldType", Boolean.TRUE.equals(row.get("isArray")) ? "[" + item + "]" : item);
             /* The description arrives escaped for a string literal; a doc comment wants it as
              * written, one `///` line per line. */
             final Object description = row.get("description");

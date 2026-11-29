@@ -1393,6 +1393,10 @@ func TestBhvTransport056_DefaultApiClientUnit_SensitiveHeaderNamesIncludesApiKey
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
 			"X-Internal-Key", sensitiveHeaderAllowlist)
 	}
+	if !contains("X-Legacy-Key") {
+		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
+			"X-Legacy-Key", sensitiveHeaderAllowlist)
+	}
 }
 
 // Gap 3.1: a caller-provided, spec-declared API-key header must be stripped
@@ -1402,7 +1406,7 @@ func TestBhvRedirects011_DefaultApiClientUnit_ApiKeyHeaderStrippedOnCrossOriginR
 	t.Parallel()
 	// Use the first spec-declared API-key header for the assertion.
 	apiKeyHeader := []string{
-		"X-API-Key", "X-Internal-Key",
+		"X-API-Key", "X-Internal-Key", "X-Legacy-Key",
 	}[0]
 
 	var receivedKey string
@@ -1606,9 +1610,9 @@ func TestBhvRedirects020_DefaultApiClientUnit_ARedirectToANonHttpOrHttpsSchemeRa
 // the full request URL, so the SDK replaces the query with "***".
 func TestBhvErrors078_DefaultApiClientUnit_ATransportFailureMessageNeverShowsTheQueryStringOfTheRequestURL(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	closedURL := server.URL
-	server.Close()
+	/* Port 1 refuses the connection; a closed test server's port can be taken by a
+	 * parallel test, which then answers this request. */
+	closedURL := "http://127.0.0.1:1"
 
 	client := NewDefaultApiClient(nil)
 	_, err := client.SendRequest("GET", closedURL+"/items?api_key=SECRET-KEY", map[string]string{}, nil)
@@ -1872,9 +1876,9 @@ func TestBhvErrors041_DefaultApiClientUnit_NonExistentCaCertPathThrowsArgumentEr
 // cause so errors.As still reaches the *url.Error.
 func TestBhvTransport032_DefaultApiClientUnit_ConnectionRefusedRaisesNetworkError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	addr := server.URL
-	server.Close()
+	/* Port 1 refuses the connection; a closed test server's port can be taken by a
+	 * parallel test, which then answers this request. */
+	addr := "http://127.0.0.1:1"
 
 	client := NewDefaultApiClient(nil)
 	_, err := client.SendRequest("GET", addr+"/test", map[string]string{}, nil)

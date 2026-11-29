@@ -928,6 +928,7 @@ abstract class AbstractApiClient
         'proxy-authorization',
         'x-api-key',
         'x-internal-key',
+        'x-legacy-key',
       };
       var hops = 0;
       var currentMethod = method;

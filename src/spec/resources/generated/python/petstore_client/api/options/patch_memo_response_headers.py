@@ -7,10 +7,14 @@
 
 from __future__ import annotations
 
+import datetime
 import re
 from dataclasses import dataclass
 from typing import Callable, List, Mapping, Optional, TypeVar
 
+from pydantic import TypeAdapter
+
+from petstore_client._types import OffsetDateTime
 from petstore_client.errors.serialization_exception import SerializationException
 
 _T = TypeVar("_T")
@@ -35,6 +39,8 @@ class PatchMemoResponseHeaders:
     #: Whether the memo is archived
     #: Example: >>> false
     x_archived: Optional[bool] = None
+    #: When the memo expires
+    x_expires_at: Optional[datetime.datetime] = None
 
     @classmethod
     def from_headers(cls, headers: Mapping[str, str]) -> PatchMemoResponseHeaders:
@@ -49,6 +55,7 @@ class PatchMemoResponseHeaders:
             x_revision=_read(lowered, "X-Revision", "integer", _to_int),
             x_labels=_read_list(lowered, "X-Labels", "string", _to_str),
             x_archived=_read(lowered, "X-Archived", "boolean", _to_bool),
+            x_expires_at=_read(lowered, "X-Expires-At", "date-time", _to_datetime),
         )
 
 
@@ -74,6 +81,13 @@ def _to_bool(value: str) -> bool:
     if value == "false":
         return False
     raise ValueError(value)
+
+
+_DATE_TIME: TypeAdapter[datetime.datetime] = TypeAdapter(OffsetDateTime)
+
+
+def _to_datetime(value: str) -> datetime.datetime:
+    return _DATE_TIME.validate_python(value)
 
 
 def _parse(name: str, kind: str, value: str, parse: Callable[[str], _T]) -> _T:

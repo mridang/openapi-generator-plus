@@ -138,7 +138,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             final boolean text = "string".equals(kind);
             header.put("name", NamingConvention.SNAKE_CASE.apply(String.valueOf(row.get("varName"))));
             header.put("lowerName", String.valueOf(row.get("wireName")).toLowerCase(Locale.ROOT));
-            header.put("parser", "long".equals(kind) ? "parse_integer" : "parse_" + kind);
+            final String parserKind = "long".equals(kind) ? "integer" : kind.replace('-', '_');
+            header.put("parser", "parse_" + parserKind);
             header.put("typespec", (array ? "[" : "") + headerTypespec(kind) + (array ? "]" : ""));
             header.put("plainText", text && !array);
             header.put("textList", text && array);
@@ -152,8 +153,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
             if (!text) {
                 context.put("usesParser", true);
-                context.put("long".equals(kind) ? "usesInteger" : "uses" + Character.toUpperCase(kind.charAt(0))
-                        + kind.substring(1), true);
+                context.put("uses" + NamingConvention.PASCAL_CASE.apply(parserKind), true);
             }
             headers.add(header);
         }
@@ -177,6 +177,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 return "float()";
             case "boolean":
                 return "boolean()";
+            case "date-time":
+                return "DateTime.t()";
             default:
                 return "String.t()";
         }

@@ -2274,6 +2274,9 @@ class DefaultApiClientUnitTest {
     assertTrue(
         DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("x-internal-key"),
         "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-internal-key'");
+    assertTrue(
+        DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("x-legacy-key"),
+        "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header 'x-legacy-key'");
   }
 
   @Test
@@ -2281,7 +2284,7 @@ class DefaultApiClientUnitTest {
     // A spec-declared apiKey-in-header credential must be dropped when the
     // manual redirect loop follows a cross-origin 307. Use the first harvested
     // apiKey header name for the assertion.
-    String apiKeyHeader = List.of("X-API-Key", "X-Internal-Key").get(0);
+    String apiKeyHeader = List.of("X-API-Key", "X-Internal-Key", "X-Legacy-Key").get(0);
 
     final java.util.concurrent.atomic.AtomicReference<String> seenApiKey =
         new java.util.concurrent.atomic.AtomicReference<>("__unset__");

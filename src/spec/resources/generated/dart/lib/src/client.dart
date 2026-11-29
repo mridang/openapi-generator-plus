@@ -101,7 +101,7 @@ class Client implements ClientInterface {
   /// Creates a new client from its credentials and transport options.
   ///
   /// Each security scheme of the API has one optional credential, named after
-  /// the scheme (`petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `ssoAuth`). An operation uses the credential
+  /// the scheme (`petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `ssoAuth`). An operation uses the credential
   /// of the scheme its spec requires, and there is no per-call override. When
   /// no scheme you configured matches, the operation uses [authenticator] if
   /// one is given and otherwise fails before a request is sent. The base URL
@@ -129,6 +129,7 @@ class Client implements ClientInterface {
     Authenticator? internalApiKey,
     Authenticator? apiKeyQuery,
     Authenticator? sessionCookie,
+    Authenticator? apiKey,
     Authenticator? machineAuth,
     Authenticator? legacyAuth,
     Authenticator? userAuth,
@@ -148,6 +149,7 @@ class Client implements ClientInterface {
       if (internalApiKey != null) 'internalApiKey': internalApiKey,
       if (apiKeyQuery != null) 'apiKeyQuery': apiKeyQuery,
       if (sessionCookie != null) 'sessionCookie': sessionCookie,
+      if (apiKey != null) 'api_key': apiKey,
       if (machineAuth != null) 'machineAuth': machineAuth,
       if (legacyAuth != null) 'legacyAuth': legacyAuth,
       if (userAuth != null) 'userAuth': userAuth,

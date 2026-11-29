@@ -899,6 +899,21 @@ describe Petstore::Client::Api::StoreApi do
 
       _(err.message).must_equal "Response header 'X-Revision' is not a valid integer: 'seven'"
     end
+
+    it 'bhv_headers_800 a date-time response header is read into the date-time type' do
+      headers = Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(
+        { 'x-expires-at' => '2024-05-06T07:08:09.123+02:00' }
+      )
+
+      _((headers.x_expires_at.to_r * 1000).to_i).must_equal 1_714_972_089_123
+    end
+
+    it 'bhv_headers_801 a date-time response header that is not rfc3339 raises a serialization error' do
+      err = _ { Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers({ 'x-expires-at' => 'soon' }) }
+            .must_raise(Petstore::Client::Errors::SerializationError)
+
+      _(err.message).must_equal "Response header 'X-Expires-At' is not a valid date-time: 'soon'"
+    end
   end
 
   describe 'constraint validation' do

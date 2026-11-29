@@ -645,6 +645,36 @@ void main() {
     );
 
     test(
+      'bhv headers 800 a date-time response header is read into the date-time type',
+      () {
+        final headers = GetMemoResponseHeaders.from({
+          'x-expires-at': '2024-05-06T07:08:09.123+02:00',
+        });
+
+        expect(
+          headers.xExpiresAt?.millisecondsSinceEpoch,
+          equals(1714972089123),
+        );
+      },
+    );
+
+    test(
+      'bhv headers 801 a date-time response header that is not rfc3339 raises a serialization error',
+      () {
+        expect(
+          () => GetMemoResponseHeaders.from({'x-expires-at': 'soon'}),
+          throwsA(
+            isA<SerializationException>().having(
+              (error) => error.message,
+              'message',
+              "Response header 'X-Expires-At' is not a valid date-time: 'soon'",
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
       'bhv operations 102 getting the inventory returns the counts by status',
       () async {
         final api = _newStoreApiForIntegration();

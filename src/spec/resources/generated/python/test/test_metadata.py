@@ -434,6 +434,7 @@ class TestReadmeAndSkillsText:
             "internal_api_key",
             "api_key_query",
             "session_cookie",
+            "api_key",
             "machine_auth",
             "legacy_auth",
             "user_auth",

@@ -416,6 +416,8 @@ fn test_bhv_misc_073_the_client_provides_a_generated_wrapper_class_for_every_sec
     let _ = petstore::Credentials::new()
         .with_session_cookie(BearerAuthenticator::new(host, "test-token").unwrap());
     let _ = petstore::Credentials::new()
+        .with_api_key(BearerAuthenticator::new(host, "test-token").unwrap());
+    let _ = petstore::Credentials::new()
         .with_machine_auth(BearerAuthenticator::new(host, "test-token").unwrap());
     let _ = petstore::Credentials::new()
         .with_legacy_auth(BearerAuthenticator::new(host, "test-token").unwrap());

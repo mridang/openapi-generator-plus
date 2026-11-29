@@ -1388,7 +1388,7 @@ async fn test_bhv_redirects_033_a_redirect_to_a_different_port_is_a_different_or
 #[tokio::test]
 async fn test_bhv_redirects_011_api_key_header_stripped_on_cross_origin_redirect() {
     // Use the first spec-declared API-key header for the assertion.
-    let api_key_header_names: Vec<&str> = vec!["X-API-Key", "X-Internal-Key"];
+    let api_key_header_names: Vec<&str> = vec!["X-API-Key", "X-Internal-Key", "X-Legacy-Key"];
     let api_key_header = api_key_header_names[0];
 
     let (origin_url, dest_captured) = start_cross_origin_redirect_servers();

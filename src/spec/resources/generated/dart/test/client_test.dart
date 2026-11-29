@@ -481,6 +481,7 @@ void main() {
         expect(() => Client(internalApiKey: null), throwsArgumentError);
         expect(() => Client(apiKeyQuery: null), throwsArgumentError);
         expect(() => Client(sessionCookie: null), throwsArgumentError);
+        expect(() => Client(apiKey: null), throwsArgumentError);
         expect(() => Client(machineAuth: null), throwsArgumentError);
         expect(() => Client(legacyAuth: null), throwsArgumentError);
         expect(() => Client(userAuth: null), throwsArgumentError);
@@ -510,6 +511,7 @@ void main() {
         expect(AdminBasicAuthenticator, isNotNull);
         expect(ApiKeyHeaderAuthenticator, isNotNull);
         expect(ApiKeyQueryAuthenticator, isNotNull);
+        expect(ApiKeySchemeAuthenticator, isNotNull);
         expect(BrowserAuthImplicitAuthenticator, isNotNull);
         expect(DeviceAuthDeviceAuthorizationAuthenticator, isNotNull);
         expect(InternalApiKeyAuthenticator, isNotNull);

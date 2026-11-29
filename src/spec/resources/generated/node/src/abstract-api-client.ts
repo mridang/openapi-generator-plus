@@ -43,6 +43,7 @@ export const SENSITIVE_HEADER_NAMES: ReadonlySet<string> = new Set<string>([
   "proxy-authorization",
   "x-api-key",
   "x-internal-key",
+  "x-legacy-key",
 ]);
 
 /** What one read of a response body settles with: a chunk, or the end of the body. */

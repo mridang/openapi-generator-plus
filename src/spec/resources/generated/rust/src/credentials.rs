@@ -31,6 +31,7 @@ pub struct Credentials {
     scheme_internal_api_key: Option<Arc<dyn Authenticator>>,
     scheme_api_key_query: Option<Arc<dyn Authenticator>>,
     scheme_session_cookie: Option<Arc<dyn Authenticator>>,
+    scheme_api_key: Option<Arc<dyn Authenticator>>,
     scheme_machine_auth: Option<Arc<dyn Authenticator>>,
     scheme_legacy_auth: Option<Arc<dyn Authenticator>>,
     scheme_user_auth: Option<Arc<dyn Authenticator>>,
@@ -99,6 +100,12 @@ impl Credentials {
         self
     }
 
+    /// Sets the credential of the `api_key` security scheme.
+    pub fn with_api_key(mut self, authenticator: impl Authenticator + 'static) -> Self {
+        self.scheme_api_key = Some(Arc::new(authenticator));
+        self
+    }
+
     /// Sets the credential of the `machineAuth` security scheme.
     pub fn with_machine_auth(mut self, authenticator: impl Authenticator + 'static) -> Self {
         self.scheme_machine_auth = Some(Arc::new(authenticator));
@@ -164,6 +171,9 @@ impl Credentials {
         }
         if let Some(authenticator) = &self.scheme_session_cookie {
             credentials.insert("sessionCookie".to_string(), authenticator.clone());
+        }
+        if let Some(authenticator) = &self.scheme_api_key {
+            credentials.insert("api_key".to_string(), authenticator.clone());
         }
         if let Some(authenticator) = &self.scheme_machine_auth {
             credentials.insert("machineAuth".to_string(), authenticator.clone());

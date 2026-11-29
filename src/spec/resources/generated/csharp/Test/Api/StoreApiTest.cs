@@ -981,6 +981,31 @@ public class StoreApiTest
     }
 
     [Fact]
+    public void BhvHeaders800ADateTimeResponseHeaderIsReadIntoTheDateTimeType()
+    {
+        var headers = GetMemoResponseHeaders.From(
+            new Dictionary<string, string> { ["x-expires-at"] = "2024-05-06T07:08:09.123+02:00" }
+        );
+
+        Assert.Equal(1714972089123L, headers.XExpiresAt!.Value.ToUnixTimeMilliseconds());
+    }
+
+    [Fact]
+    public void BhvHeaders801ADateTimeResponseHeaderThatIsNotRfc3339RaisesASerializationError()
+    {
+        var error = Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
+            GetMemoResponseHeaders.From(
+                new Dictionary<string, string> { ["x-expires-at"] = "soon" }
+            )
+        );
+
+        Assert.Equal(
+            "Response header 'X-Expires-At' is not a valid date-time: 'soon'",
+            error.Message
+        );
+    }
+
+    [Fact]
     public async Task BhvLangcsharp045AnOperationWithNoParametersOrSecurityLeavesTransportSettingsUnchanged()
     {
         var client = new CallOptionsApiClient { Body = "{}" };

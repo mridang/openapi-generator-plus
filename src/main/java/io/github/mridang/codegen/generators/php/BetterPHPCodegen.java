@@ -2348,6 +2348,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         ctx.put("parsesInt", scalars.contains("int"));
         ctx.put("parsesFloat", scalars.contains("float"));
         ctx.put("parsesBool", scalars.contains("bool"));
+        ctx.put("parsesDateTime", scalars.contains("\\DateTime"));
         ctx.put("parsesAny", scalars.size() > 1 || !scalars.contains("string"));
         ctx.put("className", className);
         ctx.put("namespace", invokerPackage + "\\Api\\Options");
@@ -2368,6 +2369,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 return "float";
             case "boolean":
                 return "bool";
+            case "date-time":
+                return "\\DateTime";
             default:
                 return "string";
         }

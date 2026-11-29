@@ -72,6 +72,7 @@ ApiKeyLocation.COOKIE = "cookie"
 ApiKeyLocation.HEADER = "header"
 ApiKeyLocation.QUERY = "query"
 ApiKeyQueryAuthenticator.constructor(host: string, apiKey?: string)
+ApiKeySchemeAuthenticator.constructor(host: string, apiKey?: string)
 ApiResponse.__validate(): void
 ApiResponse.constructor(data?: Partial<ApiResponse>)
 ApiResponse.equals(other: unknown): boolean
@@ -450,6 +451,7 @@ GetExternalPetInfoServer.abstract getUrl(): string
 GetExternalPetInfoServerServer0.constructor()
 GetExternalPetInfoServerServer0.getUrl(): string
 GetMemoResponseHeaders.readonly xArchived: boolean | undefined
+GetMemoResponseHeaders.readonly xExpiresAt: Date | undefined
 GetMemoResponseHeaders.readonly xLabels: string[] | undefined
 GetMemoResponseHeaders.readonly xRevision: number | undefined
 GetMemoResponseHeaders.static from(headers: Readonly<Record<string, string>>): GetMemoResponseHeaders
@@ -803,6 +805,7 @@ Parcel.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
 Parcel.static readonly DISCRIMINATOR_PROPERTY: "kind"
 Parcel.static readonly ONE_OF_SCHEMAS: string[]
 PatchMemoResponseHeaders.readonly xArchived: boolean | undefined
+PatchMemoResponseHeaders.readonly xExpiresAt: Date | undefined
 PatchMemoResponseHeaders.readonly xLabels: string[] | undefined
 PatchMemoResponseHeaders.readonly xRevision: number | undefined
 PatchMemoResponseHeaders.static from(headers: Readonly<Record<string, string>>): PatchMemoResponseHeaders
@@ -1918,6 +1921,7 @@ class ApiError<T = unknown> extends OpenAPIError
 class ApiKeyAuthenticator extends BaseAuthenticator
 class ApiKeyHeaderAuthenticator extends ApiKeyAuthenticator
 class ApiKeyQueryAuthenticator extends ApiKeyAuthenticator
+class ApiKeySchemeAuthenticator extends ApiKeyAuthenticator
 class ApiResponse
 class ApiStreamResponse
 class ArchiveDigestAuthenticator extends DigestAuthenticator

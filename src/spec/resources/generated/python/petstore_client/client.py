@@ -61,7 +61,7 @@ class Client:
 
     Takes credentials and optionally :class:`TransportOptions`, then exposes
     each API group as a typed property. Each security scheme of the API has one
-    optional credential, a keyword argument named after the scheme (``pet_store_basic``, ``admin_basic``, ``archive_digest``, ``pet_store_bearer``, ``service_token``, ``api_key_header``, ``internal_api_key``, ``api_key_query``, ``session_cookie``, ``machine_auth``, ``legacy_auth``, ``user_auth``, ``browser_auth``, ``device_auth``, ``sso_auth``).
+    optional credential, a keyword argument named after the scheme (``pet_store_basic``, ``admin_basic``, ``archive_digest``, ``pet_store_bearer``, ``service_token``, ``api_key_header``, ``internal_api_key``, ``api_key_query``, ``session_cookie``, ``api_key``, ``machine_auth``, ``legacy_auth``, ``user_auth``, ``browser_auth``, ``device_auth``, ``sso_auth``).
     An operation uses the credential of the first scheme its spec lists that
     you configured; there is no per-call override. A single ``authenticator``
     is the default for an operation none of whose schemes you configured. If a
@@ -105,6 +105,7 @@ class Client:
         internal_api_key: Optional[Authenticator] = None,
         api_key_query: Optional[Authenticator] = None,
         session_cookie: Optional[Authenticator] = None,
+        api_key: Optional[Authenticator] = None,
         machine_auth: Optional[Authenticator] = None,
         legacy_auth: Optional[Authenticator] = None,
         user_auth: Optional[Authenticator] = None,
@@ -146,6 +147,7 @@ class Client:
             internal_api_key: The credential of the ``internalApiKey`` security scheme.
             api_key_query: The credential of the ``apiKeyQuery`` security scheme.
             session_cookie: The credential of the ``sessionCookie`` security scheme.
+            api_key: The credential of the ``api_key`` security scheme.
             machine_auth: The credential of the ``machineAuth`` security scheme.
             legacy_auth: The credential of the ``legacyAuth`` security scheme.
             user_auth: The credential of the ``userAuth`` security scheme.
@@ -175,6 +177,8 @@ class Client:
             schemes["apiKeyQuery"] = api_key_query
         if session_cookie is not None:
             schemes["sessionCookie"] = session_cookie
+        if api_key is not None:
+            schemes["api_key"] = api_key
         if machine_auth is not None:
             schemes["machineAuth"] = machine_auth
         if legacy_auth is not None:

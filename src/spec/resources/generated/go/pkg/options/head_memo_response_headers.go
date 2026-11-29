@@ -28,8 +28,8 @@ func (h *HeadMemoResponseHeaders) XRevision() *int32 {
 // NewHeadMemoResponseHeadersFrom reads the declared headers from the raw response
 // headers, matching each name without regard to case. A string is kept as
 // sent, an integer is base 10 with an optional sign, a number is a decimal
-// float, a boolean is exactly true or false, and an array is split on commas
-// with each item trimmed. A value that does not parse is a
+// float, a boolean is exactly true or false, a date-time is RFC 3339 with an
+// offset, and an array is split on commas with each item trimmed. A value that does not parse is a
 // *errors.SerializationError naming the header.
 func NewHeadMemoResponseHeadersFrom(headers map[string]string) (*HeadMemoResponseHeaders, error) {
 	byName := make(map[string]string, len(headers))

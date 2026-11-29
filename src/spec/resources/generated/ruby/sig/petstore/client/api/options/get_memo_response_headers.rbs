@@ -9,11 +9,13 @@ module Petstore::Client
         attr_reader x_revision: Integer?
         attr_reader x_labels: Array[String]?
         attr_reader x_archived: bool?
-        def initialize: (?x_revision: Integer?, ?x_labels: Array[String]?, ?x_archived: bool?) -> void
+        attr_reader x_expires_at: Time?
+        def initialize: (?x_revision: Integer?, ?x_labels: Array[String]?, ?x_archived: bool?, ?x_expires_at: Time?) -> void
         def self.from_headers: (Hash[String, String] headers) -> GetMemoResponseHeaders
         def self.header_value: (Hash[String, String] headers, String name) -> String?
         def self.parse_value: (String name, String kind, String parser, String value) -> untyped
         def self.parse_integer: (String value, Integer bound) -> Integer?
+        def self.parse_date_time: (String value) -> Time?
       end
     end
   end

@@ -257,6 +257,8 @@ public sealed class ClientTest : IDisposable
         Assert.Null(parameters["apiKeyQuery"].DefaultValue);
         Assert.True(parameters["sessionCookie"].IsOptional);
         Assert.Null(parameters["sessionCookie"].DefaultValue);
+        Assert.True(parameters["apiKey"].IsOptional);
+        Assert.Null(parameters["apiKey"].DefaultValue);
         Assert.True(parameters["machineAuth"].IsOptional);
         Assert.Null(parameters["machineAuth"].DefaultValue);
         Assert.True(parameters["legacyAuth"].IsOptional);
@@ -280,6 +282,7 @@ public sealed class ClientTest : IDisposable
             "internalApiKey",
             "apiKeyQuery",
             "sessionCookie",
+            "apiKey",
             "machineAuth",
             "legacyAuth",
             "userAuth",
@@ -1637,6 +1640,7 @@ public sealed class ClientTest : IDisposable
         Assert.NotNull(typeof(PetstoreClient.Auth.InternalApiKeyAuthenticator));
         Assert.NotNull(typeof(PetstoreClient.Auth.ApiKeyQueryAuthenticator));
         Assert.NotNull(typeof(PetstoreClient.Auth.SessionCookieAuthenticator));
+        Assert.NotNull(typeof(PetstoreClient.Auth.ApiKeySchemeAuthenticator));
         Assert.NotNull(typeof(PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator));
         Assert.NotNull(typeof(PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator));
         Assert.NotNull(typeof(PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator));

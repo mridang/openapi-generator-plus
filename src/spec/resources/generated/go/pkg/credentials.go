@@ -34,6 +34,8 @@ type Credentials struct {
 	ApiKeyQuery Authenticator
 	/* SessionCookie authenticates the sessionCookie security scheme. */
 	SessionCookie Authenticator
+	/* ApiKey authenticates the api_key security scheme. */
+	ApiKey Authenticator
 	/* MachineAuth authenticates the machineAuth security scheme. */
 	MachineAuth Authenticator
 	/* LegacyAuth authenticates the legacyAuth security scheme. */
@@ -77,6 +79,9 @@ func (c Credentials) bySchemeId() map[string]Authenticator {
 	}
 	if c.SessionCookie != nil {
 		set["sessionCookie"] = c.SessionCookie
+	}
+	if c.ApiKey != nil {
+		set["api_key"] = c.ApiKey
 	}
 	if c.MachineAuth != nil {
 		set["machineAuth"] = c.MachineAuth

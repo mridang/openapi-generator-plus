@@ -14,7 +14,7 @@ Pets, owners and orders for integration tests
 
 ## Requirements
 
-- Rust **1.85+** (MSRV; Rust edition 2021)
+- Rust **1.89+** (MSRV; Rust edition 2021)
 - `cargo` (ships with Rust)
 
 ### Tooling
@@ -282,6 +282,7 @@ token from a callback instead and reads no variable.
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
 | `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
+| `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
 | `archiveDigest` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME` |
 | `archiveDigest` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD` |
 | `browserAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID` |
@@ -441,7 +442,7 @@ W3C `traceparent` of the span that is current when you call the operation; to ha
 ### Versioning and supported Rust
 
 The crate version is `1.0.0`. The minimum supported Rust version is
-1.85, and the crate builds with the 2021 edition.
+1.89, and the crate builds with the 2021 edition.
 
 ## Build
 
@@ -479,7 +480,7 @@ cargo deny check
 - Name: `petstore`
 - Version: `1.0.0`
 - Edition: `2021`
-- MSRV: `1.85`
+- MSRV: `1.89`
 - License: Apache-2.0
 
 ## Caveats

@@ -83,6 +83,7 @@ public final class Client: ClientProtocol, Sendable {
   ///   - internalApiKey: Credential for the `internalApiKey` security scheme (typically ``InternalApiKeyAuthenticator``), or nil for none.
   ///   - apiKeyQuery: Credential for the `apiKeyQuery` security scheme (typically ``ApiKeyQueryAuthenticator``), or nil for none.
   ///   - sessionCookie: Credential for the `sessionCookie` security scheme (typically ``SessionCookieAuthenticator``), or nil for none.
+  ///   - apiKey: Credential for the `api_key` security scheme (typically ``ApiKeySchemeAuthenticator``), or nil for none.
   ///   - machineAuth: Credential for the `machineAuth` security scheme (typically ``MachineAuthClientCredentialsAuthenticator``), or nil for none.
   ///   - legacyAuth: Credential for the `legacyAuth` security scheme (typically ``LegacyAuthPasswordAuthenticator``), or nil for none.
   ///   - userAuth: Credential for the `userAuth` security scheme (typically ``UserAuthAuthorizationCodeAuthenticator``), or nil for none.
@@ -105,6 +106,7 @@ public final class Client: ClientProtocol, Sendable {
     internalApiKey: Authenticator? = nil,
     apiKeyQuery: Authenticator? = nil,
     sessionCookie: Authenticator? = nil,
+    apiKey: Authenticator? = nil,
     machineAuth: Authenticator? = nil,
     legacyAuth: Authenticator? = nil,
     userAuth: Authenticator? = nil,
@@ -141,6 +143,9 @@ public final class Client: ClientProtocol, Sendable {
     }
     if let credential = sessionCookie {
       schemes["sessionCookie"] = credential
+    }
+    if let credential = apiKey {
+      schemes["api_key"] = credential
     }
     if let credential = machineAuth {
       schemes["machineAuth"] = credential

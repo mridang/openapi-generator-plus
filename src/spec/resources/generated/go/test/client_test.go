@@ -852,9 +852,9 @@ func TestBhvTransport085_Client_ATimeoutStillRaisesTheNetworkTimeoutErrorWhenAnU
 // A connection that cannot be established raises the SDK's network error.
 func TestBhvTransport087_Client_AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	url := server.URL
-	server.Close()
+	/* Port 1 refuses the connection; a closed test server's port can be taken by a
+	 * parallel test, which then answers this request. */
+	url := "http://127.0.0.1:1"
 	client, err := petstore.NewClientWithToken(url, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -871,9 +871,9 @@ func TestBhvTransport087_Client_AConnectionThatCannotBeEstablishedRaisesTheSDKsN
 // Every error raised for a request, including a network failure, carries that request's method and path.
 func TestBhvErrors092_Client_EveryRequestErrorIncludingNetworkAndTimeoutFailuresCarriesMethodAndPath(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	url := server.URL
-	server.Close()
+	/* Port 1 refuses the connection; a closed test server's port can be taken by a
+	 * parallel test, which then answers this request. */
+	url := "http://127.0.0.1:1"
 	client, err := petstore.NewClientWithToken(url, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -910,9 +910,9 @@ func TestBhvMisc021_Client_TheRequestPathAnErrorReportsKeepsTheBaseURLPathPrefix
 // A transport failure keeps the underlying transport error reachable as its cause, not only its status.
 func TestBhvMisc024_Client_ATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	url := server.URL
-	server.Close()
+	/* Port 1 refuses the connection; a closed test server's port can be taken by a
+	 * parallel test, which then answers this request. */
+	url := "http://127.0.0.1:1"
 	client, err := petstore.NewClientWithToken(url, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -929,9 +929,9 @@ func TestBhvMisc024_Client_ATransportFailureKeepsTheUnderlyingTransportErrorReac
 // A transport failure with no HTTP response becomes a network error that keeps its underlying cause.
 func TestBhvMisc027_Client_ATransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	url := server.URL
-	server.Close()
+	/* Port 1 refuses the connection; a closed test server's port can be taken by a
+	 * parallel test, which then answers this request. */
+	url := "http://127.0.0.1:1"
 	client, err := petstore.NewClientWithToken(url, "test-token", nil)
 	if err != nil {
 		t.Fatal(err)

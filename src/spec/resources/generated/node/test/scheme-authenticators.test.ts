@@ -19,6 +19,7 @@ import {
   InternalApiKeyAuthenticator,
   ApiKeyQueryAuthenticator,
   SessionCookieAuthenticator,
+  ApiKeySchemeAuthenticator,
   MachineAuthClientCredentialsAuthenticator,
   OAuth2ClientCredentialsAuthenticator,
   LegacyAuthPasswordAuthenticator,
@@ -80,6 +81,11 @@ describe("SchemeAuthenticators", () => {
         ApiKeyAuthenticator,
       ],
       [
+        "ApiKeySchemeAuthenticator",
+        ApiKeySchemeAuthenticator,
+        ApiKeyAuthenticator,
+      ],
+      [
         "MachineAuthClientCredentialsAuthenticator",
         MachineAuthClientCredentialsAuthenticator,
         OAuth2ClientCredentialsAuthenticator,
@@ -132,6 +138,7 @@ describe("SchemeAuthenticators", () => {
       InternalApiKeyAuthenticator,
       ApiKeyQueryAuthenticator,
       SessionCookieAuthenticator,
+      ApiKeySchemeAuthenticator,
       MachineAuthClientCredentialsAuthenticator,
       LegacyAuthPasswordAuthenticator,
       UserAuthAuthorizationCodeAuthenticator,
@@ -200,6 +207,11 @@ describe("SchemeAuthenticators", () => {
       "SessionCookieAuthenticator",
       SessionCookieAuthenticator,
       ["SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY"],
+    ],
+    [
+      "ApiKeySchemeAuthenticator",
+      ApiKeySchemeAuthenticator,
+      ["SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY"],
     ],
     [
       "MachineAuthClientCredentialsAuthenticator",
@@ -393,6 +405,11 @@ describe("SchemeAuthenticators", () => {
     [
       "SessionCookieAuthenticator",
       SessionCookieAuthenticator,
+      ApiKeyAuthenticator,
+    ],
+    [
+      "ApiKeySchemeAuthenticator",
+      ApiKeySchemeAuthenticator,
       ApiKeyAuthenticator,
     ],
     [

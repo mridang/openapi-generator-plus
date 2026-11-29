@@ -116,6 +116,7 @@ ApiKeyLocation::enum value cookie
 ApiKeyLocation::enum value header
 ApiKeyLocation::enum value query
 ApiKeyQueryAuthenticator::ApiKeyQueryAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
+ApiKeySchemeAuthenticator::ApiKeySchemeAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
 ApiResponse::ApiResponse copyWith({Object? code = copyUnset, Object? type = copyUnset, Object? message = copyUnset})
 ApiResponse::ApiResponse({int? code, String? type, String? message})
 ApiResponse::ApiResponse.fromJson(Map<String, dynamic> json)
@@ -289,7 +290,7 @@ Circle::String toString()
 Circle::bool ==(Object other)
 Circle::final double radius
 Circle::int get hashCode
-Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook})
+Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook})
 Client::Client.withToken({required String host, String? accessToken, FutureOr<String> Function()? tokenProvider, TransportOptions? transportOptions, CallHook? callHook})
 Client::final PetApi pet
 Client::final ProblemsApi problems
@@ -582,8 +583,9 @@ GetMemoOptions::final Map<String, String>? headers
 GetMemoOptions::final String? rawQuery
 GetMemoOptions::final int? maxRetries
 GetMemoOptions::final int? timeout
-GetMemoResponseHeaders::GetMemoResponseHeaders({int? xRevision, List<String>? xLabels, bool? xArchived})
+GetMemoResponseHeaders::GetMemoResponseHeaders({int? xRevision, List<String>? xLabels, bool? xArchived, DateTime? xExpiresAt})
 GetMemoResponseHeaders::GetMemoResponseHeaders.from(Map<String, String> headers)
+GetMemoResponseHeaders::final DateTime? xExpiresAt
 GetMemoResponseHeaders::final List<String>? xLabels
 GetMemoResponseHeaders::final bool? xArchived
 GetMemoResponseHeaders::final int? xRevision
@@ -1156,8 +1158,9 @@ PatchMemoOptions::final Map<String, String>? headers
 PatchMemoOptions::final String? rawQuery
 PatchMemoOptions::final int? maxRetries
 PatchMemoOptions::final int? timeout
-PatchMemoResponseHeaders::PatchMemoResponseHeaders({int? xRevision, List<String>? xLabels, bool? xArchived})
+PatchMemoResponseHeaders::PatchMemoResponseHeaders({int? xRevision, List<String>? xLabels, bool? xArchived, DateTime? xExpiresAt})
 PatchMemoResponseHeaders::PatchMemoResponseHeaders.from(Map<String, String> headers)
+PatchMemoResponseHeaders::final DateTime? xExpiresAt
 PatchMemoResponseHeaders::final List<String>? xLabels
 PatchMemoResponseHeaders::final bool? xArchived
 PatchMemoResponseHeaders::final int? xRevision
@@ -2334,6 +2337,7 @@ class ApiHttpResponse
 class ApiKeyAuthenticator extends BaseAuthenticator
 class ApiKeyHeaderAuthenticator extends ApiKeyAuthenticator
 class ApiKeyQueryAuthenticator extends ApiKeyAuthenticator
+class ApiKeySchemeAuthenticator extends ApiKeyAuthenticator
 class ApiResponse
 class ApiResult<T>
 class ApiStreamResponse

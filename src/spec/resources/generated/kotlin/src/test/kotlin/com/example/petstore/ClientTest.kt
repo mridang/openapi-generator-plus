@@ -98,6 +98,7 @@ class ClientTest {
                 internalApiKey = null,
                 apiKeyQuery = null,
                 sessionCookie = null,
+                apiKey = null,
                 machineAuth = null,
                 legacyAuth = null,
                 userAuth = null,
@@ -631,6 +632,7 @@ class ClientTest {
         assertNotNull(com.example.petstore.auth.InternalApiKeyAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.ApiKeyQueryAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.SessionCookieAuthenticator::class.java)
+        assertNotNull(com.example.petstore.auth.ApiKeySchemeAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.LegacyAuthPasswordAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator::class.java)

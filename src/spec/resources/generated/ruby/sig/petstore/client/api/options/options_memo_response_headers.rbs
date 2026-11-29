@@ -12,6 +12,7 @@ module Petstore::Client
         def self.header_value: (Hash[String, String] headers, String name) -> String?
         def self.parse_value: (String name, String kind, String parser, String value) -> untyped
         def self.parse_integer: (String value, Integer bound) -> Integer?
+        def self.parse_date_time: (String value) -> Time?
       end
     end
   end

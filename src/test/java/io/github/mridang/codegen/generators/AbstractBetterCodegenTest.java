@@ -1523,6 +1523,8 @@ class AbstractBetterCodegenTest {
                 "          headers:",
                 "            x-count: {schema: {type: string}}",
                 "            X-Done: {schema: {type: boolean}}",
+                "            X-Until: {schema: {type: string, format: date-time}}",
+                "            X-Day: {schema: {type: string, format: date}}",
                 "        '404':",
                 "          description: missing",
                 "          headers:",
@@ -1541,13 +1543,49 @@ class AbstractBetterCodegenTest {
         assertAll(
                 () -> assertEquals(true, deco.get("hasResponseHeaders")),
                 () -> assertEquals("ReadItemResponseHeaders", deco.get("responseHeadersClassName")),
-                () -> assertEquals(List.of("X-Count", "X-Tags", "X-Done"),
+                () -> assertEquals(List.of("X-Count", "X-Tags", "X-Done", "X-Until", "X-Day"),
                         rows.stream().map(r -> r.get("wireName")).collect(Collectors.toList())),
+                () -> assertEquals("date-time", rows.get(3).get("kind")),
+                () -> assertEquals(true, rows.get(3).get("isDateTime")),
+                () -> assertEquals(false, rows.get(3).get("isString")),
+                () -> assertEquals("string", rows.get(4).get("kind")),
+                () -> assertEquals(false, rows.get(4).get("isDateTime")),
                 () -> assertEquals("integer", rows.get(0).get("kind")),
                 () -> assertEquals("How many", rows.get(0).get("description")),
                 () -> assertEquals("string", rows.get(1).get("kind")),
                 () -> assertEquals(true, rows.get(1).get("isArray")),
                 () -> assertEquals("boolean", rows.get(2).get("kind")));
+    }
+
+    @Test
+    @DisplayName("a security scheme named like one of the SDK's own authenticators gets a name of its own")
+    void schemeAuthenticatorNamesNeverTakeABuiltInName() {
+        assertAll(
+                () -> assertEquals("ApiKeyScheme", AbstractBetterCodegen.schemeClassName("api_key", "")),
+                () -> assertEquals("ApiKeyScheme", AbstractBetterCodegen.schemeClassName("apiKey", "")),
+                () -> assertEquals("BasicScheme", AbstractBetterCodegen.schemeClassName("basic", "")),
+                () -> assertEquals("BaseScheme", AbstractBetterCodegen.schemeClassName("base", "")),
+                () -> assertEquals("Oauth2Scheme",
+                        AbstractBetterCodegen.schemeClassName("oauth2", "ClientCredentials")),
+                () -> assertEquals("Oauth2", AbstractBetterCodegen.schemeClassName("oauth2", "")),
+                () -> assertEquals("ApiKeyHeader", AbstractBetterCodegen.schemeClassName("apiKeyHeader", "")),
+                () -> assertEquals("PetstoreAuth",
+                        AbstractBetterCodegen.schemeClassName("petstore_auth", "Implicit")));
+    }
+
+    @Test
+    @DisplayName("an api_key scheme gets its own authenticator beside the SDK's ApiKeyAuthenticator")
+    void anApiKeySchemeDoesNotRedefineTheBuiltInAuthenticator() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final AbstractBetterCodegen.SchemeAuthSpec spec = Objects.requireNonNull(codegen.buildSchemeAuthSpec("api_key",
+                new io.swagger.v3.oas.models.security.SecurityScheme()
+                        .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.APIKEY)
+                        .in(io.swagger.v3.oas.models.security.SecurityScheme.In.HEADER)
+                        .name("X-Key")));
+        assertAll(
+                () -> assertEquals("ApiKeyScheme", spec.schemeClass()),
+                () -> assertEquals("ApiKeyAuthenticator", spec.baseClass()),
+                () -> assertEquals("X-Key", spec.keyParamName()));
     }
 
     @Test

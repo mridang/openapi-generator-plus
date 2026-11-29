@@ -58,6 +58,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         "Proxy-Authorization",
         "X-API-Key",
         "X-Internal-Key",
+        "X-Legacy-Key",
     };
 
     /* A header is dropped on a cross-origin hop when it is in the fixed set or

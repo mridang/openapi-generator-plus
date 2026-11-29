@@ -339,6 +339,7 @@ PetstoreClient.Api.Options.GetMemoOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.GetMemoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.GetMemoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.GetMemoResponseHeaders: public System.Collections.Generic.List<string>? XLabels { get; }
+PetstoreClient.Api.Options.GetMemoResponseHeaders: public System.DateTimeOffset? XExpiresAt { get; }
 PetstoreClient.Api.Options.GetMemoResponseHeaders: public bool? XArchived { get; }
 PetstoreClient.Api.Options.GetMemoResponseHeaders: public int? XRevision { get; }
 PetstoreClient.Api.Options.GetMemoResponseHeaders: public static PetstoreClient.Api.Options.GetMemoResponseHeaders From(System.Collections.Generic.IReadOnlyDictionary<string, string> headers)
@@ -569,6 +570,7 @@ PetstoreClient.Api.Options.PatchMemoOptions: public int? MaxRetries { get; init;
 PetstoreClient.Api.Options.PatchMemoOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.PatchMemoOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.PatchMemoResponseHeaders: public System.Collections.Generic.List<string>? XLabels { get; }
+PetstoreClient.Api.Options.PatchMemoResponseHeaders: public System.DateTimeOffset? XExpiresAt { get; }
 PetstoreClient.Api.Options.PatchMemoResponseHeaders: public bool? XArchived { get; }
 PetstoreClient.Api.Options.PatchMemoResponseHeaders: public int? XRevision { get; }
 PetstoreClient.Api.Options.PatchMemoResponseHeaders: public static PetstoreClient.Api.Options.PatchMemoResponseHeaders From(System.Collections.Generic.IReadOnlyDictionary<string, string> headers)
@@ -862,6 +864,7 @@ PetstoreClient.Auth.ApiKeyLocation: Cookie = 2
 PetstoreClient.Auth.ApiKeyLocation: Header = 0
 PetstoreClient.Auth.ApiKeyLocation: Query = 1
 PetstoreClient.Auth.ApiKeyQueryAuthenticator: public .ctor(string host, string? apiKey = null)
+PetstoreClient.Auth.ApiKeySchemeAuthenticator: public .ctor(string host, string? apiKey = null)
 PetstoreClient.Auth.ArchiveDigestAuthenticator: public .ctor(string host, string? username = null, string? password = null)
 PetstoreClient.Auth.BaseAuthenticator: protected .ctor()
 PetstoreClient.Auth.BaseAuthenticator: protected static System.Uri ResolveUri(System.Uri? explicitValue, string environmentVariable)
@@ -1034,7 +1037,7 @@ PetstoreClient.CallOutcome: public static bool op_Inequality(PetstoreClient.Call
 PetstoreClient.CallOutcome: public void Deconstruct(out int StatusCode, out System.Collections.Generic.IReadOnlyDictionary<string, string> Headers, out System.Exception Error)
 PetstoreClient.Client: public .ctor(PetstoreClient.Auth.IAuthenticator authenticator)
 PetstoreClient.Client: public .ctor(PetstoreClient.Auth.IAuthenticator authenticator, PetstoreClient.TransportOptions? transportOptions, PetstoreClient.ICallHook? callHook = null)
-PetstoreClient.Client: public .ctor(string host, PetstoreClient.Auth.PetStoreBasicAuthenticator? petStoreBasic = null, PetstoreClient.Auth.AdminBasicAuthenticator? adminBasic = null, PetstoreClient.Auth.ArchiveDigestAuthenticator? archiveDigest = null, PetstoreClient.Auth.PetStoreBearerAuthenticator? petStoreBearer = null, PetstoreClient.Auth.ServiceTokenAuthenticator? serviceToken = null, PetstoreClient.Auth.ApiKeyHeaderAuthenticator? apiKeyHeader = null, PetstoreClient.Auth.InternalApiKeyAuthenticator? internalApiKey = null, PetstoreClient.Auth.ApiKeyQueryAuthenticator? apiKeyQuery = null, PetstoreClient.Auth.SessionCookieAuthenticator? sessionCookie = null, PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator? machineAuth = null, PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator? legacyAuth = null, PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator? userAuth = null, PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator? browserAuth = null, PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator? deviceAuth = null, PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
+PetstoreClient.Client: public .ctor(string host, PetstoreClient.Auth.PetStoreBasicAuthenticator? petStoreBasic = null, PetstoreClient.Auth.AdminBasicAuthenticator? adminBasic = null, PetstoreClient.Auth.ArchiveDigestAuthenticator? archiveDigest = null, PetstoreClient.Auth.PetStoreBearerAuthenticator? petStoreBearer = null, PetstoreClient.Auth.ServiceTokenAuthenticator? serviceToken = null, PetstoreClient.Auth.ApiKeyHeaderAuthenticator? apiKeyHeader = null, PetstoreClient.Auth.InternalApiKeyAuthenticator? internalApiKey = null, PetstoreClient.Auth.ApiKeyQueryAuthenticator? apiKeyQuery = null, PetstoreClient.Auth.SessionCookieAuthenticator? sessionCookie = null, PetstoreClient.Auth.ApiKeySchemeAuthenticator? apiKey = null, PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator? machineAuth = null, PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator? legacyAuth = null, PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator? userAuth = null, PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator? browserAuth = null, PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator? deviceAuth = null, PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null, PetstoreClient.TransportOptions? transportOptions = null, PetstoreClient.ICallHook? callHook = null)
 PetstoreClient.Client: public PetstoreClient.Api.PetApi Pet { get; }
 PetstoreClient.Client: public PetstoreClient.Api.ProblemsApi Problems { get; }
 PetstoreClient.Client: public PetstoreClient.Api.StoreApi Store { get; }
@@ -2759,6 +2762,7 @@ public sealed class PetstoreClient.ApiStreamResponse : System.IAsyncDisposable, 
 public sealed class PetstoreClient.Auth.AdminBasicAuthenticator : PetstoreClient.Auth.BasicAuthenticator
 public sealed class PetstoreClient.Auth.ApiKeyHeaderAuthenticator : PetstoreClient.Auth.ApiKeyAuthenticator
 public sealed class PetstoreClient.Auth.ApiKeyQueryAuthenticator : PetstoreClient.Auth.ApiKeyAuthenticator
+public sealed class PetstoreClient.Auth.ApiKeySchemeAuthenticator : PetstoreClient.Auth.ApiKeyAuthenticator
 public sealed class PetstoreClient.Auth.ArchiveDigestAuthenticator : PetstoreClient.Auth.DigestAuthenticator
 public sealed class PetstoreClient.Auth.InternalApiKeyAuthenticator : PetstoreClient.Auth.ApiKeyAuthenticator
 public sealed class PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator : PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator

@@ -552,6 +552,16 @@ void main() {
           reason: 'ApiKeyQueryAuthenticator',
         );
         expect(
+          () => ApiKeySchemeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY': 'value',
+            },
+          ),
+          returnsNormally,
+          reason: 'ApiKeySchemeAuthenticator',
+        );
+        expect(
           () => BrowserAuthImplicitAuthenticator(
             host: '/api/v3',
             environment: {
@@ -719,6 +729,20 @@ void main() {
             ),
           ),
           reason: 'ApiKeyQueryAuthenticator',
+        );
+        expect(
+          () => ApiKeySchemeAuthenticator(
+            host: '/api/v3',
+            environment: const {'UNRELATED_CREDENTIAL': 'x'},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY'),
+            ),
+          ),
+          reason: 'ApiKeySchemeAuthenticator',
         );
         expect(
           () => BrowserAuthImplicitAuthenticator(
@@ -918,6 +942,18 @@ void main() {
             ),
           ),
           reason: 'ApiKeyQueryAuthenticator',
+        );
+        expect(
+          () =>
+              ApiKeySchemeAuthenticator(host: '/api/v3', environment: const {}),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY'),
+            ),
+          ),
+          reason: 'ApiKeySchemeAuthenticator',
         );
         expect(
           () => BrowserAuthImplicitAuthenticator(
@@ -1125,6 +1161,20 @@ void main() {
             ),
           ),
           reason: 'ApiKeyQueryAuthenticator',
+        );
+        expect(
+          () => ApiKeySchemeAuthenticator(
+            host: '/api/v3',
+            environment: {'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY': ''},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY'),
+            ),
+          ),
+          reason: 'ApiKeySchemeAuthenticator',
         );
         expect(
           () => BrowserAuthImplicitAuthenticator(
@@ -1342,6 +1392,16 @@ void main() {
           ).toString(),
           startsWith('ApiKeyQueryAuthenticator('),
           reason: 'ApiKeyQueryAuthenticator',
+        );
+        expect(
+          ApiKeySchemeAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY': 'value',
+            },
+          ).toString(),
+          startsWith('ApiKeySchemeAuthenticator('),
+          reason: 'ApiKeySchemeAuthenticator',
         );
         expect(
           BrowserAuthImplicitAuthenticator(

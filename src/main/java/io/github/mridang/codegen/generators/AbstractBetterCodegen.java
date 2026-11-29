@@ -1494,11 +1494,55 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     @Nullable
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only HTTP scheme constants (basic/bearer)")
     private SchemeAuthSpec buildSchemeAuthSpec(
             String schemeName, SecurityScheme scheme, boolean warn) {
-        final String cls = NamingConvention.PASCAL_CASE.apply(schemeName);
+        final SchemeAuthSpec spec = buildSchemeAuthSpecAs(
+                schemeName, NamingConvention.PASCAL_CASE.apply(schemeName), scheme, warn);
+        if (spec == null) {
+            return null;
+        }
+        final String cls = schemeClassName(schemeName, spec.oauthSuffix());
+        return cls.equals(spec.schemeClass())
+                ? spec : buildSchemeAuthSpecAs(schemeName, cls, scheme, false);
+    }
+
+    /**
+     * The SDK's own authenticator types, lower-cased with separators dropped. A security scheme
+     * whose authenticator would take one of these names (a scheme called {@code api_key},
+     * {@code basic} or {@code oauth2}) would redefine the SDK's own type or overwrite its file.
+     */
+    private static final Set<String> BUILT_IN_AUTHENTICATORS = Set.of(
+            "authenticator", "baseauthenticator", "basicauthenticator", "bearerauthenticator",
+            "digestauthenticator", "apikeyauthenticator", "challengeauthenticator",
+            "httpawareauthenticator", "allofauthenticator", "allofhttpawareauthenticator",
+            "alloftokenauthenticator", "compositeauthenticator", "noauthauthenticator",
+            "oauth2authcodeauthenticator", "oauth2authorizationcodeauthenticator",
+            "oauth2clientcredentialsauthenticator", "oauth2passwordauthenticator",
+            "oauth2implicitauthenticator", "oauth2deviceauthorizationauthenticator",
+            "openidconnectauthenticator");
+
+    /**
+     * The PascalCase class stem of a security scheme's authenticator ({@code <stem><flow>Authenticator}).
+     * It is the scheme name in PascalCase, followed by {@code Scheme} when the authenticator would
+     * otherwise take the name of one of the SDK's own authenticators, compared without case or
+     * separators so the file names cannot collide either.
+     *
+     * @param schemeName the name of the scheme under {@code components.securitySchemes}
+     * @param flowSuffix the OAuth2 flow suffix ({@code ClientCredentials}), or empty
+     * @return the class stem
+     */
+    public static String schemeClassName(String schemeName, String flowSuffix) {
+        final String base = NamingConvention.PASCAL_CASE.apply(schemeName);
+        final String full = (base + flowSuffix + "Authenticator")
+                .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return BUILT_IN_AUTHENTICATORS.contains(full) ? base + "Scheme" : base;
+    }
+
+    @Nullable
+    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
+            justification = "Comparing with ASCII-only HTTP scheme constants (basic/bearer)")
+    private SchemeAuthSpec buildSchemeAuthSpecAs(
+            String schemeName, String cls, SecurityScheme scheme, boolean warn) {
         if (scheme.getType() == SecurityScheme.Type.HTTP) {
             if ("basic".equalsIgnoreCase(scheme.getScheme())) {
                 return new SchemeAuthSpec(schemeName, cls, "", "BasicAuthenticator", false,
@@ -1875,29 +1919,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * scheme types.
      */
     protected String toAuthClassName(CodegenSecurity auth) {
-        final String base = NamingConvention.PASCAL_CASE.apply(auth.name);
-        if (Boolean.TRUE.equals(auth.isBasicBasic)) {
-            return base + "Authenticator";
+        final String flow;
+        if (Boolean.TRUE.equals(auth.isBasicBasic)
+                || Boolean.TRUE.equals(auth.isBasicBearer)
+                || Boolean.TRUE.equals(auth.isApiKey)) {
+            flow = "";
+        } else if (auth.isCode != null && auth.isCode) {
+            flow = "AuthorizationCode";
+        } else if (auth.isPassword != null && auth.isPassword) {
+            flow = "Password";
+        } else if (auth.flow != null && "application".equals(auth.flow)) {
+            flow = "ClientCredentials";
+        } else if (auth.flow != null && "implicit".equals(auth.flow)) {
+            flow = "Implicit";
+        } else {
+            flow = "";
         }
-        if (Boolean.TRUE.equals(auth.isBasicBearer)) {
-            return base + "Authenticator";
-        }
-        if (Boolean.TRUE.equals(auth.isApiKey)) {
-            return base + "Authenticator";
-        }
-        if (auth.isCode != null && auth.isCode) {
-            return base + "AuthorizationCodeAuthenticator";
-        }
-        if (auth.isPassword != null && auth.isPassword) {
-            return base + "PasswordAuthenticator";
-        }
-        if (auth.flow != null && "application".equals(auth.flow)) {
-            return base + "ClientCredentialsAuthenticator";
-        }
-        if (auth.flow != null && "implicit".equals(auth.flow)) {
-            return base + "ImplicitAuthenticator";
-        }
-        return base + "Authenticator";
+        return schemeClassName(auth.name, flow) + flow + "Authenticator";
     }
 
     /**
@@ -5155,7 +5193,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * out). Each row gives the wire name ({@code wireName}), the language's field name
      * ({@code varName}), the language's type ({@code dataType}, and {@code itemDataType} for an
      * array), the value kind ({@code kind}: string, integer, long, number or boolean, the
-     * array's item kind for an array, any other schema read as string), {@code isArray} and
+     * array's item kind for an array, {@code date-time} for a {@code format: date-time} string,
+     * any other schema read as string), {@code isArray} and
      * {@code description}. {@code hasResponseHeaders} and {@code responseHeadersClassName}
      * ({@code <OperationId>ResponseHeaders}) go with it.
      */
@@ -5193,6 +5232,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         kind = "integer";
                     } else if (value.isNumber || value.isFloat || value.isDouble) {
                         kind = "number";
+                    } else if (value.isDateTime) {
+                        kind = "date-time";
                     } else {
                         kind = "string";
                     }
@@ -5208,6 +5249,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     row.put("isLong", "long".equals(kind));
                     row.put("isNumber", "number".equals(kind));
                     row.put("isBoolean", "boolean".equals(kind));
+                    row.put("isDateTime", "date-time".equals(kind));
                     row.put("isArray", header.isArray);
                     final Map<String, String> declared = declaredHeaders.get(lower);
                     String description = header.description == null ? "" : header.description;

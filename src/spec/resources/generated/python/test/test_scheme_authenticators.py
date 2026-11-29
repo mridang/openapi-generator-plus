@@ -96,6 +96,14 @@ SCHEMES: List[Tuple[str, str, List[Tuple[str, str]], bool, bool, bool]] = [
         True,
     ),
     (
+        "petstore_client.auth.api_key_scheme_authenticator",
+        "ApiKeySchemeAuthenticator",
+        [("api_key", "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY")],
+        False,
+        False,
+        True,
+    ),
+    (
         "petstore_client.auth.oauth.machine_auth_client_credentials_authenticator",
         "MachineAuthClientCredentialsAuthenticator",
         [
@@ -721,6 +729,12 @@ FLOW_SCHEMES: List[Tuple[str, str, str, List[Tuple[str, str]]]] = [
         "petstore_client.auth.session_cookie_authenticator",
         "SessionCookieAuthenticator",
         [("api_key", "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY")],
+    ),
+    (
+        "none",
+        "petstore_client.auth.api_key_scheme_authenticator",
+        "ApiKeySchemeAuthenticator",
+        [("api_key", "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY")],
     ),
     (
         "client_credentials",

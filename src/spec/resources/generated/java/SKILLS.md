@@ -167,6 +167,7 @@ import com.example.petstore.auth.ApiKeyHeaderAuthenticator;
 import com.example.petstore.auth.InternalApiKeyAuthenticator;
 import com.example.petstore.auth.ApiKeyQueryAuthenticator;
 import com.example.petstore.auth.SessionCookieAuthenticator;
+import com.example.petstore.auth.ApiKeySchemeAuthenticator;
 import com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator;
 import com.example.petstore.auth.oauth.LegacyAuthPasswordAuthenticator;
 import com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator;
@@ -185,6 +186,7 @@ class Credentials {
             InternalApiKeyAuthenticator internalApiKey,
             ApiKeyQueryAuthenticator apiKeyQuery,
             SessionCookieAuthenticator sessionCookie,
+            ApiKeySchemeAuthenticator apiKey,
             MachineAuthClientCredentialsAuthenticator machineAuth,
             LegacyAuthPasswordAuthenticator legacyAuth,
             UserAuthAuthorizationCodeAuthenticator userAuth,
@@ -202,6 +204,7 @@ class Credentials {
             .internalApiKey(internalApiKey)
             .apiKeyQuery(apiKeyQuery)
             .sessionCookie(sessionCookie)
+            .apiKey(apiKey)
             .machineAuth(machineAuth)
             .legacyAuth(legacyAuth)
             .userAuth(userAuth)
@@ -224,6 +227,7 @@ The authenticator generated for a security scheme (in the `auth` package, named 
 | `adminBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |
 | `apiKeyHeader` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` |
 | `apiKeyQuery` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` |
+| `api_key` | `apiKey` | `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` |
 | `archiveDigest` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME` |
 | `archiveDigest` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD` |
 | `browserAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID` |

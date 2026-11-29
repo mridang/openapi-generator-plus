@@ -239,7 +239,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      * D168: writes the {@code <Operation>ResponseHeaders} class of an operation whose success
      * responses declare headers, beside its Options class. Each row gets the Java type of its
      * field ({@code javaType}) and the name of the parser of one value ({@code parser}); a header
-     * whose schema has no parser of its own (a date, a UUID) is read as a string.
+     * whose schema has no parser of its own (a date, a UUID) is read as a string; a date-time is
+     * an {@code OffsetDateTime}.
      */
     @SuppressWarnings("unchecked")
     private void writeResponseHeadersFile(CodegenOperation op) {
@@ -271,6 +272,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 case "boolean":
                     item = "Boolean";
                     break;
+                case "date-time":
+                    item = "OffsetDateTime";
+                    break;
                 case "number":
                     final String declared = String.valueOf(source.get("itemDataType"));
                     item = "Float".equals(declared) || "BigDecimal".equals(declared) ? declared : "Double";
@@ -297,7 +301,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         context.put("headers", rows);
         context.put("hasArray", hasArray);
         context.put("hasBigDecimal", hasBigDecimal);
-        for (final String item : new String[] {"Integer", "Long", "Boolean", "Float", "Double", "BigDecimal"}) {
+        for (final String item
+                : new String[] {"Integer", "Long", "Boolean", "Float", "Double", "BigDecimal", "OffsetDateTime"}) {
             context.put("uses" + item, parsers.contains(item));
         }
         final boolean usesIntegral = parsers.contains("Integer") || parsers.contains("Long");
@@ -306,7 +311,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         context.put("usesIntegral", usesIntegral);
         context.put("usesDecimal", usesDecimal);
         context.put("usesPattern", usesIntegral || usesDecimal);
-        context.put("usesParsed", usesIntegral || usesDecimal || parsers.contains("Boolean"));
+        context.put("usesParsed", usesIntegral || usesDecimal || parsers.contains("Boolean")
+                || parsers.contains("OffsetDateTime"));
         final String filePath = getOptionsFilePath(op.operationId, (String) className);
         writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
         postProcessFile(Path.of(filePath).toFile(), "source");

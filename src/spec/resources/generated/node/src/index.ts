@@ -115,6 +115,7 @@ export { ApiKeyHeaderAuthenticator } from "./auth/api-key-header-authenticator.j
 export { InternalApiKeyAuthenticator } from "./auth/internal-api-key-authenticator.js";
 export { ApiKeyQueryAuthenticator } from "./auth/api-key-query-authenticator.js";
 export { SessionCookieAuthenticator } from "./auth/session-cookie-authenticator.js";
+export { ApiKeySchemeAuthenticator } from "./auth/api-key-scheme-authenticator.js";
 export { MachineAuthClientCredentialsAuthenticator } from "./auth/oauth/machine-auth-client-credentials-authenticator.js";
 export { LegacyAuthPasswordAuthenticator } from "./auth/oauth/legacy-auth-password-authenticator.js";
 export { UserAuthAuthorizationCodeAuthenticator } from "./auth/oauth/user-auth-authorization-code-authenticator.js";

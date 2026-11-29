@@ -60,6 +60,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         'proxy-authorization',
         'x-api-key',
         'x-internal-key',
+        'x-legacy-key',
     ];
 
     /**

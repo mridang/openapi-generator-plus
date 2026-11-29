@@ -22,18 +22,21 @@ module Petstore::Client
       # @!attribute [r] x_archived
       #   @return [Boolean, nil] the +X-Archived+ header: Whether the memo is archived
       #   Example: false
+      # @!attribute [r] x_expires_at
+      #   @return [Time, nil] the +X-Expires-At+ header: When the memo expires
       class PatchMemoResponseHeaders
         # A decimal number: an optional sign, digits with an optional fraction,
         # and an optional exponent.
         DECIMAL = /\A[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?\z/
         private_constant :DECIMAL
 
-        attr_reader :x_revision, :x_labels, :x_archived
+        attr_reader :x_revision, :x_labels, :x_archived, :x_expires_at
 
-        def initialize(x_revision: nil, x_labels: nil, x_archived: nil)
+        def initialize(x_revision: nil, x_labels: nil, x_archived: nil, x_expires_at: nil)
           @x_revision = x_revision
           @x_labels = x_labels&.freeze
           @x_archived = x_archived
+          @x_expires_at = x_expires_at
           freeze
         end
 
@@ -48,7 +51,8 @@ module Petstore::Client
           new(
             x_revision: header_value(headers, 'X-Revision')&.then { |value| parse_value('X-Revision', 'integer', 'integer', value) },
             x_labels: header_value(headers, 'X-Labels')&.split(',')&.map { |item| parse_value('X-Labels', 'string', 'string', item.strip) },
-            x_archived: header_value(headers, 'X-Archived')&.then { |value| parse_value('X-Archived', 'boolean', 'boolean', value) }
+            x_archived: header_value(headers, 'X-Archived')&.then { |value| parse_value('X-Archived', 'boolean', 'boolean', value) },
+            x_expires_at: header_value(headers, 'X-Expires-At')&.then { |value| parse_value('X-Expires-At', 'date-time', 'date-time', value) }
           )
         end
 
@@ -69,6 +73,7 @@ module Petstore::Client
             when 'decimal' then BigDecimal(value) if value.match?(DECIMAL)
             when 'float' then Float(value) if value.match?(DECIMAL)
             when 'boolean' then { 'true' => true, 'false' => false }[value]
+            when 'date-time' then parse_date_time(value)
             else value
             end
           return parsed unless parsed.nil?
@@ -85,6 +90,17 @@ module Petstore::Client
           number if number >= -bound && number < bound
         end
         private_class_method :parse_integer
+
+        # An RFC 3339 date-time with an offset, read as a date-time property is
+        # read, or nil.
+        def self.parse_date_time(value)
+          return nil unless value.match?(::Petstore::Client::ObjectSerializer::RFC3339_DATETIME_REGEX)
+
+          Time.iso8601(value)
+        rescue ArgumentError
+          nil
+        end
+        private_class_method :parse_date_time
       end
     end
   end

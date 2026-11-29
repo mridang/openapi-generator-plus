@@ -48,6 +48,8 @@ pub mod api_key_query_authenticator;
 pub use api_key_query_authenticator::*;
 pub mod session_cookie_authenticator;
 pub use session_cookie_authenticator::*;
+pub mod api_key_scheme_authenticator;
+pub use api_key_scheme_authenticator::*;
 
 /// Resolves one credential of a per-scheme authenticator: the explicit argument
 /// wins (an empty one is kept and rejected by the authenticator itself), then the

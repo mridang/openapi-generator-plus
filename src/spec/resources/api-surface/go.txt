@@ -94,6 +94,7 @@ field petstore/pkg.Client.Pet petstore/pkg.PetApiInterface
 field petstore/pkg.Client.Problems petstore/pkg.ProblemsApiInterface
 field petstore/pkg.Client.Store petstore/pkg.StoreApiInterface
 field petstore/pkg.Credentials.AdminBasic petstore/pkg.Authenticator
+field petstore/pkg.Credentials.ApiKey petstore/pkg.Authenticator
 field petstore/pkg.Credentials.ApiKeyHeader petstore/pkg.Authenticator
 field petstore/pkg.Credentials.ApiKeyQuery petstore/pkg.Authenticator
 field petstore/pkg.Credentials.ArchiveDigest petstore/pkg.Authenticator
@@ -133,6 +134,7 @@ field petstore/pkg/auth.ApiHttpResponse.StatusCode int
 field petstore/pkg/auth.ApiKeyAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth.ApiKeyHeaderAuthenticator.ApiKeyAuthenticator *petstore/pkg/auth.ApiKeyAuthenticator embedded
 field petstore/pkg/auth.ApiKeyQueryAuthenticator.ApiKeyAuthenticator *petstore/pkg/auth.ApiKeyAuthenticator embedded
+field petstore/pkg/auth.ApiKeySchemeAuthenticator.ApiKeyAuthenticator *petstore/pkg/auth.ApiKeyAuthenticator embedded
 field petstore/pkg/auth.ArchiveDigestAuthenticator.DigestAuthenticator *petstore/pkg/auth.DigestAuthenticator embedded
 field petstore/pkg/auth.BasicAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth.BearerAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
@@ -541,6 +543,7 @@ func petstore/pkg/auth.NewApiKeyAuthenticator(string, string, string, petstore/p
 func petstore/pkg/auth.NewApiKeyAuthenticatorWithProvider(string, string, petstore/pkg/auth.KeyProvider, petstore/pkg/auth.ApiKeyLocation) (*petstore/pkg/auth.ApiKeyAuthenticator, error)
 func petstore/pkg/auth.NewApiKeyHeaderAuthenticator(string, string) (*petstore/pkg/auth.ApiKeyHeaderAuthenticator, error)
 func petstore/pkg/auth.NewApiKeyQueryAuthenticator(string, string) (*petstore/pkg/auth.ApiKeyQueryAuthenticator, error)
+func petstore/pkg/auth.NewApiKeySchemeAuthenticator(string, string) (*petstore/pkg/auth.ApiKeySchemeAuthenticator, error)
 func petstore/pkg/auth.NewArchiveDigestAuthenticator(string, string, string) (*petstore/pkg/auth.ArchiveDigestAuthenticator, error)
 func petstore/pkg/auth.NewBasicAuthenticator(string, string, string) (*petstore/pkg/auth.BasicAuthenticator, error)
 func petstore/pkg/auth.NewBearerAuthenticator(string, string) (*petstore/pkg/auth.BearerAuthenticator, error)
@@ -1262,12 +1265,14 @@ method (*petstore/pkg/models.Vehicle).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.WetFood).Equal(*petstore/pkg/models.WetFood) bool
 method (*petstore/pkg/models.WetFood).UnmarshalJSON([]byte) error
 method (*petstore/pkg/options.GetMemoResponseHeaders).XArchived() *bool
+method (*petstore/pkg/options.GetMemoResponseHeaders).XExpiresAt() *petstore/pkg/models.DateTime
 method (*petstore/pkg/options.GetMemoResponseHeaders).XLabels() []string
 method (*petstore/pkg/options.GetMemoResponseHeaders).XRevision() *int32
 method (*petstore/pkg/options.HeadMemoResponseHeaders).XRevision() *int32
 method (*petstore/pkg/options.ListPetFeedResponseHeaders).Link() *string
 method (*petstore/pkg/options.OptionsMemoResponseHeaders).Allow() *string
 method (*petstore/pkg/options.PatchMemoResponseHeaders).XArchived() *bool
+method (*petstore/pkg/options.PatchMemoResponseHeaders).XExpiresAt() *petstore/pkg/models.DateTime
 method (*petstore/pkg/options.PatchMemoResponseHeaders).XLabels() []string
 method (*petstore/pkg/options.PatchMemoResponseHeaders).XRevision() *int32
 method (*petstore/pkg/otelhook.Hook).Start(context.Context, petstore/pkg.CallInfo, map[string]string) (petstore/pkg.CallObserver, error)
@@ -1298,6 +1303,8 @@ method (petstore/pkg/auth.ApiKeyHeaderAuthenticator).String() string
 method (petstore/pkg/auth.ApiKeyLocation).String() string
 method (petstore/pkg/auth.ApiKeyQueryAuthenticator).GoString() string
 method (petstore/pkg/auth.ApiKeyQueryAuthenticator).String() string
+method (petstore/pkg/auth.ApiKeySchemeAuthenticator).GoString() string
+method (petstore/pkg/auth.ApiKeySchemeAuthenticator).String() string
 method (petstore/pkg/auth.ArchiveDigestAuthenticator).GoString() string
 method (petstore/pkg/auth.ArchiveDigestAuthenticator).String() string
 method (petstore/pkg/auth.BasicAuthenticator).GoString() string
@@ -2299,6 +2306,7 @@ type petstore/pkg/auth.ApiKeyAuthenticator struct
 type petstore/pkg/auth.ApiKeyHeaderAuthenticator struct
 type petstore/pkg/auth.ApiKeyLocation int
 type petstore/pkg/auth.ApiKeyQueryAuthenticator struct
+type petstore/pkg/auth.ApiKeySchemeAuthenticator struct
 type petstore/pkg/auth.ArchiveDigestAuthenticator struct
 type petstore/pkg/auth.BaseAuthenticator struct
 type petstore/pkg/auth.BasicAuthenticator struct
