@@ -212,7 +212,7 @@ pub(crate) struct InvokeApiParams<'a> {
     pub source: Option<BodySource>,
     /// Multipart/form-data fields. When set, the request is sent as
     /// `multipart/form-data` and `body` is ignored. File parts carry their
-    /// bytes via `MultipartValue::Bytes`, repeated fields via
+    /// bytes via `MultipartValue::File`, repeated fields via
     /// `MultipartValue::List`, object parts via `MultipartValue::Json` (which
     /// carries `Content-Type: application/json`), and scalar form fields via
     /// `MultipartValue::Text`.
@@ -734,7 +734,7 @@ impl BaseApi {
          * A multipart body and a single-use body source are never sent twice: the
          * first error, or the first response, is the one that is reported. */
         let replayable = match &serialized_body {
-            Some(RequestBody::Multipart(_)) => false,
+            Some(RequestBody::Multipart(fields)) => fields.iter().all(|(_, value)| value.is_replayable()),
             Some(RequestBody::Source(source)) => source.is_replayable(),
             _ => true,
         };
