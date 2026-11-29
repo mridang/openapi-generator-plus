@@ -246,9 +246,10 @@ class BetterRustCodegenTest {
   }
 
   @Test
-  void reservesGenAndLeavesWeakKeywordUnionAsAnIdentifier() {
+  void reservesGenAndTheWeakKeywords() {
     final ReservedWordProbe codegen = new ReservedWordProbe();
     assertThat(codegen.isReserved("gen")).isTrue();
-    assertThat(codegen.isReserved("union")).isFalse();
+    assertThat(codegen.isReserved("union")).isTrue();
+    assertThat(codegen.isReserved("macro_rules")).isTrue();
   }
 }
