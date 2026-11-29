@@ -100,7 +100,7 @@ async fn test_bhv_authoauthtwoauthcode_006_builds_authorization_url_with_require
 /// The authorization URL writes a space as `%20` and encodes every character
 /// outside `-._~` in the scope, the state and the redirect URI.
 #[tokio::test]
-async fn test_bhv_authoauthtwoauthcode_004_authorization_url_encodes_everything_but_the_unreserved_set() {
+async fn test_bhv_authoauthtwoauthcode_004_the_authorization_url_percent_encodes_reserved_punctuation_and_keeps_tilde_literal() {
     let auth = OAuth2AuthorizationCodeAuthenticator::new(
         "https://api.example.com",
         "my-client-id",
@@ -124,7 +124,7 @@ async fn test_bhv_authoauthtwoauthcode_004_authorization_url_encodes_everything_
 /// The code exchange goes to the token URL and the refresh grant to the
 /// refresh URL; with no refresh URL the refresh grant falls back to the token URL.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_024_refresh_grant_goes_to_the_refresh_url() {
+async fn test_bhv_authoauthtwoauthcode_024_the_code_exchange_goes_to_token_url_and_the_refresh_grant_to_refresh_url() {
     for (refresh_url, expected_refresh_target) in [
         ("https://auth.example.com/refresh", "https://auth.example.com/refresh"),
         ("", "https://auth.example.com/token"),
@@ -162,7 +162,7 @@ async fn test_bhv_authoauthtwoauthcode_024_refresh_grant_goes_to_the_refresh_url
 /// The scheme wrapper sends the code exchange and the refresh grant to the URLs
 /// its security scheme declares.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_langrust_040_scheme_wrapper_routes_the_grants_to_the_declared_urls() {
+async fn test_bhv_langrust_040_the_authorization_code_scheme_wrapper_sends_each_grant_to_its_declared_url() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":0}"#, 200);
     client.enqueue(r#"{"access_token":"tok2","expires_in":3600}"#, 200);
@@ -188,7 +188,7 @@ async fn test_bhv_langrust_040_scheme_wrapper_routes_the_grants_to_the_declared_
 
 /// The redacted representation shows every non-secret field.
 #[test]
-fn test_bhv_authoauthtwoauthcode_025_redacted_representation_shows_the_non_secret_fields() {
+fn test_bhv_authoauthtwoauthcode_025_the_redacted_repr_shows_the_non_secret_fields() {
     let auth = create_authenticator();
     assert_eq!(
         "OAuth2AuthorizationCodeAuthenticator { host: \"https://api.example.com\", client_id: \"my-client-id\", \
@@ -375,7 +375,7 @@ fn test_bhv_authoauthtwoauthcode_019_redacts_secret() {
 }
 
 #[test]
-fn test_bhv_authoauthtwoauthcode_020_scheme_wrapper_requests_the_scopes_declared_by_the_spec() {
+fn test_bhv_authoauthtwoauthcode_020_scheme_wrapper_sends_the_spec_scopes_and_urls() {
     let auth = UserAuthAuthorizationCodeAuthenticator::new(
         "https://api.example.com",
         Some("id"),
@@ -396,7 +396,7 @@ fn test_bhv_authoauthtwoauthcode_020_scheme_wrapper_requests_the_scopes_declared
 /// exchange did, and a rejected refresh surfaces once, after exactly one
 /// refresh request.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_026_refresh_carries_the_client_credentials_and_a_rejection_is_sent_once() {
+async fn test_bhv_authoauthtwoauthcode_026_the_refresh_grant_carries_the_client_credentials() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":0}"#, 200);
     client.enqueue(r#"{"error":"invalid_grant"}"#, 400);
@@ -420,7 +420,7 @@ async fn test_bhv_authoauthtwoauthcode_026_refresh_carries_the_client_credential
 /// A rejected refresh surfaces as `OAuth2ServerError` once, after exactly one
 /// refresh request, and the refresh is not retried.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_002_a_rejected_refresh_surfaces_oauth2_server_error_after_one_post() {
+async fn test_bhv_authoauthtwoauthcode_002_a_rejected_refresh_surfaces_oauth2_server_exception_after_one_post() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":0}"#, 200);
     client.enqueue(r#"{"error":"invalid_grant"}"#, 400);
@@ -458,7 +458,7 @@ async fn test_bhv_authoauthtwoauthcode_021_second_exchange_code_sends_the_new_co
 /// once its token expires the refresh is sent with an empty refresh token,
 /// never the previous session's.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_022_second_exchange_without_refresh_token_drops_the_old_one() {
+async fn test_bhv_authoauthtwoauthcode_022_second_exchange_without_refresh_token_drops_the_old_refresh_token() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}"#, 200);
     client.enqueue(r#"{"access_token":"tok2","expires_in":0}"#, 200);
@@ -495,7 +495,7 @@ async fn test_bhv_authoauthtwoauthcode_013_failed_exchange_keeps_the_previous_se
 /* RFC 9700 section 2.1.1, RFC 7636: the authorization URL carries an S256 code
  * challenge and the code exchange sends the verifier that hashes to it. */
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_023_authorization_code_flow_uses_pkce_s256() {
+async fn test_bhv_authoauthtwoauthcode_023_the_authorization_url_carries_a_pkce_s256_challenge_that_the_code_exchange_proves() {
     use base64::Engine as _;
     use sha2::{Digest, Sha256};
 
@@ -530,7 +530,7 @@ async fn test_bhv_authoauthtwoauthcode_023_authorization_code_flow_uses_pkce_s25
 
 /* Every authorization URL starts a new PKCE pair. */
 #[tokio::test]
-async fn test_bhv_authoauthtwoauthcode_008_each_authorization_url_has_its_own_code_challenge() {
+async fn test_bhv_authoauthtwoauthcode_008_code_exchange_proves_the_challenge_of_the_authorization_url() {
     let auth = create_authenticator();
     let first = auth.build_authorization_url("");
     let second = auth.build_authorization_url("");
@@ -548,7 +548,7 @@ async fn test_bhv_authoauthtwoauthcode_009_every_authorization_url_starts_a_new_
 
 /* A code exchange that never built an authorization URL has no PKCE verifier to send. */
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_001_exchange_without_an_authorization_url_sends_no_code_verifier() {
+async fn test_bhv_authoauthtwoauthcode_001_a_code_exchange_without_a_built_authorization_url_sends_no_code_verifier() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
     let mut auth = create_authenticator();
@@ -562,7 +562,7 @@ async fn test_bhv_authoauthtwoauthcode_001_exchange_without_an_authorization_url
 
 /// An empty state is left out of the authorization URL rather than sent blank.
 #[tokio::test]
-async fn test_bhv_authoauthtwoauthcode_018_empty_state_is_omitted_from_the_authorization_url() {
+async fn test_bhv_authoauthtwoauthcode_018_omits_an_empty_state_from_the_authorization_url() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("");
@@ -574,7 +574,7 @@ async fn test_bhv_authoauthtwoauthcode_018_empty_state_is_omitted_from_the_autho
 /// Invalidating the access token drops it, and the next request renews through
 /// the refresh token that is kept.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_016_invalidate_access_token_keeps_the_refresh_token() {
+async fn test_bhv_authoauthtwoauthcode_016_invalidate_access_token_drops_the_access_token_and_keeps_the_refresh_token() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}"#, 200);
     client.enqueue(r#"{"access_token":"tok2","expires_in":3600}"#, 200);
@@ -592,7 +592,7 @@ async fn test_bhv_authoauthtwoauthcode_016_invalidate_access_token_keeps_the_ref
 
 /// The code exchange keeps ~ literal and percent-encodes * ! ' ( ) in the code.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_017_exchange_body_keeps_the_tilde_and_encodes_reserved_punctuation() {
+async fn test_bhv_authoauthtwoauthcode_017_the_code_exchange_body_keeps_tilde_literal_and_percent_encodes_reserved_punctuation() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
     let mut auth = create_authenticator();
@@ -607,7 +607,7 @@ async fn test_bhv_authoauthtwoauthcode_017_exchange_body_keeps_the_tilde_and_enc
 /// Headers requested before the code is exchanged fail with the canonical
 /// message, which names the exchange call the caller must make first.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_030_headers_before_the_exchange_name_the_exchange_call() {
+async fn test_bhv_authoauthtwoauthcode_030_auth_headers_before_the_code_exchange_fail_naming_the_exchange_call_to_make_first() {
     let auth = create_authenticator();
     let err = auth.try_auth_headers().await.expect_err("headers need an exchanged code");
     assert!(
@@ -621,7 +621,7 @@ async fn test_bhv_authoauthtwoauthcode_030_headers_before_the_exchange_name_the_
 
 /// The code exchange body is written in the canonical key order on every run.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_authoauthtwoauthcode_032_code_exchange_body_uses_the_fixed_parameter_order() {
+async fn test_bhv_authoauthtwoauthcode_032_the_authorization_code_exchange_body_uses_a_fixed_parameter_order() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
     let mut auth = create_authenticator();
@@ -637,7 +637,7 @@ async fn test_bhv_authoauthtwoauthcode_032_code_exchange_body_uses_the_fixed_par
 
 /// The authorization URL separates scopes with `%20` and never with a plus sign.
 #[tokio::test]
-async fn test_bhv_auth_014_authorization_url_separates_scopes_with_percent_20() {
+async fn test_bhv_auth_014_the_authorization_url_encodes_spaces_between_scopes_as_20_never_as_a_plus_sign() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("");
@@ -648,7 +648,7 @@ async fn test_bhv_auth_014_authorization_url_separates_scopes_with_percent_20() 
 
 /// The authorization URL lists its parameters in one fixed order on every build.
 #[tokio::test]
-async fn test_bhv_auth_019_authorization_url_lists_its_parameters_in_one_order() {
+async fn test_bhv_auth_019_the_authorization_url_and_token_request_bodies_keep_one_fixed_parameter_order_and_encoding() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("s");
@@ -668,7 +668,7 @@ async fn test_bhv_auth_019_authorization_url_lists_its_parameters_in_one_order()
 
 /// The PKCE verifier is sent with the first successful exchange and never with a refresh.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_020_the_verifier_is_sent_only_with_the_first_exchange() {
+async fn test_bhv_auth_020_a_pkce_code_verifier_is_sent_only_with_the_first_code_exchange_never_with_a_refresh() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}"#, 200);
     client.enqueue(r#"{"access_token":"tok2","refresh_token":"ref2","expires_in":3600}"#, 200);
@@ -689,7 +689,7 @@ async fn test_bhv_auth_020_the_verifier_is_sent_only_with_the_first_exchange() {
 
 /// A failed first exchange records no session, so the code is still reported as not exchanged.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_028_a_failed_first_exchange_leaves_the_session_unexchanged() {
+async fn test_bhv_auth_028_when_the_first_code_exchange_fails_no_session_is_recorded() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"error":"invalid_grant"}"#, 400);
     let mut auth = create_authenticator();
@@ -706,7 +706,7 @@ async fn test_bhv_auth_028_a_failed_first_exchange_leaves_the_session_unexchange
 
 /// auth048: the authorize URL is the declared endpoint with the exact response_type, client id and space-encoded scopes, and the code exchange and refresh go to the declared URLs.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_048_the_authorization_code_flow_uses_the_declared_urls_and_scopes() {
+async fn test_bhv_auth_048_the_authorization_code_flow_builds_the_exact_authorize_url_with_the_declared_scopes() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":0}"#, 200);
     client.enqueue(r#"{"access_token":"tok2","expires_in":3600}"#, 200);
@@ -738,7 +738,7 @@ async fn test_bhv_auth_048_the_authorization_code_flow_uses_the_declared_urls_an
 
 /// auth053: a code exchange replaces the session, so a refresh token held before it is discarded when the new response carries none.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_auth_053_exchanging_a_code_discards_a_previously_held_refresh_token() {
+async fn test_bhv_auth_053_exchanging_a_code_discards_any_refresh_token_previously_held() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}"#, 200);
     client.enqueue(r#"{"access_token":"tok2","expires_in":3600}"#, 200);
@@ -757,7 +757,7 @@ async fn test_bhv_auth_053_exchanging_a_code_discards_a_previously_held_refresh_
 
 
 #[tokio::test]
-async fn test_bhv_misc_058_the_configured_endpoint_and_redirect_uri_reach_the_url_unchanged() {
+async fn test_bhv_misc_058_the_configured_authorization_endpoint_and_redirect_uri_reach_the_url_exactly_as_configured() {
     let auth = OAuth2AuthorizationCodeAuthenticator::new(
         "https://api.example.com",
         "my-client-id",
@@ -780,7 +780,7 @@ async fn test_bhv_misc_058_the_configured_endpoint_and_redirect_uri_reach_the_ur
 }
 
 #[test]
-fn test_bhv_misc_062_the_authorization_url_carries_the_declared_scopes() {
+fn test_bhv_misc_062_the_authorization_url_from_a_per_scheme_wrapper_carries_that_schemes_declared_scopes() {
     let auth = UserAuthAuthorizationCodeAuthenticator::new(
         "https://api.example.com",
         Some("id"),
@@ -798,7 +798,7 @@ fn test_bhv_misc_062_the_authorization_url_carries_the_declared_scopes() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_077_a_generated_pkce_verifier_is_43_unreserved_characters_and_differs_per_call() {
+async fn test_bhv_misc_077_a_generated_pkce_verifier_is_43_unreserved_characters_and_differs_on_every_call() {
     let mut verifiers = Vec::new();
     for _ in 0..2 {
         let client = Arc::new(FakeApiClient::new());
