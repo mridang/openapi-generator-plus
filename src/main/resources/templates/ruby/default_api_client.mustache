@@ -995,7 +995,7 @@ module {{moduleName}}
         sink.push_head(response.status, response.headers)
         sink.push_data(response.body) if response.body.is_a?(String)
       end
-      hop.await_head(remaining) || raise(Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms"))
+      hop.await_head(remaining&.to_f) || raise(Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout_ms} ms"))
     end
 
     # Faraday's +run_request+ refuses any verb outside its eight fixed ones,

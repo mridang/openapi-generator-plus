@@ -201,7 +201,7 @@ class GeneratedFileLayoutTest {
     }
     allow(ALLOWED_EXTRA, "go", "otelhook", "the optional OpenTelemetry adapter, its own Go package");
     for (String language :
-        Arrays.asList("dart", "elixir", "go", "java", "kotlin", "node", "python", "ruby", "rust")) {
+        Arrays.asList("dart", "elixir", "go", "java", "kotlin", "node", "python", "rust")) {
       allow(
           ALLOWED_EXTRA,
           language,
@@ -212,6 +212,7 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "java", "systemclock", "the default clock (D232) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "kotlin", "systemclock", "the default clock (D232) object, one public type per file as in Java");
     allow(ALLOWED_EXTRA, "php", "systemclock", "the default PSR-20 clock (D232), one class per PHP file");
+    allow(ALLOWED_EXTRA, "ruby", "systemclock", "the default clock (D232); Ruby duck-types the clock, so only the default ships, in a file named after its one constant");
     allow(ALLOWED_EXTRA, "php", "sleeper", "PSR-20 has no sleep, so the wait of the clock (D232) is its own interface");
     allow(ALLOWED_EXTRA, "php", "systemsleeper", "the default sleeper (D232), one class per PHP file");
     allow(ALLOWED_EXTRA, "dart", "abstractapiclient", "dart base class the io and web clients extend");
