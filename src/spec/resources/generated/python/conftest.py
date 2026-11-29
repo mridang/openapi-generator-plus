@@ -420,3 +420,40 @@ def raw_server():
     yield start
     for server in servers:
         server.close()
+
+
+class Environment:
+    """Environment variables set for one test, put back as they were at teardown."""
+
+    def __init__(self):
+        self._previous = {}
+
+    def set(self, name, value):
+        self._remember(name)
+        os.environ[name] = value
+
+    def unset(self, name):
+        self._remember(name)
+        os.environ.pop(name, None)
+
+    def restore(self):
+        for name, value in self._previous.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        self._previous.clear()
+
+    def _remember(self, name):
+        if name not in self._previous:
+            self._previous[name] = os.environ.get(name)
+
+
+@pytest.fixture
+def environment():
+    """An :class:`Environment` whose changes are undone when the test ends."""
+    env = Environment()
+    try:
+        yield env
+    finally:
+        env.restore()
