@@ -1755,8 +1755,28 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
   type Answer = { status: number; body: string };
   type Sent = { url: string; body: string };
 
-  const sequenceClient = (answers: Answer[], sent: Sent[]): ApiClient =>
+  /* A fake clock that records every wait, in seconds, and never waits. */
+  class PollClock extends FakeClock {
+    readonly slept: number[] = [];
+
+    override sleep(ms: number): Promise<void> {
+      this.slept.push(ms / 1000);
+      return super.sleep(ms);
+    }
+  }
+
+  const clocks = new WeakMap<
+    OAuth2DeviceAuthorizationAuthenticator,
+    PollClock
+  >();
+
+  const sequenceClient = (
+    answers: Answer[],
+    sent: Sent[],
+    clock: PollClock,
+  ): ApiClient =>
     ({
+      clock,
       sendRequest: async (
         _method: string,
         url: string,
@@ -1788,24 +1808,15 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
       "https://auth.example.com/token",
       scopes,
     );
-    auth.setApiClient(sequenceClient(answers, sent));
+    const clock = new PollClock();
+    clocks.set(auth, clock);
+    auth.setApiClient(sequenceClient(answers, sent, clock));
     return auth;
   };
 
-  const fakeTime = (auth: OAuth2DeviceAuthorizationAuthenticator): number[] => {
-    const slept: number[] = [];
-    let clock = 0;
-    const seams = auth as unknown as {
-      sleep: (ms: number) => Promise<void>;
-      now: () => number;
-    };
-    seams.sleep = async (ms: number) => {
-      slept.push(ms / 1000);
-      clock += ms;
-    };
-    seams.now = () => clock;
-    return slept;
-  };
+  /* The waits, in seconds, that the authenticator made on its injected clock. */
+  const fakeTime = (auth: OAuth2DeviceAuthorizationAuthenticator): number[] =>
+    clocks.get(auth)!.slept;
 
   const pending: Answer = {
     status: 400,
@@ -1980,6 +1991,8 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
       "https://api.example.com",
       "device-client",
     );
+    const clock = new PollClock();
+    clocks.set(auth, clock);
     auth.setApiClient(
       sequenceClient(
         [
@@ -1990,9 +2003,9 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
           granted,
         ],
         sent,
+        clock,
       ),
     );
-    fakeTime(auth);
 
     await auth.pollForToken(await auth.requestDeviceAuthorization());
 

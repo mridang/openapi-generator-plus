@@ -850,7 +850,9 @@ defmodule PetstoreClient.Api.BaseApi do
            stream: boolean(),
            idle_timeout: non_neg_integer() | nil,
            cancellation_token: PetstoreClient.CancellationToken.t() | nil,
-           tokens: [PetstoreClient.CancellationToken.t()]
+           tokens: [PetstoreClient.CancellationToken.t()],
+           clock: module(),
+           jitter: boolean()
          }
 
   @months %{

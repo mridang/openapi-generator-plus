@@ -3675,6 +3675,7 @@ PetstoreClient: protocol HttpAwareAuthenticator: Authenticator
 PetstoreClient: protocol OpenAPIError: Error
 PetstoreClient: protocol PetApiProtocol: Sendable
 PetstoreClient: protocol ProblemsApiProtocol: Sendable
+PetstoreClient: protocol SDKClock: Sendable
 PetstoreClient: protocol StoreApiProtocol: Sendable
 PetstoreClient: struct Account
 PetstoreClient: struct AddPetOptions
@@ -3842,6 +3843,7 @@ PetstoreClient: struct StrictTag
 PetstoreClient: struct SubmitAllowanceOptions
 PetstoreClient: struct Subscription
 PetstoreClient: struct Surgery
+PetstoreClient: struct SystemClock
 PetstoreClient: struct Tag
 PetstoreClient: struct TakeLockOptions
 PetstoreClient: struct TraceMemoOptions

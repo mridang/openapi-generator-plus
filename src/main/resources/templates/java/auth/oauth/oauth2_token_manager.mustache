@@ -47,7 +47,7 @@ public class OAuth2TokenManager {
     private final ObjectMapper objectMapper;
     @Nullable private ApiClient apiClient;
     /** The clock the expiry is measured with: the client's clock once one is injected. */
-    private Clock clock = new SystemClock();
+    private volatile Clock clock = new SystemClock();
     @Nullable private String    accessToken;
     /** The instant until which the token is served from the cache: the expiry
      * minus the safety margin, or null when the server gave no lifetime. */

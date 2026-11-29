@@ -402,10 +402,11 @@ import Testing
         #expect(client.callCount == 1)
     }
 
-    /* One margin of min(60 s, expires_in / 2) is taken off the lifetime when
-     * the token is stored and none when it is read, so a 60 s token is reused
-     * for 30 s and a 3600 s token for 3540 s. */
-    @Test(arguments: [(1, 0.5), (30, 15.0), (60, 30.0), (90, 45.0), (120, 60.0), (3600, 3540.0)])
+    /* One margin of min(60 s, half of expires_in rounded up) is taken off the
+     * lifetime when the token is stored and none when it is read, so a 1 s
+     * token is never reused, a 60 s token is reused for 30 s and a 3600 s
+     * token for 3540 s. */
+    @Test(arguments: [(1, 0.0), (30, 15.0), (60, 30.0), (90, 45.0), (120, 60.0), (3600, 3540.0)])
     func testBhvAuthoauthtwotokenmgr007ExpiresInAppliesOneMarginCappedAtHalfTheLifetime(expiresIn: Int, reusableFor: Double) {
         let now: TimeInterval = 1_000_000
         let expiry = OAuth2TokenManager.expiry(for: expiresIn, now: now)

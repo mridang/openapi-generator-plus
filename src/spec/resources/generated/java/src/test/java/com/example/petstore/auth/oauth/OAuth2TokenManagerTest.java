@@ -1759,7 +1759,7 @@ class OAuth2TokenManagerTest {
 
     @Override
     public void sleep(Duration duration) {
-      slept.add(duration.getSeconds());
+      slept.add(duration.toSeconds());
       advance(duration);
     }
   }

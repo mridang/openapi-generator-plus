@@ -674,7 +674,9 @@ defmodule {{moduleName}}.Api.BaseApi do
            stream: boolean(),
            idle_timeout: non_neg_integer() | nil,
            cancellation_token: {{moduleName}}.CancellationToken.t() | nil,
-           tokens: [{{moduleName}}.CancellationToken.t()]
+           tokens: [{{moduleName}}.CancellationToken.t()],
+           clock: module(),
+           jitter: boolean()
          }
 
   @months %{

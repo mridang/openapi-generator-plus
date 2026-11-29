@@ -533,7 +533,7 @@ impl OAuth2TokenManager {
          * fetch do: the token is cached until a 401 or an invalidate. Keeping
          * the previous, already lapsed expiry would refresh on every call. */
         inner.token_expiry = None;
-        let clock = self.clock();
+        let clock = client.clock();
         if let Some(expires_in_value) = parsed.get("expires_in") {
             if !expires_in_value.is_null() {
                 /* RFC 6749 §5.1 says expires_in is a JSON number, but real-world

@@ -227,26 +227,27 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr800AnInjectedClockDecidesWhenACachedTokenExpires() {
-        val client = FakeApiClient()
-        val clock = FakeClock()
-        client.testClock = clock
-        repeat(2) { client.enqueue("""{"access_token":"fresh","expires_in":60}""") }
-        val manager = OAuth2TokenManager()
-        manager.apiClient = client
-        val params = mapOf("grant_type" to "client_credentials")
+    fun bhvAuthoauthtwotokenmgr800AnInjectedClockDecidesWhenACachedTokenExpires() =
+        runBlocking {
+            val client = FakeApiClient()
+            val clock = FakeClock()
+            client.testClock = clock
+            repeat(2) { client.enqueue("""{"access_token":"fresh","expires_in":60}""") }
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            val params = mapOf("grant_type" to "client_credentials")
 
-        assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
-        assertEquals(1, client.urls.size)
+            assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
+            assertEquals(1, client.urls.size)
 
-        clock.advance(29.seconds)
-        assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
-        assertEquals(1, client.urls.size)
+            clock.advance(29.seconds)
+            assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
+            assertEquals(1, client.urls.size)
 
-        clock.advance(2.seconds)
-        assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
-        assertEquals(2, client.urls.size)
-    }
+            clock.advance(2.seconds)
+            assertEquals("fresh", manager.getAccessToken("https://auth.example.com/token", params))
+            assertEquals(2, client.urls.size)
+        }
 
     @Test
     fun bhvAuthoauthtwotokenmgr035TokenRequestIsAFormPostAcceptingJson() {

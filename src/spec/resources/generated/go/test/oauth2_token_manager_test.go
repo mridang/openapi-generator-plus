@@ -23,17 +23,17 @@ import (
 	"testing/synctest"
 	"time"
 
+	petstore "petstore/pkg"
 	"petstore/pkg/auth"
 	"petstore/pkg/auth/oauth"
 	apierrors "petstore/pkg/errors"
-	"petstore/pkg/internal/clock"
 )
 
 // fakeTokenClient implements auth.ApiClient for token manager tests.
 type fakeTokenClient struct {
 	responses      []fakeResponse
 	index          int32
-	clock          clock.Clock
+	clock          petstore.Clock
 	LastBody       string
 	LastURL        string
 	LastNoRedirect bool
@@ -81,11 +81,27 @@ func newFakeTokenClient(responses ...fakeResponse) *fakeTokenClient {
 }
 
 // Clock hands the token manager the test's clock, which it reads time from.
-func (c *fakeTokenClient) Clock() clock.Clock {
+func (c *fakeTokenClient) Clock() petstore.Clock {
 	if c.clock == nil {
-		return clock.System{}
+		return wallClock{}
 	}
 	return c.clock
+}
+
+// wallClock reads the real time, for the tests that do not move the clock.
+type wallClock struct{}
+
+func (wallClock) Now() time.Time                  { return time.Now() }
+func (wallClock) Since(t time.Time) time.Duration { return time.Since(t) }
+func (wallClock) Sleep(ctx context.Context, d time.Duration) error {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
 }
 
 // injectedClock is a hand-written clock that the test moves by hand; Sleep only

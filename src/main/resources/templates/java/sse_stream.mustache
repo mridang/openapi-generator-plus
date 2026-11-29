@@ -137,6 +137,8 @@ public final class SseStream<T> implements Iterator<ServerSentEvent<T>>, AutoClo
      * @param hasBody whether the request has a body, which turns reconnecting off by default
      * @param singleUseBody whether the body can be sent only once, which turns reconnecting off
      *                      whatever the options say
+     * @param clock the clock the reconnect delay waits on
+     * @param jitter whether the reconnect delay takes a random share off the wait
      * @param method the HTTP method, for errors
      * @param path the request path, for errors
      * @return the open stream

@@ -196,7 +196,7 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
-    fun bhvAuthoauthtwotokenmgr800AnInjectedClockDecidesWhenACachedTokenExpires() {
+    fun bhvAuthoauthtwotokenmgr800AnInjectedClockDecidesWhenACachedTokenExpires() = runBlocking {
         val client = FakeApiClient()
         val clock = FakeClock()
         client.testClock = clock

@@ -574,7 +574,9 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /* The call timeout covers the wait for the headers and stops there. */
     let timer: Task<Void, Never>? = budget.map { seconds in
       Task {
-        try? await self.clock.sleep(for: .seconds(max(seconds, 0)))
+        /* A transport watchdog: it bounds real I/O, so it waits in
+           real time whatever clock the client reads. */
+        try? await Task.sleep(nanoseconds: UInt64(max(seconds, 0) * 1_000_000_000))
         if !Task.isCancelled { transfer.expire() }
       }
     }
@@ -968,7 +970,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
           max($0 - (clock.uptime().timeInterval - started), 0.001)
         }
         (data, response, task) = try await DefaultApiClient.performDataTask(
-          on: activeSession, for: next, clock: clock,
+          on: activeSession, for: next,
           taskDelegate: onTask,
           redirects: redirects, redirectsFollowed: followed, source: streamed, deadline: remaining,
           bounded: bounded)
@@ -1711,7 +1713,6 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   private static func performDataTask(
     on session: URLSession,
     for request: URLRequest,
-    clock: any SDKClock,
     taskDelegate: URLSessionTaskDelegate? = nil,
     redirects: SessionDelegate? = nil,
     redirectsFollowed: Int = 0,
@@ -1772,7 +1773,9 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
        the SDK enforces the budget itself and reports it as a timeout. */
     let timer: Task<Void, Never>? = deadline.map { seconds in
       Task {
-        try? await clock.sleep(for: .seconds(seconds))
+        /* A transport watchdog: it bounds real I/O, so it waits in
+           real time whatever clock the client reads. */
+        try? await Task.sleep(nanoseconds: UInt64(max(seconds, 0) * 1_000_000_000))
         if !Task.isCancelled { box.expire() }
       }
     }

@@ -3859,7 +3859,7 @@ class DefaultApiClientUnitTest {
         @Test
         @DisplayName("bhvRetries022 retry After as an HTTP date is honoured")
         fun retryAfterParsing() {
-            val now = java.time.Instant.parse("2030-01-01T00:00:00Z")
+            val now = kotlin.time.Instant.parse("2030-01-01T00:00:00Z")
             assertEquals(
                 10_000L,
                 RetryPolicy.parseRetryAfter("Tue, 01 Jan 2030 00:00:10 GMT", now),
@@ -4831,9 +4831,9 @@ class DefaultApiClientUnitTest {
         @Test
         @DisplayName("bhvMisc169 the retry pause starts at half a second doubles each attempt and caps at eight seconds")
         fun bhvMisc169TheRetryPauseStartsAtHalfASecondDoublesEachAttemptAndCapsAtEightSeconds() {
-            assertEquals(500L, RetryPolicy.delayMillis(0, null, 0.0))
-            assertEquals(1000L, RetryPolicy.delayMillis(1, null, 0.0))
-            assertEquals(8000L, RetryPolicy.delayMillis(10, null, 0.0))
+            assertEquals(500L, RetryPolicy.delayMillis(0, null, 0.0, kotlin.time.Instant.fromEpochMilliseconds(0)))
+            assertEquals(1000L, RetryPolicy.delayMillis(1, null, 0.0, kotlin.time.Instant.fromEpochMilliseconds(0)))
+            assertEquals(8000L, RetryPolicy.delayMillis(10, null, 0.0, kotlin.time.Instant.fromEpochMilliseconds(0)))
         }
 
         @Test

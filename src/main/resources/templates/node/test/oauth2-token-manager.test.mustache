@@ -1324,7 +1324,20 @@ describe('OAuth2DeviceAuthorizationAuthenticator', () => {
   type Answer = { status: number; body: string };
   type Sent = { url: string; body: string };
 
-  const sequenceClient = (answers: Answer[], sent: Sent[]): ApiClient => ({
+  /* A fake clock that records every wait, in seconds, and never waits. */
+  class PollClock extends FakeClock {
+    readonly slept: number[] = [];
+
+    override sleep(ms: number): Promise<void> {
+      this.slept.push(ms / 1000);
+      return super.sleep(ms);
+    }
+  }
+
+  const clocks = new WeakMap<OAuth2DeviceAuthorizationAuthenticator, PollClock>();
+
+  const sequenceClient = (answers: Answer[], sent: Sent[], clock: PollClock): ApiClient => ({
+    clock,
     sendRequest: async (_method: string, url: string, _headers: Record<string, string>, body: string | Buffer | null) => {
       sent.push({ url, body: String(body) });
       const answer = answers.shift();
@@ -1343,21 +1356,14 @@ describe('OAuth2DeviceAuthorizationAuthenticator', () => {
       'https://auth.example.com/token',
       scopes
     );
-    auth.setApiClient(sequenceClient(answers, sent));
+    const clock = new PollClock();
+    clocks.set(auth, clock);
+    auth.setApiClient(sequenceClient(answers, sent, clock));
     return auth;
   };
 
-  const fakeTime = (auth: OAuth2DeviceAuthorizationAuthenticator): number[] => {
-    const slept: number[] = [];
-    let clock = 0;
-    const seams = auth as unknown as { sleep: (ms: number) => Promise<void>; now: () => number };
-    seams.sleep = async (ms: number) => {
-      slept.push(ms / 1000);
-      clock += ms;
-    };
-    seams.now = () => clock;
-    return slept;
-  };
+  /* The waits, in seconds, that the authenticator made on its injected clock. */
+  const fakeTime = (auth: OAuth2DeviceAuthorizationAuthenticator): number[] => clocks.get(auth)!.slept;
 
   const pending: Answer = { status: 400, body: '{"error":"authorization_pending"}' };
   const granted: Answer = { status: 200, body: '{"access_token":"device-token","token_type":"Bearer","expires_in":3600}' };
@@ -1470,11 +1476,12 @@ describe('OAuth2DeviceAuthorizationAuthenticator', () => {
   test('bhv authoauthtwodevice 706 the generated device scheme wrapper passes the spec URLs and scopes in declared order', async () => {
     const sent: Sent[] = [];
     const auth = new {{className}}('https://api.example.com', 'device-client');
+    const clock = new PollClock();
+    clocks.set(auth, clock);
     auth.setApiClient(sequenceClient([
       { status: 200, body: '{"device_code":"dev-code","user_code":"USER-CODE","verification_uri":"https://auth.example.com/activate","expires_in":600}' },
       granted
-    ], sent));
-    fakeTime(auth);
+    ], sent, clock));
 
     await auth.pollForToken(await auth.requestDeviceAuthorization());
 

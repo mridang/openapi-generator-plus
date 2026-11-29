@@ -10,6 +10,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       Agent.start_link(fn -> %{elapsed_ms: 0, pauses: []} end, name: __MODULE__)
     end
 
+    def reset, do: Agent.update(__MODULE__, fn _ -> %{elapsed_ms: 0, pauses: []} end)
+
     def advance(milliseconds) do
       Agent.update(__MODULE__, &%{&1 | elapsed_ms: &1.elapsed_ms + milliseconds})
     end
@@ -2165,7 +2167,11 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     # A device authenticator on `fake_client`, which polls on the fake clock: its pauses are
     # recorded and move the clock forward instead of sleeping.
     defp device_authenticator(fake_client, scopes \\ ["read", "write"]) do
-      start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+      if Process.whereis(FakeClock) do
+        FakeClock.reset()
+      else
+        start_supervised!(%{id: FakeClock, start: {FakeClock, :start, []}})
+      end
 
       auth =
         OAuth2DeviceAuthorizationAuthenticator.new(

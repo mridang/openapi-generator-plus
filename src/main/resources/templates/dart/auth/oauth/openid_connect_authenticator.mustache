@@ -97,7 +97,9 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   @override
   void setApiClient(ApiClient client) {
     _apiClient = client;
-    _clock = client is ClockedApiClient ? client.clock : const SystemClock();
+    _clock = client is ClockedApiClient
+        ? (client as ClockedApiClient).clock
+        : const SystemClock();
   }
 
   /// Builds the authorization URL using the discovered authorization endpoint.

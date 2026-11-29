@@ -17,10 +17,12 @@ import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { FakeClock } from "./fake-clock.js";
 
-const testClock = new FakeClock();
+/* The clock of the current test, replaced before each test so that time moved
+ * by one test never leaks into the next. */
+let testClock = new FakeClock();
 
 class MockApiClient implements ApiClient {
-  readonly clock = testClock;
+  readonly clock: FakeClock = testClock;
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
@@ -52,7 +54,8 @@ describe("OpenIdConnectAuthenticator", () => {
   let authenticator: OpenIdConnectAuthenticator;
   let mockClient: MockApiClient;
 
-  beforeEach(() => {
+  /* A fresh authenticator on a fresh mock client, both on the current test clock. */
+  const freshAuthenticator = (): void => {
     authenticator = new OpenIdConnectAuthenticator(
       "https://api.example.com",
       "https://auth.example.com/.well-known/openid-configuration",
@@ -63,6 +66,11 @@ describe("OpenIdConnectAuthenticator", () => {
     );
     mockClient = new MockApiClient();
     authenticator.setApiClient(mockClient);
+  };
+
+  beforeEach(() => {
+    testClock = new FakeClock();
+    freshAuthenticator();
   });
 
   test("bhv auth 001 a synchronous header call on a credential that needs an async step raises an error", () => {
@@ -741,6 +749,7 @@ describe("OpenIdConnectAuthenticator", () => {
         [undefined, 86399, 1],
         [undefined, 86401, 2],
       ] as const) {
+        freshAuthenticator();
         await urlsAfter(seconds, cacheControl);
 
         expect(mockClient.callCount).toBe(fetches);

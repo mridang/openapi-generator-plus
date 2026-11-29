@@ -494,8 +494,9 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 
     await authenticator.exchangeCode("first-code");
     testClock.advance(120_000);
-    let error: unknown;
-    error = await authenticator.getAuthHeadersAsync().catch((e: unknown) => e);
+    const error = await authenticator
+      .getAuthHeadersAsync()
+      .catch((e: unknown) => e);
 
     expect((error as Error).constructor).toBe(OAuth2ServerError);
     expect((error as OAuth2ServerError).code).toBe("invalid_grant");
