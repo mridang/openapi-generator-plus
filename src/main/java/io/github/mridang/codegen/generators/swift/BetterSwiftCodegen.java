@@ -963,6 +963,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("authenticator.mustache", Path.of(srcDir, "Auth").toString(), "Authenticator.swift"),
             new SupportingFileSpec("any_codable.mustache", srcDir, "AnyCodable.swift"),
             new SupportingFileSpec("exact_decimal.mustache", srcDir, "ExactDecimal.swift"),
+            new SupportingFileSpec("clock.mustache", srcDir, "SDKClock.swift"),
             new SupportingFileSpec("package_swift.mustache", "", "Package.swift"),
             new SupportingFileSpec("makefile.mustache", "", "Makefile"),
             new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
