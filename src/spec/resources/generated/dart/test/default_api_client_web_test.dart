@@ -15,14 +15,14 @@ import 'dart:convert';
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 
-/* The mock server the other specs use, handed in at compile time with
- * `dart test -p chrome --define=CHASM_HTTP_URL=<url>`. */
+/* The mock server the other specs use. The browser spec substitutes its URL
+ * for this expression in a copy of the file before it runs the suite. */
 const String mockUrl = String.fromEnvironment('CHASM_HTTP_URL');
 
 void main() {
   group('DefaultApiClient on the web', () {
     test(
-      'bhv langdart 800 the web client sends a configured default header to the mock server',
+      'the web client sends a configured default header to the mock server',
       () async {
         final transport = TransportOptionsBuilder()
             .defaultHeader('X-Custom', 'custom-value')

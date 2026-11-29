@@ -2229,7 +2229,6 @@ langdart089 | The README Usage fence and the quickstart hold the same statements
 langdart090 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
 langdart091 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
 langdart092 | The SDK Makefile has an examples target that builds every file under examples
-langdart800 | The web client sends a configured default header to the mock server when run in a browser
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.

@@ -24,8 +24,10 @@ public class DartBrowserSpec extends AbstractIntegrationSpec implements DartSpec
   @Override
   protected String[] getBuildCommands() {
     return new String[] {
-      "CHROME_EXECUTABLE=$(command -v chromium) dart test -p chrome"
-          + " --define=CHASM_HTTP_URL=$CHASM_HTTP_URL test/default_api_client_web_test.dart"
+      "sed \"s|String.fromEnvironment('CHASM_HTTP_URL')|'$CHASM_HTTP_URL'|\""
+          + " test/default_api_client_web_test.dart > test/web_run_test.dart"
+          + " && CHROME_EXECUTABLE=$(command -v chromium) dart test -p chrome test/web_run_test.dart;"
+          + " status=$?; rm -f test/web_run_test.dart; exit $status"
     };
   }
 
