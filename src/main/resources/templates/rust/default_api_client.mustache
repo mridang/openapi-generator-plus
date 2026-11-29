@@ -718,6 +718,9 @@ impl ApiClient for DefaultApiClient {
         let idle_override = options.idle_timeout;
 
         let tokens = [options.cancellation_token.clone(), self.transport_options.cancellation_token().cloned()];
+        /* The body is part of the call: the same tokens stay bound to it until it
+         * ends, so cancelling one while the body is open aborts the next read (D202). */
+        let body_tokens: Vec<tokio_util::sync::CancellationToken> = tokens.iter().flatten().cloned().collect();
         Box::pin(async move {
             cancellable(tokens, async move {
                 let (response, _deadline) = self
@@ -734,7 +737,7 @@ impl ApiClient for DefaultApiClient {
                         .map(Duration::from_millis),
                 };
                 let mut resp_headers = resp_headers;
-                let body = wire_body(response, idle, self.closed.clone(), self.streams.clone());
+                let body = wire_body(response, idle, self.closed.clone(), self.streams.clone(), body_tokens);
                 /* A body the server compressed is decoded as it arrives, and the two
                  * headers that described the compressed body are dropped as the
                  * buffered path does. */
@@ -933,10 +936,12 @@ fn wire_body(
     idle: Option<Duration>,
     closed: Arc<AtomicBool>,
     signal: Arc<tokio::sync::Notify>,
+    tokens: Vec<tokio_util::sync::CancellationToken>,
 ) -> BodyStream {
     Box::pin(futures_util::stream::unfold(Some(response), move |state| {
         let closed = closed.clone();
         let signal = signal.clone();
+        let tokens = tokens.clone();
         async move {
             let mut response = state?;
             /* Created before the flag is read, so a close in between still wakes it. */
@@ -944,6 +949,18 @@ fn wire_body(
             if closed.load(Ordering::SeqCst) {
                 return Some((Err(stream_closed_error()), None));
             }
+            if tokens.iter().any(tokio_util::sync::CancellationToken::is_cancelled) {
+                return Some((Err(Box::new(CancelledError::new()) as Box<dyn std::error::Error + Send + Sync>), None));
+            }
+            /* A token cancelled while the read waits ends it with the cancellation;
+             * dropping the response then aborts the connection. */
+            let call_cancelled = async {
+                if tokens.is_empty() {
+                    std::future::pending::<()>().await;
+                } else {
+                    futures_util::future::select_all(tokens.iter().map(|token| Box::pin(token.cancelled()))).await;
+                }
+            };
             let read = async {
                 match idle {
                     Some(gap) => match tokio::time::timeout(gap, response.chunk()).await {
@@ -955,6 +972,7 @@ fn wire_body(
             };
             let step: Result<Option<bytes::Bytes>, Box<dyn std::error::Error + Send + Sync>> = tokio::select! {
                 _ = cancelled => Err(stream_closed_error()),
+                _ = call_cancelled => Err(Box::new(CancelledError::new()) as Box<dyn std::error::Error + Send + Sync>),
                 chunk = read => chunk,
             };
             match step {

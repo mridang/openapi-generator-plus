@@ -426,7 +426,9 @@
     def read: (Integer) -> String?
     def close: () -> void
     def cancel: () -> void
+    def bind_cancellation: (CancellationToken) -> void
     private
+    def cancel_call: () -> void
     def request_path_of: (String) -> String
     def check_readable: () -> void
     def take: (Integer) -> String

@@ -6282,6 +6282,37 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact]
+    public async Task BhvStreaming800CancellingTheClientLevelTokenWhileAStreamedBodyIsOpenAbortsTheNextRead()
+    {
+        using RawServer stalled = RawServer.Serve(
+            async (self, socket, _, _) =>
+            {
+                await RawServer.HeadAsync(socket, 200, "Transfer-Encoding: chunked");
+                await RawServer.ChunkAsync(socket, "ab");
+                _ = await self.AwaitReleaseAsync();
+            }
+        );
+        using CancellationTokenSource clientSource = new();
+        using DefaultApiClient client = new(
+            TransportOptions.Builder().MaxRetries(0).CancellationToken(clientSource.Token).Build());
+
+        using ApiStreamResponse response = await OpenStreamAsync(client, stalled, "/items/blob");
+        Assert.Equal("ab", Text(await ReadExactAsync(response.Body, 2)));
+        OperationCanceledException failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            Task<int> reading = response.Body.ReadAsync(new byte[1]).AsTask();
+            await Task.Delay(300);
+            await clientSource.CancelAsync();
+            _ = await reading.WaitAsync(TimeSpan.FromSeconds(5));
+        });
+        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(failure), "cancellation must not be rewrapped as an SDK error");
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            _ = await response.Body.ReadAsync(new byte[1]);
+        });
+    }
+
+    [Fact]
     public async Task BhvStreaming022TheStringFormOfAStreamHidesCredentialsTheQueryAndTheData()
     {
         using RawServer server = RawServer.Serve(

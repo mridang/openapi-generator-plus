@@ -3555,6 +3555,29 @@ class TestByteStreamTransport:
         stream.close()
         assert time.monotonic() - started < 2, 'close aborted the connection instead of waiting for the endless body'
 
+    async def test_bhv_streaming_800_cancelling_the_client_level_cancellation_token_while_a_streamed_body_is_open_aborts_the_next_read_with_the_cancellation_error_never_a_timeout(
+        self, raw_server: Any
+    ) -> None:
+        from {{packageName}}.cancellation_token import CancellationToken
+
+        def script(connection: Any) -> None:
+            connection.head(200, 'Transfer-Encoding: chunked')
+            connection.chunk('ab')
+            connection.hold()
+
+        server = raw_server(script)
+        token = CancellationToken()
+        client = DefaultApiClient(TransportOptions.builder().cancellation_token(token).build())
+        stream = await _open_stream(server, '/items/blob', client)
+        assert await _read_exactly(stream, 2) == b'ab'
+        token.cancel()
+        started = time.monotonic()
+        with pytest.raises(RuntimeError) as raised:
+            await stream.read()
+        assert type(raised.value) is RuntimeError
+        assert str(raised.value) == 'The call was cancelled'
+        assert time.monotonic() - started < 2, 'the read ended by the cancellation and not by the idle timeout'
+
     async def test_bhv_streaming_032_a_reset_or_truncation_after_the_headers_raises_a_stream_error_that_is_a_network_error(
         self, raw_server: Any
     ) -> None:

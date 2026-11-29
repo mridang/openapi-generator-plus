@@ -116,7 +116,9 @@ The call then raises `kotlinx.coroutines.CancellationException`, never a
 `TransportOptions` timeout elapses. A `Job` set with
 `TransportOptions.builder().cancellationToken(job)` cancels every call of the
 client: `job.cancel()` aborts the calls in flight and refuses the later ones
-with a `CancellationException` ("The call was cancelled").
+with a `CancellationException` ("The call was cancelled"). It covers a streamed
+body for its whole life: cancelling it while the body is open aborts the
+connection, and the next read raises the same error.
 
 {{#hasExampleOperation}}
 ```kotlin file

@@ -93,7 +93,7 @@ Where: `BetterCSharpCodegen.getUniqueItemsSetType`, `readme.mustache`.
 Test: `ValueSerializerTest.mustache` (a set expands like an array, D82).
 
 ### Cancellation by CancellationToken (S7, 2026-11-16)
-Rule: every operation takes a trailing `CancellationToken cancellationToken = default`, and the builder accepts a token that is linked with it. Cancellation raises `OperationCanceledException`, never `NetworkTimeoutException`; the SDK never rewraps it.
+Rule: every operation takes a trailing `CancellationToken cancellationToken = default`, and the builder accepts a token that is linked with it. Cancellation raises `OperationCanceledException`, never `NetworkTimeoutException`; the SDK never rewraps it. The builder token covers a streamed body for its whole life (D202): `HttpBodyStream` links it, so cancelling it aborts an open body and the next read raises `OperationCanceledException` (streaming800).
 Why: the Azure SDK guideline, and the native handle callers already pass; a shared RequestOptions wrapper was rejected as less natural in every language.
 Where: `api/api.mustache`, `base_api.mustache`, `default_api_client.mustache`, `client.mustache`.
 Test: `DefaultApiClientUnitTest.mustache`, `PetApiTest.mustache`.

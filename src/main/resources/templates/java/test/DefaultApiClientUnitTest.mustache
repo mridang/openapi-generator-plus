@@ -5366,6 +5366,44 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  void bhvStreaming800CancellingTheClientLevelTokenWhileAStreamedBodyIsOpenAbortsTheNextRead()
+      throws Exception {
+    try (RawServer stalled =
+        RawServer.serve(
+            (self, socket, hit, head) -> {
+              rawHead(socket, 200, "Transfer-Encoding: chunked");
+              rawChunk(socket, "ab");
+              self.awaitRelease();
+            })) {
+      CancellationToken token = new CancellationToken();
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().cancellationToken(token).build());
+      ApiStreamResponse response =
+          client.sendStreaming("GET", stalled.url("/items/blob"), Map.of(), null, null, null, null);
+      assertEquals("ab", text(response.body().readNBytes(2)));
+      java.util.concurrent.atomic.AtomicReference<Throwable> inBody =
+          new java.util.concurrent.atomic.AtomicReference<>();
+      Thread reading =
+          Thread.ofPlatform()
+              .start(
+                  () -> {
+                    try {
+                      response.body().readNBytes(100);
+                    } catch (Throwable failure) {
+                      inBody.set(failure);
+                    }
+                  });
+      Thread.sleep(300);
+      token.cancel();
+      reading.join(5_000);
+      assertFalse(reading.isAlive(), "the cancelled read must return promptly");
+      assertEquals(java.util.concurrent.CancellationException.class, inBody.get().getClass(), String.valueOf(inBody.get()));
+      assertEquals("The call was cancelled", inBody.get().getMessage());
+      assertFalse(inBody.get() instanceof {{invokerPackage}}.errors.NetworkTimeoutException);
+    }
+  }
+
+  @Test
   void bhvStreaming022TheStringFormOfAStreamHidesCredentialsTheQueryAndTheData() throws Exception {
     try (RawServer server =
         RawServer.serve(

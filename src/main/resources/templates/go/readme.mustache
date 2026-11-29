@@ -109,7 +109,9 @@ Cancelling it aborts the request, and the error satisfies
 `NetworkTimeoutError` raised when the transport timeout elapses.
 `NewTransportOptionsBuilder().Context(ctx)` sets a client-level context, merged
 with the call context: cancelling it cancels every call of the client in flight
-and refuses the later ones. `Close()` cancels
+and refuses the later ones. It covers a streamed body for its whole life:
+cancelling it while the body is open aborts the connection, and the next read
+returns the same error. `Close()` cancels
 only the streams that are still open: it is graceful otherwise, so a request in
 flight finishes.
 

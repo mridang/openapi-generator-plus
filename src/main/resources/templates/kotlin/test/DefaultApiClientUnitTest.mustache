@@ -5186,6 +5186,34 @@ class DefaultApiClientUnitTest {
     }
 
     @Test
+    @DisplayName("bhvStreaming800 cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout")
+    fun bhvStreaming800CancellingTheClientLevelTokenWhileAStreamedBodyIsOpenAbortsTheNextRead() {
+        RawServer.serve { self, socket, _, _ ->
+            rawHead(socket, 200, "Transfer-Encoding: chunked")
+            rawChunk(socket, "ab")
+            self.awaitRelease()
+        }.use { stalled ->
+            val token = kotlinx.coroutines.Job()
+            val client = streamingClient(TransportOptions.builder().cancellationToken(token).build())
+            val failure =
+                runBlocking {
+                    val response = client.sendStreaming("GET", stalled.url("/items/blob"), emptyMap(), null)
+                    assertEquals("ab", text(readExactly(response.body, 2)))
+                    val inBody =
+                        async(kotlinx.coroutines.Dispatchers.Default) {
+                            runCatching { readExactly(response.body, 100) }
+                        }
+                    kotlinx.coroutines.delay(300)
+                    token.cancel()
+                    kotlinx.coroutines.withTimeout(5_000L) { inBody.await() }.exceptionOrNull()
+                }
+            assertEquals(kotlinx.coroutines.CancellationException::class.java, failure?.javaClass, "got $failure")
+            assertEquals("The call was cancelled", failure?.message)
+            assertFalse(failure is NetworkTimeoutException)
+        }
+    }
+
+    @Test
     @DisplayName("bhvStreaming022 the string form of a stream hides credentials, the query and the data")
     fun bhvStreaming022TheStringFormOfAStreamHidesCredentialsTheQueryAndTheData() {
         RawServer.serve { _, socket, _, _ ->

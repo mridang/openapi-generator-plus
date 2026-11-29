@@ -33,7 +33,7 @@ The java generator (`java-plus`) emits a Maven project for Java 21 or newer (the
 | Topic | What java does | Why |
 |---|---|---|
 | Error suffix and caller mistakes | `*Exception`; caller mistakes raise `IllegalArgumentException` or `IllegalStateException` | the JDK's own exception classes |
-| Cancellation | a thread interrupt surfaces as `java.util.concurrent.CancellationException`, never the timeout error (S7) | the platform primitive per call; `TransportOptions.builder().cancellationToken(CancellationToken)` is the client-level cancellation (D202), which interrupts the calling thread |
+| Cancellation | a thread interrupt surfaces as `java.util.concurrent.CancellationException`, never the timeout error (S7) | the platform primitive per call; `TransportOptions.builder().cancellationToken(CancellationToken)` is the client-level cancellation (D202), which interrupts the calling thread up to the headers; an open stream body follows the token (`StreamBody.followToken`), so cancelling it aborts the connection and the next read raises `CancellationException("The call was cancelled")` |
 | Lifecycle | `AutoCloseable.close()`, graceful and idempotent | try-with-resources |
 | Client credentials per scheme | `Client.builder(host)` with one setter per scheme, `.transportOptions(...)`, `.build()` | java has no named or optional constructor arguments; a builder is how it spells one optional argument per scheme |
 | Optional arguments | `@Nullable` parameters plus overloads; the caller passes `null` | java has no default arguments |
