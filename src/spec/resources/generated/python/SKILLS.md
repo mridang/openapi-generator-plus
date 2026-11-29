@@ -197,7 +197,7 @@ The authenticator written for each security scheme takes every credential as an 
 
 ## Per-call options
 
-Every operation takes an optional trailing `options` argument, an Options object that carries three settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name) and `max_retries` (at least 0; `0` turns retrying off). `None` keeps the client's setting. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
+Every operation takes an optional trailing `options` argument, an Options object that carries four settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
 
 ## Servers
 

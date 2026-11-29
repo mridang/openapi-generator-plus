@@ -243,6 +243,70 @@ func TestBhvOperations044_PetApi_FindPetsByStatusSendsTheFilterAsDeepObject(t *t
 	}
 }
 
+// newPetApiRecordingQueries answers every request with an empty list and keeps
+// the query of each one, as sent.
+func newPetApiRecordingQueries(t *testing.T) (*{{packageName}}.PetApi, *[]string) {
+	t.Helper()
+	var queries []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		queries = append(queries, r.URL.RawQuery)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[]`))
+	}))
+	t.Cleanup(server.Close)
+	return newPetApiForMock(t, server), &queries
+}
+
+// A raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written.
+func TestBhvMisc083_PetApi_ARawQueryIsAppendedAfterTheEncodedQueryParametersAsWritten(t *testing.T) {
+	t.Parallel()
+	api, queries := newPetApiRecordingQueries(t)
+	status := options.FindPetsByStatusStatusSold
+
+	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status}, {{packageName}}.WithRawQuery("a=1&a=2&b=%20x%2B&c=%7E")); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(*queries) != 1 || (*queries)[0] != "status=sold&a=1&a=2&b=%20x%2B&c=%7E" {
+		t.Errorf("expected the query status=sold&a=1&a=2&b=%%20x%%2B&c=%%7E, got %q", *queries)
+	}
+}
+
+// A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message.
+func TestBhvOptions800_PetApi_ARawQueryWithACharacterNotAllowedInAQueryIsRefused(t *testing.T) {
+	t.Parallel()
+	for _, rawQuery := range []string{"a b", "a#b", "%zz", "café"} {
+		api, queries := newPetApiRecordingQueries(t)
+
+		_, err := api.FindPetsByStatus(context.Background(), nil, {{packageName}}.WithRawQuery(rawQuery))
+		if !errors.Is(err, {{packageName}}.ErrInvalidRawQuery) {
+			t.Fatalf("expected ErrInvalidRawQuery for %q, got %v", rawQuery, err)
+		}
+		if err.Error() != "invalid raw query: must hold only URL query characters and complete percent-encodings" {
+			t.Errorf("unexpected message for %q: %q", rawQuery, err.Error())
+		}
+		if len(*queries) != 0 {
+			t.Errorf("expected no request for %q, got %d", rawQuery, len(*queries))
+		}
+	}
+}
+
+// A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing.
+func TestBhvOptions801_PetApi_ARawQueryStartsAnEmptyQueryAndAnEmptyRawQueryAddsNothing(t *testing.T) {
+	t.Parallel()
+	api, queries := newPetApiRecordingQueries(t)
+	status := options.FindPetsByStatusStatusSold
+
+	if _, err := api.FindPetsByStatus(context.Background(), nil, {{packageName}}.WithRawQuery("a=1")); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status}, {{packageName}}.WithRawQuery("")); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(*queries) != 2 || (*queries)[0] != "a=1" || (*queries)[1] != "status=sold" {
+		t.Errorf("expected the queries a=1 and status=sold, got %q", *queries)
+	}
+}
+
 func TestBhvOperations039_PetApi_FindPetsByStatus(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)

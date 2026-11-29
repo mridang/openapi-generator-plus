@@ -2001,18 +2001,18 @@ class PetApiTest {
             // There is no per-call scheme override, so no Options object exposes
             // an auth field. An unsecured operation with path params only
             // (getPetById) still takes an Options object, which holds just the
-            // per-call timeout, headers and maxRetries (F827).
+            // per-call timeout, headers, maxRetries and rawQuery (F827, D208).
             val opts = FindPetsByStatusOptions(status = "available")
             assertNotNull(opts)
             val callSettingsOnly = {{apiPackage}}.options.GetPetByIdOptions(timeout = 1000L, maxRetries = 0)
             assertEquals(1000L, callSettingsOnly.timeout)
             assertEquals(
-                listOf("headers", "maxRetries", "timeout"),
+                listOf("headers", "maxRetries", "rawQuery", "timeout"),
                 {{apiPackage}}.options.GetPetByIdOptions::class.java.declaredFields.map { it.name }.sorted(),
             )
             // AddPetOptions (secured op) carries no auth field either.
             assertEquals(
-                listOf("headers", "maxRetries", "timeout"),
+                listOf("headers", "maxRetries", "rawQuery", "timeout"),
                 AddPetOptions::class.java.declaredFields.map { it.name }.sorted(),
             )
         }
@@ -2406,6 +2406,48 @@ class PetApiTest {
 
             assertEquals("ann", query!!["filter[owner]"])
             assertFalse(query!!.contains("filter"), "query was: $query")
+        }
+
+        @Test
+        @DisplayName("bhvMisc083 a raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written")
+        fun bhvMisc083ARawQueryIsAppendedAfterTheEncodedQueryParametersExactlyAsWritten() {
+            var query: String? = null
+            val api = capturingPetApi("[]") { request, _ -> query = request.url.encodedQuery }
+
+            runBlocking {
+                api.findPetsByStatus(FindPetsByStatusOptions(status = "sold", rawQuery = "a=1&a=2&b=%20x%2B&c=%7E"))
+            }
+
+            assertEquals("status=sold&a=1&a=2&b=%20x%2B&c=%7E", query)
+        }
+
+        @Test
+        @DisplayName("bhvOptions800 a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message")
+        fun bhvOptions800ARawQueryWithACharacterNotAllowedInAUrlQueryIsRefusedBeforeAnyRequest() {
+            var requests = 0
+            val api = capturingPetApi("[]") { _, _ -> requests++ }
+
+            for (invalid in listOf("a b", "a#b", "%zz", "caf\u00e9")) {
+                val ex =
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
+                        runBlocking { api.findPetsByStatus(FindPetsByStatusOptions(rawQuery = invalid)) }
+                    }
+                assertEquals("Invalid raw query: must hold only URL query characters and complete percent-encodings", ex.message)
+            }
+            assertEquals(0, requests)
+        }
+
+        @Test
+        @DisplayName("bhvOptions801 a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing")
+        fun bhvOptions801ARawQueryStartsTheQueryAndAnEmptyRawQueryAddsNothing() {
+            var query: String? = null
+            val api = capturingPetApi("[]") { request, _ -> query = request.url.encodedQuery }
+
+            runBlocking { api.findPetsByStatus(FindPetsByStatusOptions(rawQuery = "a=1")) }
+            assertEquals("a=1", query)
+
+            runBlocking { api.findPetsByStatus(FindPetsByStatusOptions(status = "sold", rawQuery = "")) }
+            assertEquals("status=sold", query)
         }
 
         @Test

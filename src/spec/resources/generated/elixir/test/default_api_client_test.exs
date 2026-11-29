@@ -765,12 +765,68 @@ defmodule PetstoreClient.DefaultApiClientTest do
     assert json["body"] == ""
   end
 
-  test "bhv misc 173 a streamed body is replayed across an https to http redirect only when it is empty" do
-    https = "https://example.com/x"
-    http = "http://example.com/x"
+  # The URLs of the requests the redirect adapter received, oldest first.
+  defp received_hops(acc \\ []) do
+    receive do
+      {:hop, url} -> received_hops(acc ++ [url])
+    after
+      0 -> acc
+    end
+  end
 
-    assert PetstoreClient.DefaultApiClient.refuse_body_replay?(307, https, http, "payload")
-    refute PetstoreClient.DefaultApiClient.refuse_body_replay?(307, https, http, "")
+  test "bhv misc 173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused" do
+    test_pid = self()
+
+    adapter = fn request ->
+      send(test_pid, {:hop, URI.to_string(request.url)})
+
+      response =
+        if request.url.scheme == "https",
+          do:
+            Req.Response.new(
+              status: 307,
+              headers: [{"location", "http://api.example.invalid/plain"}],
+              body: ""
+            ),
+          else: Req.Response.new(status: 200, body: "")
+
+      {request, response}
+    end
+
+    transport =
+      PetstoreClient.TransportOptions.new(follow_redirects: true, req_options: [adapter: adapter])
+
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    response =
+      PetstoreClient.DefaultApiClient.send_request(
+        client,
+        :post,
+        "https://api.example.invalid/start",
+        %{},
+        ""
+      )
+
+    assert response.status_code == 200
+    assert length(received_hops()) == 2
+
+    error =
+      assert_raise PetstoreClient.Errors.ApiError, fn ->
+        PetstoreClient.DefaultApiClient.send_request(
+          client,
+          :post,
+          "https://api.example.invalid/start",
+          %{},
+          "payload"
+        )
+      end
+
+    assert String.starts_with?(
+             error.message,
+             "Refusing to replay request body across HTTPS->HTTP redirect"
+           )
+
+    assert length(received_hops()) == 1
   end
 
   test "bhv misc 226 with redirect following enabled a 302 is followed to its target and the final 200 is returned" do

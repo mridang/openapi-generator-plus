@@ -348,9 +348,10 @@ Percent-encode a value that needs it first; the SDK does not encode cookie value
 Every operation takes an options object, also an operation with no parameters and no
 security. Besides the operation's own parameters it carries `timeout` (milliseconds,
 one end-to-end budget for this call), `headers` (sent with this call only; a header
-of the same name set anywhere else is replaced) and `maxRetries` (`0` turns the
-retries of this call off). Each replaces the client-wide setting for that call
-and leaves it as it was for every other.
+of the same name set anywhere else is replaced), `maxRetries` (`0` turns the
+retries of this call off) and `rawQuery`. Each replaces the client-wide setting
+for that call and leaves it as it was for every other.
+`rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```kotlin file
 import com.example.petstore.Client

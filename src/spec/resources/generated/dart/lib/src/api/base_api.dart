@@ -164,6 +164,9 @@ class BaseApi {
   ///     operation header of the same name in any case
   ///   - [maxRetries]: retries for this call only, replacing the transport's;
   ///     0 disables them and a negative value is refused
+  ///   - [rawQuery]: query text appended after the encoded query parameters
+  ///     exactly as written; a character that is not a URL query character or
+  ///     an incomplete percent-encoding is refused
   ///   - [errorSchemas]: the error factories of the operation by declared
   ///     status (`404`, `4XX`, `default`), or null when it declares none
   ///   - [operationId]: the operation id as written in the spec, handed to the
@@ -184,6 +187,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    String? rawQuery,
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
@@ -205,6 +209,7 @@ class BaseApi {
         timeout: timeout,
         callHeaders: callHeaders,
         maxRetries: maxRetries,
+        rawQuery: rawQuery,
         errorSchemas: errorSchemas,
       ),
       (response) => (response.statusCode, response.headers),
@@ -226,6 +231,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    String? rawQuery,
     Map<String, ErrorFactory>? errorSchemas,
     bool stream = false,
     int? idleTimeout,
@@ -243,6 +249,12 @@ class BaseApi {
     if (maxRetries != null && maxRetries < 0) {
       throw ArgumentError(
         'Invalid maxRetries: must be zero or a positive number (got $maxRetries)',
+      );
+    }
+    if (rawQuery != null && !_rawQueryPattern.hasMatch(rawQuery)) {
+      /* The value is never echoed: it can hold a secret. */
+      throw ArgumentError(
+        'Invalid raw query: must hold only URL query characters and complete percent-encodings',
       );
     }
     final targetUrl = _urlFor(config.baseUrl, path);
@@ -304,6 +316,7 @@ class BaseApi {
         requestUrl =
             '$requestUrl${requestUrl.contains('?') ? '&' : '?'}$queryString';
       }
+      requestUrl = _appendRawQuery(requestUrl, rawQuery);
 
       final isMultipart = multipartType != null && body is Map<String, Object?>;
       final headers = _headerSelector.selectHeaders(
@@ -650,6 +663,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    String? rawQuery,
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
@@ -671,6 +685,7 @@ class BaseApi {
         timeout: timeout,
         callHeaders: callHeaders,
         maxRetries: maxRetries,
+        rawQuery: rawQuery,
         errorSchemas: errorSchemas,
         stream: true,
         idleTimeout: idleTimeout,
@@ -710,6 +725,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    String? rawQuery,
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
@@ -731,6 +747,7 @@ class BaseApi {
       timeout: timeout,
       callHeaders: callHeaders,
       maxRetries: maxRetries,
+      rawQuery: rawQuery,
       errorSchemas: errorSchemas,
       operationId: operationId,
       urlTemplate: urlTemplate,
@@ -770,6 +787,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    String? rawQuery,
     Map<String, ErrorFactory>? errorSchemas,
     String operationId = '',
     String urlTemplate = '',
@@ -810,6 +828,7 @@ class BaseApi {
         timeout: timeout,
         callHeaders: callHeaders,
         maxRetries: maxRetries,
+        rawQuery: rawQuery,
         errorSchemas: errorSchemas,
         operationId: operationId,
         urlTemplate: urlTemplate,
@@ -840,6 +859,22 @@ class BaseApi {
         ? baseUrl.replaceAll(RegExp(r'/+$'), '')
         : baseUrl;
     return base + path;
+  }
+
+  /// RFC 3986 query characters, and `%` only as the start of a complete
+  /// percent-encoding.
+  static final RegExp _rawQueryPattern = RegExp(
+    r"^(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*$",
+  );
+
+  /// [url] with [rawQuery] appended exactly as written: after `&` when the
+  /// URL already has a non-empty query, after `?` when it has none, and not at
+  /// all when [rawQuery] is null or empty.
+  static String _appendRawQuery(String url, String? rawQuery) {
+    if (rawQuery == null || rawQuery.isEmpty) return url;
+    final mark = url.indexOf('?');
+    if (mark == -1) return '$url?$rawQuery';
+    return mark == url.length - 1 ? '$url$rawQuery' : '$url&$rawQuery';
   }
 
   /// The path the errors name: the base path prefix and the operation path,
@@ -961,6 +996,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    String? rawQuery,
     T Function(String body)? deserialize,
     T Function(String body, int statusCode)? deserializeByStatus,
     Map<String, ErrorFactory>? errorSchemas,
@@ -985,6 +1021,7 @@ class BaseApi {
         timeout: timeout,
         callHeaders: callHeaders,
         maxRetries: maxRetries,
+        rawQuery: rawQuery,
         deserialize: deserialize,
         deserializeByStatus: deserializeByStatus,
         errorSchemas: errorSchemas,
@@ -1009,6 +1046,7 @@ class BaseApi {
     int? timeout,
     Map<String, String>? callHeaders,
     int? maxRetries,
+    String? rawQuery,
     T Function(String body)? deserialize,
     T Function(String body, int statusCode)? deserializeByStatus,
     Map<String, ErrorFactory>? errorSchemas,
@@ -1028,6 +1066,7 @@ class BaseApi {
       timeout: timeout,
       callHeaders: callHeaders,
       maxRetries: maxRetries,
+      rawQuery: rawQuery,
       errorSchemas: errorSchemas,
     );
 

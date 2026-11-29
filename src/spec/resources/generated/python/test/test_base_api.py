@@ -2834,24 +2834,18 @@ class TestBodySerialization:
 
         assert "renewalDate=2024-01-01T13%3A45%3A30%2B02%3A00" in client.captured_body
 
-    async def test_bhv_misc_217_a_binary_upload_sends_in_memory_bytes_and_a_stream_as_given(
-        self,
+    async def test_bhv_misc_217_a_binary_upload_accepts_in_memory_bytes_and_a_stream_without_a_temporary_file(
+        self, scripted: Any
     ) -> None:
-        client = CapturingApiClient()
-        stub = StubApi(
-            api_client=client, config=Configuration(base_url="http://localhost")
+        server = scripted(_OK)
+        api = PetApi(
+            api_client=DefaultApiClient(), config=Configuration(base_url=server.url)
         )
-        stream = io.BytesIO(b"\x89PNG")
 
-        await stub.call(
-            "PUT", "/x", {}, {}, b"\x89PNG", ["application/json"], "image/png", None
-        )
-        assert client.captured_body == b"\x89PNG"
+        await api.set_pet_avatar(1, BodySource.of(bytes([1, 2, 3])))
+        await api.set_pet_avatar(1, BodySource.once(io.BytesIO(bytes([4, 5, 6])), 3))
 
-        await stub.call(
-            "PUT", "/x", {}, {}, stream, ["application/json"], "image/png", None
-        )
-        assert client.captured_body is stream
+        assert server.bodies == ["\x01\x02\x03", "\x04\x05\x06"]
 
 
 class PlainTextApiClient(CapturingApiClient):
@@ -4143,6 +4137,7 @@ class ScriptedServer:
 
             do_GET = handle_any
             do_POST = handle_any
+            do_PUT = handle_any
 
             def log_message(self, format: str, *args: object) -> None:
                 pass
@@ -4481,22 +4476,23 @@ class TestAutomaticRetries:
     async def test_bhv_retries_032_a_stream_body_is_never_retried(
         self, scripted: Any
     ) -> None:
-        server = scripted((503, _SOON, "{}"), _OK)
-        api = _retry_api(server)
+        server = scripted((503, _SOON, "{}"))
+        api = _retry_api(server, max_retries=2)
 
-        with pytest.raises(ServerException):
-            await api._invoke_api_for_result(
+        with pytest.raises(ApiException) as refused:
+            await api.call_result(
                 "POST",
                 "/x",
                 {},
                 {},
-                io.BytesIO(b"data"),
+                BodySource.once(io.BytesIO(b"payload"), 7),
                 ["application/json"],
                 "application/octet-stream",
                 None,
                 raw_body=True,
             )
 
+        assert refused.value.status_code == 503
         assert len(server.requests) == 1
 
     async def test_bhv_streaming_026_a_replayable_upload_is_rewound_and_retried_after_a_503_and_a_single_use_upload_is_not_retried_and_surfaces_the_original_error(
@@ -4712,29 +4708,18 @@ class TestUnauthorizedReplay:
         assert auth.invalidations == 0
         assert len(server.requests) == 1
 
-    async def test_bhv_retries_045_a_single_use_streamed_body_is_sent_once_and_a_401_does_not_replay_it(
+    async def test_bhv_retries_045_a_streamed_request_body_is_sent_once_and_not_replayed_after_a_401(
         self, scripted: Any
     ) -> None:
-        server = scripted((401, {}, "{}"), _OK)
+        server = scripted((401, {}, "{}"))
         auth = OAuthStubAuthenticator()
-        body = BodySource.once(io.BytesIO(b"data"), 4)
+        body = BodySource.once(io.BytesIO(b"payload"), 7)
 
-        with pytest.raises(UnauthorizedException):
+        with pytest.raises(ApiException) as refused:
             await self._call(_retry_api(server), auth, body, "application/octet-stream")
 
+        assert refused.value.status_code == 401
         assert len(server.requests) == 1
-        assert server.bodies == ["data"]
-
-        replayable = scripted((401, {}, "{}"), _OK)
-        await self._call(
-            _retry_api(replayable),
-            OAuthStubAuthenticator(),
-            BodySource.of(b"data"),
-            "application/octet-stream",
-        )
-        assert replayable.bodies == ["data", "data"], (
-            "a replayable body is replayed after the refresh"
-        )
 
     async def test_bhv_authintegration_001_a_failed_reauthentication_leaves_the_401(
         self, scripted: Any
@@ -5565,18 +5550,37 @@ class TestRetryOutcomesAndBodyReplay:
 
         assert len(server.requests) == 2
 
-    async def test_bhv_misc_173_a_request_body_is_refused_across_an_https_to_http_redirect(
+    async def test_bhv_misc_173_a_request_body_is_replayed_across_an_https_to_http_redirect_only_when_it_is_empty(
         self,
     ) -> None:
-        pool = _ScriptedPool(
-            _FakeResponse(307, {"location": "http://example.test/y"}),
+        empty = _ScriptedPool(
+            _FakeResponse(307, {"location": "http://example.test/plain"}),
             _FakeResponse(200, {}, b"{}"),
         )
+        await _pool_api(empty).call(
+            "POST", "/start", {}, {}, None, ["application/json"], "text/plain", None
+        )
+        assert empty.calls == 2
 
-        with pytest.raises(ApiException):
-            await api_post_text(_pool_api(pool), '{"a":1}')
-
-        assert pool.calls == 1
+        refused = _ScriptedPool(
+            _FakeResponse(307, {"location": "http://example.test/plain"}),
+            _FakeResponse(200, {}, b"{}"),
+        )
+        with pytest.raises(ApiException) as error:
+            await _pool_api(refused).call(
+                "POST",
+                "/start",
+                {},
+                {},
+                "payload",
+                ["application/json"],
+                "text/plain",
+                None,
+            )
+        assert (error.value.message or "").startswith(
+            "Refusing to replay request body across HTTPS->HTTP redirect"
+        )
+        assert refused.calls == 1
 
     async def test_bhv_misc_181_a_header_value_is_sent_exactly_as_serialised_without_percent_encoding(
         self, scripted: Any

@@ -418,7 +418,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -553,7 +554,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/photos",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -656,7 +658,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/treatment",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -782,7 +785,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/attachments",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -898,7 +902,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1009,7 +1014,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/documents/{documentId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1107,7 +1113,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/born-on/{bornOn}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1260,7 +1267,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/findByStatus",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1374,7 +1382,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/external",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1488,7 +1497,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/multi",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1580,7 +1590,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/avatar",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1682,7 +1693,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/avatar/thumbnail",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1806,7 +1818,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1976,7 +1989,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/byName/{name}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2113,7 +2127,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/byNote",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2215,7 +2230,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/passport",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2326,7 +2342,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/photos/{photoId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2534,7 +2551,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/summary/{asOf}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2801,7 +2819,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/tag/{tagName}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2915,7 +2934,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/staging",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3009,7 +3029,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/archive",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3118,7 +3139,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/catalog",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3244,7 +3266,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/events",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3381,7 +3404,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/feed",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: pageUrl == null ? options?.RawQuery : null
             )
             .ConfigureAwait(false);
     }
@@ -3503,7 +3527,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/matches",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3611,7 +3636,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/next",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: pageUrl == null ? options?.RawQuery : null
             )
             .ConfigureAwait(false);
     }
@@ -3734,7 +3760,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/notes",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3875,7 +3902,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/offsets",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4017,7 +4045,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/pages",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4159,7 +4188,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/after",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4300,7 +4330,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/avatar",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4384,7 +4415,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/avatar/thumbnail",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4562,7 +4594,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/preferences",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4669,7 +4702,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4789,7 +4823,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/certificate",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4955,7 +4990,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/documents",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }

@@ -51,7 +51,7 @@ The authenticator written for each security scheme takes every credential as an 
 
 ### Per-call options
 
-Every operation takes `options: Option<&...Options>`, including one with no parameters and no security. Besides the operation's own optional parameters it carries `timeout(Duration)`, `max_retries(u32)` and `header(name, value)` for that one call; they replace the client's timeout and retry budget and win over its default headers.
+Every operation takes `options: Option<&...Options>`, including one with no parameters and no security. Besides the operation's own optional parameters it carries `timeout(Duration)`, `max_retries(u32)`, `header(name, value)` and `raw_query(&str)` for that one call; they replace the client's timeout and retry budget and win over its default headers. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ### Errors with request context
 

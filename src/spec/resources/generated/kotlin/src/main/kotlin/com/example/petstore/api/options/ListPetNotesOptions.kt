@@ -22,10 +22,16 @@ class ListPetNotesOptions(
      * client's setting.
      */
     val maxRetries: Int? = null,
+    /**
+     * Query text appended after the encoded query parameters exactly as written, for a parameter
+     * the specification does not declare. It may hold only URL query characters and complete
+     * percent-encodings.
+     */
+    val rawQuery: String? = null,
 ) {
     /**
      * Returns a copy of these options with the given values: every parameter, the timeout, the retry
-     * count and the headers keep the value they have here unless a new one is passed. A paged list
+     * count, the headers and the raw query keep the value they have here unless a new one is passed. A paged list
      * uses it to send each page with its own cursor and leaves the caller's options untouched.
      */
     internal fun copy(
@@ -33,11 +39,13 @@ class ListPetNotesOptions(
         timeout: Long? = this.timeout,
         headers: Map<String, String>? = this.headers,
         maxRetries: Int? = this.maxRetries,
+        rawQuery: String? = this.rawQuery,
     ): ListPetNotesOptions =
         ListPetNotesOptions(
             pos = pos,
             timeout = timeout,
             headers = headers,
             maxRetries = maxRetries,
+            rawQuery = rawQuery,
         )
 }

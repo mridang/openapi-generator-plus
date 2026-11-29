@@ -326,6 +326,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, Account.fromJson) as Account,
     );
@@ -394,6 +395,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
     );
   }
 
@@ -428,6 +430,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,
     );
@@ -489,6 +492,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,
@@ -589,6 +593,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, Category.fromJson) as Category,
     );
@@ -645,6 +650,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, Defaults.fromJson) as Defaults,
     );
@@ -701,6 +707,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserialize(body, Department.fromJson) as Department,
@@ -760,6 +767,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserializeArrayFromJson(
@@ -824,6 +832,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserializeMapFromJson(body, (e) => readInt32(e)) as Map<String, int>,
@@ -881,6 +890,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserializeArrayFromJson(
@@ -994,6 +1004,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, Memo.fromJson) as Memo,
     );
@@ -1051,6 +1062,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       deserialize: (body) => readDecimalBody(body),
     );
   }
@@ -1153,6 +1165,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserialize(body, NativeValues.fromJson) as NativeValues,
@@ -1237,6 +1250,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, Order.fromJson) as Order,
     );
@@ -1319,6 +1333,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, Order.fromJson) as Order,
     );
@@ -1390,6 +1405,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, StockItem.fromJson) as StockItem,
     );
@@ -1446,6 +1462,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => Swatch.fromJson(deserializeRaw(body) as String),
     );
@@ -1505,6 +1522,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserializeArrayFromJson(
@@ -1569,6 +1587,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserializeArrayFromJson(
@@ -1630,6 +1649,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, TreeNode.fromJson) as TreeNode,
     );
@@ -1706,6 +1726,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
     );
   }
 
@@ -1763,6 +1784,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserializeArrayFromJson(body, (e) => readDecimalValue(e))
@@ -1841,6 +1863,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
     );
   }
 
@@ -1949,6 +1972,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, Memo.fromJson) as Memo,
     );
@@ -2008,6 +2032,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) => deserialize(body, Order.fromJson) as Order,
     );
@@ -2069,6 +2094,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       deserializeByStatus: (body, statusCode) {
         if (statusCode == 200) {
           return ReserveStockResponse(
@@ -2180,6 +2206,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
 
       deserialize: (body) =>
           deserializeList(body, Order.fromJson) as List<Order>,
@@ -2226,6 +2253,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
     );
   }
 
@@ -2300,6 +2328,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
     );
   }
 
@@ -2334,6 +2363,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       streamOptions: streamOptions,
     );
   }
@@ -2383,6 +2413,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,
     );

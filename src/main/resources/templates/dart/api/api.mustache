@@ -194,6 +194,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       timeout: options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.timeout,
       callHeaders: options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.headers,
       maxRetries: options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.maxRetries,
+      rawQuery: options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.rawQuery,
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgs}}
 {{#vendorExtensions.op.hasErrorSchemaResponses}}
@@ -355,6 +356,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       timeout: options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.timeout,
       callHeaders: options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.headers,
       maxRetries: options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.maxRetries,
+      rawQuery: {{#vendorExtensions.op.pagination.isUrlPaged}}pageUrl != null ? null : {{/vendorExtensions.op.pagination.isUrlPaged}}options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.rawQuery,
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgs}}
 {{#vendorExtensions.op.hasErrorSchemaResponses}}

@@ -195,6 +195,7 @@
         Integer callTimeout = options != null ? options.timeout() : null;
         Integer callMaxRetries = options != null ? options.maxRetries() : null;
         Map<String, String> callHeaders = options != null ? options.headers() : null;
+        String callRawQuery = options != null ? options.rawQuery() : null;
         if (callHeaders != null) {
             headerParams.putAll(callHeaders);
         }
@@ -204,6 +205,7 @@
         Integer callTimeout = options.timeout();
         Integer callMaxRetries = options.maxRetries();
         Map<String, String> callHeaders = options.headers();
+        String callRawQuery = options.rawQuery();
         if (callHeaders != null) {
             headerParams.putAll(callHeaders);
         }

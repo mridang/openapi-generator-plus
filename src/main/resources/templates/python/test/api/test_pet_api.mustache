@@ -532,6 +532,44 @@ class TestPetApi:
         assert '2ndPage=3' in captured['path']
         assert 'n2nd' not in captured['path']
 
+    async def test_bhv_misc_083_a_raw_query_is_appended_after_the_encoded_query_parameters_exactly_as_written(
+        self,
+    ) -> None:
+        client = _RecordingApiClient()
+        client.reply = '[]'
+        api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))
+
+        await api.find_pets_by_status(FindPetsByStatusOptions(status='sold', raw_query='a=1&a=2&b=%20x%2B&c=%7E'))
+
+        assert client.url.partition('?')[2] == 'status=sold&a=1&a=2&b=%20x%2B&c=%7E'
+
+    @pytest.mark.parametrize('raw_query', ['a b', 'a#b', '%zz', 'caf\u00e9'])
+    async def test_bhv_options_800_a_raw_query_with_a_character_not_allowed_in_a_url_query_is_refused_before_any_request(
+        self, raw_query: str
+    ) -> None:
+        client = _RecordingApiClient()
+        client.reply = '[]'
+        api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))
+
+        with pytest.raises(ValueError) as refused:
+            await api.find_pets_by_status(FindPetsByStatusOptions(raw_query=raw_query))
+
+        assert str(refused.value) == (
+            'Invalid raw query: must hold only URL query characters and complete percent-encodings'
+        )
+        assert client.calls == 0
+
+    async def test_bhv_options_801_a_raw_query_starts_the_query_and_an_empty_raw_query_adds_nothing(self) -> None:
+        client = _RecordingApiClient()
+        client.reply = '[]'
+        api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))
+
+        await api.find_pets_by_status(FindPetsByStatusOptions(raw_query='a=1'))
+        assert client.url.partition('?')[2] == 'a=1'
+
+        await api.find_pets_by_status(FindPetsByStatusOptions(status='sold', raw_query=''))
+        assert client.url.partition('?')[2] == 'status=sold'
+
     async def test_bhv_operations_023_add_pet_photos(self) -> None:
         metadata = PhotoMetadata(caption='Test photo', isPrimary=True)
 

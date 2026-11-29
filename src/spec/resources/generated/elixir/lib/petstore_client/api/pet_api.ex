@@ -1201,11 +1201,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet` - Pet - Create a new pet in the store
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -1282,14 +1282,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def add_pet_with_http_info(%__MODULE__{} = api, pet, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -1332,11 +1332,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -1413,14 +1413,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def add_pet_photos_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -1497,11 +1497,11 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `pet_treatment` - PetTreatment
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -1580,14 +1580,14 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The operation names no scheme the client can hold a credential for; pass
@@ -1655,11 +1655,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -1729,14 +1729,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def attach_pet_files_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -1812,11 +1812,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer() - Pet id to delete
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -1877,14 +1877,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def delete_pet_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -1981,11 +1981,11 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `document_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -2071,14 +2071,14 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :idle_timeout])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :idle_timeout])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # A binary response is returned as a `ByteStream`, read as it arrives: the
@@ -2165,11 +2165,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `born_on` - Date.t() - Date of birth to match
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -2239,14 +2239,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def find_pets_born_on_with_http_info(%__MODULE__{} = api, born_on, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -2305,11 +2305,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -2390,14 +2390,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def find_pets_by_status_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -2536,11 +2536,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -2615,14 +2615,14 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :server])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :server])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -2701,11 +2701,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -2780,14 +2780,14 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :server])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :server])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -2868,11 +2868,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -2949,14 +2949,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_avatar_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :idle_timeout])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :idle_timeout])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # A binary response is returned as a `ByteStream`, read as it arrives: the
@@ -3020,11 +3020,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -3106,14 +3106,14 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -3183,11 +3183,11 @@ defmodule PetstoreClient.Api.PetApi do
 
       42
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -3269,14 +3269,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_by_id_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :server])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :server])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -3355,11 +3355,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `name` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -3429,14 +3429,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_by_name_with_http_info(%__MODULE__{} = api, name, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -3552,11 +3552,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -3615,14 +3615,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_by_note_with_http_info(%__MODULE__{} = api, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -3724,11 +3724,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -3805,14 +3805,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_passport_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -3873,11 +3873,11 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `photo_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -3963,14 +3963,14 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :idle_timeout])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :idle_timeout])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # A binary response is returned as a `ByteStream`, read as it arrives: the
@@ -4056,11 +4056,11 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `as_of` - Date.t() - Summary date, sent as a matrix-style path segment
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   Response 200 example: Example
 
@@ -4144,14 +4144,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_pet_summary_with_http_info(%__MODULE__{} = api, pet_id, as_of, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -4295,11 +4295,11 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `tag_name` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -4378,14 +4378,14 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -4680,11 +4680,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -4754,14 +4754,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def get_staging_pet_info_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :server])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :server])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -4839,11 +4839,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -4910,14 +4910,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_archive_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -4974,11 +4974,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -5045,14 +5045,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_catalog_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -5164,11 +5164,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -5231,14 +5231,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_events_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -5328,11 +5328,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -5396,14 +5396,14 @@ defmodule PetstoreClient.Api.PetApi do
   # One page of the list: the first when `page_url` is nil, else the URL the Link header or the body named.
   defp list_pet_feed_page(%__MODULE__{} = api, options, opts, page_url) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -5439,6 +5439,9 @@ defmodule PetstoreClient.Api.PetApi do
     header_params = %{}
     request_body = nil
     {path, query_params} = if page_url, do: {page_url, []}, else: {path, query_params}
+
+    # A page URL from a Link header or the body is used as given: the raw query is not appended again.
+    call = if page_url, do: Keyword.delete(call, :raw_query), else: call
 
     PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
@@ -5491,11 +5494,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -5562,14 +5565,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_matches_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -5626,11 +5629,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -5702,14 +5705,14 @@ defmodule PetstoreClient.Api.PetApi do
   # One page of the list: the first when `page_url` is nil, else the URL the Link header or the body named.
   defp list_pet_next_url_page(%__MODULE__{} = api, options, opts, page_url) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -5745,6 +5748,9 @@ defmodule PetstoreClient.Api.PetApi do
     header_params = %{}
     request_body = nil
     {path, query_params} = if page_url, do: {page_url, []}, else: {path, query_params}
+
+    # A page URL from a Link header or the body is used as given: the raw query is not appended again.
+    call = if page_url, do: Keyword.delete(call, :raw_query), else: call
 
     PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
@@ -5798,11 +5804,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -5861,14 +5867,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_notes_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -5958,11 +5964,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -6029,14 +6035,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_offsets_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -6149,11 +6155,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -6220,14 +6226,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pet_page_numbers_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -6340,11 +6346,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -6407,14 +6413,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def list_pets_after_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -6533,11 +6539,11 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `body` - PetstoreClient.BodySource.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `image/jpeg`, `image/png`, `application/json`; defaults to `image/jpeg`).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -6601,14 +6607,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def set_pet_avatar_with_http_info(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :content_type])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :content_type])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -6698,11 +6704,11 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer()
     * `set_pet_avatar_thumbnail_request` - SetPetAvatarThumbnailRequest
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -6790,14 +6796,14 @@ defmodule PetstoreClient.Api.PetApi do
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -6867,11 +6873,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -6948,14 +6954,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def set_pet_preferences_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -7085,11 +7091,11 @@ defmodule PetstoreClient.Api.PetApi do
     * `pet_id` - integer() - ID of pet to update
     * `pet` - Pet - Pet object that needs to be updated
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -7171,14 +7177,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def update_pet_with_http_info(%__MODULE__{} = api, pet_id, pet, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -7243,11 +7249,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -7324,14 +7330,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def upload_pet_certificate_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security
@@ -7397,11 +7403,11 @@ defmodule PetstoreClient.Api.PetApi do
   ## Parameters
     * `pet_id` - integer()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`), the optional parameters (query, header, form, cookie).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `multipart/form-data`, `application/octet-stream`; defaults to `multipart/form-data`).
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -7478,14 +7484,14 @@ defmodule PetstoreClient.Api.PetApi do
   @impl true
   def upload_pet_document_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :content_type])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :content_type])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # The credential of the first scheme in this operation's own security

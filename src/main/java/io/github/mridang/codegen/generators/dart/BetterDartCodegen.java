@@ -231,7 +231,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     protected Set<String> getInjectedArgumentNames() {
         return Set.of(
                 "options", "server", "requestContentType", "path", "auth", "serverUrl", "timeout",
-                "headers", "maxRetries",
+                "headers", "maxRetries", "rawQuery",
                 "queryParams", "headerParams", "cookieParts", "operationCookieValueRe", "formBody",
                 "requestBody", "declaredConsumes");
     }

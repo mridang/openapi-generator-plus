@@ -13,5 +13,15 @@ class WatchNoticesOptions {
   /// the transport's value.
   final int? maxRetries;
 
-  const WatchNoticesOptions({this.timeout, this.headers, this.maxRetries});
+  /// Query text appended after the encoded query parameters exactly as written, for a parameter
+  /// the specification does not declare. It may hold only URL query characters and complete
+  /// percent-encodings.
+  final String? rawQuery;
+
+  const WatchNoticesOptions({
+    this.timeout,
+    this.headers,
+    this.maxRetries,
+    this.rawQuery,
+  });
 }

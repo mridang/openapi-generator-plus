@@ -320,7 +320,7 @@ suspend fun {{operationId}}OrReport(client: {{clientClassName}}{{#vendorExtensio
 
 ### Per-call options
 
-Every operation takes an options object, also one with no parameters and no security. It takes `timeout` (milliseconds, one end-to-end budget), `headers` (replace a header of the same name) and `maxRetries` (`0` disables) for that call only, in place of the client-wide setting:
+Every operation takes an options object, also one with no parameters and no security. It takes `timeout` (milliseconds, one end-to-end budget), `headers` (replace a header of the same name), `maxRetries` (`0` disables) and `rawQuery` for that call only, in place of the client-wide setting. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. For example:
 
 {{>per_call_options}}
 

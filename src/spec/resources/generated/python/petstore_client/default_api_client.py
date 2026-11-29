@@ -338,6 +338,17 @@ def _redact_url(url: str) -> str:
     return text
 
 
+def _has_content(body: Any) -> bool:
+    """Whether a request body carries bytes: ``None`` and a zero-length body carry none."""
+    if body is None:
+        return False
+    if isinstance(body, (bytes, bytearray, str)):
+        return len(body) > 0
+    if isinstance(body, BodySource):
+        return body.length != 0
+    return True
+
+
 def _remove_header(headers: Dict[str, str], name: str) -> None:
     """Drop every spelling of ``name`` from ``headers`` (ASCII case-folding)."""
     wanted = name.lower()
@@ -1545,7 +1556,7 @@ class DefaultApiClient:
             # (a body-bearing POST that would otherwise be demoted and the
             # body replayed) and on 307 / 308 (body preserved).
             if (
-                current_body is not None
+                _has_content(current_body)
                 and self._is_https_to_http_downgrade(current_url, next_url)
                 and response.status in (301, 302, 307, 308)
             ):

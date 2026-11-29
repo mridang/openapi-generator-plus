@@ -84,12 +84,13 @@ multipart body is never retried.
 ### Per-call options
 
 Every operation takes an optional options object (named after the operation, as in
-`<Operation>Options`) that accepts three per-call settings next to its parameters: `Timeout` (milliseconds,
+`<Operation>Options`) that accepts four per-call settings next to its parameters: `Timeout` (milliseconds,
 greater than zero) replaces the transport timeout for that call, `MaxRetries` replaces
 the retry limit (`0` turns retries off) and `Headers` adds request headers, sent after
 the default and authentication headers and replacing a header of the same name.
 Anything left null keeps the transport's setting. An operation with no parameters and
-no security requirement has an options object too, with only these three settings.
+no security requirement has an options object too, with only these four settings.
+`RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ### Hooks and telemetry
 

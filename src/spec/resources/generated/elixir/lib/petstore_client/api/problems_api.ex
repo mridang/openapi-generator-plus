@@ -215,11 +215,11 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `fallback_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -296,14 +296,14 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @impl true
   def get_fallback_with_http_info(%__MODULE__{} = api, fallback_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -365,11 +365,11 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `member_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -446,14 +446,14 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @impl true
   def get_member_with_http_info(%__MODULE__{} = api, member_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -515,11 +515,11 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `project_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -596,14 +596,14 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @impl true
   def get_project_with_http_info(%__MODULE__{} = api, project_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -665,11 +665,11 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `range_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -746,14 +746,14 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @impl true
   def get_range_with_http_info(%__MODULE__{} = api, range_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -815,11 +815,11 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `upstream_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -896,14 +896,14 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @impl true
   def get_upstream_with_http_info(%__MODULE__{} = api, upstream_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client
@@ -965,11 +965,11 @@ defmodule PetstoreClient.Api.ProblemsApi do
   ## Parameters
     * `lock_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list.
 
-  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers) and `:max_retries`. Each overrides the same field of the options struct and the client's transport for this call only.
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only.
 
   ## Returns
 
@@ -1048,14 +1048,14 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @impl true
   def take_lock_with_http_info(%__MODULE__{} = api, lock_id, options \\ nil, opts \\ []) do
     # `opts` carries only the keys this operation reads: the per-call settings
-    # `:timeout`, `:headers` and `:max_retries`, `:server` when it declares
+    # `:timeout`, `:headers`, `:max_retries` and `:raw_query`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query])
 
-    # The per-call settings: the options struct's `timeout`, `headers` and
-    # `max_retries`, overridden by the same keys of `opts`.
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
 
     # Operation declared `security: []` — no auth applied even if the client

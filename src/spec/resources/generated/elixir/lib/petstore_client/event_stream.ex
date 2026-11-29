@@ -234,7 +234,15 @@ defmodule PetstoreClient.EventStream do
     trunc(doubled * (1.0 - 0.25 * jitter))
   end
 
-  @request_keys [:timeout, :headers, :max_retries, :idle_timeout, :server, :content_type]
+  @request_keys [
+    :timeout,
+    :headers,
+    :max_retries,
+    :raw_query,
+    :idle_timeout,
+    :server,
+    :content_type
+  ]
 
   @doc """
   The per-call settings of one request of a stream: the keys of `opts` an operation reads, with

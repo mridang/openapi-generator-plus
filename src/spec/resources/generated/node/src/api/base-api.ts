@@ -612,6 +612,7 @@ export abstract class BaseApi {
       /* A Link page URL already has a query; an authentication query joins it. */
       url += (url.includes("?") ? "&" : "?") + filteredParams;
     }
+    url = BaseApi.appendRawQuery(url, requestOptions?.rawQuery);
 
     const isMultipart = contentType === "multipart/form-data";
     const headers = this.headerSelector.selectHeaders(
@@ -1393,11 +1394,13 @@ export abstract class BaseApi {
 
   /**
    * Validate the per-call `timeout` and `maxRetries` with the rules the
-   * transport options apply to their own values.
+   * transport options apply to their own values, and the per-call `rawQuery`.
    *
    * @param requestOptions the per-call options, if any
-   * @throws TypeError if the timeout is not a positive number (or null), or
-   *   the retry count is not a non-negative integer
+   * @throws TypeError if the timeout is not a positive number (or null), the
+   *   retry count is not a non-negative integer, or the raw query holds a
+   *   character that is not a URL query character or an incomplete
+   *   percent-encoding
    */
   private static checkCallLimits(
     requestOptions: RequestOptions | undefined,
@@ -1417,6 +1420,40 @@ export abstract class BaseApi {
         `Invalid maxRetries: must be a non-negative integer (got ${maxRetries})`,
       );
     }
+    const rawQuery = requestOptions?.rawQuery;
+    if (rawQuery != null && !BaseApi.RAW_QUERY.test(rawQuery)) {
+      /* The value is never echoed: it can hold a secret. */
+      throw new TypeError(
+        "Invalid raw query: must hold only URL query characters and complete percent-encodings",
+      );
+    }
+  }
+
+  /** RFC 3986 query characters, and `%` only as the start of a complete percent-encoding. */
+  private static readonly RAW_QUERY =
+    /^(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*$/;
+
+  /**
+   * Append the per-call raw query to a URL exactly as written: after `&` when
+   * the URL already has a non-empty query, after `?` when it has none, and
+   * not at all when the raw query is absent or empty.
+   *
+   * @param url the request URL with its encoded query
+   * @param rawQuery the per-call raw query, already validated
+   * @returns the URL with the raw query appended
+   */
+  private static appendRawQuery(
+    url: string,
+    rawQuery: string | undefined,
+  ): string {
+    if (!rawQuery) {
+      return url;
+    }
+    const mark = url.indexOf("?");
+    if (mark === -1) {
+      return `${url}?${rawQuery}`;
+    }
+    return mark === url.length - 1 ? url + rawQuery : `${url}&${rawQuery}`;
   }
 
   /**

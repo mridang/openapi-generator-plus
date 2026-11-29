@@ -22,12 +22,16 @@ class ListPetNotesOptions
      * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
      * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name
      * @param int|null $maxRetries Retries after a transient failure for this call; replaces the transport retry count
+     * @param string|null $rawQuery Query text appended after the encoded query parameters exactly as written, for a
+     *                              parameter the specification does not declare. It may hold only URL query characters
+     *                              and complete percent-encodings.
      */
     public function __construct(
         public readonly ?string $pos = null,
         public readonly ?int $timeout = null,
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,
+        public readonly ?string $rawQuery = null,
     ) {
         if ($timeout !== null && $timeout <= 0) {
             throw new \InvalidArgumentException(
@@ -39,12 +43,17 @@ class ListPetNotesOptions
                 "Invalid maxRetries: must not be negative (got $maxRetries)"
             );
         }
+        if ($rawQuery !== null && preg_match('/\A(?:[A-Za-z0-9\-._~!$&\'()*+,;=:@\/?]|%[0-9A-Fa-f]{2})*\z/', $rawQuery) !== 1) {
+            throw new \InvalidArgumentException(
+                'Invalid raw query: must hold only URL query characters and complete percent-encodings'
+            );
+        }
     }
 
     /**
      * Returns a copy of these options with another value for the cursor parameter: the same value for
-     * every other parameter, the same timeout, retry count and headers. A paged list uses it to send each
-     * page with its own cursor.
+     * every other parameter, the same timeout, retry count, headers and raw query. A paged list uses it to
+     * send each page with its own cursor.
      *
      * @param string|null $cursor the cursor of the page to request, or null for the first
      */
@@ -55,6 +64,7 @@ class ListPetNotesOptions
             timeout: $this->timeout,
             headers: $this->headers,
             maxRetries: $this->maxRetries,
+            rawQuery: $this->rawQuery,
         );
     }
 }

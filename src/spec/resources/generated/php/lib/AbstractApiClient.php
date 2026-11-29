@@ -514,7 +514,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                         );
                     }
                     $isDowngrade = $prevScheme === 'https' && $nextScheme === 'http';
-                    $hasBody = $currentBody !== null;
+                    $hasBody = !$this->isEmptyBody($currentBody);
                     /* misc124: a 301 or 302 downgrade is refused with a body too,
                      * even though the follow-up would drop it. 303 is still followed. */
                     if ($isDowngrade && $hasBody && (!$dropBody || $statusCode === 301 || $statusCode === 302)) {
@@ -1323,6 +1323,21 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     protected static function isRedirectStatus(int $code): bool
     {
         return in_array($code, [301, 302, 303, 307, 308], true);
+    }
+
+    /**
+     * Whether a request body carries nothing: absent, an empty string or a
+     * body source of known length zero.
+     */
+    private function isEmptyBody(mixed $body): bool
+    {
+        if ($body === null) {
+            return true;
+        }
+        if (is_string($body)) {
+            return $body === '';
+        }
+        return $body instanceof BodySource && $body->length() === 0;
     }
 
     /**

@@ -2,11 +2,13 @@
             timeout: $options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}->timeout,
             headers: $options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}->headers,
             maxRetries: $options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}->maxRetries,
+            rawQuery: {{#vendorExtensions.op.pagination.isUrlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.op.pagination.isUrlPaged}}$options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}->rawQuery,
 {{/vendorExtensions.op.hasOptionsParam}}
 {{^vendorExtensions.op.hasOptionsParam}}
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: {{#vendorExtensions.op.pagination.isUrlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.op.pagination.isUrlPaged}}$options?->rawQuery,
 {{/vendorExtensions.op.hasOptionsParam}}
             operationId: '{{#lambda.phpSingleQuoted}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.phpSingleQuoted}}',
             urlTemplate: '{{#lambda.phpSingleQuoted}}{{{path}}}{{/lambda.phpSingleQuoted}}',

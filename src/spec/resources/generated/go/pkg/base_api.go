@@ -472,6 +472,10 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			}
 			attemptURL = attemptURL + separator + queryString
 		}
+		/* The per-call raw query goes after everything the SDK encoded, as written. */
+		if params.settings != nil {
+			attemptURL = appendRawQuery(attemptURL, params.settings.rawQuery)
+		}
 
 		/* Select headers */
 		_, isMultipart := multipartMediaType(params.contentType)

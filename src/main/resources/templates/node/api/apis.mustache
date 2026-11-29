@@ -315,7 +315,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.op.hasContentTypeSelector}}
    * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.op.contentTypeOptions}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.contentTypeOptions}}. Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when omitted.
 {{/vendorExtensions.op.hasContentTypeSelector}}
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries` and `headers` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
 {{#returnType}}
    * @return {{{returnType}}}
 {{/returnType}}
@@ -354,7 +354,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 
   /**
    * {{&summary}} (with HTTP info)
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries` and `headers` apply to this call only
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiError} if fails to make API call
 {{#vendorExtensions.op.errorResponses}}
    * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
@@ -423,7 +423,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{#returnType}}'{{#returnProperty}}{{#isBinary}}binary{{/isBinary}}{{^isBinary}}{{#isFile}}binary{{/isFile}}{{^isFile}}{{#isByteArray}}model{{/isByteArray}}{{^isByteArray}}{{#isString}}{{^isEnumRef}}string{{/isEnumRef}}{{#isEnumRef}}model{{/isEnumRef}}{{/isString}}{{^isString}}model{{/isString}}{{/isByteArray}}{{/isFile}}{{/isBinary}}{{/returnProperty}}{{^returnProperty}}model{{/returnProperty}}'{{/returnType}}{{^returnType}}undefined{{/returnType}},
 {{/vendorExtensions.op.streamsBinary}}
       '{{nickname}}',
-      requestOptions,
+      {{#vendorExtensions.op.pagination.isUrlPaged}}pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : {{/vendorExtensions.op.pagination.isUrlPaged}}requestOptions,
 {{#vendorExtensions.op.hasErrorSchemaResponses}}
       {
 {{#vendorExtensions.op.errorSchemaResponses}}
@@ -489,7 +489,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.op.hasOptionsParam}}
    * @param options options for query, header, form, and cookie parameters
 {{/vendorExtensions.op.hasOptionsParam}}
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries` and `headers` apply to each page
+   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to each page
    * @returns the paginator over the items
 {{#isDeprecated}}
    * @deprecated This operation is deprecated.

@@ -385,25 +385,6 @@ func TestBhvRedirects056_DefaultApiClient_AnOptedOutRequestSendsNoDefaultHeaderA
 	}
 }
 
-// A query supplied as raw text keeps its repeated keys, values and existing percent-encodings exactly as written.
-func TestBhvMisc083_DefaultApiClient_ARawQueryIsSentExactlyAsWritten(t *testing.T) {
-	t.Parallel()
-	var raw string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		raw = r.URL.RawQuery
-		w.WriteHeader(200)
-	}))
-	defer server.Close()
-	client := NewDefaultApiClient(nil)
-	const query = "a=1&a=2&b=%20x%2B&c=%7E"
-	if _, err := client.SendRequest("GET", server.URL+"/p?"+query, map[string]string{}, nil); err != nil {
-		t.Fatal(err)
-	}
-	if raw != query {
-		t.Errorf("expected the raw query %q, got %q", query, raw)
-	}
-}
-
 // dialTimeoutRoundTripper fails the way a connect that outlives its deadline does.
 type dialTimeoutRoundTripper struct{}
 

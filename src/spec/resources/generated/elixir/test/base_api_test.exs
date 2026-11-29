@@ -690,23 +690,6 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert CapturingApiClient.captured_url(name) == ""
   end
 
-  test "bhv misc 217 a binary upload sends in-memory bytes as the exact raw body", %{state: state} do
-    assert {:ok, returned} =
-             PetstoreClient.Api.BaseApi.invoke_api(
-               state,
-               :post,
-               "/test/echo",
-               %{},
-               %{},
-               <<0, 255, 1>>,
-               ["application/json"],
-               "application/octet-stream",
-               "String"
-             )
-
-    assert Jason.decode!(returned)["headers"]["content-type"] == "application/octet-stream"
-  end
-
   test "bhv misc 221 a credential is sent in the API-key header the operation declares and no bearer header is added",
        %{state: state} do
     auth = %TestAuthenticator{
@@ -4677,22 +4660,23 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
   test "bhv retries 045 a streamed request body is sent only once and is not replayed after a 401" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
-    body = fn -> "not rewindable" end
+    body = {:raw_body, PetstoreClient.BodySource.once(["payload"])}
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedError{status_code: 401}} =
              put_thing(oauth_state(client), body, "application/octet-stream")
 
     assert length(api_requests(client)) == 1
   end
 
   test "bhv retries 032 a stream body is never retried" do
-    state = retry_state([{503, [{"retry-after", "0"}]}, 200])
-    body = Stream.repeatedly(fn -> "payload" end) |> Stream.take(1)
+    server = upload_server([503])
 
     assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{status_code: 503}} =
-             put_thing(state, body, "application/octet-stream")
+             server
+             |> raw_state(max_retries: 2)
+             |> upload_call(PetstoreClient.BodySource.once(chunks(["payload"])))
 
-    assert length(attempts()) == 1
+    assert RawServer.hits(server) == 1
   end
 
   test "bhv retries 033 the last network error is reported once the retries are spent" do

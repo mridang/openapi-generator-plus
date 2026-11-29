@@ -35,104 +35,126 @@ Petstore::Client::Api::GetStagingPetInfoServerVersion::V2 = "v2"
 Petstore::Client::Api::GetStagingPetInfoServerVersion::V3 = "v3"
 Petstore::Client::Api::Options::AddPetOptions#headers()
 Petstore::Client::Api::Options::AddPetOptions#max_retries()
+Petstore::Client::Api::Options::AddPetOptions#raw_query()
 Petstore::Client::Api::Options::AddPetOptions#timeout()
-Petstore::Client::Api::Options::AddPetOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: AddPetOptions]
+Petstore::Client::Api::Options::AddPetOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AddPetOptions]
 Petstore::Client::Api::Options::AddPetPhotosOptions#files()
 Petstore::Client::Api::Options::AddPetPhotosOptions#headers()
 Petstore::Client::Api::Options::AddPetPhotosOptions#max_retries()
 Petstore::Client::Api::Options::AddPetPhotosOptions#metadata()
+Petstore::Client::Api::Options::AddPetPhotosOptions#raw_query()
 Petstore::Client::Api::Options::AddPetPhotosOptions#timeout()
-Petstore::Client::Api::Options::AddPetPhotosOptions.new(files:, metadata:, timeout: ?, headers: ?, max_retries: ?) [doc return: AddPetPhotosOptions]
+Petstore::Client::Api::Options::AddPetPhotosOptions.new(files:, metadata:, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AddPetPhotosOptions]
 Petstore::Client::Api::Options::AddPetTreatmentOptions#headers()
 Petstore::Client::Api::Options::AddPetTreatmentOptions#max_retries()
+Petstore::Client::Api::Options::AddPetTreatmentOptions#raw_query()
 Petstore::Client::Api::Options::AddPetTreatmentOptions#timeout()
-Petstore::Client::Api::Options::AddPetTreatmentOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: AddPetTreatmentOptions]
+Petstore::Client::Api::Options::AddPetTreatmentOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AddPetTreatmentOptions]
 Petstore::Client::Api::Options::AttachPetFilesOptions#caption()
 Petstore::Client::Api::Options::AttachPetFilesOptions#file()
 Petstore::Client::Api::Options::AttachPetFilesOptions#headers()
 Petstore::Client::Api::Options::AttachPetFilesOptions#max_retries()
+Petstore::Client::Api::Options::AttachPetFilesOptions#raw_query()
 Petstore::Client::Api::Options::AttachPetFilesOptions#timeout()
-Petstore::Client::Api::Options::AttachPetFilesOptions.new(file:, caption: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: AttachPetFilesOptions]
+Petstore::Client::Api::Options::AttachPetFilesOptions.new(file:, caption: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AttachPetFilesOptions]
 Petstore::Client::Api::Options::CreateAccountOptions#headers()
 Petstore::Client::Api::Options::CreateAccountOptions#max_retries()
+Petstore::Client::Api::Options::CreateAccountOptions#raw_query()
 Petstore::Client::Api::Options::CreateAccountOptions#timeout()
-Petstore::Client::Api::Options::CreateAccountOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: CreateAccountOptions]
+Petstore::Client::Api::Options::CreateAccountOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: CreateAccountOptions]
 Petstore::Client::Api::Options::DeleteOrderOptions#headers()
 Petstore::Client::Api::Options::DeleteOrderOptions#max_retries()
+Petstore::Client::Api::Options::DeleteOrderOptions#raw_query()
 Petstore::Client::Api::Options::DeleteOrderOptions#timeout()
-Petstore::Client::Api::Options::DeleteOrderOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: DeleteOrderOptions]
+Petstore::Client::Api::Options::DeleteOrderOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: DeleteOrderOptions]
 Petstore::Client::Api::Options::DeletePetOptions#api_key()
 Petstore::Client::Api::Options::DeletePetOptions#headers()
 Petstore::Client::Api::Options::DeletePetOptions#max_retries()
+Petstore::Client::Api::Options::DeletePetOptions#raw_query()
 Petstore::Client::Api::Options::DeletePetOptions#timeout()
-Petstore::Client::Api::Options::DeletePetOptions.new(api_key: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: DeletePetOptions]
+Petstore::Client::Api::Options::DeletePetOptions.new(api_key: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: DeletePetOptions]
 Petstore::Client::Api::Options::DownloadPetDocumentOptions#headers()
 Petstore::Client::Api::Options::DownloadPetDocumentOptions#max_retries()
+Petstore::Client::Api::Options::DownloadPetDocumentOptions#raw_query()
 Petstore::Client::Api::Options::DownloadPetDocumentOptions#timeout()
-Petstore::Client::Api::Options::DownloadPetDocumentOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: DownloadPetDocumentOptions]
+Petstore::Client::Api::Options::DownloadPetDocumentOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: DownloadPetDocumentOptions]
 Petstore::Client::Api::Options::ExportOrdersOptions#headers()
 Petstore::Client::Api::Options::ExportOrdersOptions#max_retries()
+Petstore::Client::Api::Options::ExportOrdersOptions#raw_query()
 Petstore::Client::Api::Options::ExportOrdersOptions#timeout()
-Petstore::Client::Api::Options::ExportOrdersOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: ExportOrdersOptions]
+Petstore::Client::Api::Options::ExportOrdersOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ExportOrdersOptions]
 Petstore::Client::Api::Options::FindPetsBornOnOptions#headers()
 Petstore::Client::Api::Options::FindPetsBornOnOptions#max_retries()
+Petstore::Client::Api::Options::FindPetsBornOnOptions#raw_query()
 Petstore::Client::Api::Options::FindPetsBornOnOptions#timeout()
-Petstore::Client::Api::Options::FindPetsBornOnOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: FindPetsBornOnOptions]
+Petstore::Client::Api::Options::FindPetsBornOnOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: FindPetsBornOnOptions]
 Petstore::Client::Api::Options::FindPetsByStatusOptions#born_after()
 Petstore::Client::Api::Options::FindPetsByStatusOptions#filter()
 Petstore::Client::Api::Options::FindPetsByStatusOptions#headers()
 Petstore::Client::Api::Options::FindPetsByStatusOptions#max_retries()
 Petstore::Client::Api::Options::FindPetsByStatusOptions#n2nd_page()
+Petstore::Client::Api::Options::FindPetsByStatusOptions#raw_query()
 Petstore::Client::Api::Options::FindPetsByStatusOptions#report_date()
 Petstore::Client::Api::Options::FindPetsByStatusOptions#status()
 Petstore::Client::Api::Options::FindPetsByStatusOptions#timeout()
-Petstore::Client::Api::Options::FindPetsByStatusOptions.new(status: ?, filter: ?, born_after: ?, n2nd_page: ?, report_date: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: FindPetsByStatusOptions]
+Petstore::Client::Api::Options::FindPetsByStatusOptions.new(status: ?, filter: ?, born_after: ?, n2nd_page: ?, report_date: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: FindPetsByStatusOptions]
 Petstore::Client::Api::Options::GetAuditTrailOptions#headers()
 Petstore::Client::Api::Options::GetAuditTrailOptions#max_retries()
+Petstore::Client::Api::Options::GetAuditTrailOptions#raw_query()
 Petstore::Client::Api::Options::GetAuditTrailOptions#timeout()
-Petstore::Client::Api::Options::GetAuditTrailOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetAuditTrailOptions]
+Petstore::Client::Api::Options::GetAuditTrailOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetAuditTrailOptions]
 Petstore::Client::Api::Options::GetBySwatchOptions#headers()
 Petstore::Client::Api::Options::GetBySwatchOptions#max_retries()
 Petstore::Client::Api::Options::GetBySwatchOptions#preferred_swatch()
 Petstore::Client::Api::Options::GetBySwatchOptions#query_swatch()
+Petstore::Client::Api::Options::GetBySwatchOptions#raw_query()
 Petstore::Client::Api::Options::GetBySwatchOptions#timeout()
-Petstore::Client::Api::Options::GetBySwatchOptions.new(query_swatch: ?, preferred_swatch: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: GetBySwatchOptions]
+Petstore::Client::Api::Options::GetBySwatchOptions.new(query_swatch: ?, preferred_swatch: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetBySwatchOptions]
 Petstore::Client::Api::Options::GetDefaultsOptions#headers()
 Petstore::Client::Api::Options::GetDefaultsOptions#max_retries()
+Petstore::Client::Api::Options::GetDefaultsOptions#raw_query()
 Petstore::Client::Api::Options::GetDefaultsOptions#timeout()
-Petstore::Client::Api::Options::GetDefaultsOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetDefaultsOptions]
+Petstore::Client::Api::Options::GetDefaultsOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetDefaultsOptions]
 Petstore::Client::Api::Options::GetDepartmentOptions#headers()
 Petstore::Client::Api::Options::GetDepartmentOptions#max_retries()
+Petstore::Client::Api::Options::GetDepartmentOptions#raw_query()
 Petstore::Client::Api::Options::GetDepartmentOptions#timeout()
-Petstore::Client::Api::Options::GetDepartmentOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetDepartmentOptions]
+Petstore::Client::Api::Options::GetDepartmentOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetDepartmentOptions]
 Petstore::Client::Api::Options::GetExternalPetInfoOptions#headers()
 Petstore::Client::Api::Options::GetExternalPetInfoOptions#max_retries()
+Petstore::Client::Api::Options::GetExternalPetInfoOptions#raw_query()
 Petstore::Client::Api::Options::GetExternalPetInfoOptions#timeout()
-Petstore::Client::Api::Options::GetExternalPetInfoOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetExternalPetInfoOptions]
+Petstore::Client::Api::Options::GetExternalPetInfoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetExternalPetInfoOptions]
 Petstore::Client::Api::Options::GetFallbackOptions#headers()
 Petstore::Client::Api::Options::GetFallbackOptions#max_retries()
+Petstore::Client::Api::Options::GetFallbackOptions#raw_query()
 Petstore::Client::Api::Options::GetFallbackOptions#timeout()
-Petstore::Client::Api::Options::GetFallbackOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetFallbackOptions]
+Petstore::Client::Api::Options::GetFallbackOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetFallbackOptions]
 Petstore::Client::Api::Options::GetGroupedCategoriesOptions#headers()
 Petstore::Client::Api::Options::GetGroupedCategoriesOptions#max_retries()
+Petstore::Client::Api::Options::GetGroupedCategoriesOptions#raw_query()
 Petstore::Client::Api::Options::GetGroupedCategoriesOptions#timeout()
-Petstore::Client::Api::Options::GetGroupedCategoriesOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetGroupedCategoriesOptions]
+Petstore::Client::Api::Options::GetGroupedCategoriesOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetGroupedCategoriesOptions]
 Petstore::Client::Api::Options::GetInventoryOptions#headers()
 Petstore::Client::Api::Options::GetInventoryOptions#max_retries()
+Petstore::Client::Api::Options::GetInventoryOptions#raw_query()
 Petstore::Client::Api::Options::GetInventoryOptions#timeout()
-Petstore::Client::Api::Options::GetInventoryOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetInventoryOptions]
+Petstore::Client::Api::Options::GetInventoryOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetInventoryOptions]
 Petstore::Client::Api::Options::GetMatrixOptions#headers()
 Petstore::Client::Api::Options::GetMatrixOptions#max_retries()
+Petstore::Client::Api::Options::GetMatrixOptions#raw_query()
 Petstore::Client::Api::Options::GetMatrixOptions#timeout()
-Petstore::Client::Api::Options::GetMatrixOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetMatrixOptions]
+Petstore::Client::Api::Options::GetMatrixOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetMatrixOptions]
 Petstore::Client::Api::Options::GetMemberOptions#headers()
 Petstore::Client::Api::Options::GetMemberOptions#max_retries()
+Petstore::Client::Api::Options::GetMemberOptions#raw_query()
 Petstore::Client::Api::Options::GetMemberOptions#timeout()
-Petstore::Client::Api::Options::GetMemberOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetMemberOptions]
+Petstore::Client::Api::Options::GetMemberOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetMemberOptions]
 Petstore::Client::Api::Options::GetMemoOptions#headers()
 Petstore::Client::Api::Options::GetMemoOptions#max_retries()
+Petstore::Client::Api::Options::GetMemoOptions#raw_query()
 Petstore::Client::Api::Options::GetMemoOptions#timeout()
-Petstore::Client::Api::Options::GetMemoOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetMemoOptions]
+Petstore::Client::Api::Options::GetMemoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetMemoOptions]
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_archived() [doc return: Boolean, nil]
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_labels() [doc return: Array<String>, nil]
 Petstore::Client::Api::Options::GetMemoResponseHeaders#x_revision() [doc return: Integer, nil]
@@ -140,66 +162,79 @@ Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(headers) [do
 Petstore::Client::Api::Options::GetMemoResponseHeaders.new(x_revision: ?, x_labels: ?, x_archived: ?) [doc return: GetMemoResponseHeaders]
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#headers()
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#max_retries()
+Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#raw_query()
 Petstore::Client::Api::Options::GetMultiServerPetInfoOptions#timeout()
-Petstore::Client::Api::Options::GetMultiServerPetInfoOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetMultiServerPetInfoOptions]
+Petstore::Client::Api::Options::GetMultiServerPetInfoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetMultiServerPetInfoOptions]
 Petstore::Client::Api::Options::GetNativeAmountOptions#headers()
 Petstore::Client::Api::Options::GetNativeAmountOptions#max_retries()
+Petstore::Client::Api::Options::GetNativeAmountOptions#raw_query()
 Petstore::Client::Api::Options::GetNativeAmountOptions#timeout()
-Petstore::Client::Api::Options::GetNativeAmountOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetNativeAmountOptions]
+Petstore::Client::Api::Options::GetNativeAmountOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetNativeAmountOptions]
 Petstore::Client::Api::Options::GetNativeValuesOptions#address4()
 Petstore::Client::Api::Options::GetNativeValuesOptions#amount()
 Petstore::Client::Api::Options::GetNativeValuesOptions#delay()
 Petstore::Client::Api::Options::GetNativeValuesOptions#headers()
 Petstore::Client::Api::Options::GetNativeValuesOptions#max_retries()
+Petstore::Client::Api::Options::GetNativeValuesOptions#raw_query()
 Petstore::Client::Api::Options::GetNativeValuesOptions#timeout()
 Petstore::Client::Api::Options::GetNativeValuesOptions#x_address6()
-Petstore::Client::Api::Options::GetNativeValuesOptions.new(address4: ?, delay: ?, amount: ?, x_address6: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: GetNativeValuesOptions]
+Petstore::Client::Api::Options::GetNativeValuesOptions.new(address4: ?, delay: ?, amount: ?, x_address6: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetNativeValuesOptions]
 Petstore::Client::Api::Options::GetOrderByIdOptions#headers()
 Petstore::Client::Api::Options::GetOrderByIdOptions#max_retries()
+Petstore::Client::Api::Options::GetOrderByIdOptions#raw_query()
 Petstore::Client::Api::Options::GetOrderByIdOptions#timeout()
-Petstore::Client::Api::Options::GetOrderByIdOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetOrderByIdOptions]
+Petstore::Client::Api::Options::GetOrderByIdOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetOrderByIdOptions]
 Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#headers()
 Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#max_retries()
+Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#raw_query()
 Petstore::Client::Api::Options::GetOrderByTrackingIdOptions#timeout()
-Petstore::Client::Api::Options::GetOrderByTrackingIdOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetOrderByTrackingIdOptions]
+Petstore::Client::Api::Options::GetOrderByTrackingIdOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetOrderByTrackingIdOptions]
 Petstore::Client::Api::Options::GetPetAvatarOptions#headers()
 Petstore::Client::Api::Options::GetPetAvatarOptions#max_retries()
+Petstore::Client::Api::Options::GetPetAvatarOptions#raw_query()
 Petstore::Client::Api::Options::GetPetAvatarOptions#timeout()
-Petstore::Client::Api::Options::GetPetAvatarOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetPetAvatarOptions]
+Petstore::Client::Api::Options::GetPetAvatarOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetAvatarOptions]
 Petstore::Client::Api::Options::GetPetAvatarThumbnailOptions#headers()
 Petstore::Client::Api::Options::GetPetAvatarThumbnailOptions#max_retries()
+Petstore::Client::Api::Options::GetPetAvatarThumbnailOptions#raw_query()
 Petstore::Client::Api::Options::GetPetAvatarThumbnailOptions#timeout()
-Petstore::Client::Api::Options::GetPetAvatarThumbnailOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetPetAvatarThumbnailOptions]
+Petstore::Client::Api::Options::GetPetAvatarThumbnailOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetAvatarThumbnailOptions]
 Petstore::Client::Api::Options::GetPetByIdOptions#headers()
 Petstore::Client::Api::Options::GetPetByIdOptions#max_retries()
+Petstore::Client::Api::Options::GetPetByIdOptions#raw_query()
 Petstore::Client::Api::Options::GetPetByIdOptions#timeout()
-Petstore::Client::Api::Options::GetPetByIdOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetPetByIdOptions]
+Petstore::Client::Api::Options::GetPetByIdOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetByIdOptions]
 Petstore::Client::Api::Options::GetPetByNameOptions#category()
 Petstore::Client::Api::Options::GetPetByNameOptions#headers()
 Petstore::Client::Api::Options::GetPetByNameOptions#max_retries()
+Petstore::Client::Api::Options::GetPetByNameOptions#raw_query()
 Petstore::Client::Api::Options::GetPetByNameOptions#timeout()
 Petstore::Client::Api::Options::GetPetByNameOptions#x_correlation_id()
-Petstore::Client::Api::Options::GetPetByNameOptions.new(category:, x_correlation_id:, timeout: ?, headers: ?, max_retries: ?) [doc return: GetPetByNameOptions]
+Petstore::Client::Api::Options::GetPetByNameOptions.new(category:, x_correlation_id:, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetByNameOptions]
 Petstore::Client::Api::Options::GetPetByNoteOptions#headers()
 Petstore::Client::Api::Options::GetPetByNoteOptions#max_retries()
 Petstore::Client::Api::Options::GetPetByNoteOptions#note()
 Petstore::Client::Api::Options::GetPetByNoteOptions#rank()
+Petstore::Client::Api::Options::GetPetByNoteOptions#raw_query()
 Petstore::Client::Api::Options::GetPetByNoteOptions#timeout()
-Petstore::Client::Api::Options::GetPetByNoteOptions.new(note:, rank:, timeout: ?, headers: ?, max_retries: ?) [doc return: GetPetByNoteOptions]
+Petstore::Client::Api::Options::GetPetByNoteOptions.new(note:, rank:, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetByNoteOptions]
 Petstore::Client::Api::Options::GetPetPassportOptions#headers()
 Petstore::Client::Api::Options::GetPetPassportOptions#max_retries()
+Petstore::Client::Api::Options::GetPetPassportOptions#raw_query()
 Petstore::Client::Api::Options::GetPetPassportOptions#timeout()
-Petstore::Client::Api::Options::GetPetPassportOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetPetPassportOptions]
+Petstore::Client::Api::Options::GetPetPassportOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetPassportOptions]
 Petstore::Client::Api::Options::GetPetPhotoOptions#headers()
 Petstore::Client::Api::Options::GetPetPhotoOptions#max_retries()
+Petstore::Client::Api::Options::GetPetPhotoOptions#raw_query()
 Petstore::Client::Api::Options::GetPetPhotoOptions#timeout()
-Petstore::Client::Api::Options::GetPetPhotoOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetPetPhotoOptions]
+Petstore::Client::Api::Options::GetPetPhotoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetPhotoOptions]
 Petstore::Client::Api::Options::GetPetSummaryOptions#days()
 Petstore::Client::Api::Options::GetPetSummaryOptions#headers()
 Petstore::Client::Api::Options::GetPetSummaryOptions#max_retries()
+Petstore::Client::Api::Options::GetPetSummaryOptions#raw_query()
 Petstore::Client::Api::Options::GetPetSummaryOptions#session()
 Petstore::Client::Api::Options::GetPetSummaryOptions#timeout()
-Petstore::Client::Api::Options::GetPetSummaryOptions.new(session:, days: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: GetPetSummaryOptions]
+Petstore::Client::Api::Options::GetPetSummaryOptions.new(session:, days: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetSummaryOptions]
 Petstore::Client::Api::Options::GetPetTagOptions#colors()
 Petstore::Client::Api::Options::GetPetTagOptions#criteria()
 Petstore::Client::Api::Options::GetPetTagOptions#criteria_csv()
@@ -208,136 +243,160 @@ Petstore::Client::Api::Options::GetPetTagOptions#filter()
 Petstore::Client::Api::Options::GetPetTagOptions#fingerprint()
 Petstore::Client::Api::Options::GetPetTagOptions#headers()
 Petstore::Client::Api::Options::GetPetTagOptions#max_retries()
+Petstore::Client::Api::Options::GetPetTagOptions#raw_query()
 Petstore::Client::Api::Options::GetPetTagOptions#revision()
 Petstore::Client::Api::Options::GetPetTagOptions#sizes()
 Petstore::Client::Api::Options::GetPetTagOptions#timeout()
 Petstore::Client::Api::Options::GetPetTagOptions#x_criteria()
 Petstore::Client::Api::Options::GetPetTagOptions#x_fingerprint()
-Petstore::Client::Api::Options::GetPetTagOptions.new(colors: ?, sizes: ?, filter: ?, revision: ?, criteria: ?, criteria_csv: ?, criteria_deep: ?, fingerprint: ?, x_criteria: ?, x_fingerprint: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: GetPetTagOptions]
+Petstore::Client::Api::Options::GetPetTagOptions.new(colors: ?, sizes: ?, filter: ?, revision: ?, criteria: ?, criteria_csv: ?, criteria_deep: ?, fingerprint: ?, x_criteria: ?, x_fingerprint: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetPetTagOptions]
 Petstore::Client::Api::Options::GetProjectOptions#headers()
 Petstore::Client::Api::Options::GetProjectOptions#max_retries()
+Petstore::Client::Api::Options::GetProjectOptions#raw_query()
 Petstore::Client::Api::Options::GetProjectOptions#timeout()
-Petstore::Client::Api::Options::GetProjectOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetProjectOptions]
+Petstore::Client::Api::Options::GetProjectOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetProjectOptions]
 Petstore::Client::Api::Options::GetRangeOptions#headers()
 Petstore::Client::Api::Options::GetRangeOptions#max_retries()
+Petstore::Client::Api::Options::GetRangeOptions#raw_query()
 Petstore::Client::Api::Options::GetRangeOptions#timeout()
-Petstore::Client::Api::Options::GetRangeOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetRangeOptions]
+Petstore::Client::Api::Options::GetRangeOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetRangeOptions]
 Petstore::Client::Api::Options::GetStagingPetInfoOptions#headers()
 Petstore::Client::Api::Options::GetStagingPetInfoOptions#max_retries()
+Petstore::Client::Api::Options::GetStagingPetInfoOptions#raw_query()
 Petstore::Client::Api::Options::GetStagingPetInfoOptions#timeout()
-Petstore::Client::Api::Options::GetStagingPetInfoOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetStagingPetInfoOptions]
+Petstore::Client::Api::Options::GetStagingPetInfoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetStagingPetInfoOptions]
 Petstore::Client::Api::Options::GetStockItemOptions#as_of()
 Petstore::Client::Api::Options::GetStockItemOptions#headers()
 Petstore::Client::Api::Options::GetStockItemOptions#max_retries()
+Petstore::Client::Api::Options::GetStockItemOptions#raw_query()
 Petstore::Client::Api::Options::GetStockItemOptions#timeout()
-Petstore::Client::Api::Options::GetStockItemOptions.new(as_of: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: GetStockItemOptions]
+Petstore::Client::Api::Options::GetStockItemOptions.new(as_of: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetStockItemOptions]
 Petstore::Client::Api::Options::GetSwatchGroupsOptions#headers()
 Petstore::Client::Api::Options::GetSwatchGroupsOptions#max_retries()
+Petstore::Client::Api::Options::GetSwatchGroupsOptions#raw_query()
 Petstore::Client::Api::Options::GetSwatchGroupsOptions#timeout()
-Petstore::Client::Api::Options::GetSwatchGroupsOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetSwatchGroupsOptions]
+Petstore::Client::Api::Options::GetSwatchGroupsOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetSwatchGroupsOptions]
 Petstore::Client::Api::Options::GetSwatchOptions#headers()
 Petstore::Client::Api::Options::GetSwatchOptions#max_retries()
+Petstore::Client::Api::Options::GetSwatchOptions#raw_query()
 Petstore::Client::Api::Options::GetSwatchOptions#timeout()
-Petstore::Client::Api::Options::GetSwatchOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetSwatchOptions]
+Petstore::Client::Api::Options::GetSwatchOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetSwatchOptions]
 Petstore::Client::Api::Options::GetTimestampGroupsOptions#headers()
 Petstore::Client::Api::Options::GetTimestampGroupsOptions#max_retries()
+Petstore::Client::Api::Options::GetTimestampGroupsOptions#raw_query()
 Petstore::Client::Api::Options::GetTimestampGroupsOptions#timeout()
-Petstore::Client::Api::Options::GetTimestampGroupsOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetTimestampGroupsOptions]
+Petstore::Client::Api::Options::GetTimestampGroupsOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetTimestampGroupsOptions]
 Petstore::Client::Api::Options::GetTreeOptions#headers()
 Petstore::Client::Api::Options::GetTreeOptions#max_retries()
+Petstore::Client::Api::Options::GetTreeOptions#raw_query()
 Petstore::Client::Api::Options::GetTreeOptions#timeout()
-Petstore::Client::Api::Options::GetTreeOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetTreeOptions]
+Petstore::Client::Api::Options::GetTreeOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetTreeOptions]
 Petstore::Client::Api::Options::GetUpstreamOptions#headers()
 Petstore::Client::Api::Options::GetUpstreamOptions#max_retries()
+Petstore::Client::Api::Options::GetUpstreamOptions#raw_query()
 Petstore::Client::Api::Options::GetUpstreamOptions#timeout()
-Petstore::Client::Api::Options::GetUpstreamOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: GetUpstreamOptions]
+Petstore::Client::Api::Options::GetUpstreamOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetUpstreamOptions]
 Petstore::Client::Api::Options::HeadMemoOptions#headers()
 Petstore::Client::Api::Options::HeadMemoOptions#max_retries()
+Petstore::Client::Api::Options::HeadMemoOptions#raw_query()
 Petstore::Client::Api::Options::HeadMemoOptions#timeout()
-Petstore::Client::Api::Options::HeadMemoOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: HeadMemoOptions]
+Petstore::Client::Api::Options::HeadMemoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: HeadMemoOptions]
 Petstore::Client::Api::Options::HeadMemoResponseHeaders#x_revision() [doc return: Integer, nil]
 Petstore::Client::Api::Options::HeadMemoResponseHeaders.from_headers(headers) [doc param headers: Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: HeadMemoResponseHeaders]
 Petstore::Client::Api::Options::HeadMemoResponseHeaders.new(x_revision: ?) [doc return: HeadMemoResponseHeaders]
 Petstore::Client::Api::Options::ListNativeAmountsOptions#headers()
 Petstore::Client::Api::Options::ListNativeAmountsOptions#max_retries()
+Petstore::Client::Api::Options::ListNativeAmountsOptions#raw_query()
 Petstore::Client::Api::Options::ListNativeAmountsOptions#timeout()
-Petstore::Client::Api::Options::ListNativeAmountsOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: ListNativeAmountsOptions]
+Petstore::Client::Api::Options::ListNativeAmountsOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListNativeAmountsOptions]
 Petstore::Client::Api::Options::ListPetArchiveOptions#cursor()
 Petstore::Client::Api::Options::ListPetArchiveOptions#headers()
 Petstore::Client::Api::Options::ListPetArchiveOptions#max_retries()
+Petstore::Client::Api::Options::ListPetArchiveOptions#raw_query()
 Petstore::Client::Api::Options::ListPetArchiveOptions#timeout()
-Petstore::Client::Api::Options::ListPetArchiveOptions.new(cursor: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetArchiveOptions]
+Petstore::Client::Api::Options::ListPetArchiveOptions.new(cursor: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetArchiveOptions]
 Petstore::Client::Api::Options::ListPetCatalogOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetCatalogOptions]
 Petstore::Client::Api::Options::ListPetCatalogOptions#cursor()
 Petstore::Client::Api::Options::ListPetCatalogOptions#headers()
 Petstore::Client::Api::Options::ListPetCatalogOptions#limit()
 Petstore::Client::Api::Options::ListPetCatalogOptions#max_retries()
+Petstore::Client::Api::Options::ListPetCatalogOptions#raw_query()
 Petstore::Client::Api::Options::ListPetCatalogOptions#timeout()
-Petstore::Client::Api::Options::ListPetCatalogOptions.new(limit: ?, cursor: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetCatalogOptions]
+Petstore::Client::Api::Options::ListPetCatalogOptions.new(limit: ?, cursor: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetCatalogOptions]
 Petstore::Client::Api::Options::ListPetEventsOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetEventsOptions]
 Petstore::Client::Api::Options::ListPetEventsOptions#headers()
 Petstore::Client::Api::Options::ListPetEventsOptions#max_retries()
+Petstore::Client::Api::Options::ListPetEventsOptions#raw_query()
 Petstore::Client::Api::Options::ListPetEventsOptions#since()
 Petstore::Client::Api::Options::ListPetEventsOptions#timeout()
-Petstore::Client::Api::Options::ListPetEventsOptions.new(since: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetEventsOptions]
+Petstore::Client::Api::Options::ListPetEventsOptions.new(since: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetEventsOptions]
 Petstore::Client::Api::Options::ListPetFeedOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetFeedOptions]
 Petstore::Client::Api::Options::ListPetFeedOptions#headers()
 Petstore::Client::Api::Options::ListPetFeedOptions#limit()
 Petstore::Client::Api::Options::ListPetFeedOptions#max_retries()
+Petstore::Client::Api::Options::ListPetFeedOptions#raw_query()
 Petstore::Client::Api::Options::ListPetFeedOptions#timeout()
-Petstore::Client::Api::Options::ListPetFeedOptions.new(limit: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetFeedOptions]
+Petstore::Client::Api::Options::ListPetFeedOptions.new(limit: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetFeedOptions]
 Petstore::Client::Api::Options::ListPetFeedResponseHeaders#link() [doc return: String, nil]
 Petstore::Client::Api::Options::ListPetFeedResponseHeaders.from_headers(headers) [doc param headers: Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: ListPetFeedResponseHeaders]
 Petstore::Client::Api::Options::ListPetFeedResponseHeaders.new(link: ?) [doc return: ListPetFeedResponseHeaders]
 Petstore::Client::Api::Options::ListPetMatchesOptions#cursor()
 Petstore::Client::Api::Options::ListPetMatchesOptions#headers()
 Petstore::Client::Api::Options::ListPetMatchesOptions#max_retries()
+Petstore::Client::Api::Options::ListPetMatchesOptions#raw_query()
 Petstore::Client::Api::Options::ListPetMatchesOptions#timeout()
-Petstore::Client::Api::Options::ListPetMatchesOptions.new(cursor: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetMatchesOptions]
+Petstore::Client::Api::Options::ListPetMatchesOptions.new(cursor: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetMatchesOptions]
 Petstore::Client::Api::Options::ListPetNextUrlOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetNextUrlOptions]
 Petstore::Client::Api::Options::ListPetNextUrlOptions#headers()
 Petstore::Client::Api::Options::ListPetNextUrlOptions#limit()
 Petstore::Client::Api::Options::ListPetNextUrlOptions#max_retries()
+Petstore::Client::Api::Options::ListPetNextUrlOptions#raw_query()
 Petstore::Client::Api::Options::ListPetNextUrlOptions#timeout()
-Petstore::Client::Api::Options::ListPetNextUrlOptions.new(limit: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetNextUrlOptions]
+Petstore::Client::Api::Options::ListPetNextUrlOptions.new(limit: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetNextUrlOptions]
 Petstore::Client::Api::Options::ListPetNotesOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetNotesOptions]
 Petstore::Client::Api::Options::ListPetNotesOptions#headers()
 Petstore::Client::Api::Options::ListPetNotesOptions#max_retries()
 Petstore::Client::Api::Options::ListPetNotesOptions#pos()
+Petstore::Client::Api::Options::ListPetNotesOptions#raw_query()
 Petstore::Client::Api::Options::ListPetNotesOptions#timeout()
-Petstore::Client::Api::Options::ListPetNotesOptions.new(pos: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetNotesOptions]
+Petstore::Client::Api::Options::ListPetNotesOptions.new(pos: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetNotesOptions]
 Petstore::Client::Api::Options::ListPetOffsetsOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetOffsetsOptions]
 Petstore::Client::Api::Options::ListPetOffsetsOptions#headers()
 Petstore::Client::Api::Options::ListPetOffsetsOptions#limit()
 Petstore::Client::Api::Options::ListPetOffsetsOptions#max_retries()
 Petstore::Client::Api::Options::ListPetOffsetsOptions#offset()
+Petstore::Client::Api::Options::ListPetOffsetsOptions#raw_query()
 Petstore::Client::Api::Options::ListPetOffsetsOptions#timeout()
-Petstore::Client::Api::Options::ListPetOffsetsOptions.new(offset: ?, limit: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetOffsetsOptions]
+Petstore::Client::Api::Options::ListPetOffsetsOptions.new(offset: ?, limit: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetOffsetsOptions]
 Petstore::Client::Api::Options::ListPetPageNumbersOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetPageNumbersOptions]
 Petstore::Client::Api::Options::ListPetPageNumbersOptions#headers()
 Petstore::Client::Api::Options::ListPetPageNumbersOptions#max_retries()
 Petstore::Client::Api::Options::ListPetPageNumbersOptions#page()
 Petstore::Client::Api::Options::ListPetPageNumbersOptions#per_page()
+Petstore::Client::Api::Options::ListPetPageNumbersOptions#raw_query()
 Petstore::Client::Api::Options::ListPetPageNumbersOptions#timeout()
-Petstore::Client::Api::Options::ListPetPageNumbersOptions.new(page: ?, per_page: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetPageNumbersOptions]
+Petstore::Client::Api::Options::ListPetPageNumbersOptions.new(page: ?, per_page: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetPageNumbersOptions]
 Petstore::Client::Api::Options::ListPetsAfterOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetsAfterOptions]
 Petstore::Client::Api::Options::ListPetsAfterOptions#headers()
 Petstore::Client::Api::Options::ListPetsAfterOptions#limit()
 Petstore::Client::Api::Options::ListPetsAfterOptions#max_retries()
+Petstore::Client::Api::Options::ListPetsAfterOptions#raw_query()
 Petstore::Client::Api::Options::ListPetsAfterOptions#starting_after()
 Petstore::Client::Api::Options::ListPetsAfterOptions#timeout()
-Petstore::Client::Api::Options::ListPetsAfterOptions.new(starting_after: ?, limit: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: ListPetsAfterOptions]
+Petstore::Client::Api::Options::ListPetsAfterOptions.new(starting_after: ?, limit: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetsAfterOptions]
 Petstore::Client::Api::Options::OptionsMemoOptions#headers()
 Petstore::Client::Api::Options::OptionsMemoOptions#max_retries()
+Petstore::Client::Api::Options::OptionsMemoOptions#raw_query()
 Petstore::Client::Api::Options::OptionsMemoOptions#timeout()
-Petstore::Client::Api::Options::OptionsMemoOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: OptionsMemoOptions]
+Petstore::Client::Api::Options::OptionsMemoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: OptionsMemoOptions]
 Petstore::Client::Api::Options::OptionsMemoResponseHeaders#allow() [doc return: String, nil]
 Petstore::Client::Api::Options::OptionsMemoResponseHeaders.from_headers(headers) [doc param headers: Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: OptionsMemoResponseHeaders]
 Petstore::Client::Api::Options::OptionsMemoResponseHeaders.new(allow: ?) [doc return: OptionsMemoResponseHeaders]
 Petstore::Client::Api::Options::PatchMemoOptions#headers()
 Petstore::Client::Api::Options::PatchMemoOptions#max_retries()
+Petstore::Client::Api::Options::PatchMemoOptions#raw_query()
 Petstore::Client::Api::Options::PatchMemoOptions#timeout()
-Petstore::Client::Api::Options::PatchMemoOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: PatchMemoOptions]
+Petstore::Client::Api::Options::PatchMemoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: PatchMemoOptions]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_archived() [doc return: Boolean, nil]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_labels() [doc return: Array<String>, nil]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_revision() [doc return: Integer, nil]
@@ -345,28 +404,33 @@ Petstore::Client::Api::Options::PatchMemoResponseHeaders.from_headers(headers) [
 Petstore::Client::Api::Options::PatchMemoResponseHeaders.new(x_revision: ?, x_labels: ?, x_archived: ?) [doc return: PatchMemoResponseHeaders]
 Petstore::Client::Api::Options::PlaceOrderOptions#headers()
 Petstore::Client::Api::Options::PlaceOrderOptions#max_retries()
+Petstore::Client::Api::Options::PlaceOrderOptions#raw_query()
 Petstore::Client::Api::Options::PlaceOrderOptions#timeout()
-Petstore::Client::Api::Options::PlaceOrderOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: PlaceOrderOptions]
+Petstore::Client::Api::Options::PlaceOrderOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: PlaceOrderOptions]
 Petstore::Client::Api::Options::ReserveStockOptions#headers()
 Petstore::Client::Api::Options::ReserveStockOptions#max_retries()
+Petstore::Client::Api::Options::ReserveStockOptions#raw_query()
 Petstore::Client::Api::Options::ReserveStockOptions#timeout()
-Petstore::Client::Api::Options::ReserveStockOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: ReserveStockOptions]
+Petstore::Client::Api::Options::ReserveStockOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ReserveStockOptions]
 Petstore::Client::Api::Options::SearchStoreOptions#at()
 Petstore::Client::Api::Options::SearchStoreOptions#headers()
 Petstore::Client::Api::Options::SearchStoreOptions#labels()
 Petstore::Client::Api::Options::SearchStoreOptions#max_retries()
 Petstore::Client::Api::Options::SearchStoreOptions#q()
+Petstore::Client::Api::Options::SearchStoreOptions#raw_query()
 Petstore::Client::Api::Options::SearchStoreOptions#timeout()
 Petstore::Client::Api::Options::SearchStoreOptions#x_filter()
-Petstore::Client::Api::Options::SearchStoreOptions.new(q: ?, labels: ?, at: ?, x_filter: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: SearchStoreOptions]
+Petstore::Client::Api::Options::SearchStoreOptions.new(q: ?, labels: ?, at: ?, x_filter: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SearchStoreOptions]
 Petstore::Client::Api::Options::SetPetAvatarOptions#headers()
 Petstore::Client::Api::Options::SetPetAvatarOptions#max_retries()
+Petstore::Client::Api::Options::SetPetAvatarOptions#raw_query()
 Petstore::Client::Api::Options::SetPetAvatarOptions#timeout()
-Petstore::Client::Api::Options::SetPetAvatarOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: SetPetAvatarOptions]
+Petstore::Client::Api::Options::SetPetAvatarOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SetPetAvatarOptions]
 Petstore::Client::Api::Options::SetPetAvatarThumbnailOptions#headers()
 Petstore::Client::Api::Options::SetPetAvatarThumbnailOptions#max_retries()
+Petstore::Client::Api::Options::SetPetAvatarThumbnailOptions#raw_query()
 Petstore::Client::Api::Options::SetPetAvatarThumbnailOptions#timeout()
-Petstore::Client::Api::Options::SetPetAvatarThumbnailOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: SetPetAvatarThumbnailOptions]
+Petstore::Client::Api::Options::SetPetAvatarThumbnailOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SetPetAvatarThumbnailOptions]
 Petstore::Client::Api::Options::SetPetPreferencesOptions#aliases()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#headers()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#interval_days()
@@ -374,6 +438,7 @@ Petstore::Client::Api::Options::SetPetPreferencesOptions#max_retries()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#nickname()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#note()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#ratio()
+Petstore::Client::Api::Options::SetPetPreferencesOptions#raw_query()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#reminder()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#renewal_date()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#route()
@@ -381,28 +446,33 @@ Petstore::Client::Api::Options::SetPetPreferencesOptions#snooze()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#tags()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#timeout()
 Petstore::Client::Api::Options::SetPetPreferencesOptions#urgent()
-Petstore::Client::Api::Options::SetPetPreferencesOptions.new(nickname:, tags: ?, note: ?, renewal_date: ?, reminder: ?, interval_days: ?, ratio: ?, urgent: ?, snooze: ?, route: ?, aliases: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: SetPetPreferencesOptions]
+Petstore::Client::Api::Options::SetPetPreferencesOptions.new(nickname:, tags: ?, note: ?, renewal_date: ?, reminder: ?, interval_days: ?, ratio: ?, urgent: ?, snooze: ?, route: ?, aliases: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SetPetPreferencesOptions]
 Petstore::Client::Api::Options::SubmitAllowanceOptions#headers()
 Petstore::Client::Api::Options::SubmitAllowanceOptions#max_retries()
+Petstore::Client::Api::Options::SubmitAllowanceOptions#raw_query()
 Petstore::Client::Api::Options::SubmitAllowanceOptions#timeout()
-Petstore::Client::Api::Options::SubmitAllowanceOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: SubmitAllowanceOptions]
+Petstore::Client::Api::Options::SubmitAllowanceOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SubmitAllowanceOptions]
 Petstore::Client::Api::Options::TakeLockOptions#headers()
 Petstore::Client::Api::Options::TakeLockOptions#max_retries()
+Petstore::Client::Api::Options::TakeLockOptions#raw_query()
 Petstore::Client::Api::Options::TakeLockOptions#timeout()
-Petstore::Client::Api::Options::TakeLockOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: TakeLockOptions]
+Petstore::Client::Api::Options::TakeLockOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: TakeLockOptions]
 Petstore::Client::Api::Options::TraceMemoOptions#headers()
 Petstore::Client::Api::Options::TraceMemoOptions#max_retries()
+Petstore::Client::Api::Options::TraceMemoOptions#raw_query()
 Petstore::Client::Api::Options::TraceMemoOptions#timeout()
-Petstore::Client::Api::Options::TraceMemoOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: TraceMemoOptions]
+Petstore::Client::Api::Options::TraceMemoOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: TraceMemoOptions]
 Petstore::Client::Api::Options::UpdatePetOptions#headers()
 Petstore::Client::Api::Options::UpdatePetOptions#max_retries()
+Petstore::Client::Api::Options::UpdatePetOptions#raw_query()
 Petstore::Client::Api::Options::UpdatePetOptions#timeout()
-Petstore::Client::Api::Options::UpdatePetOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: UpdatePetOptions]
+Petstore::Client::Api::Options::UpdatePetOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: UpdatePetOptions]
 Petstore::Client::Api::Options::UploadPetCertificateOptions#file()
 Petstore::Client::Api::Options::UploadPetCertificateOptions#headers()
 Petstore::Client::Api::Options::UploadPetCertificateOptions#max_retries()
+Petstore::Client::Api::Options::UploadPetCertificateOptions#raw_query()
 Petstore::Client::Api::Options::UploadPetCertificateOptions#timeout()
-Petstore::Client::Api::Options::UploadPetCertificateOptions.new(file:, timeout: ?, headers: ?, max_retries: ?) [doc return: UploadPetCertificateOptions]
+Petstore::Client::Api::Options::UploadPetCertificateOptions.new(file:, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: UploadPetCertificateOptions]
 Petstore::Client::Api::Options::UploadPetDocumentOptions#document_type()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#file()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#headers()
@@ -410,19 +480,22 @@ Petstore::Client::Api::Options::UploadPetDocumentOptions#is_primary()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#max_retries()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#notes()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#page_count()
+Petstore::Client::Api::Options::UploadPetDocumentOptions#raw_query()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#swatch()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#taken_at()
 Petstore::Client::Api::Options::UploadPetDocumentOptions#timeout()
-Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file:, document_type: ?, notes: ?, is_primary: ?, page_count: ?, taken_at: ?, swatch: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: UploadPetDocumentOptions]
+Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file:, document_type: ?, notes: ?, is_primary: ?, page_count: ?, taken_at: ?, swatch: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: UploadPetDocumentOptions]
 Petstore::Client::Api::Options::WatchNoticesOptions#headers()
 Petstore::Client::Api::Options::WatchNoticesOptions#max_retries()
+Petstore::Client::Api::Options::WatchNoticesOptions#raw_query()
 Petstore::Client::Api::Options::WatchNoticesOptions#timeout()
-Petstore::Client::Api::Options::WatchNoticesOptions.new(timeout: ?, headers: ?, max_retries: ?) [doc return: WatchNoticesOptions]
+Petstore::Client::Api::Options::WatchNoticesOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: WatchNoticesOptions]
 Petstore::Client::Api::Options::WatchOrdersOptions#headers()
 Petstore::Client::Api::Options::WatchOrdersOptions#max_retries()
+Petstore::Client::Api::Options::WatchOrdersOptions#raw_query()
 Petstore::Client::Api::Options::WatchOrdersOptions#status()
 Petstore::Client::Api::Options::WatchOrdersOptions#timeout()
-Petstore::Client::Api::Options::WatchOrdersOptions.new(status: ?, timeout: ?, headers: ?, max_retries: ?) [doc return: WatchOrdersOptions]
+Petstore::Client::Api::Options::WatchOrdersOptions.new(status: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: WatchOrdersOptions]
 Petstore::Client::Api::PetApi#add_pet(pet, options = ?) [doc param pet: Pet; param options: AddPetOptions; raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: Pet]
 Petstore::Client::Api::PetApi#add_pet_photos(pet_id, options) [doc param pet_id: Integer; param options: AddPetPhotosOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: Array<Photo>]
 Petstore::Client::Api::PetApi#add_pet_photos_with_http_info(pet_id, options) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]

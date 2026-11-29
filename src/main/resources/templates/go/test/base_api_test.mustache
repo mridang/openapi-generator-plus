@@ -2427,10 +2427,10 @@ func TestBhvRetries045_BaseApi_AStreamedBodyIsNotReplayedAfterA401(t *testing.T)
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	client := replayClient(t, srv)
 
-	_, err := client.Pet.AttachPetFiles(context.Background(), 1, &options.AttachPetFilesOptions{File: strings.NewReader("streamed")})
+	err := client.Pet.SetPetAvatar(context.Background(), 1, {{packageName}}.BodyFromReader(io.MultiReader(strings.NewReader("payload"))))
 	var unauthorized *apierrors.UnauthorizedError
-	if !errors.As(err, &unauthorized) {
-		t.Fatalf("expected *UnauthorizedError, got %T: %v", err, err)
+	if !errors.As(err, &unauthorized) || unauthorized.StatusCode() != 401 {
+		t.Fatalf("expected the API error of status 401, got %T: %v", err, err)
 	}
 	if got := srv.apiHits.Load(); got != 1 {
 		t.Errorf("expected the streamed body to be sent once, got %d requests", got)
@@ -4235,25 +4235,45 @@ func TestBhvMisc172_BaseApi_ATokenRequestIsSentOnceEvenWhenTheServerAnswers503(t
 	}
 }
 
-func TestBhvMisc173_BaseApi_AStreamedBodyIsRefusedAcrossAnHttpsToHttpRedirect(t *testing.T) {
+// A request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused.
+func TestBhvMisc173_BaseApi_ABodyIsReplayedAcrossAnHttpsToHttpRedirectOnlyWhenItIsEmpty(t *testing.T) {
 	t.Parallel()
-	var targetHits atomic.Int32
-	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		targetHits.Add(1)
-		w.WriteHeader(http.StatusOK)
-	}))
-	t.Cleanup(target.Close)
-	origin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, target.URL+r.URL.Path, http.StatusTemporaryRedirect)
-	}))
-	t.Cleanup(origin.Close)
-	api := retryApi(t, &scriptedServer{Server: origin}, func(b *{{packageName}}.TransportOptionsBuilder) { b.FollowRedirects(true).VerifySsl(false) }, nil)
+	for _, body := range [][]byte{{}, []byte("payload")} {
+		var hits atomic.Int32
+		target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			hits.Add(1)
+			w.WriteHeader(http.StatusOK)
+		}))
+		t.Cleanup(target.Close)
+		origin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			hits.Add(1)
+			http.Redirect(w, r, target.URL+"/plain", http.StatusTemporaryRedirect)
+		}))
+		t.Cleanup(origin.Close)
+		transport, err := {{packageName}}.NewTransportOptionsBuilder().FollowRedirects(true).VerifySsl(false).MaxRetries(0).Build()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		client := {{packageName}}.NewDefaultApiClient(transport)
+		t.Cleanup(func() { _ = client.Close() })
 
-	if _, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: strings.NewReader("document-bytes")}); err == nil {
-		t.Error("expected the redirect to be refused")
-	}
-	if got := targetHits.Load(); got != 0 {
-		t.Errorf("expected the target never reached, got %d requests", got)
+		_, err = client.SendRequest("POST", origin.URL+"/start", map[string]string{}, body)
+		if len(body) == 0 {
+			if err != nil {
+				t.Errorf("expected the empty body to follow the redirect, got %v", err)
+			}
+			if got := hits.Load(); got != 2 {
+				t.Errorf("expected two requests for the empty body, got %d", got)
+			}
+			continue
+		}
+		var apiErr *apierrors.ApiError
+		if !errors.As(err, &apiErr) || !strings.HasPrefix(apiErr.Msg(), "refusing to replay request body across HTTPS->HTTP redirect") {
+			t.Errorf("expected the redirect refusal, got %v", err)
+		}
+		if got := hits.Load(); got != 1 {
+			t.Errorf("expected one request for the non-empty body, got %d", got)
+		}
 	}
 }
 
@@ -4677,15 +4697,15 @@ func TestBhvMisc217_BaseApi_BinaryUploadAcceptsInMemoryBytesAndAStreamAndSendsTh
 	t.Cleanup(server.Close)
 	api := retryApi(t, &scriptedServer{Server: server}, nil, nil)
 
-	if err := api.SetPetAvatar(context.Background(), int64(1), {{packageName}}.BodyFromBytes([]byte("document-bytes"))); err != nil {
+	if err := api.SetPetAvatar(context.Background(), int64(1), {{packageName}}.BodyFromBytes([]byte{1, 2, 3})); err != nil {
 		t.Fatalf("expected the in-memory bytes to be sent, got %v", err)
 	}
-	if err := api.SetPetAvatar(context.Background(), int64(1), {{packageName}}.BodyFromReader(io.MultiReader(strings.NewReader("stream-bytes")))); err != nil {
+	if err := api.SetPetAvatar(context.Background(), int64(1), {{packageName}}.BodyFromReader(io.MultiReader(bytes.NewReader([]byte{4, 5, 6})))); err != nil {
 		t.Fatalf("expected the stream to be sent, got %v", err)
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	if len(received) != 2 || string(received[0]) != "document-bytes" || string(received[1]) != "stream-bytes" {
+	if len(received) != 2 || !bytes.Equal(received[0], []byte{1, 2, 3}) || !bytes.Equal(received[1], []byte{4, 5, 6}) {
 		t.Errorf("expected the bytes and the stream as given, got %q", received)
 	}
 }

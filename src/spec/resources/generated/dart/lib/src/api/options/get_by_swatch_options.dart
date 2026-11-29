@@ -19,11 +19,17 @@ class GetBySwatchOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Query text appended after the encoded query parameters exactly as written, for a parameter
+  /// the specification does not declare. It may hold only URL query characters and complete
+  /// percent-encodings.
+  final String? rawQuery;
+
   const GetBySwatchOptions({
     this.querySwatch,
     this.preferredSwatch,
     this.timeout,
     this.headers,
     this.maxRetries,
+    this.rawQuery,
   });
 }

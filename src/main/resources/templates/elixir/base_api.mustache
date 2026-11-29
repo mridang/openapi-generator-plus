@@ -96,14 +96,14 @@ defmodule {{moduleName}}.Api.BaseApi do
     end)
   end
 
-  @call_keys [:timeout, :headers, :max_retries, :idle_timeout]
+  @call_keys [:timeout, :headers, :max_retries, :idle_timeout, :raw_query]
 
   # The most of an error body a streamed call reads before it raises the error.
   @stream_error_body_limit 64 * 1024
 
   @doc false
   # The per-call settings of one operation call: `:timeout` (milliseconds),
-  # `:headers` and `:max_retries`, read from the operation's options struct and
+  # `:headers`, `:max_retries` and `:raw_query`, read from the operation's options struct and
   # then from its `opts` keyword list, which wins. A setting that is nil is
   # left out. An invalid one raises `ArgumentError` before any request is built.
   @spec call_settings(term(), keyword()) :: keyword()
@@ -137,6 +137,20 @@ defmodule {{moduleName}}.Api.BaseApi do
 
   defp validate_call_setting({:max_retries, retries}) do
     raise ArgumentError, "Invalid max_retries: must be a non-negative integer (got #{inspect(retries)})"
+  end
+
+  # A raw query holds only URL query characters (RFC 3986) and complete
+  # percent-encodings; the value is never repeated in the error.
+  defp validate_call_setting({:raw_query, raw_query}) when is_binary(raw_query) do
+    if raw_query =~ ~r/\A(?:[A-Za-z0-9\-._~!$&'()*+,;=:@\/?]|%[0-9A-Fa-f]{2})*\z/ do
+      {:raw_query, raw_query}
+    else
+      raise ArgumentError, "Invalid raw query: must hold only URL query characters and complete percent-encodings"
+    end
+  end
+
+  defp validate_call_setting({:raw_query, _raw_query}) do
+    raise ArgumentError, "Invalid raw query: must hold only URL query characters and complete percent-encodings"
   end
 
   defp validate_call_setting({:idle_timeout, idle}) when is_integer(idle) and idle >= 0, do: {:idle_timeout, idle}
@@ -193,7 +207,7 @@ defmodule {{moduleName}}.Api.BaseApi do
     * `auth` - The authenticator found by `scheme_auth/2` for the operation's
       security schemes, the no-auth sentinel for `security: []`, or `nil` to use
       the client-level authenticator.
-    * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`), as
+    * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`, `:raw_query`), as
       built by `call_settings/2`. Defaults to none.
     * `errors` - The error module of each error schema the operation declares, by
       declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`); see
@@ -416,6 +430,7 @@ defmodule {{moduleName}}.Api.BaseApi do
 
     query_string = build_query_string(query_params)
     url = if query_string != "", do: "#{url}#{if String.contains?(url, "?"), do: "&", else: "?"}#{query_string}", else: url
+    url = append_raw_query(url, Keyword.get(call, :raw_query))
 
     is_multipart = content_type == "multipart/form-data"
     selected = {{moduleName}}.HeaderSelector.select_headers(accepts, content_type || "", is_multipart)
@@ -1187,6 +1202,19 @@ defmodule {{moduleName}}.Api.BaseApi do
     auth_names = Enum.map(auth_pairs, fn {name, _value} -> name end)
 
     Enum.reject(Enum.to_list(query_params), fn {name, _value} -> name in auth_names end) ++ auth_pairs
+  end
+
+  # The per-call raw query goes after everything the SDK encoded, as written: after
+  # `&` when the URL already has a non-empty query, after `?` otherwise. nil or
+  # an empty string adds nothing.
+  defp append_raw_query(url, raw_query) when raw_query in [nil, ""], do: url
+
+  defp append_raw_query(url, raw_query) do
+    case String.split(url, "?", parts: 2) do
+      [_no_query] -> "#{url}?#{raw_query}"
+      [_path, ""] -> url <> raw_query
+      [_path, _query] -> "#{url}&#{raw_query}"
+    end
   end
 
   defp build_query_string(query_params) do

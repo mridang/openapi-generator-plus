@@ -9,7 +9,7 @@ use std::thread;
 mod raw_server;
 
 use futures_util::StreamExt as _;
-use raw_server::RawServer;
+use raw_server::{RawServer, TlsServer};
 
 use {{packageName}}::*;
 use {{packageName}}::api::StoreApi;
@@ -5019,4 +5019,41 @@ async fn test_bhv_sse_018_an_sse_comment_line_such_as_a_heartbeat_is_skipped_and
         .expect("opens");
     assert_eq!("late", stream.next().await.expect("an event").expect("decoded").data, "the quiet feed outlived the idle timeout");
     assert_eq!(1, server.hits(), "no reconnect was needed");
+}
+
+/* misc173: a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused. */
+#[tokio::test]
+async fn test_bhv_misc_173_a_body_is_replayed_across_an_https_to_http_redirect_only_when_it_is_empty() {
+    for body in [Vec::new(), b"payload".to_vec()] {
+        let plain = RawServer::serve(|conn| {
+            let _ = conn.read_body();
+            let _ = conn.head(200, &["Content-Length: 0"]);
+        });
+        let origin = TlsServer::answer(307, vec![format!("Location: {}", plain.url("/plain"))]);
+        let transport = TransportOptionsBuilder::new()
+            .verify_ssl(false)
+            .follow_redirects(true)
+            .max_retries(0)
+            .build()
+            .expect("valid transport options");
+        let client = DefaultApiClient::new(Some(transport));
+
+        let result = client
+            .send_request("POST", &origin.url("/start"), &HashMap::new(), Some(&RequestBody::Bytes(body.clone())))
+            .await;
+
+        if body.is_empty() {
+            assert_eq!(200, result.expect("an empty body follows the redirect").status_code());
+            assert_eq!(2, origin.hits() + plain.hits());
+        } else {
+            let err = result.expect_err("a non-empty body is refused");
+            let api_error = err.downcast_ref::<ApiError>().unwrap_or_else(|| panic!("got: {err}"));
+            assert!(
+                api_error.message().starts_with("Refusing to replay request body across HTTPS->HTTP redirect"),
+                "got: {}",
+                api_error.message()
+            );
+            assert_eq!(1, origin.hits() + plain.hits());
+        }
+    }
 }

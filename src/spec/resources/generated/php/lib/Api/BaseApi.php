@@ -161,6 +161,8 @@ class BaseApi
      *                                            retry count for this call only (a transport
      *                                            that is not an {@see AbstractApiClient}
      *                                            ignores it).
+     * @param string|null           $rawQuery     Per-call query text appended after the encoded
+     *                                            query exactly as written, or null for none.
      * @param array<int|string, string> $successTypes Model type of each success status of an
      *                                            operation that declares several 2xx responses
      *                                            (a status such as 201, or a range such as 2XX).
@@ -197,6 +199,7 @@ class BaseApi
         ?int $timeout = null,
         ?array $headers = null,
         ?int $maxRetries = null,
+        ?string $rawQuery = null,
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
@@ -219,6 +222,7 @@ class BaseApi
             $timeout,
             $headers,
             $maxRetries,
+            $rawQuery,
             $successTypes,
             $securityRequirements,
             $errorSchemas,
@@ -270,6 +274,8 @@ class BaseApi
      *                                            retry count for this call only (a transport
      *                                            that is not an {@see AbstractApiClient}
      *                                            ignores it).
+     * @param string|null           $rawQuery     Per-call query text appended after the encoded
+     *                                            query exactly as written, or null for none.
      * @param list<list<string>>    $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
@@ -300,6 +306,7 @@ class BaseApi
         ?int $timeout = null,
         ?array $headers = null,
         ?int $maxRetries = null,
+        ?string $rawQuery = null,
         array $securityRequirements = [],
         array $errorSchemas = [],
         ?string $operationId = null,
@@ -321,6 +328,7 @@ class BaseApi
             $timeout,
             $headers,
             $maxRetries,
+            $rawQuery,
             [],
             $securityRequirements,
             $errorSchemas,
@@ -371,6 +379,8 @@ class BaseApi
      *                                            retry count for this call only (a transport
      *                                            that is not an {@see AbstractApiClient}
      *                                            ignores it).
+     * @param string|null           $rawQuery     Per-call query text appended after the encoded
+     *                                            query exactly as written, or null for none.
      * @param list<list<string>>    $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
@@ -402,6 +412,7 @@ class BaseApi
         ?int $timeout = null,
         ?array $headers = null,
         ?int $maxRetries = null,
+        ?string $rawQuery = null,
         array $securityRequirements = [],
         array $errorSchemas = [],
         ?string $operationId = null,
@@ -427,6 +438,7 @@ class BaseApi
             $timeout,
             $headers,
             $maxRetries,
+            $rawQuery,
             [],
             $securityRequirements,
             $errorSchemas,
@@ -485,6 +497,8 @@ class BaseApi
      *                                            retry count for this call only (a transport
      *                                            that is not an {@see AbstractApiClient}
      *                                            ignores it).
+     * @param string|null           $rawQuery     Per-call query text appended after the encoded
+     *                                            query exactly as written, or null for none.
      * @param list<list<string>>    $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
@@ -517,6 +531,7 @@ class BaseApi
         ?int $timeout = null,
         ?array $headers = null,
         ?int $maxRetries = null,
+        ?string $rawQuery = null,
         array $securityRequirements = [],
         array $errorSchemas = [],
         ?string $operationId = null,
@@ -554,6 +569,7 @@ class BaseApi
             $timeout,
             $headers,
             $maxRetries,
+            $rawQuery,
             $securityRequirements,
             $errorSchemas,
             $operationId,
@@ -581,6 +597,7 @@ class BaseApi
                 $timeout,
                 $headers,
                 $maxRetries,
+                $rawQuery,
                 [],
                 $securityRequirements,
                 $errorSchemas,
@@ -653,6 +670,8 @@ class BaseApi
      *                                            retry count for this call only (a transport
      *                                            that is not an {@see AbstractApiClient}
      *                                            ignores it).
+     * @param string|null           $rawQuery     Per-call query text appended after the encoded
+     *                                            query exactly as written, or null for none.
      * @param array<int|string, string> $successTypes Model type of each success status of an
      *                                            operation that declares several 2xx responses
      *                                            (a status such as 201, or a range such as 2XX).
@@ -691,6 +710,7 @@ class BaseApi
         ?int $timeout = null,
         ?array $headers = null,
         ?int $maxRetries = null,
+        ?string $rawQuery = null,
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
@@ -708,6 +728,11 @@ class BaseApi
         if ($maxRetries !== null && $maxRetries < 0) {
             throw new \InvalidArgumentException(
                 "Invalid maxRetries: must not be negative (got $maxRetries)"
+            );
+        }
+        if ($rawQuery !== null && preg_match('/\A(?:[A-Za-z0-9\-._~!$&\'()*+,;=:@\/?]|%[0-9A-Fa-f]{2})*\z/', $rawQuery) !== 1) {
+            throw new \InvalidArgumentException(
+                'Invalid raw query: must hold only URL query characters and complete percent-encodings'
             );
         }
         /* The opt-in constraint check runs before anything is built or sent, so
@@ -762,6 +787,11 @@ class BaseApi
         if ($query !== '') {
             /* A next-page URL taken from a Link header already carries a query. */
             $url .= (str_contains($url, '?') ? '&' : '?') . $query;
+        }
+        if ($rawQuery !== null && $rawQuery !== '') {
+            /* D208: the raw query goes after the encoded query exactly as written. */
+            $mark = strpos($url, '?');
+            $url .= ($mark === false ? '?' : ($mark === strlen($url) - 1 ? '' : '&')) . $rawQuery;
         }
 
         $isMultipart = $contentType === 'multipart/form-data';

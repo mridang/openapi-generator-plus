@@ -773,7 +773,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 streamOptions: streamOptions{{/vendorExtensions.op.streamOnly}},
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries{{#vendorExtensions.op.hasErrorSchemaResponses}},
+                maxRetries: options?.MaxRetries,
+                rawQuery: {{#vendorExtensions.op.pagination.isUrlPaged}}pageUrl == null ? options?.RawQuery : null{{/vendorExtensions.op.pagination.isUrlPaged}}{{^vendorExtensions.op.pagination.isUrlPaged}}options?.RawQuery{{/vendorExtensions.op.pagination.isUrlPaged}}{{#vendorExtensions.op.hasErrorSchemaResponses}},
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
 {{#vendorExtensions.op.errorSchemaResponses}}

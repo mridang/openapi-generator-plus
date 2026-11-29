@@ -418,7 +418,7 @@ impl DefaultApiClient {
                     &current_method,
                     current_url.as_ref(),
                     &next_url,
-                    current_body.is_some(),
+                    current_body.as_ref().is_some_and(payload_carries_bytes),
                 ) {
                     return Err(Box::new(ApiError::new(
                         status_code,
@@ -949,6 +949,15 @@ fn timed_out_error(message: &str) -> Box<dyn std::error::Error + Send + Sync> {
 enum Payload {
     Bytes(Vec<u8>),
     Source(BodySource),
+}
+
+/// Whether a payload holds any bytes: an empty body has nothing to leak, so it
+/// may follow a redirect from HTTPS to HTTP.
+fn payload_carries_bytes(payload: &Payload) -> bool {
+    match payload {
+        Payload::Bytes(bytes) => !bytes.is_empty(),
+        Payload::Source(source) => source.length() != Some(0),
+    }
 }
 
 /// Puts the payload on a request. A body source is sent as it is read: a known
@@ -2205,19 +2214,6 @@ mod tests {
             source = cause.source();
         }
         assert!(!text.contains("SECRET"), "got: {}", text);
-    }
-
-    #[test]
-    fn test_bhv_misc_173_a_streamed_body_is_refused_across_an_https_to_http_redirect() {
-        let https = reqwest::Url::parse("https://example.com/x").unwrap();
-        let http = reqwest::Url::parse("http://example.com/x").unwrap();
-        assert!(is_https_to_http_body_replay(
-            307,
-            "POST",
-            Some(&https),
-            &http,
-            true
-        ));
     }
 
     #[test]

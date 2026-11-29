@@ -47,7 +47,13 @@ let package = Package(
         /* Test-only: the trace-context tests configure a real OpenTelemetry
            SDK with an in-memory exporter so they exercise the propagator with
            an active span instead of asserting the no-op path twice. */
-        .package(url: "https://github.com/open-telemetry/opentelemetry-swift", from: "1.13.0")
+        .package(url: "https://github.com/open-telemetry/opentelemetry-swift", from: "1.13.0"),
+        /* Test-only: the redirect tests serve HTTPS on a loopback port, and
+           Foundation has no TLS server. Both packages are already built for
+           testcontainers-swift (through async-http-client), so naming them
+           adds no new code to the build. */
+        .package(url: "https://github.com/apple/swift-nio", from: "2.65.0"),
+        .package(url: "https://github.com/apple/swift-nio-ssl", from: "2.27.0")
     ],
     targets: [
         .target(
@@ -69,7 +75,11 @@ let package = Package(
                 "{{packageName}}",
                 .product(name: "TestcontainersCore", package: "testcontainers-swift"),
                 .product(name: "OpenTelemetrySdk", package: "opentelemetry-swift"),
-                .product(name: "InMemoryExporter", package: "opentelemetry-swift")
+                .product(name: "InMemoryExporter", package: "opentelemetry-swift"),
+                .product(name: "NIOCore", package: "swift-nio"),
+                .product(name: "NIOPosix", package: "swift-nio"),
+                .product(name: "NIOHTTP1", package: "swift-nio"),
+                .product(name: "NIOSSL", package: "swift-nio-ssl")
             ],
             path: "Tests",
             exclude: ["Fixtures"]

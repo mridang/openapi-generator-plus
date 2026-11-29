@@ -16,10 +16,16 @@ class DeletePetOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Query text appended after the encoded query parameters exactly as written, for a parameter
+  /// the specification does not declare. It may hold only URL query characters and complete
+  /// percent-encodings.
+  final String? rawQuery;
+
   const DeletePetOptions({
     this.apiKey,
     this.timeout,
     this.headers,
     this.maxRetries,
+    this.rawQuery,
   });
 }

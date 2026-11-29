@@ -7,8 +7,8 @@
 
 /// Settings of one JSON Lines or server-sent events call, passed last to its
 /// `...Stream` method. A setting left null keeps its default. They live here
-/// and not in the per-call options, which carry only `timeout`, `maxRetries`
-/// and `headers`.
+/// and not in the per-call options, which carry only `timeout`, `maxRetries`,
+/// `headers` and `rawQuery`.
 class StreamOptions {
   /// Creates options that keep every default that is not named.
   const StreamOptions({

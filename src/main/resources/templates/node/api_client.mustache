@@ -78,12 +78,20 @@ export interface SendStreamingOptions extends SendRequestOptions {
  * - `headers` -- extra headers sent with this call. They replace a header of
  *   the same name from the client defaults or the operation, but never the
  *   authentication headers.
+ * - `rawQuery` -- query text appended after the encoded query parameters
+ *   exactly as written.
  */
 export interface RequestOptions {
   readonly signal?: AbortSignal;
   readonly timeout?: number | null;
   readonly maxRetries?: number;
   readonly headers?: Readonly<Record<string, string>>;
+  /**
+   * Query text appended after the encoded query parameters exactly as written, for a parameter the
+   * specification does not declare. It may hold only URL query characters and complete
+   * percent-encodings.
+   */
+  readonly rawQuery?: string;
 }
 
 /**

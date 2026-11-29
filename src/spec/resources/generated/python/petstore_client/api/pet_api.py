@@ -3255,6 +3255,9 @@ class PetApi(BaseApi):
         if page_url is not None:
             path = page_url
             query_params.clear()
+            if options is not None and options.raw_query:
+                # The next URL is used as given, so the raw query is not appended again.
+                options = _replace_options(options, raw_query=None)
         return await self._invoke_api_for_result(
             "GET",
             path,
@@ -3444,6 +3447,9 @@ class PetApi(BaseApi):
         if page_url is not None:
             path = page_url
             query_params.clear()
+            if options is not None and options.raw_query:
+                # The next URL is used as given, so the raw query is not appended again.
+                options = _replace_options(options, raw_query=None)
         return await self._invoke_api_for_result(
             "GET",
             path,

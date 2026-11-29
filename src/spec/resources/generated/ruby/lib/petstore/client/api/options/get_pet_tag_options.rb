@@ -12,11 +12,15 @@ module Petstore::Client
     module Options
       # Options for the get_pet_tag operation.
       #
-      # The optional +timeout+ (milliseconds), +headers+ and +max_retries+
-      # members apply to this call alone: a +timeout+ replaces the client's
-      # end-to-end timeout, +headers+ are sent in addition to (and win over) the
-      # client's default headers, and +max_retries+ replaces the client's retry
-      # count. When nil, the client's own value is used.
+      # The optional +timeout+ (milliseconds), +headers+, +max_retries+ and
+      # +raw_query+ members apply to this call alone: a +timeout+ replaces the
+      # client's end-to-end timeout, +headers+ are sent in addition to (and win
+      # over) the client's default headers, and +max_retries+ replaces the
+      # client's retry count. When nil, the client's own value is used.
+      #
+      # +raw_query+: Query text appended after the encoded query parameters
+      # exactly as written, for a parameter the specification does not declare.
+      # It may hold only URL query characters and complete percent-encodings.
       # @param colors [Array<String>]
       # @param sizes [Array<String>]
       # @param filter [String]
@@ -28,9 +32,9 @@ module Petstore::Client
       # @param x_criteria [PetCriteria]
       # @param x_fingerprint [String]
       class GetPetTagOptions
-        attr_reader :colors, :sizes, :filter, :revision, :criteria, :criteria_csv, :criteria_deep, :fingerprint, :x_criteria, :x_fingerprint, :timeout, :headers, :max_retries
+        attr_reader :colors, :sizes, :filter, :revision, :criteria, :criteria_csv, :criteria_deep, :fingerprint, :x_criteria, :x_fingerprint, :timeout, :headers, :max_retries, :raw_query
 
-        def initialize(colors: nil, sizes: nil, filter: nil, revision: nil, criteria: nil, criteria_csv: nil, criteria_deep: nil, fingerprint: nil, x_criteria: nil, x_fingerprint: nil, timeout: nil, headers: nil, max_retries: nil)
+        def initialize(colors: nil, sizes: nil, filter: nil, revision: nil, criteria: nil, criteria_csv: nil, criteria_deep: nil, fingerprint: nil, x_criteria: nil, x_fingerprint: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
           @colors = colors
           @sizes = sizes
           @filter = filter
@@ -44,6 +48,7 @@ module Petstore::Client
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries
+          @raw_query = raw_query
           freeze
         end
       end

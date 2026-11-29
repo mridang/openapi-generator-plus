@@ -14,11 +14,15 @@ module Petstore::Client
     module Options
       # Options for the upload_pet_document operation.
       #
-      # The optional +timeout+ (milliseconds), +headers+ and +max_retries+
-      # members apply to this call alone: a +timeout+ replaces the client's
-      # end-to-end timeout, +headers+ are sent in addition to (and win over) the
-      # client's default headers, and +max_retries+ replaces the client's retry
-      # count. When nil, the client's own value is used.
+      # The optional +timeout+ (milliseconds), +headers+, +max_retries+ and
+      # +raw_query+ members apply to this call alone: a +timeout+ replaces the
+      # client's end-to-end timeout, +headers+ are sent in addition to (and win
+      # over) the client's default headers, and +max_retries+ replaces the
+      # client's retry count. When nil, the client's own value is used.
+      #
+      # +raw_query+: Query text appended after the encoded query parameters
+      # exactly as written, for a parameter the specification does not declare.
+      # It may hold only URL query characters and complete percent-encodings.
       # @param file [File]
       # @param document_type [String]
       # @param notes [String]
@@ -27,9 +31,9 @@ module Petstore::Client
       # @param taken_at [Time]
       # @param swatch [Swatch]
       class UploadPetDocumentOptions
-        attr_reader :file, :document_type, :notes, :is_primary, :page_count, :taken_at, :swatch, :timeout, :headers, :max_retries
+        attr_reader :file, :document_type, :notes, :is_primary, :page_count, :taken_at, :swatch, :timeout, :headers, :max_retries, :raw_query
 
-        def initialize(file:, document_type: nil, notes: nil, is_primary: nil, page_count: nil, taken_at: nil, swatch: nil, timeout: nil, headers: nil, max_retries: nil)
+        def initialize(file:, document_type: nil, notes: nil, is_primary: nil, page_count: nil, taken_at: nil, swatch: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
           @file = file
           @document_type = document_type
           @notes = notes
@@ -40,6 +44,7 @@ module Petstore::Client
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries
+          @raw_query = raw_query
           freeze
         end
       end

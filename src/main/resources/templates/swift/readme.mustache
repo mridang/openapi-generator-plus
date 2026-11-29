@@ -306,13 +306,13 @@ are never retried, and a request that timed out is not retried.
 
 Every operation takes an options struct (`<Operation>Options`) as its last
 argument, and the argument can be left out. Next to the operation's own query,
-header, form and cookie parameters it carries three per-call settings: `timeout`
+header, form and cookie parameters it carries four per-call settings: `timeout`
 (milliseconds, greater than zero) replaces the transport timeout for that call,
 `maxRetries` replaces the retry limit (`0` turns retries off) and `headers` adds
 request headers, sent after the default and authentication headers and replacing
-a header of the same name. Anything left `nil` keeps the transport's setting. An
+a header of the same name. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. Anything left `nil` keeps the transport's setting. An
 operation with no parameters and no security requirement still has the struct,
-with only these three settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
+with only these four settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
 
 {{#hasClientSchemes}}
 ## One credential per security scheme
