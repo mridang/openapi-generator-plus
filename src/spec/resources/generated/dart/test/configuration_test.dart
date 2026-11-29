@@ -27,6 +27,15 @@ void main() {
       expect(config.defaultHeaders, isEmpty);
     });
 
+    test(
+      'bhv config 024 there is no process-wide default configuration to set',
+      () {
+        ConfigurationBuilder().baseUrl('https://elsewhere.example.com').build();
+
+        expect(Configuration.defaultConfiguration().baseUrl, equals('/api/v3'));
+      },
+    );
+
     test('bhv config 007 builder returns builder instance', () {
       final builder = Configuration.builder();
       expect(builder, isA<ConfigurationBuilder>());
