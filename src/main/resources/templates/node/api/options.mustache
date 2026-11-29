@@ -7,6 +7,9 @@ import type { Temporal } from 'temporal-polyfill';
 {{#hasBrandImports}}
 import type { {{brandImports}} } from '../../brand.js';
 {{/hasBrandImports}}
+{{#hasBodySourceImport}}
+import type { BodySource } from '../../body-source.js';
+{{/hasBodySourceImport}}
 {{#hasModelImports}}
 
 {{/hasModelImports}}
