@@ -804,8 +804,14 @@ module {{moduleName}}
       asked = response && retry_after(response.headers)
       return asked if asked
 
-      backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min
-      backoff * (1.0 - (RETRY_JITTER * (@transport_options.jitter ? rand : 0.0)))
+      backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min.to_f
+      backoff * (1.0 - (RETRY_JITTER * jitter_sample))
+    end
+
+    # The sample in [0, 1) that the backoff of +retry_delay+ is scaled by, or
+    # 0.0 when the +jitter+ transport option is off.
+    def jitter_sample
+      @transport_options.jitter ? rand : 0.0
     end
 
     # The wait a +Retry-After+ header asks for (delta-seconds or an HTTP date),

@@ -150,6 +150,31 @@ afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
+/* A client that records each backoff wait instead of sleeping, and takes its jitter from the test when it gives one. */
+class PausingApiClient extends DefaultApiClient {
+  private readonly pauses: number[];
+  private readonly sample: () => number | undefined;
+
+  constructor(
+    options: TransportOptions,
+    pauses: number[],
+    sample: () => number | undefined = () => undefined,
+  ) {
+    super(options);
+    this.pauses = pauses;
+    this.sample = sample;
+  }
+
+  protected override pause(ms: number): Promise<void> {
+    this.pauses.push(ms);
+    return Promise.resolve();
+  }
+
+  protected override jitter(): number {
+    return this.sample() ?? super.jitter();
+  }
+}
+
 const reverse = (encoded: Uint8Array): Uint8Array =>
   Uint8Array.from(encoded).reverse();
 const zstdAvailable = typeof zlib.zstdDecompress === "function";
@@ -4212,22 +4237,13 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
   type Step = Response | Error;
   let delays: number[];
   let calls: Array<{ headers: Record<string, string>; body?: unknown }>;
+  let jitterSample: number | undefined;
 
   /* Every backoff wait is recorded and skipped, so the schedule is checked without sleeping. */
   beforeEach(() => {
     delays = [];
     calls = [];
-    jest.spyOn(globalThis, "setTimeout").mockImplementation(((
-      handler: () => void,
-      ms?: number,
-    ) => {
-      delays.push(ms ?? 0);
-      handler();
-      return 0 as unknown as NodeJS.Timeout;
-    }) as unknown as typeof setTimeout);
-  });
-  afterEach(() => {
-    jest.restoreAllMocks();
+    jitterSample = undefined;
   });
 
   /* A client whose fetch plays the steps in order and repeats the last one. */
@@ -4250,7 +4266,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     }) as unknown as typeof fetch;
     const builder = TransportOptions.builder().fetch(scripted);
     configure(builder);
-    return new DefaultApiClient(builder.build());
+    return new PausingApiClient(builder.build(), delays, () => jitterSample);
   }
 
   const reply = (
@@ -4401,7 +4417,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
   });
 
   it("bhv retries 041 the retry backoff starts at half a second doubles up to eight seconds and has up to 25 percent jitter", async () => {
-    jest.spyOn(Math, "random").mockReturnValue(0);
+    jitterSample = 0;
     await send(
       clientPlaying([reply(500)], (builder) =>
         builder.maxRetries(6).timeout(null),
@@ -4410,7 +4426,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(delays).toEqual([500, 1000, 2000, 4000, 8000, 8000]);
 
     delays = [];
-    jest.spyOn(Math, "random").mockReturnValue(1);
+    jitterSample = 1;
     await send(
       clientPlaying([reply(500)], (builder) =>
         builder.maxRetries(6).timeout(null),
@@ -4420,7 +4436,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
   });
 
   it("bhv retries 030 the retry backoff jitter takes at most a quarter off the delay", async () => {
-    jest.spyOn(Math, "random").mockReturnValue(1);
+    jitterSample = 1;
     await send(clientPlaying([reply(503), reply(200)]));
     expect(delays).toEqual([375]);
   });
@@ -4971,21 +4987,12 @@ describe("automatic retries misc behaviours", () => {
   type Step = Response | Error;
   let delays: number[];
   let calls: Array<{ headers: Record<string, string>; body?: unknown }>;
+  let jitterSample: number | undefined;
 
   beforeEach(() => {
     delays = [];
     calls = [];
-    jest.spyOn(globalThis, "setTimeout").mockImplementation(((
-      handler: () => void,
-      ms?: number,
-    ) => {
-      delays.push(ms ?? 0);
-      handler();
-      return 0 as unknown as NodeJS.Timeout;
-    }) as unknown as typeof setTimeout);
-  });
-  afterEach(() => {
-    jest.restoreAllMocks();
+    jitterSample = undefined;
   });
 
   function playing(
@@ -5007,7 +5014,7 @@ describe("automatic retries misc behaviours", () => {
     }) as unknown as typeof fetch;
     const builder = TransportOptions.builder().fetch(scripted);
     configure(builder);
-    return new DefaultApiClient(builder.build());
+    return new PausingApiClient(builder.build(), delays, () => jitterSample);
   }
   const reply = (
     status: number,
@@ -5054,7 +5061,7 @@ describe("automatic retries misc behaviours", () => {
   });
 
   it("bhv misc 168 with no retry setting a failing request is sent three times with pauses between", async () => {
-    jest.spyOn(Math, "random").mockReturnValue(0);
+    jitterSample = 0;
     await send(playing([reply(503)]));
     expect(calls).toHaveLength(3);
     expect(delays).toEqual([500, 1000]);
@@ -5191,7 +5198,7 @@ describe("automatic retries misc behaviours", () => {
   });
 
   it("bhv misc 228 an unparseable Retry After header is ignored and the retry uses the normal backoff delay", async () => {
-    jest.spyOn(Math, "random").mockReturnValue(0);
+    jitterSample = 0;
     await send(playing([reply(503, { "Retry-After": "soon" }), reply(200)]));
     expect(calls).toHaveLength(2);
     expect(delays).toEqual([500]);

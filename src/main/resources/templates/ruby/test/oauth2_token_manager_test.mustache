@@ -396,9 +396,10 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
         [200, { 'content-type' => 'application/json' }, { 'access_token' => 'tok' }.to_json]
       end
     end
-    transport = {{moduleName}}::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' }).build
+    connection = Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs }
+    transport = {{moduleName}}::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' })
+                                                .connection(connection).build
     client = {{moduleName}}::DefaultApiClient.new(transport)
-    client.define_singleton_method(:build_connection) { Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs } }
     manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
@@ -1096,7 +1097,6 @@ describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
     ])
     auth = {{moduleName}}::Auth::OAuth::{{className}}.new('https://api.example.com', 'wrapper_id')
     auth.api_client = client
-    auth.define_singleton_method(:pause) { |_seconds| nil }
 
     authorization = auth.request_device_authorization
     _(client.last_url).must_equal '{{{deviceAuthorizationUrl}}}'

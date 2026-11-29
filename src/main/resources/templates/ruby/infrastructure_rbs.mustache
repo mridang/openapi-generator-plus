@@ -49,7 +49,15 @@
   end
 
   module CallHook
-    def self.chain: (*untyped) -> untyped
+    class ChainObserver
+      def initialize: (Array[untyped]) -> void
+      def finish: (CallOutcome) -> void
+    end
+    class Chain
+      def initialize: (Array[untyped]) -> void
+      def start: (CallInfo, Hash[String, String]) -> ChainObserver
+    end
+    def self.chain: (*untyped) -> Chain
   end
 
   class Configuration
@@ -697,6 +705,7 @@
     def retry_after: (untyped) -> Float?
     def http_date_wait: (String) -> Float?
     def pause: (Float) -> void
+    def jitter_sample: () -> Float
     def run_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, ?StreamSpec?) -> untyped
     def dispatch: (Symbol, String, untyped, Hash[String, String]) ?{ (untyped) -> void } -> untyped
     def buffered_dispatch: (Symbol, String, untyped, Hash[String, String]) ?{ (untyped) -> void } -> untyped

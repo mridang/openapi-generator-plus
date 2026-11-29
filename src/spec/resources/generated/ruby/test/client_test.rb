@@ -397,8 +397,13 @@ describe 'Client' do
 
   it 'bhv_lifecycle_035 a request after close fails with the closed client error and never reaches the transport' do
     reached = []
-    conn = Faraday.new
-    conn.define_singleton_method(:run_request) { |*_args, **_kwargs, &_block| reached << true }
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/ping') do
+        reached << true
+        [200, {}, '']
+      end
+    end
+    conn = Faraday.new { |f| f.adapter :test, stubs }
     transport = Petstore::Client::TransportOptions.builder.connection(conn).build
     authenticator = Petstore::Client::Auth::BearerAuthenticator.new('/api/v3', 'test-token')
     client = Petstore::Client::Petstore.new(authenticator, transport)
@@ -412,15 +417,13 @@ describe 'Client' do
   end
 
   it 'bhv_lifecycle_007 close on a client with a supplied transport leaves that transport usable' do
-    conn = Faraday.new
-    closed = [] # : Array[bool]
-    conn.define_singleton_method(:close) { closed << true }
+    conn = RecordingCloseConnection.new
     transport = Petstore::Client::TransportOptions.builder.connection(conn).build
     authenticator = Petstore::Client::Auth::BearerAuthenticator.new('/api/v3', 'test-token')
 
     Petstore::Client::Petstore.new(authenticator, transport).close
 
-    _(closed).must_be_empty
+    _(conn.closes).must_be_empty
   end
 
   it 'bhv_config_025 an empty base URL or token environment value counts as unset and fails naming it' do

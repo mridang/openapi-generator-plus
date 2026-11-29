@@ -52,7 +52,15 @@ module Petstore::Client
   end
 
   module CallHook
-    def self.chain: (*untyped) -> untyped
+    class ChainObserver
+      def initialize: (Array[untyped]) -> void
+      def finish: (CallOutcome) -> void
+    end
+    class Chain
+      def initialize: (Array[untyped]) -> void
+      def start: (CallInfo, Hash[String, String]) -> ChainObserver
+    end
+    def self.chain: (*untyped) -> Chain
   end
 
   class Configuration
@@ -721,6 +729,7 @@ module Petstore::Client
     def retry_after: (untyped) -> Float?
     def http_date_wait: (String) -> Float?
     def pause: (Float) -> void
+    def jitter: () -> Float
     def run_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, ?StreamSpec?) -> untyped
     def dispatch: (Symbol, String, untyped, Hash[String, String]) ?{ (untyped) -> void } -> untyped
     def buffered_dispatch: (Symbol, String, untyped, Hash[String, String]) ?{ (untyped) -> void } -> untyped

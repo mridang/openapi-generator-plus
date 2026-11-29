@@ -661,11 +661,6 @@ describe('scheme authenticators the spec declares', () => {
       calls.length = 0;
     });
 
-    function pastExpiry<T>(run: () => Promise<T>): Promise<T> {
-      clock.advance(120_000);
-      return run();
-    }
-
     test('bhv auth 050 the client credentials grant posts the declared scopes joined by a plus to the token URL', async () => {
       const auth = new MachineAuthClientCredentialsAuthenticator(host, 'cid', 'csecret');
       auth.setApiClient(client);
@@ -683,7 +678,7 @@ describe('scheme authenticators the spec declares', () => {
       auth.setApiClient(client);
 
       await auth.getAuthHeadersAsync();
-      await pastExpiry(() => auth.getAuthHeadersAsync());
+      await auth.getAuthHeadersAsync();
 
       expect(calls.map((call) => call.url)).toEqual([
         'https://auth.example.com/oauth/token',
@@ -702,7 +697,7 @@ describe('scheme authenticators the spec declares', () => {
         'https://auth.example.com/authorize?response_type=code&client_id=cid&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb&scope=pets%3Aread%20pets%3Awrite',
       );
       await auth.exchangeCode('the-code');
-      await pastExpiry(() => auth.getAuthHeadersAsync());
+      await auth.getAuthHeadersAsync();
 
       expect(calls.map((call) => call.url)).toEqual([
         'https://auth.example.com/oauth/token',

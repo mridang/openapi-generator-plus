@@ -306,6 +306,8 @@ DefaultApiClient.constructor(transportOptions: TransportOptions | undefined, clo
 DefaultApiClient.constructor(transportOptions: TransportOptions)
 DefaultApiClient.protected builtInEncodings(): string
 DefaultApiClient.protected closed: boolean
+DefaultApiClient.protected jitter(): number
+DefaultApiClient.protected pause(ms: number, signal?: AbortSignal): Promise<void>
 DefaultApiClient.protected prepareDispatcher(): Promise<unknown>
 DefaultApiClient.protected readonly transportOptions: TransportOptions
 DefaultApiClient.protected releaseTransport(): Promise<void>
@@ -755,6 +757,7 @@ OpenIdConnectAuthenticator.getCookieParams(): Record<string, string>
 OpenIdConnectAuthenticator.getHost(): string
 OpenIdConnectAuthenticator.getQueryParams(): Record<string, string>
 OpenIdConnectAuthenticator.invalidateAccessToken(): void
+OpenIdConnectAuthenticator.protected now(): number
 OpenIdConnectAuthenticator.setApiClient(apiClient: ApiClient): void
 OpenIdConnectAuthenticator.toJSON(): Record<string, string>
 OpenedBody.close(): Promise<void>
