@@ -397,11 +397,13 @@ require 'petstore_client'
 transport = Petstore::Client::TransportOptions.builder.max_retries(0).build
 ```
 
+`TransportOptions.builder.content_decoder(name, decoder)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
+
 `TransportOptions.builder.max_response_bytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeError` and is never retried. A streamed response is not bounded by it.
 
 ### Per-call options
 
-Every operation takes an optional Options object whose `timeout` (milliseconds), `headers` and `max_retries` apply to that call alone; a member left `nil` keeps the client's value. An operation with no query, header, form or cookie parameter and no security still has one, carrying only these three members.
+Every operation takes an optional Options object whose `timeout` (milliseconds), `headers`, `max_retries` and `raw_query` apply to that call alone; a member left `nil` keeps the client's value. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation with no query, header, form or cookie parameter and no security still has one, carrying only these four members.
 
 ```ruby file
 require 'petstore_client'
@@ -443,7 +445,7 @@ A cookie parameter is sent as it is, without percent-encoding, when every charac
 
 ### Cancellation
 
-The SDK has no cancellation API of its own. Ruby's native mechanisms (`Timeout`, killing the thread) apply; the request timeout is the only bound the SDK enforces.
+Ruby's native mechanisms (`Timeout`, raising into or killing the thread) cancel a call. A `CancellationToken` set with `TransportOptions.builder.cancellation_token(token)` cancels every call of the client: `token.cancel` aborts the calls in flight and refuses the later ones with `Errors::CancelledError` ("The call was cancelled"). It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error.
 
 ### Timeouts
 
@@ -451,7 +453,7 @@ The SDK has no cancellation API of its own. Ruby's native mechanisms (`Timeout`,
 
 ### Request id
 
-With `inject_request_id` on (the default) every request carries an `X-Request-ID` header unless you set one yourself.
+With `inject_request_id(true)` (off by default) every request carries an `X-Request-ID` header unless you set one yourself.
 
 ## API Methods
 

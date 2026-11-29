@@ -8,7 +8,7 @@
  */
 
 /// Tier is an enumeration of allowed values.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum Tier {
     /// The smallest tier.
     #[default]
@@ -20,9 +20,6 @@ pub enum Tier {
     /// The largest tier. Ends with */ and #{x} and $x.
     #[serde(rename = "l")]
     Large,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for Tier {
@@ -32,8 +29,23 @@ impl std::fmt::Display for Tier {
             Tier::Small => "s",
             Tier::Medium => "m",
             Tier::Large => "l",
-            Tier::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Tier {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "s" => Ok(Tier::Small),
+            "m" => Ok(Tier::Medium),
+            "l" => Ok(Tier::Large),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum Tier"
+            ))),
+        }
     }
 }
 

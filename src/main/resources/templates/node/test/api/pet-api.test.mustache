@@ -1616,6 +1616,33 @@ describe('PetApi against a recording client', () => {
     expect(recorded[0]!.url).not.toContain('?');
   });
 
+  test('bhv misc 083 a raw query is appended after the encoded query parameters exactly as written', async () => {
+    await recordingApi.findPetsByStatus({ status: 'sold' }, { rawQuery: 'a=1&a=2&b=%20x%2B&c=%7E' });
+
+    expect(recorded[0]!.url.slice(recorded[0]!.url.indexOf('?') + 1)).toBe('status=sold&a=1&a=2&b=%20x%2B&c=%7E');
+  });
+
+  test.each(['a b', 'a#b', '%zz', 'caf\u00e9'])(
+    'bhv options 800 a raw query of %j is refused before any request with the canonical message',
+    async (rawQuery) => {
+      const error = await recordingApi.findPetsByStatus({ status: 'sold' }, { rawQuery }).catch((e: unknown) => e);
+
+      expect((error as Error).constructor).toBe(TypeError);
+      expect((error as Error).message).toBe(
+        'Invalid raw query: must hold only URL query characters and complete percent-encodings',
+      );
+      expect(recorded).toHaveLength(0);
+    },
+  );
+
+  test('bhv options 801 a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing', async () => {
+    await recordingApi.findPetsByStatus(undefined, { rawQuery: 'a=1' });
+    await recordingApi.findPetsByStatus({ status: 'sold' }, { rawQuery: '' });
+
+    expect(recorded[0]!.url.slice(recorded[0]!.url.indexOf('?') + 1)).toBe('a=1');
+    expect(recorded[1]!.url.slice(recorded[1]!.url.indexOf('?') + 1)).toBe('status=sold');
+  });
+
   test('bhv misc 004 calling an operation with required fields and no options object names the first missing field', async () => {
     await expect(recordingApi.getPetSummary(1, new Date(Date.UTC(2024, 0, 15)), undefined as never)).rejects.toThrow(
       "'session'",
@@ -1930,6 +1957,29 @@ describe('PetApi mocking', () => {
 });
 
 describe('PetApi misc behaviours', () => {
+  test('bhv misc 217 a binary upload accepts in-memory bytes and a stream as input without writing a temporary file', async () => {
+    const seenBodies: Buffer[] = [];
+    const scripted = (async (_url: unknown, init: { body: unknown }) => {
+      seenBodies.push(Buffer.from(await new Response(init.body as ConstructorParameters<typeof Response>[0]).arrayBuffer()));
+      return new Response(null, { status: 204 });
+    }) as unknown as typeof fetch;
+    const api = new PetApi(
+      new DefaultApiClient(TransportOptions.builder().fetch(scripted).build()),
+      new Configuration({ baseUrl: 'http://localhost' }),
+    );
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array([4, 5, 6]));
+        controller.close();
+      },
+    });
+
+    await api.setPetAvatar(1, BodySource.of(new Uint8Array([1, 2, 3])));
+    await api.setPetAvatar(1, BodySource.once(stream));
+
+    expect(seenBodies).toEqual([Buffer.from([1, 2, 3]), Buffer.from([4, 5, 6])]);
+  });
+
   test('bhv misc 010 an operation whose options have required fields refuses a call that omits the options argument', async () => {
     await expect(api.addPetPhotos(1, undefined as never)).rejects.toThrow(TypeError);
   });

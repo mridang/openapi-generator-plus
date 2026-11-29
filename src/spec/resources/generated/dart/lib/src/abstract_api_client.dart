@@ -18,7 +18,9 @@ import 'api_client.dart';
 import 'api_http_response.dart';
 import 'api_stream_response.dart';
 import 'body_source.dart';
+import 'cancellation_token.dart';
 import 'errors/api_exception.dart';
+import 'errors/cancelled_exception.dart';
 import 'errors/network_exception.dart';
 import 'errors/network_timeout_exception.dart';
 import 'errors/response_too_large_exception.dart';
@@ -91,6 +93,11 @@ abstract class AbstractApiClient
   @override
   int? get timeoutMillis => _transportOptions.timeout;
 
+  /// The client-level [CancellationToken] of the [TransportOptions], or null.
+  /// It is merged with the token of each request: either one cancels it.
+  CancellationToken? get cancellationToken =>
+      _transportOptions.cancellationToken;
+
   /// Returns the Proxy-Authorization header value extracted from the proxy
   /// URL's userinfo, or null when no credentials are configured. Exposed
   /// for tests that need to verify userinfo is propagated rather than dropped.
@@ -124,6 +131,13 @@ abstract class AbstractApiClient
     return decoded;
   }
 
+  /// Platform seam: the encodings the platform's HTTP stack decodes before the
+  /// SDK sees the body. A content decoder registered under one of these names
+  /// is never used, because the body reaches the SDK already decoded. The
+  /// native transport decodes nothing itself (an empty set); the web transport
+  /// lists the codecs the browser's fetch layer decodes.
+  Set<String> get runtimeDecodedEncodings => const <String>{};
+
   /// Platform seam: decode the response [body] of a stream call according to
   /// [contentEncoding], without buffering it. The native transport decodes
   /// `gzip`/`deflate` with dart:io codecs and raises an [ApiException] for an
@@ -147,6 +161,33 @@ abstract class AbstractApiClient
     r'timed? ?out',
     caseSensitive: false,
   );
+
+  /// The URL as it may appear in a diagnostic: the scheme, host, port and path
+  /// are kept, and the query string, fragment and user information are
+  /// dropped, because a query string can hold an API key and user information
+  /// can carry a password.
+  static String redactUrl(String url) {
+    var text = url;
+    var cut = text.indexOf('#');
+    if (cut >= 0) {
+      text = text.substring(0, cut);
+    }
+    cut = text.indexOf('?');
+    if (cut >= 0) {
+      text = text.substring(0, cut);
+    }
+    final authority = text.indexOf('://');
+    if (authority > 0) {
+      final start = authority + 3;
+      final slash = text.indexOf('/', start);
+      final end = slash < 0 ? text.length : slash;
+      final at = text.lastIndexOf('@', end - 1);
+      if (at >= start) {
+        text = text.substring(0, start) + text.substring(at + 1);
+      }
+    }
+    return text;
+  }
 
   /// Whether [message] describes an expired deadline rather than another
   /// transport failure.
@@ -185,6 +226,7 @@ abstract class AbstractApiClient
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) async {
     final finish = beginRequest();
     try {
@@ -196,6 +238,7 @@ abstract class AbstractApiClient
         noRedirect: noRedirect,
         timeout: timeout,
         noDefaultHeaders: noDefaultHeaders,
+        cancellationToken: cancellationToken,
       );
     } finally {
       finish();
@@ -236,6 +279,7 @@ abstract class AbstractApiClient
     bool noRedirect = false,
     int? timeout,
     bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
   }) {
     return _send(
       method,
@@ -245,6 +289,7 @@ abstract class AbstractApiClient
       noRedirect,
       timeout,
       noDefaultHeaders,
+      cancellationToken,
     );
   }
 
@@ -258,6 +303,7 @@ abstract class AbstractApiClient
     int? timeout,
     bool noDefaultHeaders = false,
     int? idleTimeout,
+    CancellationToken? cancellationToken,
   }) async {
     final finish = beginRequest();
     try {
@@ -270,6 +316,7 @@ abstract class AbstractApiClient
         timeout: timeout,
         noDefaultHeaders: noDefaultHeaders,
         idleTimeout: idleTimeout,
+        cancellationToken: cancellationToken,
       );
     } finally {
       finish();
@@ -279,7 +326,8 @@ abstract class AbstractApiClient
   /* Returns once the headers are accepted: the call timeout bounds the send,
    * the redirects and the wait for the headers, and stops there. The body is
    * handed out unread, behind a guard that applies the idle timeout, maps a
-   * failure after the headers to a StreamException and lets close() cancel it. */
+   * failure after the headers to a StreamException and lets close() or the
+   * cancellation token cancel it. */
   @override
   Future<ApiStreamResponse> sendAdmittedStreaming(
     String method,
@@ -290,78 +338,112 @@ abstract class AbstractApiClient
     int? timeout,
     bool noDefaultHeaders = false,
     int? idleTimeout,
+    CancellationToken? cancellationToken,
   }) async {
-    final clock = _Deadline(timeout ?? _transportOptions.timeout);
-    final opened = await _mapped<http.StreamedResponse>(
-      () => _open(
-        method,
-        url,
-        headers,
-        body,
-        noRedirect,
-        noDefaultHeaders,
-        clock,
-      ),
-    );
-    final status = opened.statusCode;
-    if (_closed) {
-      /* The client was closed while the headers were on their way: the
-       * response is refused and its connection dropped. */
-      unawaited(opened.stream.listen(null).cancel());
-      throw StateError(
-        'ApiClient has been closed and can no longer send requests',
+    /* One token for this request, linked to the client's and the caller's;
+     * it is released when the body ends, or here when no body is handed out. */
+    final link = linkCancellation([
+      _transportOptions.cancellationToken,
+      cancellationToken,
+    ]);
+    final cancel = link?.token;
+    var handedOut = false;
+    try {
+      throwIfCancelled([cancel]);
+      final clock = _Deadline(timeout ?? _transportOptions.timeout);
+      final opened = await _mapped<http.StreamedResponse>(
+        () => _open(
+          method,
+          url,
+          headers,
+          body,
+          noRedirect,
+          noDefaultHeaders,
+          clock,
+          cancel,
+          streamed: true,
+        ),
       );
-    }
-    final responseHeaders = _lowerResponseHeaders(opened);
-    final contentEncoding = (opened.headers['content-encoding'] ?? '')
-        .toLowerCase()
-        .trim();
-    final hasBody =
-        method.toUpperCase() != 'HEAD' &&
-        status != 204 &&
-        status != 304 &&
-        opened.headers['content-length'] != '0';
-    final decoded =
-        hasBody && contentEncoding.isNotEmpty && contentEncoding != 'identity';
-    Stream<List<int>> source = opened.stream;
-    if (decoded) {
-      try {
-        source = decompressStream(source, contentEncoding);
-      } on ApiException catch (e) {
+      final status = opened.statusCode;
+      if (_closed) {
+        /* The client was closed while the headers were on their way: the
+         * response is refused and its connection dropped. */
         unawaited(opened.stream.listen(null).cancel());
-        throw ApiException(
-          statusCode: status,
-          message: e.message,
-          responseHeaders: opened.headers,
-          cause: e.cause,
+        throw StateError(
+          'ApiClient has been closed and can no longer send requests',
         );
       }
-      /* Once an encoding is decoded, the headers describe the body the caller
-       * receives: the encoding and the length of the wire body are dropped. */
-      responseHeaders.remove('content-encoding');
-      responseHeaders.remove('content-length');
+      if (cancel != null && cancel.isCancelled) {
+        unawaited(opened.stream.listen(null).cancel());
+        throw const CancelledException();
+      }
+      final responseHeaders = _lowerResponseHeaders(opened);
+      final contentEncoding = (opened.headers['content-encoding'] ?? '')
+          .toLowerCase()
+          .trim();
+      final hasBody =
+          method.toUpperCase() != 'HEAD' &&
+          status != 204 &&
+          status != 304 &&
+          opened.headers['content-length'] != '0';
+      final decoded =
+          hasBody &&
+          contentEncoding.isNotEmpty &&
+          contentEncoding != 'identity';
+      Stream<List<int>> source = opened.stream;
+      if (decoded) {
+        try {
+          source = decompressStream(source, contentEncoding);
+        } on ApiException catch (e) {
+          unawaited(opened.stream.listen(null).cancel());
+          throw ApiException(
+            statusCode: status,
+            message: e.message,
+            responseHeaders: opened.headers,
+            cause: e.cause,
+          );
+        }
+        /* Once an encoding is decoded, the headers describe the body the
+         * caller receives: the encoding and the length of the wire body are
+         * dropped. */
+        responseHeaders.remove('content-encoding');
+        responseHeaders.remove('content-length');
+      }
+      final requestPath = ApiException.stripQuery(Uri.parse(url).path);
+      final idle = idleTimeout ?? _transportOptions.idleTimeout;
+      final guard = _OpenBody(
+        source,
+        idle == null || idle == 0 ? null : idle,
+        (Object error) => _bodyFailure(
+          error,
+          method,
+          requestPath,
+          status,
+          contentEncoding,
+          decoded,
+        ),
+        (_OpenBody ended) {
+          _openBodies.remove(ended);
+          link?.dispose();
+        },
+      );
+      _openBodies.add(guard);
+      if (cancel != null) {
+        /* Cancelling drops the connection and the next read raises the
+         * cancellation, whatever the http.Client does with the trigger. */
+        onCancelled(cancel, () => guard.abort(const CancelledException()));
+      }
+      handedOut = true;
+      return ApiStreamResponse(
+        statusCode: status,
+        headers: responseHeaders,
+        body: guard.stream,
+      );
+    } finally {
+      if (!handedOut) {
+        link?.dispose();
+      }
     }
-    final requestPath = ApiException.stripQuery(Uri.parse(url).path);
-    final idle = idleTimeout ?? _transportOptions.idleTimeout;
-    final guard = _OpenBody(
-      source,
-      idle == null || idle == 0 ? null : idle,
-      (Object error) => _bodyFailure(
-        error,
-        method,
-        requestPath,
-        status,
-        contentEncoding,
-        decoded,
-      ),
-      _openBodies.remove,
-    );
-    _openBodies.add(guard);
-    return ApiStreamResponse(
-      statusCode: status,
-      headers: responseHeaders,
-      body: guard.stream,
-    );
   }
 
   /// What a failure of a response body that was already being read becomes:
@@ -377,8 +459,13 @@ abstract class AbstractApiClient
     String contentEncoding,
     bool decoded,
   ) {
-    if (error is ApiException || error is StateError) {
+    if (error is ApiException ||
+        error is StateError ||
+        error is CancelledException) {
       return error;
+    }
+    if (error is http.RequestAbortedException) {
+      return CancelledException(cause: error);
     }
     if (decoded && error is FormatException) {
       return ApiException(
@@ -416,7 +503,43 @@ abstract class AbstractApiClient
     bool noRedirect,
     int? timeout,
     bool noDefaultHeaders,
+    CancellationToken? cancellationToken,
   ) async {
+    /* One token for this request, linked to the client's and the caller's and
+     * released when the request is done, so a token that lives as long as the
+     * client does not hold on to every finished request. */
+    final link = linkCancellation([
+      _transportOptions.cancellationToken,
+      cancellationToken,
+    ]);
+    try {
+      return await _sendLinked(
+        method,
+        url,
+        headers,
+        body,
+        noRedirect,
+        timeout,
+        noDefaultHeaders,
+        link?.token,
+      );
+    } finally {
+      link?.dispose();
+    }
+  }
+
+  Future<ApiHttpResponse> _sendLinked(
+    String method,
+    String url,
+    Map<String, String> headers,
+    Object? body,
+    bool noRedirect,
+    int? timeout,
+    bool noDefaultHeaders,
+    CancellationToken? cancel,
+  ) async {
+    /* A cancelled call sends nothing. */
+    throwIfCancelled([cancel]);
     final clock = _Deadline(timeout ?? _transportOptions.timeout);
     final maxBytes = _transportOptions.maxResponseBytes;
     /* Read the response body INSIDE the transport guard so a connection
@@ -432,9 +555,14 @@ abstract class AbstractApiClient
         noRedirect,
         noDefaultHeaders,
         clock,
+        cancel,
+        streamed: false,
       );
       if (maxBytes == null) {
-        return (opened, await _readWithin(opened.stream, clock));
+        return (
+          opened,
+          await _readWithin(opened.stream, clock, cancel: cancel),
+        );
       }
       /* D138: a declared length over the limit fails before any byte is
        * read; otherwise the read stops as soon as the running count of the
@@ -452,7 +580,12 @@ abstract class AbstractApiClient
       try {
         return (
           opened,
-          await _readWithin(opened.stream, clock, maxBytes: maxBytes),
+          await _readWithin(
+            opened.stream,
+            clock,
+            maxBytes: maxBytes,
+            cancel: cancel,
+          ),
         );
       } on _BodyLimitExceeded {
         throw _tooLarge(opened, maxBytes);
@@ -467,8 +600,15 @@ abstract class AbstractApiClient
      * could not be used: an ApiException carrying the response's real
      * status, never a NetworkException. */
     final Uint8List responseBytes;
+    /* D205: a decoder registered under the encoding is used before any
+     * built-in codec, unless the platform already decoded the body. */
+    final registered = runtimeDecodedEncodings.contains(contentEncoding)
+        ? null
+        : _transportOptions.contentDecoders[contentEncoding];
     try {
-      responseBytes = maxBytes == null
+      responseBytes = registered != null
+          ? _decodeRegistered(registered, rawBytes, contentEncoding, maxBytes)
+          : maxBytes == null
           ? decompressBytes(rawBytes, contentEncoding)
           : decompressBytesWithin(rawBytes, contentEncoding, maxBytes);
     } on ResponseTooLargeException catch (e) {
@@ -503,6 +643,33 @@ abstract class AbstractApiClient
       body: responseBody,
       headers: responseHeaders,
     );
+  }
+
+  /// Decodes [bytes] with the [decoder] registered for [contentEncoding]. An
+  /// empty body passes through; a decoder failure is an [ApiException] like a
+  /// corrupt body, and decoded bytes past [maxBytes] raise
+  /// [ResponseTooLargeException] (the caller adds the status and headers).
+  static Uint8List _decodeRegistered(
+    ContentDecoder decoder,
+    Uint8List bytes,
+    String contentEncoding,
+    int? maxBytes,
+  ) {
+    if (bytes.isEmpty) return bytes;
+    final List<int> decoded;
+    try {
+      decoded = decoder(bytes);
+    } catch (e) {
+      throw ApiException(
+        statusCode: 0,
+        message: 'Failed to decompress $contentEncoding response body: $e',
+        cause: e,
+      );
+    }
+    if (maxBytes != null && decoded.length > maxBytes) {
+      throw ResponseTooLargeException(limit: maxBytes, statusCode: 0);
+    }
+    return decoded is Uint8List ? decoded : Uint8List.fromList(decoded);
   }
 
   /// The error for a buffered body of [response] that passed [limit] bytes,
@@ -560,6 +727,15 @@ abstract class AbstractApiClient
       /* A caller mistake the transport itself rejected is not a network
        * failure. */
       rethrow;
+    } on CancelledException {
+      /* The caller cancelled the request: their cancellation, never a network
+       * failure or a timeout. */
+      rethrow;
+    } on http.RequestAbortedException catch (e) {
+      /* The http.Client aborted the request: the cancellation the SDK
+       * raises, with the abort as its cause, never a network failure or a
+       * timeout. */
+      throw CancelledException(cause: e);
     } on http.ClientException catch (e) {
       /* package:http surfaces send-phase failures and post-header body-read
        * failures (truncated/malformed chunked body, connection reset
@@ -607,7 +783,11 @@ abstract class AbstractApiClient
     bool noRedirect,
     bool noDefaultHeaders,
     _Deadline clock,
-  ) async {
+    CancellationToken? cancel, {
+    required bool streamed,
+  }) async {
+    /* The trigger package:http aborts the request with, on every hop. */
+    final trigger = cancel?.whenCancelled;
     final merged = <String, String>{};
 
     /* A call header replaces a default header of the same name whatever the
@@ -637,7 +817,11 @@ abstract class AbstractApiClient
     }
 
     if (!_hasHeader(merged, 'Accept-Encoding')) {
-      merged['Accept-Encoding'] = _supportedEncodings();
+      /* D205: a registered decoder decodes a whole buffered body, so a
+       * streamed call advertises only the built-in codecs. */
+      merged['Accept-Encoding'] = streamed
+          ? _builtInEncodings()
+          : _supportedEncodings();
     }
 
     final proxyAuth = _proxyAuthHeader;
@@ -651,7 +835,7 @@ abstract class AbstractApiClient
      * invalidValue, and from there into logs. */
     final Uri uri;
     try {
-      uri = Uri.parse(url);
+      uri = _ExactQueryUri.of(url, Uri.parse(url));
     } on FormatException catch (e) {
       throw ArgumentError('Invalid request URL: ${e.message}');
     }
@@ -684,11 +868,21 @@ abstract class AbstractApiClient
      * manually below, stripping sensitive headers when the next URL's origin
      * differs from the original. */
     if (body is BodySource) {
-      request = _sourceRequest(method, uri, merged, body);
+      request = _sourceRequest(method, uri, merged, body, trigger);
     } else if (body is Map<String, Object?>) {
-      request = _buildMultipartRequest(method, uri, merged, body);
+      request = _buildMultipartRequest(
+        method,
+        uri,
+        merged,
+        body,
+        abortTrigger: trigger,
+      );
     } else {
-      final standardRequest = http.Request(method, uri);
+      final standardRequest = http.AbortableRequest(
+        method,
+        uri,
+        abortTrigger: trigger,
+      );
       if (body == null) {
         merged.remove('Content-Type');
         merged.remove('content-type');
@@ -719,7 +913,7 @@ abstract class AbstractApiClient
     }
     http.StreamedResponse streamedResponse;
     Uri currentUri = uri;
-    streamedResponse = await _sendWithin(request, clock);
+    streamedResponse = await _sendWithin(request, clock, cancel);
     if (_transportOptions.followRedirects && !noRedirect) {
       final maxRedirects = _transportOptions.maxRedirects ?? 20;
       /* Extend the cross-origin strip set with API-key header names declared
@@ -760,7 +954,7 @@ abstract class AbstractApiClient
         /* Drain any unread body to release the connection, within what is
          * left of the end-to-end timeout so a stalled redirect body cannot
          * hang the call. */
-        await _drainWithin(streamedResponse.stream, clock);
+        await _drainWithin(streamedResponse.stream, clock, cancel);
         if (nextUri.scheme != 'http' && nextUri.scheme != 'https') {
           /* A `Location:` pointing at a non-http(s) scheme (`file:`,
            * `javascript:`, `data:`, ...) is a redirect-target smuggling
@@ -769,7 +963,8 @@ abstract class AbstractApiClient
            * surface the offending URL. */
           throw ApiException(
             statusCode: streamedResponse.statusCode,
-            message: 'Refusing to follow redirect to non-HTTP(S) URL: $nextUri',
+            message:
+                'Refusing to follow redirect to non-HTTP(S) URL: ${redactUrl(nextUri.toString())}',
             responseHeaders: _lowerHeaders(streamedResponse.headers),
           );
         }
@@ -813,16 +1008,17 @@ abstract class AbstractApiClient
          * above, but a 301/302 from a POST that carried a body is still
          * refused, since the original body was sent on the HTTPS hop and the
          * owner rule forbids replaying it across the downgrade. A 303 is
-         * followed with the body dropped. */
+         * followed with the body dropped. An empty body carries nothing to
+         * leak, so it is replayed. */
         final replaysBody = (statusCode == 301 || statusCode == 302)
-            ? currentBody != null
-            : nextBody != null;
+            ? !_isEmptyBody(currentBody)
+            : !_isEmptyBody(nextBody);
         if (downgrade && replaysBody) {
           throw ApiException(
             statusCode: streamedResponse.statusCode,
             message:
                 'Refusing to replay request body across HTTPS->HTTP '
-                'redirect: $currentUri -> $nextUri',
+                'redirect: ${redactUrl(currentUri.toString())} -> ${redactUrl(nextUri.toString())}',
             responseHeaders: _lowerHeaders(streamedResponse.headers),
           );
         }
@@ -872,9 +1068,19 @@ abstract class AbstractApiClient
         final http.BaseRequest next;
         if (nextBody is BodySource) {
           /* A replayable source is opened again for the hop. */
-          next = _sourceRequest(nextMethod, nextUri, redirectHeaders, nextBody);
+          next = _sourceRequest(
+            nextMethod,
+            nextUri,
+            redirectHeaders,
+            nextBody,
+            trigger,
+          );
         } else {
-          final plain = http.Request(nextMethod, nextUri);
+          final plain = http.AbortableRequest(
+            nextMethod,
+            nextUri,
+            abortTrigger: trigger,
+          );
           plain.headers.addAll(redirectHeaders);
           plain.followRedirects = false;
           next = plain;
@@ -914,7 +1120,7 @@ abstract class AbstractApiClient
         currentMethod = nextMethod;
         currentBody = nextBody;
         currentHeaders = redirectHeaders;
-        streamedResponse = await _sendWithin(next, clock);
+        streamedResponse = await _sendWithin(next, clock, cancel);
         hops++;
       }
       /* The redirect chain was followed up to `maxRedirects` hops but the
@@ -926,7 +1132,7 @@ abstract class AbstractApiClient
           _isRedirectStatus(streamedResponse.statusCode) &&
           lastLocation != null &&
           lastLocation.isNotEmpty) {
-        await _drainWithin(streamedResponse.stream, clock);
+        await _drainWithin(streamedResponse.stream, clock, cancel);
         throw ApiException(
           statusCode: streamedResponse.statusCode,
           message: 'Too many redirects (exceeded $maxRedirects)',
@@ -953,9 +1159,10 @@ abstract class AbstractApiClient
     Uri uri,
     Map<String, String> headers,
     BodySource source,
+    Future<void>? abortTrigger,
   ) {
     final length = source.length;
-    final request = _SourceRequest(method, uri, source);
+    final request = _SourceRequest(method, uri, source, abortTrigger);
     request.headers.addAll(headers);
     request.followRedirects = false;
     if (length != null) {
@@ -964,14 +1171,20 @@ abstract class AbstractApiClient
     return request;
   }
 
-  /// Sends [request] within the end-to-end timeout. A response that arrives
-  /// after the deadline is never read, so its stream is cancelled to release
-  /// the connection.
+  /// Sends [request] within the end-to-end timeout, and stops waiting as soon
+  /// as [cancel] is cancelled. A response that arrives after the deadline or
+  /// the cancellation is never read, so its stream is cancelled to release the
+  /// connection.
   Future<http.StreamedResponse> _sendWithin(
     http.BaseRequest request,
     _Deadline clock,
+    CancellationToken? cancel,
   ) {
-    final pending = _httpClient.send(request);
+    final pending = raceCancellation<http.StreamedResponse>(
+      _httpClient.send(request),
+      [cancel],
+      (http.StreamedResponse unread) => unread.stream.listen(null).cancel(),
+    );
     final limit = clock.limit;
     if (limit == null) return pending;
     return pending.timeout(
@@ -993,15 +1206,18 @@ abstract class AbstractApiClient
   /// open, so the body is collected through a subscription that is cancelled
   /// (closing the connection) when the deadline passes. With [maxBytes] the
   /// subscription is also cancelled as soon as the running count of the bytes
-  /// received passes it, and the read fails with [_BodyLimitExceeded].
+  /// received passes it, and the read fails with [_BodyLimitExceeded]. When
+  /// [cancel] is cancelled the subscription is cancelled too and the read
+  /// fails with [CancelledException].
   Future<Uint8List> _readWithin(
     http.ByteStream stream,
     _Deadline clock, {
     bool discard = false,
     int? maxBytes,
+    CancellationToken? cancel,
   }) {
     final limit = clock.limit;
-    if (limit == null && maxBytes == null) {
+    if (limit == null && maxBytes == null && cancel == null) {
       return discard
           ? stream.drain<void>().then((_) => Uint8List(0))
           : stream.toBytes();
@@ -1042,14 +1258,28 @@ abstract class AbstractApiClient
               );
             }
           });
-    return done.future.whenComplete(() => timer?.cancel());
+    final stopWaiting = cancel == null
+        ? null
+        : onCancelled(cancel, () {
+            unawaited(subscription.cancel());
+            if (!done.isCompleted) {
+              done.completeError(const CancelledException());
+            }
+          });
+    return done.future.whenComplete(() {
+      timer?.cancel();
+      stopWaiting?.call();
+    });
   }
 
   /// Reads and discards the rest of [stream] within what is left of the
   /// end-to-end timeout, without buffering it. Used for the body of a 3xx
   /// response that is not followed to a result.
-  Future<void> _drainWithin(http.ByteStream stream, _Deadline clock) =>
-      _readWithin(stream, clock, discard: true);
+  Future<void> _drainWithin(
+    http.ByteStream stream,
+    _Deadline clock,
+    CancellationToken? cancel,
+  ) => _readWithin(stream, clock, discard: true, cancel: cancel);
 
   /// Builds a [http.MultipartRequest] for [method] and [uri] from the form
   /// [fields], carrying [headers] and with automatic redirects disabled.
@@ -1060,9 +1290,14 @@ abstract class AbstractApiClient
     String method,
     Uri uri,
     Map<String, String> headers,
-    Map<String, Object?> fields,
-  ) {
-    final multipartRequest = http.MultipartRequest(method, uri);
+    Map<String, Object?> fields, {
+    Future<void>? abortTrigger,
+  }) {
+    final multipartRequest = http.AbortableMultipartRequest(
+      method,
+      uri,
+      abortTrigger: abortTrigger,
+    );
     multipartRequest.headers.addAll(headers);
     for (final entry in fields.entries) {
       final name = entry.key;
@@ -1355,6 +1590,15 @@ abstract class AbstractApiClient
     for (final e in headers.entries) e.key.toLowerCase(): e.value,
   };
 
+  /// Whether a request body carries nothing: absent, an empty string, no
+  /// bytes, or a body source of known length zero.
+  static bool _isEmptyBody(Object? body) {
+    if (body == null) return true;
+    if (body is String) return body.isEmpty;
+    if (body is List<int>) return body.isEmpty;
+    return body is BodySource && body.length == 0;
+  }
+
   /// Returns true for HTTP 3xx redirect status codes that carry a Location header.
   static bool _isRedirectStatus(int code) {
     return code == 301 ||
@@ -1373,10 +1617,23 @@ abstract class AbstractApiClient
     return portA == portB;
   }
 
-  /// Returns a comma-separated list of supported content encodings for the
-  /// Accept-Encoding header. gzip and deflate are decoded by the native
-  /// transport and by the browser's fetch layer on web.
-  static String _supportedEncodings() {
+  /// Returns the `Accept-Encoding` value of a buffered call: the built-in
+  /// codecs, then each registered content decoder whose name is not already
+  /// listed, in the order they were registered (D205).
+  String _supportedEncodings() {
+    final encodings = _builtInEncodings().split(', ');
+    for (final registered in _transportOptions.contentDecoders.keys) {
+      if (!encodings.contains(registered)) {
+        encodings.add(registered);
+      }
+    }
+    return encodings.join(', ');
+  }
+
+  /// Returns the codecs this client decodes without a registered decoder, as a
+  /// comma-separated `Accept-Encoding` value. gzip and deflate are decoded by
+  /// the native transport and by the browser's fetch layer on web.
+  static String _builtInEncodings() {
     final encodings = ['gzip', 'deflate'];
     return encodings.join(', ');
   }
@@ -1626,15 +1883,139 @@ class _OpenBody {
 }
 
 /// A request whose body is a [BodySource], opened when the transport starts to
-/// read it and never held in memory.
-final class _SourceRequest extends http.BaseRequest {
-  _SourceRequest(super.method, super.url, this._source);
+/// read it and never held in memory. [abortTrigger] cancels it.
+final class _SourceRequest extends http.BaseRequest with http.Abortable {
+  _SourceRequest(super.method, super.url, this._source, this.abortTrigger);
 
   final BodySource _source;
+
+  @override
+  final Future<void>? abortTrigger;
 
   @override
   http.ByteStream finalize() {
     super.finalize();
     return http.ByteStream(_source.open());
   }
+}
+
+/// A request URL whose query is sent exactly as the SDK wrote it.
+///
+/// `Uri.parse` normalises a percent-encoding in the query: an encoded
+/// unreserved character such as `%7E` becomes `~` and lower-case hex digits
+/// become upper case (`_Uri._normalizeEscape` in `dart:core`), and every other
+/// way of building a `Uri` does the same. dart:io writes the request target
+/// from `path` and `query`, so a raw query the caller wrote would reach the
+/// wire changed. This view keeps every part of the parsed URL and answers
+/// `query` with the text after `?` as written.
+final class _ExactQueryUri implements Uri {
+  _ExactQueryUri._(this._parsed, this._query);
+
+  /// [parsed] itself when its query already matches the text of [url],
+  /// otherwise a view that keeps the query of [url] as written.
+  static Uri of(String url, Uri parsed) {
+    final mark = url.indexOf('?');
+    if (mark == -1) return parsed;
+    final hash = url.indexOf('#', mark);
+    final written = url.substring(mark + 1, hash == -1 ? url.length : hash);
+    return written == parsed.query ? parsed : _ExactQueryUri._(parsed, written);
+  }
+
+  final Uri _parsed;
+  final String _query;
+
+  @override
+  String get scheme => _parsed.scheme;
+  @override
+  String get authority => _parsed.authority;
+  @override
+  String get userInfo => _parsed.userInfo;
+  @override
+  String get host => _parsed.host;
+  @override
+  int get port => _parsed.port;
+  @override
+  String get path => _parsed.path;
+  @override
+  String get query => _query;
+  @override
+  String get fragment => _parsed.fragment;
+  @override
+  List<String> get pathSegments => _parsed.pathSegments;
+  @override
+  Map<String, String> get queryParameters => _parsed.queryParameters;
+  @override
+  Map<String, List<String>> get queryParametersAll =>
+      _parsed.queryParametersAll;
+  @override
+  bool get isAbsolute => _parsed.isAbsolute;
+  @override
+  bool get hasScheme => _parsed.hasScheme;
+  @override
+  bool get hasAuthority => _parsed.hasAuthority;
+  @override
+  bool get hasPort => _parsed.hasPort;
+  @override
+  bool get hasQuery => true;
+  @override
+  bool get hasFragment => _parsed.hasFragment;
+  @override
+  bool get hasEmptyPath => _parsed.hasEmptyPath;
+  @override
+  bool get hasAbsolutePath => _parsed.hasAbsolutePath;
+  @override
+  String get origin => _parsed.origin;
+  @override
+  bool isScheme(String scheme) => _parsed.isScheme(scheme);
+  @override
+  String toFilePath({bool? windows}) => _parsed.toFilePath(windows: windows);
+  @override
+  UriData? get data => _parsed.data;
+  @override
+  Uri removeFragment() => _parsed.hasFragment
+      ? _ExactQueryUri._(_parsed.removeFragment(), _query)
+      : this;
+  @override
+  Uri resolve(String reference) => _parsed.resolve(reference);
+  @override
+  Uri resolveUri(Uri reference) => _parsed.resolveUri(reference);
+  @override
+  Uri normalizePath() => _ExactQueryUri._(_parsed.normalizePath(), _query);
+  @override
+  Uri replace({
+    String? scheme,
+    String? userInfo,
+    String? host,
+    int? port,
+    String? path,
+    Iterable<String>? pathSegments,
+    String? query,
+    Map<String, dynamic>? queryParameters,
+    String? fragment,
+  }) => _parsed.replace(
+    scheme: scheme,
+    userInfo: userInfo,
+    host: host,
+    port: port,
+    path: path,
+    pathSegments: pathSegments,
+    query: query ?? (queryParameters == null ? _query : null),
+    queryParameters: queryParameters,
+    fragment: fragment,
+  );
+
+  @override
+  String toString() {
+    final text = _parsed.toString();
+    final hash = text.indexOf('#');
+    final end = text.indexOf('?');
+    return '${text.substring(0, end)}?$_query${hash == -1 ? '' : text.substring(hash)}';
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Uri && other.toString() == toString();
+
+  @override
+  int get hashCode => toString().hashCode;
 }

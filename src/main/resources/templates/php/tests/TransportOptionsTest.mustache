@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use {{invokerPackage}}\CancellationToken;
 use {{invokerPackage}}\TransportOptions;
 
 test('bhv options 060 the static builder entry point carries the values set on it and the same defaults as a direct build', function (): void {
@@ -38,6 +39,16 @@ test('bhv options 066 the printable form of transport options shows a proxy url 
     $options = TransportOptions::builder()->proxy('http://proxy.example.com:8080')->build();
 
     expect(print_r($options, true))->toContain('http://proxy.example.com:8080');
+});
+
+test('bhv misc 135 a client-level cancellation token given to the builder is stored on the built transport options', function (): void {
+    $token = new CancellationToken();
+
+    $options = TransportOptions::builder()->cancellationToken($token)->build();
+
+    expect($options->cancellationToken)->toBe($token);
+    expect(TransportOptions::builder()->build()->cancellationToken)->toBeNull();
+    expect($options->__debugInfo())->not->toHaveKey('cancellationToken');
 });
 
 test('bhv options 043 verify ssl defaults to true', function (): void {
@@ -452,4 +463,18 @@ test('bhv options 069 maxResponseBytes defaults to no limit, round trips through
         ->toThrow(\InvalidArgumentException::class, 'Invalid maxResponseBytes: must be a positive number of bytes (got 0)');
     expect(fn () => TransportOptions::builder()->maxResponseBytes(-5)->build())
         ->toThrow(\InvalidArgumentException::class, 'Invalid maxResponseBytes: must be a positive number of bytes (got -5)');
+});
+
+test('bhv transport 802 a content decoder name that is not an HTTP token or is identity is refused', function (): void {
+    foreach (['', 'x reverse', 'x,reverse', 'identity', 'Identity'] as $name) {
+        try {
+            TransportOptions::builder()->contentDecoder($name, static fn (string $encoded): string => $encoded);
+            test()->fail("Expected the content decoder name '$name' to be refused");
+        } catch (\InvalidArgumentException $e) {
+            expect($e::class)->toBe(\InvalidArgumentException::class);
+            expect($e->getMessage())->toBe(
+                "Invalid content decoder name: must be an HTTP token other than identity (got '$name')"
+            );
+        }
+    }
 });

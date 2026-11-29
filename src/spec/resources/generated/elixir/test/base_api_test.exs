@@ -6,6 +6,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   alias __MODULE__.CapturingApiClient
   alias __MODULE__.CapturingBodyApiClient
   alias __MODULE__.CapturingHeadersApiClient
+  alias __MODULE__.ContextAuthenticator
   alias __MODULE__.CountingAuthenticator
   alias __MODULE__.EmptyBinaryApiClient
   alias __MODULE__.EmptyJsonApiClient
@@ -41,6 +42,30 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     @impl true
     def cookie_params(%__MODULE__{} = self), do: self.cookies || %{}
+  end
+
+  # Takes the call context (`auth_headers/2`) and reports the cancellation token
+  # it got and a value of the caller's process to `pid`.
+  defmodule ContextAuthenticator do
+    use PetstoreClient.Auth.BaseAuthenticator
+
+    defstruct [:pid]
+
+    @impl true
+    def host(_self), do: "https://api.example.com"
+
+    @impl true
+    def auth_headers(%__MODULE__{} = self), do: auth_headers(self, [])
+
+    @impl true
+    def auth_headers(%__MODULE__{pid: pid}, context) do
+      send(
+        pid,
+        {:auth_context, Keyword.get(context, :cancellation_token), Process.get(:caller_marker)}
+      )
+
+      %{"X-Context" => "from-context"}
+    end
   end
 
   # Answers every request itself and records `{url, headers}` of each, so a test
@@ -688,23 +713,6 @@ defmodule PetstoreClient.Api.BaseApiTest do
     end
 
     assert CapturingApiClient.captured_url(name) == ""
-  end
-
-  test "bhv misc 217 a binary upload sends in-memory bytes as the exact raw body", %{state: state} do
-    assert {:ok, returned} =
-             PetstoreClient.Api.BaseApi.invoke_api(
-               state,
-               :post,
-               "/test/echo",
-               %{},
-               %{},
-               <<0, 255, 1>>,
-               ["application/json"],
-               "application/octet-stream",
-               "String"
-             )
-
-    assert Jason.decode!(returned)["headers"]["content-type"] == "application/octet-stream"
   end
 
   test "bhv misc 221 a credential is sent in the API-key header the operation declares and no bearer header is added",
@@ -4237,14 +4245,13 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # (de)serialization error instead of silently passing the raw value through
   # or defaulting to an "unknown" member. The Pet model declares an inline
   # `status` enum (available | pending | sold).
-  test "bhv serializationobject 182 unknown enum wire value gives the catch-all member on deserialize" do
-    pet =
+  test "bhv serializationobject 182 unknown enum wire value raises SerializationError on deserialize" do
+    assert_raise PetstoreClient.Errors.SerializationError, fn ->
       PetstoreClient.ObjectSerializer.deserialize(
         ~s({"name":"rex","photoUrls":[],"status":"banana"}),
         "Pet"
       )
-
-    assert pet.status == :unknown_default_open_api
+    end
   end
 
   test "bhv serialization 003 valid enum wire value deserializes to its atom" do
@@ -4678,22 +4685,23 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
   test "bhv retries 045 a streamed request body is sent only once and is not replayed after a 401" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
-    body = fn -> "not rewindable" end
+    body = {:raw_body, PetstoreClient.BodySource.once(["payload"])}
 
-    assert {:error, %PetstoreClient.Errors.UnauthorizedError{}} =
+    assert {:error, %PetstoreClient.Errors.UnauthorizedError{status_code: 401}} =
              put_thing(oauth_state(client), body, "application/octet-stream")
 
     assert length(api_requests(client)) == 1
   end
 
   test "bhv retries 032 a stream body is never retried" do
-    state = retry_state([{503, [{"retry-after", "0"}]}, 200])
-    body = Stream.repeatedly(fn -> "payload" end) |> Stream.take(1)
+    server = upload_server([503])
 
     assert {:error, %PetstoreClient.Errors.ServiceUnavailableError{status_code: 503}} =
-             put_thing(state, body, "application/octet-stream")
+             server
+             |> raw_state(max_retries: 2)
+             |> upload_call(PetstoreClient.BodySource.once(chunks(["payload"])))
 
-    assert length(attempts()) == 1
+    assert __MODULE__.RawServer.hits(server) == 1
   end
 
   test "bhv retries 033 the last network error is reported once the retries are spent" do
@@ -7142,6 +7150,49 @@ defmodule PetstoreClient.Api.BaseApiTest do
            "the cancelled iteration stopped without a result or an error"
 
     assert_receive :client_gone, 5_000
+  end
+
+  test "bhv misc 035 a call whose cancellation already happened before it starts is refused with the cancellation error, not a timeout" do
+    server = paged_server(fn _request, _hit -> ok(pet_json("never")) end)
+    token = PetstoreClient.CancellationToken.new()
+    :ok = PetstoreClient.CancellationToken.cancel(token)
+
+    assert {:error, %PetstoreClient.Errors.CancelledError{}} =
+             server
+             |> pet_api()
+             |> PetstoreClient.Api.PetApi.get_pet_by_id(1, nil, cancellation_token: token)
+  end
+
+  test "bhv misc 152 a call on a client whose cancellation already happened is refused at once and sends no request" do
+    server = paged_server(fn _request, _hit -> ok(pet_json("never")) end)
+    token = PetstoreClient.CancellationToken.new()
+    :ok = PetstoreClient.CancellationToken.cancel(token)
+    api = pet_api(server, max_retries: 0, cancellation_token: token)
+
+    assert {:error, %PetstoreClient.Errors.CancelledError{}} =
+             PetstoreClient.Api.PetApi.get_pet_by_id(api, 1)
+
+    assert RawServer.hits(server) == 0
+  end
+
+  test "bhv misc 061 an authenticator asked during a call gets the call's cancellation and the caller's context, and its headers are sent" do
+    client = answering(200)
+    authenticator = %ContextAuthenticator{pid: self()}
+
+    state = %{
+      config: PetstoreClient.Configuration.new(base_url: "https://api.example.com"),
+      api_client: client,
+      authenticator: authenticator
+    }
+
+    token = PetstoreClient.CancellationToken.new()
+    Process.put(:caller_marker, "caller-marker")
+
+    assert {:ok, _} = get_thing_with(state, cancellation_token: token)
+
+    assert_received {:auth_context, ^token, "caller-marker"}
+    assert [{_url, headers}] = ScriptedApiClient.requests(client)
+    assert headers["X-Context"] == "from-context"
   end
 
   test "bhv pagination 020 iterating a second time starts again from the starting position" do

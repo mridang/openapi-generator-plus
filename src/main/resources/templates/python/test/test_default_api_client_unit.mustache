@@ -115,6 +115,18 @@ class _EchoHandler(BaseHTTPRequestHandler):
             self.wfile.write(payload)
             return
 
+        if self.path == "/content-encoding-reverse":
+            # A made-up encoding the SDK has no codec for: the body bytes reversed.
+            payload = b'{"ok":true}'[::-1]
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Encoding", "x-reverse")
+            self.send_header("X-Seen-Accept-Encoding", self.headers.get("Accept-Encoding", ""))
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
         if self.path == "/partial-success":
             payload = b'{"kindOf":"dry","massKg":2.5}'
             self.send_response(207)
@@ -241,6 +253,7 @@ class TestDefaultApiClientUnit:
             timeout = None
             headers = {"X-Per-Call": "yes"}
             max_retries = None
+            raw_query = None
 
         client = DefaultApiClient(TransportOptions.builder().default_header("X-Client", "kept").build())
         api = BaseApi(api_client=client, config=Configuration(base_url=self.base_url))
@@ -324,6 +337,19 @@ class TestDefaultApiClientUnit:
         assert "content-encoding" not in response.headers
         assert "content-length" not in response.headers
         assert response.headers["x-test-header"] == "kept"
+
+    def test_bhv_transport_801_a_registered_decoder_is_advertised_and_decodes_its_encoding(self) -> None:
+        options = (
+            TransportOptions.builder()
+            .content_decoder("X-Reverse", lambda encoded: encoded[::-1])
+            .build()
+        )
+        client = DefaultApiClient(options)
+        response = client.send_request("GET", f"{self.base_url}/content-encoding-reverse", {}, None)
+        assert response.status_code == 200
+        assert response.body == '{"ok":true}'
+        assert response.headers["x-seen-accept-encoding"].endswith(", x-reverse")
+        assert "content-encoding" not in response.headers
 
     def test_bhv_transport_052_an_undecoded_empty_body_keeps_its_headers(self) -> None:
         client = DefaultApiClient()
@@ -597,7 +623,7 @@ class TestDefaultApiClientUnit:
         response = client.send_request("GET", f"{self.base_url}/echo", {"User-Agent": "caller-agent"}, None)
         assert json.loads(response.body)["headers"]["user-agent"] == "caller-agent"
 
-    def test_bhv_transport_083_cancelling_the_handle_during_a_request_raises_cancelled(self) -> None:
+    def test_bhv_transport_084_cancelling_the_handle_during_a_request_raises_cancelled(self) -> None:
         import urllib3
         from {{packageName}}.default_api_client import RequestHandle
 
@@ -1614,7 +1640,7 @@ class TestRedirectMessagesKeepTheQueryOut:
             )
         assert excinfo.value.message == (
             "Refusing to replay request body across HTTPS->HTTP redirect: "
-            "https://example.com/secure?*** -> http://example.com/insecure?***"
+            "https://example.com/secure -> http://example.com/insecure"
         )
 
 
@@ -3097,14 +3123,12 @@ class TestTransportBehaviours:
         assert response.status_code == 200
         assert response.body == ""
 
-    def test_bhv_errors_077_a_url_in_diagnostics_keeps_its_origin_and_path_and_drops_the_query(self) -> None:
-        from {{packageName}}.default_api_client import _redact_query
+    def test_bhv_errors_077_a_diagnostic_url_drops_query_userinfo_and_fragment(self) -> None:
+        from {{packageName}}.default_api_client import _redact_url
 
-        redacted = _redact_query('https://api.example.test:8443/v1/items?token=abc')
-
-        assert redacted.startswith('https://api.example.test:8443/v1/items')
-        assert 'token' not in redacted
-        assert 'abc' not in redacted
+        assert _redact_url('https://user:secret@api.example.com:8443/v1/items?api_key=k#frag') == (
+            'https://api.example.com:8443/v1/items'
+        )
 
     def test_bhv_errors_083_an_unreadable_ca_path_fails_at_construction_naming_the_path(self) -> None:
         with pytest.raises(ValueError) as excinfo:
@@ -3288,6 +3312,72 @@ class TestCancelSignalAlreadyAborted:
         with pytest.raises(RuntimeError, match='cancelled'):
             client.send_request('GET', 'https://example.com/start', {}, None, handle=handle)
 
+
+
+def _silent_server() -> Any:
+    """A server that accepts connections and never answers; it counts them."""
+    import socket as socket_module
+
+    listener = socket_module.socket(socket_module.AF_INET, socket_module.SOCK_STREAM)
+    listener.bind(('127.0.0.1', 0))
+    listener.listen(8)
+    accepted: list[Any] = []
+
+    def accept() -> None:
+        while True:
+            try:
+                conn, _ = listener.accept()
+            except OSError:
+                return
+            accepted.append(conn)
+
+    Thread(target=accept, daemon=True).start()
+    return listener, accepted
+
+
+class TestClientLevelCancellation:
+    def test_bhv_transport_083_the_client_level_token_aborts_a_request_already_in_flight(self) -> None:
+        from {{packageName}}.cancellation_token import CancellationToken
+        from {{packageName}}.errors import NetworkTimeoutException
+
+        listener, accepted = _silent_server()
+        token = CancellationToken()
+        client = DefaultApiClient(TransportOptions.builder().cancellation_token(token).build())
+        threading.Timer(0.3, token.cancel).start()
+        started = time.monotonic()
+        try:
+            with pytest.raises(RuntimeError) as raised:
+                client.send_request('GET', f'http://127.0.0.1:{listener.getsockname()[1]}/x', {}, None)
+        finally:
+            listener.close()
+        assert time.monotonic() - started < 5
+        assert str(raised.value) == 'The call was cancelled'
+        assert not isinstance(raised.value, NetworkTimeoutException)
+        assert len(accepted) == 1
+
+    @pytest.mark.parametrize('place', ['client', 'call'])
+    def test_bhv_misc_153_a_token_on_the_client_or_a_handle_on_the_call_cancels_the_same_request(self, place: str) -> None:
+        from {{packageName}}.cancellation_token import CancellationToken
+        from {{packageName}}.default_api_client import RequestHandle
+
+        listener, accepted = _silent_server()
+        token = CancellationToken()
+        handle = RequestHandle()
+        builder = TransportOptions.builder()
+        if place == 'client':
+            builder.cancellation_token(token)
+            threading.Timer(0.3, token.cancel).start()
+        else:
+            threading.Timer(0.3, handle.cancel).start()
+        client = DefaultApiClient(builder.build())
+        try:
+            with pytest.raises(RuntimeError, match='The call was cancelled'):
+                client.send_request(
+                    'GET', f'http://127.0.0.1:{listener.getsockname()[1]}/x', {}, None, handle=handle
+                )
+        finally:
+            listener.close()
+        assert len(accepted) == 1
 
 def _streaming_client(**options: Any) -> DefaultApiClient:
     builder = TransportOptions.builder()
@@ -3488,6 +3578,29 @@ class TestByteStreamTransport:
         started = time.monotonic()
         stream.close()
         assert time.monotonic() - started < 2, 'close aborted the connection instead of waiting for the endless body'
+
+    async def test_bhv_streaming_800_cancelling_the_client_level_cancellation_token_while_a_streamed_body_is_open_aborts_the_next_read_with_the_cancellation_error_never_a_timeout(
+        self, raw_server: Any
+    ) -> None:
+        from {{packageName}}.cancellation_token import CancellationToken
+
+        def script(connection: Any) -> None:
+            connection.head(200, 'Transfer-Encoding: chunked')
+            connection.chunk('ab')
+            connection.hold()
+
+        server = raw_server(script)
+        token = CancellationToken()
+        client = DefaultApiClient(TransportOptions.builder().cancellation_token(token).build())
+        stream = await _open_stream(server, '/items/blob', client)
+        assert await _read_exactly(stream, 2) == b'ab'
+        token.cancel()
+        started = time.monotonic()
+        with pytest.raises(RuntimeError) as raised:
+            await stream.read()
+        assert type(raised.value) is RuntimeError
+        assert str(raised.value) == 'The call was cancelled'
+        assert time.monotonic() - started < 2, 'the read ended by the cancellation and not by the idle timeout'
 
     async def test_bhv_streaming_032_a_reset_or_truncation_after_the_headers_raises_a_stream_error_that_is_a_network_error(
         self, raw_server: Any

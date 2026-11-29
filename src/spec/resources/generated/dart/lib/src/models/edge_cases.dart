@@ -22,10 +22,7 @@ enum EdgeCasesPhaseEnum {
   onhold('on-hold'),
 
   /// Represents the value 'OUT_OF_STOCK'.
-  outofstock('OUT_OF_STOCK'),
-
-  /// Any wire value this SDK does not list; it has no wire value and cannot be written.
-  unknownDefaultOpenApi('__unknown_default_open_api__');
+  outofstock('OUT_OF_STOCK');
 
   final String value;
   const EdgeCasesPhaseEnum(this.value);
@@ -34,18 +31,12 @@ enum EdgeCasesPhaseEnum {
   static EdgeCasesPhaseEnum fromJson(String value) {
     return EdgeCasesPhaseEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => EdgeCasesPhaseEnum.unknownDefaultOpenApi,
+      orElse: () =>
+          throw ArgumentError('Unknown EdgeCasesPhaseEnum value: $value'),
     );
   }
 
-  String toJson() {
-    if (this == EdgeCasesPhaseEnum.unknownDefaultOpenApi) {
-      throw ArgumentError(
-        'The catch-all enum value EdgeCasesPhaseEnum.unknownDefaultOpenApi has no wire value and cannot be written',
-      );
-    }
-    return value;
-  }
+  String toJson() => value;
 
   @override
   String toString() => value;

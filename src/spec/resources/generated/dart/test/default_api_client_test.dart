@@ -1012,6 +1012,34 @@ Future<void> main(List<String> args) async {
       },
     );
 
+    // One client instance is shared by 50 calls in flight at once. Each call
+    // sends its own X-Call-Id, and the mock server echoes the request it
+    // received, so every response must carry the id of the call that got it.
+    test(
+      'bhv transport 800 one client shared by 50 concurrent calls returns each call its own response',
+      () async {
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().build(),
+        );
+        final calls = List.generate(50, (i) => 'call-$i');
+
+        final responses = await Future.wait(
+          calls.map(
+            (callId) => client.sendRequest('GET', '$chasmHttpUrl/test/echo', {
+              'X-Call-Id': callId,
+            }, null),
+          ),
+        );
+
+        final echoed = responses.map((resp) {
+          expect(resp.statusCode, equals(200));
+          final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
+          return (parsed['headers'] as Map<String, dynamic>)['x-call-id'];
+        }).toList();
+        expect(echoed, equals(calls));
+      },
+    );
+
     // Wave E: redirect counting must be scoped to a SINGLE request, not
     // shared on the client/transport. The Dart transport keeps its hop
     // counter as a local variable inside `sendRequest`, so each call is

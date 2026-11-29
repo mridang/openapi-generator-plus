@@ -391,6 +391,13 @@ describe Petstore::Client::TransportOptions do
     end
   end
 
+  describe 'client-level cancellation' do
+    it 'bhv_misc_135 a client-level cancellation token given to the builder is stored on the options' do
+      token = Petstore::Client::CancellationToken.new
+      _(Petstore::Client::TransportOptions.builder.cancellation_token(token).build.cancellation_token).must_be_same_as token
+    end
+  end
+
   describe 'custom connection' do
     it 'bhv_langruby_087 keeps the supplied connection' do
       conn = Faraday.new('http://localhost')
@@ -548,6 +555,15 @@ describe Petstore::Client::TransportOptions, 'builder entry point and printable 
       )
     end
     _(err.message).must_equal 'Invalid maxResponseBytes: must be a positive number of bytes (got 0)'
+  end
+
+  it 'bhv_transport_802 a content decoder name that is not an HTTP token or is identity is refused' do
+    ['', 'x reverse', 'x,reverse', 'identity', 'Identity'].each do |name|
+      err = assert_raises(ArgumentError) do
+        Petstore::Client::TransportOptions.builder.content_decoder(name, ->(encoded) { encoded })
+      end
+      _(err.message).must_equal "Invalid content decoder name: must be an HTTP token other than identity (got '#{name}')"
+    end
   end
 
   it 'bhv_misc_134 a zero timeout is refused with an argument error when the configuration is built' do

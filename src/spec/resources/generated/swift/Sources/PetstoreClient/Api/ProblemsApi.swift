@@ -24,7 +24,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - fallbackId: The fallbackId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureError`` on HTTP default with a ``UnexpectedFailure`` body
@@ -81,6 +81,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       errorSchemas: [
         "default": UnexpectedFailureError.fromErrorResponse
       ]
@@ -93,7 +94,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - memberId: The memberId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundError`` on HTTP 404 with a ``MemberNotFound`` body
@@ -150,6 +151,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       errorSchemas: [
         "404": MemberNotFoundError.fromErrorResponse
       ]
@@ -162,7 +164,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - projectId: The projectId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundError`` on HTTP 404 with a ``ProjectNotFound`` body
@@ -219,6 +221,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       errorSchemas: [
         "404": ProjectNotFoundError.fromErrorResponse
       ]
@@ -231,7 +234,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - rangeId: The rangeId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestError`` on HTTP 4XX with a ``RejectedRequest`` body
@@ -287,6 +290,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       errorSchemas: [
         "4XX": RejectedRequestError.fromErrorResponse
       ]
@@ -299,7 +303,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - upstreamId: The upstreamId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureError`` on HTTP 5XX with a ``UpstreamFailure`` body
@@ -356,6 +360,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       errorSchemas: [
         "5XX": UpstreamFailureError.fromErrorResponse
       ]
@@ -368,7 +373,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Parameters:
   ///   - lockId: The lockId path parameter.
-  ///   - options: Per-call settings (`timeout`, `headers` and `maxRetries`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictError`` on HTTP 409 with a ``StateConflict`` body
@@ -426,6 +431,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
       errorSchemas: [
         "409": StateConflictError.fromErrorResponse,
         "423": StateConflictError.fromErrorResponse,

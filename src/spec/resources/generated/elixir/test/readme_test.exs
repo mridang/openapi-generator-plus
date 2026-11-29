@@ -7,7 +7,7 @@ defmodule PetstoreClient.ReadmeTest do
     [section | _] = String.split(rest, "\n### ", parts: 2)
 
     assert section =~ "PetstoreClient.Api.PetApiBehaviour"
-    assert section =~ "the client is a struct of the group structs"
+    assert section =~ "PetstoreClient.ClientBehaviour"
     assert section =~ "@behaviour"
   end
 

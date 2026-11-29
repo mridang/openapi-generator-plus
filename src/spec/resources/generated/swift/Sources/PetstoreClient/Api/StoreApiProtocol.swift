@@ -47,9 +47,9 @@ public protocol StoreApiProtocol: Sendable {
     -> Memo
   func getMemoWithHTTPInfo(memoId: String, server: (any GetMemoServer)?, options: GetMemoOptions?)
     async throws -> ApiResult<Memo>
-  func getNativeAmount(options: GetNativeAmountOptions?) async throws -> Decimal
+  func getNativeAmount(options: GetNativeAmountOptions?) async throws -> ExactDecimal
   func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions?) async throws -> ApiResult<
-    Decimal
+    ExactDecimal
   >
   func getNativeValues(options: GetNativeValuesOptions?) async throws -> NativeValues
   func getNativeValuesWithHTTPInfo(options: GetNativeValuesOptions?) async throws -> ApiResult<
@@ -79,9 +79,9 @@ public protocol StoreApiProtocol: Sendable {
   func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions?) async throws -> ApiResult<
     Void
   >
-  func listNativeAmounts(options: ListNativeAmountsOptions?) async throws -> [Decimal]
+  func listNativeAmounts(options: ListNativeAmountsOptions?) async throws -> [ExactDecimal]
   func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions?) async throws -> ApiResult<
-    [Decimal]
+    [ExactDecimal]
   >
   func optionsMemo(memoId: String, options: OptionsMemoOptions?) async throws
   func optionsMemoWithHTTPInfo(memoId: String, options: OptionsMemoOptions?) async throws
@@ -220,12 +220,12 @@ extension StoreApiProtocol {
   }
 
   /// The `getNativeAmount` operation with every optional parameter left out.
-  public func getNativeAmount() async throws -> Decimal {
+  public func getNativeAmount() async throws -> ExactDecimal {
     try await getNativeAmount(options: nil)
   }
 
   /// The `getNativeAmountWithHTTPInfo` operation with every optional parameter left out.
-  public func getNativeAmountWithHTTPInfo() async throws -> ApiResult<Decimal> {
+  public func getNativeAmountWithHTTPInfo() async throws -> ApiResult<ExactDecimal> {
     try await getNativeAmountWithHTTPInfo(options: nil)
   }
 
@@ -320,12 +320,12 @@ extension StoreApiProtocol {
   }
 
   /// The `listNativeAmounts` operation with every optional parameter left out.
-  public func listNativeAmounts() async throws -> [Decimal] {
+  public func listNativeAmounts() async throws -> [ExactDecimal] {
     try await listNativeAmounts(options: nil)
   }
 
   /// The `listNativeAmountsWithHTTPInfo` operation with every optional parameter left out.
-  public func listNativeAmountsWithHTTPInfo() async throws -> ApiResult<[Decimal]> {
+  public func listNativeAmountsWithHTTPInfo() async throws -> ApiResult<[ExactDecimal]> {
     try await listNativeAmountsWithHTTPInfo(options: nil)
   }
 

@@ -347,6 +347,8 @@ const client = new Client(authenticator, transport);
 
 `TransportOptions.builder().maxRetries(n)` sets the automatic retries (default `2`, `0` disables them). A request is retried after a network error before any response and after a `408`, `409`, `429` or `5xx` other than `501`, waiting 0.5 s doubling to 8 s with up to 25% jitter or the server's `Retry-After` (at most 60 s). The retries share the single `timeout` and stop when the call is cancelled; each one rebuilds the headers and asks the authenticator again; a single-use `BodySource` is never retried.
 
+`TransportOptions.builder().contentDecoder(name, decoder)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
+
 `TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeError` and is never retried. A streamed response is not bounded by it.
 
 ### Streaming
@@ -464,7 +466,7 @@ const transport = TransportOptions.builder()
 
 ### Per-call options
 
-Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. An invalid value throws a `TypeError` before the request is sent.
+Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers?, rawQuery? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An invalid value throws a `TypeError` before the request is sent.
 
 ### Credentials
 
@@ -484,12 +486,12 @@ A cookie parameter is sent raw when every character is an RFC 6265 cookie-octet 
 
 ### Cancellation
 
-Every operation takes a trailing `RequestOptions` object (`{ signal?: AbortSignal }` plus the per-call options above). A client-level signal goes in the third constructor argument and is merged with the per-call signal; either one cancels the call. Cancellation rejects with the signal's reason (an `AbortError` by default), never `NetworkTimeoutError`.
+Every operation takes a trailing `RequestOptions` object (`{ signal?: AbortSignal }` plus the per-call options above). A client-level signal goes on the transport options (`TransportOptions.builder().cancellationToken(controller.signal)`) and is merged with the per-call signal; either one cancels the call, a streamed body that is still open included. Cancellation rejects with the signal's reason (an `AbortError` by default), never `NetworkTimeoutError`.
 
 An operation with optional parameters takes them before the signal: pass `undefined` to skip them.
 
 ```typescript file
-import { Client, type Authenticator } from "petstore-client";
+import { Client, TransportOptions, type Authenticator } from "petstore-client";
 
 async function getDefaultsCancelled(
   client: Client,
@@ -497,9 +499,10 @@ async function getDefaultsCancelled(
 ): Promise<void> {
   const controller = new AbortController();
   const perCall = client.store.getDefaults({ signal: controller.signal });
-  const cancellable = new Client(authenticator, undefined, {
-    signal: controller.signal,
-  });
+  const cancellable = new Client(
+    authenticator,
+    TransportOptions.builder().cancellationToken(controller.signal).build(),
+  );
   controller.abort();
   await perCall;
 }
@@ -523,7 +526,7 @@ All API methods are asynchronous; call them with `await`.
 
 ## Models
 
-Models are generated as TypeScript classes in the `src/models/` directory. Every field is `readonly`; `model.with({ field: value })` returns a copy with the fields replaced. A model constructor validates nothing; a missing required field or a wrong type fails when a response is decoded, and an unknown enum string decodes to the catch-all member `UNKNOWN_DEFAULT_OPEN_API`. A `format: date` field or parameter is a plain `YYYY-MM-DD` string (a `Date` is accepted on input and sent as its UTC date); `format: date-time` is a `Date`.
+Models are generated as TypeScript classes in the `src/models/` directory. Every field is `readonly`; `model.with({ field: value })` returns a copy with the fields replaced. A model constructor validates nothing; a missing required field, a wrong type or an unknown enum string fails when a response is decoded. A `format: date` field or parameter is a plain `YYYY-MM-DD` string (a `Date` is accepted on input and sent as its UTC date); `format: date-time` is a `Date`.
 
 ```typescript file
 import { Account } from "petstore-client";

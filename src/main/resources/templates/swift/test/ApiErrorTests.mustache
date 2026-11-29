@@ -684,8 +684,15 @@ import Testing
         let opts = try TransportOptionsBuilder().timeout(1500).build()
         let (session, _) = try DefaultApiClient.buildSession(opts)
 
-        #expect(session.configuration.timeoutIntervalForRequest == 1.5)
-        #expect(session.configuration.timeoutIntervalForResource == 1.5)
+        /* Linux arms URLSession's timer in whole seconds, so the session gets the deadline rounded up there and
+           the SDK's own timer keeps the exact budget. */
+        #if canImport(Darwin)
+        let deadline: TimeInterval = 1.5
+        #else
+        let deadline: TimeInterval = 2
+        #endif
+        #expect(session.configuration.timeoutIntervalForRequest == deadline)
+        #expect(session.configuration.timeoutIntervalForResource == deadline)
 
         let expired = DefaultApiClient.transportError(URLError(.timedOut))
         #expect(expired is NetworkTimeoutError)

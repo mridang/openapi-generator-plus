@@ -22,9 +22,7 @@ public class Subscription {
     /** Billed every month. */
     MONTHLY("month"),
     /** Billed every year. */
-    YEARLY("year"),
-    /** Any wire value this SDK does not list; it cannot be written. */
-    UNKNOWN_DEFAULT_OPEN_API("");
+    YEARLY("year");
 
     private final String value;
 
@@ -56,7 +54,8 @@ public class Subscription {
      * Returns the enum constant for the given wire value.
      *
      * @param value the wire value
-     * @return the matching enum constant, or {@code UNKNOWN_DEFAULT_OPEN_API} when none matches
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
      */
     @JsonCreator
     public static IntervalEnum fromValue(String value) {
@@ -65,7 +64,7 @@ public class Subscription {
           return b;
         }
       }
-      return UNKNOWN_DEFAULT_OPEN_API;
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum IntervalEnum");
     }
   }
 

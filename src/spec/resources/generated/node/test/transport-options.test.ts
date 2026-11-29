@@ -598,6 +598,27 @@ describe("TransportOptions builder refusals and proxy", () => {
   });
 });
 
+describe("TransportOptions client-level cancellation token", () => {
+  test("bhv langnode 053 the cancellation token is null by default", () => {
+    expect(TransportOptions.builder().build().cancellationToken).toBeNull();
+  });
+
+  test("bhv misc 135 the builder stores the client-level cancellation token on the built options", () => {
+    const controller = new AbortController();
+    const options = TransportOptions.builder()
+      .cancellationToken(controller.signal)
+      .build();
+    expect(options.cancellationToken).toBe(controller.signal);
+  });
+
+  test("bhv langnode 054 the cancellation token is not part of the printable form", () => {
+    const options = TransportOptions.builder()
+      .cancellationToken(new AbortController().signal)
+      .build();
+    expect(Object.keys(options.toJSON())).not.toContain("cancellationToken");
+  });
+});
+
 describe("TransportOptions inspected form misc behaviours", () => {
   it("bhv misc 180 the inspect form shows the values of non-sensitive default headers and hides sensitive ones", () => {
     const options = TransportOptions.builder()
@@ -652,6 +673,20 @@ describe("TransportOptions maxResponseBytes", () => {
       ).toThrow(
         new TypeError(
           `Invalid maxResponseBytes: must be a positive number of bytes (got ${value})`,
+        ),
+      );
+    }
+  });
+});
+
+describe("TransportOptions contentDecoder", () => {
+  test("bhv transport 802 a content decoder name that is not an HTTP token or is identity is refused", () => {
+    for (const name of ["", "x reverse", "x,reverse", "identity", "Identity"]) {
+      expect(() =>
+        TransportOptions.builder().contentDecoder(name, (encoded) => encoded),
+      ).toThrow(
+        new TypeError(
+          `Invalid content decoder name: must be an HTTP token other than identity (got '${name}')`,
         ),
       );
     }

@@ -113,8 +113,12 @@ Operations are `suspend` functions, so cancellation is coroutine cancellation:
 cancel the calling coroutine (or use `withTimeout`) and the request is aborted.
 The call then raises `kotlinx.coroutines.CancellationException`, never a
 `NetworkTimeoutException`; that one is only raised when the SDK's own
-`TransportOptions` timeout elapses. The SDK has no cancellation API of its own
-and needs none.
+`TransportOptions` timeout elapses. A `Job` set with
+`TransportOptions.builder().cancellationToken(job)` cancels every call of the
+client: `job.cancel()` aborts the calls in flight and refuses the later ones
+with a `CancellationException` ("The call was cancelled"). It covers a streamed
+body for its whole life: cancelling it while the body is open aborts the
+connection, and the next read raises the same error.
 
 {{#hasExampleOperation}}
 ```kotlin file
@@ -317,7 +321,7 @@ decoded body; use it when you need to read a header. An operation whose success 
 `TransportOptions.timeout` is in milliseconds (default 60000) and is one
 end-to-end budget for the whole call: connection, every redirect hop and the
 response body. When it elapses the call raises `NetworkTimeoutException`.
-Unless `injectRequestId(false)` is set, the SDK sends a generated
+With `injectRequestId(true)` (off by default), the SDK sends a generated
 `X-Request-ID` header on every request, and a header of the same name that you
 supply always wins.
 
@@ -413,9 +417,10 @@ Percent-encode a value that needs it first; the SDK does not encode cookie value
 Every operation takes an options object, also an operation with no parameters and no
 security. Besides the operation's own parameters it carries `timeout` (milliseconds,
 one end-to-end budget for this call), `headers` (sent with this call only; a header
-of the same name set anywhere else is replaced) and `maxRetries` (`0` turns the
-retries of this call off). Each replaces the client-wide setting for that call
-and leaves it as it was for every other.
+of the same name set anywhere else is replaced), `maxRetries` (`0` turns the
+retries of this call off) and `rawQuery`. Each replaces the client-wide setting
+for that call and leaves it as it was for every other.
+`rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 {{>per_call_options}}
 
@@ -437,6 +442,8 @@ The SDK sends `Accept-Encoding: gzip, deflate` and decodes the answer itself;
 classpath. A body in any other encoding is an error, never returned still encoded.
 After decoding, `Content-Encoding` and `Content-Length` are dropped from the returned
 headers.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder("zstd") { encoded -> Zstd.decompress(encoded) }`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
 ## Logging
 
@@ -496,10 +503,9 @@ present when decoding. A required nullable query parameter is kept the same way:
 
 ### Unknown enum values and discriminators
 
-An enum value the spec does not list decodes to the enum's catch-all member (`UNKNOWN_DEFAULT_OPEN_API`) instead of failing the
-response, so a server that adds a value does not break a client built before it. The catch-all member has no
-wire value, so writing it raises `SerializationException`. A discriminator value that maps to no variant still fails
-loudly with `SerializationException`.
+A value the SDK does not know fails loudly: an enum value outside the declared set, and
+a discriminator value with no matching subtype, both raise `SerializationException`
+rather than falling back to a default or dropping the field.
 
 ### Repeated response headers
 

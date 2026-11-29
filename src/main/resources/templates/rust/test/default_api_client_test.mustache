@@ -756,6 +756,37 @@ async fn test_bhv_redirects_006_default_api_client_respects_max_redirects_limit(
     assert!(err.to_string().contains("Too many redirects (exceeded 0)"), "got: {}", err);
 }
 
+// One client instance is shared by 50 tasks spawned at once on a multi-thread
+// runtime. Each call sends its own X-Call-Id, and the mock server echoes the
+// request it received, so every response must carry the id of the call that
+// got it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn test_bhv_transport_800_default_api_client_one_client_shared_by_concurrent_calls_returns_each_call_its_own_response() {
+    let chasm_url = testcontainers_helper::chasm_http_url();
+    let client = std::sync::Arc::new(DefaultApiClient::new(None));
+    let tasks: Vec<_> = (0..50)
+        .map(|i| {
+            let client = std::sync::Arc::clone(&client);
+            let url = format!("{}/test/echo", chasm_url);
+            tokio::spawn(async move {
+                let mut headers = HashMap::new();
+                headers.insert("X-Call-Id".to_string(), format!("call-{}", i));
+                let resp = client
+                    .send_request("GET", &url, &headers, None)
+                    .await
+                    .expect("unexpected error");
+                assert_eq!(resp.status_code(), 200);
+                let json: serde_json::Value = serde_json::from_str(resp.body()).expect("invalid json");
+                json["headers"]["x-call-id"].as_str().unwrap_or_default().to_string()
+            })
+        })
+        .collect();
+
+    for (i, task) in tasks.into_iter().enumerate() {
+        assert_eq!(task.await.expect("task panicked"), format!("call-{}", i));
+    }
+}
+
 // WAVE E (per-request redirect state): redirect counting and the
 // too-many-redirects refusal must be scoped to a SINGLE request/task, never
 // shared on the client. The Rust SDK already satisfies this: the manual

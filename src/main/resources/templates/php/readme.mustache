@@ -103,7 +103,7 @@ When an OAuth2 or OpenID Connect call is answered with 401, the cached access to
 
 ### Per-call options
 
-Every operation takes an options object as its last argument, even one with no query, header, form or cookie parameter and no security scheme (`$api->operation()` with no argument still works). It accepts three fields for that one call: `timeout` (milliseconds, positive), `headers` (a name to value map that wins over a configured header of the same name) and `maxRetries` (0 or more). They replace the transport settings for that call only.
+Every operation takes an options object as its last argument, even one with no query, header, form or cookie parameter and no security scheme (`$api->operation()` with no argument still works). It accepts four fields for that one call: `timeout` (milliseconds, positive), `headers` (a name to value map that wins over a configured header of the same name), `maxRetries` (0 or more) and `rawQuery`. They replace the transport settings for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 {{#hasExampleOperation}}
 {{#exampleOperation}}
@@ -128,16 +128,16 @@ The client takes one optional credential per security scheme, named after the sc
 
 {{/hasSchemeCredentials}}
 
-The authenticator of a basic, bearer, API key or OAuth 2 security scheme takes its credentials as arguments, or reads each one from an environment variable when you pass `null`. Every variable is named `{{envVarPrefix}}_` followed by the field (`TOKEN`, `USERNAME`, `PASSWORD`, `API_KEY`, `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`); when two schemes have a field of the same name, the scheme id sits between the two so that no scheme reads another's secret. Set the prefix with the `envVarPrefix` generator option.
+The authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect security scheme takes its credentials as arguments, or reads each one from an environment variable when you pass `null`. Every variable is named `{{envVarPrefix}}_` followed by the field (`TOKEN`, `USERNAME`, `PASSWORD`, `API_KEY`, `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`); when two schemes have a field of the same name, the scheme id sits between the two so that no scheme reads another's secret. Set the prefix with the `envVarPrefix` generator option.
 
 {{#credentialSchemeEnvVars}}
 - `{{className}}` reads `{{envName}}` for `{{field}}`.
 {{/credentialSchemeEnvVars}}
 {{^credentialSchemeEnvVars}}
-This API declares no basic, bearer, API key or OAuth 2 scheme, so no variable is read.
+This API declares no basic, bearer, API key, OAuth 2 or OpenID Connect scheme, so no variable is read.
 {{/credentialSchemeEnvVars}}
 
-An argument always wins over the environment, an empty variable counts as unset, and the variable is read once, when the authenticator is built. A credential that is neither passed nor in the environment throws `InvalidArgumentException` at that point, so a missing credential never waits for the first request. Pass a `\Closure` token provider (`new BearerAuthenticator($host, null, fn (): string => $vault->token())`) to supply a rotating credential; it is called for every request. The base classes `BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator` and the OAuth 2 authenticators read no variable: only the generated authenticator of a scheme knows its name. The OpenID Connect authenticator takes its credentials as arguments only.
+An argument always wins over the environment, an empty variable counts as unset, and the variable is read once, when the authenticator is built. A credential that is neither passed nor in the environment throws `InvalidArgumentException` at that point, so a missing credential never waits for the first request. Pass a `\Closure` token provider (`new BearerAuthenticator($host, null, fn (): string => $vault->token())`) to supply a rotating credential; it is called for every request. The base classes `BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator`, the OAuth 2 authenticators and `OpenIdConnectAuthenticator` read no variable: only the generated authenticator of a scheme knows its name.
 {{#hasOAuth2DeviceAuthorization}}
 
 The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
@@ -162,6 +162,8 @@ Models are immutable: every property is `readonly`, and each has a `withX()` met
 ### Response compression
 
 The SDK sends `Accept-Encoding` for the encodings it can decode and decompresses the body before it reaches you: `gzip` and `deflate` always, `br` with `ext-brotli` and `zstd` with `ext-zstd`. A response in an encoding whose extension is missing fails with a clear error instead of returning compressed bytes.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions::builder()->contentDecoder('zstd', fn (string $encoded): string => zstd_uncompress($encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
 ### Hooks and telemetry
 
@@ -213,6 +215,34 @@ The span is named with the operation id, has kind client and carries `http.reque
 ### Logging
 
 The SDK does not log. To log requests and responses, wrap your own PSR-18 client with a logging decorator (PSR-3) and pass it as described under Custom HTTP client.
+
+### Cancellation
+
+Every operation's options object takes a `cancellationToken` (a `CancellationToken`, with `cancel()` and `isCancelled()`). A client-level token goes in `TransportOptions::builder()->cancellationToken($token)` and is linked with the per-call one; either one cancels the call. A cancelled call raises `CancelledException` (message `The call was cancelled`), never `NetworkTimeoutException`, and it is not an `{{errorPrefix}}Exception`, so a catch of SDK errors never swallows it. A call whose token is already cancelled is refused before any request is sent, a token request included. With the bundled Symfony transport a request in flight is aborted (the token is checked while the client waits and reads, at least about once a second), which also ends a stream at its next read, for as long as its body is open, or a paged iteration; with a PSR-18 client the token is checked before each request is sent, with a custom `ApiClient` when the call starts, and a request already handed to either runs to its end. An authenticator receives the token of the call it authenticates as the argument of `getAuthHeaders()`. PHP runs one call at a time, so a token is cancelled from a signal handler or from code that runs during the call (an authenticator, a hook, a fiber).
+
+{{#hasExampleOperation}}
+{{#exampleOperation}}
+```php file
+use {{invokerPackage}}\{{clientClassName}};
+use {{invokerPackage}}\CancellationToken;
+use {{invokerPackage}}\CancelledException;
+use {{invokerPackage}}\Api\Options\{{vendorExtensions.op.optionsClassName}};
+
+function {{operationId}}Cancelled({{clientClassName}} $client): bool
+{
+    $token = new CancellationToken();
+    $token->cancel();
+    try {
+        $client->{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}->{{operationId}}(new {{vendorExtensions.op.optionsClassName}}(cancellationToken: $token));
+    } catch (CancelledException) {
+        return false;
+    }
+
+    return true;
+}
+```
+{{/exampleOperation}}
+{{/hasExampleOperation}}
 
 ### Streaming
 
@@ -497,12 +527,9 @@ plain number or as `format: float` or `double`; type them as
 
 A property that is not required is `null` when the response leaves it out and when it carries an explicit `null`; the model cannot tell the two apart. A property that is required and nullable keeps an explicit `null` and is written as `null` when unset. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
 
-### Unknown enum values and discriminators
+### Unknown values fail loudly
 
-An enum value the spec does not list decodes to the enum's catch-all member (`UNKNOWN_DEFAULT_OPEN_API`) instead of failing the
-response, so a server that adds a value does not break a client built before it. The catch-all member has no
-wire value, so writing it raises `SerializationException`. A `oneOf` payload whose discriminator is missing or not mapped still fails
-loudly with `SerializationException`.
+A response value that is not in a declared enum, or a `oneOf` payload whose discriminator is missing or not mapped, is not guessed at: decoding throws `SerializationException` (or `InvalidArgumentException` from `build()`), so a new server-side value surfaces as an error instead of a wrong model.
 
 ### Repeated response headers
 
@@ -575,12 +602,6 @@ require enabling extra dependencies / feature flags on the underlying
 HTTP library in every one of the 12 SDKs we generate, with non-trivial
 API divergence; we explicitly chose not to. If you need SOCKS, route
 through a local HTTP-CONNECT bridge or configure it at the OS level.
-
-### Per-call cancellation
-
-The SDK has no cancellation API of its own. To bound how long a call can
-take, set the request timeout on `TransportOptions`; a call that exceeds it
-fails with `NetworkTimeoutException`.
 
 ### `LICENSE` file is not auto-emitted
 

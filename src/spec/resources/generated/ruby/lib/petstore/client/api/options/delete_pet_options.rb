@@ -12,20 +12,25 @@ module Petstore::Client
     module Options
       # Options for the delete_pet operation.
       #
-      # The optional +timeout+ (milliseconds), +headers+ and +max_retries+
-      # members apply to this call alone: a +timeout+ replaces the client's
-      # end-to-end timeout, +headers+ are sent in addition to (and win over) the
-      # client's default headers, and +max_retries+ replaces the client's retry
-      # count. When nil, the client's own value is used.
+      # The optional +timeout+ (milliseconds), +headers+, +max_retries+ and
+      # +raw_query+ members apply to this call alone: a +timeout+ replaces the
+      # client's end-to-end timeout, +headers+ are sent in addition to (and win
+      # over) the client's default headers, and +max_retries+ replaces the
+      # client's retry count. When nil, the client's own value is used.
+      #
+      # +raw_query+: Query text appended after the encoded query parameters
+      # exactly as written, for a parameter the specification does not declare.
+      # It may hold only URL query characters and complete percent-encodings.
       # @param api_key [String] Session cookie used for authentication
       class DeletePetOptions
-        attr_reader :api_key, :timeout, :headers, :max_retries
+        attr_reader :api_key, :timeout, :headers, :max_retries, :raw_query
 
-        def initialize(api_key: nil, timeout: nil, headers: nil, max_retries: nil)
+        def initialize(api_key: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
           @api_key = api_key
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries
+          @raw_query = raw_query
           freeze
         end
       end

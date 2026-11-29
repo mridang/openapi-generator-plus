@@ -15,9 +15,7 @@ public enum Tier {
   /** The medium tier. */
   MEDIUM("m"),
   /** The largest tier. Ends with *{@literal /} and #{x} and $x. */
-  LARGE("l"),
-  /** Any wire value this SDK does not list; it cannot be written. */
-  UNKNOWN_DEFAULT_OPEN_API("");
+  LARGE("l");
 
   private final String value;
 
@@ -49,7 +47,8 @@ public enum Tier {
    * Returns the enum constant for the given wire value.
    *
    * @param value the wire value
-   * @return the matching enum constant, or {@code UNKNOWN_DEFAULT_OPEN_API} when none matches
+   * @return the matching enum constant
+   * @throws IllegalArgumentException if no constant matches
    */
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Tier fromValue(String value) {
@@ -58,6 +57,6 @@ public enum Tier {
         return b;
       }
     }
-    return UNKNOWN_DEFAULT_OPEN_API;
+    throw new IllegalArgumentException("Unexpected value '" + value + "' for enum Tier");
   }
 }

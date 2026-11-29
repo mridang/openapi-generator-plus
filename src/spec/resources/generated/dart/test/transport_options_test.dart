@@ -13,6 +13,19 @@ import 'package:petstore_client/petstore_client.dart';
 void main() {
   group('TransportOptions', () {
     test(
+      'bhv misc 135 the builder stores the client-level cancellation token on the built options',
+      () {
+        final cancellation = CancellationToken();
+
+        final options = TransportOptions.builder()
+            .cancellationToken(cancellation)
+            .build();
+
+        expect(identical(options.cancellationToken, cancellation), isTrue);
+      },
+    );
+
+    test(
       'bhv misc 134 a zero timeout is refused when the builder sets it, with an argument error',
       () {
         expect(
@@ -824,6 +837,37 @@ void main() {
             ),
           ),
         );
+      },
+    );
+  });
+
+  group('TransportOptions contentDecoder', () {
+    test(
+      'bhv transport 802 a content decoder name that is not an HTTP token or is identity is refused',
+      () {
+        for (final name in [
+          '',
+          'x reverse',
+          'x,reverse',
+          'identity',
+          'Identity',
+        ]) {
+          expect(
+            () => TransportOptionsBuilder().contentDecoder(
+              name,
+              (encoded) => encoded,
+            ),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                equals(
+                  "Invalid content decoder name: must be an HTTP token other than identity (got '$name')",
+                ),
+              ),
+            ),
+          );
+        }
       },
     );
   });

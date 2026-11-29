@@ -703,15 +703,12 @@ fn test_bhv_serializationobject_117_keyword_named_properties_keep_their_wire_key
 }
 
 #[test]
-fn test_bhv_serializationobject_119_referenced_enum_field_gives_the_catch_all_for_an_unknown_wire_value(
-) {
-    use petstore::models::{Color, EdgeCases};
+fn test_bhv_serializationobject_119_referenced_enum_field_rejects_an_unknown_wire_value() {
+    use petstore::models::EdgeCases;
 
-    let edge: EdgeCases = serde_json::from_str(r#"{"favoriteColor":"mauve"}"#).expect("decodes");
-    assert_eq!(
-        edge.favorite_color,
-        Some(Color::UnknownDefaultOpenApi),
-        "a colour outside the enum gives the catch-all variant"
+    assert!(
+        serde_json::from_str::<EdgeCases>(r#"{"favoriteColor":"mauve"}"#).is_err(),
+        "a colour outside the enum must be refused"
     );
 }
 
@@ -998,7 +995,7 @@ fn test_bhv_serialization_003_a_wire_value_decodes_to_the_member_carrying_exactl
 }
 
 #[test]
-fn test_bhv_serialization_004_a_generated_enum_lists_its_members_maps_each_to_its_value_and_gives_the_catch_all_for_others(
+fn test_bhv_serialization_004_a_generated_enum_lists_its_members_maps_each_to_its_value_and_refuses_others(
 ) {
     use petstore::models::*;
     assert_eq!(
@@ -1009,10 +1006,9 @@ fn test_bhv_serialization_004_a_generated_enum_lists_its_members_maps_each_to_it
         serde_json::to_string(&Color::Blue).expect("serializes"),
         "\"blue\""
     );
-    assert_eq!(
-        serde_json::from_str::<Color>("\"purple\"").expect("decodes"),
-        Color::UnknownDefaultOpenApi,
-        "a value outside the members gives the catch-all variant"
+    assert!(
+        serde_json::from_str::<Color>("\"purple\"").is_err(),
+        "a value outside the members is refused"
     );
 }
 
@@ -1428,8 +1424,37 @@ fn test_bhv_serializationobject_413_a_decimal_field_is_the_exact_rust_decimal_ty
 
 #[test]
 fn test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with() {
-    let values = native_values(r#"{"ledger":"1.50"}"#).expect("decode");
-    assert_eq!(values.ledger.map(|ledger| ledger.scale()), Some(2));
+    let json = r#"{"amount":12.50,"ledger":"12.50"}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(values.amount, Some(rust_decimal::Decimal::new(125, 1)));
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+}
+
+#[test]
+fn test_bhv_serialization_037_a_decimal_number_is_written_with_every_significant_digit() {
+    let json = r#"{"amount":0.1000000000000000055511151231}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(
+        values.amount,
+        Some(
+            rust_decimal::Decimal::from_str_exact("0.1000000000000000055511151231").expect("exact")
+        )
+    );
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+}
+
+#[test]
+fn test_bhv_serialization_114_numeric_values_in_a_list_keep_every_digit_when_serialized() {
+    let json = r#"{"amounts":[12.345678901234567890123,0.1]}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(
+        values
+            .amounts
+            .as_ref()
+            .and_then(|amounts| amounts.first().copied()),
+        Some(rust_decimal::Decimal::from_str_exact("12.345678901234567890123").expect("exact"))
+    );
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
 }
 
 fn enum_model_source(name: &str) -> String {
@@ -1529,18 +1554,9 @@ fn test_bhv_enums_008_only_the_wire_value_is_on_the_wire() {
     assert!(serde_json::to_string(&item)
         .expect("encode")
         .contains(r#""tier":"m""#));
-    let decoded: Subscription =
-        serde_json::from_str(r#"{"rank":1,"tier":"Medium"}"#).expect("a name decodes");
-    assert_eq!(decoded.tier, Some(Tier::UnknownDefaultOpenApi));
-}
-
-#[test]
-fn test_bhv_enums_012_the_catch_all_variant_has_no_wire_value_and_cannot_be_written() {
-    use petstore::models::{Rank, Subscription, Tier};
-
-    let item = Subscription::new(Rank::LOW).with_tier(Tier::UnknownDefaultOpenApi);
-    assert!(serde_json::to_string(&item).is_err());
-    assert!(serde_json::to_string(&Rank::UnknownDefaultOpenApi).is_err());
+    let error = serde_json::from_str::<Subscription>(r#"{"rank":1,"tier":"Medium"}"#)
+        .expect_err("a name is not a wire value");
+    assert!(error.to_string().contains("Medium"), "{error}");
 }
 
 #[test]
@@ -1569,14 +1585,13 @@ fn test_bhv_enums_011_a_hostile_description_stays_a_comment() {
 }
 
 #[test]
-fn test_bhv_misc_087_a_decimal_field_in_a_loose_body_is_a_bare_json_number() {
-    use petstore::models::Pet;
-
-    let mut pet = Pet::new("doggie".to_string(), std::collections::HashSet::new());
-    pet.weight_kg = Some(1.5);
-    let json = serde_json::to_string(&pet).expect("serialize");
-    assert!(json.contains(r#""weightKg":1.5"#), "got: {}", json);
-    assert!(!json.contains(r#""weightKg":"1.5""#), "got: {}", json);
+fn test_bhv_misc_087_a_decimal_in_a_body_is_written_as_a_bare_json_number() {
+    let amount = rust_decimal::Decimal::from_str_exact("12.5").expect("exact");
+    let values = petstore::models::NativeValues::new().with_amount(amount);
+    assert_eq!(
+        serde_json::to_string(&values).expect("encode"),
+        r#"{"amount":12.5}"#
+    );
 }
 
 #[test]
@@ -1747,6 +1762,28 @@ fn test_bhv_serialization_131_an_integer_with_no_format_is_64_bit() {
 }
 
 #[test]
+fn test_bhv_misc_085_a_uuid_not_in_canonical_form_is_refused_when_decoded() {
+    for text in [
+        "{550e8400-e29b-41d4-a716-446655440000}",
+        "urn:uuid:550e8400-e29b-41d4-a716-446655440000",
+        "550e8400e29b41d4a716446655440000",
+    ] {
+        let json = String::from(r#"{"trackingId":""#) + text + r#""}"#;
+        assert!(
+            serde_json::from_str::<petstore::models::Order>(&json).is_err(),
+            "{text} must be refused"
+        );
+    }
+    let order: petstore::models::Order =
+        serde_json::from_str(r#"{"trackingId":"550e8400-e29b-41d4-a716-446655440000"}"#)
+            .expect("the canonical form decodes");
+    assert_eq!(
+        order.tracking_id.map(|id| id.to_string()).as_deref(),
+        Some("550e8400-e29b-41d4-a716-446655440000")
+    );
+}
+
+#[test]
 fn test_bhv_misc_116_an_int32_value_accepts_its_range_and_refuses_overflow_and_fractions() {
     assert!(serde_json::from_str::<Counters>(r#"{"a":2147483647}"#).is_ok());
     assert!(serde_json::from_str::<Counters>(r#"{"a":2147483648}"#).is_err());
@@ -1821,10 +1858,7 @@ fn test_bhv_misc_137_a_generated_enum_lists_its_values_and_reports_membership() 
         .map(|v| v.to_string())
         .collect();
     assert_eq!(values, vec![" ", "@@", "a-b", "a_b"]);
-    assert_eq!(
-        serde_json::from_str::<Separator>(r#""not-declared""#).expect("decodes"),
-        Separator::UnknownDefaultOpenApi
-    );
+    assert!(serde_json::from_str::<Separator>(r#""not-declared""#).is_err());
 }
 
 #[test]
@@ -2295,12 +2329,9 @@ fn test_bhv_serialization_104_an_upper_case_uuid_decodes_and_comes_back_lowercas
 }
 
 #[test]
-fn test_bhv_serialization_105_an_enum_value_with_the_wrong_case_gives_the_catch_all_variant() {
+fn test_bhv_serialization_105_an_enum_value_with_the_wrong_case_raises() {
     use petstore::models::OrderStatusEnum;
-    assert_eq!(
-        serde_json::from_str::<OrderStatusEnum>("\"PLACED\"").expect("decodes"),
-        OrderStatusEnum::UnknownDefaultOpenApi
-    );
+    assert!(serde_json::from_str::<OrderStatusEnum>("\"PLACED\"").is_err());
 }
 
 #[test]

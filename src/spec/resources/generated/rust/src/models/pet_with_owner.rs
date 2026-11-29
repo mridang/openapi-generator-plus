@@ -11,7 +11,7 @@ use super::*;
 
 /// PetWithOwner A pet record extended with owner information
 /// Typed enum for PetWithOwner.status.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum PetWithOwnerStatusEnum {
     /// Represents the value "available".
     #[default]
@@ -23,9 +23,6 @@ pub enum PetWithOwnerStatusEnum {
     /// Represents the value "sold".
     #[serde(rename = "sold")]
     Sold,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for PetWithOwnerStatusEnum {
@@ -35,8 +32,23 @@ impl std::fmt::Display for PetWithOwnerStatusEnum {
             PetWithOwnerStatusEnum::Available => "available",
             PetWithOwnerStatusEnum::Pending => "pending",
             PetWithOwnerStatusEnum::Sold => "sold",
-            PetWithOwnerStatusEnum::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for PetWithOwnerStatusEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "available" => Ok(PetWithOwnerStatusEnum::Available),
+            "pending" => Ok(PetWithOwnerStatusEnum::Pending),
+            "sold" => Ok(PetWithOwnerStatusEnum::Sold),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum PetWithOwnerStatusEnum"
+            ))),
+        }
     }
 }
 

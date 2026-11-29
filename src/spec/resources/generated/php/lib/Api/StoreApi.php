@@ -66,6 +66,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param CreateAccountOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function createAccount(\PetstoreClient\Models\Account $account, ?CreateAccountOptions $options = null): \PetstoreClient\Models\Account
     {
@@ -93,6 +94,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Account>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function createAccountWithHttpInfo(\PetstoreClient\Models\Account $account, ?CreateAccountOptions $options = null): ApiResult
     {
@@ -126,9 +128,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'createAccount',
             urlTemplate: '/store/account',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -139,6 +143,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param DeleteOrderOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
@@ -153,6 +158,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
@@ -206,9 +212,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'deleteOrder',
             urlTemplate: '/store/order/{orderId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -220,6 +228,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return \Generator<int, \PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function exportOrdersStream(?ExportOrdersOptions $options = null, ?StreamOptions $streamOptions = null): \Generator
     {
@@ -249,11 +258,13 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'exportOrders',
             urlTemplate: '/store/orders/export',
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
+            cancellationToken: $options?->cancellationToken,
         );
 
         return $stream;
@@ -265,6 +276,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetAuditTrailOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getAuditTrail(?GetAuditTrailOptions $options = null): \PetstoreClient\Models\ApiResponse
     {
@@ -292,6 +304,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\ApiResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getAuditTrailWithHttpInfo(?GetAuditTrailOptions $options = null): ApiResult
     {
@@ -324,9 +337,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [['petStoreBearer', 'apiKeyHeader']],
             operationId: 'getAuditTrail',
             urlTemplate: '/store/audit',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -336,6 +351,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetBySwatchOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getBySwatch(Swatch $pathSwatch, ?GetBySwatchOptions $options = null): \PetstoreClient\Models\Category
     {
@@ -363,6 +379,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Category>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getBySwatchWithHttpInfo(Swatch $pathSwatch, ?GetBySwatchOptions $options = null): ApiResult
     {
@@ -439,9 +456,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getBySwatch',
             urlTemplate: '/store/by-swatch/{pathSwatch}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -451,6 +470,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetDefaultsOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getDefaults(?GetDefaultsOptions $options = null): \PetstoreClient\Models\Defaults
     {
@@ -478,6 +498,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Defaults>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getDefaultsWithHttpInfo(?GetDefaultsOptions $options = null): ApiResult
     {
@@ -511,9 +532,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getDefaults',
             urlTemplate: '/store/defaults',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -523,6 +546,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetDepartmentOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getDepartment(?GetDepartmentOptions $options = null): \PetstoreClient\Models\Department
     {
@@ -550,6 +574,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Department>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getDepartmentWithHttpInfo(?GetDepartmentOptions $options = null): ApiResult
     {
@@ -583,9 +608,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getDepartment',
             urlTemplate: '/store/department',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -596,6 +623,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return \Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Category>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getGroupedCategories(?GetGroupedCategoriesOptions $options = null): \Ds\Vector
     {
@@ -623,6 +651,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Category>>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getGroupedCategoriesWithHttpInfo(?GetGroupedCategoriesOptions $options = null): ApiResult
     {
@@ -656,9 +685,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getGroupedCategories',
             urlTemplate: '/store/grouped-categories',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -669,6 +700,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return \Ds\Map<string, int>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getInventory(?GetInventoryOptions $options = null): \Ds\Map
     {
@@ -696,6 +728,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\Ds\Map<string, int>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getInventoryWithHttpInfo(?GetInventoryOptions $options = null): ApiResult
     {
@@ -729,9 +762,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getInventory',
             urlTemplate: '/store/inventory',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -742,6 +777,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return \Ds\Vector<\Ds\Vector<int>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getMatrix(?GetMatrixOptions $options = null): \Ds\Vector
     {
@@ -769,6 +805,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\Ds\Vector<\Ds\Vector<int>>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getMatrixWithHttpInfo(?GetMatrixOptions $options = null): ApiResult
     {
@@ -802,9 +839,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getMatrix',
             urlTemplate: '/store/matrix',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -821,6 +860,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getMemo(string $memoId, ?GetMemoServer $server = null, ?GetMemoOptions $options = null): \PetstoreClient\Models\Memo
     {
@@ -849,6 +889,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Memo>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getMemoWithHttpInfo(string $memoId, ?GetMemoServer $server = null, ?GetMemoOptions $options = null): ApiResult
     {
@@ -910,9 +951,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getMemo',
             urlTemplate: '/store/memos/{memoId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -922,6 +965,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetNativeAmountOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getNativeAmount(?GetNativeAmountOptions $options = null): \Brick\Math\BigDecimal
     {
@@ -949,6 +993,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\Brick\Math\BigDecimal>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getNativeAmountWithHttpInfo(?GetNativeAmountOptions $options = null): ApiResult
     {
@@ -982,9 +1027,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getNativeAmount',
             urlTemplate: '/store/native-values/amount',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -994,6 +1041,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetNativeValuesOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getNativeValues(?GetNativeValuesOptions $options = null): \PetstoreClient\Models\NativeValues
     {
@@ -1021,6 +1069,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\NativeValues>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getNativeValuesWithHttpInfo(?GetNativeValuesOptions $options = null): ApiResult
     {
@@ -1100,9 +1149,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getNativeValues',
             urlTemplate: '/store/native-values',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1113,6 +1164,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetOrderByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
@@ -1143,6 +1195,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
@@ -1196,9 +1249,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'getOrderById',
             urlTemplate: '/store/order/{orderId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1208,6 +1263,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetOrderByTrackingIdOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getOrderByTrackingId(\Symfony\Component\Uid\Uuid $trackingId, ?GetOrderByTrackingIdOptions $options = null): \PetstoreClient\Models\Order
     {
@@ -1235,6 +1291,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getOrderByTrackingIdWithHttpInfo(\Symfony\Component\Uid\Uuid $trackingId, ?GetOrderByTrackingIdOptions $options = null): ApiResult
     {
@@ -1287,9 +1344,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getOrderByTrackingId',
             urlTemplate: '/store/order/by-tracking/{trackingId}',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1299,6 +1358,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetStockItemOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getStockItem(?GetStockItemOptions $options = null): \PetstoreClient\Models\StockItem
     {
@@ -1326,6 +1386,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\StockItem>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getStockItemWithHttpInfo(?GetStockItemOptions $options = null): ApiResult
     {
@@ -1370,9 +1431,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getStockItem',
             urlTemplate: '/store/stock-item',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1382,6 +1445,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetSwatchOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getSwatch(?GetSwatchOptions $options = null): \PetstoreClient\Models\Swatch
     {
@@ -1409,6 +1473,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Swatch>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getSwatchWithHttpInfo(?GetSwatchOptions $options = null): ApiResult
     {
@@ -1442,9 +1507,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getSwatch',
             urlTemplate: '/store/swatch',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1455,6 +1522,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return \Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Swatch>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getSwatchGroups(?GetSwatchGroupsOptions $options = null): \Ds\Vector
     {
@@ -1482,6 +1550,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Swatch>>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getSwatchGroupsWithHttpInfo(?GetSwatchGroupsOptions $options = null): ApiResult
     {
@@ -1515,9 +1584,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getSwatchGroups',
             urlTemplate: '/store/swatch-groups',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1528,6 +1599,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return \Ds\Vector<\Ds\Map<string, \DateTime>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getTimestampGroups(?GetTimestampGroupsOptions $options = null): \Ds\Vector
     {
@@ -1555,6 +1627,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\Ds\Vector<\Ds\Map<string, \DateTime>>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getTimestampGroupsWithHttpInfo(?GetTimestampGroupsOptions $options = null): ApiResult
     {
@@ -1588,9 +1661,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getTimestampGroups',
             urlTemplate: '/store/timestamp-groups',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1600,6 +1675,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param GetTreeOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getTree(?GetTreeOptions $options = null): \PetstoreClient\Models\TreeNode
     {
@@ -1627,6 +1703,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\TreeNode>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getTreeWithHttpInfo(?GetTreeOptions $options = null): ApiResult
     {
@@ -1660,9 +1737,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'getTree',
             urlTemplate: '/store/tree',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1675,6 +1754,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param HeadMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function headMemo(string $memoId, ?HeadMemoOptions $options = null): void
     {
@@ -1687,6 +1767,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function headMemoWithHttpInfo(string $memoId, ?HeadMemoOptions $options = null): ApiResult
     {
@@ -1742,9 +1823,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'headMemo',
             urlTemplate: '/store/memos/{memoId}/revisions',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1755,6 +1838,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return \Ds\Vector<\Brick\Math\BigDecimal>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listNativeAmounts(?ListNativeAmountsOptions $options = null): \Ds\Vector
     {
@@ -1782,6 +1866,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\Ds\Vector<\Brick\Math\BigDecimal>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function listNativeAmountsWithHttpInfo(?ListNativeAmountsOptions $options = null): ApiResult
     {
@@ -1815,9 +1900,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'listNativeAmounts',
             urlTemplate: '/store/native-values/amounts',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1830,6 +1917,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param OptionsMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function optionsMemo(string $memoId, ?OptionsMemoOptions $options = null): void
     {
@@ -1842,6 +1930,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function optionsMemoWithHttpInfo(string $memoId, ?OptionsMemoOptions $options = null): ApiResult
     {
@@ -1897,9 +1986,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'optionsMemo',
             urlTemplate: '/store/memos/{memoId}/revisions',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -1920,6 +2011,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param PatchMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function patchMemo(string $memoId, \PetstoreClient\Models\Memo $memo, ?PatchMemoOptions $options = null): \PetstoreClient\Models\Memo
     {
@@ -1949,6 +2041,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Memo>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function patchMemoWithHttpInfo(string $memoId, \PetstoreClient\Models\Memo $memo, ?PatchMemoOptions $options = null): ApiResult
     {
@@ -2004,9 +2097,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'patchMemo',
             urlTemplate: '/store/memos/{memoId}/revisions',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2016,6 +2111,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param PlaceOrderOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
     public function placeOrder(\PetstoreClient\Models\Order|null $order = null, ?PlaceOrderOptions $options = null): \PetstoreClient\Models\Order
@@ -2044,6 +2140,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
     public function placeOrderWithHttpInfo(\PetstoreClient\Models\Order|null $order = null, ?PlaceOrderOptions $options = null): ApiResult
@@ -2077,9 +2174,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'placeOrder',
             urlTemplate: '/store/order',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2090,6 +2189,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param ReserveStockOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
     public function reserveStock(?ReserveStockOptions $options = null): \PetstoreClient\Models\ReserveStockResponse
@@ -2118,6 +2218,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\PetstoreClient\Models\ReserveStockResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
     public function reserveStockWithHttpInfo(?ReserveStockOptions $options = null): ApiResult
@@ -2152,6 +2253,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             successTypes: [
                 '200' => \PetstoreClient\Models\Reservation::class,
                 '201' => \PetstoreClient\Models\ReservationReceipt::class,
@@ -2159,6 +2261,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             securityRequirements: [],
             operationId: 'reserveStock',
             urlTemplate: '/store/reservation',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2169,6 +2272,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return \Ds\Vector<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function searchStore(?SearchStoreOptions $options = null): \Ds\Vector
     {
@@ -2196,6 +2300,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<\Ds\Vector<\PetstoreClient\Models\Order>>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function searchStoreWithHttpInfo(?SearchStoreOptions $options = null): ApiResult
     {
@@ -2258,9 +2363,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'searchStore',
             urlTemplate: '/store/search',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2270,6 +2377,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param SubmitAllowanceOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function submitAllowance(\PetstoreClient\Models\Allowance $allowance, ?SubmitAllowanceOptions $options = null): void
     {
@@ -2281,6 +2389,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function submitAllowanceWithHttpInfo(\PetstoreClient\Models\Allowance $allowance, ?SubmitAllowanceOptions $options = null): ApiResult
     {
@@ -2313,9 +2422,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'submitAllowance',
             urlTemplate: '/store/allowance',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2328,6 +2439,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @param TraceMemoOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function traceMemo(string $memoId, ?TraceMemoOptions $options = null): void
     {
@@ -2340,6 +2452,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function traceMemoWithHttpInfo(string $memoId, ?TraceMemoOptions $options = null): ApiResult
     {
@@ -2395,9 +2508,11 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'traceMemo',
             urlTemplate: '/store/memos/{memoId}/revisions',
+            cancellationToken: $options?->cancellationToken,
         );
         return $result;
     }
@@ -2409,6 +2524,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return SseStream<string>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function watchNoticesStream(?WatchNoticesOptions $options = null, ?StreamOptions $streamOptions = null): SseStream
     {
@@ -2438,10 +2554,12 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'watchNotices',
             urlTemplate: '/store/notices',
             streamOptions: $streamOptions,
+            cancellationToken: $options?->cancellationToken,
         );
 
         return $stream;
@@ -2454,6 +2572,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @return SseStream<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function watchOrdersStream(?WatchOrdersOptions $options = null, ?StreamOptions $streamOptions = null): SseStream
     {
@@ -2494,11 +2613,13 @@ class StoreApi extends BaseApi implements StoreApiInterface
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
             securityRequirements: [],
             operationId: 'watchOrders',
             urlTemplate: '/store/orders/events',
             itemType: \PetstoreClient\Models\Order::class,
             streamOptions: $streamOptions,
+            cancellationToken: $options?->cancellationToken,
         );
 
         return $stream;

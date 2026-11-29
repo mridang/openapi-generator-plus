@@ -8,7 +8,7 @@
  */
 
 /// Stage is an enumeration of allowed values.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum Stage {
     /// Waiting.
     #[default]
@@ -20,9 +20,6 @@ pub enum Stage {
     /// Running.
     #[serde(rename = "live")]
     Active2,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for Stage {
@@ -32,8 +29,23 @@ impl std::fmt::Display for Stage {
             Stage::OnHold => "paused",
             Stage::Active => "active",
             Stage::Active2 => "live",
-            Stage::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Stage {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "paused" => Ok(Stage::OnHold),
+            "active" => Ok(Stage::Active),
+            "live" => Ok(Stage::Active2),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum Stage"
+            ))),
+        }
     }
 }
 

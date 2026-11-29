@@ -110,6 +110,51 @@ defmodule {{moduleName}}.ClientTest do
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
   end
 
+  # A fake of the whole client, built from fake groups: it holds no transport
+  # and tells the test process each time it is closed.
+  defmodule FakeClient do
+    @behaviour {{moduleName}}.{{clientClassName}}Behaviour
+
+    defstruct [:notify{{#apiInfo}}{{#apis}}{{#operations}}, :{{clientPropertyName}}{{/operations}}{{/apis}}{{/apiInfo}}]
+
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+    @impl true
+    def {{clientPropertyName}}(%__MODULE__{} = client), do: client.{{clientPropertyName}}
+
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+    @impl true
+    def close(%__MODULE__{notify: notify}) do
+      send(notify, :fake_client_closed)
+      :ok
+    end
+  end
+
+  test "bhv mocking 008 a client built from fakes never connects and closes without error" do
+    fake =
+      struct!(FakeClient,
+        notify: self(){{#apiInfo}}{{#apis}}{{#operations}},
+        {{clientPropertyName}}: :fake_{{clientPropertyName}}{{/operations}}{{/apis}}{{/apiInfo}}
+      )
+
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+    assert FakeClient.{{clientPropertyName}}(fake) == :fake_{{clientPropertyName}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+
+    assert FakeClient.close(fake) == :ok
+    assert FakeClient.close(fake) == :ok
+
+    assert_received :fake_client_closed
+    assert_received :fake_client_closed
+  end
+
   # An authenticator that tells the test process each time the client releases it.
   defmodule ClosingAuthenticator do
     use {{moduleName}}.Auth.BaseAuthenticator
@@ -746,7 +791,10 @@ defmodule {{moduleName}}.ClientTest do
   end
 
   test "bhv mocking 007 the client holds every group and can be closed" do
+    behaviours = Keyword.get_values({{moduleName}}.{{clientClassName}}.module_info(:attributes), :behaviour)
     keys = Map.keys(struct({{moduleName}}.{{clientClassName}}))
+
+    assert {{moduleName}}.{{clientClassName}}Behaviour in List.flatten(behaviours)
 
 {{#apiInfo}}
 {{#apis}}

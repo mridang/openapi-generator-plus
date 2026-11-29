@@ -22,7 +22,7 @@ import { ApiStreamResponse } from "./api-stream-response.js";
 import { BodySource } from "./body-source.js";
 import type { OpenedBody } from "./body-source.js";
 import { ObjectSerializer, isTemporalValue } from "./object-serializer.js";
-import { TransportOptions } from "./transport-options.js";
+import { TransportOptions, type ContentDecoder } from "./transport-options.js";
 import { AllowReservedValue, EncodedPart } from "./value-serializer.js";
 
 /**
@@ -163,14 +163,50 @@ export abstract class AbstractApiClient implements ApiClient {
   protected abstract prepareDispatcher(): Promise<unknown>;
 
   /**
-   * The list of content encodings advertised in `Accept-Encoding`. Overridable
-   * so the Node transport can add `zstd` where `node:zlib` supports it; the
-   * portable default is the set every fetch implementation decodes natively.
+   * The codecs this client decodes without a registered decoder, as advertised
+   * in `Accept-Encoding`. Overridable so the Node transport can add `zstd`
+   * where `node:zlib` supports it; the portable default is the set every fetch
+   * implementation decodes natively.
+   *
+   * @returns a comma-separated `Accept-Encoding` value
+   */
+  protected builtInEncodings(): string {
+    return "gzip, deflate, br";
+  }
+
+  /**
+   * The `Accept-Encoding` value of a buffered call: the built-in codecs, then
+   * each registered content decoder whose name is not already listed, in the
+   * order they were registered (D205).
    *
    * @returns a comma-separated `Accept-Encoding` value
    */
   protected supportedEncodings(): string {
-    return "gzip, deflate, br";
+    const encodings = this.builtInEncodings().split(", ");
+    for (const registered of this.transportOptions.contentDecoders.keys()) {
+      if (!encodings.includes(registered)) {
+        encodings.push(registered);
+      }
+    }
+    return encodings.join(", ");
+  }
+
+  /**
+   * The registered content decoders this client can apply: a codec that
+   * `fetch` decodes itself (the built-in codecs and `x-gzip`) is left out,
+   * because the body reaches the SDK already decoded.
+   *
+   * @returns the usable decoders, by lower-case encoding name
+   */
+  private registeredDecoders(): ReadonlyMap<string, ContentDecoder> {
+    const runtimeDecoded = [...this.builtInEncodings().split(", "), "x-gzip"];
+    const decoders = new Map<string, ContentDecoder>();
+    for (const [encoding, decoder] of this.transportOptions.contentDecoders) {
+      if (!runtimeDecoded.includes(encoding)) {
+        decoders.set(encoding, decoder);
+      }
+    }
+    return decoders;
   }
 
   /**
@@ -359,6 +395,38 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
+   * The client-level cancellation token of the transport options, or
+   * `undefined` for none. The API objects merge it into each call they make.
+   *
+   * @internal
+   * @returns the client-level abort signal, or undefined
+   */
+  get cancellationToken(): AbortSignal | undefined {
+    return this.transportOptions.cancellationToken ?? undefined;
+  }
+
+  /**
+   * The per-call options with the client-level cancellation token merged into
+   * their `signal`, so either one cancels the call, the body of a stream
+   * included for as long as it is open.
+   *
+   * @param options the caller's per-call options
+   * @returns the options to send with, carrying the merged signal
+   */
+  private withClientCancellation<O extends SendRequestOptions>(
+    options: O | undefined,
+  ): O | undefined {
+    const token = this.transportOptions.cancellationToken;
+    if (token == null || options?.signal === token) {
+      return options;
+    }
+    const callSignal = options?.signal;
+    const signal =
+      callSignal == null ? token : AbortSignal.any([token, callSignal]);
+    return { ...(options ?? {}), signal } as O;
+  }
+
+  /**
    * Resolve and cache the dispatcher for this client, so {@link prepareDispatcher}
    * (and any CA read it performs) runs at most once.
    *
@@ -401,7 +469,13 @@ export abstract class AbstractApiClient implements ApiClient {
     }
     this.inFlight++;
     try {
-      return await this.sendCounted(method, url, headers, body, options);
+      return await this.sendCounted(
+        method,
+        url,
+        headers,
+        body,
+        this.withClientCancellation(options),
+      );
     } finally {
       this.inFlight--;
       if (this.closed && this.inFlight === 0) {
@@ -566,7 +640,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param body request body (serialized JSON string, raw Buffer for binary, a
    *   `Record<string, unknown>` for multipart form data, or a {@link BodySource}, which is sent
    *   as it is read and never buffered; may be null)
-   * @param options optional per-call flags and the idle timeout
+   * @param callOptions optional per-call flags, the idle timeout and the signal
    * @returns the status, the lower-cased headers and the open body
    */
   async sendStreaming(
@@ -574,11 +648,14 @@ export abstract class AbstractApiClient implements ApiClient {
     url: string,
     headers: Record<string, string>,
     body: string | Buffer | Record<string, unknown> | BodySource | null,
-    options?: SendStreamingOptions,
+    callOptions?: SendStreamingOptions,
   ): Promise<ApiStreamResponse> {
     if (this.closed) {
       throw new Error(CLOSED_MESSAGE);
     }
+    /* The client-level token is part of the call's signal from here on, so it
+     * also aborts the body for as long as the stream is open. */
+    const options = this.withClientCancellation(callOptions);
     this.inFlight++;
     let finished = false;
     const life: StreamLife = {
@@ -673,6 +750,7 @@ export abstract class AbstractApiClient implements ApiClient {
       body,
       options,
       signals,
+      true,
     );
     const responseHeaders = AbstractApiClient.collectHeaders(response);
     const contentEncoding = (responseHeaders["content-encoding"] ?? "")
@@ -1059,6 +1137,7 @@ export abstract class AbstractApiClient implements ApiClient {
       body,
       options,
       deadline != null ? [deadline] : [],
+      false,
     );
 
     /* Wrap the post-headers body read in the SDK's transport error type.
@@ -1112,6 +1191,7 @@ export abstract class AbstractApiClient implements ApiClient {
         maxResponseBytes == null
           ? undefined
           : { limit: maxResponseBytes, tooLarge },
+        this.registeredDecoders(),
       );
     } catch (error) {
       if (AbstractApiClient.isCallerAbort(error, callerSignal)) {
@@ -1183,6 +1263,8 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param body request body
    * @param options optional per-call flags
    * @param extraSignals signals that abort the request besides the caller's own
+   * @param streamed whether the body is handed out as a stream, which advertises
+   *   only the built-in codecs
    * @returns the response of the final hop
    */
   private async fetchHeaderPhase(
@@ -1192,6 +1274,7 @@ export abstract class AbstractApiClient implements ApiClient {
     body: string | Buffer | Record<string, unknown> | BodySource | null,
     options: SendRequestOptions | undefined,
     extraSignals: readonly AbortSignal[],
+    streamed: boolean,
   ): Promise<Response> {
     /* Every opening of a request body source is released when the header
      * phase ends, however it ends; a single-use body never closes the
@@ -1206,6 +1289,7 @@ export abstract class AbstractApiClient implements ApiClient {
         options,
         extraSignals,
         opened,
+        streamed,
       );
     } finally {
       for (const open of opened) {
@@ -1218,6 +1302,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * The body of {@link fetchHeaderPhase}.
    *
    * @param opened collects every opening of a {@link BodySource} body, for the caller to release
+   * @param streamed whether the body is handed out as a stream
    */
   private async fetchHeadersOnce(
     method: string,
@@ -1227,6 +1312,7 @@ export abstract class AbstractApiClient implements ApiClient {
     options: SendRequestOptions | undefined,
     extraSignals: readonly AbortSignal[],
     opened: OpenedBody[],
+    streamed: boolean,
   ): Promise<Response> {
     if (body instanceof Blob) {
       body = Buffer.from(await body.arrayBuffer());
@@ -1272,7 +1358,11 @@ export abstract class AbstractApiClient implements ApiClient {
     }
 
     if (!hasHeader("Accept-Encoding")) {
-      mergedHeaders["Accept-Encoding"] = this.supportedEncodings();
+      /* D205: a registered decoder decodes a whole buffered body, so a streamed
+       * call advertises only the built-in codecs. */
+      mergedHeaders["Accept-Encoding"] = streamed
+        ? this.builtInEncodings()
+        : this.supportedEncodings();
     }
 
     if (typeof body === "string" && !hasHeader("Content-Type")) {
@@ -1517,12 +1607,12 @@ export abstract class AbstractApiClient implements ApiClient {
            * follow-up to a bodyless GET. 301, 302, 307 and 308 would carry
            * the body onto the http:// target, so a body on any of them is
            * refused. The body is checked as sent (currentBody), not as the
-           * follow-up (nextBody), because a POST's body is dropped on 301/302. */
+           * follow-up (nextBody), because a POST's body is dropped on 301/302.
+           * An empty body carries nothing to leak, so it is replayed. */
           const currentProto = new URL(currentUrl).protocol;
           if (
             statusCode !== 303 &&
-            currentBody !== undefined &&
-            currentBody !== null &&
+            !AbstractApiClient.isEmptyBody(currentBody) &&
             currentProto === "https:" &&
             nextParsed.protocol === "http:"
           ) {
@@ -1726,6 +1816,8 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param responseHeaders the lower-cased response headers, for the error
    * @param cap the `maxResponseBytes` limit on the decoded bytes and the error
    *   raised when they pass it, or undefined for no limit
+   * @param decoders the registered decoders, by lower-case encoding name; one
+   *   registered under the encoding is used before any built-in codec
    * @returns the decoded bytes (or `buf` unchanged when no decode is needed)
    * @throws ApiError carrying `statusCode` when the declared encoding cannot
    *   be decoded
@@ -1743,6 +1835,7 @@ export abstract class AbstractApiClient implements ApiClient {
     statusCode = 0,
     responseHeaders: Record<string, string> | null = null,
     cap?: { readonly limit: number; readonly tooLarge: () => ApiError },
+    decoders: ReadonlyMap<string, ContentDecoder> = new Map(),
   ): Promise<Buffer> {
     /* The decoded bytes are capped like the received ones: decompression is
      * read chunk by chunk and stops as soon as the output passes the limit. */
@@ -1771,6 +1864,36 @@ export abstract class AbstractApiClient implements ApiClient {
     };
     if (contentEncoding === "" || contentEncoding === "identity") {
       return buf;
+    }
+    const registered = decoders.get(contentEncoding);
+    if (registered !== undefined) {
+      if (buf.length === 0) {
+        return buf;
+      }
+      let decoded: Uint8Array;
+      try {
+        decoded = registered(
+          new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength),
+        );
+      } catch (error) {
+        throw new ApiError(
+          statusCode,
+          `Failed to decompress ${contentEncoding} response body: ` +
+            (error instanceof Error ? error.message : String(error)),
+          responseHeaders,
+          null,
+          null,
+          { cause: error },
+        );
+      }
+      if (cap != null && decoded.byteLength > cap.limit) {
+        throw cap.tooLarge();
+      }
+      return Buffer.from(
+        decoded.buffer,
+        decoded.byteOffset,
+        decoded.byteLength,
+      );
     }
     /* Refuse any coding the SDK cannot decode rather than handing the caller
      * bytes still in that encoding. Every token of a comma list must be one of
@@ -2253,23 +2376,48 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
-   * The URL with every query value replaced by `***`, for use in messages. A
-   * query-parameter API key must not reach logs or error trackers through an
-   * error message.
+   * The URL as it may appear in a diagnostic: the scheme, host, port and path are
+   * kept, and the query string, fragment and user information are dropped, because
+   * a query string can hold an API key and user information can carry a password.
    *
    * @param url the URL to render
-   * @returns the URL with its query values masked, or the input when it is not parseable
+   * @returns the redacted URL
    */
   static redactUrl(url: string): string {
-    try {
-      const parsed = new URL(url);
-      for (const key of [...parsed.searchParams.keys()]) {
-        parsed.searchParams.set(key, "***");
-      }
-      return parsed.toString();
-    } catch {
-      return url;
+    let text = url;
+    let cut = text.indexOf("#");
+    if (cut >= 0) {
+      text = text.slice(0, cut);
     }
+    cut = text.indexOf("?");
+    if (cut >= 0) {
+      text = text.slice(0, cut);
+    }
+    const authority = text.indexOf("://");
+    if (authority > 0) {
+      const start = authority + 3;
+      const slash = text.indexOf("/", start);
+      const end = slash < 0 ? text.length : slash;
+      const at = text.lastIndexOf("@", end - 1);
+      if (at >= start) {
+        text = text.slice(0, start) + text.slice(at + 1);
+      }
+    }
+    return text;
+  }
+
+  /**
+   * Whether a request body carries nothing: absent, an empty string, an empty
+   * byte array, or a body source of known length zero.
+   */
+  private static isEmptyBody(body: unknown): boolean {
+    if (body === undefined || body === null) {
+      return true;
+    }
+    if (typeof body === "string" || body instanceof Uint8Array) {
+      return body.length === 0;
+    }
+    return body instanceof BodySource && body.length === 0;
   }
 
   /**

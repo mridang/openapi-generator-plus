@@ -3,13 +3,13 @@
 {{#models}}
 {{#model}}
 {{#isEnum}}
-from {{packageName}}._types import CatchAllEnum
+from enum import Enum
 
 
 {{! An integer-backed enum mixes in `int` (not `str`) so its members compare
     and serialize as JSON numbers; pydantic/json then emit `1` rather than the
     quoted `"1"` that `str, Enum` would produce. String enums keep `str`. }}
-class {{classname}}({{#isInteger}}int{{/isInteger}}{{#isLong}}int{{/isLong}}{{^isInteger}}{{^isLong}}str{{/isLong}}{{/isInteger}}, CatchAllEnum):
+class {{classname}}({{#isInteger}}int{{/isInteger}}{{#isLong}}int{{/isLong}}{{^isInteger}}{{^isLong}}str{{/isLong}}{{/isInteger}}, Enum):
     """
     {{#description}}{{{description}}}{{/description}}{{^description}}{{{classname}}}{{/description}}
     """
@@ -22,8 +22,6 @@ class {{classname}}({{#isInteger}}int{{/isInteger}}{{#isLong}}int{{/isLong}}{{^i
     {{{name}}} = {{{value}}}
     {{/enumVars}}
     {{/allowableValues}}
-    #: Any wire value this SDK does not list; it has no wire value and cannot be written.
-    UNKNOWN_DEFAULT_OPEN_API = {{#isInteger}}-9223372036854775808{{/isInteger}}{{#isLong}}-9223372036854775808{{/isLong}}{{^isInteger}}{{^isLong}}'__unknown_default_open_api__'{{/isLong}}{{/isInteger}}
 
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
@@ -408,7 +406,7 @@ from {{packageName}}.models.{{vendorExtensions.x-allof-base-filename}} import {{
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
 {{#hasEnums}}
-from {{packageName}}._types import CatchAllEnum
+from enum import Enum
 {{/hasEnums}}
 {{#hasChildren}}
 {{#discriminator}}
@@ -425,7 +423,7 @@ if TYPE_CHECKING:
 {{#isEnum}}
 
 
-class {{classname}}{{enumName}}(str, CatchAllEnum):
+class {{classname}}{{enumName}}(str, Enum):
     """{{classname}} - {{baseName}}"""
 
     {{#allowableValues}}
@@ -436,8 +434,6 @@ class {{classname}}{{enumName}}(str, CatchAllEnum):
     {{{name}}} = {{{value}}}
     {{/enumVars}}
     {{/allowableValues}}
-    #: Any wire value this SDK does not list; it has no wire value and cannot be written.
-    UNKNOWN_DEFAULT_OPEN_API = '__unknown_default_open_api__'
 
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
@@ -479,7 +475,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
     {{name}}: {{#isNullable}}Optional[{{/isNullable}}{{classname}}{{enumName}}{{#isNullable}}]{{/isNullable}} = Field(alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{^isEnum}}
-    {{name}}: {{#isNullable}}Optional[{{/isNullable}}{{{dataType}}}{{#isNullable}}]{{/isNullable}} = Field(alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#minLength}}, min_length={{minLength}}{{/minLength}}{{#maxLength}}, max_length={{maxLength}}{{/maxLength}}{{#minimum}}{{#exclusiveMinimum}}, gt={{minimum}}{{/exclusiveMinimum}}{{^exclusiveMinimum}}, ge={{minimum}}{{/exclusiveMinimum}}{{/minimum}}{{#maximum}}{{#exclusiveMaximum}}, lt={{maximum}}{{/exclusiveMaximum}}{{^exclusiveMaximum}}, le={{maximum}}{{/exclusiveMaximum}}{{/maximum}}{{#multipleOf}}, multiple_of={{multipleOf}}{{/multipleOf}}{{#minItems}}, min_length={{minItems}}{{/minItems}}{{#maxItems}}, max_length={{maxItems}}{{/maxItems}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: {{#isNullable}}Optional[{{/isNullable}}{{{dataType}}}{{#isNullable}}]{{/isNullable}} = Field(alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#isInteger}}{{^isArray}}{{^isMap}}, ge=-2147483648, le=2147483647{{/isMap}}{{/isArray}}{{/isInteger}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{/required}}
 {{^required}}
@@ -487,7 +483,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
     {{name}}: Optional[{{classname}}{{enumName}}] = Field(default={{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}None{{/defaultValue}}, alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{^isEnum}}
-    {{name}}: Optional[{{{dataType}}}] = Field({{#defaultValue}}{{#isEnumRef}}default_factory=lambda: {{{.}}}{{/isEnumRef}}{{^isEnumRef}}default={{{.}}}{{/isEnumRef}}{{/defaultValue}}{{^defaultValue}}default=None{{/defaultValue}}, alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#minLength}}, min_length={{minLength}}{{/minLength}}{{#maxLength}}, max_length={{maxLength}}{{/maxLength}}{{#minimum}}{{#exclusiveMinimum}}, gt={{minimum}}{{/exclusiveMinimum}}{{^exclusiveMinimum}}, ge={{minimum}}{{/exclusiveMinimum}}{{/minimum}}{{#maximum}}{{#exclusiveMaximum}}, lt={{maximum}}{{/exclusiveMaximum}}{{^exclusiveMaximum}}, le={{maximum}}{{/exclusiveMaximum}}{{/maximum}}{{#multipleOf}}, multiple_of={{multipleOf}}{{/multipleOf}}{{#minItems}}, min_length={{minItems}}{{/minItems}}{{#maxItems}}, max_length={{maxItems}}{{/maxItems}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: Optional[{{{dataType}}}] = Field({{#defaultValue}}{{#isEnumRef}}default_factory=lambda: {{{.}}}{{/isEnumRef}}{{^isEnumRef}}default={{{.}}}{{/isEnumRef}}{{/defaultValue}}{{^defaultValue}}default=None{{/defaultValue}}, alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#isInteger}}{{^isArray}}{{^isMap}}, ge=-2147483648, le=2147483647{{/isMap}}{{/isArray}}{{/isInteger}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{/required}}
 {{/vars}}
@@ -630,22 +626,10 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
     via ConfigDict(extra='forbid') on the model_config below; no
     hand-rolled model_validator is required because pydantic 2 raises
     a ValidationError on extra keys when extra='forbid'. }}
-{{! The pattern is enforced here with Python re only, never as a Field
-    pattern: pydantic-core's regex engine has no look-around, so a spec
-    pattern using one would make the model fail at import. }}
-{{#vars}}
-    {{#pattern}}
-
-    @field_validator('{{{name}}}')
-    def {{{name}}}_validate_regular_expression(cls, value: Any) -> Any:
-        """Validates the regular expression"""
-        if value is None:
-            return value
-        if not re.match({{#lambda.quotedLiteral}}{{{pattern}}}{{/lambda.quotedLiteral}}, value):
-            raise ValueError('must validate the regular expression ' + {{#lambda.quotedLiteral}}{{{pattern}}}{{/lambda.quotedLiteral}})
-        return value
-    {{/pattern}}
-{{/vars}}
+{{! Schema constraints (pattern, length, range, multipleOf, item counts) are not
+    enforced on decode (D210): the model accepts what the server sends, as in
+    the other eleven SDKs. Configuration.validate_constraints checks a request
+    body before it is sent (D189). }}
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth;
 
+use PetstoreClient\CancellationToken;
+
 /**
  * Applies several authenticators to one request: a security requirement that needs more than
  * one scheme together (an API key plus a bearer token, for example). The headers, query
@@ -41,11 +43,11 @@ final class CompositeAuthenticator implements Authenticator
     }
 
     /** @return array<string, string> */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         $headers = [];
         foreach ($this->authenticators as $authenticator) {
-            $headers = array_merge($headers, $authenticator->getAuthHeaders());
+            $headers = array_merge($headers, $authenticator->getAuthHeaders($cancellationToken));
         }
 
         return $headers;

@@ -27,7 +27,6 @@ import {
   Department,
   Employee,
   EdgeCases,
-  EdgeCasesPhaseEnum,
   ModelError,
   ModelResult,
   Separator,
@@ -282,6 +281,14 @@ describe("ObjectSerializer", () => {
         [
           "missing required field",
           () => ObjectSerializer.deserialize({ photoUrls: [] }, Pet),
+        ],
+        [
+          "unknown enum value",
+          () =>
+            ObjectSerializer.deserialize(
+              { name: "doggie", photoUrls: [], status: "banana" },
+              Pet,
+            ),
         ],
         [
           "malformed duration",
@@ -539,9 +546,9 @@ describe("ObjectSerializer", () => {
 
   describe("serialize", () => {
     test("bhvMisc087 a decimal in a loosely built plain request body is written as a bare JSON number", () => {
-      const result = ObjectSerializer.serialize({ weightKg: "12.5" });
-      expect(result).toContain('"weightKg":12.5');
-      expect(result).not.toContain('"weightKg":"12.5"');
+      expect(ObjectSerializer.serialize({ amount: new Decimal("12.5") })).toBe(
+        '{"amount":12.5}',
+      );
     });
 
     test("bhvMisc093 additional properties with numeric names are written as members beside named fields", () => {
@@ -621,19 +628,6 @@ describe("ObjectSerializer", () => {
       expect(typeof parsed.weightKg).toBe("number");
     });
 
-    test("bhv serialization 114 preserves Decimal precision beyond IEEE-754 on the wire", () => {
-      // A high-precision decimal that a JS number cannot hold exactly must
-      // survive verbatim in the wire text (the whole reason Decimal is not a
-      // number), so the unquoted emission keeps every digit.
-      const pet = new Pet({
-        name: "Fido",
-        photoUrls: new Set(["u"]),
-        weightKg: new Decimal("12.34567890123456789"),
-      });
-      const result = ObjectSerializer.serialize(pet);
-      expect(result).toContain('"weightKg":12.34567890123456789');
-    });
-
     test("bhv langnode 105 emits the Decimal field unquoted for a PLAIN-OBJECT request body", () => {
       // Wave B — request bodies are typically passed as plain object literals
       // (the body parameter type is DeepInput<Pet>), NOT constructed Pet
@@ -706,17 +700,18 @@ describe("ObjectSerializer", () => {
     expect(pet!.status).toBe(PetStatusEnum.Available);
   });
 
-  test("bhv serializationobject 119 an unknown enum wire value decodes to the catch-all member instead of staying a bare string", () => {
+  test("bhv serializationobject 119 throws on an unknown enum wire value instead of silently keeping it", () => {
+    // enum-unknown-value-silent-vs-throw: an out-of-spec enum value (e.g.
+    // status:"banana") must surface as a deserialize error rather than
+    // being stored verbatim on the typed field (type confusion).
     const json = { name: "Fido", photoUrls: [], status: "banana" };
-    expect(ObjectSerializer.deserialize(json, Pet)!.status).toBe(
-      PetStatusEnum.UNKNOWN_DEFAULT_OPEN_API,
-    );
+    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow();
   });
 
-  test("bhv serializationobject 182 an unknown enum wire value on deserialize gives the catch-all member", () => {
+  test("bhv serializationobject 182 an unknown enum wire value on deserialize throws a SerializationError", () => {
     const json = { name: "Fido", photoUrls: [], status: "banana" };
-    expect(ObjectSerializer.deserialize(json, Pet)!.status).toBe(
-      PetStatusEnum.UNKNOWN_DEFAULT_OPEN_API,
+    expect(() => ObjectSerializer.deserialize(json, Pet)).toThrow(
+      SerializationError,
     );
   });
 
@@ -1157,10 +1152,10 @@ describe("ObjectSerializer", () => {
       expect(pet!.status).toBe(PetStatusEnum.Available);
     });
 
-    test("bhv langnode 113 applies the unknown-enum catch-all to a nested Pet", () => {
+    test("bhv langnode 113 applies the unknown-enum check to a nested Pet", () => {
       const json = { pet: { name: "x", photoUrls: [], status: "banana" } };
-      expect(ObjectSerializer.deserialize(json, PetPassport)!.pet!.status).toBe(
-        PetStatusEnum.UNKNOWN_DEFAULT_OPEN_API,
+      expect(() => ObjectSerializer.deserialize(json, PetPassport)).toThrow(
+        /Unknown enum value for status \(PetStatusEnum\): "banana"/,
       );
     });
 
@@ -1307,32 +1302,6 @@ describe("ObjectSerializer", () => {
   });
 
   describe("WireScalarStrictness", () => {
-    test("bhv serialization 037 decodes a type:number field losslessly and writes the same digits back", () => {
-      const text =
-        '{"name":"x","photoUrls":[],"weightKg":12.34567890123456789012}';
-      const pet = ObjectSerializer.deserialize(
-        ObjectSerializer.parseJson(text),
-        Pet,
-      )!;
-      expect(pet.weightKg!.eq(new Decimal("12.34567890123456789012"))).toBe(
-        true,
-      );
-      expect(ObjectSerializer.serialize(pet)).toContain(
-        '"weightKg":12.34567890123456789012',
-      );
-    });
-
-    test("bhv misc 088 keeps the written scale of a type:number field", () => {
-      const pet = ObjectSerializer.deserialize(
-        ObjectSerializer.parseJson(
-          '{"name":"x","photoUrls":[],"weightKg":1.50}',
-        ),
-        Pet,
-      )!;
-      expect(pet.weightKg!.eq(new Decimal("1.5"))).toBe(true);
-      expect(ObjectSerializer.serialize(pet)).toContain('"weightKg":1.50');
-    });
-
     test("bhv langnode 118 decodes a nested type:number field losslessly", () => {
       const text =
         '{"pet":{"name":"x","photoUrls":[],"weightKg":0.1000000000000000055511151231257827}}';
@@ -1808,20 +1777,20 @@ describe("ObjectSerializer", () => {
       expect(item.priority).toBe(2);
     });
 
-    test("bhv serializationobject 030 builds a model with an out-of-range integer and decodes it to the catch-all member", () => {
+    test("bhv serializationobject 030 builds a model with an out-of-range integer and rejects it when decoded", () => {
       expect(
         () => new StockItem({ priority: 99 as unknown as Priority }),
       ).not.toThrow();
-      expect(
-        ObjectSerializer.deserialize({ priority: 99 }, StockItem)!.priority,
-      ).toBe(Priority.UNKNOWN_DEFAULT_OPEN_API);
+      expect(() =>
+        ObjectSerializer.deserialize({ priority: 99 }, StockItem),
+      ).toThrow(SerializationError);
     });
 
-    test("bhv serializationobject 193 an unknown integer enum value decodes to the catch-all member", () => {
+    test("bhv serializationobject 193 an unknown integer enum value is rejected on decode", () => {
       for (const priority of [0, 4, 99]) {
-        expect(
-          ObjectSerializer.deserialize({ priority }, StockItem)!.priority,
-        ).toBe(Priority.UNKNOWN_DEFAULT_OPEN_API);
+        expect(() =>
+          ObjectSerializer.deserialize({ priority }, StockItem),
+        ).toThrow(SerializationError);
       }
     });
   });
@@ -1894,6 +1863,27 @@ describe("ObjectSerializer", () => {
           Pet,
         );
         expect(pet!.homepageUrl).toBe(homepageUrl);
+      }
+    });
+
+    test("bhv serialization 049 a URI-format value must be absolute, and a relative, empty or non-URI string is refused", () => {
+      expect(
+        ObjectSerializer.deserialize(
+          {
+            name: "sample",
+            photoUrls: [],
+            homepageUrl: "https://example.com/a",
+          },
+          Pet,
+        )!.homepageUrl,
+      ).toBe("https://example.com/a");
+      for (const homepageUrl of ["relative/path", "", "not a url"]) {
+        expect(() =>
+          ObjectSerializer.deserialize(
+            { name: "sample", photoUrls: [], homepageUrl },
+            Pet,
+          ),
+        ).toThrow(SerializationError);
       }
     });
 
@@ -2426,31 +2416,34 @@ describe("ObjectSerializer", () => {
     });
   });
 
-  describe("Canonical behavior #6 — unknown enum value on deserialize gives the catch-all member", () => {
+  describe("Canonical behavior #6 — unknown enum value on deserialize throws", () => {
     // Deserializing a payload whose enum field carries an out-of-schema
-    // value decodes it to the enum's catch-all member, never a bare string or
-    // a declared member. The catch-all member cannot be written back.
-    test("bhv serializationobject 172 out-of-schema enum value decodes to the catch-all member", () => {
+    // value must raise the SDK's (de)serialization error, never silently
+    // pass the unknown value through or coerce it to a default/unknown
+    // member. ObjectSerializer.deserialize routes plainToInstance output
+    // back through the model constructor, where the enum membership check
+    // fires.
+    test("bhv serializationobject 172 out-of-schema enum value raises SerializationError", () => {
       const wire = {
         id: 1,
         name: "Rex",
         photoUrls: ["http://example.com/p.jpg"],
         status: "galloping",
       };
-      expect(ObjectSerializer.deserialize(wire, Pet)!.status).toBe(
-        PetStatusEnum.UNKNOWN_DEFAULT_OPEN_API,
+      expect(() => ObjectSerializer.deserialize(wire, Pet)).toThrow(
+        SerializationError,
       );
     });
 
-    test("bhv serialization 105 an enum value in the wrong case gives the catch-all member", () => {
+    test("bhv serialization 105 error message names the offending enum value", () => {
       const wire = {
         id: 1,
         name: "Rex",
         photoUrls: ["http://example.com/p.jpg"],
-        status: "AVAILABLE",
+        status: "galloping",
       };
-      expect(ObjectSerializer.deserialize(wire, Pet)!.status).toBe(
-        PetStatusEnum.UNKNOWN_DEFAULT_OPEN_API,
+      expect(() => ObjectSerializer.deserialize(wire, Pet)).toThrow(
+        /galloping/,
       );
     });
   });
@@ -2621,13 +2614,13 @@ describe("ObjectSerializer", () => {
       expect(hyphen!.availability).toBe(Availability.OnHold);
     });
 
-    test("bhv serializationobject 059 deserialize gives the catch-all member for an unknown availability wire value", () => {
-      expect(
+    test("bhv serializationobject 059 deserialize rejects an unknown availability wire value", () => {
+      expect(() =>
         ObjectSerializer.deserialize(
           { priority: 1, availability: "available" },
           StockItem,
-        )!.availability,
-      ).toBe(Availability.UNKNOWN_DEFAULT_OPEN_API);
+        ),
+      ).toThrow(SerializationError);
     });
 
     test("bhv serializationobject 176 round-trip preserves the member through serialize then deserialize", () => {
@@ -2646,9 +2639,7 @@ describe("ObjectSerializer", () => {
     });
 
     test("bhv serializationobject 109 round-trip keeps the wire casing of every Availability member", () => {
-      for (const member of Object.values(Availability).filter(
-        (value) => value !== Availability.UNKNOWN_DEFAULT_OPEN_API,
-      )) {
+      for (const member of Object.values(Availability)) {
         const item = new StockItem({
           priority: Priority.Number1,
           availability: member,
@@ -3093,6 +3084,7 @@ describe("validation happens at decode, never at construction (F316)", () => {
       ["a wrong-typed integer", Order, { quantity: "many" }],
       ["a missing required field", Pet, { photoUrls: [] }],
       ["a wrong-typed required field", Pet, { name: 42, photoUrls: [] }],
+      ["an unknown inline enum string", Order, { status: "teleported" }],
       ["an unknown referenced enum string", StockItem, { priority: "urgent" }],
     ] as const) {
       expect(() =>
@@ -3101,10 +3093,12 @@ describe("validation happens at decode, never at construction (F316)", () => {
     }
   });
 
-  test("bhv serializationobject 192 an unknown enum string decodes to the catch-all member", () => {
-    expect(
-      ObjectSerializer.deserialize({ status: "teleported" }, Order)!.status,
-    ).toBe(OrderStatusEnum.UNKNOWN_DEFAULT_OPEN_API);
+  test("bhv serializationobject 192 an unknown enum string fails loudly at decode and names the value and the allowed ones", () => {
+    expect(() =>
+      ObjectSerializer.deserialize({ status: "teleported" }, Order),
+    ).toThrow(
+      /Unknown enum value for status \(OrderStatusEnum\): "teleported"\. Expected one of \[/,
+    );
   });
 
   test("bhv misc 109 a nested model is validated at decode too", () => {
@@ -3771,10 +3765,10 @@ describe("toBinary", () => {
       }
     });
 
-    test("bhv serializationobject 024 an unknown inline enum value decodes to the catch-all member", () => {
-      expect(
-        ObjectSerializer.deserialize({ phase: "banana" }, EdgeCases)!.phase,
-      ).toBe(EdgeCasesPhaseEnum.UNKNOWN_DEFAULT_OPEN_API);
+    test("bhv serializationobject 024 an unknown inline enum value is rejected", () => {
+      expect(() =>
+        ObjectSerializer.deserialize({ phase: "banana" }, EdgeCases),
+      ).toThrow(SerializationError);
     });
 
     test("bhv langnode 166 every availability value round-trips through its member", () => {
@@ -3800,17 +3794,17 @@ describe("toBinary", () => {
       }
     });
 
-    test("bhv serialization 004 a generated enum lists its members and gives the catch-all member for a value outside them", () => {
+    test("bhv serialization 004 a generated enum lists its members and refuses a value outside them", () => {
       expect(Object.values(Availability)).toEqual(
         expect.arrayContaining(["Available", "Sold", "on-hold"]),
       );
       expect(Object.values(Availability)).not.toContain("banana");
-      expect(
+      expect(() =>
         ObjectSerializer.deserialize(
           { priority: 1, availability: "banana" },
           StockItem,
-        )!.availability,
-      ).toBe(Availability.UNKNOWN_DEFAULT_OPEN_API);
+        ),
+      ).toThrow(SerializationError);
     });
 
     test("bhv serializationobject 104 models named Error and Result are generated as ModelError and ModelResult and round trip", () => {
@@ -4159,6 +4153,37 @@ describe("toBinary", () => {
       );
     });
 
+    test("bhv serialization 037 a decimal number is written with every significant digit", () => {
+      const values = decode('{"amount":0.1000000000000000055511151231}');
+
+      expect(
+        values.amount!.eq(new Decimal("0.1000000000000000055511151231")),
+      ).toBe(true);
+      expect(ObjectSerializer.serialize(values)).toBe(
+        '{"amount":0.1000000000000000055511151231}',
+      );
+    });
+
+    test("bhv serialization 114 numeric values in a list keep every digit when serialized", () => {
+      const values = decode('{"amounts":[12.345678901234567890123,0.1]}');
+
+      expect(
+        values.amounts![0]!.eq(new Decimal("12.345678901234567890123")),
+      ).toBe(true);
+      expect(ObjectSerializer.serialize(values)).toBe(
+        '{"amounts":[12.345678901234567890123,0.1]}',
+      );
+    });
+
+    test("bhv misc 088 a decimal decoded from text keeps the decimal places it was written with", () => {
+      const values = decode('{"amount":12.50,"ledger":"12.50"}');
+
+      expect(values.amount!.eq(new Decimal("12.5"))).toBe(true);
+      expect(ObjectSerializer.serialize(values)).toBe(
+        '{"amount":12.50,"ledger":"12.50"}',
+      );
+    });
+
     test("bhv serializationobject 411 a string decimal is written as a JSON string and rejects a bare number", () => {
       const values = decode('{"ledger":"12.50"}');
 
@@ -4299,21 +4324,21 @@ describe("toBinary", () => {
           ),
         ).tier,
       ).toBe("m");
-      expect(
-        ObjectSerializer.deserialize({ rank: 1, tier: "Medium" }, Subscription)!
-          .tier,
-      ).toBe(Tier.UNKNOWN_DEFAULT_OPEN_API);
+      expect(() =>
+        ObjectSerializer.deserialize({ rank: 1, tier: "Medium" }, Subscription),
+      ).toThrow(SerializationError);
+      expect(() =>
+        ObjectSerializer.deserialize({ rank: 1, tier: "Medium" }, Subscription),
+      ).toThrow(/Medium/);
     });
 
-    test("bhv enums 012 the catch-all member of an enum has no wire value and cannot be written", () => {
+    test("bhv enums 012 an unknown enum value fails the decode and the error names the enum and the value", () => {
       expect(() =>
-        ObjectSerializer.serialize(
-          new Subscription({
-            rank: Rank.LOW,
-            tier: Tier.UNKNOWN_DEFAULT_OPEN_API,
-          }),
-        ),
+        ObjectSerializer.deserialize({ rank: 1, tier: "xl" }, Subscription),
       ).toThrow(SerializationError);
+      expect(() =>
+        ObjectSerializer.deserialize({ rank: 1, tier: "xl" }, Subscription),
+      ).toThrow(/\(Tier\): "xl"/);
     });
 
     test("bhv enums 009 a description is the one-line comment directly above the member", () => {
@@ -4442,18 +4467,14 @@ describe("ObjectSerializer enum and default misc behaviours", () => {
     );
   });
 
-  it("bhv misc 137 a generated enum lists its declared values and gives the catch-all member for any other", () => {
-    expect(
-      Object.values(Separator).filter(
-        (value) => value !== Separator.UNKNOWN_DEFAULT_OPEN_API,
-      ),
-    ).toEqual([" ", "@@", "a-b", "a_b"]);
-    expect(
+  it("bhv misc 137 a generated enum lists its declared values and refuses any other", () => {
+    expect(Object.values(Separator)).toEqual([" ", "@@", "a-b", "a_b"]);
+    expect(() =>
       ObjectSerializer.deserializeEnum<Separator>(
         "nope",
         Separator as unknown as Record<string, unknown>,
       ),
-    ).toBe(Separator.UNKNOWN_DEFAULT_OPEN_API);
+    ).toThrow();
   });
 
   it("bhv misc 138 converting an enum member to text yields its wire value", () => {

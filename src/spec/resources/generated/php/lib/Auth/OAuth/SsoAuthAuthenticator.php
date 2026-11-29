@@ -18,18 +18,24 @@ namespace PetstoreClient\Auth\OAuth;
  */
 final class SsoAuthAuthenticator extends OpenIdConnectAuthenticator
 {
+    protected const array ENV_VARS = [
+        'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID',
+        'clientSecret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET',
+        'redirectUri' => 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI',
+    ];
+
     public function __construct(
         string $host,
-        string $clientId,
-        #[\SensitiveParameter] string $clientSecret,
-        string $redirectUri
+        ?string $clientId = null,
+        #[\SensitiveParameter] ?string $clientSecret = null,
+        ?string $redirectUri = null
     ) {
         parent::__construct(
             $host,
             'https://auth.example.com/.well-known/openid-configuration',
-            $clientId,
-            $clientSecret,
-            $redirectUri,
+            self::credentialOrEnvironment($clientId, 'clientId'),
+            self::credentialOrEnvironment($clientSecret, 'clientSecret'),
+            self::credentialOrEnvironment($redirectUri, 'redirectUri'),
             []
         );
     }

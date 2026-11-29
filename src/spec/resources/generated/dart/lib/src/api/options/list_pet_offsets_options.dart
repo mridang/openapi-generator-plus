@@ -1,3 +1,5 @@
+import '../../cancellation_token.dart';
+
 /// Options for the listPetOffsets operation.
 class ListPetOffsetsOptions {
   /// The offset of the first pet on the page
@@ -19,22 +21,40 @@ class ListPetOffsetsOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Query text appended after the encoded query parameters exactly as written, for a parameter
+  /// the specification does not declare. It may hold only URL query characters and complete
+  /// percent-encodings.
+  final String? rawQuery;
+
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `CancelledException`
+  /// (`The call was cancelled`). Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const ListPetOffsetsOptions({
     this.offset,
     this.limit,
     this.timeout,
     this.headers,
     this.maxRetries,
+    this.rawQuery,
+    this.cancellationToken,
   });
 
   /// Returns a copy of these options that continues the list at [cursor]: the
-  /// same value for every other parameter and the same timeout, headers and
-  /// retry count. A paged list uses it to send each page with its own cursor.
+  /// same value for every other parameter and the same timeout, headers,
+  /// retry count, raw query and cancellation token. A paged list uses it to send
+  /// each page with
+  /// its own cursor.
   ListPetOffsetsOptions withCursor(int cursor) => ListPetOffsetsOptions(
     offset: cursor,
     limit: limit,
     timeout: timeout,
     headers: headers,
     maxRetries: maxRetries,
+    rawQuery: rawQuery,
+    cancellationToken: cancellationToken,
   );
 }

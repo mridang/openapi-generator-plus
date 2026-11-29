@@ -752,6 +752,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec(
                 "api_stream_response.mustache", invokerFolder, "ApiStreamResponse.java"),
             new SupportingFileSpec("body_source.mustache", invokerFolder, "BodySource.java"),
+            new SupportingFileSpec(
+                    "cancellation_token.mustache", invokerFolder, "CancellationToken.java"),
             new SupportingFileSpec("byte_stream.mustache", invokerFolder, "ByteStream.java"),
             new SupportingFileSpec("event_stream.mustache", invokerFolder, "EventStream.java"),
             new SupportingFileSpec(

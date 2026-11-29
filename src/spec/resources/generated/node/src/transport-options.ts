@@ -134,6 +134,37 @@ function assertValidMaxResponseBytes(maxResponseBytes: number | null): void {
 }
 
 /**
+ * Decodes a response body sent with one `Content-Encoding`: the body as it
+ * arrived on the wire in, the decoded body out. It may throw when the body is
+ * not valid in its encoding.
+ *
+ * Register one with {@link TransportOptionsBuilder.contentDecoder} to decode an
+ * encoding the SDK has no built-in codec for. The client advertises the
+ * encoding in `Accept-Encoding` on a buffered call and hands every buffered
+ * body sent with it to the decoder.
+ */
+export type ContentDecoder = (encoded: Uint8Array) => Uint8Array;
+
+/**
+ * Check a content decoder name and return it in lower case.
+ *
+ * @param encoding the name as supplied
+ * @returns the lower-case name
+ * @throws TypeError if the name is not an HTTP token or is `identity`
+ */
+function validateContentDecoderName(encoding: string): string {
+  if (
+    !/^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$/.test(encoding) ||
+    encoding.toLowerCase() === "identity"
+  ) {
+    throw new TypeError(
+      `Invalid content decoder name: must be an HTTP token other than identity (got '${encoding}')`,
+    );
+  }
+  return encoding.toLowerCase();
+}
+
+/**
  * Reject a redirect limit that is not a non-negative integer.
  *
  * @param maxRedirects redirect hop limit
@@ -289,6 +320,19 @@ export class TransportOptions {
    */
   public readonly maxResponseBytes: number | null;
 
+  /**
+   * The response decoders registered on top of the built-in codecs, by
+   * lower-case `Content-Encoding` name, in the order they were registered.
+   *
+   * On a buffered call the default client advertises each name in
+   * `Accept-Encoding` after its built-in codecs and decodes a body sent with
+   * that encoding through the decoder, which replaces a built-in codec of the
+   * same name. A streamed call advertises only the built-in codecs. A codec
+   * that `fetch` decodes itself cannot be replaced, because the body reaches
+   * the SDK already decoded. Empty by default.
+   */
+  public readonly contentDecoders: ReadonlyMap<string, ContentDecoder>;
+
   /** Custom User-Agent header value. */
   public readonly userAgent: string | null;
 
@@ -322,6 +366,16 @@ export class TransportOptions {
   public readonly fetchOptions: Readonly<Record<string, unknown>> | null;
 
   /**
+   * Client-level cancellation token, or `null` for none. Aborting it cancels
+   * every call of the client: a call in flight, a streamed body that is still
+   * open, a token request and every later call, which then sends nothing. It is
+   * merged with the per-call `signal` of each operation, so either one cancels
+   * the call, and the call rejects with the signal's reason (an `AbortError` by
+   * default), never a timeout error. It is not part of the printable form.
+   */
+  public readonly cancellationToken: AbortSignal | null;
+
+  /**
    * Create transport options directly. Prefer {@link TransportOptions.builder}; the
    * constructor applies the same proxy validation, so an invalid proxy URL is
    * rejected up front however the instance is created.
@@ -339,11 +393,13 @@ export class TransportOptions {
     maxRetries?: number;
     idleTimeout?: number | null;
     maxResponseBytes?: number | null;
+    contentDecoders?: ReadonlyMap<string, ContentDecoder>;
     userAgent: string | null;
     defaultHeaders: Record<string, string>;
     injectRequestId: boolean;
     fetch?: typeof fetch | null;
     fetchOptions?: Record<string, unknown> | null;
+    cancellationToken?: AbortSignal | null;
   }) {
     assertValidProxy(options.proxy);
     assertFetchCompatible(options);
@@ -359,6 +415,11 @@ export class TransportOptions {
     if (options.maxRedirects != null)
       assertValidMaxRedirects(options.maxRedirects);
     assertValidMaxResponseBytes(options.maxResponseBytes ?? null);
+    const contentDecoders = new Map<string, ContentDecoder>();
+    for (const [encoding, decoder] of options.contentDecoders ??
+      new Map<string, ContentDecoder>()) {
+      contentDecoders.set(validateContentDecoderName(encoding), decoder);
+    }
     this.verifySsl = options.verifySsl;
     this.caCertPath = options.caCertPath;
     this.proxy = options.proxy;
@@ -370,6 +431,7 @@ export class TransportOptions {
       options.idleTimeout === undefined ? 60000 : options.idleTimeout;
     this.idleTimeout = idleTimeout === 0 ? null : idleTimeout;
     this.maxResponseBytes = options.maxResponseBytes ?? null;
+    this.contentDecoders = contentDecoders;
     this.userAgent = options.userAgent;
     this.defaultHeaders = Object.freeze({ ...options.defaultHeaders });
     this.injectRequestId = options.injectRequestId;
@@ -378,6 +440,7 @@ export class TransportOptions {
       options.fetchOptions == null
         ? null
         : Object.freeze({ ...options.fetchOptions });
+    this.cancellationToken = options.cancellationToken ?? null;
     Object.freeze(this);
   }
 
@@ -405,6 +468,7 @@ export class TransportOptions {
       maxRetries: this.maxRetries,
       idleTimeout: this.idleTimeout,
       maxResponseBytes: this.maxResponseBytes,
+      contentDecoders: [...this.contentDecoders.keys()],
       userAgent: this.userAgent,
       defaultHeaders: redactHeaders(this.defaultHeaders),
       injectRequestId: this.injectRequestId,
@@ -438,6 +502,8 @@ export class TransportOptions {
  * - `timeout` -- `60000` (60 seconds)
  * - `idleTimeout` -- `60000` (60 seconds; `0` or `null` disables it)
  * - `maxResponseBytes` -- `null` (no limit)
+ * - `contentDecoders` -- none
+ * - `cancellationToken` -- `null` (no client-level cancellation)
  * - `userAgent` -- a package-specific default string
  * - All other fields -- `null` or empty
  */
@@ -451,11 +517,13 @@ export class TransportOptionsBuilder {
   private _maxRetries: number = 2;
   private _idleTimeout: number | null = 60000;
   private _maxResponseBytes: number | null = null;
+  private _contentDecoders: Map<string, ContentDecoder> = new Map();
   private _userAgent: string | null = "petstore-client/1.0.0 (node)";
   private _defaultHeaders: Record<string, string> = {};
   private _injectRequestId: boolean = false;
   private _fetch: typeof fetch | null = null;
   private _fetchOptions: Record<string, unknown> | null = null;
+  private _cancellationToken: AbortSignal | null = null;
 
   /**
    * Enable or disable TLS certificate verification.
@@ -575,6 +643,23 @@ export class TransportOptionsBuilder {
   }
 
   /**
+   * Register a decoder for responses sent with `Content-Encoding: encoding`.
+   *
+   * See {@link TransportOptions.contentDecoders} for how it is used. The name
+   * is matched without regard to case; registering a name again replaces its
+   * decoder.
+   *
+   * @param encoding the encoding name, an HTTP token other than `identity`
+   * @param decoder the decoder that turns the encoded body into the decoded one
+   * @returns this builder
+   * @throws TypeError if `encoding` is not an HTTP token or is `identity`
+   */
+  contentDecoder(encoding: string, decoder: ContentDecoder): this {
+    this._contentDecoders.set(validateContentDecoderName(encoding), decoder);
+    return this;
+  }
+
+  /**
    * Set a custom User-Agent header value.
    *
    * @param userAgent the user agent string, or null to omit
@@ -650,6 +735,20 @@ export class TransportOptionsBuilder {
   }
 
   /**
+   * Set the client-level cancellation token. Aborting it cancels every call of
+   * the client, a streamed body that is still open included, and every later
+   * call, which then sends nothing. It is merged with each call's own `signal`,
+   * so either one cancels the call.
+   *
+   * @param cancellationToken the client-level abort signal, or null for none
+   * @returns this builder
+   */
+  cancellationToken(cancellationToken: AbortSignal | null): this {
+    this._cancellationToken = cancellationToken;
+    return this;
+  }
+
+  /**
    * Build and return an immutable TransportOptions instance.
    *
    * @returns the configured transport options
@@ -665,12 +764,14 @@ export class TransportOptionsBuilder {
       maxRetries: this._maxRetries,
       idleTimeout: this._idleTimeout,
       maxResponseBytes: this._maxResponseBytes,
+      contentDecoders: new Map(this._contentDecoders),
       userAgent: this._userAgent,
       defaultHeaders: { ...this._defaultHeaders },
       injectRequestId: this._injectRequestId,
       fetch: this._fetch,
       fetchOptions:
         this._fetchOptions == null ? null : { ...this._fetchOptions },
+      cancellationToken: this._cancellationToken,
     });
   }
 }

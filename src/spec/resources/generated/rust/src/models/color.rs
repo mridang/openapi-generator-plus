@@ -8,7 +8,7 @@
  */
 
 /// A standalone, reusable colour enumeration
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum Color {
     /// Represents the value "red".
     #[default]
@@ -20,9 +20,6 @@ pub enum Color {
     /// Represents the value "blue".
     #[serde(rename = "blue")]
     Blue,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for Color {
@@ -32,8 +29,23 @@ impl std::fmt::Display for Color {
             Color::Red => "red",
             Color::Green => "green",
             Color::Blue => "blue",
-            Color::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Color {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "red" => Ok(Color::Red),
+            "green" => Ok(Color::Green),
+            "blue" => Ok(Color::Blue),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum Color"
+            ))),
+        }
     }
 }
 

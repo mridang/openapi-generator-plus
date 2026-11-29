@@ -245,7 +245,12 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
   def host(%__MODULE__{} = self), do: self.host
 
   @impl PetstoreClient.Auth.Authenticator
-  def auth_headers(%__MODULE__{} = self) do
+  def auth_headers(%__MODULE__{} = self), do: auth_headers(self, [])
+
+  # The context of the call (`:cancellation_token`, its cancellation token) reaches the
+  # token request, so cancelling the call stops the token request too.
+  @impl PetstoreClient.Auth.Authenticator
+  def auth_headers(%__MODULE__{} = self, context) do
     unless PetstoreClient.Auth.OAuth.OAuth2TokenManager.exchanged?(self.token_manager) do
       raise "Must call exchange_code() before making API requests"
     end
@@ -262,7 +267,9 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.get_access_token(
         self.token_manager,
         self.refresh_url,
-        params
+        params,
+        %{},
+        cancellation_token: Keyword.get(context, :cancellation_token)
       )
 
     %{"Authorization" => "Bearer #{token}"}

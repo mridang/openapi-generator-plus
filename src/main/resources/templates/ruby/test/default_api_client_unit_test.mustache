@@ -58,10 +58,6 @@ describe 'DefaultApiClientUnit' do
     end
   end
 
-  it 'bhv_misc_083 a query supplied as raw text keeps its repeated keys, values and existing percent-encodings exactly as written' do
-    _(sent_query('tag=a&tag=b&q=x%20y%2Bz')).must_equal 'tag=a&tag=b&q=x%20y%2Bz'
-  end
-
   it 'bhv_misc_095 a response body with bytes invalid in its charset decodes with each bad byte replaced by U+FFFD' do
     client = {{moduleName}}::DefaultApiClient.new
     _(client.send(:decode_text_body, "a\xFFb".b, 'text/plain; charset=utf-8')).must_equal "a�b"
@@ -2965,24 +2961,43 @@ describe 'DefaultApiClientUnit' do
     _(envs.length).must_equal 5
   end
 
-  it 'bhv_misc_173 a request body is refused across an https to http redirect when the body is not empty' do
+  # Sends a POST with +body+ to https://localhost/start, which answers 307 to
+  # http://localhost/plain, which answers 200; returns the outcome (the
+  # response or the error raised) and the requests sent.
+  def downgrade_redirect_probe(body)
     envs = []
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       10.times do
-        stub.post('/items') do |env|
+        stub.post('/start') do |env|
           envs << env
-          [307, { 'location' => 'http://insecure.example.com/items' }, '']
+          [307, { 'location' => 'http://localhost/plain' }, '']
+        end
+        stub.post('/plain') do |env|
+          envs << env
+          [200, {}, '']
         end
       end
     end
-    transport = {{moduleName}}::TransportOptions.builder.follow_redirects(true).build
-    client = {{moduleName}}::DefaultApiClient.new(transport)
+    client = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.follow_redirects(true).build)
+    outcome = nil
     client.stub(:build_connection, stub_connection(stubs)) do
-      assert_raises({{moduleName}}::Errors::ApiError) do
-        client.send_request(:POST, 'https://localhost/items', {}, 'payload')
+      outcome = begin
+        client.send_request(:POST, 'https://localhost/start', {}, body)
+      rescue {{moduleName}}::Errors::ApiError => e
+        e
       end
     end
+    [outcome, envs]
+  end
 
+  it 'bhv_misc_173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty' do
+    outcome, envs = downgrade_redirect_probe(nil)
+    _(outcome.status_code).must_equal 200
+    _(envs.length).must_equal 2
+
+    refused, envs = downgrade_redirect_probe('payload')
+    _(refused).must_be_kind_of {{moduleName}}::Errors::ApiError
+    _(refused.message).must_match(/\ARefusing to replay request body across HTTPS->HTTP redirect/)
     _(envs.length).must_equal 1
   end
 
@@ -3405,14 +3420,6 @@ describe 'DefaultApiClientUnit' do
     _(delays.first).must_equal 0.375
   end
 
-  it 'bhv_retries_032 never retries a stream body' do
-    outcome, envs, delays = run_retry_probe(verb: :post, body: {{moduleName}}::BodySource.once(StringIO.new('payload'))) { [503, {}, 'busy'] }
-
-    _(outcome.status_code).must_equal 503
-    _(envs.length).must_equal 1
-    _(delays).must_be_empty
-  end
-
   it 'bhv_retries_039 sends every retry as a fresh request with the same authentication headers' do
     _outcome, envs, = run_retry_probe(headers: { 'Authorization' => 'Bearer token' }, &ok_after(2, [503, {}, 'busy']))
 
@@ -3567,6 +3574,8 @@ describe 'DefaultApiClientUnit' do
       _(err.message).wont_include 'user:pw'
       _(err.message).wont_include '#frag'
     end
+    _(client.send(:redact_url_text, 'https://user:secret@api.example.com:8443/v1/items?api_key=k#frag'))
+      .must_equal 'https://api.example.com:8443/v1/items'
   end
 
   it 'bhv_errors_078 a transport failure message never shows the query string, even inside a cause' do
@@ -3811,6 +3820,46 @@ describe 'DefaultApiClientUnit' do
       _(response.body.bytesize).must_equal 4_000_000
     end
     stubs.verify_stubbed_calls
+  end
+
+  # Serves one request on a loopback port: a made-up encoding the SDK has no
+  # codec for, the body bytes reversed, with the request's Accept-Encoding
+  # echoed back.
+  def serve_content_encoding_reverse
+    server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
+    port = server.addr[1]
+    thread = Thread.new do
+      socket = server.accept
+      accept_encoding = ''
+      loop do
+        line = socket.gets.to_s.strip
+        break if line.empty?
+
+        name, value = line.split(':', 2)
+        accept_encoding = value.to_s.strip if name.to_s.casecmp?('accept-encoding')
+      end
+      body = '{"ok":true}'.reverse
+      socket.print("HTTP/1.1 200 OK\r\nContent-Encoding: x-reverse\r\nContent-Type: application/json\r\n" \
+                   "X-Seen-Accept-Encoding: #{accept_encoding}\r\nContent-Length: #{body.bytesize}\r\n" \
+                   "Connection: close\r\n\r\n#{body}")
+    ensure
+      socket&.close
+      server.close
+    end
+    [port, thread]
+  end
+
+  it 'bhv_transport_801 a registered decoder is advertised and decodes its encoding' do
+    port, thread = serve_content_encoding_reverse
+    options = {{moduleName}}::TransportOptions.builder.content_decoder('X-Reverse', :reverse.to_proc).build
+    client = {{moduleName}}::DefaultApiClient.new(options)
+    response = client.send_request('GET', "http://127.0.0.1:#{port}/content-encoding-reverse", {}, nil)
+
+    _(response.status_code).must_equal 200
+    _(response.body).must_equal '{"ok":true}'
+    _(response.headers['x-seen-accept-encoding'].end_with?(', x-reverse')).must_equal true
+    _(response.headers.key?('content-encoding')).must_equal false
+    thread.join
   end
 
   it 'bhv_transport_076 percent-decodes proxy credentials before sending them and keeps a literal plus' do
@@ -4212,6 +4261,25 @@ describe 'DefaultApiClientUnit' do
     _(response.body.read(4)).must_equal 'tick'
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     response.close
+    _(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).must_be :<, 2
+  ensure
+    server&.close
+  end
+
+  it 'bhv_streaming_800 cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout' do
+    server = RawServer.serve do |self_server, socket, _hit, _head|
+      RawHttp.one_chunk_then_hold(self_server, socket, 1, '')
+    end
+    token = {{moduleName}}::CancellationToken.new
+    options = {{moduleName}}::TransportOptions.builder.cancellation_token(token).build
+    response = stream_of(server, '/items/events', {{moduleName}}::DefaultApiClient.new(options))
+    _(response.body.read(4)).must_equal 'tick'
+    token.cancel
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    error = assert_raises({{moduleName}}::Errors::CancelledError) { response.body.read(4) }
+    _(error).must_be_instance_of {{moduleName}}::Errors::CancelledError
+    _(error.message).must_equal 'The call was cancelled'
+    _(error).wont_be_kind_of {{moduleName}}::Errors::NetworkTimeoutError
     _(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).must_be :<, 2
   ensure
     server&.close

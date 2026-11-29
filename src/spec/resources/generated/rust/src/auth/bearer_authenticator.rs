@@ -17,8 +17,10 @@ use crate::errors::configuration_error::ConfigurationError;
 
 /// A callback that returns the current bearer token. It is called for every
 /// request, so a token that is renewed elsewhere is picked up without
-/// rebuilding the client.
-pub type TokenProvider = Arc<dyn Fn() -> String + Send + Sync>;
+/// rebuilding the client. An error it returns fails that request with that
+/// same error.
+pub type TokenProvider =
+    Arc<dyn Fn() -> Result<String, Box<dyn std::error::Error + Send + Sync>> + Send + Sync>;
 
 /// Where a [`BearerAuthenticator`] gets its token from.
 #[derive(Clone)]
@@ -99,7 +101,8 @@ impl BearerAuthenticator {
     }
 
     /// Creates a Bearer authenticator whose token comes from `provider`, which
-    /// is called for every request. A token the provider returns that is empty
+    /// is called for every request. An error the provider returns fails that
+    /// request with that same error. A token the provider returns that is empty
     /// or holds a character a header cannot carry fails that request with
     /// [`ConfigurationError::InvalidArgument`].
     pub fn with_token_provider(host: &str, provider: TokenProvider) -> Self {
@@ -134,10 +137,14 @@ impl Authenticator for BearerAuthenticator {
             let mut headers = HashMap::new();
             let token = match &self.source {
                 TokenSource::Fixed(token) => token.clone(),
-                TokenSource::Provider(provider) => provider(),
+                TokenSource::Provider(provider) => match provider() {
+                    Ok(token) => token,
+                    Err(_) => return headers,
+                },
             };
-            /* A provider token that is not usable yields no header here;
-             * `try_auth_headers`, which the API client calls, reports why. */
+            /* A provider token that is not usable, or a provider error, yields no
+             * header here; `try_auth_headers`, which the API client calls,
+             * reports why. */
             if validate_token(&token).is_ok() {
                 headers.insert("Authorization".to_string(), authorization_value(&token));
             }
@@ -161,7 +168,7 @@ impl Authenticator for BearerAuthenticator {
         Box::pin(async move {
             let token = match &self.source {
                 TokenSource::Fixed(token) => token.clone(),
-                TokenSource::Provider(provider) => provider(),
+                TokenSource::Provider(provider) => provider()?,
             };
             validate_token(&token)?;
             let mut headers = HashMap::new();

@@ -20,7 +20,9 @@ class _TestAuth implements Authenticator {
   @override
   Map<String, String> authHeaders() => {'Authorization': 'Bearer test-token'};
   @override
-  Future<Map<String, String>> authHeadersAsync() async => authHeaders();
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async => authHeaders();
   @override
   Map<String, String> queryParams() => {};
   @override
@@ -37,7 +39,9 @@ class _FixedHeaderAuth implements Authenticator {
   @override
   Map<String, String> authHeaders() => {headerName: headerValue};
   @override
-  Future<Map<String, String>> authHeadersAsync() async => authHeaders();
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async => authHeaders();
   @override
   Map<String, String> queryParams() => {};
   @override
@@ -52,7 +56,9 @@ class _PerCallAuth implements Authenticator {
     'Authorization': 'Bearer per-call-token',
   };
   @override
-  Future<Map<String, String>> authHeadersAsync() async => authHeaders();
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async => authHeaders();
   @override
   Map<String, String> queryParams() => {};
   @override
@@ -122,6 +128,60 @@ class _FakePetApi implements PetApiInterface {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
+/// Records the URL and the body of every request and answers each with an
+/// empty list.
+class _UrlRecordingApiClient implements ApiClient {
+  final List<String> urls = [];
+  final List<Object?> bodies = [];
+
+  @override
+  Future<ApiHttpResponse> sendRequest(
+    String method,
+    String url,
+    Map<String, String> headers,
+    Object? body, {
+    bool noRedirect = false,
+    int? timeout,
+    bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
+  }) async {
+    urls.add(url);
+    bodies.add(body);
+    return ApiHttpResponse(
+      statusCode: 200,
+      body: '[]',
+      headers: {'content-type': 'application/json'},
+    );
+  }
+}
+
+/// A loopback server that answers every request with an empty JSON list and
+/// keeps each request head exactly as it arrived on the wire.
+Future<RawServer> _listServer() =>
+    RawServer.serve((self, socket, hit, head) async {
+      await rawHead(socket, 200, [
+        'Content-Type: application/json',
+        'Content-Length: 2',
+      ]);
+      socket.add(latin1.encode('[]'));
+      await socket.flush();
+    });
+
+/// The group sending through the real transport to [server].
+PetApi _wireApi(RawServer server) => PetApi(
+  apiClient: DefaultApiClient(
+    transportOptions: TransportOptionsBuilder().maxRetries(0).build(),
+  ),
+  config: ConfigurationBuilder().baseUrl(server.url('')).build(),
+);
+
+/// The query of the request line in [head] as it was on the wire: the text
+/// after `?` of the request target, not decoded.
+String _wireQuery(String head) {
+  final target = head.substring(0, head.indexOf('\r\n')).split(' ')[1];
+  return target.substring(target.indexOf('?') + 1);
+}
+
 /// Code under test: it takes the group interface, never the generated class.
 Future<Pet> _lookUp(PetApiInterface group, int petId) =>
     group.getPetById(petId, null, null);
@@ -136,6 +196,12 @@ Future<String> _classify(Future<Object?> Function() call) async {
     return 'api error';
   }
 }
+
+/// The cancellation the SDK raises: its own `CancelledException` with the
+/// message `The call was cancelled`, never a network or timeout error.
+final Matcher _cancelled = isA<CancelledException>()
+    .having((e) => e.message, 'message', 'The call was cancelled')
+    .having((e) => e.toString(), 'toString', 'The call was cancelled');
 
 void main() {
   setUpAll(() async {
@@ -224,6 +290,44 @@ void main() {
 
           final result = await api.getExternalPetInfo(1, null, null);
           expect(result.name, equals('Fido'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv misc 035 a call whose token is already cancelled is rejected with the cancellation, not a timeout',
+      () async {
+        var hits = 0;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          hits++;
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"id":1,"name":"Fido","photoUrls":[]}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+          final error = await api
+              .getPetById(
+                1,
+                null,
+                GetPetByIdOptions(
+                  cancellationToken: CancellationToken()..cancel(),
+                ),
+              )
+              .then<Object?>((_) => null, onError: (Object e) => e);
+          expect(error, _cancelled);
+          expect(error, isNot(isA<NetworkTimeoutException>()));
+          expect(hits, equals(0));
         } finally {
           await server.close();
         }
@@ -3258,6 +3362,115 @@ void main() {
             GetMultiServerPetInfoServerChannel.IT_S,
           ).getUrl(),
           equals("https://us.mirror.example.com/it's/v1"),
+        );
+      },
+    );
+  });
+
+  group('per-call raw query', () {
+    PetApi recordingApi(_UrlRecordingApiClient client) => PetApi(
+      apiClient: client,
+      config: ConfigurationBuilder().baseUrl('http://localhost').build(),
+    );
+
+    test(
+      'bhv misc 083 a raw query is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written',
+      () async {
+        final server = await _listServer();
+        try {
+          await _wireApi(server).findPetsByStatus(
+            const FindPetsByStatusOptions(
+              status: 'sold',
+              rawQuery: 'a=1&a=2&b=%20x%2B&c=%7E',
+            ),
+          );
+
+          expect(
+            _wireQuery(server.heads.single),
+            equals('status=sold&a=1&a=2&b=%20x%2B&c=%7E'),
+          );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv options 800 a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message',
+      () async {
+        for (final rawQuery in ['a b', 'a#b', '%zz', 'caf\u00e9']) {
+          final client = _UrlRecordingApiClient();
+
+          await expectLater(
+            recordingApi(client).findPetsByStatus(
+              FindPetsByStatusOptions(status: 'sold', rawQuery: rawQuery),
+            ),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                'Invalid raw query: must hold only URL query characters and complete percent-encodings',
+              ),
+            ),
+          );
+          expect(client.urls, isEmpty);
+        }
+      },
+    );
+
+    test(
+      'bhv options 801 a raw query on a call with no query parameters starts the query, and an empty raw query adds nothing',
+      () async {
+        final server = await _listServer();
+        try {
+          final api = _wireApi(server);
+
+          await api.findPetsByStatus(
+            const FindPetsByStatusOptions(rawQuery: 'a=1'),
+          );
+          await api.findPetsByStatus(
+            const FindPetsByStatusOptions(status: 'sold', rawQuery: ''),
+          );
+
+          expect(_wireQuery(server.heads[0]), equals('a=1'));
+          expect(_wireQuery(server.heads[1]), equals('status=sold'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+  });
+
+  group('binary uploads', () {
+    test(
+      'bhv misc 217 a binary upload accepts in-memory bytes and a stream as input without writing a temporary file',
+      () async {
+        final client = _UrlRecordingApiClient();
+        final api = PetApi(
+          apiClient: client,
+          config: ConfigurationBuilder().baseUrl('http://localhost').build(),
+        );
+
+        await api.setPetAvatar(1, BodySource.of([1, 2, 3]), null);
+        await api.setPetAvatar(
+          1,
+          BodySource.once(Stream<List<int>>.value([4, 5, 6])),
+          null,
+        );
+
+        final sent = [
+          for (final body in client.bodies)
+            await (body! as BodySource)
+                .open()
+                .expand((chunk) => chunk)
+                .toList(),
+        ];
+        expect(
+          sent,
+          equals([
+            [1, 2, 3],
+            [4, 5, 6],
+          ]),
         );
       },
     );

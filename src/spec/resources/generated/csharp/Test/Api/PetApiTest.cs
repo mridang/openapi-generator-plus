@@ -150,6 +150,25 @@ public class PetApiTest
     }
 
     [Fact]
+    public async Task BhvMisc007AMissingPathParameterAndOptionsObjectNamesThePathParameterAndSendsNothing()
+    {
+        var client = new QueryCapturingApiClient();
+        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+
+        var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
+            api.GetPetByNameAsync(null!, null!)
+        );
+
+        Assert.Equal("name", ex.ParamName);
+        Assert.Contains(
+            "Missing the required parameter 'name' when calling PetApi.GetPetByName",
+            ex.Message,
+            StringComparison.Ordinal
+        );
+        Assert.Null(client.CapturedUrl);
+    }
+
+    [Fact]
     public async Task BhvMisc004CallingWithRequiredFieldsAndNoOptionsNamesTheFirstMissingField()
     {
         var ex = await Assert.ThrowsAsync<ArgumentNullException>(() =>
@@ -1943,6 +1962,156 @@ public class PetApiTest
                 < wire.IndexOf("tags=", StringComparison.Ordinal),
             wire
         );
+    }
+
+    [Fact]
+    public async Task BhvMisc083ARawQueryIsAppendedAfterTheEncodedQueryParametersAsWritten()
+    {
+        using RawServer server = EmptyListServer();
+        var api = new PetApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).Build()
+        );
+
+        await api.FindPetsByStatusAsync(
+            new FindPetsByStatusOptions { Status = "sold", RawQuery = "a=1&a=2&b=%20x%2B&c=%7E" }
+        );
+
+        Assert.Equal("status=sold&a=1&a=2&b=%20x%2B&c=%7E", WireQuery(server.Heads[0]));
+    }
+
+    [Theory]
+    [InlineData("a b")]
+    [InlineData("a#b")]
+    [InlineData("%zz")]
+    [InlineData("caf\u00e9")]
+    public async Task BhvOptions800ARawQueryWithACharacterNotAllowedInAQueryIsRefusedBeforeAnyRequest(
+        string rawQuery
+    )
+    {
+        var client = new QueryCapturingApiClient();
+        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+
+        var ex = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            api.FindPetsByStatusAsync(new FindPetsByStatusOptions { RawQuery = rawQuery })
+        );
+
+        Assert.StartsWith(
+            "Invalid raw query: must hold only URL query characters and complete percent-encodings",
+            ex.Message,
+            StringComparison.Ordinal
+        );
+        Assert.Null(client.CapturedUrl);
+    }
+
+    [Fact]
+    public async Task BhvOptions801ARawQueryStartsTheQueryAndAnEmptyRawQueryAddsNothing()
+    {
+        using RawServer server = EmptyListServer();
+        var api = new PetApi(
+            new DefaultApiClient(),
+            Configuration.Builder().BaseUrl(server.Url("")).Build()
+        );
+
+        await api.FindPetsByStatusAsync(new FindPetsByStatusOptions { RawQuery = "a=1" });
+        await api.FindPetsByStatusAsync(
+            new FindPetsByStatusOptions { Status = "sold", RawQuery = "" }
+        );
+
+        Assert.Equal("a=1", WireQuery(server.Heads[0]));
+        Assert.Equal("status=sold", WireQuery(server.Heads[1]));
+    }
+
+    /// <summary>A loopback server that answers every request with an empty JSON list and records its head.</summary>
+    private static RawServer EmptyListServer()
+    {
+        return RawServer.Serve(
+            async (_, socket, _, _) =>
+            {
+                await RawServer.HeadAsync(
+                    socket,
+                    200,
+                    "Content-Type: application/json",
+                    "Content-Length: 2"
+                );
+                await RawServer.WriteAsync(socket, "[]");
+            }
+        );
+    }
+
+    /// <summary>
+    /// The query of the request target on the request line the server received, as the bytes went
+    /// over the wire: the text after <c>?</c>, not decoded.
+    /// </summary>
+    private static string WireQuery(string head)
+    {
+        string target = head.Split("\r\n", 2)[0].Split(' ')[1];
+        int mark = target.IndexOf('?', StringComparison.Ordinal);
+        return mark < 0 ? "" : target[(mark + 1)..];
+    }
+
+    [Fact]
+    public async Task BhvRetries032AStreamBodyIsNeverRetried()
+    {
+        using var handler = new StatusHandler(503);
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().MaxRetries(2).Build()
+        );
+        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+
+        var ex = await Assert.ThrowsAnyAsync<ApiException>(() =>
+            api.SetPetAvatarAsync(
+                1L,
+                BodySource.Once(new MemoryStream(System.Text.Encoding.UTF8.GetBytes("payload")))
+            )
+        );
+
+        Assert.Equal(503, ex.StatusCode);
+        Assert.Single(handler.Bodies);
+    }
+
+    [Fact]
+    public async Task BhvMisc217ABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutATemporaryFile()
+    {
+        using var handler = new StatusHandler(200);
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().Build()
+        );
+        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+
+        await api.SetPetAvatarAsync(1L, BodySource.Of(AvatarBytes));
+        await api.SetPetAvatarAsync(1L, BodySource.Once(new MemoryStream(StreamedAvatarBytes)));
+
+        Assert.Equal(AvatarBytes, handler.Bodies[0]);
+        Assert.Equal(StreamedAvatarBytes, handler.Bodies[1]);
+    }
+
+    private static readonly byte[] AvatarBytes = [1, 2, 3];
+
+    private static readonly byte[] StreamedAvatarBytes = [4, 5, 6];
+
+    /// <summary>Answers every request with one status and keeps the body of each request it was sent.</summary>
+    private sealed class StatusHandler(int status) : HttpMessageHandler
+    {
+        public List<byte[]> Bodies { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            Bodies.Add(
+                request.Content == null
+                    ? []
+                    : await request.Content.ReadAsByteArrayAsync(cancellationToken)
+            );
+            return new HttpResponseMessage((System.Net.HttpStatusCode)status)
+            {
+                Content = new StringContent("{}"),
+            };
+        }
     }
 
     [Fact]

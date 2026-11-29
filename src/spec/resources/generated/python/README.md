@@ -178,6 +178,8 @@ A token response whose `token_type` is not `bearer` (any case) raises `OAuth2Tok
 
 The client sends an `Accept-Encoding` header naming the codecs it can decode (`gzip` and `deflate` always; `br` and `zstd` when the optional extra is installed with `pip install petstore-client[compression]`) and decodes the body for you. A decoded response drops `content-encoding` and `content-length` from `headers`; a body sent with `Content-Encoding: identity` is passed through untouched.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().content_decoder('zstd', lambda encoded: zstandard.decompress(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Raw responses
 
 Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a read-only copy), `raw_body` and the typed `data`.
@@ -187,7 +189,13 @@ An operation whose success response declares headers also has a `<Operation>Resp
 
 Cancelling the asyncio task that awaits an operation aborts that request
 itself: its socket is shut down and the connection dropped, instead of the
-call running on in a worker thread. To bound how long a call can take, set the
+call running on in a worker thread. A `CancellationToken` set with
+`TransportOptions.builder().cancellation_token(token)` does the same for every
+call of the client: `token.cancel()` aborts the calls in flight and refuses the
+later ones with a `RuntimeError` ("The call was cancelled"). It covers a
+streamed body for its whole life: cancelling it while the body is open aborts
+the connection, and the next read raises the same error. To bound how long a
+call can take, set the
 request timeout on `TransportOptions`; a call that exceeds it fails with
 `NetworkTimeoutException`.
 
@@ -255,7 +263,7 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 
 ### Per-call options
 
-Every operation takes an optional `options` argument, an Options object that also carries three settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name) and `max_retries` (at least 0; `0` turns retrying off). `None` keeps the client's setting.
+Every operation takes an optional `options` argument, an Options object that also carries four settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```python file
 from petstore_client.api.options import GetDefaultsOptions
@@ -265,7 +273,7 @@ async def call(client: Client) -> object:
     return await client.store.get_defaults(options=GetDefaultsOptions(timeout=2000, max_retries=0))
 ```
 
-A custom `ApiClient` owns its own timeout, so only the headers and the retry budget reach it.
+A custom `ApiClient` owns its own timeout, so only the headers, the retry budget and the raw query reach it.
 
 ### Errors
 
@@ -277,11 +285,11 @@ When an operation declares more than one 2xx response with different schemas, it
 
 ### Constructing and decoding models
 
-Constructing a model never validates and never raises on a value: a value that fits its field is coerced as usual (a list given for a set field becomes a set), and one that does not, such as a wrong type, an unknown enum string or a value outside a constraint, is kept exactly as given and sent to the server. Only a required field you leave out raises `TypeError`. Validation happens when a document is decoded, which raises `SerializationException`, and an unknown enum value decodes there to the catch-all member.
+Constructing a model never validates and never raises on a value: a value that fits its field is coerced as usual (a list given for a set field becomes a set), and one that does not, such as a wrong type, an unknown enum string or a value outside a constraint, is kept exactly as given and sent to the server. Only a required field you leave out raises `TypeError`. Validation happens when a document is decoded, which raises `SerializationException`, and an unknown enum value fails there loudly.
 
 ### Models are immutable
 
-Models are frozen pydantic models: assigning a field raises `pydantic.ValidationError`, and they are hashable (a model that holds a list, map or set is hashed by value), so they work as dict keys and set members. Make a changed copy with `model.model_copy(update={"name": "new"})`; the update is not validated, and neither is a constructor, so validate a value that comes from outside with `Model.model_validate(...)`.
+Models are frozen pydantic models: assigning a field raises `pydantic.ValidationError`, and they are hashable (a model that holds a list, map or set is hashed by value), so they work as dict keys and set members. Make a changed copy with `model.copy_with(name="new")`, which takes attribute or wire names and raises `TypeError` naming any attribute the model does not declare; the copy is not validated, and neither is a constructor, so validate a value that comes from outside with `Model.model_validate(...)`.
 
 ### Hooks and telemetry
 
@@ -330,7 +338,7 @@ The package version follows semantic versioning; the clients, Options objects, m
 ### Behaviours to know
 
 - Optional and nullable: an optional property that is absent and one that is `null` both read as `None`, and `None` is left out when a model is encoded, so a decoded `null` is not sent again. A required, nullable property is the exception: the key must be present, `null` is kept, and encoding writes it. A required nullable query parameter is kept the same way: when its value is `None` the key is still sent, with an empty value (`?key=`).
-- Unknown enum values decode to the catch-all member `UNKNOWN_DEFAULT_OPEN_API`, which has no wire value, so writing it raises `SerializationException`; a discriminator value the SDK does not know still raises `SerializationException` and names the value.
+- Unknown values fail loudly: an enum value or a discriminator value the SDK does not know raises `SerializationException` and names the value; it is never coerced to a default.
 - Repeated response headers are joined into one value with `, ` in `headers` and `response_headers` (so repeated `Set-Cookie` or `Link` lines arrive as one string).
 - `Configuration` (base URL, default headers) and `TransportOptions` (timeout, proxy, TLS, retries) stay separate objects: the client builds the first from the authenticator's host and takes the second as an argument.
 
@@ -402,11 +410,12 @@ represents the full 64-bit range (and beyond) without loss.
 ### Schema constraints
 
 The constraints `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`,
-`multipleOf`, `minItems` and `maxItems` are validated by the server, which stays
-the authority. This SDK also checks them in the generated models, because
-pydantic does so natively (`Field(...)` constraints): decoding a response that
-violates one raises `SerializationException`, while constructing a model never
-validates and sends the value you gave.
+`multipleOf`, `minItems` and `maxItems` are validated by the server. The
+generated models do not check them: a response is decoded as the server sent
+it, and constructing a model never validates and sends the value you gave. The
+only client-side checks are the type checks the models make while decoding
+(an `int32` field refuses a value outside the 32-bit range) and the presence of
+required properties.
 Request parameters outside a model are not checked client-side. `uniqueItems`
 arrays are sent in the collection's natural order (a Python `set` in iteration
 order), never sorted.

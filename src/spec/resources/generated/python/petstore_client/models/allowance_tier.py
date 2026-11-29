@@ -18,8 +18,10 @@ class AllowanceTier(ApiModel):
     AllowanceTier
     """
 
-    level: Optional[StrictInt] = Field(default=None, alias="level", ge=0)
-    name: Optional[StrictStr] = Field(default=None, alias="name", max_length=3)
+    level: Optional[StrictInt] = Field(
+        default=None, alias="level", ge=-2147483648, le=2147483647
+    )
+    name: Optional[StrictStr] = Field(default=None, alias="name")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

@@ -497,6 +497,82 @@ import Testing
         #expect(result.data != nil, "Data should not be nil for vendor JSON MIME type application/problem+json")
     }
 
+    // MARK: - An authenticator that makes a request
+
+    /// A value the caller sets in its own task, for the authenticator to read.
+    private enum CallerContext {
+        @TaskLocal static var value: String?
+    }
+
+    /// An authenticator that fetches its credential with a request of its own,
+    /// recording the caller's task-local value it saw.
+    private final class FetchingAuth: BaseAuthenticator, @unchecked Sendable {
+        private let lock = NSLock()
+        private var seenValue: String?
+        private let client: DefaultApiClient
+        private let tokenURL: String
+
+        init(client: DefaultApiClient, tokenURL: String) {
+            self.client = client
+            self.tokenURL = tokenURL
+            super.init()
+        }
+
+        var seen: String? { lock.withLock { seenValue } }
+
+        override func host() -> String { return "" }
+        override func authHeaders() async throws -> [String: String] {
+            let value = CallerContext.value
+            lock.withLock { seenValue = value }
+            let response = try await client.sendRequest(
+                method: "POST", url: tokenURL, headers: [:], body: nil, noRedirect: true)
+            return ["X-From-Auth": response.body]
+        }
+        override func queryParams() -> [String: String] { return [:] }
+        override func cookieParams() -> [String: String] { return [:] }
+    }
+
+    @Test func testBhvMisc061AnAuthenticatorMakingARequestGetsTheCallerCancellationAndContextAndItsHeadersAreSent() async throws {
+        let api = try LoopbackServer { _, _ in .ok("{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}") }
+        defer { api.stop() }
+        let tokenServer = try LoopbackServer { _, _ in
+            LoopbackResponse(status: 200, headers: ["Content-Type": "text/plain"], body: Data("auth-value".utf8))
+        }
+        defer { tokenServer.stop() }
+        let client = try DefaultApiClient(transportOptions: nil)
+        let config = ConfigurationBuilder().baseURL(api.origin).build()
+        let auth = FetchingAuth(client: client, tokenURL: tokenServer.origin + "/token")
+        _ = try await CallerContext.$value.withValue("caller-context") {
+            try await PetApi(apiClient: client, config: config, authenticator: auth).getPetById(petId: 1)
+        }
+        #expect(auth.seen == "caller-context")
+        #expect(tokenServer.requests.count == 1)
+        #expect(api.requests.first?.header("X-From-Auth") == "auth-value")
+
+        let silent = try RawServer { connection, _, _ in connection.awaitClientClose() }
+        defer { silent.stop() }
+        let stalled = FetchingAuth(client: client, tokenURL: silent.url("/token"))
+        let call = Task {
+            try await CallerContext.$value.withValue("cancelled-caller") {
+                try await PetApi(apiClient: client, config: config, authenticator: stalled).getPetById(petId: 1)
+            }
+        }
+        for _ in 0..<500 where silent.hits == 0 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(silent.hits == 1, "the authenticator's request reached its server")
+        #expect(stalled.seen == "cancelled-caller")
+        call.cancel()
+        guard case .failure(let failure) = await call.result else {
+            Issue.record("a cancelled call returned a result")
+            return
+        }
+        #expect(failure is CancellationError)
+        #expect(!(failure is NetworkTimeoutError))
+        #expect(await silent.waitForClientGone(), "the caller's cancellation stopped the authenticator's request")
+        #expect(api.requests.count == 1, "the cancelled call sent nothing to the API")
+    }
+
     // MARK: - Auth header injection
 
     @Test func testBhvAuthintegration010AuthHeadersAreForwardedOnTheRequest() async throws {
@@ -2042,10 +2118,10 @@ import Testing
     }
 
     /* There is no per-call scheme override: an Options object carries the
-     * timeout, headers, retry limit and the operation's parameters only. */
+     * timeout, headers, retry limit, raw query and the operation's parameters only. */
     @Test func testBhvAuthintegration011OptionsCarryNoAuthenticator() {
         let labels = Mirror(reflecting: AddPetOptions()).children.compactMap { $0.label }
-        #expect(labels.sorted() == ["headers", "maxRetries", "timeout"])
+        #expect(labels.sorted() == ["headers", "maxRetries", "rawQuery", "timeout"])
         let deleteLabels = Mirror(reflecting: DeletePetOptions()).children.compactMap { $0.label }
         #expect(!deleteLabels.contains("auth"))
     }
@@ -3619,21 +3695,24 @@ extension TraceContextUtilTests {
         #expect(server.hits == 4, "each page was tried twice: one try and one retry")
         for head in server.heads { #expect(PagedRequest(head: head).headers["x-trace"] == "t1") }
 
-        /* The per-call timeout reaches the transport on every page request, and a timeout on the
-         * second page is raised from the read that needed it, as a network timeout error. */
-        PagedStubProtocol.reset()
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [PagedStubProtocol.self]
-        let session = URLSession(configuration: configuration)
-        let transport = try TransportOptionsBuilder().session(session).maxRetries(0).build()
+        /* The per-call timeout reaches the transport on every page request: the transport allows
+         * 0.3 seconds, the call 2 seconds, so two pages that take 0.6 seconds each arrive, and the
+         * third, which takes longer than the call allows, is raised from the read that needed it,
+         * as a network timeout error. */
+        let slow = try pagedServer { _, number in
+            .ok(self.catalogBody(number - 1, 1, 3)).after(number < 3 ? 600 : 3000)
+        }
+        defer { slow.stop() }
+        let transport = try TransportOptionsBuilder().timeout(300).maxRetries(0).build()
         let api = PetApi(
             apiClient: try DefaultApiClient(transportOptions: transport),
-            config: ConfigurationBuilder().baseURL("http://paged.test").build())
-        var items = api.listPetCatalogPages(options: ListPetCatalogOptions(timeout: 7000)).items()
+            config: ConfigurationBuilder().baseURL(slow.origin).build())
+        var items = api.listPetCatalogPages(options: ListPetCatalogOptions(timeout: 2000)).items()
             .makeAsyncIterator()
         #expect(try await items.next()?.name == "p0-0")
+        #expect(try await items.next()?.name == "p1-0")
         await #expect(throws: NetworkTimeoutError.self) { _ = try await items.next() }
-        #expect(PagedStubProtocol.timeouts() == [7.0, 7.0], "the timeout was set on both page requests")
+        #expect(slow.hits == 3)
     }
 
     /* Stopping early sends no further request and leaves nothing to close. */
@@ -3874,41 +3953,6 @@ extension TraceContextUtilTests {
         #expect(!source.contains("Pages("))
         #expect(source.contains("exportOrdersStream("))
     }
-}
-
-/// A URL protocol that answers the first page of the catalog and times out the second, and keeps the timeout of each request.
-private final class PagedStubProtocol: URLProtocol {
-    nonisolated(unsafe) private static var seen: [TimeInterval] = []
-    private static let lock = NSLock()
-
-    static func reset() { lock.withLock { seen = [] } }
-    static func timeouts() -> [TimeInterval] { lock.withLock { seen } }
-
-    override class func canInit(with request: URLRequest) -> Bool { return true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { return request }
-
-    override func startLoading() {
-        let number: Int = PagedStubProtocol.lock.withLock {
-            PagedStubProtocol.seen.append(request.timeoutInterval)
-            return PagedStubProtocol.seen.count
-        }
-        if number > 1 {
-            client?.urlProtocol(self, didFailWithError: URLError(.timedOut))
-            return
-        }
-        let body = Data("{\"items\":[{\"id\":1,\"name\":\"p0-0\",\"photoUrls\":[]}],\"next_cursor\":\"c1\"}".utf8)
-        if let url = request.url,
-            let response = HTTPURLResponse(
-                url: url, statusCode: 200, httpVersion: "HTTP/1.1",
-                headerFields: ["Content-Type": "application/json"])
-        {
-            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: body)
-        }
-        client?.urlProtocolDidFinishLoading(self)
-    }
-
-    override func stopLoading() {}
 }
 
 /// A client whose transport always fails before a response arrives.

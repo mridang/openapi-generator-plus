@@ -3889,7 +3889,7 @@ impl PetApi {
             path = url.to_string();
             query_params.clear();
         }
-        let params = InvokeApiParams {
+        let mut params = InvokeApiParams {
             operation: "PetApi.list_pet_feed",
             method: "GET",
             path: &path,
@@ -3910,6 +3910,10 @@ impl PetApi {
              * client-level authenticator). */
             auth,
         };
+        /* The URL a Link header or a body named already holds the whole query. */
+        if page_url.is_some() {
+            params.call.raw_query = None;
+        }
 
         self.base.invoke_api_for_result::<Vec<Pet>>(params).await
     }
@@ -4175,7 +4179,7 @@ impl PetApi {
             path = url.to_string();
             query_params.clear();
         }
-        let params = InvokeApiParams {
+        let mut params = InvokeApiParams {
             operation: "PetApi.list_pet_next_url",
             method: "GET",
             path: &path,
@@ -4196,6 +4200,10 @@ impl PetApi {
              * client-level authenticator). */
             auth,
         };
+        /* The URL a Link header or a body named already holds the whole query. */
+        if page_url.is_some() {
+            params.call.raw_query = None;
+        }
 
         self.base
             .invoke_api_for_result::<PetNextUrlPage>(params)

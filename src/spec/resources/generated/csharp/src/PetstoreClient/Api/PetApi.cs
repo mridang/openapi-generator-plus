@@ -418,7 +418,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -512,7 +513,6 @@ public class PetApi : BaseApi, IPetApi
             "Missing the required parameter 'metadata' when calling PetApi.AddPetPhotos"
         );
         string path = "/pet/{petId}/photos";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -554,7 +554,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/photos",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -623,7 +624,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/treatment";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -658,7 +658,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/treatment",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -740,7 +741,6 @@ public class PetApi : BaseApi, IPetApi
             "Missing the required parameter 'file' when calling PetApi.AttachPetFiles"
         );
         string path = "/pet/{petId}/attachments";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -785,7 +785,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/attachments",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -828,7 +829,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -902,7 +902,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -966,7 +967,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/documents/{documentId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -981,7 +981,6 @@ public class PetApi : BaseApi, IPetApi
                 )!,
             StringComparison.Ordinal
         );
-
         path = path.Replace(
             "{" + nameof(documentId) + "}",
             (string)
@@ -1015,7 +1014,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/documents/{documentId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1079,7 +1079,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/born-on/{bornOn}";
-
         path = path.Replace(
             "{" + nameof(bornOn) + "}",
             (string)
@@ -1114,7 +1113,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/born-on/{bornOn}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1267,7 +1267,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/findByStatus",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1336,7 +1337,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/external";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1382,7 +1382,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/external",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1451,7 +1452,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/multi";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1497,7 +1497,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/multi",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1556,7 +1557,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/avatar";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1590,7 +1590,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/avatar",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1658,7 +1659,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/avatar/thumbnail";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1693,7 +1693,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/avatar/thumbnail",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1772,7 +1773,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -1818,7 +1818,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1877,6 +1878,14 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
+        if (string.IsNullOrEmpty(name))
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'name' when calling PetApi.GetPetByName",
+                nameof(name)
+            );
+        }
+
         if (options is null)
         {
             /* A null Options object reads as its first missing required
@@ -1918,15 +1927,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         string path = "/pet/byName/{name}";
-
-        if (name.Length == 0)
-        {
-            throw new ArgumentException(
-                "Missing the required parameter 'name' when calling PetApi.GetPetByName",
-                nameof(name)
-            );
-        }
-
         path = path.Replace(
             "{" + nameof(name) + "}",
             (string)
@@ -1989,7 +1989,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/byName/{name}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2126,7 +2127,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/byNote",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2194,7 +2196,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/passport";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -2229,7 +2230,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/passport",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2293,7 +2295,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/photos/{photoId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -2308,7 +2309,6 @@ public class PetApi : BaseApi, IPetApi
                 )!,
             StringComparison.Ordinal
         );
-
         path = path.Replace(
             "{" + nameof(photoId) + "}",
             (string)
@@ -2342,7 +2342,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/photos/{photoId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2448,7 +2449,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         string path = "/pet/{petId}/summary/{asOf}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -2463,7 +2463,6 @@ public class PetApi : BaseApi, IPetApi
                 )!,
             StringComparison.Ordinal
         );
-
         path = path.Replace(
             "{" + nameof(asOf) + "}",
             (string)
@@ -2552,7 +2551,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/summary/{asOf}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2620,8 +2620,15 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/pet/{petId}/tag/{tagName}";
+        if (string.IsNullOrEmpty(tagName))
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'tagName' when calling PetApi.GetPetTag",
+                nameof(tagName)
+            );
+        }
 
+        string path = "/pet/{petId}/tag/{tagName}";
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -2636,15 +2643,6 @@ public class PetApi : BaseApi, IPetApi
                 )!,
             StringComparison.Ordinal
         );
-
-        if (tagName.Length == 0)
-        {
-            throw new ArgumentException(
-                "Missing the required parameter 'tagName' when calling PetApi.GetPetTag",
-                nameof(tagName)
-            );
-        }
-
         path = path.Replace(
             "{" + nameof(tagName) + "}",
             (string)
@@ -2821,7 +2819,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/tag/{tagName}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2890,7 +2889,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/staging";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -2936,7 +2934,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/staging",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3030,7 +3029,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/archive",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3139,7 +3139,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/catalog",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3265,7 +3266,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/events",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3402,7 +3404,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/feed",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: pageUrl == null ? options?.RawQuery : null
             )
             .ConfigureAwait(false);
     }
@@ -3524,7 +3527,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/matches",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3632,7 +3636,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/next",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: pageUrl == null ? options?.RawQuery : null
             )
             .ConfigureAwait(false);
     }
@@ -3755,7 +3760,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/notes",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -3896,7 +3902,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/offsets",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4038,7 +4045,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/pages",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4180,7 +4188,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/after",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4269,7 +4278,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/avatar";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4322,7 +4330,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/avatar",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4372,7 +4381,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}/avatar/thumbnail";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4407,7 +4415,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/avatar/thumbnail",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4498,7 +4507,6 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         string path = "/pet/{petId}/preferences";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4586,7 +4594,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/preferences",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4659,7 +4668,6 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         string path = "/pet/{petId}";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4694,7 +4702,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4778,7 +4787,6 @@ public class PetApi : BaseApi, IPetApi
             "Missing the required parameter 'file' when calling PetApi.UploadPetCertificate"
         );
         string path = "/pet/{petId}/certificate";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4815,7 +4823,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/certificate",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -4904,7 +4913,6 @@ public class PetApi : BaseApi, IPetApi
             "Missing the required parameter 'file' when calling PetApi.UploadPetDocument"
         );
         string path = "/pet/{petId}/documents";
-
         path = path.Replace(
             "{" + nameof(petId) + "}",
             (string)
@@ -4982,7 +4990,8 @@ public class PetApi : BaseApi, IPetApi
                 urlTemplate: "/pet/{petId}/documents",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }

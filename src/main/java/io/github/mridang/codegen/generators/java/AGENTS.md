@@ -33,7 +33,7 @@ The java generator (`java-plus`) emits a Maven project for Java 21 or newer (the
 | Topic | What java does | Why |
 |---|---|---|
 | Error suffix and caller mistakes | `*Exception`; caller mistakes raise `IllegalArgumentException` or `IllegalStateException` | the JDK's own exception classes |
-| Cancellation | a thread interrupt surfaces as `java.util.concurrent.CancellationException`, never the timeout error (S7) | the platform primitive; the SDK adds no cancellation API |
+| Cancellation | a thread interrupt surfaces as `java.util.concurrent.CancellationException`, never the timeout error (S7) | the platform primitive per call; `TransportOptions.builder().cancellationToken(CancellationToken)` is the client-level cancellation (D202), which interrupts the calling thread up to the headers; an open stream body follows the token (`StreamBody.followToken`), so cancelling it aborts the connection and the next read raises `CancellationException("The call was cancelled")` |
 | Lifecycle | `AutoCloseable.close()`, graceful and idempotent | try-with-resources |
 | Client credentials per scheme | `Client.builder(host)` with one setter per scheme, `.transportOptions(...)`, `.build()` | java has no named or optional constructor arguments; a builder is how it spells one optional argument per scheme |
 | Optional arguments | `@Nullable` parameters plus overloads; the caller passes `null` | java has no default arguments |
@@ -62,7 +62,7 @@ Where: `client.mustache`, `default_api_client.mustache`, `transport_options.must
 Test: `ClientTest`, `DefaultApiClientUnitTest` (add rows there).
 
 ### Cancellation is the platform's interrupt (S7, 2026-11-16)
-Rule: java has no new parameter; a thread interrupt during a request surfaces as `CancellationException` and is never rewrapped as `NetworkTimeoutException`.
+Rule: java has no new parameter; a thread interrupt during a request surfaces as `CancellationException` ("The call was cancelled") and is never rewrapped as `NetworkTimeoutException`. D202: the SDK-owned `CancellationToken` on `TransportOptions` cancels every call of the client by interrupting the thread making it; `DefaultApiClient.withClientCancellation` registers the thread for the call and clears an interrupt it caused when the call ends.
 Why: the interrupt is what Java callers already use; a shared `RequestOptions` wrapper is less natural than the native handle.
 Where: `default_api_client.mustache` (the `InterruptedException` branch builds the `CancellationException`).
 Test: `DefaultApiClientUnitTest`.
@@ -214,7 +214,7 @@ Where: `models/model.mustache` (`ONE_OF_SCHEMAS`), `object_serializer.mustache`.
 Test: `ObjectSerializerTest`, `ComposedSchemaTest`.
 
 ### Decompression and response headers (D92, AGENTS Resolved)
-Rule: an unrecognised response `Content-Encoding` raises (`IOException`, wrapped as `ApiException` with the status); an empty body passes through for any declared encoding (`data.length == 0`); `deflate` is zlib-wrapped (`InflaterInputStream`); a missing optional codec (`dec`, `zstd-jni`) raises instead of returning still-encoded bytes; after a successful manual decompress `Content-Encoding` and `Content-Length` are removed from the returned headers.
+Rule: an unrecognised response `Content-Encoding` raises (`IOException`, wrapped as `ApiException` with the status); an empty body passes through for any declared encoding (`data.length == 0`); `deflate` is zlib-wrapped (`InflaterInputStream`); a missing optional codec (`dec`, `zstd-jni`) raises instead of returning still-encoded bytes; after a successful manual decompress `Content-Encoding` and `Content-Length` are removed from the returned headers. A decoder registered with `TransportOptions.builder().contentDecoder(name, decoder)` (D205) is looked up first, by lower-case name, on a buffered call only (`byte[]` in, `byte[]` out), and its name is appended to the `Accept-Encoding` of a buffered call; a streamed call advertises only the built-in codecs.
 Why: never hand the caller bytes that are still encoded; the removed headers describe a body that no longer exists.
 Where: `default_api_client.mustache`.
 Test: `DefaultApiClientUnitTest`, `DefaultApiClientTest`.
@@ -419,6 +419,7 @@ Test: the existing `ApiExceptionTest` constructor rows and `DefaultApiClientUnit
 
 ### Per-call options
 Rule: every per-operation Options object carries `timeout(Integer millis)` (positive), `maxRetries(Integer)` (not negative) and `headers(Map)`, each with a getter. `timeout` and `maxRetries` replace the transport's value for that call (`TransportOptions` stays the default); `headers` are merged after the default headers and before the authentication headers. `ApiClient` gains two default methods, `sendRequest(..., Integer timeoutMillis, Integer maxRetries)` and `sendRequest(..., boolean noRedirect, boolean noDefaultHeaders)`; a transport that ignores them keeps working. `BaseApi` calls the four-argument method when no override is set. A parameter named `timeout`, `maxRetries` or `headers` becomes `timeoutParam` and so on (`getInjectedArgumentNames`; `auth` left the list when the per-call authenticator did).
+Rule (D208): every Options object also has `rawQuery(String)` and its getter, validated in the setter like `timeout` (a character outside the RFC 3986 query set or an incomplete percent-encoding is an `IllegalArgumentException` reading `Invalid raw query: must hold only URL query characters and complete percent-encodings`; the value is never echoed); the prelude reads it into `callRawQuery`, the `invokeApiFor*` methods hand it to `BaseApi.invokeCall`, and `appendRawQuery` adds it after the whole encoded query (the credential's query included) with `&` or `?`; a `Link` or next-URL page sets it to `null`. Test: `PetApiTest` (`bhvMisc083`, `bhvOptions800`, `bhvOptions801`).
 Limit: superseded by wave 3: `mintsOptionsForEveryOperation()` is true, so an operation with no query, header, form or cookie parameter and no security has an Options object too (see "Every operation has an Options object" below).
 Where: `api/options.mustache`, `api/api.mustache`, `base_api.mustache`, `api_client.mustache`, `default_api_client.mustache`, `BetterJavaCodegen`. Test: `BaseApiTest` (`PerCallOptions`), `DefaultApiClientUnitTest` (`aPerCallRetryCountReplacesTheTransportsForThatCallOnly`, `aPerCallRetryCountCanRaiseWhatTheTransportSet`, `aPerCallTimeoutAppliesWhenTheTransportHasNone`), `BetterJavaCodegenTest` (`renamesAParameterNamedLikeAPerCallSetting`).
 
@@ -577,7 +578,7 @@ Test: golden `PetApiTest` (the avatar rows `bhvOperations070`, `071`, `072`, `07
 ### The transport sends it as it is read
 Rule: `DefaultApiClient.prepare` turns a `BodySource` into a publisher: in-memory bytes use `ofByteArray`, anything else `BodyPublishers.ofInputStream(supplier)` wrapped by `fromPublisher(publisher, length)` when the length is known (Content-Length) and left alone when it is not (chunked); a known length of 0 is `NO_BODY`. The JDK subscribes once per send, so a retry (`sendWithBackoff`) and a 307 or 308 follow-up open the source again. Every stream the supplier opens is recorded on the `PreparedCall` and closed when the next one opens and when the call ends (`closeOpenedBody`, in the `finally` of both send paths); a single-use body hands out a stream whose `close()` does nothing, so the JDK's own close at the end of the data never closes the caller's stream. `isReplayableBody` is `isReplayable()`, so a single-use body gets no retry. A redirect that would keep the body (not a 303, and not the 301 or 302 that turn a POST into a GET) with a single-use body raises `ApiException` with the redirect status and `Refusing to replay a streamed request body`; the body is never buffered. The `InputStream`, `File` and multipart branches are unchanged and still buffer.
 Where: `default_api_client.mustache`.
-Test: `DefaultApiClientUnitTest` (`bhvStreaming023` to `027`, `bhvRetries032`, `bhvMisc163`).
+Test: `DefaultApiClientUnitTest` (`bhvStreaming023` to `027`, `bhvMisc163`), `BaseApiTest` (`bhvRetries032`, at the SDK call level).
 
 ### An event stream request with a single-use body never reconnects
 Rule: `SseStream.open` has an overload with `singleUseBody`; when it is true `maxReconnects` is 0 whatever the options say. `invokeApiForSse` passes `body instanceof BodySource source && !source.isReplayable()`.

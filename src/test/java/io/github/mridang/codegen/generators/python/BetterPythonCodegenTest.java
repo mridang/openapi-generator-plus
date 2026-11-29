@@ -61,7 +61,9 @@ class BetterPythonCodegenTest {
     void aParameterNamedLikeAnInjectedArgumentIsSuffixed() {
         final BetterPythonCodegen codegen = new BetterPythonCodegen();
         for (final String injected :
-                new String[] {"options", "server", "request_content_type", "timeout", "headers", "max_retries"}) {
+                new String[] {
+                    "options", "server", "request_content_type", "timeout", "headers", "max_retries", "raw_query"
+                }) {
             assertEquals(injected + "_param", codegen.toParamName(injected));
         }
     }

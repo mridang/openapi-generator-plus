@@ -1,3 +1,5 @@
+import '../../cancellation_token.dart';
+
 /// Options for the addPet operation.
 class AddPetOptions {
   /// End-to-end timeout in milliseconds for this call only. When non-null it
@@ -13,5 +15,23 @@ class AddPetOptions {
   /// the transport's value.
   final int? maxRetries;
 
-  const AddPetOptions({this.timeout, this.headers, this.maxRetries});
+  /// Query text appended after the encoded query parameters exactly as written, for a parameter
+  /// the specification does not declare. It may hold only URL query characters and complete
+  /// percent-encodings.
+  final String? rawQuery;
+
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `CancelledException`
+  /// (`The call was cancelled`). Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
+  const AddPetOptions({
+    this.timeout,
+    this.headers,
+    this.maxRetries,
+    this.rawQuery,
+    this.cancellationToken,
+  });
 }

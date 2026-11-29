@@ -189,45 +189,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     return certificates
   }
 
-  /// Creates a client with the given transport settings and a pre-built URLSession.
-  /// Used primarily for testing with stub URL protocols.
+  /// Creates a client with the given transport settings and a pre-built URLSession
+  /// that the client owns. Used by the tests that read the session's settings.
   internal init(transportOptions: TransportOptions? = nil, session: URLSession) {
     let opts = transportOptions ?? TransportOptions.defaults
     self.transportOptions = opts
     self.proxyCredential = DefaultApiClient.buildProxyCredential(opts.proxy)
     self.session = session
     self.sessionDelegate = nil
-    self.ownsSession = true
-  }
-
-  /// Creates a client whose internal URLSession uses the real
-  /// ``SessionDelegate`` (so redirect handling — including redirect
-  /// exhaustion, non-HTTP(S) scheme refusal, and HTTPS->HTTP body-replay
-  /// refusal — runs) while routing requests through the supplied stub
-  /// `URLProtocol` classes. Used by tests that need to exercise the
-  /// redirect-refusal path, which a plain stub session (with no delegate)
-  /// bypasses.
-  internal init(transportOptions: TransportOptions? = nil, protocolClasses: [AnyClass]) {
-    let opts = transportOptions ?? TransportOptions.defaults
-    self.transportOptions = opts
-    self.proxyCredential = DefaultApiClient.buildProxyCredential(opts.proxy)
-    let config = URLSessionConfiguration.ephemeral
-    config.protocolClasses = protocolClasses
-    if let timeout = opts.timeout {
-      let seconds = TimeInterval(timeout) / 1000.0
-      config.timeoutIntervalForRequest = seconds
-      config.timeoutIntervalForResource = seconds
-    }
-    let delegate = SessionDelegate(
-      verifySsl: opts.verifySsl,
-      caCertPath: opts.caCertPath,
-      followRedirects: opts.followRedirects,
-      maxRedirects: opts.maxRedirects,
-      proxyCredential: DefaultApiClient.buildProxyCredential(opts.proxy),
-      defaultHeaderNames: Array(opts.defaultHeaders.keys)
-    )
-    self.session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
-    self.sessionDelegate = delegate
     self.ownsSession = true
   }
 
@@ -356,6 +325,21 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     refreshHeaders: (@Sendable () async throws -> [String: String])?,
     timeout: Int? = nil, maxRetries callRetries: Int? = nil, sendDefaultHeaders: Bool = true
   ) async throws -> ApiHttpResponse {
+    return try await cancellable {
+      try await self.sendCancellable(
+        method: method, url: url, headers: headers, body: body, noRedirect: noRedirect,
+        refreshHeaders: refreshHeaders, timeout: timeout, maxRetries: callRetries,
+        sendDefaultHeaders: sendDefaultHeaders)
+    }
+  }
+
+  /// The body of ``sendRequest(method:url:headers:body:noRedirect:refreshHeaders:timeout:maxRetries:sendDefaultHeaders:)``,
+  /// run under the client-level cancellation.
+  private func sendCancellable(
+    method: String, url: String, headers: [String: String], body: Any?, noRedirect: Bool,
+    refreshHeaders: (@Sendable () async throws -> [String: String])?,
+    timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool
+  ) async throws -> ApiHttpResponse {
     /* A line break in a header value would start a header line of its own. */
     for (name, value) in headers
     where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
@@ -452,6 +436,22 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     refreshHeaders: (@Sendable () async throws -> [String: String])?,
     acceptCompression: Bool
   ) async throws -> ApiStreamResponse {
+    return try await cancellable {
+      try await self.openCancellable(
+        method: method, url: url, headers: headers, body: body, timeout: timeout,
+        maxRetries: callRetries, idleTimeout: idleTimeout, refreshHeaders: refreshHeaders,
+        acceptCompression: acceptCompression)
+    }
+  }
+
+  /// The body of ``openStreaming(method:url:headers:body:timeout:maxRetries:idleTimeout:refreshHeaders:acceptCompression:)``,
+  /// run under the client-level cancellation.
+  private func openCancellable(
+    method: String, url: String, headers: [String: String], body: Any?,
+    timeout: Int?, maxRetries callRetries: Int?, idleTimeout: Int?,
+    refreshHeaders: (@Sendable () async throws -> [String: String])?,
+    acceptCompression: Bool
+  ) async throws -> ApiStreamResponse {
     /* A line break in a header value would start a header line of its own. */
     for (name, value) in headers
     where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
@@ -521,7 +521,9 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     let streamSession: URLSession
     var built: URLSession?
     if ownsSession {
-      let configuration = session.configuration
+      /* A copy: on Linux the configuration a session hands out is its own,
+       * and changing it would change the client's session. */
+      let configuration = DefaultApiClient.copied(session.configuration)
       configuration.timeoutIntervalForRequest = StreamTransfer.noDeadline
       configuration.timeoutIntervalForResource = StreamTransfer.noDeadline
       policy = SessionDelegate(
@@ -547,8 +549,15 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     }
     let registry = openStreams
     let invalidated = built
+    /* The client-level token covers the stream for its whole life: cancelling
+       it while the body is open aborts the connection, and the next read
+       throws CancellationError. */
+    let detach = transportOptions.cancellationToken?.onCancel { [weak transfer] in
+      transfer?.abort(CancellationError())
+    }
     transfer.onEnd { [unowned transfer] in
       registry.remove(transfer)
+      detach?()
       invalidated?.finishTasksAndInvalidate()
     }
 
@@ -609,6 +618,38 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     return ApiStreamResponse(
       statusCode: http.statusCode, headers: responseHeaders, body: transfer.takeStream(),
       close: { transfer.abort(nil) }, control: transfer)
+  }
+
+  /// Runs `operation` under the client-level cancellation, merged with the
+  /// cancellation of the calling task: either one cancels it.
+  ///
+  /// Without a ``TransportOptions/cancellationToken`` the operation runs as it
+  /// is. With one, a token cancelled already throws `CancellationError` before
+  /// anything is sent; otherwise the operation runs in a child task (which
+  /// inherits the caller's task-local values) that the token and the caller's
+  /// own cancellation both cancel, and a failure once the token is cancelled
+  /// is raised as `CancellationError`, never as the timeout error.
+  private func cancellable<R: Sendable>(
+    _ operation: @escaping @Sendable () async throws -> R
+  ) async throws -> R {
+    guard let token = transportOptions.cancellationToken else {
+      return try await operation()
+    }
+    if token.isCancelled || Task.isCancelled {
+      throw CancellationError()
+    }
+    let work = Task { try await operation() }
+    let detach = token.onCancel { work.cancel() }
+    defer { detach() }
+    do {
+      return try await withTaskCancellationHandler {
+        try await work.value
+      } onCancel: {
+        work.cancel()
+      }
+    } catch let error where token.isCancelled && !(error is CancellationError) {
+      throw CancellationError()
+    }
   }
 
   /// Runs `send` and sends it again after a retryable failure, within the one
@@ -728,12 +769,40 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     guard error is NetworkError, !(error is NetworkTimeoutError) else {
       return false
     }
-    if let urlError = (error as? ApiError)?.underlyingError as? URLError,
-      tlsFailureCodes.contains(urlError.code)
-    {
+    if let urlError = (error as? ApiError)?.underlyingError as? URLError, isTlsFailure(urlError) {
       return false
     }
     return idempotentMethods.contains(method.uppercased())
+  }
+
+  /// The deadline, in seconds, a session the SDK builds is given for a timeout.
+  /// swift-corelibs-foundation arms its timer with whole seconds, cutting 1.5
+  /// to 1, so on Linux the deadline is rounded up and the SDK's own timer ends
+  /// the call at the exact budget; Apple takes the value as it is.
+  static func sessionDeadline(_ seconds: TimeInterval) -> TimeInterval {
+    #if canImport(Darwin)
+      return seconds
+    #else
+      return seconds.rounded(.up)
+    #endif
+  }
+
+  /// An independent copy of a session configuration, so a change to it never
+  /// reaches the session it came from.
+  static func copied(_ configuration: URLSessionConfiguration) -> URLSessionConfiguration {
+    return (configuration.copy() as? URLSessionConfiguration) ?? configuration
+  }
+
+  /// Whether a transport failure is the TLS handshake's or the certificate's.
+  /// Apple names it with one of ``tlsFailureCodes``; libcurl on Linux reports
+  /// an unnamed error whose text names SSL or the certificate.
+  static func isTlsFailure(_ error: URLError) -> Bool {
+    if tlsFailureCodes.contains(error.code) {
+      return true
+    }
+    guard error.code == .unknown else { return false }
+    let text = error.localizedDescription.lowercased()
+    return text.contains("ssl") || text.contains("tls") || text.contains("certificate")
   }
 
   /// Seconds to wait before retry number `attempt + 1`: the `Retry-After`
@@ -830,10 +899,13 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       let builtBySdk = ownsSession || noRedirect
       let callTimeout = noRedirect ? nil : perCallTimeout
       if builtBySdk, callTimeout != nil || responseLimit != nil {
-        let configuration = activeSession.configuration
+        /* A copy: on Linux the configuration a session hands out is its
+           own, and changing it would give the client's session this
+           call's timeout. */
+        let configuration = DefaultApiClient.copied(activeSession.configuration)
         if let callTimeout = callTimeout {
-          configuration.timeoutIntervalForRequest = callTimeout
-          configuration.timeoutIntervalForResource = callTimeout
+          configuration.timeoutIntervalForRequest = DefaultApiClient.sessionDeadline(callTimeout)
+          configuration.timeoutIntervalForResource = DefaultApiClient.sessionDeadline(callTimeout)
         }
         let delegate = SessionDelegate(
           verifySsl: transportOptions.verifySsl,
@@ -980,8 +1052,23 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     let declaredCodings = (respHeaders["content-encoding"] ?? "")
       .trimmingCharacters(in: .whitespaces)
       .lowercased()
+    /* D205: a decoder registered under the encoding is used before any
+       built-in codec, unless URLSession already decoded the body. */
+    var returnedHeaders = respHeaders
+    let registered =
+      callerManagedEncoding
+        || DefaultApiClient.runtimeDecodedEncodings.contains(declaredCodings)
+      ? nil : transportOptions.contentDecoders[declaredCodings]
+    if let decoder = registered, !data.isEmpty {
+      data = try DefaultApiClient.decodeRegistered(
+        data, with: decoder, encoding: declaredCodings, limit: responseLimit,
+        statusCode: httpResponse.statusCode, headers: respHeaders)
+      /* The returned body is decoded, so these no longer describe it (D92). */
+      returnedHeaders.removeValue(forKey: "content-encoding")
+      returnedHeaders.removeValue(forKey: "content-length")
+    }
     let decodableCodings: Set<String> = ["", "identity", "gzip", "x-gzip", "deflate"]
-    if !callerManagedEncoding,
+    if !callerManagedEncoding, registered == nil,
       declaredCodings.split(separator: ",").contains(where: {
         !decodableCodings.contains($0.trimmingCharacters(in: .whitespaces))
       })
@@ -993,7 +1080,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         underlyingError: nil
       )
     }
-    if !callerManagedEncoding,
+    if !callerManagedEncoding, registered == nil,
       residualEncoding == "gzip" || residualEncoding == "x-gzip",
       DefaultApiClient.hasGzipMagic(data)
     {
@@ -1027,7 +1114,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     return ApiHttpResponse(
       statusCode: httpResponse.statusCode,
       body: responseBody,
-      headers: respHeaders
+      headers: returnedHeaders
     )
   }
 
@@ -1080,7 +1167,9 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
      * decode. Gzip bodies still carrying their magic bytes are inflated
      * with zlib on Apple, and libcurl decodes the rest on Linux. A caller's
      * own Accept-Encoding, in any case, is kept and the caller decodes. */
-    let advertisedEncoding = streaming ? "identity" : "gzip, deflate"
+    /* D205: a registered decoder decodes a whole buffered body, so a
+     * streamed call advertises only the built-in codecs. */
+    let advertisedEncoding = streaming ? "identity" : supportedEncodings()
     let callerManagedEncoding = hasHeader("Accept-Encoding")
     if !callerManagedEncoding && !(streaming && acceptCompression) {
       merged["Accept-Encoding"] = advertisedEncoding
@@ -1095,8 +1184,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
     if let formParts = BaseApi.formFields(body) {
       let boundary = UUID().uuidString
+      /* A multipart type the caller declared keeps its subtype; anything else is form-data. */
+      let declared =
+        merged.first { $0.key.caseInsensitiveCompare("Content-Type") == .orderedSame }?.value ?? ""
       merged = BaseApi.mergeHeaders(
-        merged, overriding: ["Content-Type": "multipart/form-data; boundary=\(boundary)"])
+        merged,
+        overriding: [
+          "Content-Type": "\(BaseApi.multipartMediaType(declared)); boundary=\(boundary)"
+        ])
       request.httpBody = try DefaultApiClient.buildMultipartBody(
         ordered: formParts, boundary: boundary)
     } else if let source = body as? BodySource {
@@ -1425,6 +1520,56 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       || mediaType.hasSuffix("+xml")
   }
 
+  /// The codecs this client decodes without a registered decoder, as advertised
+  /// in `Accept-Encoding` on a buffered call.
+  static let builtInEncodings = "gzip, deflate"
+
+  /// The codecs URLSession decodes before the SDK sees the body: CFNetwork on
+  /// the Apple platforms decodes gzip, deflate and br, and libcurl on Linux
+  /// also zstd (and refuses any encoding it does not know). A content decoder
+  /// registered under one of them is never used.
+  #if canImport(FoundationNetworking)
+    static let runtimeDecodedEncodings: Set<String> = ["gzip", "x-gzip", "deflate", "br", "zstd"]
+  #else
+    static let runtimeDecodedEncodings: Set<String> = ["gzip", "x-gzip", "deflate", "br"]
+  #endif
+
+  /// The `Accept-Encoding` value of a buffered call: the built-in codecs,
+  /// then each registered content decoder whose name is not already listed,
+  /// in the order they were registered (D205).
+  private func supportedEncodings() -> String {
+    var encodings = DefaultApiClient.builtInEncodings.components(separatedBy: ", ")
+    for registered in transportOptions.contentDecoderNames where !encodings.contains(registered) {
+      encodings.append(registered)
+    }
+    return encodings.joined(separator: ", ")
+  }
+
+  /// Decodes `data` with the `decoder` registered for `encoding`. An empty
+  /// body passes through; a decoder failure is an ``ApiError`` like a corrupt
+  /// body, and decoded bytes past `limit` throw ``ResponseTooLargeError``.
+  private static func decodeRegistered(
+    _ data: Data, with decoder: TransportOptions.ContentDecoder, encoding: String,
+    limit: Int?, statusCode: Int, headers: [String: String]
+  ) throws -> Data {
+    let decoded: Data
+    do {
+      decoded = try decoder(data)
+    } catch {
+      throw ApiError(
+        statusCode: statusCode,
+        message: "Failed to decompress \(encoding) response body: "
+          + "\(error.localizedDescription)",
+        responseHeaders: headers,
+        underlyingError: error
+      )
+    }
+    if let limit = limit, decoded.count > limit {
+      throw ResponseTooLargeError(statusCode: statusCode, limit: limit, responseHeaders: headers)
+    }
+    return decoded
+  }
+
   /// Returns true when `data` begins with the two-byte gzip magic number
   /// (0x1F 0x8B). A body that still carries this signature was NOT
   /// transparently decompressed by URLSession; one that lacks it was either
@@ -1695,7 +1840,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
      * `timeout` option, and both expire as `URLError.timedOut`, so an
      * expired deadline is a NetworkTimeoutError whichever timer fired. */
     if let timeout = opts.timeout {
-      let seconds = TimeInterval(timeout) / 1000.0
+      let seconds = DefaultApiClient.sessionDeadline(TimeInterval(timeout) / 1000.0)
       config.timeoutIntervalForRequest = seconds
       config.timeoutIntervalForResource = seconds
     }
@@ -2326,13 +2471,36 @@ extension DefaultApiClient {
 
   /// The message for a redirect whose Location is not an http or https URL.
   static func nonHttpRedirectMessage(next: String) -> String {
-    return "Refusing to follow redirect to non-HTTP(S) URL: \(next)"
+    return "Refusing to follow redirect to non-HTTP(S) URL: \(redactedURL(next))"
   }
 
   /// The message for a redirect that would replay a request body over a
   /// downgrade from HTTPS to HTTP.
   static func bodyReplayMessage(current: String, next: String) -> String {
-    return "Refusing to replay request body across HTTPS->HTTP redirect: \(current) -> \(next)"
+    return
+      "Refusing to replay request body across HTTPS->HTTP redirect: \(redactedURL(current)) -> \(redactedURL(next))"
+  }
+
+  /// The URL as it may appear in a diagnostic: the scheme, host, port and path
+  /// are kept, and the query string, fragment and user information are
+  /// dropped, because a query string can hold an API key and user information
+  /// can carry a password.
+  static func redactedURL(_ url: String) -> String {
+    var text = Substring(url)
+    if let cut = text.firstIndex(of: "#") {
+      text = text[..<cut]
+    }
+    if let cut = text.firstIndex(of: "?") {
+      text = text[..<cut]
+    }
+    if let authority = text.range(of: "://") {
+      let start = authority.upperBound
+      let end = text[start...].firstIndex(of: "/") ?? text.endIndex
+      if let at = text[start..<end].lastIndex(of: "@") {
+        text = text[..<start] + text[text.index(after: at)...]
+      }
+    }
+    return String(text)
   }
 
   /// The message for a redirect that would send a single-use request body again.

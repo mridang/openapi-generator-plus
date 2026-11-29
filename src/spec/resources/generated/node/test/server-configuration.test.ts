@@ -288,6 +288,16 @@ describe("ServerConfiguration misc behaviours", () => {
     );
   });
 
+  it("bhv misc 156 the list of all servers keeps the order in which they are declared", () => {
+    const declared = Servers as unknown as Record<
+      string,
+      ServerConfiguration | undefined
+    >;
+    Servers.ALL.forEach((server, index) => {
+      expect(server).toBe(declared[`SERVER_${index}`]);
+    });
+  });
+
   it("bhv misc 158 a server built with a fixed URL reports exactly that URL", () => {
     const config = new ServerConfiguration(
       "https://api.example.com/fixed",

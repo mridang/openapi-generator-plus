@@ -346,7 +346,7 @@ Client takes one optional credential for each security scheme of the API, named 
 
 ## Per-call options
 
-Every operation takes an options object as its trailing argument, `null` when nothing is set. Besides any query, header, form or cookie parameters it carries `timeout` (milliseconds, end to end), `headers` (replace a header already set) and `maxRetries` (`0` turns retries off) for that call only.
+Every operation takes an options object as its trailing argument, `null` when nothing is set. Besides any query, header, form or cookie parameters it carries `timeout` (milliseconds, end to end), `headers` (replace a header already set), `maxRetries` (`0` turns retries off), `rawQuery` and `cancellationToken` for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
@@ -393,6 +393,8 @@ TransportOptions newTransport() {
 ```
 
 Network errors before a response for GET, HEAD, OPTIONS, TRACE, PUT, DELETE and QUERY (TLS and certificate failures are never retried, and POST and PATCH are sent once), and statuses 408, 409, 429 and 500-599 (not 501) are retried with a backoff of 0.5 s doubling to 8 s with 25% jitter; `Retry-After` (at most 60 s) is honoured, the request timeout is never extended, and a multipart or single-use body is never retried.
+
+`TransportOptions.builder().contentDecoder(name, decoder)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
 
 `TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
@@ -500,7 +502,24 @@ TransportOptions newTransport(http.Client myHttpClient) {
 
 ### Cancellation
 
-The SDK has no cancellation handle of its own. Bound a call by time with `TransportOptions.builder().timeout(ms)`: a call that exceeds it fails with `NetworkTimeoutException`. Closing the client (`client.close()`) makes the next call raise `StateError`. Streams that are still open are cancelled.
+Every operation's options take a `cancellationToken` (a `CancellationToken`, with `cancel()` and `isCancelled`). A client-level token goes in `TransportOptions.builder().cancellationToken(token)` and is merged with the per-call token; either one cancels the call. Cancelling aborts the request in flight, the token request it started, the page request of a paged list and the body of a stream, and raises `CancelledException` (message `The call was cancelled`, outside the `ApiException` tree, never retried), never `NetworkTimeoutException`. The client-level token covers a stream for its whole life: cancelling it while the body is open makes the next read raise `CancelledException`. A request that the `http.Client` aborts itself raises `CancelledException` too, with `package:http`'s `RequestAbortedException` as its `cause`. A call whose token is already cancelled sends nothing. Closing the client (`client.close()`) makes the next call raise `StateError`. Streams that are still open are cancelled.
+
+```dart file
+import 'package:petstore_client/petstore_client.dart';
+
+Future<void> getDefaultsCancelled(Client client) async {
+  final cancellation = CancellationToken();
+  final pending = client.store.getDefaults(
+    GetDefaultsOptions(cancellationToken: cancellation),
+  );
+  cancellation.cancel();
+  try {
+    await pending;
+  } on CancelledException {
+    /* The call was cancelled: nothing more was sent or read. */
+  }
+}
+```
 
 ### Raw responses, timeouts and the request id
 

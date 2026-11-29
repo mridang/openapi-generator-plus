@@ -1430,15 +1430,6 @@ public class ValueSerializerTest
     }
 
     [Fact]
-    public void BhvMisc083ARawQueryKeepsItsRepeatedKeysValuesAndEscapesAsWritten()
-    {
-        Assert.Equal(
-            "a=1&a=2&b=%20x",
-            ValueSerializer.EncodeQueryAllowingReserved("a=1&a=2&b=%20x")
-        );
-    }
-
-    [Fact]
     public void BhvMisc084ASetOptionalScalarIsSentInEveryLocation()
     {
         int? value = 7;

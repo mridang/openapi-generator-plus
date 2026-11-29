@@ -16,6 +16,13 @@ import Testing
 
 @Suite final class TransportOptionsTests {
 
+  @Test func testBhvMisc135TheBuilderStoresTheClientLevelCancellationToken() throws {
+    let token = CancellationToken()
+    #expect(try TransportOptionsBuilder().build().cancellationToken == nil)
+    #expect(
+      try TransportOptionsBuilder().cancellationToken(token).build().cancellationToken === token)
+  }
+
   @Test func testBhvOptions043VerifySslDefaultsToTrue() throws {
     let opts = try TransportOptionsBuilder().build()
     #expect(opts.verifySsl)
@@ -314,6 +321,20 @@ import Testing
       #expect(
         error?.errorDescription
           == "Invalid maxResponseBytes: must be a positive number of bytes (got \(value))")
+    }
+  }
+
+  /* A content decoder name that is not an HTTP token, or is identity, is refused with the canonical message. */
+  @Test func testBhvTransport802AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused() throws {
+    for name in ["", "x reverse", "x,reverse", "identity", "Identity"] {
+      let error = #expect(throws: ConfigurationError.self) {
+        try TransportOptionsBuilder().contentDecoder(name) { encoded in encoded }.build()
+      }
+      #expect(error == ConfigurationError.invalidContentDecoderName(name))
+      #expect(
+        error?.errorDescription
+          == "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"
+      )
     }
   }
 

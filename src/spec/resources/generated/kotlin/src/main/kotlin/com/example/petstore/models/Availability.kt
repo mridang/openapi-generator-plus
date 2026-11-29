@@ -11,24 +11,35 @@
 package com.example.petstore.models
 
 import com.example.petstore.Base64ByteArraySerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
 /** Stock availability, non-lowercase string enum */
-@Serializable(with = Availability.Serializer::class)
+@Serializable
 enum class Availability(
     val value: String,
 ) {
+    @SerialName("Available")
     AVAILABLE("Available"),
-    SOLD("Sold"),
-    ON_HOLD("on-hold"),
-    OCLOCK("o'clock"),
-    A_B("a\\b"),
-    EQ("\$eq"),
-    X("#{x}"),
 
-    /** Any wire value this SDK does not list; it has no wire value and cannot be written. */
-    UNKNOWN_DEFAULT_OPEN_API(""),
+    @SerialName("Sold")
+    SOLD("Sold"),
+
+    @SerialName("on-hold")
+    ON_HOLD("on-hold"),
+
+    @SerialName("o'clock")
+    OCLOCK("o'clock"),
+
+    @SerialName("a\\b")
+    A_B("a\\b"),
+
+    @SerialName("\$eq")
+    EQ("\$eq"),
+
+    @SerialName("#{x}")
+    X("#{x}"),
     ;
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
@@ -37,26 +48,6 @@ enum class Availability(
     companion object {
         fun fromValue(value: String): Availability =
             entries.firstOrNull { it.value == value }
-                ?: UNKNOWN_DEFAULT_OPEN_API
-    }
-
-    internal object Serializer : kotlinx.serialization.KSerializer<Availability> {
-        override val descriptor =
-            kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
-                "Availability",
-                kotlinx.serialization.descriptors.PrimitiveKind.STRING,
-            )
-
-        override fun serialize(
-            encoder: kotlinx.serialization.encoding.Encoder,
-            value: Availability,
-        ) {
-            if (value == UNKNOWN_DEFAULT_OPEN_API) {
-                throw kotlinx.serialization.SerializationException("The catch-all enum member has no wire value and cannot be written")
-            }
-            encoder.encodeString(value.value)
-        }
-
-        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Availability = fromValue(decoder.decodeString())
+                ?: throw IllegalArgumentException("Unexpected value '$value' for enum Availability")
     }
 }

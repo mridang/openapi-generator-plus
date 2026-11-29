@@ -11,7 +11,7 @@ use super::*;
 
 /// EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.
 /// Typed enum for EdgeCases.phase.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum EdgeCasesPhaseEnum {
     /// Represents the value "In-Stock".
     #[default]
@@ -23,9 +23,6 @@ pub enum EdgeCasesPhaseEnum {
     /// Represents the value "OUT_OF_STOCK".
     #[serde(rename = "OUT_OF_STOCK")]
     OUTOFSTOCK,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for EdgeCasesPhaseEnum {
@@ -35,8 +32,23 @@ impl std::fmt::Display for EdgeCasesPhaseEnum {
             EdgeCasesPhaseEnum::InStock => "In-Stock",
             EdgeCasesPhaseEnum::OnHold => "on-hold",
             EdgeCasesPhaseEnum::OUTOFSTOCK => "OUT_OF_STOCK",
-            EdgeCasesPhaseEnum::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for EdgeCasesPhaseEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "In-Stock" => Ok(EdgeCasesPhaseEnum::InStock),
+            "on-hold" => Ok(EdgeCasesPhaseEnum::OnHold),
+            "OUT_OF_STOCK" => Ok(EdgeCasesPhaseEnum::OUTOFSTOCK),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum EdgeCasesPhaseEnum"
+            ))),
+        }
     }
 }
 

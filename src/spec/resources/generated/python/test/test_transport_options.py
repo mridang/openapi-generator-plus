@@ -547,6 +547,19 @@ class TestTransportOptionsBehaviours:
                 TransportOptions(max_response_bytes=value)
             assert str(direct.value) == message
 
+    def test_bhv_transport_802_a_content_decoder_name_that_is_not_a_token_or_is_identity_is_refused(
+        self,
+    ) -> None:
+        for name in ("", "x reverse", "x,reverse", "identity", "Identity"):
+            with pytest.raises(ValueError) as exc_info:
+                TransportOptions.builder().content_decoder(
+                    name, lambda encoded: encoded
+                )
+            assert type(exc_info.value) is ValueError
+            assert str(exc_info.value) == (
+                f"Invalid content decoder name: must be an HTTP token other than identity (got '{name}')"
+            )
+
     def test_bhv_transport_080_a_proxy_the_client_cannot_apply_fails_construction(
         self,
     ) -> None:
@@ -565,3 +578,13 @@ class TestCredentialHeaderNames:
         assert _is_sensitive_header("Authorization") is True
         assert _is_sensitive_header("Accept") is False
         assert _is_sensitive_header("X-Request-Id") is False
+
+
+def test_bhv_misc_135_the_builder_stores_the_client_level_cancellation_token() -> None:
+    from petstore_client.cancellation_token import CancellationToken
+
+    token = CancellationToken()
+    assert (
+        TransportOptions.builder().cancellation_token(token).build().cancellation_token
+        is token
+    )

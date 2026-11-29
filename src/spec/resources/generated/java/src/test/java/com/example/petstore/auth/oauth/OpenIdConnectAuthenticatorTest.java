@@ -477,6 +477,25 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
+  void bhvAuthScheme008SsoAuthTreatsAnEmptyVariableAsUnsetAndNamesIt() {
+    Map<String, String> environment =
+        Map.of(
+            "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID", "",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET", "secret",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI",
+                "https://app.example.com/callback");
+    IllegalArgumentException ex =
+        assertThrowsExactly(
+            IllegalArgumentException.class,
+            () ->
+                new SsoAuthAuthenticator("https://api.example.com", null, null, null, environment));
+    assertTrue(
+        java.util.Objects.requireNonNull(ex.getMessage())
+            .contains("SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID"),
+        ex.getMessage());
+  }
+
+  @Test
   void
       bhvAuthOidc012SchemeWrapperDiscoversFromTheSpecUrlAndSendsTheOpenIdScopeWhenTheSpecHasNone() {
     AtomicReference<String> capturedUrl = new AtomicReference<>();

@@ -64,6 +64,8 @@ flate2 = "1"
 brotli = "7"
 zstd = "0.13"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "fs", "io-util"] }
+# CancellationToken: the per-call and client-level cancellation (D202).
+tokio-util = { version = "0.7", default-features = false }
 bytes = "1"
 futures-core = "0.3"
 futures-util = "0.3"
@@ -103,4 +105,7 @@ tokio = { version = "1", features = ["test-util"] }
 # containers. Cargo compiles each file under tests/ separately, so without it
 # each of them starts its own Squid and Chasm; see tests/testcontainers_helper.rs.
 testcontainers = { version = "0.24", features = ["blocking", "reusable-containers"] }
+# The HTTPS origin of the redirect tests in tests/raw_server.rs. reqwest already builds
+# rustls with the ring provider, so this adds no crate to the build.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 {{/generateTests}}

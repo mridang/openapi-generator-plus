@@ -99,6 +99,26 @@ module Petstore::Client
     # @return [Integer, nil] the limit in bytes, or +nil+ for no limit (the default)
     attr_reader :max_response_bytes
 
+    # The response decoders registered on top of the built-in codecs, by
+    # lower-case +Content-Encoding+ name, in the order they were registered.
+    #
+    # On a buffered call the default client advertises each name in
+    # +Accept-Encoding+ after its built-in codecs and decodes a body sent with
+    # that encoding through the decoder, which replaces a built-in codec of the
+    # same name. A streamed call advertises only the built-in codecs. A decoder
+    # is any callable that takes the encoded body bytes (a binary +String+) and
+    # returns the decoded bytes.
+    # @return [Hash{String => #call}] a frozen map of encoding names to decoders
+    #   (empty by default)
+    attr_reader :content_decoders
+
+    # The client-level cancellation: cancelling it aborts every call of the
+    # client that is in flight, and refuses the calls that start afterwards,
+    # with {Errors::CancelledError}, never a timeout. It is merged with the
+    # per-call cancellation: either one cancels the call.
+    # @return [CancellationToken, nil] the token, or +nil+ for none (the default)
+    attr_reader :cancellation_token
+
     # A caller-supplied Faraday connection used instead of a self-built one,
     # or +nil+ when the SDK builds its own. The caller owns its lifecycle: the
     # SDK never closes it. Timeouts, retries, the user agent, the redirect
@@ -110,7 +130,7 @@ module Petstore::Client
     def initialize(verify_ssl:, ca_cert_path:, proxy:, timeout:,
                    follow_redirects:, max_redirects:, user_agent:,
                    default_headers:, inject_request_id:, max_retries: 2, connection: nil, idle_timeout: 60_000,
-                   max_response_bytes: nil)
+                   max_response_bytes: nil, content_decoders: {}, cancellation_token: nil)
       self.class.validate_proxy!(proxy)
       self.class.validate_max_redirects!(max_redirects)
       self.class.validate_connection!(connection, verify_ssl, ca_cert_path, proxy)
@@ -127,6 +147,8 @@ module Petstore::Client
       @connection = connection
       @idle_timeout = self.class.validate_idle_timeout!(idle_timeout)
       @max_response_bytes = self.class.validate_max_response_bytes!(max_response_bytes)
+      @content_decoders = self.class.validate_content_decoders!(content_decoders)
+      @cancellation_token = cancellation_token
       freeze
     end
 
@@ -193,6 +215,36 @@ module Petstore::Client
       raise ArgumentError, "Invalid maxResponseBytes: must be a positive number of bytes (got #{val})" unless val.is_a?(Integer) && val.positive?
 
       val
+    end
+
+    # Check a content decoder name and return it in lower case: an HTTP token
+    # (RFC 9110 tchar) other than +identity+.
+    # @api private
+    # @param name [String] the name as supplied
+    # @return [String] the lower-case name
+    # @raise [ArgumentError] if the name is not an HTTP token or is +identity+
+    def self.validate_content_decoder_name!(name)
+      text = name.to_s
+      if !text.match?(/\A[A-Za-z0-9!#$%&'*+\-.^_`|~]+\z/) || text.casecmp?('identity')
+        raise ArgumentError,
+              "Invalid content decoder name: must be an HTTP token other than identity (got '#{text}')"
+      end
+
+      text.downcase
+    end
+
+    # Validate a map of content decoders, so the check holds for direct
+    # construction as well as for the builder.
+    # @api private
+    # @param decoders [Hash{String => #call}] encoding names to decoders
+    # @return [Hash{String => #call}] a frozen copy keyed by lower-case name
+    # @raise [ArgumentError] if a name is invalid
+    def self.validate_content_decoders!(decoders)
+      validated = {} # : Hash[String, _ContentDecoder]
+      decoders.each do |name, decoder|
+        validated[validate_content_decoder_name!(name)] = decoder
+      end
+      validated.freeze
     end
 
     # Reject a negative redirect limit; +nil+ keeps the client default.
@@ -296,7 +348,8 @@ module Petstore::Client
         "follow_redirects=#{@follow_redirects.inspect} max_redirects=#{@max_redirects.inspect} " \
         "user_agent=#{@user_agent.inspect} default_headers=#{self.class.redact_headers(@default_headers).inspect} " \
         "inject_request_id=#{@inject_request_id.inspect} max_retries=#{@max_retries.inspect} " \
-        "idle_timeout=#{@idle_timeout.inspect} max_response_bytes=#{@max_response_bytes.inspect}>"
+        "idle_timeout=#{@idle_timeout.inspect} max_response_bytes=#{@max_response_bytes.inspect} " \
+        "content_decoders=#{@content_decoders.keys.inspect}>"
     end
     alias to_s inspect
 
@@ -310,6 +363,7 @@ module Petstore::Client
     # - +max_retries+ -- +2+
     # - +idle_timeout+ -- +60_000+ (60 seconds)
     # - +max_response_bytes+ -- +nil+ (no limit)
+    # - +content_decoders+ -- none
     # - +user_agent+ -- a package-specific default string
     # - All other fields -- +nil+ or empty
     class Builder
@@ -326,7 +380,9 @@ module Petstore::Client
         @max_retries = 2
         @idle_timeout = 60_000
         @max_response_bytes = nil
+        @content_decoders = {} # : Hash[String, _ContentDecoder]
         @connection = nil
+        @cancellation_token = nil
       end
 
       # Use a caller-supplied Faraday connection as the transport. The SDK keeps
@@ -457,6 +513,26 @@ module Petstore::Client
         self
       end
 
+      # Register a decoder for responses sent with +Content-Encoding: name+
+      # (see {TransportOptions#content_decoders}). The name is matched without
+      # regard to case; registering a name again replaces its decoder.
+      # @param name [String] the encoding name, an HTTP token other than +identity+
+      # @param decoder [#call] takes the encoded body bytes and returns the decoded bytes
+      # @return [self]
+      # @raise [ArgumentError] if +name+ is not an HTTP token or is +identity+
+      def content_decoder(name, decoder)
+        @content_decoders[TransportOptions.validate_content_decoder_name!(name)] = decoder
+        self
+      end
+
+      # Set the client-level cancellation (see {TransportOptions#cancellation_token}).
+      # @param val [CancellationToken, nil] the token, or +nil+ for none (default)
+      # @return [self]
+      def cancellation_token(val)
+        @cancellation_token = val
+        self
+      end
+
       # Build and return an immutable {TransportOptions} instance.
       # @return [TransportOptions]
       def build
@@ -473,7 +549,9 @@ module Petstore::Client
           max_retries: @max_retries,
           connection: @connection,
           idle_timeout: @idle_timeout,
-          max_response_bytes: @max_response_bytes
+          max_response_bytes: @max_response_bytes,
+          content_decoders: @content_decoders.dup,
+          cancellation_token: @cancellation_token
         )
       end
     end

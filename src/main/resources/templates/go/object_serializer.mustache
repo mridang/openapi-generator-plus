@@ -58,7 +58,7 @@ func serialize(object any) ([]byte, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
-	if err := enc.Encode(withProtoDurations(object)); err != nil {
+	if err := enc.Encode(withWireScalars(object)); err != nil {
 		return nil, newSerializationError(
 			fmt.Sprintf("failed to serialize object to JSON: %v", err),
 			err,
@@ -70,14 +70,17 @@ func serialize(object any) ([]byte, error) {
 // durationType is the reflect type of a time.Duration.
 var durationType = reflect.TypeOf(time.Duration(0))
 
-// withProtoDurations returns value with every time.Duration it holds outside a
-// model (on its own, behind a pointer, or inside a slice, array, map or any)
-// replaced by its protobuf-JSON string, because encoding/json writes a
-// time.Duration as nanoseconds. A model, or any other value with its own JSON
-// or text form, is kept as it is: a model rewrites its own duration fields. A
-// value that holds no duration is returned unchanged, without a copy.
-func withProtoDurations(value any) any {
-	converted, changed := convertDurations(reflect.ValueOf(value))
+// withWireScalars returns value with every time.Duration and decimal.Decimal it
+// holds outside a model (on its own, behind a pointer, or inside a slice,
+// array, map or any) replaced by its wire form: a duration by its
+// protobuf-JSON string, because encoding/json writes a time.Duration as
+// nanoseconds, and a decimal by a bare JSON number with every digit it holds,
+// because shopspring writes a decimal as a quoted string without its trailing
+// zeros. A model, or any other value with its own JSON or text form, is kept as
+// it is: a model rewrites its own duration and decimal fields. A value that
+// holds neither is returned unchanged, without a copy.
+func withWireScalars(value any) any {
+	converted, changed := convertWireScalars(reflect.ValueOf(value))
 	if !changed {
 		return value
 	}
@@ -89,12 +92,21 @@ var (
 	textMarshalerType = reflect.TypeOf((*interface{ MarshalText() ([]byte, error) })(nil)).Elem()
 )
 
-func convertDurations(rv reflect.Value) (any, bool) {
+// decimalValueType is the reflect type of a decimal.Decimal.
+var decimalValueType = reflect.TypeOf(decimal.Decimal{})
+
+func convertWireScalars(rv reflect.Value) (any, bool) {
 	if !rv.IsValid() {
 		return nil, false
 	}
 	if rv.Type() == durationType {
 		return protoduration.Format(time.Duration(rv.Int())), true
+	}
+	if rv.Type() == decimalValueType {
+		return json.Number(exactdecimal.Text(rv.Interface().(decimal.Decimal))), true
+	}
+	if rv.Kind() == reflect.Pointer && rv.Type().Elem() == decimalValueType && !rv.IsNil() {
+		return json.Number(exactdecimal.Text(rv.Elem().Interface().(decimal.Decimal))), true
 	}
 	if rv.Type().Implements(jsonMarshalerType) || rv.Type().Implements(textMarshalerType) {
 		return nil, false
@@ -104,7 +116,7 @@ func convertDurations(rv reflect.Value) (any, bool) {
 		if rv.IsNil() {
 			return nil, false
 		}
-		return convertDurations(rv.Elem())
+		return convertWireScalars(rv.Elem())
 	case reflect.Slice, reflect.Array:
 		if rv.Kind() == reflect.Slice && (rv.IsNil() || rv.Type().Elem().Kind() == reflect.Uint8) {
 			return nil, false
@@ -112,7 +124,7 @@ func convertDurations(rv reflect.Value) (any, bool) {
 		items := make([]any, rv.Len())
 		changed := false
 		for i := range items {
-			item, itemChanged := convertDurations(rv.Index(i))
+			item, itemChanged := convertWireScalars(rv.Index(i))
 			if itemChanged {
 				changed = true
 			} else {
@@ -129,7 +141,7 @@ func convertDurations(rv reflect.Value) (any, bool) {
 		changed := false
 		iter := rv.MapRange()
 		for iter.Next() {
-			item, itemChanged := convertDurations(iter.Value())
+			item, itemChanged := convertWireScalars(iter.Value())
 			if itemChanged {
 				changed = true
 			} else {

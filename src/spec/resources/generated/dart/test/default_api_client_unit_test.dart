@@ -102,6 +102,71 @@ class _DefaultHeaderClient extends http.BaseClient {
   }
 }
 
+/* Hands every request to a real client and records it with the zone value
+ * #callerMarker of the caller, so a test can see what reaches the transport. */
+class _AbortRecordingClient extends http.BaseClient {
+  _AbortRecordingClient(this._inner);
+
+  final http.Client _inner;
+  final List<http.BaseRequest> requests = [];
+  final List<Object?> markers = [];
+  final Completer<void> _sent = Completer<void>();
+
+  /// Completes when the first request reached this client.
+  Future<void> get sent => _sent.future;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    requests.add(request);
+    markers.add(Zone.current[#callerMarker]);
+    if (!_sent.isCompleted) {
+      _sent.complete();
+    }
+    return _inner.send(request);
+  }
+
+  @override
+  void close() => _inner.close();
+}
+
+/* An HTTP client whose requests stay pending until the test cancels them all,
+ * the way a client that aborts its own pending requests does. */
+class _PendingClient extends http.BaseClient {
+  final List<Completer<http.StreamedResponse>> _pending = [];
+  final Completer<void> _sent = Completer<void>();
+
+  /// Completes when the first request is pending.
+  Future<void> get sent => _sent.future;
+
+  /// Fails every pending request with the client's cancellation.
+  void cancelPending() {
+    for (final pending in _pending) {
+      pending.completeError(http.RequestAbortedException());
+    }
+    _pending.clear();
+  }
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    final pending = Completer<http.StreamedResponse>();
+    _pending.add(pending);
+    if (!_sent.isCompleted) {
+      _sent.complete();
+    }
+    return pending.future;
+  }
+}
+
+/* A server that accepts every request and never answers it. */
+Future<RawServer> _silentServer() =>
+    RawServer.serve((self, socket, hit, head) => self.awaitRelease());
+
+/// The cancellation the SDK raises: its own `CancelledException` with the
+/// message `The call was cancelled`, never a network or timeout error.
+final Matcher _cancelled = isA<CancelledException>()
+    .having((e) => e.message, 'message', 'The call was cancelled')
+    .having((e) => e.toString(), 'toString', 'The call was cancelled');
+
 void main() {
   group('DefaultApiClientUnit', () {
     test(
@@ -6309,6 +6374,219 @@ void main() {
     );
 
     test(
+      'bhv transport 060 cancelling an in-flight call aborts the request without reporting a timeout',
+      () async {
+        final server = await _silentServer();
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .timeout(60000)
+              .maxRetries(0)
+              .build(),
+        );
+        final cancellation = CancellationToken();
+        try {
+          final outcome = client
+              .sendRequest(
+                'GET',
+                server.url('/slow'),
+                {},
+                null,
+                cancellationToken: cancellation,
+              )
+              .then<Object?>((_) => null, onError: (Object e) => e);
+          while (server.hits == 0) {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
+          cancellation.cancel();
+          final error = await outcome;
+          expect(error, _cancelled);
+          expect(error, isNot(isA<NetworkTimeoutException>()));
+          expect(error, isNot(isA<NetworkException>()));
+        } finally {
+          client.close();
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv transport 068 a call whose token is already cancelled raises the cancellation and sends no request',
+      () async {
+        var hits = 0;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          hits++;
+          request.response
+            ..statusCode = 200
+            ..close();
+        });
+        final client = DefaultApiClient();
+        try {
+          final error = await client
+              .sendRequest(
+                'GET',
+                'http://127.0.0.1:${server.port}/never',
+                {},
+                null,
+                cancellationToken: CancellationToken()..cancel(),
+              )
+              .then<Object?>((_) => null, onError: (Object e) => e);
+          expect(error, _cancelled);
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          expect(hits, equals(0));
+        } finally {
+          client.close();
+          await server.close(force: true);
+        }
+      },
+    );
+
+    test(
+      'bhv transport 069 the cancellation token and the caller zone values reach the transport request and cancelling the call cancels it',
+      () async {
+        final server = await _silentServer();
+        final transport = _AbortRecordingClient(http.Client());
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(transport)
+              .timeout(60000)
+              .maxRetries(0)
+              .build(),
+        );
+        final cancellation = CancellationToken();
+        try {
+          final outcome = runZoned(
+            () => client.sendRequest(
+              'GET',
+              server.url('/slow'),
+              {},
+              null,
+              cancellationToken: cancellation,
+            ),
+            zoneValues: {#callerMarker: 'caller-069'},
+          ).then<Object?>((_) => null, onError: (Object e) => e);
+          await transport.sent;
+          final request = transport.requests.single;
+          expect(transport.markers.single, equals('caller-069'));
+          expect(request, isA<http.Abortable>());
+          final trigger = (request as http.Abortable).abortTrigger;
+          expect(trigger, isNotNull);
+          var fired = false;
+          unawaited(trigger!.then((_) => fired = true));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          expect(
+            fired,
+            isFalse,
+            reason: 'the request is not aborted before the call is cancelled',
+          );
+          cancellation.cancel();
+          expect(await outcome, _cancelled);
+          expect(fired, isTrue);
+          await server.clientGone.timeout(
+            const Duration(seconds: 10),
+            onTimeout: () => fail('cancelling did not drop the connection'),
+          );
+        } finally {
+          client.close();
+          transport.close();
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv transport 084 cancelling a call through its own token stops that request at once',
+      () async {
+        final server = await _silentServer();
+        final client = DefaultApiClient();
+        final cancellation = CancellationToken();
+        try {
+          final outcome = client
+              .sendRequest(
+                'GET',
+                server.url('/slow'),
+                {},
+                null,
+                cancellationToken: cancellation,
+              )
+              .then<Object?>((_) => null, onError: (Object e) => e);
+          while (server.hits == 0) {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
+          final stopwatch = Stopwatch()..start();
+          cancellation.cancel();
+          final error = await outcome;
+          expect(error, _cancelled);
+          expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
+          await server.clientGone.timeout(
+            const Duration(seconds: 10),
+            onTimeout: () => fail('cancelling did not drop the connection'),
+          );
+        } finally {
+          client.close();
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv transport 085 a timeout still raises the network timeout error when a token is supplied but never cancelled',
+      () async {
+        final server = await _silentServer();
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .timeout(200)
+              .maxRetries(0)
+              .build(),
+        );
+        try {
+          final error = await client
+              .sendRequest(
+                'GET',
+                server.url('/slow'),
+                {},
+                null,
+                cancellationToken: CancellationToken(),
+              )
+              .then<Object?>((_) => null, onError: (Object e) => e);
+          expect(error, isA<NetworkTimeoutException>());
+        } finally {
+          client.close();
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv misc 262 cancelling pending requests on the underlying HTTP client surfaces the cancellation to the caller without wrapping it',
+      () async {
+        final transport = _PendingClient();
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(transport)
+              .maxRetries(0)
+              .build(),
+        );
+        try {
+          final outcome = client
+              .sendRequest('GET', 'http://127.0.0.1:9/slow', {}, null)
+              .then<Object?>((_) => null, onError: (Object e) => e);
+          await transport.sent;
+          transport.cancelPending();
+          final error = await outcome;
+          expect(error, _cancelled);
+          expect(error, isNot(isA<NetworkException>()));
+          expect(
+            (error! as CancelledException).cause,
+            isA<http.RequestAbortedException>(),
+          );
+        } finally {
+          client.close();
+        }
+      },
+    );
+
+    test(
       'bhv transport 088 a validly gzip-encoded response body is decoded before it is returned',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -6725,6 +7003,48 @@ void main() {
             onTimeout: () => fail('cancelling did not drop the connection'),
           );
         } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'bhv streaming 800 cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout',
+      () async {
+        final server = await RawServer.serve((self, socket, hit, head) async {
+          await rawHead(socket, 200, ['Transfer-Encoding: chunked']);
+          await rawChunk(socket, 'ab');
+          await self.awaitRelease();
+        });
+        final cancellation = CancellationToken();
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .maxRetries(0)
+              .idleTimeout(60000)
+              .cancellationToken(cancellation)
+              .build(),
+        );
+        try {
+          final stream = wrap(
+            await open(server, '/items/blob', client: client),
+          );
+          final reader = StreamIterator(stream);
+          expect(utf8.decode(await take(reader, 2)), equals('ab'));
+          final clock = Stopwatch()..start();
+          cancellation.cancel();
+          final error = await reader.moveNext().then<Object?>(
+            (_) => null,
+            onError: (Object e) => e,
+          );
+          expect(error, _cancelled);
+          expect(error, isNot(isA<NetworkTimeoutException>()));
+          expect(clock.elapsed, lessThan(const Duration(seconds: 1)));
+          await server.clientGone.timeout(
+            const Duration(seconds: 10),
+            onTimeout: () => fail('cancelling did not drop the connection'),
+          );
+        } finally {
+          client.close();
           await server.close();
         }
       },
@@ -7405,6 +7725,218 @@ void main() {
             await origin.close();
             await target.close();
           }
+        }
+      },
+    );
+
+    test(
+      'bhv misc 173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused',
+      () async {
+        final tlsContext = SecurityContext()
+          ..useCertificateChain('test/fixtures/certs/server.pem')
+          ..usePrivateKey('test/fixtures/certs/server-key.pem');
+        var hits = 0;
+        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        target.listen((request) async {
+          hits++;
+          await request.drain<void>();
+          request.response
+            ..statusCode = 200
+            ..close();
+        });
+        final source = await HttpServer.bindSecure(
+          InternetAddress.loopbackIPv4,
+          0,
+          tlsContext,
+        );
+        source.listen((request) async {
+          hits++;
+          await request.drain<void>();
+          request.response
+            ..statusCode = 307
+            ..headers.set('Location', 'http://127.0.0.1:${target.port}/plain')
+            ..close();
+        });
+        try {
+          final client = DefaultApiClient(
+            transportOptions: TransportOptionsBuilder()
+                .verifySsl(false)
+                .maxRetries(0)
+                .build(),
+          );
+
+          final response = await client.sendRequest(
+            'POST',
+            'https://127.0.0.1:${source.port}/start',
+            const {},
+            '',
+          );
+          expect(response.statusCode, equals(200));
+          expect(hits, equals(2));
+
+          hits = 0;
+          await expectLater(
+            client.sendRequest(
+              'POST',
+              'https://127.0.0.1:${source.port}/start',
+              const {},
+              'payload',
+            ),
+            throwsA(
+              isA<ApiException>().having(
+                (e) => e.message,
+                'message',
+                startsWith(
+                  'Refusing to replay request body across HTTPS->HTTP redirect',
+                ),
+              ),
+            ),
+          );
+          expect(hits, equals(1));
+        } finally {
+          await source.close();
+          await target.close();
+        }
+      },
+    );
+  });
+
+  group('DefaultApiClient content decoders', () {
+    late HttpServer server;
+    late String baseUrl;
+    List<int> reverse(List<int> encoded) => encoded.reversed.toList();
+
+    setUpAll(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      baseUrl = 'http://127.0.0.1:${server.port}';
+      server.listen((request) {
+        final path = request.uri.path;
+        final response = request.response..statusCode = 200;
+        if (path == '/content-encoding-repeat-zstd') {
+          response.headers.set('Content-Encoding', 'zstd');
+          response.headers.set('Content-Type', 'text/plain');
+          response
+            ..add(utf8.encode('a'))
+            ..close();
+          return;
+        }
+        /* A made-up encoding the SDK has no codec for (or br and zstd, which
+         * dart:io cannot decode): the body bytes reversed. */
+        final encoding = path == '/content-encoding-reverse'
+            ? 'x-reverse'
+            : path.substring('/content-encoding-reverse-'.length);
+        response.headers.set(
+          'X-Seen-Accept-Encoding',
+          request.headers.value('Accept-Encoding') ?? '',
+        );
+        response.headers.set('Content-Encoding', encoding);
+        response.headers.set('Content-Type', 'application/json');
+        response
+          ..add(utf8.encode('{"ok":true}').reversed.toList())
+          ..close();
+      });
+    });
+
+    tearDownAll(() async {
+      await server.close(force: true);
+    });
+
+    test(
+      'bhv transport 801 a registered decoder is advertised and decodes its encoding',
+      () async {
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .contentDecoder('X-Reverse', reverse)
+              .build(),
+        );
+        try {
+          final response = await client.sendRequest(
+            'GET',
+            '$baseUrl/content-encoding-reverse',
+            {},
+            null,
+          );
+          expect(response.statusCode, equals(200));
+          expect(response.body, equals('{"ok":true}'));
+          expect(
+            response.headers['x-seen-accept-encoding'],
+            endsWith(', x-reverse'),
+          );
+          expect(response.headers.containsKey('content-encoding'), isFalse);
+        } finally {
+          client.close();
+        }
+      },
+    );
+
+    test(
+      'bhv transport 004 a br response is decoded through a registered br decoder',
+      () async {
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .contentDecoder('br', reverse)
+              .build(),
+        );
+        try {
+          final response = await client.sendRequest(
+            'GET',
+            '$baseUrl/content-encoding-reverse-br',
+            {},
+            null,
+          );
+          expect(response.statusCode, equals(200));
+          expect(response.body, equals('{"ok":true}'));
+        } finally {
+          client.close();
+        }
+      },
+    );
+
+    test(
+      'bhv transport 006 a zstd response is decoded through a registered zstd decoder',
+      () async {
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .contentDecoder('zstd', reverse)
+              .build(),
+        );
+        try {
+          final response = await client.sendRequest(
+            'GET',
+            '$baseUrl/content-encoding-reverse-zstd',
+            {},
+            null,
+          );
+          expect(response.statusCode, equals(200));
+          expect(response.body, equals('{"ok":true}'));
+        } finally {
+          client.close();
+        }
+      },
+    );
+
+    test(
+      'bhv transport 075 a registered zstd decoder is not cut off at any expansion ratio',
+      () async {
+        List<int> repeat(List<int> encoded) => [
+          for (var i = 0; i < 200000; i++) ...encoded,
+        ];
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .contentDecoder('zstd', repeat)
+              .build(),
+        );
+        try {
+          final response = await client.sendRequest(
+            'GET',
+            '$baseUrl/content-encoding-repeat-zstd',
+            {},
+            null,
+          );
+          expect(response.statusCode, equals(200));
+          expect(response.body, equals('a' * 200000));
+        } finally {
+          client.close();
         }
       },
     );

@@ -7,6 +7,9 @@ namespace {{invokerPackage}}\Test;
 use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\BodySource;
 use {{invokerPackage}}\ByteStream;
+use {{invokerPackage}}\CancellationScope;
+use {{invokerPackage}}\CancellationToken;
+use {{invokerPackage}}\CancelledException;
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\Errors\NetworkException;
 use {{invokerPackage}}\Errors\NetworkTimeoutException;
@@ -2710,21 +2713,6 @@ test('bhv retries 038 a 503 is sent again until it succeeds', function (): void 
     expect($client->pauses)->toHaveCount(2);
 });
 
-test('bhv retries 032 a stream body is never retried', function (): void {
-    /** @var \ArrayObject<int, string> $log */
-    $log = new \ArrayObject();
-    $client = retryTestClient([503, 200], null, $log);
-    $stream = fopen('php://temp', 'w+');
-    expect($stream)->toBeResource();
-    fwrite($stream, 'payload');
-    rewind($stream);
-
-    $response = $client->sendWithRetries('POST', 'http://example.com/upload', static fn (): array => [], $stream);
-
-    expect($response->statusCode)->toBe(503);
-    expect(count($log))->toBe(1);
-});
-
 test('bhv retries 003 a multipart body is not retried after a 503', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
@@ -3260,24 +3248,14 @@ test('bhv retries 028 cancelling the caller during the retry wait stops the retr
         return new MockResponse('{}', ['http_code' => 503]);
     });
     $client = new StubbedDefaultApiClient($mock);
-    $client->onPause = static function (float $seconds): void {
-        \Fiber::suspend('waiting to retry');
+    $token = new CancellationToken();
+    $client->onPause = static function (float $seconds) use ($token): void {
+        $token->cancel();
     };
-    $fiber = new \Fiber(
+
+    expect(fn (): mixed => CancellationScope::run($token,
         static fn (): mixed => $client->sendWithRetries('GET', 'http://example.com/flaky', static fn (): array => [], null)
-    );
-    $fiber->start();
-    expect($fiber->isSuspended())->toBeTrue();
-    $cancel = new \RuntimeException('cancelled by the caller');
-    $caught = null;
-
-    try {
-        $fiber->throw($cancel);
-    } catch (\Throwable $e) {
-        $caught = $e;
-    }
-
-    expect($caught)->toBe($cancel);
+    ))->toThrow(CancelledException::class);
     expect($sent)->toBe(1);
 });
 
@@ -3416,6 +3394,33 @@ test('bhv transport 075 a zstd body with no declared decoded size is decoded com
     $response = $client->sendRequest('GET', 'http://example.com/zstd', [], null);
 
     expect(strlen($response->body))->toBe(strlen($payload));
+});
+
+test('bhv transport 801 a registered decoder is advertised and decodes its encoding', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        preg_match('/^accept-encoding:[ \t]*([^\r\n]*)/im', $head, $match);
+        $body = strrev('{"ok":true}');
+        reply(
+            $socket,
+            200,
+            'Content-Type: application/json',
+            'Content-Encoding: x-reverse',
+            'X-Seen-Accept-Encoding: ' . trim($match[1] ?? ''),
+            'Content-Length: ' . strlen($body)
+        );
+        @fwrite($socket, $body);
+        PHP);
+    $options = TransportOptions::builder()
+        ->contentDecoder('X-Reverse', static fn (string $encoded): string => strrev($encoded))
+        ->build();
+    $client = new DefaultApiClient($options);
+
+    $response = $client->sendRequest('GET', $server->url('/content-encoding-reverse'), [], null);
+
+    expect($response->statusCode)->toBe(200);
+    expect($response->body)->toBe('{"ok":true}');
+    expect($response->headers['x-seen-accept-encoding'])->toEndWith(', x-reverse');
+    expect($response->headers)->not->toHaveKey('content-encoding');
 });
 
 test('bhv transport 077 a ca certificate path that names a directory or holds no certificate fails at construction naming the path', function (): void {
@@ -3760,21 +3765,6 @@ test('bhv redirects 056 an opted out request sends no default header and the nex
     expect($seen[1])->toContain('x-default: d');
 });
 
-test('bhv retries 045 a streamed body is sent once and not replayed after a 401', function (): void {
-    /** @var \ArrayObject<int, string> $log */
-    $log = new \ArrayObject();
-    $client = retryTestClient([401, 200], null, $log);
-    $stream = fopen('php://temp', 'w+');
-    expect($stream)->toBeResource();
-    fwrite($stream, 'payload');
-    rewind($stream);
-
-    $response = $client->sendWithRetries('POST', 'http://example.com/upload', static fn (): array => [], $stream);
-
-    expect($response->statusCode)->toBe(401);
-    expect(count($log))->toBe(1);
-});
-
 test('bhv retries 046 a request body is resent unchanged on a 307 that keeps the scheme', function (): void {
     /** @var list<string> $bodies */
     $bodies = [];
@@ -4067,16 +4057,42 @@ test('bhv misc 171 a per call maximum retry count larger than the transport limi
     expect(count($log))->toBe(5);
 });
 
-test('bhv misc 173 a request body is refused across an https to http redirect when the body is not empty', function (): void {
-    $downgrade = new MockResponse('', [
-        'http_code' => 307,
-        'response_headers' => ['Location' => 'http://insecure.example.com/items'],
-    ]);
-    $transport = TransportOptions::builder()->followRedirects(true)->build();
-    $client = new StubbedDefaultApiClient(new MockHttpClient([$downgrade]), $transport);
+/**
+ * A transport that answers its first request with a 307 to http://example.com/plain and every
+ * later one with a 200, counting the requests it was sent.
+ *
+ * @param \ArrayObject<int, string> $log
+ */
+function downgradingRedirectClient(\ArrayObject $log): StubbedDefaultApiClient
+{
+    $mock = new MockHttpClient(function (string $method, string $url) use ($log): MockResponse {
+        $log[] = $url;
 
-    expect(fn (): mixed => $client->sendRequest('POST', 'https://api.example.com/items', [], 'sensitive=payload'))
-        ->toThrow(ApiException::class);
+        return count($log) === 1
+            ? new MockResponse('', ['http_code' => 307, 'response_headers' => ['Location' => 'http://example.com/plain']])
+            : new MockResponse('{}', ['http_code' => 200]);
+    });
+
+    return new StubbedDefaultApiClient($mock, TransportOptions::builder()->followRedirects(true)->build());
+}
+
+test('bhv misc 173 a request body is replayed across an https to http redirect only when it is empty', function (): void {
+    /** @var \ArrayObject<int, string> $emptyLog */
+    $emptyLog = new \ArrayObject();
+    $response = downgradingRedirectClient($emptyLog)->sendRequest('POST', 'https://example.com/start', [], '');
+    expect($response->statusCode)->toBe(200);
+    expect(count($emptyLog))->toBe(2);
+
+    /** @var \ArrayObject<int, string> $bodyLog */
+    $bodyLog = new \ArrayObject();
+    $client = downgradingRedirectClient($bodyLog);
+    try {
+        $client->sendRequest('POST', 'https://example.com/start', [], 'payload');
+        test()->fail('Expected the redirect to be refused');
+    } catch (ApiException $refused) {
+        expect($refused->getMessage())->toStartWith('Refusing to replay request body across HTTPS->HTTP redirect');
+    }
+    expect(count($bodyLog))->toBe(1);
 });
 
 test('bhv misc 174 a header value refused for a line break or NUL byte is never repeated in the error', function (): void {

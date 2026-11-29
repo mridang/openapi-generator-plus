@@ -189,7 +189,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/account",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -234,7 +235,6 @@ public class StoreApi : BaseApi, IStoreApi
     )
     {
         string path = "/store/order/{orderId}";
-
         path = path.Replace(
             "{" + nameof(orderId) + "}",
             (string)
@@ -269,7 +269,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/order/{orderId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -309,7 +310,8 @@ public class StoreApi : BaseApi, IStoreApi
                 streamOptions: streamOptions,
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -390,7 +392,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/audit",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -454,7 +457,6 @@ public class StoreApi : BaseApi, IStoreApi
     )
     {
         string path = "/store/by-swatch/{pathSwatch}";
-
         path = path.Replace(
             "{" + nameof(pathSwatch) + "}",
             (string)
@@ -517,7 +519,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/by-swatch/{pathSwatch}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -593,7 +596,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/defaults",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -672,7 +676,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/department",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -751,7 +756,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/grouped-categories",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -830,7 +836,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/inventory",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -909,7 +916,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/matrix",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -992,9 +1000,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.GetMemo",
@@ -1002,6 +1008,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)
@@ -1047,7 +1054,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/memos/{memoId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1126,7 +1134,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/native-values/amount",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1263,7 +1272,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/native-values",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1331,7 +1341,6 @@ public class StoreApi : BaseApi, IStoreApi
     )
     {
         string path = "/store/order/{orderId}";
-
         path = path.Replace(
             "{" + nameof(orderId) + "}",
             (string)
@@ -1366,7 +1375,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/order/{orderId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1430,7 +1440,6 @@ public class StoreApi : BaseApi, IStoreApi
     )
     {
         string path = "/store/order/by-tracking/{trackingId}";
-
         path = path.Replace(
             "{" + nameof(trackingId) + "}",
             (string)
@@ -1465,7 +1474,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/order/by-tracking/{trackingId}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1556,7 +1566,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/stock-item",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1632,7 +1643,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/swatch",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1711,7 +1723,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/swatch-groups",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1792,7 +1805,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/timestamp-groups",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1868,7 +1882,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/tree",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -1911,9 +1926,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}/revisions";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.HeadMemo",
@@ -1921,6 +1934,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)
@@ -1955,7 +1969,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/memos/{memoId}/revisions",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2034,7 +2049,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/native-values/amounts",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2077,9 +2093,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}/revisions";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.OptionsMemo",
@@ -2087,6 +2101,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)
@@ -2121,7 +2136,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/memos/{memoId}/revisions",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2218,9 +2234,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}/revisions";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.PatchMemo",
@@ -2228,6 +2242,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)
@@ -2262,7 +2277,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/memos/{memoId}/revisions",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2348,7 +2364,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/order",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2462,7 +2479,8 @@ public class StoreApi : BaseApi, IStoreApi
                 },
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2582,7 +2600,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/search",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2643,7 +2662,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/allowance",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2686,9 +2706,7 @@ public class StoreApi : BaseApi, IStoreApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/store/memos/{memoId}/revisions";
-
-        if (memoId.Length == 0)
+        if (string.IsNullOrEmpty(memoId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memoId' when calling StoreApi.TraceMemo",
@@ -2696,6 +2714,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
 
+        string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
             "{" + nameof(memoId) + "}",
             (string)
@@ -2730,7 +2749,8 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/memos/{memoId}/revisions",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2772,7 +2792,8 @@ public class StoreApi : BaseApi, IStoreApi
                 streamOptions: streamOptions,
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }
@@ -2828,7 +2849,8 @@ public class StoreApi : BaseApi, IStoreApi
                 streamOptions: streamOptions,
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
-                maxRetries: options?.MaxRetries
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
     }

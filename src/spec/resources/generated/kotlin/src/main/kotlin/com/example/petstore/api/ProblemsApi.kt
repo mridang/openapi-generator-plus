@@ -47,7 +47,7 @@ class ProblemsApi :
     /**
      * Read a fallback, declaring a default response
      * @param fallbackId  (required)
-     * @param options the per-call timeout, headers and maxRetries
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
 
      * @return ModelResult
      * @throws ApiException if fails to make API call
@@ -74,6 +74,7 @@ class ProblemsApi :
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
         requireNotNull(fallbackId) {
             "Missing the required parameter 'fallbackId' when calling ProblemsApi.getFallback"
         }
@@ -102,6 +103,7 @@ class ProblemsApi :
             callTimeout = callTimeout,
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
             operationId = "getFallback",
             urlTemplate = "/fallbacks/{fallbackId}",
             errorSchemas =
@@ -118,7 +120,7 @@ class ProblemsApi :
     /**
      * Read a member, declaring a 404 with a different schema
      * @param memberId  (required)
-     * @param options the per-call timeout, headers and maxRetries
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
 
      * @return ModelResult
      * @throws ApiException if fails to make API call
@@ -145,6 +147,7 @@ class ProblemsApi :
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
         requireNotNull(memberId) {
             "Missing the required parameter 'memberId' when calling ProblemsApi.getMember"
         }
@@ -173,6 +176,7 @@ class ProblemsApi :
             callTimeout = callTimeout,
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
             operationId = "getMember",
             urlTemplate = "/members/{memberId}",
             errorSchemas =
@@ -189,7 +193,7 @@ class ProblemsApi :
     /**
      * Read a project, declaring a 404 with its own schema
      * @param projectId  (required)
-     * @param options the per-call timeout, headers and maxRetries
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
 
      * @return ModelResult
      * @throws ApiException if fails to make API call
@@ -216,6 +220,7 @@ class ProblemsApi :
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
         requireNotNull(projectId) {
             "Missing the required parameter 'projectId' when calling ProblemsApi.getProject"
         }
@@ -244,6 +249,7 @@ class ProblemsApi :
             callTimeout = callTimeout,
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
             operationId = "getProject",
             urlTemplate = "/projects/{projectId}",
             errorSchemas =
@@ -260,7 +266,7 @@ class ProblemsApi :
     /**
      * Read a range, declaring one schema for every 4XX status
      * @param rangeId  (required)
-     * @param options the per-call timeout, headers and maxRetries
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
 
      * @return ModelResult
      * @throws ApiException if fails to make API call
@@ -287,6 +293,7 @@ class ProblemsApi :
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
         requireNotNull(rangeId) {
             "Missing the required parameter 'rangeId' when calling ProblemsApi.getRange"
         }
@@ -315,6 +322,7 @@ class ProblemsApi :
             callTimeout = callTimeout,
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
             operationId = "getRange",
             urlTemplate = "/ranges/{rangeId}",
             errorSchemas =
@@ -331,7 +339,7 @@ class ProblemsApi :
     /**
      * Read an upstream, declaring one schema for every 5XX status
      * @param upstreamId  (required)
-     * @param options the per-call timeout, headers and maxRetries
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
 
      * @return ModelResult
      * @throws ApiException if fails to make API call
@@ -358,6 +366,7 @@ class ProblemsApi :
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
         requireNotNull(upstreamId) {
             "Missing the required parameter 'upstreamId' when calling ProblemsApi.getUpstream"
         }
@@ -386,6 +395,7 @@ class ProblemsApi :
             callTimeout = callTimeout,
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
             operationId = "getUpstream",
             urlTemplate = "/upstreams/{upstreamId}",
             errorSchemas =
@@ -402,7 +412,7 @@ class ProblemsApi :
     /**
      * Take a lock, declaring one schema under two statuses
      * @param lockId  (required)
-     * @param options the per-call timeout, headers and maxRetries
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
 
      * @return ModelResult
      * @throws ApiException if fails to make API call
@@ -430,6 +440,7 @@ class ProblemsApi :
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
         requireNotNull(lockId) {
             "Missing the required parameter 'lockId' when calling ProblemsApi.takeLock"
         }
@@ -458,6 +469,7 @@ class ProblemsApi :
             callTimeout = callTimeout,
             callHeaders = callHeaders,
             callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
             operationId = "takeLock",
             urlTemplate = "/locks/{lockId}",
             errorSchemas =

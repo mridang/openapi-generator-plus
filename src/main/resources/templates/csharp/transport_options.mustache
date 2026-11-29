@@ -154,6 +154,19 @@ public sealed class TransportOptions
     public long? MaxResponseBytes { get; }
 
     /// <summary>
+    /// The response decoders registered on top of the built-in codecs, by
+    /// lower-case <c>Content-Encoding</c> name, in the order they were registered.
+    /// Each decoder takes the encoded body bytes and returns the decoded bytes.
+    ///
+    /// On a buffered call the default client advertises each name in
+    /// <c>Accept-Encoding</c> after its built-in codecs and decodes a body sent
+    /// with that encoding through the decoder, which replaces a built-in codec
+    /// of the same name. A streamed call advertises only the built-in codecs.
+    /// Empty by default.
+    /// </summary>
+    public IReadOnlyDictionary<string, Func<byte[], byte[]>> ContentDecoders { get; }
+
+    /// <summary>
     /// Creates a new <see cref="TransportOptions"/> with the specified values.
     /// </summary>
     internal TransportOptions(
@@ -171,9 +184,18 @@ public sealed class TransportOptions
         int maxRetries,
         int? idleTimeout,
         long? maxResponseBytes,
+        IEnumerable<KeyValuePair<string, Func<byte[], byte[]>>> contentDecoders,
         CancellationToken cancellationToken
     )
     {
+        OrderedDictionary<string, Func<byte[], byte[]>> decoders = [];
+        ArgumentNullException.ThrowIfNull(contentDecoders);
+        foreach (KeyValuePair<string, Func<byte[], byte[]>> decoder in contentDecoders)
+        {
+            ArgumentNullException.ThrowIfNull(decoder.Value);
+            decoders[TransportOptionsBuilder.ValidateContentDecoderName(decoder.Key)] = decoder.Value;
+        }
+        ContentDecoders = new ReadOnlyDictionary<string, Func<byte[], byte[]>>(decoders);
         MaxRetries = maxRetries;
         MaxResponseBytes = maxResponseBytes;
         IdleTimeout = idleTimeout is null or 0 ? null : idleTimeout;
@@ -208,7 +230,7 @@ public sealed class TransportOptions
     /// </summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(VerifySsl={VerifySsl}, Proxy={RedactProxy(Proxy)}, DefaultHeaders={RedactHeaders(DefaultHeaders)}, MaxRetries={MaxRetries}, IdleTimeout={IdleTimeout}, MaxResponseBytes={MaxResponseBytes})";
+        return $"{GetType().Name}(VerifySsl={VerifySsl}, Proxy={RedactProxy(Proxy)}, DefaultHeaders={RedactHeaders(DefaultHeaders)}, MaxRetries={MaxRetries}, IdleTimeout={IdleTimeout}, MaxResponseBytes={MaxResponseBytes}, ContentDecoders=[{string.Join(", ", ContentDecoders.Keys)}])";
     }
 
     /// <summary>
@@ -260,6 +282,7 @@ public sealed class TransportOptions
 ///   <item><description><c>Timeout</c> -- <c>60000</c> (60 seconds)</description></item>
 ///   <item><description><c>IdleTimeout</c> -- <c>60000</c> (60 seconds)</description></item>
 ///   <item><description><c>MaxResponseBytes</c> -- <c>null</c> (no limit)</description></item>
+///   <item><description><c>ContentDecoders</c> -- empty</description></item>
 ///   <item><description><c>UserAgent</c> -- a package-specific default string</description></item>
 ///   <item><description>All other fields -- <c>null</c> or empty</description></item>
 /// </list>
@@ -278,6 +301,7 @@ public sealed class TransportOptionsBuilder
     private int _maxRetries = 2;
     private int? _idleTimeout = 60000;
     private long? _maxResponseBytes;
+    private readonly OrderedDictionary<string, Func<byte[], byte[]>> _contentDecoders = [];
     private CancellationToken _cancellationToken;
     private HttpClient? _httpClient;
     private HttpMessageHandler? _httpMessageHandler;
@@ -455,6 +479,48 @@ public sealed class TransportOptionsBuilder
     }
 
     /// <summary>
+    /// Register a decoder for responses sent with <c>Content-Encoding: encoding</c>.
+    /// See <see cref="TransportOptions.ContentDecoders"/> for how it is used. The
+    /// name is matched without regard to case; registering a name again replaces
+    /// its decoder.
+    /// </summary>
+    /// <param name="encoding">The encoding name, an HTTP token other than <c>identity</c>.</param>
+    /// <param name="decoder">The decoder that turns the encoded body into the decoded one.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentException">When <paramref name="encoding"/> is not an HTTP token or is <c>identity</c>.</exception>
+    public TransportOptionsBuilder ContentDecoder(string encoding, Func<byte[], byte[]> decoder)
+    {
+        ArgumentNullException.ThrowIfNull(decoder);
+        _contentDecoders[ValidateContentDecoderName(encoding)] = decoder;
+        return this;
+    }
+
+    /// <summary>Check a content decoder name and return it in lower case.</summary>
+    /// <param name="encoding">The name as supplied.</param>
+    /// <returns>The lower-case name.</returns>
+    /// <exception cref="ArgumentException">When the name is not an HTTP token or is <c>identity</c>.</exception>
+    internal static string ValidateContentDecoderName(string encoding)
+    {
+        ArgumentNullException.ThrowIfNull(encoding);
+        bool token = encoding.Length > 0;
+        foreach (char c in encoding)
+        {
+            if (!char.IsAsciiLetterOrDigit(c) && !"!#$%&'*+-.^_`|~".Contains(c, StringComparison.Ordinal))
+            {
+                token = false;
+            }
+        }
+        if (!token || encoding.Equals("identity", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                $"Invalid content decoder name: must be an HTTP token other than identity (got '{encoding}')",
+                nameof(encoding)
+            );
+        }
+        return DefaultApiClient.AsciiLower(encoding);
+    }
+
+    /// <summary>
     /// Set a client-level cancellation token. Cancelling it aborts every
     /// in-flight request of the client; it is linked with each call's own token.
     /// </summary>
@@ -573,6 +639,7 @@ public sealed class TransportOptionsBuilder
             maxRetries: _maxRetries,
             idleTimeout: _idleTimeout,
             maxResponseBytes: _maxResponseBytes,
+            contentDecoders: _contentDecoders,
             cancellationToken: _cancellationToken
         );
     }

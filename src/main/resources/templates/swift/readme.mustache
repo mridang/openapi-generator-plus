@@ -137,9 +137,14 @@ dropped from the supported set in a major release.
 
 ## Cancellation
 
-The SDK has no cancellation API of its own: cancel the Swift `Task` that made
-the call and the in-flight `URLSession` task is cancelled with it, the call
-throwing `CancellationError`. To bound how long a call can take, set the
+Cancel the Swift `Task` that made the call and the in-flight `URLSession` task
+is cancelled with it, the call throwing `CancellationError`. A
+`CancellationToken` set with `TransportOptions.builder().cancellationToken(token)`
+does the same for every call of the client: `token.cancel()` cancels the calls
+in flight, an open streamed body included, and refuses the later ones before
+anything is sent, with the same `CancellationError`. The standard library's
+`CancellationError` carries no message, so the SDK cannot attach the text
+"The call was cancelled" the other SDKs use. To bound how long a call can take, set the
 request timeout on `TransportOptions`; a call that exceeds it fails with
 `NetworkTimeoutError`. A call that is waiting for an OAuth2 token another call
 is already fetching stops waiting at once; the fetch finishes for the others.
@@ -283,7 +288,7 @@ types.
 `TransportOptionsBuilder.timeout(_:)` is in milliseconds (default 60000) and is
 one end-to-end budget for the whole call: connection, every redirect hop and
 the response body. When it elapses the call throws `NetworkTimeoutError`.
-Unless `injectRequestID(false)` is set, the SDK sends a generated
+With `injectRequestID(true)` (off by default), the SDK sends a generated
 `X-Request-ID` header on every request, and a header of the same name that you
 supply always wins.
 
@@ -306,13 +311,13 @@ are never retried, and a request that timed out is not retried.
 
 Every operation takes an options struct (`<Operation>Options`) as its last
 argument, and the argument can be left out. Next to the operation's own query,
-header, form and cookie parameters it carries three per-call settings: `timeout`
+header, form and cookie parameters it carries four per-call settings: `timeout`
 (milliseconds, greater than zero) replaces the transport timeout for that call,
 `maxRetries` replaces the retry limit (`0` turns retries off) and `headers` adds
 request headers, sent after the default and authentication headers and replacing
-a header of the same name. Anything left `nil` keeps the transport's setting. An
+a header of the same name. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. Anything left `nil` keeps the transport's setting. An
 operation with no parameters and no security requirement still has the struct,
-with only these three settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
+with only these four settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
 
 {{#hasClientSchemes}}
 ## One credential per security scheme
@@ -438,9 +443,9 @@ and read it back with `isVariant` and `asVariant`.
 
 A model's initializer never validates and never throws: a value the schema would
 refuse is still a value you can build, and an unknown enum string builds no enum at
-all (`Status(rawValue: "x")` is `nil`). Checking happens when the SDK decodes a payload: a
-missing required property or a `format: uri` that is not an
-absolute URI throws `SerializationError`, and an unknown enum string decodes to the catch-all case.
+all (`Status(rawValue: "x")` is `nil`). Checking happens when the SDK decodes a payload: an
+unknown enum string, a missing required property or a `format: uri` that is not an
+absolute URI throws `SerializationError`.
 
 ## Several success responses
 
@@ -474,10 +479,11 @@ variable names start with `{{envVarPrefix}}`; the `envVarPrefix` generator optio
 {{/hasSecuritySchemeEnvVars}}
 ## Response compression
 
-`URLSession` negotiates `gzip` and `deflate` and decodes the body itself, so the
-body you read is always the decoded one. The SDK never sets `Accept-Encoding`
-(setting it would switch the decoding off), and a body it finds still gzip
-encoded after the transport is decoded by the SDK.
+`URLSession` decodes `gzip` and `deflate` itself, so the body you read is always
+the decoded one. A buffered call asks for `gzip, deflate`, and a body the SDK finds
+still gzip encoded after the transport is decoded by the SDK.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptionsBuilder().contentDecoder("zstd") { encoded in try ZSTD.decompress(encoded) }`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
 ## Logging
 
@@ -494,10 +500,9 @@ nullable property keeps its key and is written as `null`. A required nullable qu
 
 ## Unknown enum values and discriminators
 
-An enum value the spec does not list decodes to the enum's catch-all member (`.unknownDefaultOpenApi`) instead of failing the
-response, so a server that adds a value does not break a client built before it. The catch-all member has no
-wire value, so writing it raises `SerializationError`. A discriminator value that maps to no variant still fails
-loudly with `SerializationError`.
+An enum value, or a `oneOf` discriminator value, that the SDK does not know fails
+loudly with a decoding error (a `SerializationError` at the call) instead of being
+kept as a raw string. Regenerate the SDK when the API adds a value.
 
 ## Response headers
 
@@ -517,16 +522,21 @@ per group.
 
 ### Decimal / `format: number` precision
 
-Foundation's `JSONDecoder` parses JSON numbers into `Double` for
-`Decodable` model fields typed as `Double`/`Float`. `format: decimal`
-/ `format: number` values are therefore stored as `Double`, so
-monetary values lose exact decimal representation. `0.1 + 0.2` in
-Swift is `0.30000000000000004`.
+`format: decimal` fields and parameters are typed as `ExactDecimal`,
+the SDK's own exact decimal type. The digits are read from the JSON
+text without passing through a `Double`, so exact decimal values
+survive deserialization unchanged, and they are written back with every
+digit and trailing zero: a `type: number` decimal as a bare JSON number
+in plain notation, a `type: string` decimal as a JSON string. A value
+holds up to 38 significant digits, and a longer number fails to decode
+rather than being rounded. You can safely do arithmetic on prices,
+balances, and other money-typed fields using `ExactDecimal`'s exact
+operators or its Foundation `decimalValue`.
 
-Do not do arithmetic on prices, balances, or other money-typed
-fields. If you need exact decimal arithmetic, parse the raw response
-body yourself and decode the field into a Foundation `Decimal` (declare
-the property as `Decimal` in your own `Decodable` type).
+A bare `type: number` with no format, `format: float` and
+`format: double` are `Double` (or `Float`), which **cannot**
+represent every decimal fraction exactly (`0.1 + 0.2` is
+`0.30000000000000004`). Do not use a float-typed field for money.
 
 `format: int64` is unaffected — Swift's `Int` is 64-bit on all
 supported platforms and represents the full range without loss.

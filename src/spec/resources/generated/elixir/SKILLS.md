@@ -333,6 +333,8 @@ defmodule NoRetriesClient do
 end
 ```
 
+`TransportOptions.new(content_decoders: [{name, decoder}])` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
+
 `TransportOptions.new(max_response_bytes: n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeError` and is never retried. A streamed response is not bounded by it.
 
 ### Streaming
@@ -437,7 +439,7 @@ end
 
 ### Per-call options
 
-Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries `timeout` (milliseconds), `headers` (a map) and `max_retries`; there is no per-call credential. The same three settings can be passed as `:timeout`, `:headers` and `:max_retries` in the trailing `opts` keyword list, which wins over the struct. Each replaces the client's own setting for that one call.
+Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries `timeout` (milliseconds), `headers` (a map), `max_retries` and `raw_query`; there is no per-call credential. The same four settings can be passed as `:timeout`, `:headers`, `:max_retries` and `:raw_query` in the trailing `opts` keyword list, which wins over the struct. Each replaces the client's own setting for that one call. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```elixir file
 defmodule PerCall do
@@ -506,7 +508,17 @@ end
 
 ### Cancellation
 
-There is no cancellation argument. The SDK uses the platform's own mechanism: stop the process that is making the call, or set `timeout` on `TransportOptions`, which ends the call with `NetworkTimeoutError`.
+Every operation takes a `:cancellation_token` option in its trailing `opts` (a `PetstoreClient.CancellationToken`, next to the per-call options above). A client-level token goes in `TransportOptions.new(cancellation_token: token)` and is merged with the per-call token; either one cancels the call, and a streamed body for its whole life (the next read raises `CancelledError`). A cancelled call returns `{:error, %PetstoreClient.Errors.CancelledError{}}` (the bang form raises it), never `NetworkTimeoutError`, and a call whose token is already cancelled sends nothing.
+
+```elixir file
+defmodule Cancelling do
+  def call(client) do
+    token = PetstoreClient.CancellationToken.new()
+    {:ok, _timer} = :timer.apply_after(2_000, PetstoreClient.CancellationToken, :cancel, [token])
+    PetstoreClient.Api.StoreApi.get_defaults(client.store, nil, cancellation_token: token)
+  end
+end
+```
 
 ### Hooks and telemetry
 

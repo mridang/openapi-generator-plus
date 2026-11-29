@@ -157,9 +157,20 @@ matched case-insensitively). Quote it when you report a problem with a call.
 
 ### Cancellation
 
-The SDK has no cancellation API of its own. To bound how long a call can
-take, set the request timeout on `TransportOptions`; a call that exceeds it
-fails with `NetworkTimeoutException`.
+Every operation's options take a `cancellationToken`. Cancelling the
+`CancellationToken` aborts that call's request in flight (and the token request
+it started) and raises `CancelledException` with the message
+`The call was cancelled`. It is not an SDK API or network error and is never
+retried, so it is distinct from the `NetworkTimeoutException` raised when the
+request timeout elapses; a request that the `http.Client` aborts itself raises
+it too, with `package:http`'s `RequestAbortedException` as its `cause`. A call
+whose token is already cancelled sends nothing.
+`TransportOptions.builder().cancellationToken(...)` sets a client-level token
+that is merged with every call's token, so either one cancels the request; it
+also covers a streamed body for as long as it is open, whose next read then
+raises `CancelledException`.
+
+{{>cancellation_fence}}
 
 ### Streaming
 
@@ -301,10 +312,14 @@ A new operation in the API adds a method to the interface, so a fake that implem
 
 Every operation takes an options object as its trailing argument (`null` when
 you set nothing), also an operation with no parameters of its own. It carries
-three fields for that call only: `timeout` (end-to-end, in milliseconds,
+five fields for that call only: `timeout` (end-to-end, in milliseconds,
 replacing the transport's), `headers` (a header already set, in any case, is
-replaced) and `maxRetries` (replacing the transport's; `0` turns retries off).
-A negative `timeout` or `maxRetries` is refused with an `ArgumentError`.
+replaced), `maxRetries` (replacing the transport's; `0` turns retries off),
+`rawQuery` and `cancellationToken` (see Cancellation). A negative `timeout` or
+`maxRetries` is refused with an `ArgumentError`. `rawQuery` appends query text after the encoded query
+parameters exactly as written, for a parameter the specification does not
+declare; it may hold only URL query characters and complete percent-encodings,
+and anything else is refused before the request is sent.
 
 {{>per_call_options_fence}}
 
@@ -369,9 +384,11 @@ as well as `actualInstance`.
 
 ### Response compression
 
-The SDK sends `Accept-Encoding: gzip, deflate` and decodes either; `br` and
-`zstd` are not offered. In the browser `fetch` negotiates and decodes the
+The SDK sends `Accept-Encoding: gzip, deflate` and decodes either; it has no
+built-in `br` or `zstd` codec. In the browser `fetch` negotiates and decodes the
 encoding itself.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder('zstd', (encoded) => zstd.decode(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
 ### Logging
 
@@ -524,12 +541,11 @@ are all `T?`, so a missing key and an explicit `null` read the same after
 decoding. A required property that is nullable keeps its key mandatory on
 decode, and encoding always writes it (`null` when unset). A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
 
-### Unknown enum values and discriminators
+### Unknown enum values and discriminators fail loudly
 
-An enum value the spec does not list decodes to the enum's catch-all member (`unknownDefaultOpenApi`) instead of failing the
-response, so a server that adds a value does not break a client built before it. The catch-all member has no
-wire value, so writing it raises `SerializationException`. A discriminator value that maps to no variant still fails
-loudly with `SerializationException`.
+A value that is not one of an enum's declared values throws `ArgumentError`
+and a discriminator value that is not mapped throws `SerializationException`;
+the SDK never maps an unknown value to a default.
 
 ### Response headers
 

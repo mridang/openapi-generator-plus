@@ -71,7 +71,28 @@ defmodule PetstoreClient.DefaultApiClientTest do
     assert json["method"] == "GET"
   end
 
-  test "bhv transport 062 with verify_ssl false a certificate that fails validation is accepted" do
+  test "bhv misc 033 a root-only pinned CA file accepts a server that also sends the intermediate" do
+    chasm_url = System.fetch_env!("CHASM_HTTPS_URL")
+    ca_cert_path = System.fetch_env!("CA_CERT_PATH")
+    pem = File.read!(ca_cert_path)
+    assert length(:binary.matches(pem, "BEGIN CERTIFICATE")) == 1
+
+    transport = PetstoreClient.TransportOptions.new(verify_ssl: true, ca_cert_path: ca_cert_path)
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    response =
+      PetstoreClient.DefaultApiClient.send_request(
+        client,
+        :get,
+        "#{chasm_url}/test/echo",
+        %{},
+        nil
+      )
+
+    assert response.status_code == 200
+  end
+
+  test "bhv transport 062with verify_ssl false a certificate that fails validation is accepted" do
     chasm_url = System.fetch_env!("CHASM_HTTPS_URL")
 
     transport = PetstoreClient.TransportOptions.new(verify_ssl: false)
@@ -744,12 +765,68 @@ defmodule PetstoreClient.DefaultApiClientTest do
     assert json["body"] == ""
   end
 
-  test "bhv misc 173 a streamed body is replayed across an https to http redirect only when it is empty" do
-    https = "https://example.com/x"
-    http = "http://example.com/x"
+  # The URLs of the requests the redirect adapter received, oldest first.
+  defp received_hops(acc \\ []) do
+    receive do
+      {:hop, url} -> received_hops(acc ++ [url])
+    after
+      0 -> acc
+    end
+  end
 
-    assert PetstoreClient.DefaultApiClient.refuse_body_replay?(307, https, http, "payload")
-    refute PetstoreClient.DefaultApiClient.refuse_body_replay?(307, https, http, "")
+  test "bhv misc 173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused" do
+    test_pid = self()
+
+    adapter = fn request ->
+      send(test_pid, {:hop, URI.to_string(request.url)})
+
+      response =
+        if request.url.scheme == "https",
+          do:
+            Req.Response.new(
+              status: 307,
+              headers: [{"location", "http://api.example.invalid/plain"}],
+              body: ""
+            ),
+          else: Req.Response.new(status: 200, body: "")
+
+      {request, response}
+    end
+
+    transport =
+      PetstoreClient.TransportOptions.new(follow_redirects: true, req_options: [adapter: adapter])
+
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    response =
+      PetstoreClient.DefaultApiClient.send_request(
+        client,
+        :post,
+        "https://api.example.invalid/start",
+        %{},
+        ""
+      )
+
+    assert response.status_code == 200
+    assert length(received_hops()) == 2
+
+    error =
+      assert_raise PetstoreClient.Errors.ApiError, fn ->
+        PetstoreClient.DefaultApiClient.send_request(
+          client,
+          :post,
+          "https://api.example.invalid/start",
+          %{},
+          "payload"
+        )
+      end
+
+    assert String.starts_with?(
+             error.message,
+             "Refusing to replay request body across HTTPS->HTTP redirect"
+           )
+
+    assert length(received_hops()) == 1
   end
 
   test "bhv misc 226 with redirect following enabled a 302 is followed to its target and the final 200 is returned" do
@@ -931,6 +1008,38 @@ defmodule PetstoreClient.DefaultApiClientTest do
     client = PetstoreClient.DefaultApiClient.new(transport)
     assert %PetstoreClient.DefaultApiClient{} = client
     assert transport.max_redirects == 5
+  end
+
+  # One client is shared by 50 processes calling at once. Each call sends its
+  # own X-Call-Id, and the mock server echoes the request it received, so
+  # every response must carry the id of the call that got it.
+  test "bhv transport 800 one client shared by 50 concurrent calls returns each call its own response" do
+    chasm_url = System.fetch_env!("CHASM_HTTP_URL")
+    client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
+    calls = Enum.map(0..49, &"call-#{&1}")
+
+    echoed =
+      calls
+      |> Task.async_stream(
+        fn call_id ->
+          response =
+            PetstoreClient.DefaultApiClient.send_request(
+              client,
+              :get,
+              "#{chasm_url}/test/echo",
+              %{"X-Call-Id" => call_id},
+              nil
+            )
+
+          assert response.status_code == 200
+          Jason.decode!(response.body)["headers"]["x-call-id"]
+        end,
+        max_concurrency: 50,
+        timeout: 30_000
+      )
+      |> Enum.map(fn {:ok, call_id} -> call_id end)
+
+    assert echoed == calls
   end
 
   # WAVE E parity: redirect counting and the "too many redirects" refusal

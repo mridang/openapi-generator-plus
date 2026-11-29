@@ -573,7 +573,7 @@ The SDK sends every request through your client (anything with a `Do(*http.Reque
 
 ### Cancellation
 
-Every operation takes a `ctx context.Context` as its first parameter; cancelling it aborts the request and the error satisfies `errors.Is(err, context.Canceled)`. It is never reported as `NetworkTimeoutError`.
+Every operation takes a `ctx context.Context` as its first parameter; cancelling it aborts the request and the error satisfies `errors.Is(err, context.Canceled)`. It is never reported as `NetworkTimeoutError`. `NewTransportOptionsBuilder().Context(ctx)` sets a client-level context, merged with the call context: cancelling it cancels every call of the client in flight and refuses the later ones. It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read returns the same error.
 
 {{#apiInfo}}
 {{#apis}}
@@ -623,7 +623,9 @@ func {{#operation}}{{#-first}}{{#lambda.camelcase}}{{operationId}}{{/lambda.came
 
 ### Raw responses, timeouts and the request id
 
-Each operation has a `...WithHTTPInfo` variant returning `*ApiResult[T]` (`StatusCode`, `Data`, `RawBody`, `Headers`). `Timeout` is one end-to-end budget in positive milliseconds. An `X-Request-ID` header is added to each request unless you set one.
+Each operation has a `...WithHTTPInfo` variant returning `*ApiResult[T]` (`StatusCode`, `Data`, `RawBody`, `Headers`). `Timeout` is one end-to-end budget in positive milliseconds. With `InjectRequestID(true)` (off by default) an `X-Request-ID` header is added to each request unless you set one.
+
+`NewTransportOptionsBuilder().ContentDecoder(name, decoder)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
 
 `NewTransportOptionsBuilder().MaxResponseBytes(&n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeError` and is never retried. A streamed response is not bounded by it.
 
@@ -641,7 +643,7 @@ Each operation has a `...WithHTTPInfo` variant returning `*ApiResult[T]` (`Statu
 
 ### Per-call options
 
-Every operation, also one with no parameters and no security, takes `RequestOption` values as its last arguments: `WithTimeout(time.Duration)`, `WithHeaders(map[string]string)`, `WithMaxRetries(int)` and, for an operation with several request content types, `WithRequestContentType(string)`. An option left out keeps the client's setting.
+Every operation, also one with no parameters and no security, takes `RequestOption` values as its last arguments: `WithTimeout(time.Duration)`, `WithHeaders(map[string]string)`, `WithMaxRetries(int)`, `WithRawQuery(string)` and, for an operation with several request content types, `WithRequestContentType(string)`. `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An option left out keeps the client's setting.
 
 ### Response compression, logging and versioning
 

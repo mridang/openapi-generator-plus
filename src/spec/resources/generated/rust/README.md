@@ -108,9 +108,14 @@ a call.
 
 ### Cancellation
 
-The SDK adds no cancellation parameter and no client signal: a call is cancelled
-the way every async Rust call is, by dropping its future, or by wrapping it in
-`tokio::time::timeout` or `tokio::select!`. To bound how long a call can take
+A call is cancelled the way every async Rust call is, by dropping its future, or
+by wrapping it in `tokio::time::timeout` or `tokio::select!`. A
+`CancellationToken` (re-exported from tokio-util) set with
+`TransportOptionsBuilder::cancellation_token` cancels every call of the client:
+a call in flight fails with `CancelledError` ("The call was cancelled") and a
+call that starts after the cancel sends nothing. It covers a streamed body for
+its whole life: cancelling it while the body is open aborts the connection, and
+the next read raises the same error. To bound how long a call can take
 without that, set the request timeout on `TransportOptions`; a call that
 exceeds it fails with `NetworkTimeoutError`. Cancellation is never reported as
 `NetworkTimeoutError`.
@@ -256,8 +261,10 @@ credential never surfaces on the first request.
 
 To renew a token without rebuilding the client, pass a callback instead:
 `Client::with_token_provider(host, provider, transport_options)` takes an
-`Arc<dyn Fn() -> String + Send + Sync>` (`TokenProvider`) that is called for
-every request, and `PETSTORE_ACCESS_TOKEN` is not read.
+`Arc<dyn Fn() -> Result<String, Box<dyn std::error::Error + Send + Sync>> + Send + Sync>`
+(`TokenProvider`) that is called for every request, and `PETSTORE_ACCESS_TOKEN`
+is not read. An error the provider returns fails that request with that same
+error.
 
 The authenticator written for each security scheme in the API does the same for
 its own credentials. Every credential is an `Option<&str>` argument: the value
@@ -308,11 +315,12 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 
 Every operation takes an `options` argument (`Option<&...Options>`), including an
 operation with no parameters and no security. Besides the operation's own
-optional parameters it carries three settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
+optional parameters it carries four settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
 refused with `ConfigurationError::InvalidTimeout`), `max_retries(u32)` replaces
-its retry budget (`0` turns retries off) and `header(name, value)` adds a header
+its retry budget (`0` turns retries off), `header(name, value)` adds a header
 that wins over the client's default headers and the operation's header
-parameters. Authentication headers are applied after it.
+parameters, and `raw_query(&str)` sets query text for the call. Authentication headers are applied after the headers.
+`raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ### Hooks and telemetry
 
@@ -402,10 +410,10 @@ the inner type and stores `Some(value)`.
   required nullable property keeps the difference: its key must be present when
   decoding and is written as `null` when the value is `None`.
   A required nullable query parameter is kept the same way: when its value is `None` the key is still sent, with an empty value (`?key=`).
-- **Unknown enum values decode to a catch-all.** A string that is not one of an enum's
-  values decodes to its `UnknownDefaultOpenApi` variant, which has no wire value and
-  cannot be written; a discriminator value that is not in the mapping still makes
-  decoding fail with a `SerializationError` that names the value.
+- **Unknown values fail loudly.** A string that is not one of an enum's values,
+  and a discriminator value that is not in the mapping, make decoding fail with a
+  `SerializationError` that names the value; they are never replaced by a
+  default.
 - **Repeated response headers.** `ApiResult::headers()` is a map with one entry
   per lower-cased name, and a header the server sent more than once is joined
   into that entry with `, ` in wire order (RFC 9110 section 5.3).
@@ -421,6 +429,8 @@ the inner type and stores `Some(value)`.
 Requests send `Accept-Encoding: gzip, deflate, br, zstd` unless you set that
 header, and the response body is decoded from `gzip`, `deflate`, `br` or `zstd`
 before it reaches you; `Content-Encoding: identity` passes through.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions::builder().content_decoder("zstd", |encoded| zstd::stream::decode_all(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
 ### Logging and tracing
 

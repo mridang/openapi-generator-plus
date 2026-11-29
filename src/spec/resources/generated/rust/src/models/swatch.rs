@@ -8,7 +8,7 @@
  */
 
 /// Swatch is an enumeration of allowed values.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum Swatch {
     /// Represents the value "red".
     #[default]
@@ -20,9 +20,6 @@ pub enum Swatch {
     /// Represents the value "blue".
     #[serde(rename = "blue")]
     Blue,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for Swatch {
@@ -32,8 +29,23 @@ impl std::fmt::Display for Swatch {
             Swatch::Red => "red",
             Swatch::Green => "green",
             Swatch::Blue => "blue",
-            Swatch::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Swatch {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "red" => Ok(Swatch::Red),
+            "green" => Ok(Swatch::Green),
+            "blue" => Ok(Swatch::Blue),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum Swatch"
+            ))),
+        }
     }
 }
 

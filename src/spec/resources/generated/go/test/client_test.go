@@ -42,6 +42,25 @@ func TestBhvLifecycle012_Client_ConstructWithAuthenticatorOnly(t *testing.T) {
 	}
 }
 
+func TestBhvLifecycle030_Client_TheDefaultAuthenticatorSuppliesTheBaseUrl(t *testing.T) {
+	t.Parallel()
+	var seenPath string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seenPath = r.URL.Path
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
+	}))
+	defer server.Close()
+
+	client := petstore.NewClient(mustBearer(t, server.URL, "test-token"), nil)
+	defer func() { _ = client.Close() }()
+	_, _ = client.Pet.GetPetById(context.Background(), int64(1), nil)
+
+	if seenPath != "/pet/1" {
+		t.Errorf("expected the request at the authenticator's host, got path %q", seenPath)
+	}
+}
+
 func TestBhvLifecycle010_Client_ConstructWithAuthenticatorAndNilTransportOptions(t *testing.T) {
 	t.Parallel()
 	// A nil transport must fall back to the default builder output, so the
@@ -1153,6 +1172,87 @@ func TestBhvMisc152_Client_ACallWhoseCancelSignalIsAlreadyAbortedSendsNothing(t 
 	}
 	if got := hits.Load(); got != 0 {
 		t.Errorf("expected no request sent, got %d", got)
+	}
+}
+
+// A client-level context given to the transport options aborts a request already in flight.
+func TestBhvTransport083_Client_CancellingTheClientContextAbortsTheRequestInFlight(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-r.Context().Done():
+		case <-time.After(5 * time.Second):
+		}
+	}))
+	defer server.Close()
+	clientCtx, cancel := context.WithCancel(context.Background())
+	opts, err := petstore.NewTransportOptionsBuilder().Context(clientCtx).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := petstore.NewClientWithToken(server.URL, "test-token", opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = client.Close() }()
+
+	time.AfterFunc(100*time.Millisecond, cancel)
+	start := time.Now()
+	_, err = client.Pet.GetPetById(context.Background(), int64(1), nil)
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Errorf("expected the cancelled request to stop at once, took %s", elapsed)
+	}
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("expected context.Canceled, got %v", err)
+	}
+	var timeout *apierrors.NetworkTimeoutError
+	if errors.As(err, &timeout) {
+		t.Errorf("a cancellation must not be a timeout, got %v", err)
+	}
+}
+
+// A cancel signal set on the client or on the call cancels the same in-flight request.
+func TestBhvMisc153_Client_TheClientOrTheCallContextCancelsTheSameRequest(t *testing.T) {
+	t.Parallel()
+	for _, place := range []string{"client", "call"} {
+		t.Run(place, func(t *testing.T) {
+			t.Parallel()
+			var hits atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				hits.Add(1)
+				select {
+				case <-r.Context().Done():
+				case <-time.After(5 * time.Second):
+				}
+			}))
+			defer server.Close()
+			ctx, cancel := context.WithCancel(context.Background())
+			builder := petstore.NewTransportOptionsBuilder()
+			callCtx := context.Background()
+			if place == "client" {
+				builder = builder.Context(ctx)
+			} else {
+				callCtx = ctx
+			}
+			opts, err := builder.Build()
+			if err != nil {
+				t.Fatal(err)
+			}
+			client, err := petstore.NewClientWithToken(server.URL, "test-token", opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = client.Close() }()
+
+			time.AfterFunc(100*time.Millisecond, cancel)
+			_, err = client.Pet.GetPetById(callCtx, int64(1), nil)
+			if !errors.Is(err, context.Canceled) {
+				t.Errorf("expected context.Canceled, got %v", err)
+			}
+			if got := hits.Load(); got != 1 {
+				t.Errorf("expected the one request to reach the server, got %d", got)
+			}
+		})
 	}
 }
 

@@ -23,60 +23,46 @@ const petstore/pkg/models.AvailabilityEq petstore/pkg/models.Availability = "$eq
 const petstore/pkg/models.AvailabilityOclock petstore/pkg/models.Availability = "o'clock"
 const petstore/pkg/models.AvailabilityOnHold petstore/pkg/models.Availability = "on-hold"
 const petstore/pkg/models.AvailabilitySold petstore/pkg/models.Availability = "Sold"
-const petstore/pkg/models.AvailabilityUnknownDefaultOpenApi petstore/pkg/models.Availability = "__unknown_default_open_api__"
 const petstore/pkg/models.AvailabilityX petstore/pkg/models.Availability = "#{x}"
 const petstore/pkg/models.ColorBlue petstore/pkg/models.Color = "blue"
 const petstore/pkg/models.ColorGreen petstore/pkg/models.Color = "green"
 const petstore/pkg/models.ColorRed petstore/pkg/models.Color = "red"
-const petstore/pkg/models.ColorUnknownDefaultOpenApi petstore/pkg/models.Color = "__unknown_default_open_api__"
 const petstore/pkg/models.DefaultsModeEnumHigh petstore/pkg/models.DefaultsModeEnum = "high"
 const petstore/pkg/models.DefaultsModeEnumLow petstore/pkg/models.DefaultsModeEnum = "low"
 const petstore/pkg/models.DefaultsModeEnumMedium petstore/pkg/models.DefaultsModeEnum = "medium"
-const petstore/pkg/models.DefaultsModeEnumUnknownDefaultOpenApi petstore/pkg/models.DefaultsModeEnum = "__unknown_default_open_api__"
 const petstore/pkg/models.EdgeCasesPhaseEnumInStock petstore/pkg/models.EdgeCasesPhaseEnum = "In-Stock"
 const petstore/pkg/models.EdgeCasesPhaseEnumOUTOFSTOCK petstore/pkg/models.EdgeCasesPhaseEnum = "OUT_OF_STOCK"
 const petstore/pkg/models.EdgeCasesPhaseEnumOnHold petstore/pkg/models.EdgeCasesPhaseEnum = "on-hold"
-const petstore/pkg/models.EdgeCasesPhaseEnumUnknownDefaultOpenApi petstore/pkg/models.EdgeCasesPhaseEnum = "__unknown_default_open_api__"
 const petstore/pkg/models.OrderStatusEnumApproved petstore/pkg/models.OrderStatusEnum = "approved"
 const petstore/pkg/models.OrderStatusEnumDelivered petstore/pkg/models.OrderStatusEnum = "delivered"
 const petstore/pkg/models.OrderStatusEnumPlaced petstore/pkg/models.OrderStatusEnum = "placed"
-const petstore/pkg/models.OrderStatusEnumUnknownDefaultOpenApi petstore/pkg/models.OrderStatusEnum = "__unknown_default_open_api__"
 const petstore/pkg/models.PetStatusEnumAvailable petstore/pkg/models.PetStatusEnum = "available"
 const petstore/pkg/models.PetStatusEnumPending petstore/pkg/models.PetStatusEnum = "pending"
 const petstore/pkg/models.PetStatusEnumSold petstore/pkg/models.PetStatusEnum = "sold"
-const petstore/pkg/models.PetStatusEnumUnknownDefaultOpenApi petstore/pkg/models.PetStatusEnum = "__unknown_default_open_api__"
 const petstore/pkg/models.PetWithOwnerStatusEnumAvailable petstore/pkg/models.PetWithOwnerStatusEnum = "available"
 const petstore/pkg/models.PetWithOwnerStatusEnumPending petstore/pkg/models.PetWithOwnerStatusEnum = "pending"
 const petstore/pkg/models.PetWithOwnerStatusEnumSold petstore/pkg/models.PetWithOwnerStatusEnum = "sold"
-const petstore/pkg/models.PetWithOwnerStatusEnumUnknownDefaultOpenApi petstore/pkg/models.PetWithOwnerStatusEnum = "__unknown_default_open_api__"
 const petstore/pkg/models.PriorityNumber1 petstore/pkg/models.Priority = 1
 const petstore/pkg/models.PriorityNumber2 petstore/pkg/models.Priority = 2
 const petstore/pkg/models.PriorityNumber3 petstore/pkg/models.Priority = 3
-const petstore/pkg/models.PriorityUnknownDefaultOpenApi petstore/pkg/models.Priority = -2147483648
 const petstore/pkg/models.RankHIGH petstore/pkg/models.Rank = 3
 const petstore/pkg/models.RankLOW petstore/pkg/models.Rank = 1
 const petstore/pkg/models.RankMEDIUM petstore/pkg/models.Rank = 2
-const petstore/pkg/models.RankUnknownDefaultOpenApi petstore/pkg/models.Rank = -2147483648
 const petstore/pkg/models.SeparatorAB petstore/pkg/models.Separator = "a-b"
 const petstore/pkg/models.SeparatorAB2 petstore/pkg/models.Separator = "a_b"
 const petstore/pkg/models.SeparatorSPACE1 petstore/pkg/models.Separator = " "
-const petstore/pkg/models.SeparatorUnknownDefaultOpenApi petstore/pkg/models.Separator = "__unknown_default_open_api__"
 const petstore/pkg/models.SeparatorVALUE00400040 petstore/pkg/models.Separator = "@@"
 const petstore/pkg/models.StageActive petstore/pkg/models.Stage = "active"
 const petstore/pkg/models.StageActive2 petstore/pkg/models.Stage = "live"
 const petstore/pkg/models.StageOnHold petstore/pkg/models.Stage = "paused"
-const petstore/pkg/models.StageUnknownDefaultOpenApi petstore/pkg/models.Stage = "__unknown_default_open_api__"
 const petstore/pkg/models.SubscriptionIntervalEnumMONTHLY petstore/pkg/models.SubscriptionIntervalEnum = "month"
-const petstore/pkg/models.SubscriptionIntervalEnumUnknownDefaultOpenApi petstore/pkg/models.SubscriptionIntervalEnum = "__unknown_default_open_api__"
 const petstore/pkg/models.SubscriptionIntervalEnumYEARLY petstore/pkg/models.SubscriptionIntervalEnum = "year"
 const petstore/pkg/models.SwatchBlue petstore/pkg/models.Swatch = "blue"
 const petstore/pkg/models.SwatchGreen petstore/pkg/models.Swatch = "green"
 const petstore/pkg/models.SwatchRed petstore/pkg/models.Swatch = "red"
-const petstore/pkg/models.SwatchUnknownDefaultOpenApi petstore/pkg/models.Swatch = "__unknown_default_open_api__"
 const petstore/pkg/models.TierLarge petstore/pkg/models.Tier = "l"
 const petstore/pkg/models.TierMedium petstore/pkg/models.Tier = "m"
 const petstore/pkg/models.TierSmall petstore/pkg/models.Tier = "s"
-const petstore/pkg/models.TierUnknownDefaultOpenApi petstore/pkg/models.Tier = "__unknown_default_open_api__"
 const petstore/pkg/options.FindPetsByStatusStatusAvailable petstore/pkg/options.FindPetsByStatusStatus = "available"
 const petstore/pkg/options.FindPetsByStatusStatusPending petstore/pkg/options.FindPetsByStatusStatus = "pending"
 const petstore/pkg/options.FindPetsByStatusStatusSold petstore/pkg/options.FindPetsByStatusStatus = "sold"
@@ -546,6 +532,7 @@ func petstore/pkg.WithLastEventID(string) petstore/pkg.RequestOption
 func petstore/pkg.WithMaxEventBytes(int) petstore/pkg.RequestOption
 func petstore/pkg.WithMaxReconnects(int) petstore/pkg.RequestOption
 func petstore/pkg.WithMaxRetries(int) petstore/pkg.RequestOption
+func petstore/pkg.WithRawQuery(string) petstore/pkg.RequestOption
 func petstore/pkg.WithReconnectDelay(time.Duration) petstore/pkg.RequestOption
 func petstore/pkg.WithRequestContentType(string) petstore/pkg.RequestOption
 func petstore/pkg.WithTimeout(time.Duration) petstore/pkg.RequestOption
@@ -923,6 +910,8 @@ method (*petstore/pkg.StoreApi).TraceMemoWithHTTPInfo(context.Context, string, .
 method (*petstore/pkg.StoreApi).WatchNoticesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[string], error)
 method (*petstore/pkg.StoreApi).WatchOrdersStream(context.Context, *petstore/pkg/options.WatchOrdersOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.TransportOptions).CACertPath() string
+method (*petstore/pkg.TransportOptions).ContentDecoders() map[string]petstore/pkg.ContentDecoder
+method (*petstore/pkg.TransportOptions).Context() context.Context
 method (*petstore/pkg.TransportOptions).DefaultHeaders() map[string]string
 method (*petstore/pkg.TransportOptions).FollowRedirects() bool
 method (*petstore/pkg.TransportOptions).IdleTimeout() *int
@@ -936,6 +925,8 @@ method (*petstore/pkg.TransportOptions).UserAgent() *string
 method (*petstore/pkg.TransportOptions).VerifySsl() bool
 method (*petstore/pkg.TransportOptionsBuilder).Build() (*petstore/pkg.TransportOptions, error)
 method (*petstore/pkg.TransportOptionsBuilder).CACertPath(string) *petstore/pkg.TransportOptionsBuilder
+method (*petstore/pkg.TransportOptionsBuilder).ContentDecoder(string, petstore/pkg.ContentDecoder) *petstore/pkg.TransportOptionsBuilder
+method (*petstore/pkg.TransportOptionsBuilder).Context(context.Context) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).DefaultHeader(string, string) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).DefaultHeaders(map[string]string) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).FollowRedirects(bool) *petstore/pkg.TransportOptionsBuilder
@@ -2283,6 +2274,7 @@ type petstore/pkg.ClientOption func(*petstore/pkg.clientSettings)
 type petstore/pkg.Configuration struct
 type petstore/pkg.ConfigurationBuilder struct
 type petstore/pkg.ConflictError = petstore/pkg/errors.ConflictError
+type petstore/pkg.ContentDecoder func(encoded []byte) ([]byte, error)
 type petstore/pkg.Credentials struct
 type petstore/pkg.DefaultApiClient struct
 type petstore/pkg.ErrorFactory = petstore/pkg/errors.ErrorFactory
@@ -2572,12 +2564,14 @@ var petstore/pkg.AllServers []*petstore/pkg.ServerConfiguration
 var petstore/pkg.ErrBodyConsumed error
 var petstore/pkg.ErrClientClosed error
 var petstore/pkg.ErrInvalidCACertificate error
+var petstore/pkg.ErrInvalidContentDecoderName error
 var petstore/pkg.ErrInvalidCookie error
 var petstore/pkg.ErrInvalidMaxRedirects error
 var petstore/pkg.ErrInvalidMaxResponseBytes error
 var petstore/pkg.ErrInvalidMaxRetries error
 var petstore/pkg.ErrInvalidPathParameter error
 var petstore/pkg.ErrInvalidProxyURL error
+var petstore/pkg.ErrInvalidRawQuery error
 var petstore/pkg.ErrInvalidRequest error
 var petstore/pkg.ErrInvalidRequestBody error
 var petstore/pkg.ErrInvalidServerVariable error

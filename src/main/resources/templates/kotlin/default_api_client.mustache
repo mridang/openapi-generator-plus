@@ -9,6 +9,7 @@ import io.ktor.client.plugins.pluginOrNull
 import io.ktor.client.plugins.timeout
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
@@ -43,6 +44,7 @@ class DefaultApiClient internal constructor(
 
     internal companion object {
         /** What a read of a stream that [close] cancelled, and a new call after it, is told. */
+        internal const val CANCELLED_MESSAGE = "The call was cancelled"
         internal const val CLOSED_MESSAGE = "ApiClient has been closed and can no longer send requests"
 
         /**
@@ -205,7 +207,9 @@ class DefaultApiClient internal constructor(
             throw IllegalStateException("ApiClient has been closed and can no longer send requests")
         }
         try {
-            return sendWithRetries(method, url, headers, body, noRedirect, stream = false).buffered!!
+            return withClientCancellation {
+                sendWithRetries(method, url, headers, body, noRedirect, stream = false).buffered!!
+            }
         } finally {
             finishRequest()
         }
@@ -231,7 +235,9 @@ class DefaultApiClient internal constructor(
         }
         var handedOver = false
         try {
-            val sent = sendWithRetries(method, url, headers, body, noRedirect = false, stream = true)
+            val sent = withClientCancellation {
+                sendWithRetries(method, url, headers, body, noRedirect = false, stream = true)
+            }
             handedOver = true
             return sent.streamed!!
         } finally {
@@ -240,6 +246,41 @@ class DefaultApiClient internal constructor(
             }
         }
     }
+
+    /**
+     * Runs one call so that the client-level [TransportOptions.cancellationToken] cancels it
+     * like the caller's own coroutine does: either one cancels the call. A token that is
+     * already cancelled refuses the call before anything is sent.
+     */
+    private suspend fun <T> withClientCancellation(block: suspend () -> T): T {
+        val token = transportOptions.cancellationToken ?: return block()
+        if (token.isCancelled) {
+            throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE)
+        }
+        return try {
+            runCancellable(token, block)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            if (!token.isCancelled || !kotlin.coroutines.coroutineContext.isActive) {
+                throw cancelled
+            }
+            throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE, cancelled)
+        }
+    }
+
+    private suspend fun <T> runCancellable(token: kotlinx.coroutines.Job, block: suspend () -> T): T =
+        kotlinx.coroutines.coroutineScope {
+            val call = coroutineContext[kotlinx.coroutines.Job]!!
+            val handle = token.invokeOnCompletion {
+                if (token.isCancelled) {
+                    call.cancel(kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE))
+                }
+            }
+            try {
+                block()
+            } finally {
+                handle.dispose()
+            }
+        }
 
     /** Ends one admitted request; the last one out after [close] releases the transport. */
     private fun finishRequest() {
@@ -302,6 +343,20 @@ class DefaultApiClient internal constructor(
         }
     }
 
+    /**
+     * The Accept-Encoding value of a buffered call: the built-in codecs, then each registered
+     * decoder name not already listed, in registration order (D205).
+     */
+    private fun supportedEncodings(): String {
+        val names = builtInEncodings().split(", ").toMutableList()
+        for (registered in transportOptions.contentDecoders.keys) {
+            if (registered !in names) {
+                names.add(registered)
+            }
+        }
+        return names.joinToString(", ")
+    }
+
     /** True when a transport failure was a TLS handshake or certificate error anywhere in its causes. */
     private fun isTlsFailure(e: Throwable): Boolean {
         val causes = generateSequence(e) { it.cause }
@@ -358,7 +413,9 @@ class DefaultApiClient internal constructor(
             mergedHeaders["X-Request-ID"] = generateRequestId()
         }
         if (!hasHeader(mergedHeaders, "Accept-Encoding")) {
-            mergedHeaders["Accept-Encoding"] = supportedEncodings()
+            /* D205: a registered decoder decodes a whole buffered body, so a streamed call
+             * advertises only the built-in codecs. */
+            mergedHeaders["Accept-Encoding"] = if (stream) builtInEncodings() else supportedEncodings()
         }
         if (proxyAuthHeader != null) {
             mergedHeaders["Proxy-Authorization"] = proxyAuthHeader
@@ -455,8 +512,9 @@ class DefaultApiClient internal constructor(
                     // downgrade. 301, 302, 307 and 308 would carry the body to the
                     // plain-HTTP hop (303 drops it), so a TLS-protected payload
                     // (POST/PUT body) must not be silently re-sent in cleartext.
+                    // An empty body carries nothing and follows the redirect.
                     if (hop.response.status.value in setOf(301, 302, 307, 308) &&
-                        currentBody != null &&
+                        !isEmptyBody(currentBody) &&
                         "https".equals(originalUri.scheme, ignoreCase = true) &&
                         "http".equals(redirectUri.scheme, ignoreCase = true)
                     ) {
@@ -597,7 +655,12 @@ class DefaultApiClient internal constructor(
         // status, never a NetworkException.
         val contentEncoding = responseHeaders["content-encoding"] ?: ""
         val rawBytes = try {
-            decodeContentEncoding(wireBytes, contentEncoding, maxResponseBytes ?: Long.MAX_VALUE)
+            decodeContentEncoding(
+                wireBytes,
+                contentEncoding,
+                transportOptions.contentDecoders,
+                maxResponseBytes ?: Long.MAX_VALUE,
+            )
         } catch (expected: BodyTooLarge) {
             /* D138: the decoded body passed the limit, and decoding stopped there. */
             throw ResponseTooLargeException(
@@ -790,6 +853,16 @@ class DefaultApiClient internal constructor(
             }
         }
     }
+
+    /* A body that sends no bytes: none, an empty string or byte array, or a source of length 0. */
+    private fun isEmptyBody(body: Any?): Boolean =
+        when (body) {
+            null -> true
+            is String -> body.isEmpty()
+            is ByteArray -> body.isEmpty()
+            is BodySource -> body.length() == 0L
+            else -> false
+        }
 
     private fun appendFormField(
         parts: MultipartWriter,
@@ -991,6 +1064,7 @@ class DefaultApiClient internal constructor(
             handle.abort()
             throw IllegalStateException(CLOSED_MESSAGE)
         }
+        transportOptions.cancellationToken?.let { body.followToken(it) }
         return ApiStreamResponse(status, responseHeaders, body)
     }
 
@@ -1019,7 +1093,9 @@ class DefaultApiClient internal constructor(
     private class IdleTimedOut : java.io.IOException("The response body stayed silent for the idle timeout")
 
     /**
-     * An open streamed body, tracked by the client so [close] can cancel it. A read is bounded by
+     * An open streamed body, tracked by the client so [close] can cancel it, and by the
+     * client-level [TransportOptions.cancellationToken] so cancelling it aborts the body for its
+     * whole life. A read is bounded by
      * the idle timeout; a failure is raised as the SDK's own error, never as the raw error of the
      * HTTP engine. The body counts the wire bytes and refuses to end quietly before the declared
      * `Content-Length`; an encoded body is decoded as it is read.
@@ -1040,6 +1116,10 @@ class DefaultApiClient internal constructor(
         @Volatile private var closed = false
 
         @Volatile private var cancelledByClient = false
+
+        @Volatile private var cancelledByToken = false
+
+        @Volatile private var tokenHandle: kotlinx.coroutines.DisposableHandle? = null
 
         @Volatile private var wireFailure: Throwable? = null
         private var seen = 0L
@@ -1071,6 +1151,9 @@ class DefaultApiClient internal constructor(
                 return 0
             }
             check(!cancelledByClient) { CLOSED_MESSAGE }
+            if (cancelledByToken) {
+                throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE)
+            }
             check(!closed) { "The stream is closed" }
             if (ended) {
                 return -1
@@ -1083,6 +1166,10 @@ class DefaultApiClient internal constructor(
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { readDecoded(buffer) }
                     }
                 if (count < 0) {
+                    /* An aborted channel can end quietly: a token cancellation is still one. */
+                    if (cancelledByToken) {
+                        throw kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE)
+                    }
                     ended = true
                     finish()
                 }
@@ -1151,6 +1238,7 @@ class DefaultApiClient internal constructor(
         private fun translate(failure: Throwable): Throwable =
             when {
                 cancelledByClient -> IllegalStateException(CLOSED_MESSAGE)
+                cancelledByToken -> kotlinx.coroutines.CancellationException(CANCELLED_MESSAGE).apply { initCause(failure) }
                 closed -> IllegalStateException("The stream is closed")
                 failure is IdleTimedOut ->
                     NetworkTimeoutException(
@@ -1181,9 +1269,32 @@ class DefaultApiClient internal constructor(
         private fun finish() {
             handle.abort()
             if (released.compareAndSet(false, true)) {
+                tokenHandle?.dispose()
                 openStreams.remove(this)
                 finishRequest()
             }
+        }
+
+        /**
+         * Ties the body to the client-level token: cancelling it aborts the connection, and the
+         * next read raises a [kotlinx.coroutines.CancellationException], never a timeout.
+         */
+        fun followToken(token: kotlinx.coroutines.Job) {
+            val registered =
+                token.invokeOnCompletion {
+                    if (token.isCancelled) {
+                        cancelByToken()
+                    }
+                }
+            tokenHandle = registered
+            if (released.get()) {
+                registered.dispose()
+            }
+        }
+
+        private fun cancelByToken() {
+            cancelledByToken = true
+            finish()
         }
 
         /** Called by [close] of the client: the next read raises the closed-client error. */
@@ -1544,12 +1655,12 @@ internal fun isCodecClassPresent(className: String): Boolean =
     runCatching { Class.forName(className) }.isSuccess
 
 /**
- * The Accept-Encoding value this client advertises. gzip and deflate are always
+ * The codecs this client decodes without a registered decoder, as advertised. gzip and deflate are always
  * supported (JDK built-ins); br and zstd are advertised only when their optional
  * libraries (`org.brotli:dec`, `com.github.luben:zstd-jni`) are on the classpath,
  * so a server never sends a codec this client cannot decode. Matches java.
  */
-internal fun supportedEncodings(): String = buildString {
+internal fun builtInEncodings(): String = buildString {
     append("gzip, deflate")
     if (isCodecClassPresent("org.brotli.dec.BrotliInputStream")) append(", br")
     if (isCodecClassPresent("com.github.luben.zstd.ZstdInputStream")) append(", zstd")
@@ -1567,14 +1678,32 @@ internal fun supportedEncodings(): String = buildString {
  * The decoded bytes are counted as they are produced, and decoding stops with [BodyTooLarge]
  * as soon as they pass [limit] (D138), so a small body that inflates past it is never decoded
  * in full.
+ *
+ * A decoder registered in [TransportOptions.contentDecoders] under the encoding, passed as
+ * [decoders] by lower-case encoding name, is used before any built-in codec (D205).
  */
 internal fun decodeContentEncoding(
     data: ByteArray,
     contentEncoding: String,
+    decoders: Map<String, (ByteArray) -> ByteArray> = emptyMap(),
     limit: Long = Long.MAX_VALUE,
 ): ByteArray {
     if (data.isEmpty()) return data
-    return when (contentEncoding.trim().lowercase()) {
+    val token = contentEncoding.trim().lowercase()
+    val registered = decoders[token]
+    if (registered != null) {
+        val decoded =
+            try {
+                registered(data)
+            } catch (e: RuntimeException) {
+                throw java.io.IOException(e.message, e)
+            }
+        if (decoded.size > limit) {
+            throw BodyTooLarge(limit)
+        }
+        return decoded
+    }
+    return when (token) {
         "gzip", "x-gzip" ->
             java.util.zip.GZIPInputStream(data.inputStream()).use { readCapped(it, limit) }
         "deflate" ->

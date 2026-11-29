@@ -26,10 +26,7 @@ enum Availability {
   eq('\$eq'),
 
   /// Represents the value '#{x}'.
-  x('#{x}'),
-
-  /// Any wire value this SDK does not list; it has no wire value and cannot be written.
-  unknownDefaultOpenApi('__unknown_default_open_api__');
+  x('#{x}');
 
   final String value;
   const Availability(this.value);
@@ -38,18 +35,11 @@ enum Availability {
   static Availability fromJson(String value) {
     return Availability.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => Availability.unknownDefaultOpenApi,
+      orElse: () => throw ArgumentError('Unknown Availability value: $value'),
     );
   }
 
-  String toJson() {
-    if (this == Availability.unknownDefaultOpenApi) {
-      throw ArgumentError(
-        'The catch-all enum value Availability.unknownDefaultOpenApi has no wire value and cannot be written',
-      );
-    }
-    return value;
-  }
+  String toJson() => value;
 
   @override
   String toString() => value;

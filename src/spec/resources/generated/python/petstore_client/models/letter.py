@@ -19,7 +19,9 @@ class Letter(ApiModel):
     """
 
     kind: StrictStr = Field(alias="kind", default="letter")
-    pages: Optional[StrictInt] = Field(default=None, alias="pages")
+    pages: Optional[StrictInt] = Field(
+        default=None, alias="pages", ge=-2147483648, le=2147483647
+    )
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

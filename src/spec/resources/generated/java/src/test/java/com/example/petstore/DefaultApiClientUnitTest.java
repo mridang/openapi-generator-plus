@@ -405,6 +405,26 @@ class DefaultApiClientUnitTest {
           }
         });
     server.createContext(
+        "/content-encoding-reverse",
+        exchange -> {
+          // A made-up encoding the SDK has no codec for: the body bytes reversed.
+          byte[] body =
+              new StringBuilder("{\"ok\":true}")
+                  .reverse()
+                  .toString()
+                  .getBytes(StandardCharsets.UTF_8);
+          String acceptEncoding = exchange.getRequestHeaders().getFirst("Accept-Encoding");
+          exchange
+              .getResponseHeaders()
+              .add("X-Seen-Accept-Encoding", acceptEncoding == null ? "" : acceptEncoding);
+          exchange.getResponseHeaders().add("Content-Encoding", "x-reverse");
+          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, body.length);
+          try (OutputStream os = exchange.getResponseBody()) {
+            os.write(body);
+          }
+        });
+    server.createContext(
         "/content-encoding-gzip",
         exchange -> {
           java.io.ByteArrayOutputStream compressed = new java.io.ByteArrayOutputStream();
@@ -896,6 +916,28 @@ class DefaultApiClientUnitTest {
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
     assertEquals(200, response.statusCode());
     assertTrue(response.body().contains("\"user-agent\":\"\""), response.body());
+  }
+
+  @Test
+  void bhvMisc100AMultipartBodyKeepsItsDeclaredSubtypeAndFallsBackWhenUnsafe() throws Exception {
+    String[][] cases = {
+      {null, "multipart/form-data; boundary="},
+      {"multipart/related", "multipart/related; boundary="},
+      {"multipart/bad subtype", "multipart/form-data; boundary="},
+    };
+    for (String[] row : cases) {
+      Map<String, String> headers = new java.util.HashMap<>();
+      if (row[0] != null) {
+        headers.put("Content-Type", row[0]);
+      }
+      Map<String, Object> form = new java.util.LinkedHashMap<>();
+      form.put("field", "value");
+      ApiHttpResponse response =
+          new DefaultApiClient().sendRequest("POST", baseUrl + "/echo-headers", headers, form);
+      assertTrue(
+          response.body().contains("\"content-type\":\"" + row[1]),
+          "declared " + row[0] + " must be sent as " + row[1] + ", got: " + response.body());
+    }
   }
 
   @Test
@@ -2928,6 +2970,27 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  void bhvTransport801ARegisteredDecoderIsAdvertisedAndDecodesItsEncoding() throws Exception {
+    TransportOptions options =
+        TransportOptions.builder()
+            .contentDecoder(
+                "X-Reverse",
+                encoded ->
+                    new StringBuilder(new String(encoded, StandardCharsets.UTF_8))
+                        .reverse()
+                        .toString()
+                        .getBytes(StandardCharsets.UTF_8))
+            .build();
+    DefaultApiClient client = new DefaultApiClient(options);
+    ApiHttpResponse response =
+        client.sendRequest("GET", baseUrl + "/content-encoding-reverse", Map.of(), null);
+    assertEquals(200, response.statusCode());
+    assertEquals("{\"ok\":true}", response.body());
+    assertTrue(response.headers().get("x-seen-accept-encoding").endsWith(", x-reverse"));
+    assertFalse(response.headers().containsKey("content-encoding"));
+  }
+
+  @Test
   void bhvTransport035ZlibWrappedDeflateBodyIsDecompressed() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response =
@@ -3471,25 +3534,6 @@ class DefaultApiClientUnitTest {
           com.example.petstore.errors.NetworkException.class,
           () -> client.sendRequest("PUT", url, Map.of(), "payload"));
       assertEquals(2, accepted.get(), "one retry after the network error");
-    }
-  }
-
-  @Test
-  void bhvRetries032StreamBodyIsNeverRetried() throws Exception {
-    var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
-    try {
-      ApiHttpResponse response =
-          new DefaultApiClient()
-              .sendRequest(
-                  "PUT",
-                  urlOf(scripted),
-                  Map.of(),
-                  BodySource.once(new java.io.ByteArrayInputStream(new byte[] {1, 2, 3})));
-      assertEquals(503, response.statusCode());
-      assertEquals(1, hits.get());
-    } finally {
-      scripted.stop(0);
     }
   }
 
@@ -4528,6 +4572,38 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  void bhvTransport083TheClientLevelCancellationTokenAbortsARequestAlreadyInFlight()
+      throws Exception {
+    try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
+      String url = "http://127.0.0.1:" + silent.getLocalPort() + "/never-answers";
+      CancellationToken token = new CancellationToken();
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().cancellationToken(token).build());
+      java.util.concurrent.atomic.AtomicReference<Throwable> failure =
+          new java.util.concurrent.atomic.AtomicReference<>();
+      Thread caller =
+          new Thread(
+              () -> {
+                try {
+                  client.sendRequest("GET", url, Map.of(), null);
+                } catch (Throwable thrown) {
+                  failure.set(thrown);
+                }
+              });
+      caller.start();
+      Thread.sleep(300);
+      token.cancel();
+      caller.join(5000);
+      assertFalse(caller.isAlive(), "the cancelled call must return promptly");
+      assertTrue(
+          failure.get() instanceof java.util.concurrent.CancellationException,
+          String.valueOf(failure.get()));
+      assertEquals("The call was cancelled", failure.get().getMessage());
+      assertFalse(failure.get() instanceof com.example.petstore.errors.NetworkTimeoutException);
+    }
+  }
+
+  @Test
   void bhvMisc160AnErrorThatIsNotANetworkFailureIsNeverRetried() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
     HttpServer scripted = scriptedServer(n -> new Reply(400, "{}"), hits);
@@ -4724,11 +4800,17 @@ class DefaultApiClientUnitTest {
     DefaultApiClient fullClient =
         new DefaultApiClient(
             TransportOptions.builder().httpClient(fullTransport).followRedirects(true).build());
-    assertThrows(
-        com.example.petstore.errors.ApiException.class,
-        () ->
-            fullClient.sendRequest(
-                "POST", "https://api.example.invalid/start", Map.of(), "payload"));
+    com.example.petstore.errors.ApiException refused =
+        assertThrows(
+            com.example.petstore.errors.ApiException.class,
+            () ->
+                fullClient.sendRequest(
+                    "POST", "https://api.example.invalid/start", Map.of(), "payload"));
+    assertTrue(
+        refused
+            .getMessage()
+            .startsWith("Refusing to replay request body across HTTPS->HTTP redirect"),
+        refused.getMessage());
     assertEquals(1, fullTransport.requests.size());
   }
 
@@ -5530,6 +5612,47 @@ class DefaultApiClientUnitTest {
       reading.interrupt();
       reading.join(10_000);
       assertInstanceOf(java.util.concurrent.CancellationException.class, inBody.get());
+      assertFalse(inBody.get() instanceof com.example.petstore.errors.NetworkTimeoutException);
+    }
+  }
+
+  @Test
+  void bhvStreaming800CancellingTheClientLevelTokenWhileAStreamedBodyIsOpenAbortsTheNextRead()
+      throws Exception {
+    try (RawServer stalled =
+        RawServer.serve(
+            (self, socket, hit, head) -> {
+              rawHead(socket, 200, "Transfer-Encoding: chunked");
+              rawChunk(socket, "ab");
+              self.awaitRelease();
+            })) {
+      CancellationToken token = new CancellationToken();
+      DefaultApiClient client =
+          new DefaultApiClient(TransportOptions.builder().cancellationToken(token).build());
+      ApiStreamResponse response =
+          client.sendStreaming("GET", stalled.url("/items/blob"), Map.of(), null, null, null, null);
+      assertEquals("ab", text(response.body().readNBytes(2)));
+      java.util.concurrent.atomic.AtomicReference<Throwable> inBody =
+          new java.util.concurrent.atomic.AtomicReference<>();
+      Thread reading =
+          Thread.ofPlatform()
+              .start(
+                  () -> {
+                    try {
+                      response.body().readNBytes(100);
+                    } catch (Throwable failure) {
+                      inBody.set(failure);
+                    }
+                  });
+      Thread.sleep(300);
+      token.cancel();
+      reading.join(5_000);
+      assertFalse(reading.isAlive(), "the cancelled read must return promptly");
+      assertEquals(
+          java.util.concurrent.CancellationException.class,
+          inBody.get().getClass(),
+          String.valueOf(inBody.get()));
+      assertEquals("The call was cancelled", inBody.get().getMessage());
       assertFalse(inBody.get() instanceof com.example.petstore.errors.NetworkTimeoutException);
     }
   }

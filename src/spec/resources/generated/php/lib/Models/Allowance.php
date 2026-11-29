@@ -17,6 +17,17 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class Allowance implements \Ds\Hashable, \Stringable
 {
+    /**
+     * The wire names of the `int32` properties: the serializer refuses a decoded
+     * value outside the 32-bit range.
+     *
+     * @var list<string>
+     */
+    protected const array INT32_PROPERTIES = [
+        'count',
+        'step',
+    ];
+
     #[SerializedName('label')]
     public readonly ?string $label;
 

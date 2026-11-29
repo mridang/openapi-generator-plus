@@ -16,7 +16,7 @@ use std::thread;
 mod raw_server;
 
 use futures_util::StreamExt as _;
-use raw_server::RawServer;
+use raw_server::{RawServer, TlsServer};
 
 use petstore::api::StoreApi;
 use petstore::api_client::{RequestBody, RequestOptions};
@@ -666,6 +666,73 @@ async fn test_bhv_misc_039_a_gzip_of_an_empty_or_zero_value_is_not_corrupt() {
             "the decoded content is returned unchanged"
         );
     }
+}
+
+/// Starts a server that answers one request. On `/content-encoding-reverse` it
+/// sends `{"ok":true}` with its bytes reversed, a made-up encoding the SDK has
+/// no codec for, as `Content-Encoding: x-reverse`, and echoes the request's
+/// `Accept-Encoding` in `X-Seen-Accept-Encoding`; any other path is a 404.
+fn start_content_encoding_reverse_server() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+    let base_url = format!("http://{}", listener.local_addr().unwrap());
+
+    thread::spawn(move || {
+        if let Some(stream) = listener.incoming().next() {
+            let mut stream = stream.unwrap();
+            let mut buf = [0u8; 4096];
+            let n_read = stream.read(&mut buf).unwrap_or(0);
+            let head = String::from_utf8_lossy(&buf[..n_read]).to_string();
+            let response = if head.starts_with("GET /content-encoding-reverse ") {
+                let body: Vec<u8> = br#"{"ok":true}"#.iter().rev().copied().collect();
+                let accept_encoding = head_header(&head, "accept-encoding").unwrap_or_default();
+                let mut response = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Encoding: x-reverse\r\nContent-Type: application/json\r\nX-Seen-Accept-Encoding: {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    accept_encoding,
+                    body.len()
+                )
+                .into_bytes();
+                response.extend_from_slice(&body);
+                response
+            } else {
+                b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()
+            };
+            let _ = std::io::Write::write_all(&mut stream, &response);
+        }
+    });
+
+    thread::sleep(std::time::Duration::from_millis(50));
+    base_url
+}
+
+#[tokio::test]
+async fn test_bhv_transport_801_a_registered_decoder_is_advertised_and_decodes_its_encoding() {
+    let base_url = start_content_encoding_reverse_server();
+    let options = TransportOptions::builder()
+        .content_decoder("X-Reverse", |encoded| {
+            Ok(encoded.iter().rev().copied().collect())
+        })
+        .build()
+        .expect("valid transport options");
+    let client = DefaultApiClient::new(Some(options));
+
+    let resp = client
+        .send_request(
+            "GET",
+            &format!("{}/content-encoding-reverse", base_url),
+            &HashMap::new(),
+            None,
+        )
+        .await
+        .expect("unexpected error");
+    assert_eq!(200, resp.status_code());
+    assert_eq!(r#"{"ok":true}"#, resp.body());
+    let seen = resp
+        .headers()
+        .get("x-seen-accept-encoding")
+        .cloned()
+        .unwrap_or_default();
+    assert!(seen.ends_with(", x-reverse"), "got {:?}", seen);
+    assert!(!resp.headers().contains_key("content-encoding"));
 }
 
 #[tokio::test]
@@ -5158,34 +5225,93 @@ fn start_observed_silent_server() -> (
     (base_url, rx, accepted)
 }
 
-/// Dropping the future of a call in flight cancels its request: the connection
-/// is closed and the client is still usable afterwards (S7).
+/// Cancelling the client-level cancellation token aborts a request already in
+/// flight: the call fails with `CancelledError`, never a timeout, and the
+/// connection is closed.
 #[tokio::test]
-async fn test_bhv_transport_083_dropping_the_future_aborts_a_request_already_in_flight() {
+async fn test_bhv_transport_083_the_client_level_token_aborts_a_request_already_in_flight() {
     let (base_url, closed, _) = start_observed_silent_server();
-    let client = Arc::new(DefaultApiClient::new(None));
-    let caller = client.clone();
-    let task = tokio::spawn(async move {
-        caller
-            .send_request("GET", &format!("{}/x", base_url), &HashMap::new(), None)
-            .await
+    let token = CancellationToken::new();
+    let transport = TransportOptionsBuilder::new()
+        .cancellation_token(Some(token.clone()))
+        .build()
+        .expect("valid options");
+    let client = DefaultApiClient::new(Some(transport));
+    let canceller = token.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        canceller.cancel();
     });
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-    task.abort();
-    let joined = task.await;
-    assert!(joined.expect_err("the task was aborted").is_cancelled());
+    let started = std::time::Instant::now();
+    let err = client
+        .send_request("GET", &format!("{}/x", base_url), &HashMap::new(), None)
+        .await
+        .expect_err("the call was cancelled");
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(5),
+        "the request must stop at once"
+    );
+    assert!(
+        err.downcast_ref::<CancelledError>().is_some(),
+        "got: {}",
+        err
+    );
+    assert!(err.downcast_ref::<NetworkTimeoutError>().is_none());
+    assert_eq!("The call was cancelled", err.to_string());
+    /* Yield so the runtime can close the connection before the blocking wait. */
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
     assert!(
         closed
             .recv_timeout(std::time::Duration::from_secs(5))
             .is_ok(),
         "the connection must be closed"
     );
-    let echo = start_echo_server();
-    let response = client
-        .send_request("GET", &format!("{}/y", echo), &HashMap::new(), None)
-        .await
-        .expect("the client stays usable");
-    assert_eq!(200, response.status_code());
+}
+
+/// A cancel signal set on the client or on the call cancels the same in-flight request.
+#[tokio::test]
+async fn test_bhv_misc_153_a_token_on_the_client_or_on_the_call_cancels_the_same_request() {
+    for on_client in [true, false] {
+        let (base_url, closed, accepted) = start_observed_silent_server();
+        let token = CancellationToken::new();
+        let mut builder = TransportOptionsBuilder::new();
+        let mut options = RequestOptions::new();
+        if on_client {
+            builder = builder.cancellation_token(Some(token.clone()));
+        } else {
+            options = options.cancellation_token(Some(token.clone()));
+        }
+        let client = DefaultApiClient::new(Some(builder.build().expect("valid options")));
+        let canceller = token.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            canceller.cancel();
+        });
+        let err = client
+            .send_request_with_options(
+                "GET",
+                &format!("{}/x", base_url),
+                &HashMap::new(),
+                None,
+                &options,
+            )
+            .await
+            .expect_err("the call was cancelled");
+        assert!(
+            err.downcast_ref::<CancelledError>().is_some(),
+            "got: {}",
+            err
+        );
+        assert_eq!(1, accepted.load(std::sync::atomic::Ordering::SeqCst));
+        /* Yield so the runtime can close the connection before the blocking wait. */
+        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        assert!(
+            closed
+                .recv_timeout(std::time::Duration::from_secs(5))
+                .is_ok(),
+            "the connection must be closed"
+        );
+    }
 }
 
 /// The cancellation reaches the transport request, not only the caller's task.
@@ -5738,6 +5864,48 @@ async fn test_bhv_streaming_031_closing_a_live_endless_stream_returns_promptly_a
 }
 
 #[tokio::test]
+async fn test_bhv_streaming_800_cancelling_the_client_level_cancellation_token_while_a_streamed_body_is_open_aborts_the_next_read_with_the_cancellation_error_never_a_timeout(
+) {
+    let server = RawServer::serve(RawServer::one_chunk_then_hold);
+    let token = CancellationToken::new();
+    let transport = TransportOptionsBuilder::new()
+        .cancellation_token(Some(token.clone()))
+        .build()
+        .expect("valid options");
+    let client = DefaultApiClient::new(Some(transport));
+
+    let mut stream = byte_stream_of(open_stream(&client, &server.url("/items/events")).await);
+    assert_eq!(
+        b"tick",
+        stream
+            .next()
+            .await
+            .expect("a chunk")
+            .expect("no failure")
+            .as_ref()
+    );
+    token.cancel();
+
+    let started = std::time::Instant::now();
+    let err = stream
+        .next()
+        .await
+        .expect("a read result")
+        .expect_err("the read was cancelled");
+    assert!(
+        err.downcast_ref::<CancelledError>().is_some(),
+        "got: {}",
+        err
+    );
+    assert!(err.downcast_ref::<NetworkTimeoutError>().is_none());
+    assert_eq!("The call was cancelled", err.to_string());
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(2),
+        "the read ended by the cancellation and not by the idle timeout"
+    );
+}
+
+#[tokio::test]
 async fn test_bhv_streaming_032_a_reset_or_truncation_after_the_headers_raises_a_stream_error_that_is_a_network_error(
 ) {
     let dropped = RawServer::serve(|conn| {
@@ -6121,4 +6289,56 @@ async fn test_bhv_sse_018_an_sse_comment_line_such_as_a_heartbeat_is_skipped_and
         "the quiet feed outlived the idle timeout"
     );
     assert_eq!(1, server.hits(), "no reconnect was needed");
+}
+
+/* misc173: a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused. */
+#[tokio::test]
+async fn test_bhv_misc_173_a_body_is_replayed_across_an_https_to_http_redirect_only_when_it_is_empty(
+) {
+    for body in [Vec::new(), b"payload".to_vec()] {
+        let plain = RawServer::serve(|conn| {
+            let _ = conn.read_body();
+            let _ = conn.head(200, &["Content-Length: 0"]);
+        });
+        let origin = TlsServer::answer(307, vec![format!("Location: {}", plain.url("/plain"))]);
+        let transport = TransportOptionsBuilder::new()
+            .verify_ssl(false)
+            .follow_redirects(true)
+            .max_retries(0)
+            .build()
+            .expect("valid transport options");
+        let client = DefaultApiClient::new(Some(transport));
+
+        let result = client
+            .send_request(
+                "POST",
+                &origin.url("/start"),
+                &HashMap::new(),
+                Some(&RequestBody::Bytes(body.clone())),
+            )
+            .await;
+
+        if body.is_empty() {
+            assert_eq!(
+                200,
+                result
+                    .expect("an empty body follows the redirect")
+                    .status_code()
+            );
+            assert_eq!(2, origin.hits() + plain.hits());
+        } else {
+            let err = result.expect_err("a non-empty body is refused");
+            let api_error = err
+                .downcast_ref::<ApiError>()
+                .unwrap_or_else(|| panic!("got: {err}"));
+            assert!(
+                api_error
+                    .message()
+                    .starts_with("Refusing to replay request body across HTTPS->HTTP redirect"),
+                "got: {}",
+                api_error.message()
+            );
+            assert_eq!(1, origin.hits() + plain.hits());
+        }
+    }
 }

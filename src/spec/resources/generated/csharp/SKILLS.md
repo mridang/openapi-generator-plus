@@ -269,6 +269,8 @@ public static class Transport
 
 The client implements `IDisposable`. Use `using` statements or call `Dispose()` when done. Streams that are still open are cancelled.
 
+`TransportOptions.Builder().ContentDecoder(name, decoder)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
+
 `TransportOptions.Builder().MaxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
 ### Retries
@@ -277,7 +279,7 @@ The client implements `IDisposable`. Use `using` statements or call `Dispose()` 
 
 ### Per-call options
 
-Every operation takes an optional options object (`<Operation>Options`) that also carries `Timeout` (milliseconds), `MaxRetries` and `Headers` for that call only; null keeps the transport's setting, and an operation with no parameters and no security has an options object with just these three. `Client.FromEnvironment()` builds a bearer client from `SWAGGER_PETSTORE_OPEN_API_3_0_HOST` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` (explicit arguments win, a `tokenProvider` callback replaces the token).
+Every operation takes an optional options object (`<Operation>Options`) that also carries `Timeout` (milliseconds), `MaxRetries`, `Headers` and `RawQuery` for that call only; null keeps the transport's setting, and an operation with no parameters and no security has an options object with just these four. `RawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. `Client.FromEnvironment()` builds a bearer client from `SWAGGER_PETSTORE_OPEN_API_3_0_HOST` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` (explicit arguments win, a `tokenProvider` callback replaces the token).
 
 ### Hooks and telemetry
 
@@ -318,7 +320,7 @@ Each per-scheme authenticator takes optional credential arguments. A value you p
 
 ### Cancellation
 
-Every operation takes a trailing `CancellationToken cancellationToken = default`. Cancelling it raises `OperationCanceledException` (not `NetworkTimeoutException`). `TransportOptions.Builder().CancellationToken(token)` adds a client-level token linked with each call's token.
+Every operation takes a trailing `CancellationToken cancellationToken = default`. Cancelling it raises `OperationCanceledException` (not `NetworkTimeoutException`). `TransportOptions.Builder().CancellationToken(token)` adds a client-level token linked with each call's token. It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error.
 
 ### Streaming
 

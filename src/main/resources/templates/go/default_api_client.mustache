@@ -17,6 +17,7 @@ import (
 	"net/textproto"
 	"net/url"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -140,7 +141,29 @@ func (c *DefaultApiClient) retryPolicy() (int, time.Duration) {
 // never a *NetworkTimeoutError. Close does not cancel a request: cancellation is
 // the call context's alone.
 func (c *DefaultApiClient) cancellationError() error {
-	return fmt.Errorf("request cancelled: %w", context.Canceled)
+	return fmt.Errorf("the call was cancelled: %w", context.Canceled)
+}
+
+// withClientContext merges the client-level context of TransportOptions.Context
+// into the context of one call, so cancelling either one cancels the request.
+// release ends the merge and must run once the request is done with the
+// context. A client context that is already cancelled cancels the merged one
+// before anything is sent.
+func (c *DefaultApiClient) withClientContext(callCtx context.Context) (context.Context, func()) {
+	clientCtx := c.transportOptions.Context()
+	if clientCtx == nil {
+		return callCtx, func() {}
+	}
+	merged, cancel := context.WithCancelCause(callCtx)
+	if clientCtx.Err() != nil {
+		cancel(context.Cause(clientCtx))
+		return merged, func() {}
+	}
+	stop := context.AfterFunc(clientCtx, func() { cancel(context.Cause(clientCtx)) })
+	return merged, func() {
+		stop()
+		cancel(nil)
+	}
 }
 
 // SendRequest sends an HTTP request and returns the response, with
@@ -172,10 +195,10 @@ func hasHeader(headers map[string]string, name string) bool {
 	return false
 }
 
-// redactURL renders u with its userinfo and fragment removed and its query
-// replaced by "***": an authenticator's query-parameter API key is part of the
-// query, and error messages reach logs and error trackers. net/http redacts only
-// a userinfo password.
+// redactURL renders u for a diagnostic: the scheme, host, port and path are
+// kept, and the query string, fragment and user information are dropped,
+// because a query string can hold an API key and user information can carry a
+// password. net/http redacts only a userinfo password.
 func redactURL(u *url.URL) string {
 	if u == nil {
 		return ""
@@ -184,9 +207,8 @@ func redactURL(u *url.URL) string {
 	redacted.User = nil
 	redacted.Fragment = ""
 	redacted.RawFragment = ""
-	if redacted.RawQuery != "" {
-		redacted.RawQuery = "***"
-	}
+	redacted.RawQuery = ""
+	redacted.ForceQuery = false
 	return redacted.String()
 }
 
@@ -244,7 +266,8 @@ func removeHeader(headers map[string]string, name string) {
 // reader: the part a buffered call and a streaming call share. It returns the
 // merged headers, the body reader (nil for no body), the BodySource of a streamed
 // body (nil for any other) and an error for a body that cannot be built.
-func (c *DefaultApiClient) prepareRequest(method string, headers map[string]string, body any, opts *RequestOptions) (map[string]string, io.Reader, *BodySource, error) {
+// streamed is true for a call that returns a stream.
+func (c *DefaultApiClient) prepareRequest(method string, headers map[string]string, body any, opts *RequestOptions, streamed bool) (map[string]string, io.Reader, *BodySource, error) {
 	merged := make(map[string]string)
 	if opts == nil || (!opts.NoDefaultHeaders && (opts.Context == nil || opts.Context.Value(authRequestContextKey{}) == nil)) {
 		mergeHeaders(merged, c.transportOptions.DefaultHeaders())
@@ -257,7 +280,13 @@ func (c *DefaultApiClient) prepareRequest(method string, headers map[string]stri
 		merged["X-Request-ID"] = uuid.New().String()
 	}
 	if !hasHeader(merged, "Accept-Encoding") {
-		merged["Accept-Encoding"] = supportedEncodings()
+		/* D205: a registered decoder decodes a whole buffered body, so a
+		 * streamed call advertises only the built-in codecs. */
+		if streamed {
+			merged["Accept-Encoding"] = builtInEncodings()
+		} else {
+			merged["Accept-Encoding"] = c.supportedEncodings()
+		}
 	}
 
 	var bodyReader io.Reader
@@ -377,7 +406,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 	if c.closed.Load() {
 		return nil, ErrClientClosed
 	}
-	merged, bodyReader, source, err := c.prepareRequest(method, headers, body, opts)
+	merged, bodyReader, source, err := c.prepareRequest(method, headers, body, opts, false)
 	if err != nil {
 		return nil, err
 	}
@@ -386,6 +415,8 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 	if opts != nil && opts.Context != nil {
 		callCtx = opts.Context
 	}
+	callCtx, release := c.withClientContext(callCtx)
+	defer release()
 	ctx := callCtx
 	doer := c.doer
 	var callTimeout *time.Duration
@@ -486,7 +517,7 @@ func (c *DefaultApiClient) SendRequestWithOptions(method, url string, headers ma
 	// A body that arrived but cannot be decompressed is not a network
 	// failure: the server answered, so it is an *ApiError carrying the
 	// response's real status code.
-	respBody, tooLarge, err := decompressBody(resp.Header.Get("Content-Encoding"), rawBody, limit)
+	respBody, tooLarge, err := decompressBody(resp.Header.Get("Content-Encoding"), rawBody, c.transportOptions.contentDecoders, limit)
 	if tooLarge {
 		return nil, errors_pkg.NewResponseTooLargeError(resp.StatusCode, respHeaders, limit)
 	}
@@ -534,7 +565,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	if c.closed.Load() {
 		return nil, ErrClientClosed
 	}
-	merged, bodyReader, source, err := c.prepareRequest(method, headers, body, opts)
+	merged, bodyReader, source, err := c.prepareRequest(method, headers, body, opts, true)
 	if err != nil {
 		return nil, err
 	}
@@ -543,6 +574,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	if opts != nil && opts.Context != nil {
 		callCtx = opts.Context
 	}
+	callCtx, release := c.withClientContext(callCtx)
 	budget := time.Duration(0)
 	if c.transportOptions.Timeout() != nil {
 		budget = time.Duration(*c.transportOptions.Timeout()) * time.Millisecond
@@ -570,6 +602,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 	} else {
 		reqCtx, cancel = context.WithCancel(callCtx)
 	}
+	context.AfterFunc(reqCtx, release)
 	var headersTimedOut atomic.Bool
 	var headerTimer *time.Timer
 	if budget > 0 {
@@ -609,11 +642,13 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 				"", refusedResponseHeaders(resp.Header), nil, err,
 			)
 		}
-		if errors.Is(callCtx.Err(), context.Canceled) {
-			return nil, c.cancellationError()
-		}
+		/* The headers deadline cancels the request context, which also ends the
+		 * merge with the client-level context, so it is checked first. */
 		if headersTimedOut.Load() {
 			return nil, errors_pkg.NewNetworkTimeoutError("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
+		}
+		if errors.Is(callCtx.Err(), context.Canceled) {
+			return nil, c.cancellationError()
 		}
 		return nil, newTransportError(fmt.Sprintf("request failed: %s", redactedTransportMessage(err)), err)
 	}
@@ -903,8 +938,8 @@ func lowerCaseHeaders(header http.Header) map[string]string {
 
 // refusedResponseHeaders is lowerCaseHeaders for a refused redirect. The
 // Location of that response is the URL the SDK refused to follow, and it can
-// carry a query-parameter credential, so its query is replaced by "***" as it
-// is in the refusal message. Without it the error text would repeat the secret.
+// carry a query-parameter credential, so it is redacted as it is in the
+// refusal message. Without it the error text would repeat the secret.
 func refusedResponseHeaders(header http.Header) map[string]string {
 	respHeaders := lowerCaseHeaders(header)
 	if location, ok := respHeaders["location"]; ok {
@@ -913,14 +948,13 @@ func refusedResponseHeaders(header http.Header) map[string]string {
 	return respHeaders
 }
 
-// redactLocation renders a Location value with its query replaced by "***". A
-// value that does not parse as a URL has everything after its first "?"
-// replaced, so no query text survives.
+// redactLocation renders a Location value as redactURL does. A value that does
+// not parse as a URL is cut at its first "?" or "#", so no query text survives.
 func redactLocation(location string) string {
 	parsed, err := url.Parse(location)
 	if err != nil {
-		if i := strings.IndexByte(location, '?'); i >= 0 {
-			return location[:i] + "?***"
+		if i := strings.IndexAny(location, "?#"); i >= 0 {
+			return location[:i]
 		}
 		return location
 	}
@@ -1240,7 +1274,24 @@ func effectivePort(u *url.URL) string {
 	return ""
 }
 
-func supportedEncodings() string {
+// supportedEncodings is the Accept-Encoding of a buffered call: the built-in
+// codecs, then each registered decoder not already listed, in registration
+// order.
+func (c *DefaultApiClient) supportedEncodings() string {
+	encodings := builtInEncodings()
+	listed := strings.Split(encodings, ", ")
+	for _, registered := range c.transportOptions.decoderNames {
+		if !slices.Contains(listed, registered) {
+			listed = append(listed, registered)
+			encodings += ", " + registered
+		}
+	}
+	return encodings
+}
+
+// builtInEncodings is the codecs this client decodes without a registered
+// decoder, as advertised.
+func builtInEncodings() string {
 	return "gzip, deflate, br, zstd"
 }
 
@@ -1263,8 +1314,9 @@ func readBounded(r io.Reader, limit int64) (data []byte, tooLarge bool, err erro
 // failure here is always a corrupt body and never a transport failure. With a
 // positive limit the decoder stops as soon as its output passes limit bytes
 // and tooLarge is reported, so a small body that inflates hugely is never
-// inflated in full.
-func decompressBody(contentEncoding string, raw []byte, limit int64) ([]byte, bool, error) {
+// inflated in full. A decoder registered in decoders (by lower-case encoding
+// name) under the encoding is used before any built-in codec.
+func decompressBody(contentEncoding string, raw []byte, decoders map[string]ContentDecoder, limit int64) ([]byte, bool, error) {
 	// An empty body (a legitimate 204/304/HEAD or empty 200) carries nothing to
 	// decompress, so it passes through unchanged for any declared encoding,
 	// matching java/kotlin/python/ruby/php/rust.
@@ -1273,6 +1325,17 @@ func decompressBody(contentEncoding string, raw []byte, limit int64) ([]byte, bo
 	}
 
 	encoding := strings.ToLower(contentEncoding)
+
+	if registered, ok := decoders[strings.TrimSpace(encoding)]; ok {
+		decoded, err := registered(raw)
+		if err != nil {
+			return nil, false, err
+		}
+		if limit > 0 && int64(len(decoded)) > limit {
+			return nil, true, nil
+		}
+		return decoded, false, nil
+	}
 
 	switch encoding {
 	case "gzip", "x-gzip":

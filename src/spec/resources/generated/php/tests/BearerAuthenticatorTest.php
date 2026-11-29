@@ -195,6 +195,13 @@ test('bhv lifecycle 014 reads the token from the environment when none is passed
     });
 });
 
+test('bhv misc 187 a token not passed explicitly is taken from the environment', function (): void {
+    withBearerTokenEnvironment('from-env', function (): void {
+        $auth = new PetStoreBearerAuthenticator('https://api.example.com');
+        expect($auth->getAuthHeaders()['Authorization'])->toBe('Bearer from-env');
+    });
+});
+
 test('bhv authscheme 010 a missing or empty environment token fails naming the variable when the authenticator is built', function (?string $value): void {
     withBearerTokenEnvironment($value, function (): void {
         expect(fn () => new PetStoreBearerAuthenticator('https://api.example.com'))

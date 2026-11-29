@@ -70,6 +70,13 @@ defmodule PetstoreClient.Models.Allowance do
     ]
   end
 
+  # The JSON keys declared format: int32, range checked on decode. No @spec:
+  # for a model with none the function only returns false.
+  @doc false
+  def int32_key?("count"), do: true
+  def int32_key?("step"), do: true
+  def int32_key?(_key), do: false
+
   @doc """
   JSON keys of the required, non-nullable properties.
 

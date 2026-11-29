@@ -498,6 +498,31 @@ test('bhv redirects 006 respects max redirects limit', function (): void {
     expect($transport->maxRedirects)->toBe(5);
 });
 
+/*
+ * One client instance serves 50 calls, each sending its own X-Call-Id, and the
+ * mock server echoes the request it received, so every response must carry the
+ * id of the call that got it. PHP has no threads in its standard runtime and
+ * sendRequest() blocks until its response is read, so one process cannot have
+ * two calls of one client in flight at once: the calls run one after another on
+ * the same client and its reused connection, which is how a PHP client is
+ * shared (a worker serving many requests keeps one client).
+ */
+test('bhv transport 800 one client shared by 50 calls returns each call its own response', function (): void {
+    $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
+    $client = new DefaultApiClient(TransportOptions::builder()->build());
+
+    $echoed = [];
+    for ($i = 0; $i < 50; $i++) {
+        $response = $client->sendRequest('GET', $chasmUrl . '/test/echo', ['X-Call-Id' => 'call-' . $i], null);
+        expect($response->statusCode)->toBe(200);
+        /** @var array{headers: array<string, string>} $json */
+        $json = json_decode($response->body, true);
+        $echoed[] = $json['headers']['x-call-id'];
+    }
+
+    expect($echoed)->toBe(array_map(static fn (int $i): string => 'call-' . $i, range(0, 49)));
+});
+
 // -- Wave E: redirect counting is per-request, not shared per-client --
 
 /*

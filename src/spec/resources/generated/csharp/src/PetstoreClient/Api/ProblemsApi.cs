@@ -114,9 +114,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/fallbacks/{fallbackId}";
-
-        if (fallbackId.Length == 0)
+        if (string.IsNullOrEmpty(fallbackId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'fallbackId' when calling ProblemsApi.GetFallback",
@@ -124,6 +122,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             );
         }
 
+        string path = "/fallbacks/{fallbackId}";
         path = path.Replace(
             "{" + nameof(fallbackId) + "}",
             (string)
@@ -159,6 +158,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["default"] = UnexpectedFailureException.FromErrorResponse,
@@ -227,9 +227,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/members/{memberId}";
-
-        if (memberId.Length == 0)
+        if (string.IsNullOrEmpty(memberId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'memberId' when calling ProblemsApi.GetMember",
@@ -237,6 +235,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             );
         }
 
+        string path = "/members/{memberId}";
         path = path.Replace(
             "{" + nameof(memberId) + "}",
             (string)
@@ -272,6 +271,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["404"] = MemberNotFoundException.FromErrorResponse,
@@ -340,9 +340,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/projects/{projectId}";
-
-        if (projectId.Length == 0)
+        if (string.IsNullOrEmpty(projectId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'projectId' when calling ProblemsApi.GetProject",
@@ -350,6 +348,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             );
         }
 
+        string path = "/projects/{projectId}";
         path = path.Replace(
             "{" + nameof(projectId) + "}",
             (string)
@@ -385,6 +384,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["404"] = ProjectNotFoundException.FromErrorResponse,
@@ -453,9 +453,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/ranges/{rangeId}";
-
-        if (rangeId.Length == 0)
+        if (string.IsNullOrEmpty(rangeId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'rangeId' when calling ProblemsApi.GetRange",
@@ -463,6 +461,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             );
         }
 
+        string path = "/ranges/{rangeId}";
         path = path.Replace(
             "{" + nameof(rangeId) + "}",
             (string)
@@ -498,6 +497,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["4XX"] = RejectedRequestException.FromErrorResponse,
@@ -566,9 +566,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/upstreams/{upstreamId}";
-
-        if (upstreamId.Length == 0)
+        if (string.IsNullOrEmpty(upstreamId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'upstreamId' when calling ProblemsApi.GetUpstream",
@@ -576,6 +574,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             );
         }
 
+        string path = "/upstreams/{upstreamId}";
         path = path.Replace(
             "{" + nameof(upstreamId) + "}",
             (string)
@@ -611,6 +610,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["5XX"] = UpstreamFailureException.FromErrorResponse,
@@ -681,9 +681,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
         CancellationToken cancellationToken = default
     )
     {
-        string path = "/locks/{lockId}";
-
-        if (lockId.Length == 0)
+        if (string.IsNullOrEmpty(lockId))
         {
             throw new ArgumentException(
                 "Missing the required parameter 'lockId' when calling ProblemsApi.TakeLock",
@@ -691,6 +689,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
             );
         }
 
+        string path = "/locks/{lockId}";
         path = path.Replace(
             "{" + nameof(lockId) + "}",
             (string)
@@ -726,6 +725,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
                     ["409"] = StateConflictException.FromErrorResponse,

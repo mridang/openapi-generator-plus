@@ -223,7 +223,10 @@ module {{moduleName}}
       validate_header_values!(@transport_options.default_headers) unless no_default_headers
       enter_request
       begin
-        perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries)
+        with_client_cancellation do
+          perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
+                          max_retries)
+        end
       ensure
         leave_request
       end
@@ -263,9 +266,16 @@ module {{moduleName}}
       enter_request
       handed_over = false
       begin
-        response = perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
-                                  max_retries, idle_ms)
+        response = with_client_cancellation do
+          perform_stream(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout,
+                         max_retries, idle_ms)
+        end
         handed_over = true
+        # The body is part of the call: the client-level token stays bound to it
+        # until it is over, so cancelling the token aborts an open stream (D202).
+        token = @transport_options.cancellation_token
+        stream = response.body #: untyped
+        stream.bind_cancellation(token) if token && stream.is_a?(StreamBody)
         response
       ensure
         leave_request unless handed_over
@@ -309,6 +319,29 @@ module {{moduleName}}
 
     # The body of {#send_request}: one call, every redirect hop and retry
     # included, while the request is counted as in flight.
+    # Runs one call so that cancelling the client-level
+    # {TransportOptions#cancellation_token} raises {Errors::CancelledError} into
+    # the thread making it, which is Ruby's own way to cancel a call. A token
+    # that is already cancelled refuses the call before anything is sent.
+    def with_client_cancellation
+      token = @transport_options.cancellation_token
+      return yield if token.nil?
+      raise Errors::CancelledError if token.cancelled?
+
+      caller_thread = Thread.current
+      guard = Mutex.new
+      running = true
+      unregister = token.on_cancel do
+        guard.synchronize { caller_thread.raise(Errors::CancelledError) if running }
+      end
+      begin
+        yield
+      ensure
+        guard.synchronize { running = false }
+        unregister.call
+      end
+    end
+
     def perform_request(method, url, headers, body, no_redirect, retry_headers, no_default_headers, timeout, max_retries)
       # The timeout is one budget for the whole call: every redirect hop and
       # every retry is sent with what is left of it, measured on the monotonic
@@ -328,8 +361,15 @@ module {{moduleName}}
       # a network error or a raw Zlib / decoder exception.
       decoded_body = begin
         limit = @transport_options.max_response_bytes
-        check_decoded_size!(response, limit) if limit
-        decompress_body(response.body, response.headers['content-encoding'])
+        decoders = @transport_options.content_decoders
+        # D205: a registered decoder decodes the whole body, so its output is
+        # counted once it is decoded.
+        registered = decoders.key?(response.headers['content-encoding'].to_s.strip.downcase)
+        check_decoded_size!(response, limit) if limit && !registered
+        decoded = decompress_body(response.body, response.headers['content-encoding'], decoders)
+        raise response_too_large(response.status, response.headers, limit) if limit && decoded.to_s.bytesize > limit
+
+        decoded
       rescue Errors::ResponseTooLargeError
         raise
       rescue StandardError => e
@@ -512,7 +552,9 @@ module {{moduleName}}
 
       # Field names are case-insensitive: a caller's accept-encoding in any casing
       # suppresses the SDK's own, so the two never go out as duplicate headers.
-      merged['Accept-Encoding'] = (stream ? STREAM_ENCODINGS : self.class.supported_encodings) unless header?(merged, 'Accept-Encoding')
+      # D205: a registered decoder decodes a whole buffered body, so a streamed
+      # call advertises only the built-in codecs.
+      merged['Accept-Encoding'] = (stream ? STREAM_ENCODINGS : advertised_encodings) unless header?(merged, 'Accept-Encoding')
 
       begin
         response = run_hop(method.downcase.to_sym, url, serialized_body, merged, deadline, timeout_ms, stream)
@@ -550,7 +592,7 @@ module {{moduleName}}
             # 3xx status instead of silently returning the 3xx response,
             # matching the other SDKs.
             if next_uri.nil? || !%w[http https].include?(next_uri.scheme)
-              raise unusable_response(response, "Refusing to follow redirect to non-HTTP(S) URL: #{next_url}")
+              raise unusable_response(response, "Refusing to follow redirect to non-HTTP(S) URL: #{redact_url_text(next_url)}")
             end
 
             cross_origin = !same_origin?(original_url, next_url)
@@ -598,7 +640,7 @@ module {{moduleName}}
             refuses_body = [301, 302].include?(status_code) ? body_sent : replays_body
             if refuses_body && https_to_http_downgrade?(url, next_url)
               raise unusable_response(response, 'Refusing to replay request body across HTTPS->HTTP ' \
-                                                "redirect: #{url} -> #{next_url}")
+                                                "redirect: #{redact_url_text(url)} -> #{redact_url_text(next_url)}")
             end
 
             redirect_headers = current_headers.dup
@@ -1127,8 +1169,21 @@ module {{moduleName}}
       )
     end
 
-    def decompress_body(body, encoding)
+    # The codecs a buffered call advertises: the built-in ones, then each
+    # registered decoder name not already listed, in registration order.
+    def advertised_encodings
+      encodings = self.class.supported_encodings.split(', ')
+      @transport_options.content_decoders.each_key { |name| encodings << name unless encodings.include?(name) }
+      encodings.join(', ')
+    end
+
+    # Decodes +body+ sent with +encoding+. A decoder registered in +decoders+
+    # under the encoding is used before any built-in codec.
+    def decompress_body(body, encoding, decoders)
       return body if body.nil? || body.empty?
+
+      registered = decoders[encoding.to_s.strip.downcase]
+      return registered.call(body) if registered
 
       case encoding&.downcase
       when 'gzip', 'x-gzip'
@@ -1151,13 +1206,15 @@ module {{moduleName}}
     end
 
     # Returns the cached Faraday connection, building it on first use.
-    # The connection is built once per ApiClient instance; the build step is
-    # delegated to {#build_connection} so tests can stub it per-instance.
+    # The connection is built once per ApiClient instance, under the lock, so
+    # threads sharing a new client never build (and leak) a second connection
+    # pool; the build step is delegated to {#build_connection} so tests can
+    # stub it per-instance.
     def connection
       supplied = @transport_options.connection
       return supplied if supplied
 
-      @connection ||= build_connection
+      @lock.synchronize { @connection ||= build_connection }
     end
 
     def build_connection

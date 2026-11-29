@@ -954,6 +954,56 @@ func TestBhvTransport033_DefaultApiClientUnit_IdentityContentEncodingIsPassedThr
 	}
 }
 
+// reverseBytes returns a copy of data with its bytes in reverse order: a made-up
+// encoding the SDK has no codec for.
+func reverseBytes(data []byte) []byte {
+	reversed := make([]byte, len(data))
+	for i, b := range data {
+		reversed[len(data)-1-i] = b
+	}
+	return reversed
+}
+
+// A decoder registered under a mixed-case name is advertised in lower case
+// after the built-in codecs and decodes a body sent with its encoding.
+func TestBhvTransport801_DefaultApiClientUnit_ARegisteredDecoderIsAdvertisedAndDecodesItsEncoding(t *testing.T) {
+	t.Parallel()
+	mux := http.NewServeMux()
+	mux.HandleFunc("/content-encoding-reverse", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Seen-Accept-Encoding", r.Header.Get("Accept-Encoding"))
+		w.Header().Set("Content-Encoding", "x-reverse")
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		_, _ = w.Write(reverseBytes([]byte(`{"ok":true}`)))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	options, err := NewTransportOptionsBuilder().
+		ContentDecoder("X-Reverse", func(encoded []byte) ([]byte, error) { return reverseBytes(encoded), nil }).
+		Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := NewDefaultApiClient(options)
+	resp, err := client.SendRequest("GET", server.URL+"/content-encoding-reverse", map[string]string{}, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if resp.StatusCode != 200 {
+		t.Errorf("expected status 200, got %d", resp.StatusCode)
+	}
+	if resp.Body != `{"ok":true}` {
+		t.Errorf("expected the decoded body, got %q", resp.Body)
+	}
+	if got := resp.Headers["x-seen-accept-encoding"]; !strings.HasSuffix(got, ", x-reverse") {
+		t.Errorf("expected Accept-Encoding to end with %q, got %q", ", x-reverse", got)
+	}
+	if _, ok := resp.Headers["content-encoding"]; ok {
+		t.Errorf("expected no content-encoding header, got %q", resp.Headers["content-encoding"])
+	}
+}
+
 func TestBhvSerializationwire044_DefaultApiClientUnit_BuildFilenameDirectiveNonAsciiEmitsRFC5987(t *testing.T) {
 	t.Parallel()
 	directive := buildFilenameDirective("日本.pdf")
@@ -1654,8 +1704,8 @@ func TestBhvRedirects019_DefaultApiClientUnit_RedirectRefusalMessageRedactsTheQu
 	if strings.Contains(err.Error(), "SECRET-KEY") {
 		t.Errorf("the API key leaked into the refusal message: %q", err.Error())
 	}
-	if !strings.Contains(err.Error(), "ftp://example.com/file?***") {
-		t.Errorf("expected the query to read ***, got %q", err.Error())
+	if !strings.Contains(err.Error(), "ftp://example.com/file") || strings.Contains(err.Error(), "ftp://example.com/file?") {
+		t.Errorf("expected the URL without its query, got %q", err.Error())
 	}
 }
 
@@ -3252,7 +3302,7 @@ func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing
 	}
 
 	once := &retryScriptClient{maxRetries: 2, replies: []retryScriptReply{
-		{status: 503, retryAfter: "0"}, {status: 200},
+		{status: 503, retryAfter: "0"},
 	}}
 	params = retryScriptParams()
 	params.method = "PUT"
@@ -3260,8 +3310,10 @@ func TestBhvRetries032_DefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing
 	params.rawBody = true
 	params.body = BodyFromReader(io.MultiReader(strings.NewReader("payload")))
 
-	if err := retryScriptCall(once, nil, params); err == nil {
-		t.Fatal("expected the 503 to be returned for a single use body, got nil")
+	err := retryScriptCall(once, nil, params)
+	var status interface{ StatusCode() int }
+	if !errors.As(err, &status) || status.StatusCode() != 503 {
+		t.Fatalf("expected the API error of status 503 for a single use body, got %v", err)
 	}
 	if got := len(once.attempts); got != 1 {
 		t.Errorf("expected one attempt for a single use body, got %d", got)
@@ -3311,7 +3363,7 @@ func TestBhvRetries013_DefaultApiClientUnit_IsRetryableTransportError_IsTheNetwo
 	}{
 		{"network error", pkgerrors.NewNetworkError("request failed", cause), true},
 		{"timeout error", pkgerrors.NewNetworkTimeoutError("request timed out", cause), false},
-		{"cancellation", fmt.Errorf("request cancelled: %w", context.Canceled), false},
+		{"cancellation", fmt.Errorf("the call was cancelled: %w", context.Canceled), false},
 		{"closed client", ErrClientClosed, false},
 		{"invalid request", fmt.Errorf("%w: bad", ErrInvalidRequest), false},
 	}
@@ -3652,12 +3704,12 @@ func TestBhvOptions059_DefaultApiClientUnit_InjectedTransportHookIsUnsetUnlessGi
 
 func TestBhvErrors077_DefaultApiClientUnit_DiagnosticUrlKeepsOnlySchemeHostPortAndPath(t *testing.T) {
 	t.Parallel()
-	parsed, err := url.Parse("https://user:pass-secret@api.example.com:8443/v1/items?api_key=SECRET-KEY#frag-secret")
+	parsed, err := url.Parse("https://user:secret@api.example.com:8443/v1/items?api_key=k#frag")
 	if err != nil {
 		t.Fatal(err)
 	}
 	got := redactURL(parsed)
-	if got != "https://api.example.com:8443/v1/items?***" {
+	if got != "https://api.example.com:8443/v1/items" {
 		t.Errorf("expected only the scheme, host, port and path, got %q", got)
 	}
 }
@@ -4709,6 +4761,19 @@ func TestBhvStreaming010_DefaultApiClientUnit_TheCallTimeoutBoundsOnlyTheWaitFor
 	if !errors.As(err, &timedOut) {
 		t.Errorf("expected *NetworkTimeoutError while the headers are awaited, got %T: %v", err, err)
 	}
+
+	clientCtx, cancelClient := context.WithCancel(context.Background())
+	t.Cleanup(cancelClient)
+	opts, buildErr := NewTransportOptionsBuilder().Context(clientCtx).Build()
+	if buildErr != nil {
+		t.Fatal(buildErr)
+	}
+	withContext := NewDefaultApiClient(opts)
+	t.Cleanup(func() { _ = withContext.Close() })
+	_, err = withContext.SendStreaming("GET", silent.url("/items/blob"), map[string]string{}, nil, &RequestOptions{Timeout: &timeout})
+	if !errors.As(err, &timedOut) || errors.Is(err, context.Canceled) {
+		t.Errorf("expected *NetworkTimeoutError while the headers are awaited with a client context, got %T: %v", err, err)
+	}
 }
 
 func TestBhvStreaming011_DefaultApiClientUnit_TheIdleTimeoutRaisesANetworkTimeoutErrorWhenTheServerStallsInTheBody(t *testing.T) {
@@ -4893,6 +4958,47 @@ func TestBhvStreaming020_DefaultApiClientUnit_CancellingTheCallAbortsTheStreamAn
 	}
 	if !errors.Is(err, context.Canceled) || errors.As(err, &timedOut) {
 		t.Errorf("expected a cancellation and not a timeout in the body, got %T: %v", err, err)
+	}
+}
+
+func TestBhvStreaming800_DefaultApiClientUnit_CancellingTheClientLevelTokenWhileAStreamedBodyIsOpenAbortsTheNextRead(t *testing.T) {
+	t.Parallel()
+	stalled := serveRaw(t, rawOneChunkThenHold)
+	clientCtx, cancelClient := context.WithCancel(context.Background())
+	t.Cleanup(cancelClient)
+	opts, buildErr := NewTransportOptionsBuilder().Context(clientCtx).Build()
+	if buildErr != nil {
+		t.Fatal(buildErr)
+	}
+	client := NewDefaultApiClient(opts)
+	t.Cleanup(func() { _ = client.Close() })
+
+	response, err := client.SendStreaming("GET", stalled.url("/items/events"), map[string]string{}, nil, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	t.Cleanup(func() { _ = response.Body.Close() })
+	if got := readExactly(t, response.Body, 4); got != "tick" {
+		t.Fatalf("expected the first chunk, got %q", got)
+	}
+	read := make(chan error, 1)
+	go func() {
+		_, err := response.Body.Read(make([]byte, 1))
+		read <- err
+	}()
+	time.Sleep(300 * time.Millisecond)
+	cancelClient()
+	select {
+	case err = <-read:
+	case <-time.After(5 * time.Second):
+		t.Fatal("cancelling the client context did not end the read of the body")
+	}
+	var timedOut *pkgerrors.NetworkTimeoutError
+	if !errors.Is(err, context.Canceled) || errors.As(err, &timedOut) {
+		t.Errorf("expected a cancellation and not a timeout in the body, got %T: %v", err, err)
+	}
+	if err == nil || err.Error() != "the call was cancelled: context canceled" {
+		t.Errorf("expected the message %q, got %v", "the call was cancelled: context canceled", err)
 	}
 }
 

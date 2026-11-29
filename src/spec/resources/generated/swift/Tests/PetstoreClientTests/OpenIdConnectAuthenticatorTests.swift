@@ -14,44 +14,6 @@ import Testing
   import FoundationNetworking
 #endif
 
-/* Answers the discovery request with a handler of its own, so the transport
- * test never shares a handler with the DefaultApiClient suites. */
-private final class DiscoveryStubURLProtocol: URLProtocol {
-  nonisolated(unsafe) static var handler: ((URLRequest) -> (Data, Int, [String: String]))?
-
-  static func session(handler: @escaping (URLRequest) -> (Data, Int, [String: String]))
-    -> URLSession
-  {
-    DiscoveryStubURLProtocol.handler = handler
-    let config = URLSessionConfiguration.ephemeral
-    config.protocolClasses = [DiscoveryStubURLProtocol.self]
-    return URLSession(configuration: config)
-  }
-
-  override class func canInit(with request: URLRequest) -> Bool { return true }
-  override class func canonicalRequest(for request: URLRequest) -> URLRequest { return request }
-
-  override func startLoading() {
-    guard let handler = DiscoveryStubURLProtocol.handler, let url = request.url else {
-      client?.urlProtocolDidFinishLoading(self)
-      return
-    }
-    let (data, statusCode, headers) = handler(request)
-    guard
-      let response = HTTPURLResponse(
-        url: url, statusCode: statusCode, httpVersion: "HTTP/1.1", headerFields: headers)
-    else {
-      client?.urlProtocolDidFinishLoading(self)
-      return
-    }
-    client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-    client?.urlProtocol(self, didLoad: data)
-    client?.urlProtocolDidFinishLoading(self)
-  }
-
-  override func stopLoading() {}
-}
-
 @Suite final class OpenIdConnectAuthenticatorTests {
 
   // MARK: - Mock ApiClient
@@ -649,16 +611,24 @@ private final class DiscoveryStubURLProtocol: URLProtocol {
    * transport's default headers are not sent with it. */
   @Test func testBhvAuthoidc008DiscoveryRequestLeavesTheTransportDefaultHeadersOff() async throws {
     var discoveryHeaders: [String: String] = [:]
-    let session = DiscoveryStubURLProtocol.session { request in
+    let server = try scriptedServer { request in
       discoveryHeaders = request.allHTTPHeaderFields ?? [:]
       return (Data(Self.discoveryJSON.utf8), 200, ["Content-Type": "application/json"])
     }
+    defer { server.stop() }
     let transport = try TransportOptionsBuilder()
       .defaultHeader(name: "Authorization", value: "Bearer api-token")
       .maxRetries(0)
       .build()
-    let auth = createAuthenticator()
-    auth.setApiClient(DefaultApiClient(transportOptions: transport, session: session))
+    let auth = OpenIdConnectAuthenticator(
+      host: "https://api.example.com",
+      openIDConnectURL: server.origin + "/.well-known/openid-configuration",
+      clientID: "my-client-id",
+      clientSecret: "my-client-secret",
+      redirectURI: "https://app.example.com/callback",
+      scopes: ["openid", "profile"]
+    )
+    auth.setApiClient(try DefaultApiClient(transportOptions: transport))
 
     _ = try await auth.buildAuthorizationURL()
 

@@ -83,24 +83,17 @@ describe("Client", () => {
     expect(client).toBeDefined();
   });
 
-  test("bhv langnode 037 construct with authenticator, default transport and a client-level signal", () => {
+  test("bhv langnode 037 construct with authenticator and transport options carrying a client-level cancellation token", () => {
     const controller = new AbortController();
+    const transport = TransportOptions.builder()
+      .cancellationToken(controller.signal)
+      .build();
 
-    const client = new Client(authenticator, undefined, {
-      signal: controller.signal,
-    });
+    const client = new Client(authenticator, transport);
 
     expect(client).toBeDefined();
-    expect(
-      Client.withToken("/api/v3", "test-token", undefined, {
-        signal: controller.signal,
-      }),
-    ).toBeDefined();
-    expect(
-      Client.withAuthenticator(authenticator, undefined, {
-        signal: controller.signal,
-      }),
-    ).toBeDefined();
+    expect(Client.withToken("/api/v3", "test-token", transport)).toBeDefined();
+    expect(Client.withAuthenticator(authenticator, transport)).toBeDefined();
   });
 
   test("bhv langnode 038 the client options hand the call hook to the API objects", async () => {
@@ -1233,6 +1226,9 @@ describe("generated documentation", () => {
     );
 
     expect(readme).not.toContain("Configuration.builder().signal");
+    expect(readme).toContain(
+      "TransportOptions.builder().cancellationToken(controller.signal)",
+    );
     expect(readme).not.toContain("someOperation");
     expect(skills).not.toContain("someOperation");
     expect(readme).toContain("{ signal: controller.signal }");

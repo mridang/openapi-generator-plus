@@ -61,6 +61,17 @@ class DefaultApiClient extends AbstractApiClient {
     super.ownsClient,
   ]);
 
+  /// The browser's fetch layer decodes these before the SDK sees the body, so
+  /// a content decoder registered under one of them is never used.
+  @override
+  Set<String> get runtimeDecodedEncodings => const {
+    'gzip',
+    'x-gzip',
+    'deflate',
+    'br',
+    'zstd',
+  };
+
   /// On the web the browser's fetch layer has already decoded any declared
   /// `Content-Encoding`, so the bytes here are plaintext and are returned
   /// unchanged. The native transport's gzip-lie hardening is not available in

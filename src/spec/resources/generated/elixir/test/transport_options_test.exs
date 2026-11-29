@@ -194,6 +194,20 @@ defmodule PetstoreClient.TransportOptionsTest do
     end
   end
 
+  test "bhv transport 802 a content decoder name that is not an HTTP token or is identity is refused" do
+    for name <- ["", "x reverse", "x,reverse", "identity", "Identity"] do
+      err =
+        assert_raise ArgumentError, fn ->
+          PetstoreClient.TransportOptions.new(
+            content_decoders: [{name, fn encoded -> encoded end}]
+          )
+        end
+
+      assert err.message ==
+               "Invalid content decoder name: must be an HTTP token other than identity (got '#{name}')"
+    end
+  end
+
   test "bhv options 051 a proxy URL with a scheme other than http or https is rejected" do
     assert_raise ArgumentError,
                  "Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21",
@@ -420,6 +434,13 @@ defmodule PetstoreClient.TransportOptionsTest do
 
     assert PetstoreClient.TransportOptions.new().req_options == []
     assert PetstoreClient.TransportOptions.new(req_options: options).req_options == options
+  end
+
+  test "bhv misc 135 a client-level cancellation handle given to new/1 is stored on the built options" do
+    token = PetstoreClient.CancellationToken.new()
+
+    assert PetstoreClient.TransportOptions.new(cancellation_token: token).cancellation_token ==
+             token
   end
 
   test "bhv options 060 the builder entry point carries the values set on it and the defaults of a direct build" do

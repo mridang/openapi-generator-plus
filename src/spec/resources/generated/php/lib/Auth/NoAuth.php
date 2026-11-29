@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth;
 
+use PetstoreClient\CancellationToken;
+
 /**
  * Internal no-auth sentinel.
  *
@@ -60,7 +62,7 @@ final class NoAuth implements Authenticator
     }
 
     /** @return array<string, string> */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         return [];
     }

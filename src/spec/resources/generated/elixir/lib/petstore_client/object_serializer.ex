@@ -1089,10 +1089,9 @@ defmodule PetstoreClient.ObjectSerializer do
   # (a number is written "#<n>"). The wire value is matched exactly (so
   # "In-Stock" and "on-hold" decode) and returned as the member atom, consistent
   # with the struct's declared type. An out-of-schema wire value is spec drift;
-  # decode to the catch-all member :unknown_default_open_api instead of passing
-  # the raw string through as an invalid typed value, like the
-  # standalone-enum-module path in atomize_enum/2. The catch-all cannot be
-  # written: sanitize_field_value/2 refuses it.
+  # raise a SerializationError instead of silently passing the raw string
+  # through as an invalid typed value. This matches the throwing behaviour of
+  # the standalone-enum-module path in atomize_enum/2.
   def convert_to_type(data, "Enum<" <> rest) do
     members = parse_inline_enum(rest)
     data = floats(data)
@@ -1108,9 +1107,6 @@ defmodule PetstoreClient.ObjectSerializer do
     case found do
       {name, _wire} ->
         String.to_atom(name)
-
-      nil when is_binary(data) or is_integer(data) ->
-        :unknown_default_open_api
 
       nil ->
         raise_unknown_inline_enum(to_string(data), members)
@@ -1251,9 +1247,6 @@ defmodule PetstoreClient.ObjectSerializer do
     # never mints an arbitrary atom from untrusted input (no atom-table
     # exhaustion) and raises only on genuine spec drift.
     case module.from_value(data) do
-      {:error, _} when is_binary(data) or is_integer(data) ->
-        module.unknown_default_open_api()
-
       {:error, _} ->
         raise PetstoreClient.Errors.SerializationError,
               "Unknown enum value #{inspect(data)} for #{inspect(module)}; " <>
@@ -1471,6 +1464,10 @@ defmodule PetstoreClient.ObjectSerializer do
               convert_to_type(value, to_string(type))
             end
 
+          if function_exported?(module, :int32_key?, 1) and module.int32_key?(json_key) do
+            check_int32!(converted, json_key, module)
+          end
+
           Map.put(acc, attr, converted)
         else
           acc
@@ -1532,6 +1529,10 @@ defmodule PetstoreClient.ObjectSerializer do
                 convert_to_type(value, to_string(value_type))
             end
 
+          if function_exported?(module, :additional_properties_int32?, 0) do
+            check_int32!(converted, key, module)
+          end
+
           {key, converted}
         end)
 
@@ -1540,6 +1541,16 @@ defmodule PetstoreClient.ObjectSerializer do
       transformed
     end
   end
+
+  # A `format: int32` value outside -2^31..2^31-1 is refused rather than kept
+  # as an Elixir integer of any size (misc116).
+  defp check_int32!(value, key, module)
+       when is_integer(value) and (value < -2_147_483_648 or value > 2_147_483_647) do
+    raise PetstoreClient.Errors.SerializationError,
+      message: "Value #{value} of '#{key}' for #{inspect(module)} is out of the int32 range"
+  end
+
+  defp check_int32!(_value, _key, _module), do: :ok
 
   # Raises SerializationError if any required, non-nullable property declared
   # by `module.required_fields/0` is missing from, or explicitly null in, the

@@ -197,7 +197,7 @@ The authenticator written for each security scheme takes every credential as an 
 
 ## Per-call options
 
-Every operation takes an optional trailing `options` argument, an Options object that carries three settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name) and `max_retries` (at least 0; `0` turns retrying off). `None` keeps the client's setting. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
+Every operation takes an optional trailing `options` argument, an Options object that carries four settings for that one call: `timeout` (milliseconds, at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. This holds for an operation with no parameters too, so any call can be given a timeout or its own headers.
 
 ## Servers
 
@@ -325,6 +325,8 @@ def make_transport() -> TransportOptions:
     return TransportOptions.builder().max_retries(0).build()
 ```
 
+`TransportOptions.builder().content_decoder(name, decoder)` registers a response decoder for a `Content-Encoding` the SDK has no codec for: on a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with it is decoded through the decoder, a function from the encoded body bytes to the decoded bytes.
+
 `TransportOptions.builder().max_response_bytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
 ### OAuth2 re-authentication and PKCE
@@ -431,7 +433,7 @@ Responses are decoded for you (`gzip` and `deflate`; `br` and `zstd` with `pip i
 
 ### Cancellation
 
-Cancelling the asyncio task awaiting an operation aborts that request.
+Cancelling the asyncio task awaiting an operation aborts that request. A `CancellationToken` set with `TransportOptions.builder().cancellation_token(token)` cancels every call of the client: `token.cancel()` aborts the calls in flight and refuses the later ones with a `RuntimeError` ("The call was cancelled"). It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error.
 
 ### Closing the client
 

@@ -162,7 +162,15 @@ class GenerateElixirClientTest {
   void theServerTravelsInTheTrailingOptsAfterTheOptionsStruct() throws IOException {
     final String petApi = Files.readString(OUTPUT_DIR.resolve("lib/petstore_client/api/pet_api.ex"));
     assertThat(petApi)
-        .contains("Keyword.validate!(opts, [:timeout, :headers, :max_retries, :server])")
+        .contains(
+            "Keyword.validate!(opts, [\n"
+                + "        :timeout,\n"
+                + "        :headers,\n"
+                + "        :max_retries,\n"
+                + "        :raw_query,\n"
+                + "        :cancellation_token,\n"
+                + "        :server\n"
+                + "      ])")
         .doesNotContain(", server \\\\ nil")
         .doesNotContain("%__MODULE__{} = api, server");
   }

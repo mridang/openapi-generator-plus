@@ -16,7 +16,11 @@ module Petstore::Client
         attr_reader fingerprint: String?
         attr_reader x_criteria: Models::PetCriteria?
         attr_reader x_fingerprint: String?
-        def initialize: (?colors: Array[String]?, ?sizes: Array[String]?, ?filter: String?, ?revision: String?, ?criteria: Models::PetCriteria?, ?criteria_csv: Models::PetCriteria?, ?criteria_deep: Models::PetCriteria?, ?fingerprint: String?, ?x_criteria: Models::PetCriteria?, ?x_fingerprint: String?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?) -> void
+        attr_reader timeout: Numeric?
+        attr_reader headers: Hash[String, String]?
+        attr_reader max_retries: Integer?
+        attr_reader raw_query: String?
+        def initialize: (?colors: Array[String]?, ?sizes: Array[String]?, ?filter: String?, ?revision: String?, ?criteria: Models::PetCriteria?, ?criteria_csv: Models::PetCriteria?, ?criteria_deep: Models::PetCriteria?, ?fingerprint: String?, ?x_criteria: Models::PetCriteria?, ?x_fingerprint: String?, ?timeout: Numeric?, ?headers: Hash[String, String]?, ?max_retries: Integer?, ?raw_query: String?) -> void
       end
     end
   end

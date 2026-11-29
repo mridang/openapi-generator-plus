@@ -8,7 +8,7 @@
  */
 
 /// Stock availability, non-lowercase string enum
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum Availability {
     /// Represents the value "Available".
     #[default]
@@ -32,9 +32,6 @@ pub enum Availability {
     /// Represents the value "#{x}".
     #[serde(rename = "#{x}")]
     X,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for Availability {
@@ -48,8 +45,27 @@ impl std::fmt::Display for Availability {
             Availability::AB => "a\\b",
             Availability::Eq => "$eq",
             Availability::X => "#{x}",
-            Availability::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Availability {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "Available" => Ok(Availability::Available),
+            "Sold" => Ok(Availability::Sold),
+            "on-hold" => Ok(Availability::OnHold),
+            "o'clock" => Ok(Availability::Oclock),
+            "a\\b" => Ok(Availability::AB),
+            "$eq" => Ok(Availability::Eq),
+            "#{x}" => Ok(Availability::X),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum Availability"
+            ))),
+        }
     }
 }
 

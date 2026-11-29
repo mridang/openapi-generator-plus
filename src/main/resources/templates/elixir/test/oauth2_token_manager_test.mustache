@@ -113,6 +113,89 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
     end
   end
 
+  # A token manager that sends its token requests over the wire through the
+  # SDK's own transport.
+  defp token_manager_on_wire do
+    {:ok, manager} = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.start_link()
+    client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_retries: 0, timeout: 30_000))
+    :ok = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.set_api_client(manager, client)
+    manager
+  end
+
+  # A token endpoint on a local socket. The n-th request gets the n-th action:
+  # `{:reply, body}` answers 200 with the JSON body, `:hold` never answers and
+  # reports `{:token_peer, n, result}` once the client drops the connection.
+  # Each request is reported to the test as `{:token_request, n}`.
+  defp start_token_server(actions) do
+    owner = self()
+    {:ok, listen} = :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
+    {:ok, port} = :inet.port(listen)
+    spawn_link(fn -> serve_tokens(listen, owner, actions, 1) end)
+    {listen, "http://127.0.0.1:#{port}/token"}
+  end
+
+  defp serve_tokens(listen, owner, actions, n) do
+    case :gen_tcp.accept(listen) do
+      {:ok, socket} ->
+        action = Enum.at(actions, n - 1, :hold)
+        handler = spawn(fn -> answer_token(socket, owner, n, action) end)
+        :ok = :gen_tcp.controlling_process(socket, handler)
+        serve_tokens(listen, owner, actions, n + 1)
+
+      {:error, _closed} ->
+        :ok
+    end
+  end
+
+  defp answer_token(socket, owner, n, action) do
+    :ok = read_token_request(socket, "")
+    send(owner, {:token_request, n})
+
+    case action do
+      {:reply, body} ->
+        :gen_tcp.send(
+          socket,
+          "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: #{byte_size(body)}\r\nConnection: close\r\n\r\n" <> body
+        )
+
+        :gen_tcp.close(socket)
+
+      :hold ->
+        watch_token_peer(socket, owner, n)
+    end
+  end
+
+  # Reads the whole request (the head and a body of its Content-Length), so the
+  # answer is never sent over unread bytes.
+  defp read_token_request(socket, acc) do
+    case String.split(acc, "\r\n\r\n", parts: 2) do
+      [head, body] ->
+        if byte_size(body) >= content_length(head), do: :ok, else: read_more(socket, acc)
+
+      [_partial] ->
+        read_more(socket, acc)
+    end
+  end
+
+  defp read_more(socket, acc) do
+    {:ok, data} = :gen_tcp.recv(socket, 0, 5_000)
+    read_token_request(socket, acc <> data)
+  end
+
+  defp content_length(head) do
+    case Regex.run(~r/content-length:\s*(\d+)/i, head) do
+      [_line, length] -> String.to_integer(length)
+      nil -> 0
+    end
+  end
+
+  defp watch_token_peer(socket, owner, n) do
+    case :gen_tcp.recv(socket, 0, 10_000) do
+      {:ok, _more} -> watch_token_peer(socket, owner, n)
+      result -> send(owner, {:token_peer, n, result})
+    end
+  end
+
   describe "OAuth2TokenManager" do
     test "bhv authoauthtwotokenmgr 014 extracts access token from response" do
       fake_client = FakeApiClient.new([
@@ -815,6 +898,56 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
 
       assert error.status_code == 401
       assert error.code == "invalid_client"
+    end
+
+    test "bhv auth 013 cancelling a call stops the token request it started and reports the cancellation without waiting for the token endpoint" do
+      {listen, token_url} = start_token_server([:hold])
+      manager = token_manager_on_wire()
+      token = {{moduleName}}.CancellationToken.new()
+      params = %{"grant_type" => "client_credentials", "client_id" => "cid", "client_secret" => "sec"}
+
+      task =
+        Task.async(fn ->
+          try do
+            {{moduleName}}.Auth.OAuth.OAuth2TokenManager.get_access_token(manager, token_url, params, %{}, cancellation_token: token)
+          rescue
+            error -> error
+          end
+        end)
+
+      assert_receive {:token_request, 1}, 5_000
+      :ok = {{moduleName}}.CancellationToken.cancel(token)
+
+      assert %{{moduleName}}.Errors.CancelledError{} = Task.await(task, 1_000)
+      assert_receive {:token_peer, 1, {:error, :closed}}, 5_000
+      :gen_tcp.close(listen)
+    end
+
+    test "bhv auth 027 a cancelled token refresh is raised to the caller and the original grant is not run as a fallback" do
+      first = Jason.encode!(%{"access_token" => "tok1", "refresh_token" => "ref1", "expires_in" => 0})
+      {listen, token_url} = start_token_server([{:reply, first}, :hold])
+      manager = token_manager_on_wire()
+      params = %{"grant_type" => "password", "username" => "u", "password" => "p", "client_id" => "cid"}
+
+      assert {{moduleName}}.Auth.OAuth.OAuth2TokenManager.get_access_token(manager, token_url, params) == "tok1"
+
+      token = {{moduleName}}.CancellationToken.new()
+
+      task =
+        Task.async(fn ->
+          try do
+            {{moduleName}}.Auth.OAuth.OAuth2TokenManager.get_access_token(manager, token_url, params, %{}, cancellation_token: token)
+          rescue
+            error -> error
+          end
+        end)
+
+      assert_receive {:token_request, 2}, 5_000
+      :ok = {{moduleName}}.CancellationToken.cancel(token)
+
+      assert %{{moduleName}}.Errors.CancelledError{} = Task.await(task, 1_000)
+      refute_receive {:token_request, 3}, 300
+      :gen_tcp.close(listen)
     end
 
     test "bhv authoauthtwotokenmgr 029 a refresh goes to the refresh_url option" do

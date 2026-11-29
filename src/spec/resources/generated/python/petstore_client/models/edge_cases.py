@@ -7,22 +7,19 @@
 
 from __future__ import annotations
 
-import re
-from pydantic import ConfigDict, Field, field_validator
+from pydantic import ConfigDict, Field
 from pydantic import StrictBool, StrictStr
 from petstore_client._types import ApiModel, hash_model
-from typing import Any, Optional
-from petstore_client._types import CatchAllEnum
+from typing import Optional
+from enum import Enum
 
 
-class EdgeCasesPhaseEnum(str, CatchAllEnum):
+class EdgeCasesPhaseEnum(str, Enum):
     """EdgeCases - phase"""
 
     IN_STOCK = "In-Stock"
     ON_HOLD = "on-hold"
     OUT_OF_STOCK = "OUT_OF_STOCK"
-    #: Any wire value this SDK does not list; it has no wire value and cannot be written.
-    UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
@@ -64,15 +61,6 @@ class EdgeCases(ApiModel):
     cutoff: Optional[TimeOfDay] = Field(default=None, alias="cutoff")
     phase: Optional[EdgeCasesPhaseEnum] = Field(default=None, alias="phase")
     slug: Optional[StrictStr] = Field(default=None, alias="slug")
-
-    @field_validator("slug")
-    def slug_validate_regular_expression(cls, value: Any) -> Any:
-        """Validates the regular expression"""
-        if value is None:
-            return value
-        if not re.match("^\\d+/[a-z]+$", value):
-            raise ValueError("must validate the regular expression " + "^\\d+/[a-z]+$")
-        return value
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

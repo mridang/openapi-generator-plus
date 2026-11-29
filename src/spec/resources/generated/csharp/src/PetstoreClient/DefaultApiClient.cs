@@ -281,37 +281,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                     cert,
                     serverChain,
                     sslPolicyErrors
-                ) =>
-                {
-                    /* The pinned CA replaces the system roots, but host name
-                     * verification still applies: a certificate issued by the
-                     * pinned CA for another host is rejected. */
-                    if (
-                        cert == null
-                        || (
-                            sslPolicyErrors
-                            & System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch
-                        ) != 0
-                    )
-                    {
-                        return false;
-                    }
-
-                    using X509Chain customChain = new();
-                    customChain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
-                    customChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
-                    customChain.ChainPolicy.CustomTrustStore.AddRange(caCerts);
-                    /* The intermediates the server sent in its handshake are
-                     * candidates for the path from the leaf to the pinned root. */
-                    if (serverChain != null)
-                    {
-                        foreach (X509ChainElement element in serverChain.ChainElements)
-                        {
-                            customChain.ChainPolicy.ExtraStore.Add(element.Certificate);
-                        }
-                    }
-                    return customChain.Build(cert);
-                };
+                ) => IsTrustedByPinnedRoots(cert, serverChain, sslPolicyErrors, caCerts);
             }
         }
         if (!transportOptions.VerifySsl)
@@ -846,6 +816,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         object? body,
         bool noRedirect,
         HttpCompletionOption completion,
+        bool streamed,
         CancellationTokenSource? timeoutSource,
         AttemptState state,
         CancellationToken timeoutToken
@@ -886,7 +857,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
 
         if (!HasHeader(mergedHeaders, "Accept-Encoding"))
         {
-            mergedHeaders["Accept-Encoding"] = SupportedEncodings();
+            /* D205: a registered decoder decodes a whole buffered body, so a streamed call
+               advertises only the built-in codecs. */
+            mergedHeaders["Accept-Encoding"] = streamed ? BuiltInEncodings() : SupportedEncodings();
         }
 
         /* A CR or LF in a header value would let the value end the header and
@@ -915,6 +888,18 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             {
                 _ = request.Headers.TryAddWithoutValidation(header.Key, header.Value);
             }
+        }
+
+        /* A multipart body keeps a declared plain multipart/<subtype> and falls
+           back to multipart/form-data when the declared value is anything else
+           (parameters, a space, an empty subtype), so it never reaches the wire. */
+        if (
+            body is Dictionary<string, object>
+            && contentType != null
+            && contentType.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase)
+        )
+        {
+            contentType = MultipartMediaType(contentType);
         }
 
         /* A malformed Content-Type is a caller mistake: reject it here as an
@@ -1069,7 +1054,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                         response.Dispose();
                         throw new ApiException(
                             refusedStatus,
-                            $"Refusing to follow redirect to non-HTTP(S) URL: {RedactQuery(nextUrl)}",
+                            $"Refusing to follow redirect to non-HTTP(S) URL: {RedactUrl(nextUrl)}",
                             refusedHeaders
                         );
                     }
@@ -1099,7 +1084,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                        302, 307 and 308 would carry the body to the HTTP target,
                        so a body on any of them is refused. */
                     bool preservesBody = redirectStatus != 303;
-                    if (isDowngrade && preservesBody && currentBody != null)
+                    if (isDowngrade && preservesBody && !IsEmptyBody(currentBody))
                     {
                         /* T-D2: refuse to replay a body that was sent over TLS
                            in cleartext to a downgraded HTTP target. Raise a
@@ -1112,7 +1097,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                         response.Dispose();
                         throw new ApiException(
                             redirectStatus,
-                            $"Refusing to replay request body across HTTPS->HTTP redirect: {RedactQuery(currentUrl)} -> {RedactQuery(nextUrl)}",
+                            $"Refusing to replay request body across HTTPS->HTTP redirect: {RedactUrl(currentUrl)} -> {RedactUrl(nextUrl)}",
                             downgradeHeaders
                         );
                     }
@@ -1305,6 +1290,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 maxResponseBytes.HasValue
                     ? HttpCompletionOption.ResponseHeadersRead
                     : HttpCompletionOption.ResponseContentRead,
+                false,
                 timeoutSource,
                 state,
                 timeoutToken
@@ -1384,6 +1370,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 responseBytes = DecodeContentEncoding(
                     responseBytes,
                     response.Content.Headers.ContentEncoding,
+                    _transportOptions.ContentDecoders,
                     maxResponseBytes,
                     out overLimit
                 );
@@ -1673,6 +1660,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                 body,
                 false,
                 HttpCompletionOption.ResponseHeadersRead,
+                true,
                 timeoutSource,
                 state,
                 timeoutToken
@@ -1791,6 +1779,17 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>The response and content headers as a lower-cased map with comma-joined values.</summary>
+    /// <summary>Whether a request body carries nothing: absent, an empty string, an empty byte array or a body source of length zero.</summary>
+    private static bool IsEmptyBody(object? body) =>
+        body switch
+        {
+            null => true,
+            string text => text.Length == 0,
+            byte[] bytes => bytes.Length == 0,
+            BodySource source => source.Length == 0,
+            _ => false,
+        };
+
     private static Dictionary<string, string> CollectHeaders(HttpResponseMessage response)
     {
         Dictionary<string, string> responseHeaders = [];
@@ -1814,15 +1813,36 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>
-    /// Renders a URL for an error message with its query replaced by <c>***</c>, so a
-    /// credential carried in a query parameter never reaches a log or an exception.
+    /// Renders a URL for a diagnostic: the scheme, host, port and path are kept, and the
+    /// query string, fragment and user information are dropped, because a query string
+    /// can hold an API key and user information can carry a password.
     /// </summary>
-    internal static string RedactQuery(Uri url)
+    internal static string RedactUrl(Uri url)
     {
-        /* GetLeftPart keeps user:password, so the userinfo is cleared before rendering. */
-        var bare = new UriBuilder(url) { UserName = string.Empty, Password = string.Empty };
-        string text = bare.Uri.GetLeftPart(UriPartial.Path);
-        return string.IsNullOrEmpty(url.Query) ? text : text + "?***";
+        string text = url.OriginalString;
+        int cut = text.IndexOf('#', StringComparison.Ordinal);
+        if (cut >= 0)
+        {
+            text = text[..cut];
+        }
+        cut = text.IndexOf('?', StringComparison.Ordinal);
+        if (cut >= 0)
+        {
+            text = text[..cut];
+        }
+        int authority = text.IndexOf("://", StringComparison.Ordinal);
+        if (authority > 0)
+        {
+            int start = authority + 3;
+            int slash = text.IndexOf('/', start);
+            int end = slash < 0 ? text.Length : slash;
+            int at = text.LastIndexOf('@', end - 1, end - start);
+            if (at >= start)
+            {
+                text = text[..start] + text[(at + 1)..];
+            }
+        }
+        return text;
     }
 
     private static bool SameOrigin(Uri a, Uri b)
@@ -1839,11 +1859,49 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>
+    /// Whether a server certificate chains to one of the pinned CA certificates.
+    /// The pinned roots replace the system trust store: a certificate the system
+    /// would accept is refused unless it chains to a pinned root. Host name
+    /// verification still applies.
+    /// </summary>
+    internal static bool IsTrustedByPinnedRoots(
+        X509Certificate2? cert,
+        X509Chain? serverChain,
+        System.Net.Security.SslPolicyErrors sslPolicyErrors,
+        X509Certificate2Collection pinnedRoots
+    )
+    {
+        if (
+            cert == null
+            || (sslPolicyErrors & System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch)
+                != 0
+        )
+        {
+            return false;
+        }
+
+        using X509Chain customChain = new();
+        customChain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+        customChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+        customChain.ChainPolicy.CustomTrustStore.AddRange(pinnedRoots);
+        /* The intermediates the server sent in its handshake are
+         * candidates for the path from the leaf to the pinned root. */
+        if (serverChain != null)
+        {
+            foreach (X509ChainElement element in serverChain.ChainElements)
+            {
+                customChain.ChainPolicy.ExtraStore.Add(element.Certificate);
+            }
+        }
+        return customChain.Build(cert);
+    }
+
+    /// <summary>
     /// Lowercases an ASCII string (HTTP header names are tokens restricted to
     /// the ASCII range per RFC 7230 section 3.2.6, so a culture-aware
     /// <c>ToLower</c> is unnecessary and would otherwise trip CA1308).
     /// </summary>
-    private static string AsciiLower(string value)
+    internal static string AsciiLower(string value)
     {
         char[] chars = value.ToCharArray();
         for (int i = 0; i < chars.Length; i++)
@@ -1855,6 +1913,33 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             }
         }
         return new string(chars);
+    }
+
+    /// <summary>
+    /// The media type a multipart body is sent as: the declared multipart
+    /// type when its subtype is a single RFC 9110 token, otherwise
+    /// <c>multipart/form-data</c>.
+    /// </summary>
+    private static string MultipartMediaType(string declared)
+    {
+        string subtype = declared.Trim()["multipart/".Length..];
+        if (subtype.Length == 0)
+        {
+            return "multipart/form-data";
+        }
+        foreach (char c in subtype)
+        {
+            bool token =
+                (c >= 'a' && c <= 'z')
+                || (c >= 'A' && c <= 'Z')
+                || (c >= '0' && c <= '9')
+                || "!#$%&'*+.^_`|~-".Contains(c, StringComparison.Ordinal);
+            if (!token)
+            {
+                return "multipart/form-data";
+            }
+        }
+        return "multipart/" + AsciiLower(subtype);
     }
 
     private static MultipartFormDataContent BuildMultipartContent(
@@ -2246,15 +2331,34 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <summary>
-    /// Returns a comma-separated list of supported content encodings for
-    /// the Accept-Encoding header.
+    /// Returns the Accept-Encoding value of a buffered call: the built-in codecs,
+    /// then each registered decoder name not already listed, in registration
+    /// order (D205).
+    /// </summary>
+    /// <returns>Comma-separated encoding names.</returns>
+    private string SupportedEncodings()
+    {
+        List<string> names = [.. BuiltInEncodings().Split(", ")];
+        foreach (string registered in _transportOptions.ContentDecoders.Keys)
+        {
+            if (!names.Contains(registered))
+            {
+                names.Add(registered);
+            }
+        }
+        return string.Join(", ", names);
+    }
+
+    /// <summary>
+    /// Returns the codecs this client decodes without a registered decoder, as
+    /// advertised.
     ///
     /// Always advertises gzip, deflate, and Brotli ("br"); the project targets
     /// a framework where <see cref="System.IO.Compression.BrotliStream"/> is
     /// always present.
     /// </summary>
     /// <returns>Comma-separated encoding names.</returns>
-    private static string SupportedEncodings()
+    private static string BuiltInEncodings()
     {
         return "gzip, deflate, br";
     }
@@ -2274,12 +2378,14 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// </summary>
     /// <param name="data">The raw (still-encoded) body bytes.</param>
     /// <param name="encodings">The Content-Encoding header values, in header order.</param>
+    /// <param name="decoders">The registered decoders, by lower-case encoding name; one is used before any built-in codec (D205).</param>
     /// <param name="limit">The most decoded bytes to produce (D138), or <c>null</c> for no limit.</param>
     /// <param name="overLimit">Set when decoding stopped because the output passed <paramref name="limit"/>.</param>
     /// <returns>The decoded body bytes, or an empty array when <paramref name="overLimit"/> is set.</returns>
     private static byte[] DecodeContentEncoding(
         byte[] data,
         IEnumerable<string> encodings,
+        IReadOnlyDictionary<string, Func<byte[], byte[]>> decoders,
         long? limit,
         out bool overLimit
     )
@@ -2311,6 +2417,35 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             string coding = encoding.Trim().ToUpperInvariant();
             if (coding is "IDENTITY" or "")
             {
+                continue;
+            }
+            if (
+                decoders.TryGetValue(
+                    AsciiLower(encoding.Trim()),
+                    out Func<byte[], byte[]>? registered
+                )
+            )
+            {
+                if (current.Length == 0)
+                {
+                    continue;
+                }
+                byte[] decoded;
+                try
+                {
+                    decoded = registered(current);
+                }
+                catch (Exception ex)
+                    when (ex is not OutOfMemoryException and not StackOverflowException)
+                {
+                    throw new IOException(ex.Message, ex);
+                }
+                if (limit.HasValue && decoded.Length > limit.Value)
+                {
+                    overLimit = true;
+                    return [];
+                }
+                current = decoded;
                 continue;
             }
             /* A non-empty gzip body is at least 18 bytes (a 10-byte header and an

@@ -231,7 +231,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     protected Set<String> getInjectedArgumentNames() {
         return Set.of(
                 "options", "server", "requestContentType", "path", "auth", "serverUrl", "timeout",
-                "headers", "maxRetries",
+                "headers", "maxRetries", "rawQuery",
                 "queryParams", "headerParams", "cookieParts", "operationCookieValueRe", "formBody",
                 "requestBody", "declaredConsumes");
     }
@@ -490,9 +490,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             new SupportingFileSpec("page.mustache", srcDir, "page.dart"),
             new SupportingFileSpec("link_header.mustache", srcDir, "link_header.dart"),
             new SupportingFileSpec("errors/pagination_exception.mustache", errorsDir, "pagination_exception.dart"),
+            new SupportingFileSpec("errors/cancelled_exception.mustache", errorsDir, "cancelled_exception.dart"),
             new SupportingFileSpec("event_stream.mustache", srcDir, "event_stream.dart"),
             new SupportingFileSpec("server_sent_event.mustache", srcDir, "server_sent_event.dart"),
             new SupportingFileSpec("stream_options.mustache", srcDir, "stream_options.dart"),
+            new SupportingFileSpec("cancellation_token.mustache", srcDir, "cancellation_token.dart"),
             new SupportingFileSpec("json_lines_stream.mustache", srcDir, "json_lines_stream.dart"),
             new SupportingFileSpec("sse_stream.mustache", srcDir, "sse_stream.dart"),
             new SupportingFileSpec("retry_after.mustache", srcDir, "retry_after.dart"),

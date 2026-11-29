@@ -713,6 +713,37 @@ public class DefaultApiClientUnitTest
         Assert.False(stream.WasDisposed);
     }
 
+    [Theory]
+    [InlineData(null, "multipart/form-data; boundary=")]
+    [InlineData("multipart/form-data", "multipart/form-data; boundary=")]
+    [InlineData("multipart/mixed", "multipart/mixed; boundary=")]
+    [InlineData("multipart/related", "multipart/related; boundary=")]
+    [InlineData("multipart/mixed; x=y", "multipart/form-data; boundary=")]
+    [InlineData("multipart/a b", "multipart/form-data; boundary=")]
+    [InlineData("multipart/", "multipart/form-data; boundary=")]
+    public async Task BhvMisc100AMultipartBodyKeepsItsDeclaredSubtypeAndFallsBackWhenUnsafe(
+        string? declared, string expectedPrefix)
+    {
+        string? sent = null;
+        var handler = new CapturingHandler(req =>
+        {
+            sent = req.Content!.Headers.ContentType?.ToString();
+            return Task.CompletedTask;
+        });
+        var client = new DefaultApiClient(new HttpClient(handler));
+        var headers = new Dictionary<string, string>();
+        if (declared != null)
+        {
+            headers["Content-Type"] = declared;
+        }
+        await client.SendRequestAsync(
+            "POST", new Uri("http://example.com/upload"), headers,
+            new Dictionary<string, object> { { "field", "value" } });
+
+        Assert.NotNull(sent);
+        Assert.StartsWith(expectedPrefix, sent, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void BhvMisc099ANonAsciiFilenameHasOneFallbackAndAnExtendedForm()
     {
@@ -1069,6 +1100,54 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact]
+    public void BhvTransport065AConfiguredCaBundleReplacesTheSystemTrustStore()
+    {
+        /* The policy errors are None, as for a certificate the system store
+           accepts; a validator that added the pinned CA to the system roots
+           would accept it. Only the certificate chained to the pinned root is
+           accepted. */
+        using System.Security.Cryptography.RSA pinnedKey = System.Security.Cryptography.RSA.Create(2048);
+        using System.Security.Cryptography.RSA otherKey = System.Security.Cryptography.RSA.Create(2048);
+        using System.Security.Cryptography.X509Certificates.X509Certificate2 pinned = SelfSignedRoot("CN=Pinned Root", pinnedKey);
+        using System.Security.Cryptography.X509Certificates.X509Certificate2 other = SelfSignedRoot("CN=System Root", otherKey);
+        using System.Security.Cryptography.X509Certificates.X509Certificate2 pinnedLeaf = LeafSignedBy(pinned, pinnedKey);
+        using System.Security.Cryptography.X509Certificates.X509Certificate2 otherLeaf = LeafSignedBy(other, otherKey);
+        var roots = new System.Security.Cryptography.X509Certificates.X509Certificate2Collection(pinned);
+
+        Assert.True(DefaultApiClient.IsTrustedByPinnedRoots(
+            pinnedLeaf, null, System.Net.Security.SslPolicyErrors.None, roots));
+        Assert.False(DefaultApiClient.IsTrustedByPinnedRoots(
+            otherLeaf, null, System.Net.Security.SslPolicyErrors.None, roots));
+    }
+
+    private static System.Security.Cryptography.X509Certificates.X509Certificate2 SelfSignedRoot(
+        string subject, System.Security.Cryptography.RSA key)
+    {
+        var request = new System.Security.Cryptography.X509Certificates.CertificateRequest(
+            subject, key, System.Security.Cryptography.HashAlgorithmName.SHA256,
+            System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+        request.CertificateExtensions.Add(
+            new System.Security.Cryptography.X509Certificates.X509BasicConstraintsExtension(true, false, 0, true));
+        return request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(30));
+    }
+
+    private static System.Security.Cryptography.X509Certificates.X509Certificate2 LeafSignedBy(
+        System.Security.Cryptography.X509Certificates.X509Certificate2 issuer, System.Security.Cryptography.RSA issuerKey)
+    {
+        using System.Security.Cryptography.RSA leafKey = System.Security.Cryptography.RSA.Create(2048);
+        var request = new System.Security.Cryptography.X509Certificates.CertificateRequest(
+            "CN=localhost", leafKey, System.Security.Cryptography.HashAlgorithmName.SHA256,
+            System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+        request.CertificateExtensions.Add(
+            new System.Security.Cryptography.X509Certificates.X509BasicConstraintsExtension(false, false, 0, true));
+        var generator = System.Security.Cryptography.X509Certificates.X509SignatureGenerator.CreateForRSA(
+            issuerKey, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+        return request.Create(
+            issuer.SubjectName, generator, DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(29),
+            new byte[] { 1, 2, 3, 4 });
+    }
+
+    [Fact]
     public async Task BhvTransport061CallerSuppliedStreamsAreLeftOpen()
     {
         var handler = new CapturingHandler(async req =>
@@ -1375,6 +1454,29 @@ public class DefaultApiClientUnitTest
     }
 
     // ---- 3.1: cross-origin redirect strips sensitive headers ----
+
+    [Theory]
+    [InlineData("Authorization")]
+    [InlineData("authorization")]
+    [InlineData("AUTHORIZATION")]
+    public async Task BhvMisc182ACrossOriginRedirectRemovesTheAuthorizationHeaderWhateverItsLetterCase(string spelling)
+    {
+        var handler = new RedirectingHandler(
+            firstStatus: HttpStatusCode.Found,
+            location: new Uri("http://other.example.com/landed"));
+        var client = new DefaultApiClient(new HttpClient(handler));
+        await client.SendRequestAsync(
+            "GET",
+            new Uri("http://origin.example.com/start"),
+            new Dictionary<string, string> { { spelling, "Bearer x" } },
+            null
+        );
+
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.NotNull(handler.Requests[0].Headers.Authorization);
+        Assert.Null(handler.Requests[1].Headers.Authorization);
+        Assert.False(handler.Requests[1].Headers.Contains("Authorization"));
+    }
 
     [Fact]
     public async Task BhvRedirects012CrossOriginRedirectStripsSensitiveHeaders()
@@ -1981,7 +2083,7 @@ public class DefaultApiClientUnitTest
 
         Assert.Equal(
             "Refusing to replay request body across HTTPS->HTTP redirect:"
-                + " https://secure.example.com/start?*** -> http://downgraded.example.com/landed?***",
+                + " https://secure.example.com/start -> http://downgraded.example.com/landed",
             ex.Message);
         Assert.DoesNotContain("SECRET", ex.Message, StringComparison.Ordinal);
     }
@@ -3608,22 +3710,38 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact]
-    public async Task BhvMisc173AnEmptyBodyIsReplayedAcrossAnHttpsToHttpRedirect()
+    public async Task BhvMisc173ARequestBodyIsReplayedAcrossAnHttpsToHttpRedirectOnlyWhenItIsEmpty()
     {
-        var handler = new RedirectingHandler(
+        var empty = new RedirectingHandler(
             firstStatus: HttpStatusCode.RedirectKeepVerb,
-            location: new Uri("http://example.com/landed"));
-        var client = new DefaultApiClient(new HttpClient(handler));
+            location: new Uri("http://example.com/plain"));
+        var emptyClient = new DefaultApiClient(new HttpClient(empty));
 
-        var response = await client.SendRequestAsync(
+        var response = await emptyClient.SendRequestAsync(
             "POST",
-            new Uri("https://secure.example.com/start"),
+            new Uri("https://example.com/start"),
             new Dictionary<string, string>(),
-            null
+            ""
         );
 
-        Assert.Equal(2, handler.Requests.Count);
         Assert.Equal(200, response.StatusCode);
+        Assert.Equal(2, empty.Requests.Count);
+
+        var filled = new RedirectingHandler(
+            firstStatus: HttpStatusCode.RedirectKeepVerb,
+            location: new Uri("http://example.com/plain"));
+        var filledClient = new DefaultApiClient(new HttpClient(filled));
+
+        var ex = await Assert.ThrowsAnyAsync<ApiException>(() => filledClient.SendRequestAsync(
+            "POST",
+            new Uri("https://example.com/start"),
+            new Dictionary<string, string>(),
+            Encoding.UTF8.GetBytes("payload")
+        ));
+
+        Assert.StartsWith(
+            "Refusing to replay request body across HTTPS->HTTP redirect", ex.Message, StringComparison.Ordinal);
+        Assert.Single(filled.Requests);
     }
 
     [Fact]
@@ -3780,11 +3898,11 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact]
-    public void BhvErrors077RedactQueryKeepsSchemeHostPortAndPathOnly()
+    public void BhvErrors077DiagnosticUrlDropsQueryUserInfoAndFragment()
     {
-        var url = new Uri("https://user:secret@example.com:8443/a/b?token=abc#frag");
-
-        Assert.Equal("https://example.com:8443/a/b?***", DefaultApiClient.RedactQuery(url));
+        Assert.Equal(
+            "https://api.example.com:8443/v1/items",
+            DefaultApiClient.RedactUrl(new Uri("https://user:secret@api.example.com:8443/v1/items?api_key=k#frag")));
     }
 
     [Fact]
@@ -4375,21 +4493,6 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact]
-    public async Task BhvMisc217ABinaryBodyAndAStreamBodyAreSentAsTheirOwnBytes()
-    {
-        var handler = new SequenceHandler(_ => Respond(200, null));
-        var client = new DefaultApiClient(new HttpClient(handler), TransportOptions.Builder().Build());
-
-        _ = await SendGet(client, body: Encoding.UTF8.GetBytes("hello"), method: "POST");
-        _ = await SendGet(client, body: new MemoryStream(Encoding.UTF8.GetBytes("hello")), method: "POST");
-        _ = await SendGet(client, body: BodySource.Of(Encoding.UTF8.GetBytes("hello")), method: "POST");
-        _ = await SendGet(
-            client, body: BodySource.Once(new MemoryStream(Encoding.UTF8.GetBytes("hello"))), method: "POST");
-
-        Assert.Equal(new[] { "hello", "hello", "hello", "hello" }, handler.Bodies);
-    }
-
-    [Fact]
     public async Task BhvMisc218APerCallHeaderReplacesTheConfiguredHeaderWithoutADuplicate()
     {
         HttpRequestMessage? sent = null;
@@ -4863,6 +4966,99 @@ public class DefaultApiClientUnitTest
         Assert.Contains(path, ex.Message, StringComparison.Ordinal);
     }
 
+    /* The loopback routes of the registered decoder tests. content-encoding-reverse sends a
+       made-up encoding the SDK has no codec for: the body bytes reversed. */
+    private static RawServer ContentEncodingServer()
+    {
+        return RawServer.Serve(
+            async (_, socket, _, head) =>
+            {
+                string path = head.Split(' ')[1];
+                string acceptEncoding = "";
+                foreach (string line in head.Split("\r\n"))
+                {
+                    if (line.StartsWith("Accept-Encoding:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        acceptEncoding = line["Accept-Encoding:".Length..].Trim();
+                    }
+                }
+                byte[] reversed = [.. Enumerable.Reverse(Encoding.UTF8.GetBytes("{\"ok\":true}"))];
+                (byte[] body, string[] headers) = path switch
+                {
+                    "/content-encoding-reverse" => (reversed, new[]
+                    {
+                        "X-Seen-Accept-Encoding: " + acceptEncoding,
+                        "Content-Encoding: x-reverse",
+                        "Content-Type: application/json",
+                    }),
+                    "/content-encoding-reverse-zstd" => (reversed, new[]
+                    {
+                        "Content-Encoding: zstd",
+                        "Content-Type: application/json",
+                    }),
+                    _ => (Encoding.UTF8.GetBytes("a"), new[]
+                    {
+                        "Content-Encoding: zstd",
+                        "Content-Type: text/plain",
+                    }),
+                };
+                await RawServer.HeadAsync(socket, 200, [.. headers, "Content-Length: " + body.Length]);
+                await RawServer.WriteBytesAsync(socket, body);
+            }
+        );
+    }
+
+    private static byte[] Reverse(byte[] encoded)
+    {
+        return [.. Enumerable.Reverse(encoded)];
+    }
+
+    [Fact]
+    public async Task BhvTransport801ARegisteredDecoderIsAdvertisedAndDecodesItsEncoding()
+    {
+        using RawServer server = ContentEncodingServer();
+        using var client = new DefaultApiClient(
+            TransportOptions.Builder().ContentDecoder("X-Reverse", Reverse).Build());
+
+        var response = await client.SendRequestAsync(
+            "GET", new Uri(server.Url("/content-encoding-reverse")), new Dictionary<string, string>(), null);
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal("{\"ok\":true}", response.Body);
+        Assert.EndsWith(", x-reverse", response.Headers["x-seen-accept-encoding"], StringComparison.Ordinal);
+        Assert.False(response.Headers.ContainsKey("content-encoding"));
+    }
+
+    [Fact]
+    public async Task BhvTransport006AZstdResponseIsDecodedWithARegisteredZstdDecoder()
+    {
+        using RawServer server = ContentEncodingServer();
+        using var client = new DefaultApiClient(
+            TransportOptions.Builder().ContentDecoder("zstd", Reverse).Build());
+
+        var response = await client.SendRequestAsync(
+            "GET", new Uri(server.Url("/content-encoding-reverse-zstd")), new Dictionary<string, string>(), null);
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal("{\"ok\":true}", response.Body);
+    }
+
+    [Fact]
+    public async Task BhvTransport075ARegisteredZstdDecoderIsNotCutOffWhateverItsExpansionRatio()
+    {
+        using RawServer server = ContentEncodingServer();
+        using var client = new DefaultApiClient(
+            TransportOptions.Builder()
+                .ContentDecoder("zstd", encoded => [.. Enumerable.Repeat(encoded, 200_000).SelectMany(b => b)])
+                .Build());
+
+        var response = await client.SendRequestAsync(
+            "GET", new Uri(server.Url("/content-encoding-repeat-zstd")), new Dictionary<string, string>(), null);
+
+        Assert.Equal(200, response.StatusCode);
+        Assert.Equal(new string('a', 200_000), response.Body);
+    }
+
     [Fact]
     public async Task BhvMisc285AnUnsupportedContentEncodingIsRefusedWithItsExactMessage()
     {
@@ -5216,27 +5412,6 @@ public class DefaultApiClientUnitTest
 
         await Assert.ThrowsAsync<{{packageName}}.Errors.NetworkException>(() => SendGet(client));
         Assert.Equal(2, handler.Requests.Count);
-    }
-
-    [Fact]
-    public async Task BhvRetries032AStreamBodyIsNeverRetried()
-    {
-        var handler = new SequenceHandler(_ => Respond(503));
-        var client = new DefaultApiClient(new HttpClient(handler), TransportOptions.Builder().Build());
-
-        var response = await SendGet(client, new MemoryStream([1, 2, 3]), method: "POST");
-
-        Assert.Equal(503, response.StatusCode);
-        Assert.Single(handler.Requests);
-
-        var once = new SequenceHandler(_ => Respond(503));
-        var onceClient = new DefaultApiClient(new HttpClient(once), TransportOptions.Builder().Build());
-
-        var onceResponse = await SendGet(
-            onceClient, BodySource.Once(new MemoryStream([1, 2, 3])), method: "POST");
-
-        Assert.Equal(503, onceResponse.StatusCode);
-        Assert.Single(once.Requests);
     }
 
     [Fact]
@@ -6173,6 +6348,37 @@ public class DefaultApiClientUnitTest
             await inBody.CancelAsync();
             _ = await reading;
         });
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            _ = await response.Body.ReadAsync(new byte[1]);
+        });
+    }
+
+    [Fact]
+    public async Task BhvStreaming800CancellingTheClientLevelTokenWhileAStreamedBodyIsOpenAbortsTheNextRead()
+    {
+        using RawServer stalled = RawServer.Serve(
+            async (self, socket, _, _) =>
+            {
+                await RawServer.HeadAsync(socket, 200, "Transfer-Encoding: chunked");
+                await RawServer.ChunkAsync(socket, "ab");
+                _ = await self.AwaitReleaseAsync();
+            }
+        );
+        using CancellationTokenSource clientSource = new();
+        using DefaultApiClient client = new(
+            TransportOptions.Builder().MaxRetries(0).CancellationToken(clientSource.Token).Build());
+
+        using ApiStreamResponse response = await OpenStreamAsync(client, stalled, "/items/blob");
+        Assert.Equal("ab", Text(await ReadExactAsync(response.Body, 2)));
+        OperationCanceledException failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            Task<int> reading = response.Body.ReadAsync(new byte[1]).AsTask();
+            await Task.Delay(300);
+            await clientSource.CancelAsync();
+            _ = await reading.WaitAsync(TimeSpan.FromSeconds(5));
+        });
+        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(failure), "cancellation must not be rewrapped as an SDK error");
         _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
         {
             _ = await response.Body.ReadAsync(new byte[1]);

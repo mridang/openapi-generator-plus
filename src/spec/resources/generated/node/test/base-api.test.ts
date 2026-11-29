@@ -67,6 +67,7 @@ import { TransportOptions } from "../src/transport-options.js";
 import { Paginator } from "../src/paginator.js";
 import type { Page } from "../src/paginator.js";
 import { PaginationError } from "../src/errors/pagination-error.js";
+import { Temporal } from "temporal-polyfill";
 
 class CapturingApiClient implements ApiClient {
   capturedUrl = "";
@@ -1004,6 +1005,46 @@ describe("BaseApi", () => {
     expect(seen[1]!.headers["Authorization"]).toBe("Bearer per-call-token");
   });
 
+  test("bhv retries 032 a stream body is never retried", async () => {
+    let requests = 0;
+    const scripted = (async () => {
+      requests += 1;
+      return new Response("{}", {
+        status: 503,
+        headers: { "content-type": "application/json" },
+      });
+    }) as unknown as typeof fetch;
+    const testable = new TestableApi(
+      new DefaultApiClient(
+        TransportOptions.builder().fetch(scripted).maxRetries(2).build(),
+      ),
+      new Configuration({ baseUrl: "http://localhost" }),
+    );
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("payload"));
+        controller.close();
+      },
+    });
+
+    const error = await testable
+      .call(
+        "POST",
+        "/items",
+        {},
+        {},
+        BodySource.once(stream),
+        ["application/json"],
+        "application/octet-stream",
+        null,
+      )
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).statusCode).toBe(503);
+    expect(requests).toBe(1);
+  });
+
   describe("a 401 on an OAuth2 call", () => {
     const tokenUrl = "https://auth.example.com/token";
 
@@ -1226,6 +1267,40 @@ describe("BaseApi", () => {
         tokenUrl,
         "https://api.example.com/items",
       ]);
+    });
+
+    test("bhv retries 045 a streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed", async () => {
+      const { seen, stub } = renewingServer(() => 401);
+      const testable = new TestableApi(
+        stub,
+        new Configuration({ baseUrl: "https://api.example.com" }),
+        oauth(stub),
+      );
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("payload"));
+          controller.close();
+        },
+      });
+
+      const error = await testable
+        .call(
+          "POST",
+          "/items",
+          {},
+          {},
+          BodySource.once(stream),
+          ["application/json"],
+          "application/octet-stream",
+          null,
+        )
+        .catch((e: unknown) => e);
+
+      expect((error as Error).constructor).toBe(UnauthorizedError);
+      expect((error as UnauthorizedError).statusCode).toBe(401);
+      expect(seen.filter((request) => request.url !== tokenUrl)).toHaveLength(
+        1,
+      );
     });
 
     test("bhv authintegration 001 keeps the 401 when the new token cannot be obtained", async () => {
@@ -1646,6 +1721,33 @@ describe("BaseApi", () => {
     );
     expect(client.capturedBody).toBe("full+name=Ada+Lovelace");
     expect(client.capturedBody).not.toContain("%20");
+  });
+
+  test("bhv serialization 040 a form-encoded body writes each date-time, duration, number, integer and boolean in canonical text", async () => {
+    const client = new CapturingApiClient();
+    const testApi = new TestableApi(
+      client,
+      new Configuration({ baseUrl: "http://localhost" }),
+    );
+    await testApi.call(
+      "POST",
+      "/test/echo",
+      {},
+      {},
+      {
+        at: new Date("2024-01-02T03:04:05Z"),
+        span: Temporal.Duration.from({ seconds: 1, milliseconds: 500 }),
+        ratio: 1.5,
+        count: 7,
+        subscribed: true,
+      },
+      ["application/json"],
+      "application/x-www-form-urlencoded",
+      null,
+    );
+    expect(client.capturedBody).toBe(
+      "at=2024-01-02T03%3A04%3A05.000%2B00%3A00&span=1.500s&ratio=1.5&count=7&subscribed=true",
+    );
   });
 
   test("bhv serialization 007 a literal plus sign is sent as %2B and non-ASCII text as UTF-8 bytes", async () => {
@@ -2984,10 +3086,15 @@ describe("request cancellation against the slow endpoint", () => {
     expect((error as Error).name).toBe("AbortError");
   });
 
-  test("bhv transport 083 a client-level signal aborts the in-flight request with an AbortError", async () => {
+  test("bhv transport 083 a client-level cancellation token aborts the in-flight request with an AbortError", async () => {
     const controller = new AbortController();
-    const config = Configuration.builder().signal(controller.signal).build();
-    const testApi = new TestableApi(new DefaultApiClient(), config);
+    const transport = TransportOptions.builder()
+      .cancellationToken(controller.signal)
+      .build();
+    const testApi = new TestableApi(
+      new DefaultApiClient(transport),
+      Configuration.defaultConfiguration(),
+    );
     const pending = slow(testApi);
     setTimeout(() => controller.abort(), 100);
     const error = await pending;
@@ -2995,13 +3102,16 @@ describe("request cancellation against the slow endpoint", () => {
     expect(error).not.toBeInstanceOf(NetworkTimeoutError);
   }, 15000);
 
-  test("bhv langnode 025 either the client-level or the per-call signal cancels the merged request", async () => {
+  test("bhv langnode 025 either the client-level token or the per-call signal cancels the merged request", async () => {
     const clientController = new AbortController();
     const callController = new AbortController();
-    const config = Configuration.builder()
-      .signal(clientController.signal)
+    const transport = TransportOptions.builder()
+      .cancellationToken(clientController.signal)
       .build();
-    const testApi = new TestableApi(new DefaultApiClient(), config);
+    const testApi = new TestableApi(
+      new DefaultApiClient(transport),
+      Configuration.defaultConfiguration(),
+    );
     const pending = slow(testApi, { signal: callController.signal });
     setTimeout(() => callController.abort(), 100);
     const error = await pending;

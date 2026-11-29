@@ -120,6 +120,8 @@ before it reaches you, so `ApiResult.rawBody` is always the decoded text. A body
 `Content-Encoding` does not match its bytes fails with an `ApiError` instead of being passed on
 corrupt.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder('zstd', (encoded) => decompress(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Logging
 
 The SDK writes nothing to the console or to a logger. To log requests, wrap the `fetch` you pass
@@ -143,12 +145,15 @@ case-insensitively). Quote it when you report a problem with a call.
 ### Per-call options
 
 Every operation takes a trailing `RequestOptions` object. Besides the `signal` below it
-carries three overrides for that one call: `timeout` (milliseconds, a positive number,
+carries four overrides for that one call: `timeout` (milliseconds, a positive number,
 or `null` to wait indefinitely), `maxRetries` (a non-negative integer, `0` disables
-retries) and `headers` (extra request headers). They replace the transport's `timeout`
-and `maxRetries` for the call; `headers` replace a client default or an operation header
-of the same name, whatever its case, but never the authentication headers. A value that
-is not valid throws a `TypeError` before anything is sent.
+retries), `headers` (extra request headers) and `rawQuery` (query text). They replace the
+transport's `timeout` and `maxRetries` for the call; `headers` replace a client default or
+an operation header of the same name, whatever its case, but never the authentication
+headers. `rawQuery` appends query text after the encoded query parameters exactly as
+written, for a parameter the specification does not declare; it may hold only URL query
+characters and complete percent-encodings, and anything else is refused before the
+request is sent. A value that is not valid throws a `TypeError` before anything is sent.
 
 ```typescript file
 import { Client } from "petstore-client";
@@ -273,11 +278,12 @@ async function getDefaultsCancelled(client: Client): Promise<void> {
 }
 ```
 
-Pass a client-level signal as the third constructor argument
-(`new Client(authenticator, undefined, { signal })`) to cancel every call made
-through the client. The client-level and the per-call signals are merged: either
-one cancels the call. Cancellation is distinct from the timeout, which still fails
-with `NetworkTimeoutError`.
+Set a client-level signal on the transport options
+(`new Client(authenticator, TransportOptions.builder().cancellationToken(controller.signal).build())`)
+to cancel every call of the client: a call in flight, a streamed body that is still open, and
+every later call, which then sends nothing. The client-level and the per-call signals are merged:
+either one cancels the call. Cancellation is distinct from the timeout, which still fails with
+`NetworkTimeoutError`.
 
 ### Streaming
 
@@ -544,13 +550,10 @@ a `null` on the wire is kept as `null` and a missing key stays `undefined`. A re
 
 ### Unknown enum values and discriminators
 
-Validation happens when a response is decoded, never when a model is built. A missing required field, a value of the wrong type and a discriminator value
-that maps to no model fail loudly with a `SerializationError`.
-
-An enum value the spec does not list decodes to the enum's catch-all member (`UNKNOWN_DEFAULT_OPEN_API`) instead of failing the
-response, so a server that adds a value does not break a client built before it. The catch-all member has no
-wire value, so writing it raises `SerializationError`. A discriminator value that maps to no variant still fails
-loudly with `SerializationError`.
+Validation happens when a response is decoded, never when a model is built. An enum value the
+spec does not list, a missing required field, a value of the wrong type and a discriminator value
+that maps to no model fail loudly with a `SerializationError`. They are never coerced to a default or kept as a raw string,
+so a server that adds a value is noticed instead of silently mishandled.
 
 ### Repeated response headers
 

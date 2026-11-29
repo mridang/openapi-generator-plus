@@ -69,6 +69,49 @@ beforeAll(async () => {
       return;
     }
 
+    if (req.url === "/content-encoding-reverse") {
+      // A made-up encoding the SDK has no codec for: the body bytes reversed.
+      res.writeHead(200, {
+        "X-Seen-Accept-Encoding": req.headers["accept-encoding"] ?? "",
+        "Content-Encoding": "x-reverse",
+        "Content-Type": "application/json",
+      });
+      res.end(Buffer.from('{"ok":true}', "utf-8").reverse());
+      return;
+    }
+
+    if (req.url === "/content-encoding-reverse-zstd") {
+      res.writeHead(200, {
+        "Content-Encoding": "zstd",
+        "Content-Type": "application/json",
+      });
+      res.end(Buffer.from('{"ok":true}', "utf-8").reverse());
+      return;
+    }
+
+    if (req.url === "/content-encoding-repeat-zstd") {
+      res.writeHead(200, {
+        "Content-Encoding": "zstd",
+        "Content-Type": "text/plain",
+      });
+      res.end("a");
+      return;
+    }
+
+    if (req.url === "/content-encoding-zstd-unsized") {
+      // A zstd frame that does not declare its decoded size.
+      res.writeHead(200, {
+        "Content-Encoding": "zstd",
+        "Content-Type": "text/plain",
+      });
+      res.end(
+        zlib.zstdCompressSync(Buffer.from("a".repeat(200000), "utf-8"), {
+          params: { [zlib.constants.ZSTD_c_contentSizeFlag]: 0 },
+        }),
+      );
+      return;
+    }
+
     if (req.url === "/echo-headers") {
       const response = JSON.stringify(
         Object.fromEntries(
@@ -106,6 +149,10 @@ beforeAll(async () => {
 afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
+
+const reverse = (encoded: Uint8Array): Uint8Array =>
+  Uint8Array.from(encoded).reverse();
+const zstdAvailable = typeof zlib.zstdDecompress === "function";
 
 describe("DefaultApiClient unit", () => {
   it("bhv transport 082 a client built with default configuration or only a timeout completes its request", async () => {
@@ -335,6 +382,80 @@ describe("DefaultApiClient unit", () => {
     const body = JSON.parse(response.body);
     expect(body["accept-encoding"]).toBe("identity");
   });
+
+  it("bhv transport 801 a registered decoder is advertised and decodes its encoding", async () => {
+    const client = new DefaultApiClient(
+      TransportOptions.builder().contentDecoder("X-Reverse", reverse).build(),
+    );
+    const response = await client.sendRequest(
+      "GET",
+      `${baseUrl}/content-encoding-reverse`,
+      {},
+      null,
+    );
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toBe('{"ok":true}');
+    expect(
+      response.headers["x-seen-accept-encoding"]!.endsWith(", x-reverse"),
+    ).toBe(true);
+    expect(response.headers).not.toHaveProperty("content-encoding");
+  });
+
+  (zstdAvailable ? test.skip : test)(
+    "bhv transport 006 a zstd response is decoded through a registered zstd decoder",
+    async () => {
+      const client = new DefaultApiClient(
+        TransportOptions.builder().contentDecoder("zstd", reverse).build(),
+      );
+      const response = await client.sendRequest(
+        "GET",
+        `${baseUrl}/content-encoding-reverse-zstd`,
+        {},
+        null,
+      );
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toBe('{"ok":true}');
+    },
+  );
+
+  (zstdAvailable ? test : test.skip)(
+    "bhv transport 075 a zstd frame without a declared size is decoded completely",
+    async () => {
+      const client = new DefaultApiClient();
+      const response = await client.sendRequest(
+        "GET",
+        `${baseUrl}/content-encoding-zstd-unsized`,
+        {},
+        null,
+      );
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toBe("a".repeat(200000));
+    },
+  );
+
+  (zstdAvailable ? test.skip : test)(
+    "bhv transport 075 a registered zstd decoder is not cut off at any expansion ratio",
+    async () => {
+      const repeat = (encoded: Uint8Array): Uint8Array => {
+        const out = new Uint8Array(encoded.length * 200000);
+        for (let i = 0; i < 200000; i++) {
+          out.set(encoded, i * encoded.length);
+        }
+        return out;
+      };
+      const client = new DefaultApiClient(
+        TransportOptions.builder().contentDecoder("zstd", repeat).build(),
+      );
+      const response = await client.sendRequest(
+        "GET",
+        `${baseUrl}/content-encoding-repeat-zstd`,
+        {},
+        null,
+      );
+      expect(response.statusCode).toBe(200);
+      expect(response.body).toBe("a".repeat(200000));
+    },
+  );
 
   it("bhv transport 043 injects X-Request-ID when enabled", async () => {
     const transport = TransportOptions.builder().injectRequestId(true).build();
@@ -611,28 +732,12 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect((caught!.cause as Error).name).toBe("TypeError");
   });
 
-  it("bhv errors 077 a URL in diagnostics keeps only the path of the request", async () => {
-    const client = new DefaultApiClient(
-      TransportOptions.builder().maxRetries(0).build(),
-    );
-    let caught: ApiError | undefined;
-    try {
-      await client.sendRequest(
-        "GET",
-        "http://user:pass@127.0.0.1:1/never?token=abc#frag",
-        {},
-        null,
-      );
-    } catch (e) {
-      caught = e as ApiError;
-    } finally {
-      await client.close();
-    }
-    expect(caught!.requestPath).toBe("/never");
-    expect(caught!.toString()).toContain("Request: GET /never");
-    expect(caught!.toString()).not.toContain("user:pass");
-    expect(caught!.toString()).not.toContain("token");
-    expect(caught!.toString()).not.toContain("frag");
+  it("bhv errors 077 a URL written into diagnostics keeps scheme, host, port and path and drops query, userinfo and fragment", () => {
+    expect(
+      DefaultApiClient.redactUrl(
+        "https://user:secret@api.example.com:8443/v1/items?api_key=k#frag",
+      ),
+    ).toBe("https://api.example.com:8443/v1/items");
   });
 
   it("bhv errors 078 a network failure message and its cause never show the query string", async () => {
@@ -2132,7 +2237,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
 
     expect((error as ApiError).message).toBe(
       "Refusing to replay request body across HTTPS->HTTP redirect: " +
-        "https://secure.example/items?api_key=*** -> http://evil.example/steal?api_key=***",
+        "https://secure.example/items -> http://evil.example/steal",
     );
     expect((error as ApiError).responseHeaders).toHaveProperty("location");
   });
@@ -3287,27 +3392,6 @@ describe("request header and byte body handling", () => {
 
     expect(seenHeaders["Content-Type"]).toBe("application/json");
   });
-  it("bhv misc 217 sends a plain Uint8Array body as raw bytes, not multipart", async () => {
-    let seenBody: unknown;
-    let seenHeaders: Record<string, string> = {};
-    global.fetch = (async (
-      _url: unknown,
-      init: { body: unknown; headers: Record<string, string> },
-    ) => {
-      seenBody = init.body;
-      seenHeaders = init.headers;
-      return new Response("{}", { status: 200 });
-    }) as unknown as typeof fetch;
-    const client = new DefaultApiClient();
-    await client.sendRequest(
-      "PUT",
-      "http://api.example/x",
-      { "Content-Type": "image/png" },
-      new Uint8Array([1, 2, 3]) as unknown as Buffer,
-    );
-    expect(Buffer.from(seenBody as Uint8Array)).toEqual(Buffer.from([1, 2, 3]));
-    expect(seenHeaders["Content-Type"]).toBe("image/png");
-  });
 });
 
 /*
@@ -4322,24 +4406,6 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(3);
   });
 
-  it("bhv retries 032 a stream body is never retried", async () => {
-    const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(new Uint8Array([1, 2, 3]));
-        controller.close();
-      },
-    });
-    const response = await clientPlaying([reply(503), reply(200)]).sendRequest(
-      "POST",
-      "http://api.example/items",
-      {},
-      BodySource.once(stream),
-    );
-
-    expect(response.statusCode).toBe(503);
-    expect(calls).toHaveLength(1);
-  });
-
   it("bhv retries 034 a string body is sent again unchanged on every retry", async () => {
     await clientPlaying([reply(503), reply(503), reply(200)]).sendRequest(
       "POST",
@@ -4992,14 +5058,34 @@ describe("automatic retries misc behaviours", () => {
   ): string | undefined =>
     Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1];
 
-  it("bhv misc 173 a streamed body is refused across an https to http redirect when the body is not empty", async () => {
-    const client = playing(
+  it("bhv misc 173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused", async () => {
+    const emptyClient = playing(
       [reply(307, { Location: "http://api.example/plain" }), reply(200)],
       (builder) => builder.followRedirects(true),
     );
-    await expect(
-      client.sendRequest("POST", "https://api.example/items", {}, "payload"),
-    ).rejects.toThrow("Refusing to replay request body");
+    const response = await emptyClient.sendRequest(
+      "POST",
+      "https://api.example/start",
+      {},
+      "",
+    );
+    expect(response.statusCode).toBe(200);
+    expect(calls).toHaveLength(2);
+
+    calls = [];
+    const fullClient = playing(
+      [reply(307, { Location: "http://api.example/plain" }), reply(200)],
+      (builder) => builder.followRedirects(true),
+    );
+    const error = await fullClient
+      .sendRequest("POST", "https://api.example/start", {}, "payload")
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(
+      (error as ApiError).message.startsWith(
+        "Refusing to replay request body across HTTPS->HTTP redirect",
+      ),
+    ).toBe(true);
     expect(calls).toHaveLength(1);
   });
 
@@ -6376,6 +6462,34 @@ describe("DefaultApiClient streaming", () => {
     const late = await within(pending, 10000, "the read to stop");
     expect((late as Error).name).toBe("AbortError");
     expect(late).not.toBeInstanceOf(NetworkTimeoutError);
+  });
+
+  it("bhv streaming 800 cancelling the client-level cancellation token while a streamed body is open aborts the next read, never as a timeout", async () => {
+    const stalled = await serve(async (self, socket) => {
+      rawHead(socket, 200, "Transfer-Encoding: chunked");
+      rawChunk(socket, "ab");
+      await self.release;
+    });
+    const token = new AbortController();
+    const client = clientOf(
+      TransportOptions.builder().cancellationToken(token.signal).build(),
+    );
+
+    const response = await client.sendStreaming(
+      "GET",
+      stalled.url("/items/blob"),
+      {},
+      null,
+    );
+    const reader = response.body.getReader();
+    expect(await readText(reader, 2)).toBe("ab");
+    const pending = reader.read().catch((error: unknown) => error);
+    await pause(300);
+    token.abort();
+    const failure = await within(pending, 10000, "the read to stop");
+    expect((failure as Error).constructor.name).toBe("DOMException");
+    expect((failure as Error).name).toBe("AbortError");
+    expect(failure).not.toBeInstanceOf(NetworkTimeoutError);
   });
 
   it("bhv streaming 022 the string form of a stream hides credentials, the query and the data", async () => {

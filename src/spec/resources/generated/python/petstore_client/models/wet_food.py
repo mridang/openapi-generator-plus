@@ -18,7 +18,7 @@ class WetFood(ApiModel):
     """
 
     food_type: StrictStr = Field(alias="foodType", default="wet")
-    volume_ml: StrictInt = Field(alias="volumeMl")
+    volume_ml: StrictInt = Field(alias="volumeMl", ge=-2147483648, le=2147483647)
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

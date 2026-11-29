@@ -291,6 +291,11 @@ class TestDeserializationErrorWrapping:
                 "Pet",
                 id="wrong primitive type",
             ),
+            pytest.param(
+                '{"name":"doggie","photoUrls":[],"status":"banana"}',
+                "Pet",
+                id="unknown enum value",
+            ),
             pytest.param('{"photoUrls":[]}', "Pet", id="missing required field"),
             pytest.param('{"retryAfter":"soon"}', "EdgeCases", id="malformed duration"),
             pytest.param(
@@ -606,6 +611,32 @@ class TestNativeValueFormats:
             == '{"amount":12.345678901234567890123}'
         )
 
+    def test_bhv_serialization_037_a_decimal_is_written_with_every_significant_digit(
+        self,
+    ) -> None:
+        wire = '{"amount":0.1000000000000000055511151231}'
+        restored = ObjectSerializer().deserialize(wire, "NativeValues")
+        assert isinstance(restored, NativeValues)
+        assert restored.amount == Decimal("0.1000000000000000055511151231")
+        assert ObjectSerializer().serialize(restored) == wire
+
+    def test_bhv_serialization_114_numbers_in_a_list_keep_every_digit(self) -> None:
+        wire = '{"amounts":[12.345678901234567890123,0.1]}'
+        restored = ObjectSerializer().deserialize(wire, "NativeValues")
+        assert isinstance(restored, NativeValues)
+        assert restored.amounts is not None
+        assert restored.amounts[0] == Decimal("12.345678901234567890123")
+        assert ObjectSerializer().serialize(restored) == wire
+
+    def test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with(
+        self,
+    ) -> None:
+        wire = '{"amount":12.50,"ledger":"12.50"}'
+        restored = ObjectSerializer().deserialize(wire, "NativeValues")
+        assert isinstance(restored, NativeValues)
+        assert restored.amount == Decimal("12.5")
+        assert ObjectSerializer().serialize(restored) == wire
+
     def test_bhv_serializationobject_411_string_decimal_is_a_decimal_written_as_a_json_string(
         self,
     ) -> None:
@@ -736,20 +767,6 @@ class TestNullOptionalField:
 class TestNumberIsLossless:
     """A `type: number` field decodes and encodes without float rounding and
     rejects a quoted string."""
-
-    def test_bhv_serialization_037_decode_keeps_every_digit(self) -> None:
-        wire = '{"name": "Fido", "photoUrls": [], "weightKg": 0.1234567890123456789}'
-        restored = ObjectSerializer().deserialize(wire, "Pet")
-        assert restored is not None
-        assert restored.weight_kg == Decimal("0.1234567890123456789")
-
-    def test_bhv_serialization_114_decode_keeps_a_large_magnitude_with_a_fraction(
-        self,
-    ) -> None:
-        wire = '{"name": "Fido", "photoUrls": [], "weightKg": 12345678901234567890.5}'
-        restored = ObjectSerializer().deserialize(wire, "Pet")
-        assert restored is not None
-        assert restored.weight_kg == Decimal("12345678901234567890.5")
 
     def test_bhv_lang_python_117_encode_writes_every_digit_unquoted(self) -> None:
         pet = Pet(
@@ -925,19 +942,13 @@ class TestCollectionsOfModelsUseTheModelWireForm:
 
 
 class TestStringify:
-    def test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with(
-        self,
-    ) -> None:
-        assert ObjectSerializer.stringify(Decimal("1.50")) == "1.50"
-
     def test_bhv_misc_087_a_decimal_in_a_loose_body_is_written_as_a_json_number(
         self,
     ) -> None:
-        import json
-
-        wire = json.loads(ObjectSerializer().serialize({"amount": Decimal("1.50")}))
-        assert wire == {"amount": 1.5}
-        assert isinstance(wire["amount"], float)
+        assert (
+            ObjectSerializer().serialize({"amount": Decimal("12.5")})
+            == '{"amount":12.5}'
+        )
 
     def test_bhv_misc_089_a_date_time_in_a_container_is_written_in_canonical_form(
         self,
@@ -1524,22 +1535,14 @@ class TestFixtureModelsOnTheWire:
         assert decoded.phase == EdgeCasesPhaseEnum(wire)
         assert json.loads(ObjectSerializer().serialize(decoded)) == {"phase": wire}
 
-    def test_bhv_misc_137_a_generated_enum_lists_its_declared_values_and_gives_the_catch_all_for_others(
+    def test_bhv_misc_137_a_generated_enum_lists_its_declared_values_and_rejects_others(
         self,
     ) -> None:
         from petstore_client.models.separator import Separator
 
-        assert [
-            member.value
-            for member in Separator
-            if member is not Separator.UNKNOWN_DEFAULT_OPEN_API
-        ] == [
-            " ",
-            "@@",
-            "a-b",
-            "a_b",
-        ]
-        assert Separator("not-declared") is Separator.UNKNOWN_DEFAULT_OPEN_API
+        assert [member.value for member in Separator] == [" ", "@@", "a-b", "a_b"]
+        with pytest.raises(ValueError):
+            Separator("not-declared")
 
     def test_bhv_misc_138_converting_an_enum_member_to_text_yields_its_wire_value(
         self,
@@ -1735,14 +1738,11 @@ class TestFixtureModelsOnTheWire:
         assert isinstance(category, Category)
         assert category.id == 2
 
-    def test_bhv_serializationobject_024_an_unknown_inline_enum_value_decodes_to_the_catch_all_member(
+    def test_bhv_serializationobject_024_an_unknown_inline_enum_value_is_rejected(
         self,
     ) -> None:
-        from petstore_client.models.edge_cases import EdgeCasesPhaseEnum
-
-        decoded = ObjectSerializer().deserialize('{"phase":"in-stock"}', "EdgeCases")
-
-        assert decoded.phase is EdgeCasesPhaseEnum.UNKNOWN_DEFAULT_OPEN_API
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"phase":"in-stock"}', "EdgeCases")
 
 
 class TestWireNamesMapsAndFreeForm:
@@ -1995,13 +1995,11 @@ class TestDeserialize:
             ObjectSerializer.parse_json('{"a":')
         assert str(exc_info.value)
 
-    def test_bhv_serialization_105_an_enum_value_with_the_wrong_case_gives_the_catch_all_member(
+    def test_bhv_serialization_105_an_enum_value_with_the_wrong_case_raises(
         self,
     ) -> None:
-        assert (
+        with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('"PLACED"', OrderStatusEnum)
-            is OrderStatusEnum.UNKNOWN_DEFAULT_OPEN_API
-        )
 
     def test_bhv_serializationobject_231_omitting_an_optional_field_leaves_it_unset(
         self,
@@ -2154,7 +2152,7 @@ class TestRequiredFieldNullRejection:
             ObjectSerializer().deserialize('{"id": 7}', "Account")
 
 
-class TestUnknownEnumCatchAll:
+class TestUnknownEnumRejection:
     def test_bhv_serialization_075_an_enum_value_decodes_from_its_wire_string_to_its_member(
         self,
     ) -> None:
@@ -2163,18 +2161,16 @@ class TestUnknownEnumCatchAll:
             == OrderStatusEnum.PLACED
         )
 
-    """unknown-enum-catch-all: an enum value not declared in the schema decodes
-    to the enum's catch-all member UNKNOWN_DEFAULT_OPEN_API, never to a declared
-    member or a default. All 12 SDKs converge here.
+    """unknown-enum-deserialize-throws: an enum value not declared in the
+    schema must raise the SDK's SerializationException on deserialize, never fall
+    back to a silent default or an 'unknown' member. All 12 SDKs converge here.
     """
 
-    def test_bhv_serializationobject_182_unknown_enum_value_on_scalar_gives_the_catch_all_member(
+    def test_bhv_serializationobject_182_unknown_enum_value_on_scalar_raises(
         self,
     ) -> None:
-        assert (
+        with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('"teleported"', OrderStatusEnum)
-            is OrderStatusEnum.UNKNOWN_DEFAULT_OPEN_API
-        )
 
     def test_bhv_serializationobject_069_known_enum_value_on_scalar_round_trips(
         self,
@@ -2182,14 +2178,14 @@ class TestUnknownEnumCatchAll:
         result = ObjectSerializer().deserialize('"placed"', OrderStatusEnum)
         assert result == OrderStatusEnum.PLACED
 
-    def test_bhv_serializationobject_172_unknown_enum_value_on_model_field_gives_the_catch_all_member(
+    def test_bhv_serializationobject_172_unknown_enum_value_on_model_field_raises(
         self,
     ) -> None:
-        # The enum field lives on a model; an out-of-schema value decodes to the
-        # catch-all member rather than coercing to the field default.
+        # The enum field lives on a model; an out-of-schema value must fail the
+        # whole deserialize rather than coerce to the field default.
         json_str = '{"id": 1, "petId": 1, "quantity": 1, "status": "teleported"}'
-        order = ObjectSerializer().deserialize(json_str, "Order")
-        assert order.status is OrderStatusEnum.UNKNOWN_DEFAULT_OPEN_API
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize(json_str, "Order")
 
 
 class TestNanInfinityRejection:
@@ -2309,15 +2305,11 @@ class TestConstructionKeepsWhatItIsGiven:
     def test_bhv_serialization_068_a_wrong_type_is_kept_as_given(self) -> None:
         assert self._built(name=123).name == 123
 
-    def test_bhv_lang_python_138_an_unknown_enum_string_becomes_the_catch_all_member(
-        self,
-    ) -> None:
-        from petstore_client.models.pet import PetStatusEnum
-
+    def test_bhv_lang_python_138_an_unknown_enum_string_is_kept_as_given(self) -> None:
         # Reading a field the spec marks deprecated warns; the warning is part of the contract.
         with pytest.deprecated_call():
             status = self._built(status="bogus").status
-        assert status is PetStatusEnum.UNKNOWN_DEFAULT_OPEN_API
+        assert status == "bogus"
 
     def test_bhv_lang_python_139_a_valid_value_is_still_coerced(self) -> None:
         assert self._built(photoUrls=["a", "b"]).photo_urls == {"a", "b"}
@@ -2333,9 +2325,9 @@ class TestConstructionKeepsWhatItIsGiven:
     def test_bhv_lang_python_141_a_kept_value_goes_out_on_the_wire_as_given(
         self,
     ) -> None:
-        wire = ObjectSerializer().serialize(self._built(name=123))
+        wire = ObjectSerializer().serialize(self._built(status="bogus"))
 
-        assert json.loads(wire)["name"] == 123
+        assert json.loads(wire)["status"] == "bogus"
 
     def test_bhv_lang_python_142_a_required_argument_left_out_raises_a_type_error(
         self,
@@ -2381,31 +2373,28 @@ class TestDecodeValidates:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"name":123,"photoUrls":[]}', "Pet")
 
-    """F316: a document is validated when it is decoded, and an unknown enum value decodes to the catch-all member."""
+    """F316: a document is validated when it is decoded, and an unknown enum value fails loudly."""
 
     def test_bhv_serializationobject_180_a_wrong_type_is_rejected(self) -> None:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"name":123,"photoUrls":[]}', "Pet")
 
-    def test_bhv_serializationobject_192_an_unknown_enum_string_decodes_to_the_catch_all_member(
-        self,
-    ) -> None:
-        from petstore_client.models.pet import PetStatusEnum
-
-        pet = ObjectSerializer().deserialize(
-            '{"name":"Fido","photoUrls":[],"status":"bogus"}', "Pet"
-        )
-        with pytest.deprecated_call():
-            status = pet.status
-        assert status is PetStatusEnum.UNKNOWN_DEFAULT_OPEN_API
-
-    def test_bhv_lang_python_216_a_value_outside_the_declared_constraints_is_rejected(
+    def test_bhv_serializationobject_192_an_unknown_enum_string_fails_at_decode(
         self,
     ) -> None:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize(
-                '{"name":"Fido","photoUrls":[],"nickname":"' + "x" * 40 + '"}', "Pet"
+                '{"name":"Fido","photoUrls":[],"status":"bogus"}', "Pet"
             )
+
+    def test_bhv_lang_python_216_a_value_outside_the_declared_constraints_is_accepted(
+        self,
+    ) -> None:
+        pet = ObjectSerializer().deserialize(
+            '{"name":"Fido","photoUrls":[],"nickname":"' + "x" * 40 + '"}', "Pet"
+        )
+
+        assert pet.nickname == "x" * 40
 
     def test_bhv_lang_python_146_model_validate_still_validates(self) -> None:
         with pytest.raises(ValidationError):
@@ -2987,15 +2976,11 @@ class TestIntegerBackedEnum:
         assert result == Priority(2)
         assert isinstance(result, Priority)
 
-    def test_bhv_serializationobject_193_unknown_int_value_gives_the_catch_all_member(
-        self,
-    ) -> None:
+    def test_bhv_serializationobject_193_unknown_int_value_rejected(self) -> None:
         from petstore_client.models.priority import Priority
 
-        assert (
+        with pytest.raises(SerializationException):
             ObjectSerializer().deserialize("99", Priority)
-            is Priority.UNKNOWN_DEFAULT_OPEN_API
-        )
 
     def test_bhv_serializationobject_176_round_trip_preserves_member(self) -> None:
         from petstore_client.models.priority import Priority
@@ -3062,15 +3047,11 @@ class TestNonLowercaseStringEnum:
         result = ObjectSerializer().deserialize('"Available"', Availability)
         assert result == Availability("Available")
 
-    def test_bhv_serializationobject_059_unknown_value_gives_the_catch_all_member(
-        self,
-    ) -> None:
+    def test_bhv_serializationobject_059_unknown_value_rejected(self) -> None:
         from petstore_client.models.availability import Availability
 
-        assert (
+        with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('"unavailable"', Availability)
-            is Availability.UNKNOWN_DEFAULT_OPEN_API
-        )
 
 
 class TestByteFormatBase64RoundTrip:
@@ -3541,15 +3522,13 @@ class TestReferencedEnumFieldRejection:
     `$ref` to the Availability enum (distinct from Order.status, which is an
     inline enum). An out-of-schema value fails the whole deserialize."""
 
-    def test_bhv_serializationobject_119_unknown_referenced_enum_value_gives_the_catch_all_member(
+    def test_bhv_serializationobject_119_unknown_referenced_enum_value_rejected(
         self,
     ) -> None:
-        from petstore_client.models.availability import Availability
-
-        item = ObjectSerializer().deserialize(
-            '{"priority":1,"availability":"teleported"}', "StockItem"
-        )
-        assert item.availability is Availability.UNKNOWN_DEFAULT_OPEN_API
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize(
+                '{"priority":1,"availability":"teleported"}', "StockItem"
+            )
 
     def test_bhv_lang_python_170_known_referenced_enum_value_accepted(self) -> None:
         from petstore_client.models.availability import Availability
@@ -3798,27 +3777,47 @@ class TestIntegerFieldBoundaries:
 
 
 class TestNicknameConstraints:
-    """F1124 / S3: Python enforces ``minLength``, ``maxLength`` and ``pattern`` natively, look-around pattern included."""
+    """D210: ``minLength``, ``maxLength``, ``pattern`` and numeric bounds are not enforced on decode."""
 
     @staticmethod
     def _wire(nickname: str) -> str:
         return '{"name":"Fido","photoUrls":[],"nickname":"' + nickname + '"}'
 
-    @pytest.mark.parametrize("nickname", ["rex", "re'x", "ab"])
-    def test_bhv_serializationobject_010_a_nickname_inside_its_bounds_round_trips(
-        self, nickname: str
+    def test_bhv_serializationobject_010_a_nickname_longer_than_its_declared_maximum_still_decodes_and_round_trips(
+        self,
     ) -> None:
-        pet = ObjectSerializer().deserialize(self._wire(nickname), "Pet")
+        pet = ObjectSerializer().deserialize(self._wire("abcdefghijklmnop"), "Pet")
 
-        assert pet.nickname == nickname
-        assert '"nickname":"' + nickname + '"' in ObjectSerializer().serialize(pet)
+        assert pet.nickname == "abcdefghijklmnop"
+        assert '"nickname":"abcdefghijklmnop"' in ObjectSerializer().serialize(pet)
 
-    @pytest.mark.parametrize("nickname", ["ZZZZZZZZZZ", "r", "adminx", "toolongname"])
-    def test_bhv_serializationobject_030_a_nickname_out_of_bounds_is_rejected_when_decoding(
-        self, nickname: str
+    def test_bhv_serializationobject_032_constraint_keywords_are_not_enforced(
+        self,
     ) -> None:
+        from petstore_client.models.edge_cases import EdgeCases
+        from petstore_client.models.order import Order
+
+        edge = ObjectSerializer().deserialize('{"slug":"12/ab"}', EdgeCases)
+        assert edge is not None
+        assert edge.slug == "12/ab"
+        assert ObjectSerializer().serialize(edge) == '{"slug":"12/ab"}'
+        pet = ObjectSerializer().deserialize(
+            '{"name":"Rex","photoUrls":["u"],"nickname":"ZZZZZZZZZZ"}', "Pet"
+        )
+        assert pet.nickname == "ZZZZZZZZZZ"
+        order = ObjectSerializer().deserialize('{"quantity":500}', Order)
+        assert order is not None
+        assert order.quantity == 500
+
+    def test_bhv_serializationobject_030_an_out_of_range_integer_builds_and_is_rejected_when_decoded(
+        self,
+    ) -> None:
+        from petstore_client.models.order import Order
+
+        built = Order(quantity=2147483647)
+        assert built.quantity == 2147483647
         with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize(self._wire(nickname), "Pet")
+            ObjectSerializer().deserialize('{"quantity":2147483648}', Order)
 
     def test_bhv_serializationobject_029_constructing_a_pet_with_an_out_of_bounds_nickname_keeps_it(
         self,
@@ -3911,11 +3910,13 @@ class TestPatternIsTheSpecRegex:
         assert decoded is not None
         assert decoded.slug == "12/ab"
 
-    def test_bhv_lang_python_185_non_matching_value_is_rejected_on_decode(self) -> None:
+    def test_bhv_lang_python_185_non_matching_value_is_accepted_on_decode(self) -> None:
         from petstore_client.models.edge_cases import EdgeCases
 
-        with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize('{"slug":"ab/12"}', EdgeCases)
+        decoded = ObjectSerializer().deserialize('{"slug":"ab/12"}', EdgeCases)
+
+        assert decoded is not None
+        assert decoded.slug == "ab/12"
 
     def test_bhv_lang_python_186_non_matching_value_is_kept_by_the_constructor(
         self,
@@ -3946,22 +3947,16 @@ class TestObjectSerializerBehaviours:
 
         assert json.loads(ObjectSerializer().serialize(order))["status"] == "approved"
 
-    def test_bhv_serialization_004_an_enum_lists_its_members_and_gives_the_catch_all_member_for_any_other_value(
+    def test_bhv_serialization_004_an_enum_lists_its_members_and_refuses_any_other_value(
         self,
     ) -> None:
-        assert [
-            member.value
-            for member in OrderStatusEnum
-            if member is not OrderStatusEnum.UNKNOWN_DEFAULT_OPEN_API
-        ] == [
+        assert [member.value for member in OrderStatusEnum] == [
             "placed",
             "approved",
             "delivered",
         ]
-        assert (
-            Order.model_validate({"status": "shipped"}).status
-            is OrderStatusEnum.UNKNOWN_DEFAULT_OPEN_API
-        )
+        with pytest.raises(ValidationError):
+            Order.model_validate({"status": "shipped"})
 
     def test_bhv_serialization_017_a_model_is_written_under_wire_names_in_declaration_order(
         self,
@@ -4182,24 +4177,17 @@ class TestEnumMemberNames:
         from petstore_client.models.tier import Tier
 
         assert ObjectSerializer().serialize(Tier.MEDIUM) == '"m"'
-        decoded = ObjectSerializer().deserialize(
-            '{"rank":1,"tier":"Medium"}', "Subscription"
-        )
-        assert decoded.tier is Tier.UNKNOWN_DEFAULT_OPEN_API
+        with pytest.raises(SerializationException) as exc_info:
+            ObjectSerializer().deserialize('{"rank":1,"tier":"Medium"}', "Subscription")
+        assert "Medium" in str(exc_info.value)
 
-    def test_bhv_enums_012_the_catch_all_member_has_no_wire_value_and_cannot_be_written(
+    def test_bhv_enums_012_an_unknown_value_fails_the_decode_naming_the_enum_and_the_value(
         self,
     ) -> None:
-        from petstore_client.models.rank import Rank
-        from petstore_client.models.subscription import Subscription
-        from petstore_client.models.tier import Tier
-
-        with pytest.raises(SerializationException):
-            ObjectSerializer().serialize(Tier.UNKNOWN_DEFAULT_OPEN_API)
-        with pytest.raises(SerializationException):
-            ObjectSerializer().serialize(
-                Subscription(rank=Rank.LOW, tier=Tier.UNKNOWN_DEFAULT_OPEN_API)
-            )
+        with pytest.raises(SerializationException) as exc_info:
+            ObjectSerializer().deserialize('{"rank":1,"tier":"xl"}', "Subscription")
+        assert "xl" in str(exc_info.value)
+        assert "enum Tier" in str(exc_info.value)
 
     def test_bhv_enums_009_a_description_is_the_comment_above_the_member(self) -> None:
         source = self._source("tier")
@@ -4304,14 +4292,14 @@ class TestEnumMemberNames:
         assert ledger.entry_id == 3000000000
         assert ledger.entry_ids == [4000000000]
 
-    def test_bhv_misc_116_an_integer_field_accepts_exactly_its_declared_bounds_and_refuses_the_rest(
+    def test_bhv_misc_116_an_int32_field_accepts_its_bounds_and_refuses_overflow_and_fractions(
         self,
     ) -> None:
-        for wire in ("1", "100"):
+        for wire in ("2147483647", "-2147483648"):
             assert ObjectSerializer().deserialize(
                 '{"quantity":' + wire + "}", "Order"
             ).quantity == int(wire)
-        for wire in ("0", "101", "1.5"):
+        for wire in ("2147483648", "-2147483649", "1.5"):
             with pytest.raises(SerializationException):
                 ObjectSerializer().deserialize('{"quantity":' + wire + "}", "Order")
 
@@ -4382,7 +4370,7 @@ class TestModelRequiredCopyAndEquality:
         self,
     ) -> None:
         original = Metadata(additional_properties={"customField": "a"})
-        copy = original.model_copy()
+        copy = original.copy_with()
         assert copy.additional_properties == {"customField": "a"}
         assert copy == original
 
@@ -4394,7 +4382,7 @@ class TestModelRequiredCopyAndEquality:
 
     def test_bhv_misc_146_a_copy_with_no_changes_is_a_new_equal_instance(self) -> None:
         original = Department(name="Ops")
-        copy = original.model_copy()
+        copy = original.copy_with()
         assert copy is not original
         assert copy == original
 
@@ -4402,18 +4390,25 @@ class TestModelRequiredCopyAndEquality:
         self,
     ) -> None:
         original = Department(name="Ops", lead=Employee(name="Ann"))
-        copy = original.model_copy(update={"name": "Eng"})
+        copy = original.copy_with(name="Eng")
         assert copy.lead is original.lead
 
     def test_bhv_misc_148_a_copy_serializes_to_the_wire_form_with_its_changes_applied(
         self,
     ) -> None:
         original = Department(name="Ops", lead=Employee(name="Ann"))
-        copy = original.model_copy(update={"name": "Eng"})
+        copy = original.copy_with(name="Eng")
         expected = Department(name="Eng", lead=Employee(name="Ann"))
         assert json.loads(ObjectSerializer().serialize(copy)) == json.loads(
             ObjectSerializer().serialize(expected)
         )
+
+    def test_bhv_misc_149_a_copy_with_an_undeclared_attribute_is_refused_naming_it(
+        self,
+    ) -> None:
+        original = Department(name="Ops")
+        with pytest.raises(TypeError, match="bogusAttribute"):
+            original.copy_with(bogusAttribute=1)
 
     def test_bhv_misc_150_models_with_equal_fields_compare_equal_and_differing_ones_do_not(
         self,

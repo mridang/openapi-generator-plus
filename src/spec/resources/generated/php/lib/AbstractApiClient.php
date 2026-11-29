@@ -118,6 +118,17 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * The client-level cancellation of this transport ({@see TransportOptions::$cancellationToken}),
+     * which {@see \PetstoreClient\Api\BaseApi} links with the token of each call.
+     *
+     * @internal Not part of the public API; read by the SDK's call path.
+     */
+    public function cancellationToken(): ?CancellationToken
+    {
+        return $this->transportOptions->cancellationToken;
+    }
+
+    /**
      * Seconds left of the request timeout for the call in flight, or null when
      * the timeout is disabled. Transports use it to bound each hop so the hops
      * together never outlast the one budget.
@@ -278,8 +289,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
-     * Validates one request and builds the headers it is sent with: the closed-client and URL checks,
-     * the transport default headers, User-Agent and X-Request-ID injection, Accept-Encoding and the
+     * Validates one request and builds the headers it is sent with: the cancellation, closed-client
+     * and URL checks, the transport default headers, User-Agent and X-Request-ID injection, Accept-Encoding and the
      * explicit empty body. The header rules every call shares, buffered or streamed.
      *
      * @param array<string, string> $headers          HTTP headers of the caller
@@ -301,6 +312,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         if ($this->closed && !$this->inCall) {
             throw new \LogicException(ClientLifecycle::CLOSED_MESSAGE);
         }
+
+        /* A cancelled call sends nothing more: every attempt, the 401 replay and a token request
+         * the authenticator makes for the call are refused here, whatever the transport. */
+        CancellationScope::throwIfCancelled(CancellationScope::current());
 
         /* A malformed request URL is a caller mistake, not a network failure:
          * refuse it before any header is merged or the transport is touched. */
@@ -467,7 +482,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                          * returning the 3xx, matching the throwing SDKs. */
                         throw new ApiException(
                             $response->statusCode,
-                            'Refusing to follow redirect to non-HTTP(S) URL: ' . self::withoutQuery($nextUrl),
+                            'Refusing to follow redirect to non-HTTP(S) URL: ' . self::redactUrl($nextUrl),
                             self::joinedHeaders($response->headers)
                         );
                     }
@@ -514,7 +529,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                         );
                     }
                     $isDowngrade = $prevScheme === 'https' && $nextScheme === 'http';
-                    $hasBody = $currentBody !== null;
+                    $hasBody = !$this->isEmptyBody($currentBody);
                     /* misc124: a 301 or 302 downgrade is refused with a body too,
                      * even though the follow-up would drop it. 303 is still followed. */
                     if ($isDowngrade && $hasBody && (!$dropBody || $statusCode === 301 || $statusCode === 302)) {
@@ -524,7 +539,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                         throw new ApiException(
                             $statusCode,
                             'Refusing to replay request body across HTTPS->HTTP redirect: '
-                            . self::withoutQuery($url) . ' -> ' . self::withoutQuery($nextUrl),
+                            . self::redactUrl($url) . ' -> ' . self::redactUrl($nextUrl),
                             self::joinedHeaders($response->headers)
                         );
                     }
@@ -994,13 +1009,27 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
-     * Waits between two attempts. A seam so tests can run without sleeping.
+     * Waits between two attempts. A seam so tests can run without sleeping. The wait ends early with
+     * {@see CancelledException} when the cancellation of the call fires meanwhile.
      *
      * @param float $seconds how long to wait
+     *
+     * @throws CancelledException when the call is cancelled during the wait
      */
     protected function pause(float $seconds): void
     {
-        usleep((int) round($seconds * 1_000_000));
+        $cancellation = CancellationScope::current();
+        if (!$cancellation instanceof \PetstoreClient\CancellationToken) {
+            usleep((int) round($seconds * 1_000_000));
+
+            return;
+        }
+        $until = hrtime(true) / 1e9 + $seconds;
+        while (($left = $until - hrtime(true) / 1e9) > 0) {
+            CancellationScope::throwIfCancelled($cancellation);
+            usleep((int) ceil(min(0.05, $left) * 1_000_000));
+        }
+        CancellationScope::throwIfCancelled($cancellation);
     }
 
     /**
@@ -1326,12 +1355,50 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * Whether a request body carries nothing: absent, an empty string or a
+     * body source of known length zero.
+     */
+    private function isEmptyBody(mixed $body): bool
+    {
+        if ($body === null) {
+            return true;
+        }
+        if (is_string($body)) {
+            return $body === '';
+        }
+        return $body instanceof BodySource && $body->length() === 0;
+    }
+
+    /**
      * Drop the query and fragment from a URL before it is quoted in an error
      * message, so a credential passed as a query parameter never reaches a log.
      */
     protected static function withoutQuery(string $url): string
     {
         return substr($url, 0, strcspn($url, '?#'));
+    }
+
+    /**
+     * The URL as it may appear in a diagnostic: the scheme, host, port and path
+     * are kept, and the query string, fragment and user information are dropped,
+     * because a query string can hold an API key and user information can carry
+     * a password.
+     */
+    protected static function redactUrl(string $url): string
+    {
+        $text = self::withoutQuery($url);
+        $authority = strpos($text, '://');
+        if ($authority !== false && $authority > 0) {
+            $start = $authority + 3;
+            $slash = strpos($text, '/', $start);
+            $end = $slash === false ? strlen($text) : $slash;
+            $at = strrpos(substr($text, $start, $end - $start), '@');
+            if ($at !== false) {
+                $text = substr($text, 0, $start) . substr($text, $start + $at + 1);
+            }
+        }
+
+        return $text;
     }
 
     /**
@@ -1522,6 +1589,13 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         if (function_exists('zstd_uncompress')) {
             $encodings[] = 'zstd';
         }
+        /* D205: a registered decoder decodes a whole buffered body, so only a buffered call, which
+         * this list is for, advertises it; a streamed call offers STREAMING_ENCODINGS. */
+        foreach (array_keys($this->contentDecoders()) as $registered) {
+            if (!in_array($registered, $encodings, true)) {
+                $encodings[] = $registered;
+            }
+        }
 
         return implode(', ', $encodings);
     }
@@ -1537,6 +1611,10 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     {
         if ($body === '') {
             return $body;
+        }
+        $registered = $this->decodeRegistered($body, $encoding);
+        if ($registered !== null) {
+            return $registered;
         }
 
         return match (strtolower($encoding)) {
@@ -1578,6 +1656,40 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * The response decoders registered on top of the built-in codecs, by lower-case encoding name
+     * (D205). Only the SDK's own transport applies {@see TransportOptions::$contentDecoders}; a
+     * supplied PSR-18 client is not given them, like {@see maxResponseBytes()}.
+     *
+     * @return array<string, \Closure(string): string>
+     */
+    protected function contentDecoders(): array
+    {
+        return [];
+    }
+
+    /**
+     * Decodes a non-empty body through the decoder registered for its encoding (D205), which is
+     * used before any built-in codec.
+     *
+     * @param string $body     the raw response body
+     * @param string $encoding the Content-Encoding header value
+     * @return string|null the decoded body, or null when no decoder is registered for the encoding
+     * @throws \RuntimeException when the decoder fails
+     */
+    private function decodeRegistered(string $body, string $encoding): ?string
+    {
+        $decoder = $this->contentDecoders()[strtolower(trim($encoding))] ?? null;
+        if ($decoder === null) {
+            return null;
+        }
+        try {
+            return $decoder($body);
+        } catch (\Exception $e) {
+            throw $e instanceof \RuntimeException ? $e : new \RuntimeException($e->getMessage(), 0, $e);
+        }
+    }
+
+    /**
      * The error for a buffered body that passed the limit, with the real status and the
      * lower-cased headers.
      *
@@ -1605,6 +1717,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
      */
     protected function decompressWithin(string $body, string $encoding, int $limit): ?string
     {
+        if ($body !== '') {
+            $registered = $this->decodeRegistered($body, $encoding);
+            if ($registered !== null) {
+                return strlen($registered) > $limit ? null : $registered;
+            }
+        }
         $coding = strtolower($encoding);
         $window = match ($coding) {
             'gzip', 'x-gzip' => ZLIB_ENCODING_GZIP,

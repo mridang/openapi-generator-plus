@@ -990,17 +990,35 @@ test('bhv operations 071 setPetAvatar honours the selected request content type'
     unlink($tmpFile);
 });
 
-test('bhv misc 217 setPetAvatar takes in-memory bytes and a stream without a temporary file', function (): void {
-    $rawBytes = "\xFF\xD8\xFF\xE0";
+test('bhv retries 032 a stream body is never retried', function (): void {
+    $sent = 0;
+    $http = new \Symfony\Component\HttpClient\MockHttpClient(
+        function () use (&$sent): \Symfony\Component\HttpClient\Response\MockResponse {
+            $sent++;
 
-    [$api, $captured] = newBodyCapturingPetApi();
-    $api->setPetAvatar(1, BodySource::of($rawBytes));
-    expect($captured->body)->toBe($rawBytes);
-    expect($captured->headers['Content-Type'] ?? '')->toBe('image/jpeg');
+            return new \Symfony\Component\HttpClient\Response\MockResponse('{}', ['http_code' => 503]);
+        }
+    );
+    $client = new \{{invokerPackage}}\Test\StubbedDefaultApiClient($http, TransportOptions::builder()->maxRetries(2)->build());
+    $api = new PetApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost')->build());
 
+    try {
+        $api->setPetAvatar(1, BodySource::once((new \Nyholm\Psr7\Factory\Psr17Factory())->createStream('payload')));
+        test()->fail('Expected the 503 to be raised');
+    } catch (ApiException $failed) {
+        expect($failed->getStatusCode())->toBe(503);
+    }
+    expect($sent)->toBe(1);
+});
+
+test('bhv misc 217 a binary upload accepts in-memory bytes and a stream without a temporary file', function (): void {
     [$api, $captured] = newBodyCapturingPetApi();
-    $api->setPetAvatar(1, BodySource::once((new \Nyholm\Psr7\Factory\Psr17Factory())->createStream($rawBytes)));
-    expect($captured->body)->toBe($rawBytes);
+
+    $api->setPetAvatar(1, BodySource::of("\x01\x02\x03"));
+    expect($captured->body)->toBe("\x01\x02\x03");
+
+    $api->setPetAvatar(1, BodySource::once((new \Nyholm\Psr7\Factory\Psr17Factory())->createStream("\x04\x05\x06")));
+    expect($captured->body)->toBe("\x04\x05\x06");
 });
 
 test('bhv operations 072 setPetAvatar sends the bytes verbatim under the json selector', function (): void {
@@ -1493,6 +1511,60 @@ test('bhv options 053 per call headers are sent and win over a configured header
     expect($captured->headers['authorization'] ?? null)->toBe('Bearer per-call');
     expect($captured->headers)->not->toHaveKey('Authorization');
     expect($captured->headers['X-Tenant'] ?? null)->toBe('t1');
+});
+
+/**
+ * The query of the URL a capturing transport received: the text after `?`, not decoded.
+ */
+function sentRawQuery(string $url): string
+{
+    $mark = strpos($url, '?');
+
+    return $mark === false ? '' : substr($url, $mark + 1);
+}
+
+/**
+ * Calls findPetsByStatus and leaves the canned reply of the capturing transport undecoded:
+ * only the request it received matters.
+ */
+function findPetsByStatusIgnoringReply(PetApi $api, FindPetsByStatusOptions $options): void
+{
+    try {
+        $api->findPetsByStatus($options);
+    } catch (\Throwable) {
+        /* The canned reply is not a list of pets; the request was captured before it was read. */
+    }
+}
+
+test('bhv misc 083 a raw query is appended after the encoded query parameters exactly as written', function (): void {
+    [$api, $captured] = newBodyCapturingPetApi();
+
+    findPetsByStatusIgnoringReply($api, new FindPetsByStatusOptions(status: 'sold', rawQuery: 'a=1&a=2&b=%20x%2B&c=%7E'));
+
+    expect(sentRawQuery($captured->url))->toBe('status=sold&a=1&a=2&b=%20x%2B&c=%7E');
+});
+
+test('bhv options 800 a raw query with a character not allowed in a query is refused before any request', function (string $rawQuery): void {
+    [$api, $captured] = newBodyCapturingPetApi();
+
+    expect(fn () => $api->findPetsByStatus(new FindPetsByStatusOptions(rawQuery: $rawQuery)))
+        ->toThrow(\InvalidArgumentException::class, 'Invalid raw query: must hold only URL query characters and complete percent-encodings');
+    expect($captured->url)->toBe('');
+})->with([
+    ['a b'],
+    ['a#b'],
+    ['%zz'],
+    ["caf\u{e9}"],
+]);
+
+test('bhv options 801 a raw query starts the query and an empty raw query adds nothing', function (): void {
+    [$api, $captured] = newBodyCapturingPetApi();
+
+    findPetsByStatusIgnoringReply($api, new FindPetsByStatusOptions(rawQuery: 'a=1'));
+    expect(sentRawQuery($captured->url))->toBe('a=1');
+
+    findPetsByStatusIgnoringReply($api, new FindPetsByStatusOptions(status: 'sold', rawQuery: ''));
+    expect(sentRawQuery($captured->url))->toBe('status=sold');
 });
 
 test('bhv options 056 a per call timeout and retry count must be valid', function (): void {

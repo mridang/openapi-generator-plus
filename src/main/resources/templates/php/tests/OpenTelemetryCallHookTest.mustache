@@ -119,6 +119,7 @@ test('bhv telemetry 004 error type is a fixed token for each kind of failure', f
     'timeout' => [new NetworkTimeoutException('timed out'), 'timeout'],
     'network' => [new NetworkException('refused'), 'network_error'],
     'decode' => [new SerializationException('bad body'), 'serialization_error'],
+    'cancelled' => [new \{{invokerPackage}}\CancelledException(), 'cancelled'],
     'other' => [new \RuntimeException('boom'), '_OTHER'],
 ]);
 

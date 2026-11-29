@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Auth\OAuth;
 
 use PetstoreClient\ApiClient;
+use PetstoreClient\CancellationToken;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\Auth\BaseAuthenticator;
@@ -421,9 +422,9 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
      *
      * @return array<string, string> the authorization headers
      */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
-        return $this->getDelegate()->getAuthHeaders();
+        return $this->getDelegate()->getAuthHeaders($cancellationToken);
     }
 
     /**

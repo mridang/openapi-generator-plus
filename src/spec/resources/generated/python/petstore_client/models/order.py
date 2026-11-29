@@ -11,17 +11,15 @@ from pydantic import ConfigDict, Field
 from pydantic import StrictBool, StrictInt
 from petstore_client._types import ApiModel, hash_model
 from typing import Optional
-from petstore_client._types import CatchAllEnum
+from enum import Enum
 
 
-class OrderStatusEnum(str, CatchAllEnum):
+class OrderStatusEnum(str, Enum):
     """Order - status"""
 
     PLACED = "placed"
     APPROVED = "approved"
     DELIVERED = "delivered"
-    #: Any wire value this SDK does not list; it has no wire value and cannot be written.
-    UNKNOWN_DEFAULT_OPEN_API = "__unknown_default_open_api__"
 
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
@@ -38,7 +36,9 @@ class Order(ApiModel):
     # Example: 198772
     pet_id: Optional[StrictInt] = Field(default=None, alias="petId")
     # Example: 7
-    quantity: Optional[StrictInt] = Field(default=None, alias="quantity", ge=1, le=100)
+    quantity: Optional[StrictInt] = Field(
+        default=None, alias="quantity", ge=-2147483648, le=2147483647
+    )
     tracking_id: Optional[uuid.UUID] = Field(default=None, alias="trackingId")
     ship_date: Optional[OffsetDateTime] = Field(default=None, alias="shipDate")
     # Example: 'approved'

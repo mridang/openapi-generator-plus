@@ -99,14 +99,19 @@ A 401 on a request authenticated by an OAuth2 or OpenID Connect authenticator is
 
 ### Request id
 
-The SDK adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call. `InjectRequestID(false)` turns it off.
+The SDK sends no request id by default. Set `NewTransportOptionsBuilder().InjectRequestID(true)` and it adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
 
 ### Cancellation
 
 Every operation takes a `ctx context.Context` as its first parameter.
 Cancelling it aborts the request, and the error satisfies
 `errors.Is(err, context.Canceled)`; it is distinct from the
-`NetworkTimeoutError` raised when the transport timeout elapses. `Close()` cancels
+`NetworkTimeoutError` raised when the transport timeout elapses.
+`NewTransportOptionsBuilder().Context(ctx)` sets a client-level context, merged
+with the call context: cancelling it cancels every call of the client in flight
+and refuses the later ones. It covers a streamed body for its whole life:
+cancelling it while the body is open aborts the connection, and the next read
+returns the same error. `Close()` cancels
 only the streams that are still open: it is graceful otherwise, so a request in
 flight finishes.
 
@@ -365,7 +370,7 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 {{/hasDigestAuth}}
 ### Per-call options
 
-Every operation takes any number of `RequestOption` values as its last arguments, including an operation with no parameters and no security, which has no options struct of its own: `WithTimeout` (one end-to-end budget of at least one millisecond, retries included), `WithHeaders` (they replace a default header of the same name) and `WithMaxRetries` (at least 0; `0` turns retrying off for the call). An operation that declares several request content types also takes `WithRequestContentType`. An option you leave out keeps the client's setting.
+Every operation takes any number of `RequestOption` values as its last arguments, including an operation with no parameters and no security, which has no options struct of its own: `WithTimeout` (one end-to-end budget of at least one millisecond, retries included), `WithHeaders` (they replace a default header of the same name) and `WithMaxRetries` (at least 0; `0` turns retrying off for the call). `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation that declares several request content types also takes `WithRequestContentType`. An option you leave out keeps the client's setting.
 
 ```go file
 import (
@@ -379,6 +384,7 @@ func newCallOptions() []{{packageName}}.RequestOption {
 		{{packageName}}.WithTimeout(2 * time.Second),
 		{{packageName}}.WithHeaders(map[string]string{"X-Trace": "abc"}),
 		{{packageName}}.WithMaxRetries(0),
+		{{packageName}}.WithRawQuery("trace=1"),
 	}
 }
 ```
@@ -453,6 +459,8 @@ The SDK writes no log lines. To log requests, pass your own `http.RoundTripper` 
 
 Requests advertise `Accept-Encoding: gzip, deflate, br, zstd` unless you set your own, and the SDK decodes `gzip`, `deflate`, `br` and `zstd` responses before it reads them, dropping `Content-Encoding` and `Content-Length` from the headers it returns. A response in another encoding is returned as it arrived.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `NewTransportOptionsBuilder().ContentDecoder("zstd", func(encoded []byte) ([]byte, error) { return zstd.Decompress(nil, encoded) })`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Versioning and supported Go
 
 The module version follows semantic versioning; the clients, the `RequestOption` functions, the `opts` option structs, the models and the errors are the public API, and an unexported name is private. Go is supported from the oldest release that has not reached end of life; the floor moves up when a release does.
@@ -460,7 +468,7 @@ The module version follows semantic versioning; the clients, the `RequestOption`
 ### Behaviours to know
 
 - Optional and nullable: an optional property that is absent and one that is `null` both read as a nil pointer, and a nil pointer is left out when a model is encoded, so a decoded `null` is not sent again. A required, nullable property is the exception: the key must be present, `null` is kept, and encoding writes it. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
-- Unknown enum values decode to the catch-all member (`<Enum>UnknownDefaultOpenApi`), which has no wire value, so writing it returns an error; a discriminator value the SDK does not know still returns an error that names the value.
+- Unknown values fail loudly: an enum value or a discriminator value the SDK does not know returns an error that names the value; it is never coerced to a default.
 - Repeated response headers are joined into one value with `, ` in `Headers` and `ResponseHeaders()` (so repeated `Set-Cookie` or `Link` lines arrive as one string).
 - `Configuration` (base URL, default headers) and `TransportOptions` (timeout, proxy, TLS, retries) stay separate objects: the client builds the first from the authenticator's host and takes the second as an argument.
 

@@ -12,6 +12,7 @@ package petstore
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -19,6 +20,11 @@ import (
 // option out of range (WithMaxReconnects, WithReconnectDelay,
 // WithMaxEventBytes). Match it with errors.Is.
 var ErrInvalidStreamOption = errors.New("invalid stream option")
+
+// ErrInvalidRawQuery is returned by an operation called with a WithRawQuery
+// value that holds a character not allowed in a URL query or an incomplete
+// percent-encoding. Match it with errors.Is.
+var ErrInvalidRawQuery = errors.New("invalid raw query")
 
 // RequestOption changes the behaviour of one operation call. Every operation
 // takes any number of them as its last argument; none given means the client's
@@ -34,6 +40,7 @@ type callSettings struct {
 	headers     map[string]string
 	maxRetries  *int
 	contentType *string
+	rawQuery    string
 	err         error
 
 	/* The stream settings: they apply to an operation that returns a stream and
@@ -94,6 +101,63 @@ func WithMaxRetries(maxRetries int) RequestOption {
 func WithRequestContentType(contentType string) RequestOption {
 	return func(s *callSettings) {
 		s.contentType = &contentType
+	}
+}
+
+// WithRawQuery sets query text appended after the encoded query parameters
+// exactly as written, for a parameter the specification does not declare. It
+// may hold only URL query characters and complete percent-encodings; anything
+// else makes the call return ErrInvalidRawQuery before any request is sent. An
+// empty value adds nothing.
+func WithRawQuery(rawQuery string) RequestOption {
+	return func(s *callSettings) {
+		if !isRawQuery(rawQuery) {
+			s.fail(fmt.Errorf("%w: must hold only URL query characters and complete percent-encodings", ErrInvalidRawQuery))
+			return
+		}
+		s.rawQuery = rawQuery
+	}
+}
+
+/* isRawQuery reports whether every character of text is an RFC 3986 query
+ * character (unreserved, sub-delims, ':', '@', '/' or '?') or part of a '%'
+ * followed by exactly two hex digits. */
+func isRawQuery(text string) bool {
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
+		case strings.IndexByte("-._~!$&'()*+,;=:@/?", c) >= 0:
+		case c == '%':
+			if i+2 >= len(text) || !isHexDigit(text[i+1]) || !isHexDigit(text[i+2]) {
+				return false
+			}
+			i += 2
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func isHexDigit(c byte) bool {
+	return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
+}
+
+/* appendRawQuery appends a raw query to a URL as written: after "&" when the
+ * URL already has a query, after "?" otherwise. An empty raw query adds nothing. */
+func appendRawQuery(requestURL, rawQuery string) string {
+	if rawQuery == "" {
+		return requestURL
+	}
+	index := strings.IndexByte(requestURL, '?')
+	switch {
+	case index < 0:
+		return requestURL + "?" + rawQuery
+	case index == len(requestURL)-1:
+		return requestURL + rawQuery
+	default:
+		return requestURL + "&" + rawQuery
 	}
 }
 

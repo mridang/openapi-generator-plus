@@ -1,5 +1,29 @@
 {{>api_info}}
 
+defmodule {{moduleName}}.{{clientClassName}}Behaviour do
+  @moduledoc """
+  The whole client as a behaviour, so a fake client can stand in for
+  `#{inspect({{moduleName}}.{{clientClassName}})}` in a test.
+
+  It has one callback per API group, which returns the group a call goes to
+  (the real client returns its `#{inspect({{moduleName}}.Api)}` group struct; a
+  fake returns its fake of the group behaviour), and `close/1`. A fake client
+  built from fake groups never opens a connection.
+  """
+
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+  @doc "The `{{clientPropertyName}}` group of the client."
+  @callback {{clientPropertyName}}(client :: term()) :: term()
+
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+  @doc "Closes the client. Idempotent."
+  @callback close(client :: term()) :: :ok
+end
+
 defmodule {{moduleName}}.{{clientClassName}} do
   @moduledoc """
   Unified entry point for all API services.
@@ -36,6 +60,8 @@ defmodule {{moduleName}}.{{clientClassName}} do
       client = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#clientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/clientSchemes}})
 {{/hasClientSchemes}}
   """
+
+  @behaviour {{moduleName}}.{{clientClassName}}Behaviour
 
   @type t :: %__MODULE__{
           api_client: {{moduleName}}.DefaultApiClient.t(),
@@ -203,6 +229,17 @@ defmodule {{moduleName}}.{{clientClassName}} do
     new(authenticator, transport_options, [], opts)
   end
 
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+  @doc "The `{{clientPropertyName}}` group of the client."
+  @impl true
+  @spec {{clientPropertyName}}(t()) :: {{moduleName}}.Api.{{classname}}.t()
+  def {{clientPropertyName}}(%__MODULE__{} = client), do: client.{{clientPropertyName}}
+
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
   @doc """
   Closes the client. Idempotent.
 
@@ -214,6 +251,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
   and Finch, and a transport supplied through `TransportOptions` `req_options`
   is never closed by the SDK.
   """
+  @impl true
   @spec close(t()) :: :ok
   def close(%__MODULE__{api_client: api_client} = client) do
     :ok = {{moduleName}}.DefaultApiClient.close(api_client)

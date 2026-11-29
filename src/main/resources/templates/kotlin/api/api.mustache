@@ -138,10 +138,10 @@ class {{classname}} : BaseApi, {{classname}}Interface {
      * @param {{paramName}} {{{description}}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers and maxRetries
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
 {{/vendorExtensions.op.hasOptionsParam}}
 {{^vendorExtensions.op.hasOptionsParam}}
-     * @param options the per-call timeout, headers and maxRetries
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
 {{/vendorExtensions.op.hasOptionsParam}}
 {{#servers}}
 {{#-first}}
@@ -176,6 +176,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
+                callRawQuery = callRawQuery,
 {{#vendorExtensions.op.hasErrorSchemaResponses}}
                 errorSchemas = mapOf(
 {{#vendorExtensions.op.errorSchemaResponses}}
@@ -219,10 +220,10 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.pluralExamples}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers and maxRetries
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
 {{/vendorExtensions.op.hasOptionsParam}}
 {{^vendorExtensions.op.hasOptionsParam}}
-     * @param options the per-call timeout, headers and maxRetries
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
 {{/vendorExtensions.op.hasOptionsParam}}
 {{#servers}}
 {{#-first}}
@@ -304,6 +305,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
+                callRawQuery = {{#vendorExtensions.op.pagination.isUrlPaged}}if (pageUrl != null) null else {{/vendorExtensions.op.pagination.isUrlPaged}}callRawQuery,
                 operationId = "{{#lambda.kotlinString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.kotlinString}}",
                 urlTemplate = "{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}"{{#vendorExtensions.op.hasMultiple2xx}},
                 decodeSuccess = { status, text ->

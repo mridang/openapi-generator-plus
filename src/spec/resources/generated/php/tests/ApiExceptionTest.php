@@ -760,13 +760,11 @@ test('bhv errors 076 an error the sdk did not raise is not classified as one of 
     expect($wrapped)->not->toBeInstanceOf(\PetstoreClient\Errors\OpenAPIException::class);
 });
 
-test('bhv errors 077 a url in diagnostics drops its query string, userinfo and fragment', function (): void {
-    $error = new ApiException(500, 'boom', null, null, null, null, 'get', 'https://user:pass@api.example.com:8443/v1/items?token=secret#frag');
+test('bhv errors 077 a url written into diagnostics keeps scheme, host, port and path and drops query, userinfo and fragment', function (): void {
+    $redact = new \ReflectionMethod(\PetstoreClient\AbstractApiClient::class, 'redactUrl');
 
-    expect($error->getRequestPath())->toBe('/v1/items');
-    expect((string) $error)->not->toContain('token=secret');
-    expect((string) $error)->not->toContain('pass');
-    expect((string) $error)->not->toContain('#frag');
+    expect($redact->invoke(null, 'https://user:secret@api.example.com:8443/v1/items?api_key=k#frag'))
+        ->toBe('https://api.example.com:8443/v1/items');
 });
 
 test('bhv errors 084 an error built without a response reports a status code of zero by default', function (): void {

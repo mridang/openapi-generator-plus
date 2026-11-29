@@ -248,6 +248,23 @@ class DefaultApiClientTest {
             val json = ObjectMapper().readTree(response.body)
             assertEquals("GET", json.get("method").asText())
         }
+
+        @Test
+        @DisplayName("bhvMisc033 a root-only pinned CA file accepts a server that also sends the intermediate")
+        fun bhvMisc033ARootOnlyPinnedCaAcceptsAServerThatSendsTheIntermediate() {
+            val pem = java.io.File(caCertPath).readText()
+            assertEquals(1, Regex("BEGIN CERTIFICATE").findAll(pem).count())
+            val transport = TransportOptions.builder()
+                .verifySsl(true)
+                .caCertPath(caCertPath)
+                .build()
+            val response = runBlocking {
+                DefaultApiClient(transport).sendRequest(
+                    "GET", "${ChasmContainer.getHttpsBaseUrl()}/test/echo", emptyMap(), null,
+                )
+            }
+            assertEquals(200, response.statusCode)
+        }
     }
 
     @Nested
@@ -1070,6 +1087,43 @@ class DefaultApiClientTest {
             val client = DefaultApiClient(transport)
             assertNotNull(client)
             assertEquals(5, transport.maxRedirects)
+        }
+    }
+
+    @Nested
+    @DisplayName("one client shared across threads")
+    inner class SharedClient {
+
+        /*
+         * One client instance is shared by 50 calls running at once on their
+         * own threads. Each call sends its own X-Call-Id, and the mock server
+         * echoes the request it received, so every response must carry the id
+         * of the call that got it.
+         */
+        @Test
+        @DisplayName("bhvTransport800 one client shared by 50 concurrent calls returns each call its own response")
+        fun oneClientSharedByConcurrentCallsReturnsEachCallItsOwnResponse() {
+            val chasmUrl = ChasmContainer.getBaseUrl()
+            val client = DefaultApiClient(TransportOptions.builder().build())
+            val calls = 50
+            val pool = java.util.concurrent.Executors.newFixedThreadPool(calls)
+            try {
+                val start = java.util.concurrent.CountDownLatch(1)
+                val futures = (0 until calls).map { i ->
+                    pool.submit<String> {
+                        start.await()
+                        val response = runBlocking {
+                            client.sendRequest("GET", "$chasmUrl/test/echo", mapOf("X-Call-Id" to "call-$i"), null)
+                        }
+                        assertEquals(200, response.statusCode)
+                        ObjectMapper().readTree(response.body).get("headers").get("x-call-id").asText()
+                    }
+                }
+                start.countDown()
+                futures.forEachIndexed { i, future -> assertEquals("call-$i", future.get()) }
+            } finally {
+                pool.shutdownNow()
+            }
         }
     }
 

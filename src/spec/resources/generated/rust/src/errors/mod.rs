@@ -10,6 +10,7 @@
 pub mod api_error;
 pub mod bad_gateway_error;
 pub mod bad_request_error;
+pub mod cancelled_error;
 pub mod client_error;
 pub mod configuration_error;
 pub mod conflict_error;
@@ -50,6 +51,7 @@ pub mod upstream_failure_error;
 pub use api_error::{ApiError, ApiErrorFields, ApiErrorInfo, ApiErrorKind, ErrorFactory};
 pub use bad_gateway_error::BadGatewayError;
 pub use bad_request_error::BadRequestError;
+pub use cancelled_error::CancelledError;
 pub use client_error::ClientError;
 pub use configuration_error::ConfigurationError;
 pub use conflict_error::ConflictError;

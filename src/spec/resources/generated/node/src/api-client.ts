@@ -71,7 +71,7 @@ export interface SendStreamingOptions extends SendRequestOptions {
  * Per-call options accepted as the trailing argument of every operation.
  *
  * - `signal` -- cancels this call when it fires, in addition to any
- *   client-level signal set on the `Configuration`. Aborting rejects the
+ *   client-level `cancellationToken` of the `TransportOptions`. Aborting rejects the
  *   call with the signal's reason (an `AbortError` by default), never with a
  *   timeout error.
  * - `timeout` -- the end-to-end timeout of this call in milliseconds,
@@ -83,12 +83,20 @@ export interface SendStreamingOptions extends SendRequestOptions {
  * - `headers` -- extra headers sent with this call. They replace a header of
  *   the same name from the client defaults or the operation, but never the
  *   authentication headers.
+ * - `rawQuery` -- query text appended after the encoded query parameters
+ *   exactly as written.
  */
 export interface RequestOptions {
   readonly signal?: AbortSignal;
   readonly timeout?: number | null;
   readonly maxRetries?: number;
   readonly headers?: Readonly<Record<string, string>>;
+  /**
+   * Query text appended after the encoded query parameters exactly as written, for a parameter the
+   * specification does not declare. It may hold only URL query characters and complete
+   * percent-encodings.
+   */
+  readonly rawQuery?: string;
 }
 
 /**

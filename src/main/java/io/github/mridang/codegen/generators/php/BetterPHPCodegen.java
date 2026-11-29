@@ -84,7 +84,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     "OAuth2PasswordAuthenticator",
                     "OAuth2AuthorizationCodeAuthenticator",
                     "OAuth2ImplicitAuthenticator",
-                    "OAuth2DeviceAuthorizationAuthenticator");
+                    "OAuth2DeviceAuthorizationAuthenticator",
+                    "OpenIdConnectAuthenticator");
 
     protected String invokerPackage = "OpenAPI\\Client";
 
@@ -251,7 +252,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected Set<String> getInjectedArgumentNames() {
         return Set.of(
-                "options", "server", "requestContentType", "auth", "timeout", "headers", "maxRetries");
+                "options", "server", "requestContentType", "auth", "timeout", "headers", "maxRetries",
+                "cancellationToken");
     }
 
     /**
@@ -481,6 +483,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("api_result.mustache", invokerFolder, "ApiResult.php"),
             new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.php"),
             new SupportingFileSpec("client_lifecycle.mustache", invokerFolder, "ClientLifecycle.php"),
+            new SupportingFileSpec("cancellation_token.mustache", invokerFolder, "CancellationToken.php"),
+            new SupportingFileSpec("cancellation_scope.mustache", invokerFolder, "CancellationScope.php"),
+            new SupportingFileSpec("cancelled_exception.mustache", invokerFolder, "CancelledException.php"),
             new SupportingFileSpec("raw_http_response.mustache", invokerFolder, "RawHttpResponse.php"),
             new SupportingFileSpec("raw_stream_response.mustache", invokerFolder, "RawStreamResponse.php"),
             new SupportingFileSpec("body_source.mustache", invokerFolder, "BodySource.php"),
@@ -1493,8 +1498,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     /**
      * Whether the authenticator of this scheme reads the named constructor argument from the
      * environment when it is left out: a credential the scheme takes, in a basic, bearer, API key
-     * or OAuth 2 scheme. The host is never read from the environment, and OpenID Connect reads
-     * none.
+     * OAuth 2 or OpenID Connect scheme (D211). The host is never read from the environment.
      */
     private static boolean readsEnvironment(SchemeAuthSpec spec, String name) {
         return CREDENTIAL_FALLBACK_BASES.contains(spec.baseClass())
@@ -2634,6 +2638,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             addSiblingDefaultLiterals(model);
             modelMap.put("hasByteVars", model.vars.stream().anyMatch(
                     BetterPHPCodegen::holdsBytes));
+            /* A scalar int32 property is range-checked on decode (D210): PHP's int is
+             * 64-bit, so the 32-bit bound is not a type check the language makes. */
+            modelMap.put("hasInt32Vars", model.vars.stream().anyMatch(
+                    var -> var.isInteger && !var.isContainer && !var.isEnum && !var.isEnumRef));
             addCopyArguments(model);
             modelMap.put("hasPasswordVars", model.vars.stream().anyMatch(
                     var -> var.isPassword));
@@ -2656,7 +2664,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 ctx.put("baseName", var.baseName);
                 ctx.put("enumClassName", enumClassName);
                 ctx.put("backingType", var.isInteger || var.isLong ? "int" : "string");
-                ctx.put("isIntBacked", var.isInteger || var.isLong);
                 ctx.put("enumVars", var.allowableValues.get("enumVars"));
                 writePhpClassFile(modelFileFolder(), enumClassName,
                         "models/inline_enum.mustache", ctx);

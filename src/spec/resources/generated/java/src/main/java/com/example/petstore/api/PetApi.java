@@ -458,8 +458,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Add a new pet to the store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param pet Create a new pet in the store (required)
    * @return {@code Pet}
@@ -475,8 +475,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Add a new pet to the store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param pet Create a new pet in the store (required)
    * @return the API result wrapping {@code Pet}
@@ -492,7 +492,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Add a new pet to the store
    *
    * @param pet Create a new pet in the store (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -506,7 +506,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Add a new pet to the store
    *
    * @param pet Create a new pet in the store (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -523,6 +523,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -542,7 +543,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "addPet",
-        "/pet");
+        "/pet",
+        callRawQuery);
   }
 
   /**
@@ -602,6 +604,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -621,15 +624,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "addPetPhotos",
-        "/pet/{petId}/photos");
+        "/pet/{petId}/photos",
+        callRawQuery);
   }
 
   /**
    * Record a treatment for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param petTreatment (required)
@@ -645,8 +649,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Record a treatment for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param petTreatment (required)
@@ -664,7 +668,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param petTreatment (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
@@ -680,7 +684,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param petTreatment (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
@@ -707,6 +711,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -726,7 +731,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "addPetTreatment",
-        "/pet/{petId}/treatment");
+        "/pet/{petId}/treatment",
+        callRawQuery);
   }
 
   /**
@@ -786,6 +792,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -805,15 +812,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "attachPetFiles",
-        "/pet/{petId}/attachments");
+        "/pet/{petId}/attachments",
+        callRawQuery);
   }
 
   /**
    * Deletes a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId Pet id to delete (required)
    * @throws ApiException if fails to make API call
@@ -828,8 +836,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Deletes a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId Pet id to delete (required)
    * @return the API result wrapping no body
@@ -907,6 +915,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -926,15 +935,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "deletePet",
-        "/pet/{petId}");
+        "/pet/{petId}",
+        callRawQuery);
   }
 
   /**
    * Download a vet document
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param documentId (required)
@@ -951,8 +961,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Download a vet document
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param documentId (required)
@@ -971,7 +981,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param documentId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -989,7 +999,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param documentId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1022,6 +1032,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1039,15 +1050,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callMaxRetries,
         null,
         "downloadPetDocument",
-        "/pet/{petId}/documents/{documentId}");
+        "/pet/{petId}/documents/{documentId}",
+        callRawQuery);
   }
 
   /**
    * List pets born on a given date
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param bornOn Date of birth to match (required)
    * @return {@code List<Pet>}
@@ -1062,8 +1074,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * List pets born on a given date
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param bornOn Date of birth to match (required)
    * @return the API result wrapping {@code List<Pet>}
@@ -1078,7 +1090,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * List pets born on a given date
    *
    * @param bornOn Date of birth to match (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
@@ -1091,7 +1103,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * List pets born on a given date
    *
    * @param bornOn Date of birth to match (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
@@ -1114,6 +1126,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1133,15 +1146,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "findPetsBornOn",
-        "/pet/born-on/{bornOn}");
+        "/pet/born-on/{bornOn}",
+        callRawQuery);
   }
 
   /**
    * Finds Pets by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -1157,8 +1171,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Finds Pets by status
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -1246,6 +1260,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1265,14 +1280,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "findPetsByStatus",
-        "/pet/findByStatus");
+        "/pet/findByStatus",
+        callRawQuery);
   }
 
   /**
    * Get external pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1285,7 +1301,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get external pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1299,8 +1315,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get external pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code Pet}
@@ -1315,8 +1331,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get external pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code Pet}
@@ -1331,7 +1347,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get external pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1349,7 +1365,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get external pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1381,6 +1397,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1400,14 +1417,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getExternalPetInfo",
-        "/pet/{petId}/external");
+        "/pet/{petId}/external",
+        callRawQuery);
   }
 
   /**
    * Get multi-server pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1420,7 +1438,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get multi-server pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -1434,8 +1452,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get multi-server pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code Pet}
@@ -1450,8 +1468,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get multi-server pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code Pet}
@@ -1466,7 +1484,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get multi-server pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1484,7 +1502,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get multi-server pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1516,6 +1534,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1535,15 +1554,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getMultiServerPetInfo",
-        "/pet/{petId}/multi");
+        "/pet/{petId}/multi",
+        callRawQuery);
   }
 
   /**
    * Get the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code ByteStream}
@@ -1559,8 +1579,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code ByteStream}
@@ -1576,7 +1596,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get the pet's profile photo Returns the raw image bytes of the pet's current avatar.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1590,7 +1610,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get the pet's profile photo Returns the raw image bytes of the pet's current avatar.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1614,6 +1634,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1631,15 +1652,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callMaxRetries,
         null,
         "getPetAvatar",
-        "/pet/{petId}/avatar");
+        "/pet/{petId}/avatar",
+        callRawQuery);
   }
 
   /**
    * Get the pet's avatar thumbnail as base64
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code byte[]}
@@ -1655,8 +1677,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get the pet's avatar thumbnail as base64
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code byte[]}
@@ -1673,7 +1695,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * for embedding directly in mobile UI without a separate image request.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code byte[]}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1688,7 +1710,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * for embedding directly in mobile UI without a separate image request.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code byte[]}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -1712,6 +1734,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1731,7 +1754,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getPetAvatarThumbnail",
-        "/pet/{petId}/avatar/thumbnail");
+        "/pet/{petId}/avatar/thumbnail",
+        callRawQuery);
   }
 
   /**
@@ -1739,7 +1763,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
    *     breed ID: {@code 42}
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1757,7 +1781,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
    *     breed ID: {@code 42}
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1774,8 +1798,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Find pet by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
    *     breed ID: {@code 42}
@@ -1794,8 +1818,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Find pet by ID
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
    *     breed ID: {@code 42}
@@ -1815,7 +1839,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
    *     breed ID: {@code 42}
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1835,7 +1859,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId ID of pet to return (required) Example — Small breed ID: {@code 1} Example — Large
    *     breed ID: {@code 42}
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -1869,6 +1893,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1888,7 +1913,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getPetById",
-        "/pet/{petId}");
+        "/pet/{petId}",
+        callRawQuery);
   }
 
   /**
@@ -1963,6 +1989,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -1982,7 +2009,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getPetByName",
-        "/pet/byName/{name}");
+        "/pet/byName/{name}",
+        callRawQuery);
   }
 
   /**
@@ -2040,6 +2068,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2059,15 +2088,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getPetByNote",
-        "/pet/byNote");
+        "/pet/byNote",
+        callRawQuery);
   }
 
   /**
    * Get the pet's passport
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code PetPassport}
@@ -2083,8 +2113,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get the pet's passport
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code PetPassport}
@@ -2102,7 +2132,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * clients that prefer a single-request workflow.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code PetPassport}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2118,7 +2148,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * clients that prefer a single-request workflow.
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code PetPassport}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2142,6 +2172,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2161,15 +2192,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getPetPassport",
-        "/pet/{petId}/passport");
+        "/pet/{petId}/passport",
+        callRawQuery);
   }
 
   /**
    * Get a photo or its metadata
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -2186,8 +2218,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get a photo or its metadata
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -2206,7 +2238,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2222,7 +2254,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param photoId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code ByteStream}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2255,6 +2287,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2272,7 +2305,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callMaxRetries,
         null,
         "getPetPhoto",
-        "/pet/{petId}/photos/{photoId}");
+        "/pet/{petId}/photos/{photoId}",
+        callRawQuery);
   }
 
   /**
@@ -2374,6 +2408,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2393,15 +2428,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getPetSummary",
-        "/pet/{petId}/summary/{asOf}");
+        "/pet/{petId}/summary/{asOf}",
+        callRawQuery);
   }
 
   /**
    * Get a tag for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param tagName (required)
@@ -2417,8 +2453,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get a tag for a pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param tagName (required)
@@ -2567,6 +2603,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2586,14 +2623,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getPetTag",
-        "/pet/{petId}/tag/{tagName}");
+        "/pet/{petId}/tag/{tagName}",
+        callRawQuery);
   }
 
   /**
    * Get staging pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -2606,7 +2644,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get staging pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
@@ -2620,8 +2658,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get staging pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return {@code Pet}
@@ -2636,8 +2674,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get staging pet info
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @return the API result wrapping {@code Pet}
@@ -2652,7 +2690,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get staging pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
@@ -2669,7 +2707,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Get staging pet info
    *
    * @param petId (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param server the server to send the request to, or {@code null} for the default
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
@@ -2701,6 +2739,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2720,15 +2759,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "getStagingPetInfo",
-        "/pet/{petId}/staging");
+        "/pet/{petId}/staging",
+        callRawQuery);
   }
 
   /**
    * Lists archived pets; it looks paged, and the generator option says it is not
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code PetArchivePage}
    * @throws ApiException if fails to make API call
@@ -2742,8 +2782,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists archived pets; it looks paged, and the generator option says it is not
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code PetArchivePage}
    * @throws ApiException if fails to make API call
@@ -2789,6 +2829,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2808,15 +2849,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetArchive",
-        "/pet/archive");
+        "/pet/archive",
+        callRawQuery);
   }
 
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
@@ -2830,8 +2872,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists the pet catalog one page at a time with a next-cursor token
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
@@ -2885,6 +2927,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -2904,7 +2947,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetCatalog",
-        "/pet/catalog");
+        "/pet/catalog",
+        callRawQuery);
   }
 
   /**
@@ -2948,8 +2992,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pet events; only the generator option says it is paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code PetEventPage}
    * @throws ApiException if fails to make API call
@@ -2963,8 +3007,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pet events; only the generator option says it is paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code PetEventPage}
    * @throws ApiException if fails to make API call
@@ -3009,6 +3053,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3028,7 +3073,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetEvents",
-        "/pet/events");
+        "/pet/events",
+        callRawQuery);
   }
 
   /**
@@ -3072,8 +3118,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists the pet feed one page at a time with a Link header
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -3087,8 +3133,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists the pet feed one page at a time with a Link header
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
@@ -3139,12 +3185,14 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
     if (pageUrl != null) {
       path = pageUrl;
       queryParams.clear();
+      callRawQuery = null;
     }
     return invokeApiForResult(
         "listPetFeed",
@@ -3162,7 +3210,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetFeed",
-        "/pet/feed");
+        "/pet/feed",
+        callRawQuery);
   }
 
   /**
@@ -3205,8 +3254,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code PetMatchPage}
    * @throws ApiException if fails to make API call
@@ -3220,8 +3269,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code PetMatchPage}
    * @throws ApiException if fails to make API call
@@ -3267,6 +3316,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3286,15 +3336,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetMatches",
-        "/pet/matches");
+        "/pet/matches",
+        callRawQuery);
   }
 
   /**
    * Lists pets with the URL of the next page in the body
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
@@ -3308,8 +3359,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets with the URL of the next page in the body
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
@@ -3361,12 +3412,14 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
     if (pageUrl != null) {
       path = pageUrl;
       queryParams.clear();
+      callRawQuery = null;
     }
     return invokeApiForResult(
         "listPetNextUrl",
@@ -3384,7 +3437,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetNextUrl",
-        "/pet/next");
+        "/pet/next",
+        callRawQuery);
   }
 
   /**
@@ -3428,8 +3482,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code PetNotePage}
    * @throws ApiException if fails to make API call
@@ -3443,8 +3497,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code PetNotePage}
    * @throws ApiException if fails to make API call
@@ -3489,6 +3543,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3508,7 +3563,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetNotes",
-        "/pet/notes");
+        "/pet/notes",
+        callRawQuery);
   }
 
   /**
@@ -3552,8 +3608,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets by offset and limit; the list ends on an empty page
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
@@ -3567,8 +3623,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets by offset and limit; the list ends on an empty page
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
@@ -3622,6 +3678,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3641,7 +3698,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetOffsets",
-        "/pet/offsets");
+        "/pet/offsets",
+        callRawQuery);
   }
 
   /**
@@ -3686,8 +3744,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
@@ -3701,8 +3759,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
@@ -3756,6 +3814,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3775,7 +3834,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetPageNumbers",
-        "/pet/pages");
+        "/pet/pages",
+        callRawQuery);
   }
 
   /**
@@ -3821,8 +3881,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return {@code PetAfterPage}
    * @throws ApiException if fails to make API call
@@ -3836,8 +3896,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @return the API result wrapping {@code PetAfterPage}
    * @throws ApiException if fails to make API call
@@ -3890,6 +3950,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -3909,7 +3970,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "listPetsAfter",
-        "/pet/after");
+        "/pet/after",
+        callRawQuery);
   }
 
   /**
@@ -3955,8 +4017,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Set the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param body (required)
@@ -3972,8 +4034,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Set the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param body (required)
@@ -3992,7 +4054,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -4011,7 +4073,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4035,7 +4097,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
@@ -4056,7 +4118,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param body (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4111,6 +4173,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4130,15 +4193,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "setPetAvatar",
-        "/pet/{petId}/avatar");
+        "/pet/{petId}/avatar",
+        callRawQuery);
   }
 
   /**
    * Set the pet's avatar thumbnail as base64
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
@@ -4155,8 +4219,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Set the pet's avatar thumbnail as base64
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
@@ -4176,7 +4240,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
@@ -4194,7 +4258,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -4225,6 +4289,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4244,7 +4309,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "setPetAvatarThumbnail",
-        "/pet/{petId}/avatar/thumbnail");
+        "/pet/{petId}/avatar/thumbnail",
+        callRawQuery);
   }
 
   /**
@@ -4337,6 +4403,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4356,15 +4423,16 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "setPetPreferences",
-        "/pet/{petId}/preferences");
+        "/pet/{petId}/preferences",
+        callRawQuery);
   }
 
   /**
    * Update an existing pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
@@ -4382,8 +4450,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Update an existing pet
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count and headers stay unset, so the client's
-   * configured settings apply.
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
@@ -4402,7 +4470,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4418,7 +4486,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
-   * @param options options carrying the per-call timeout, retry count and headers
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -4447,6 +4515,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
     Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4466,7 +4535,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "updatePet",
-        "/pet/{petId}");
+        "/pet/{petId}",
+        callRawQuery);
   }
 
   /**
@@ -4520,6 +4590,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4539,7 +4610,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "uploadPetCertificate",
-        "/pet/{petId}/certificate");
+        "/pet/{petId}/certificate",
+        callRawQuery);
   }
 
   /**
@@ -4680,6 +4752,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Integer callTimeout = options.timeout();
     Integer callMaxRetries = options.maxRetries();
     Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
@@ -4699,7 +4772,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         null,
         "uploadPetDocument",
-        "/pet/{petId}/documents");
+        "/pet/{petId}/documents",
+        callRawQuery);
   }
 
   /**

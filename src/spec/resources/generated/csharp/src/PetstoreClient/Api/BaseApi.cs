@@ -176,6 +176,9 @@ public abstract class BaseApi
     /// <param name="timeout">Per-call end-to-end timeout in milliseconds, or null for the transport's.</param>
     /// <param name="extraHeaders">Per-call headers, sent after every other header.</param>
     /// <param name="maxRetries">Per-call maximum number of retries, or null for the transport's.</param>
+    /// <param name="rawQuery">
+    /// Per-call query text appended after the encoded query exactly as written, or null for none.
+    /// </param>
     /// <param name="errorSchemas">
     /// The operation's error factories by declared status (<c>404</c>, <c>4XX</c>,
     /// <c>default</c>), or null when it declares none.
@@ -205,6 +208,7 @@ public abstract class BaseApi
         int? timeout = null,
         IReadOnlyDictionary<string, string>? extraHeaders = null,
         int? maxRetries = null,
+        string? rawQuery = null,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
@@ -228,6 +232,7 @@ public abstract class BaseApi
             timeout,
             extraHeaders,
             maxRetries,
+            rawQuery,
             errorSchemas,
             operationId,
             urlTemplate,
@@ -256,6 +261,9 @@ public abstract class BaseApi
     /// <param name="timeout">Timeout in milliseconds up to the response headers, or null for the transport's.</param>
     /// <param name="extraHeaders">Per-call headers, sent after every other header.</param>
     /// <param name="maxRetries">Per-call maximum number of retries, or null for the transport's.</param>
+    /// <param name="rawQuery">
+    /// Per-call query text appended after the encoded query exactly as written, or null for none.
+    /// </param>
     /// <param name="errorSchemas">The operation's error factories by declared status, or null.</param>
     /// <param name="operationId">The operation id exactly as the spec writes it, handed to the call hook.</param>
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
@@ -275,6 +283,7 @@ public abstract class BaseApi
         int? timeout = null,
         IReadOnlyDictionary<string, string>? extraHeaders = null,
         int? maxRetries = null,
+        string? rawQuery = null,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
@@ -298,6 +307,7 @@ public abstract class BaseApi
             timeout,
             extraHeaders,
             maxRetries,
+            rawQuery,
             errorSchemas,
             operationId,
             urlTemplate,
@@ -325,6 +335,9 @@ public abstract class BaseApi
     /// <param name="timeout">Timeout in milliseconds up to the response headers, or null for the transport's.</param>
     /// <param name="extraHeaders">Per-call headers, sent after every other header.</param>
     /// <param name="maxRetries">Per-call maximum number of retries, or null for the transport's.</param>
+    /// <param name="rawQuery">
+    /// Per-call query text appended after the encoded query exactly as written, or null for none.
+    /// </param>
     /// <param name="errorSchemas">The operation's error factories by declared status, or null.</param>
     /// <param name="operationId">The operation id exactly as the spec writes it, handed to the call hook.</param>
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
@@ -346,6 +359,7 @@ public abstract class BaseApi
         int? timeout = null,
         IReadOnlyDictionary<string, string>? extraHeaders = null,
         int? maxRetries = null,
+        string? rawQuery = null,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
@@ -372,6 +386,7 @@ public abstract class BaseApi
                 timeout,
                 extraHeaders,
                 maxRetries,
+                rawQuery,
                 errorSchemas,
                 operationId,
                 urlTemplate,
@@ -411,6 +426,9 @@ public abstract class BaseApi
     /// <param name="timeout">Timeout in milliseconds up to the response headers, or null for the transport's.</param>
     /// <param name="extraHeaders">Per-call headers, sent after every other header.</param>
     /// <param name="maxRetries">Per-call maximum number of retries, or null for the transport's.</param>
+    /// <param name="rawQuery">
+    /// Per-call query text appended after the encoded query exactly as written, or null for none.
+    /// </param>
     /// <param name="errorSchemas">The operation's error factories by declared status, or null.</param>
     /// <param name="operationId">The operation id exactly as the spec writes it, handed to the call hook.</param>
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
@@ -433,6 +451,7 @@ public abstract class BaseApi
         int? timeout = null,
         IReadOnlyDictionary<string, string>? extraHeaders = null,
         int? maxRetries = null,
+        string? rawQuery = null,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas = null,
         string? operationId = null,
         string? urlTemplate = null,
@@ -480,6 +499,7 @@ public abstract class BaseApi
                     timeout,
                     extraHeaders,
                     maxRetries,
+                    rawQuery,
                     errorSchemas,
                     operationId,
                     urlTemplate,
@@ -501,6 +521,38 @@ public abstract class BaseApi
             RequestPathOf(path),
             cancellationToken
         );
+    }
+
+    /// <summary>
+    /// Whether every character of a raw query is an RFC 3986 query character or part of a
+    /// complete percent-encoding (D208).
+    /// </summary>
+    private static bool IsRawQuery(string rawQuery)
+    {
+        for (int i = 0; i < rawQuery.Length; i++)
+        {
+            char c = rawQuery[i];
+            if (c == '%')
+            {
+                if (
+                    i + 2 >= rawQuery.Length
+                    || !char.IsAsciiHexDigit(rawQuery[i + 1])
+                    || !char.IsAsciiHexDigit(rawQuery[i + 2])
+                )
+                {
+                    return false;
+                }
+                i += 2;
+            }
+            else if (
+                !char.IsAsciiLetterOrDigit(c)
+                && !"-._~!$&'()*+,;=:@/?".Contains(c, StringComparison.Ordinal)
+            )
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /// <summary>The path of a request URL without its query, named in stream errors.</summary>
@@ -559,6 +611,7 @@ public abstract class BaseApi
         int? timeout,
         IReadOnlyDictionary<string, string>? extraHeaders,
         int? maxRetries,
+        string? rawQuery,
         IReadOnlyDictionary<string, ErrorFactory>? errorSchemas,
         string? operationId,
         string? urlTemplate,
@@ -580,6 +633,13 @@ public abstract class BaseApi
             throw new ArgumentOutOfRangeException(
                 nameof(maxRetries),
                 "MaxRetries must not be negative"
+            );
+        }
+        if (rawQuery is not null && !IsRawQuery(rawQuery))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(rawQuery),
+                "Invalid raw query: must hold only URL query characters and complete percent-encodings"
             );
         }
         /* D189: with constraint validation on, a body that breaks a keyword of its schema is
@@ -638,6 +698,17 @@ public abstract class BaseApi
         if (!string.IsNullOrEmpty(query))
         {
             url += (url.Contains('?', StringComparison.Ordinal) ? "&" : "?") + query;
+        }
+        if (!string.IsNullOrEmpty(rawQuery))
+        {
+            /* D208: the raw query goes after the encoded query exactly as written. */
+            int mark = url.IndexOf('?', StringComparison.Ordinal);
+            url +=
+                (
+                    mark < 0 ? "?"
+                    : mark == url.Length - 1 ? ""
+                    : "&"
+                ) + rawQuery;
         }
 
         /* Every multipart/* body (form-data, mixed, ...) is a form-style
@@ -766,6 +837,7 @@ public abstract class BaseApi
 
         System.Diagnostics.Stopwatch callClock = System.Diagnostics.Stopwatch.StartNew();
         Dictionary<string, string> headers = await BuildHeadersAsync(false).ConfigureAwait(false);
+        callClock.Stop();
 
         /* The call hook starts once per call, on the final header set and before
            anything is encoded or sent. An error it throws propagates unchanged and
@@ -945,7 +1017,15 @@ public abstract class BaseApi
                 }
             }
 
-            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? requestUri))
+            /* The path and query are sent exactly as the SDK encoded them: System.Uri would
+               otherwise decode a percent-encoded unreserved character such as %7E in a raw query. */
+            if (
+                !Uri.TryCreate(
+                    url,
+                    new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true },
+                    out Uri? requestUri
+                )
+            )
             {
                 /* A malformed base URL or path is a caller mistake: the built-in argument error,
                    never the native UriFormatException. */
@@ -954,10 +1034,12 @@ public abstract class BaseApi
                     nameof(path)
                 );
             }
-            if (timeout.HasValue)
+            if (timeout.HasValue && effectiveAuth is not null)
             {
                 /* One end-to-end budget: time spent obtaining credentials counts against it, and a
-                   call that is already past its deadline never reaches the transport. */
+                   call that is already past its deadline never reaches the transport. Only the
+                   credential wait is charged, so a call without credentials hands the transport its
+                   timeout unchanged. */
                 long remaining = timeout.Value - callClock.ElapsedMilliseconds;
                 if (remaining <= 0)
                 {

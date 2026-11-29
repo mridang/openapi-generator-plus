@@ -157,7 +157,7 @@ export class DefaultApiClient extends AbstractApiClient {
    * Advertises `zstd` in addition to the portable gzip/deflate/br set when the
    * running Node build's `node:zlib` exposes a zstd decoder.
    */
-  protected override supportedEncodings(): string {
+  protected override builtInEncodings(): string {
     const encodings = ["gzip", "deflate", "br"];
     if ("zstdDecompress" in zlib) {
       encodings.push("zstd");

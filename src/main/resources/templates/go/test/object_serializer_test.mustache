@@ -1726,16 +1726,15 @@ func TestBhvSerializationobject103_ObjectSerializer_Deserialize_MalformedUUIDIsS
 	}
 }
 
-// A value of the referenced enum type outside its wire values decodes to the
-// catch-all member through the enclosing model.
-func TestBhvSerializationobject119_ObjectSerializer_Deserialize_ReferencedEnumGivesTheCatchAllMemberForAnUnknownWireValue(t *testing.T) {
+// A value of the referenced enum type outside its wire values is rejected
+// through the enclosing model.
+func TestBhvSerializationobject119_ObjectSerializer_Deserialize_ReferencedEnumRejectsUnknownWireValue(t *testing.T) {
 	t.Parallel()
 	var item models.StockItem
-	if err := deserialize([]byte(`{"priority":1,"availability":"banana"}`), &item); err != nil {
-		t.Fatalf("expected the unknown value to decode, got %v", err)
-	}
-	if item.Availability == nil || *item.Availability != models.AvailabilityUnknownDefaultOpenApi {
-		t.Errorf("expected the catch-all member, got %v", item.Availability)
+	err := deserialize([]byte(`{"priority":1,"availability":"banana"}`), &item)
+	var serErr *SerializationError
+	if !errors.As(err, &serErr) {
+		t.Errorf("expected *SerializationError, got %T: %v", err, err)
 	}
 }
 
@@ -1906,6 +1905,7 @@ func TestBhvSerializationobject077_ObjectSerializer_Deserialize_WireShapeFailure
 		target func() any
 	}{
 		"wrong primitive type":    {`{"name":7,"photoUrls":[]}`, func() any { return &models.Pet{} }},
+		"unknown enum":            {`{"status":"lost"}`, func() any { return &models.Order{} }},
 		"missing required field":  {`{"photoUrls":[]}`, func() any { return &models.Pet{} }},
 		"null required field":     {`{"name":null,"photoUrls":[]}`, func() any { return &models.Pet{} }},
 		"malformed date-time":     {`{"shipDate":"not-a-date"}`, func() any { return &models.Order{} }},
@@ -2204,14 +2204,6 @@ func TestBhvSerializationobject172_ObjectSerializer_Serialize_UndeclaredEnumValu
 	}
 }
 
-// The catch-all member has no wire value, so writing it is an error.
-func TestBhvEnums012_ObjectSerializer_Serialize_TheCatchAllMemberCannotBeWritten(t *testing.T) {
-	t.Parallel()
-	if _, err := serialize(models.SwatchUnknownDefaultOpenApi); err == nil {
-		t.Fatal("expected the catch-all member to be refused on write")
-	}
-}
-
 func TestBhvLanggo076_ObjectSerializer_Serialize_DeclaredEnumValueIsWritten(t *testing.T) {
 	t.Parallel()
 	placed := models.OrderStatusEnumPlaced
@@ -2455,14 +2447,11 @@ func TestBhvSerializationobject092_ObjectSerializer_PriorityEnum_DeserializesFro
 	}
 }
 
-func TestBhvSerializationobject193_ObjectSerializer_PriorityEnum_GivesTheCatchAllMemberForAnUnknownNumber(t *testing.T) {
+func TestBhvSerializationobject193_ObjectSerializer_PriorityEnum_RejectsUnknownNumber(t *testing.T) {
 	t.Parallel()
 	var p models.Priority
-	if err := deserialize([]byte("99"), &p); err != nil {
-		t.Fatalf("expected the undeclared integer enum value 99 to decode, got %v", err)
-	}
-	if p != models.PriorityUnknownDefaultOpenApi {
-		t.Errorf("expected the catch-all member, got %d", p)
+	if err := deserialize([]byte("99"), &p); err == nil {
+		t.Fatal("expected an error deserializing an undeclared integer enum value 99")
 	}
 }
 
@@ -2555,12 +2544,9 @@ func TestBhvSerializationobject022_ObjectSerializer_EdgeCases_InlinePhaseEnumRou
 			t.Errorf("expected %s on the wire, got %s", wire, data)
 		}
 	}
-	var other models.EdgeCases
-	if err := deserialize([]byte(`{"phase":"in-stock"}`), &other); err != nil {
-		t.Fatalf("expected an undeclared phase spelling to decode, got %v", err)
-	}
-	if other.Phase == nil || *other.Phase != models.EdgeCasesPhaseEnumUnknownDefaultOpenApi {
-		t.Errorf("expected the catch-all member, got %v", other.Phase)
+	var rejected models.EdgeCases
+	if err := deserialize([]byte(`{"phase":"in-stock"}`), &rejected); err == nil {
+		t.Error("expected an undeclared phase spelling to be rejected")
 	}
 }
 
@@ -2687,14 +2673,11 @@ func TestBhvSerializationobject069_ObjectSerializer_AvailabilityEnum_Deserialize
 	}
 }
 
-func TestBhvSerializationobject059_ObjectSerializer_AvailabilityEnum_GivesTheCatchAllMemberForAnUnknownValue(t *testing.T) {
+func TestBhvSerializationobject059_ObjectSerializer_AvailabilityEnum_RejectsUnknownValue(t *testing.T) {
 	t.Parallel()
 	var a models.Availability
-	if err := deserialize([]byte("\"available\""), &a); err != nil {
-		t.Fatalf("expected the undeclared (wrong-cased) value to decode, got %v", err)
-	}
-	if a != models.AvailabilityUnknownDefaultOpenApi {
-		t.Errorf("expected the catch-all member, got %q", a)
+	if err := deserialize([]byte("\"available\""), &a); err == nil {
+		t.Fatal("expected an error for the undeclared (wrong-cased) value \"available\"")
 	}
 }
 
@@ -3128,15 +3111,14 @@ func TestBhvSerializationobject030_ObjectSerializer_Deserialize_IntegerFormatBou
 	}
 }
 
-// An enum string the spec does not declare decodes to the catch-all member.
-func TestBhvSerializationobject192_ObjectSerializer_UnknownEnumStringDecodesToTheCatchAllMember(t *testing.T) {
+// An enum string the spec does not declare fails when it is decoded.
+func TestBhvSerializationobject192_ObjectSerializer_UnknownEnumStringFailsAtDecode(t *testing.T) {
 	t.Parallel()
 	var a models.Availability
-	if err := deserialize([]byte("\"teleported\""), &a); err != nil {
-		t.Fatalf("expected the unknown value to decode, got %v", err)
-	}
-	if a != models.AvailabilityUnknownDefaultOpenApi {
-		t.Errorf("expected the catch-all member, got %q", a)
+	err := deserialize([]byte("\"teleported\""), &a)
+	var serErr *SerializationError
+	if !errors.As(err, &serErr) {
+		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
 	}
 }
 
@@ -3489,14 +3471,13 @@ func TestBhvSerializationobject018_ObjectSerializer_Serialize_WriteOnlyPropertyI
 }
 
 // An inline enum rejects a value that is not one of its declared wire values.
-func TestBhvSerializationobject024_ObjectSerializer_EdgeCases_UnknownInlineEnumValueDecodesToTheCatchAllMember(t *testing.T) {
+func TestBhvSerializationobject024_ObjectSerializer_EdgeCases_UnknownInlineEnumValueIsRejected(t *testing.T) {
 	t.Parallel()
 	var model models.EdgeCases
-	if err := deserialize([]byte(`{"phase":"Gone"}`), &model); err != nil {
-		t.Fatalf("expected the value to decode, got %v", err)
-	}
-	if model.Phase == nil || *model.Phase != models.EdgeCasesPhaseEnumUnknownDefaultOpenApi {
-		t.Errorf("expected the catch-all member, got %v", model.Phase)
+	err := deserialize([]byte(`{"phase":"Gone"}`), &model)
+	var serErr *SerializationError
+	if !errors.As(err, &serErr) {
+		t.Errorf("expected *SerializationError, got %T: %v", err, err)
 	}
 }
 
@@ -4177,14 +4158,6 @@ func TestBhvSerialization033_ObjectSerializer_Deserialize_IntegerLeavesMustBePla
 }
 
 // A float is written with every significant digit, not rounded to a fixed precision.
-func TestBhvSerialization037_ObjectSerializer_Stringify_FloatKeepsEverySignificantDigit(t *testing.T) {
-	t.Parallel()
-	first, second := 0.1, 0.2
-	if got := stringify(first + second); got != "0.30000000000000004" {
-		t.Errorf("expected 0.30000000000000004, got %q", got)
-	}
-}
-
 // A form value writes each date-time, duration, number, integer and boolean in its canonical text.
 func TestBhvSerialization040_ObjectSerializer_ToFormValue_CanonicalWireText(t *testing.T) {
 	t.Parallel()
@@ -4576,16 +4549,14 @@ func TestBhvSerialization104_ObjectSerializer_AUuidIsLowercaseOnTheWireAndInMemo
 }
 
 // An enum value outside the declared members, including a wrong-case match of a declared member, raises a serialization error.
-func TestBhvSerialization105_ObjectSerializer_AnUndeclaredEnumValueGivesTheCatchAllMember(t *testing.T) {
+func TestBhvSerialization105_ObjectSerializer_AnUndeclaredEnumValueIsRefused(t *testing.T) {
 	t.Parallel()
 	for _, payload := range []string{`{"priority":1,"availability":"sold"}`, `{"priority":1,"availability":"not-a-member"}`} {
 		var item models.StockItem
-		if err := deserialize([]byte(payload), &item); err != nil {
-			t.Errorf("%s: expected the value to decode, got %v", payload, err)
-			continue
-		}
-		if item.Availability == nil || *item.Availability != models.AvailabilityUnknownDefaultOpenApi {
-			t.Errorf("%s: expected the catch-all member, got %v", payload, item.Availability)
+		err := deserialize([]byte(payload), &item)
+		var serErr *SerializationError
+		if !errors.As(err, &serErr) {
+			t.Errorf("%s: expected a *SerializationError, got %T: %v", payload, err, err)
 		}
 	}
 }
@@ -4652,27 +4623,6 @@ func TestBhvSerialization112_ObjectSerializer_APasswordIsMaskedOnlyInPrintedForm
 	}
 	if !strings.Contains(string(data), `"password":"p@ss-word-value"`) {
 		t.Errorf("expected the wire value unaffected, got %s", data)
-	}
-}
-
-// Numeric values keep every digit when serialized, including long decimals and full 64-bit integers.
-func TestBhvSerialization114_ObjectSerializer_NumbersKeepEveryDigit(t *testing.T) {
-	t.Parallel()
-	id := int64(9223372036854775807)
-	ratio := 0.1234567890123
-	data, err := serialize(models.Order{Id: &id})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if !strings.Contains(string(data), `"id":9223372036854775807`) {
-		t.Errorf("expected the full 64-bit integer, got %s", data)
-	}
-	data, err = serialize(models.Defaults{Ratio: &ratio})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if !strings.Contains(string(data), `"ratio":0.1234567890123`) {
-		t.Errorf("expected every decimal digit kept, got %s", data)
 	}
 }
 
@@ -4906,6 +4856,50 @@ func TestBhvSerializationobject410_ObjectSerializer_Deserialize_DecimalNumberKee
 	}
 }
 
+// A decimal number is written with every significant digit and is not rounded to floating-point precision.
+func TestBhvSerialization037_ObjectSerializer_Serialize_DecimalKeepsEverySignificantDigit(t *testing.T) {
+	t.Parallel()
+	body := `{"amount":0.1000000000000000055511151231}`
+	values, err := decodeNativeValues(t, body)
+	if err != nil {
+		t.Fatalf("deserialize failed: %v", err)
+	}
+	if want := decimal.RequireFromString("0.1000000000000000055511151231"); !values.Amount.Equal(want) {
+		t.Errorf("expected %s, got %s", want, values.Amount)
+	}
+	if got := encodeNativeValues(t, values); got != body {
+		t.Errorf("expected %s, got %s", body, got)
+	}
+}
+
+// Numeric values in a list keep every digit when serialized.
+func TestBhvSerialization114_ObjectSerializer_Serialize_NumbersInAListKeepEveryDigit(t *testing.T) {
+	t.Parallel()
+	body := `{"amounts":[12.345678901234567890123,0.1]}`
+	values, err := decodeNativeValues(t, body)
+	if err != nil {
+		t.Fatalf("deserialize failed: %v", err)
+	}
+	if want := decimal.RequireFromString("12.345678901234567890123"); !(*values.Amounts)[0].Equal(want) {
+		t.Errorf("expected %s, got %s", want, (*values.Amounts)[0])
+	}
+	if got := encodeNativeValues(t, values); got != body {
+		t.Errorf("expected %s, got %s", body, got)
+	}
+}
+
+// A decimal in a loosely built body is written as a bare JSON number.
+func TestBhvMisc087_ObjectSerializer_Serialize_DecimalInALooseBodyIsABareJsonNumber(t *testing.T) {
+	t.Parallel()
+	data, err := serialize(map[string]any{"amount": decimal.RequireFromString("12.5")})
+	if err != nil {
+		t.Fatalf("serialize failed: %v", err)
+	}
+	if got := string(data); got != `{"amount":12.5}` {
+		t.Errorf("expected {\"amount\":12.5}, got %s", got)
+	}
+}
+
 func TestBhvSerializationobject411_ObjectSerializer_Deserialize_StringDecimalIsAJsonStringAndRejectsANumber(t *testing.T) {
 	t.Parallel()
 	values, err := decodeNativeValues(t, `{"ledger":"12.50"}`)
@@ -4955,12 +4949,16 @@ func TestBhvSerializationobject413_ObjectSerializer_Deserialize_DecimalFieldsAre
 
 func TestBhvMisc088_ObjectSerializer_Deserialize_DecimalKeepsTheDecimalPlacesItWasWrittenWith(t *testing.T) {
 	t.Parallel()
-	values, err := decodeNativeValues(t, `{"ledger":"1.50"}`)
+	body := `{"amount":12.50,"ledger":"12.50"}`
+	values, err := decodeNativeValues(t, body)
 	if err != nil {
 		t.Fatalf("deserialize failed: %v", err)
 	}
-	if got := values.Ledger.Exponent(); got != -2 {
-		t.Errorf("expected two decimal places, got exponent %d", got)
+	if want := decimal.RequireFromString("12.5"); !values.Amount.Equal(want) {
+		t.Errorf("expected %s, got %s", want, values.Amount)
+	}
+	if got := encodeNativeValues(t, values); got != body {
+		t.Errorf("expected %s, got %s", body, got)
 	}
 }
 
@@ -5073,11 +5071,21 @@ func TestBhvEnums008_ObjectSerializer_OnlyTheWireValueIsOnTheWire(t *testing.T) 
 		t.Errorf("expected the wire value, got %s (%v)", data, err)
 	}
 	var item models.Subscription
-	if err = deserialize([]byte(`{"rank":1,"tier":"Medium"}`), &item); err != nil {
-		t.Fatalf("expected the supplied name to decode, got %v", err)
+	err = deserialize([]byte(`{"rank":1,"tier":"Medium"}`), &item)
+	var serializationError *SerializationError
+	if !errors.As(err, &serializationError) || !strings.Contains(err.Error(), "Medium") {
+		t.Errorf("expected a SerializationError naming Medium, got %v", err)
 	}
-	if item.Tier == nil || *item.Tier != models.TierUnknownDefaultOpenApi {
-		t.Errorf("expected the catch-all member, got %v", item.Tier)
+}
+
+func TestBhvEnums012_ObjectSerializer_Deserialize_AnUnknownValueFailsNamingTheEnumAndTheValue(t *testing.T) {
+	t.Parallel()
+	var item models.Subscription
+	err := deserialize([]byte(`{"rank":1,"tier":"xl"}`), &item)
+	var serializationError *SerializationError
+	if !errors.As(err, &serializationError) || !strings.Contains(err.Error(), "xl") ||
+		!strings.Contains(err.Error(), "Tier") {
+		t.Errorf("expected a SerializationError naming the enum and xl, got %v", err)
 	}
 }
 

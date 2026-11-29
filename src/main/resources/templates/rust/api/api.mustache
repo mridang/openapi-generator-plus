@@ -1184,7 +1184,7 @@ impl {{classname}} {
             query_params.clear();
         }
 {{/vendorExtensions.op.pagination.isUrlPaged}}
-        let params = InvokeApiParams {
+        let {{#vendorExtensions.op.pagination.isUrlPaged}}mut {{/vendorExtensions.op.pagination.isUrlPaged}}params = InvokeApiParams {
             operation: "{{classname}}.{{operationId}}",
             method: "{{httpMethod}}",
             path: &path,
@@ -1231,6 +1231,12 @@ impl {{classname}} {
 {{/vendorExtensions.op.securityNone}}
 {{/hasAuthMethods}}
         };
+{{#vendorExtensions.op.pagination.isUrlPaged}}
+        /* The URL a Link header or a body named already holds the whole query. */
+        if page_url.is_some() {
+            params.call.raw_query = None;
+        }
+{{/vendorExtensions.op.pagination.isUrlPaged}}
 
 {{#vendorExtensions.op.streamsBinary}}
         /* A binary response is returned as a stream, not read yet; the call

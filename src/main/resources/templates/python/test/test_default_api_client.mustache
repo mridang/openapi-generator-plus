@@ -36,6 +36,16 @@ class TestCustomCaBundle:
         assert response.status_code == 200
         assert '"method"' in response.body
 
+    def test_bhv_misc_033_a_root_only_pinned_ca_accepts_a_server_that_also_sends_the_intermediate(
+        self, chasm_https_url: Any, ca_cert_path: Any
+    ) -> None:
+        with open(ca_cert_path) as handle:
+            assert handle.read().count('BEGIN CERTIFICATE') == 1
+        transport = TransportOptions.builder().verify_ssl(True).ca_cert_path(ca_cert_path).build()
+        response = DefaultApiClient(transport).send_request('GET', chasm_https_url + '/test/echo', {}, None)
+
+        assert response.status_code == 200
+
     def test_bhv_transport_066_a_ca_bundle_file_trusts_every_certificate_it_contains(
         self, chasm_https_url: Any, ca_cert_path: Any, system_root_pem: Any, tmp_path: Any
     ) -> None:
@@ -778,6 +788,38 @@ class TestN1RedirectBodyReplayMatrix:
                 '{"secret":"value"}',
             )
         assert len(pool.calls) == 1
+
+
+class TestSharedClient:
+    def test_bhv_transport_800_one_client_shared_by_50_concurrent_calls_returns_each_call_its_own_response(
+        self, chasm_http_url: Any
+    ) -> None:
+        """One client instance is shared by 50 calls running at once on their
+        own threads. Each call sends its own X-Call-Id, and the mock server
+        echoes the request it received, so every response must carry the id
+        of the call that got it.
+        """
+        import concurrent.futures
+        import threading
+
+        client = DefaultApiClient(TransportOptions.builder().build())
+        calls = 50
+        start = threading.Event()
+
+        def call(i: int) -> str:
+            start.wait()
+            response = client.send_request(
+                'GET', chasm_http_url + '/test/echo', {'X-Call-Id': f'call-{i}'}, None
+            )
+            assert response.status_code == 200
+            return str(json.loads(response.body)['headers']['x-call-id'])
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=calls) as pool:
+            futures = [pool.submit(call, i) for i in range(calls)]
+            start.set()
+            echoed = [f.result() for f in futures]
+
+        assert echoed == [f'call-{i}' for i in range(calls)]
 
 
 class TestConcurrentRedirects:

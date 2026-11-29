@@ -91,6 +91,9 @@ pub use paginator::{Page, Paginator};
 pub use server_sent_event::ServerSentEvent;
 pub use sse_stream::SseStream;
 pub use stream_options::StreamOptions;
+/// The cancellation token taken by `TransportOptionsBuilder::cancellation_token` and
+/// `RequestOptions::cancellation_token`, re-exported so no direct dependency is needed.
+pub use tokio_util::sync::CancellationToken;
 /* The whole SDK error tree, from the root trait down to the OAuth2 and
  * configuration errors, is declared in `errors` and re-exported here. */
 pub use errors::*;
@@ -98,4 +101,4 @@ pub use json_value::JsonValue;
 #[cfg(feature = "opentelemetry")]
 pub use open_telemetry_call_hook::OpenTelemetryCallHook;
 pub use server_configuration::{ServerConfiguration, ServerVariable};
-pub use transport_options::{TransportOptions, TransportOptionsBuilder};
+pub use transport_options::{ContentDecoder, TransportOptions, TransportOptionsBuilder};

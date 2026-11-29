@@ -175,7 +175,7 @@ Pass Req options such as an `:adapter` or a `:plug` through `TransportOptions.ne
 
 ### Testing your code
 
-Every API group has an interface (`PetstoreClient.Api.PetApiBehaviour`) and the client is a struct of the group structs, so a test can replace a group with a hand-written fake module: no mocking library, no network.
+Every API group has an interface (`PetstoreClient.Api.PetApiBehaviour`) and the client has one (`PetstoreClient.ClientBehaviour`), so a test can replace the SDK with a hand-written fake module: no mocking library, no network.
 
 ```elixir file
 defmodule FakeGroup do
@@ -212,7 +212,7 @@ end
 
 ### Per-call options
 
-Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries the per-call settings `timeout` (milliseconds), `headers` (a map) and `max_retries`; there is no per-call credential (see Credentials). The same three settings can also be passed as `:timeout`, `:headers` and `:max_retries` in the trailing `opts` keyword list. A setting replaces the client's own for that call only; the `opts` key wins over the options struct. `headers` are merged after the default headers and before the authentication headers, and replace a header of the same name in any casing.
+Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries the per-call settings `timeout` (milliseconds), `headers` (a map), `max_retries` and `raw_query`; there is no per-call credential (see Credentials). The same four settings can also be passed as `:timeout`, `:headers`, `:max_retries` and `:raw_query` in the trailing `opts` keyword list. A setting replaces the client's own for that call only; the `opts` key wins over the options struct. `headers` are merged after the default headers and before the authentication headers, and replace a header of the same name in any casing. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```elixir file
 defmodule PerCall do
@@ -277,7 +277,17 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 
 ### Cancellation
 
-There is no cancellation argument. A caller stops a call by terminating the process that made it (a process exit signal, the idiom here), and `timeout` on `TransportOptions` ends a call with `NetworkTimeoutError`.
+Every operation takes a `:cancellation_token` option in its trailing `opts`, next to `:timeout`, `:headers` and `:max_retries`: a `PetstoreClient.CancellationToken`. Cancelling it with `CancellationToken.cancel/1` shuts down the request in flight, which closes its connection, and the call returns `{:error, %PetstoreClient.Errors.CancelledError{}}` (the bang form raises it). A call whose token is already cancelled is refused before any request is sent, a token request included, and a token request the call started is stopped with it. `TransportOptions.new(cancellation_token: token)` sets a client-level token; the client-level and the per-call tokens are merged, so either one cancels the call. A streamed body is covered for its whole life: cancelling either token while the body is open aborts the connection, and the next read raises `CancelledError`. Cancellation is distinct from the timeout, which still fails with `NetworkTimeoutError`. Ending the process that makes a call stops it as well.
+
+```elixir file
+defmodule Cancelling do
+  def call(api) do
+    token = PetstoreClient.CancellationToken.new()
+    {:ok, _timer} = :timer.apply_after(2_000, PetstoreClient.CancellationToken, :cancel, [token])
+    PetstoreClient.Api.StoreApi.get_defaults(api, nil, cancellation_token: token)
+  end
+end
+```
 
 ### Closing the client
 
@@ -448,6 +458,8 @@ end
 
 The SDK sends `Accept-Encoding` for the codecs it can decode (`gzip` and `deflate`, `br` when the optional `:brotli` dependency is present, `zstd` on OTP 28) and decodes the body before it returns; the returned headers no longer carry `content-encoding` or `content-length`. A caller-supplied `Accept-Encoding` header, in any casing, replaces the SDK's.
 
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.new(content_decoders: [{"zstd", &:ezstd.decompress/1}])`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
 ### Versioning
 
 The package follows semantic versioning: a new operation or field is a minor release, a removed or renamed one is a major release, and a deprecated operation is marked `@deprecated` before it goes. The Elixir floor is the oldest release that still gets security fixes (1.17 today) and moves up when that release reaches end of life.
@@ -459,7 +471,7 @@ A model is a struct, and a struct never changes in place. Make a changed copy wi
 ### Behaviours that differ from what you may expect
 
 - An optional property that is absent and a property that is `null` both decode to `nil`; the model cannot tell them apart. A required property that is also nullable must be present, and an explicit `null` is kept. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
-- An enum value the SDK does not know decodes to the catch-all member `:unknown_default_open_api`, which has no wire value, so writing it raises a `SerializationError`; a discriminator value the SDK does not know still raises a `SerializationError`.
+- An enum value or a discriminator value the SDK does not know raises a `SerializationError` instead of passing through, so a spec that is out of date fails loudly.
 - A response header that repeats arrives as one entry in `headers`, its values joined with `, ` and its name in lower case.
 - A request body (except a raw binary upload, which is a `BodySource`) and a JSON, text or form response body are held in memory. A binary, JSON Lines or server-sent events response is a stream (see the Streaming section).
 - `Configuration` (the base URL and the headers of API calls) and `TransportOptions` (proxy, TLS, timeouts, retries) stay separate structs on purpose: the first describes the API, the second the connection.
@@ -514,7 +526,7 @@ natively. Elixir structs and typespecs carry no constraint checking, so this
 SDK enforces none of them: the model layer only checks, when a response is decoded,
 that required properties are present and that values have the declared type.
 Building a struct never validates: a wrong-typed value or an unknown enum
-atom builds fine, and an unknown enum string is checked only when it is decoded. The server is
+atom builds fine, and the unknown enum string fails loudly only when it is decoded. The server is
 the authoritative validator. If you want fast-fail validation before the
 network round trip, plug in a JSON Schema validator library.
 

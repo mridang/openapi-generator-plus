@@ -12,7 +12,7 @@ use super::*;
 /// Pet is a model class generated from the OpenAPI schema.
 /// See <https://example.com/docs/pet> Learn more about the Pet model
 /// Typed enum for Pet.status.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub enum PetStatusEnum {
     /// Represents the value "available".
     #[default]
@@ -24,9 +24,6 @@ pub enum PetStatusEnum {
     /// Represents the value "sold".
     #[serde(rename = "sold")]
     Sold,
-    /// Any wire value this SDK does not list decodes to this variant; it has no wire value and cannot be written.
-    #[serde(other, skip_serializing)]
-    UnknownDefaultOpenApi,
 }
 
 impl std::fmt::Display for PetStatusEnum {
@@ -36,8 +33,23 @@ impl std::fmt::Display for PetStatusEnum {
             PetStatusEnum::Available => "available",
             PetStatusEnum::Pending => "pending",
             PetStatusEnum::Sold => "sold",
-            PetStatusEnum::UnknownDefaultOpenApi => "UNKNOWN_DEFAULT_OPEN_API",
         })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for PetStatusEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "available" => Ok(PetStatusEnum::Available),
+            "pending" => Ok(PetStatusEnum::Pending),
+            "sold" => Ok(PetStatusEnum::Sold),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum PetStatusEnum"
+            ))),
+        }
     }
 }
 

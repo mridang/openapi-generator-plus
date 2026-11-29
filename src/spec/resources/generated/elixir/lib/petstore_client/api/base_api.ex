@@ -103,16 +103,17 @@ defmodule PetstoreClient.Api.BaseApi do
     end)
   end
 
-  @call_keys [:timeout, :headers, :max_retries, :idle_timeout]
+  @call_keys [:timeout, :headers, :max_retries, :idle_timeout, :raw_query, :cancellation_token]
 
   # The most of an error body a streamed call reads before it raises the error.
   @stream_error_body_limit 64 * 1024
 
   @doc false
   # The per-call settings of one operation call: `:timeout` (milliseconds),
-  # `:headers` and `:max_retries`, read from the operation's options struct and
-  # then from its `opts` keyword list, which wins. A setting that is nil is
-  # left out. An invalid one raises `ArgumentError` before any request is built.
+  # `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token` (a `CancellationToken`),
+  # read from the operation's options struct and then from its `opts` keyword
+  # list, which wins. A setting that is nil is left out. An invalid one raises
+  # `ArgumentError` before any request is built.
   @spec call_settings(term(), keyword()) :: keyword()
   def call_settings(options, opts) do
     from_options =
@@ -150,12 +151,36 @@ defmodule PetstoreClient.Api.BaseApi do
           "Invalid max_retries: must be a non-negative integer (got #{inspect(retries)})"
   end
 
+  # A raw query holds only URL query characters (RFC 3986) and complete
+  # percent-encodings; the value is never repeated in the error.
+  defp validate_call_setting({:raw_query, raw_query}) when is_binary(raw_query) do
+    if raw_query =~ ~r/\A(?:[A-Za-z0-9\-._~!$&'()*+,;=:@\/?]|%[0-9A-Fa-f]{2})*\z/ do
+      {:raw_query, raw_query}
+    else
+      raise ArgumentError,
+            "Invalid raw query: must hold only URL query characters and complete percent-encodings"
+    end
+  end
+
+  defp validate_call_setting({:raw_query, _raw_query}) do
+    raise ArgumentError,
+          "Invalid raw query: must hold only URL query characters and complete percent-encodings"
+  end
+
   defp validate_call_setting({:idle_timeout, idle}) when is_integer(idle) and idle >= 0,
     do: {:idle_timeout, idle}
 
   defp validate_call_setting({:idle_timeout, idle}) do
     raise ArgumentError,
           "Invalid idle_timeout: must be a non-negative number of milliseconds (got #{inspect(idle)})"
+  end
+
+  defp validate_call_setting({:cancellation_token, %PetstoreClient.CancellationToken{}} = cancel),
+    do: cancel
+
+  defp validate_call_setting({:cancellation_token, cancel}) do
+    raise ArgumentError,
+          "Invalid cancellation_token: must be a #{inspect(PetstoreClient.CancellationToken)} (got #{inspect(cancel)})"
   end
 
   defp validate_call_setting({:headers, headers}) when is_map(headers) or is_list(headers) do
@@ -208,8 +233,8 @@ defmodule PetstoreClient.Api.BaseApi do
     * `auth` - The authenticator found by `scheme_auth/2` for the operation's
       security schemes, the no-auth sentinel for `security: []`, or `nil` to use
       the client-level authenticator.
-    * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`), as
-      built by `call_settings/2`. Defaults to none.
+    * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`, `:raw_query`,
+      `:cancellation_token`), as built by `call_settings/2`. Defaults to none.
     * `errors` - The error module of each error schema the operation declares, by
       declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`); see
       `PetstoreClient.Errors.ApiError.from_response/4`. Defaults to none.
@@ -352,6 +377,9 @@ defmodule PetstoreClient.Api.BaseApi do
   # Runs one operation call and, when the configuration holds a call hook, ends
   # it exactly once on every way out: a result, an error that is returned, an
   # exception, an exit or a throw. A hook never changes what the caller gets.
+  # A cancellation, wherever it happened (before the first request, in a token
+  # request, in flight or in the wait between two attempts), is returned as
+  # `{:error, %CancelledError{}}` like any other failure of the call.
   defp run_api_call(
          state,
          method,
@@ -388,6 +416,10 @@ defmodule PetstoreClient.Api.BaseApi do
       finish_call_hook(hook, result_outcome(result))
       result
     rescue
+      error in [PetstoreClient.Errors.CancelledError] ->
+        finish_call_hook(hook, error_outcome(error))
+        {:error, error}
+
       error ->
         finish_call_hook(hook, error_outcome(error))
         reraise error, __STACKTRACE__
@@ -463,7 +495,7 @@ defmodule PetstoreClient.Api.BaseApi do
             stream_result(response)
 
           response.status_code >= 200 and response.status_code < 300 ->
-            decode_with_context(response, return_type, method, url)
+            decode_with_context(response, return_type, method, url, call)
 
           true ->
             # A stream is never returned for a failure: its body is read up to a
@@ -510,8 +542,9 @@ defmodule PetstoreClient.Api.BaseApi do
   # names the response it could not decode (status, headers and raw body) and the
   # request (method and path without the query string), so the failure can be
   # diagnosed without repeating the call.
-  defp decode_with_context(response, return_type, method, url) do
-    decode_success_body(response, return_type)
+  defp decode_with_context(response, return_type, method, url, call) do
+    {operation_id, _url_template} = Keyword.get(call, :operation, {"", ""})
+    decode_success_body(response, return_type, operation_id)
   rescue
     error in [PetstoreClient.Errors.SerializationError] ->
       reraise(
@@ -551,6 +584,8 @@ defmodule PetstoreClient.Api.BaseApi do
         do: "#{url}#{if String.contains?(url, "?"), do: "&", else: "?"}#{query_string}",
         else: url
 
+    url = append_raw_query(url, Keyword.get(call, :raw_query))
+
     is_multipart = content_type == "multipart/form-data"
 
     selected =
@@ -575,7 +610,7 @@ defmodule PetstoreClient.Api.BaseApi do
       end)
 
     headers =
-      case auth_credentials(effective_auth, :auth_headers) do
+      case auth_credentials(effective_auth, :auth_headers, auth_context(state, call)) do
         nil -> headers
         auth_headers -> Map.merge(headers, auth_headers)
       end
@@ -635,7 +670,7 @@ defmodule PetstoreClient.Api.BaseApi do
       end
 
     headers = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
-    headers = apply_call_hook(hook_mode, headers, effective_auth)
+    headers = apply_call_hook(hook_mode, headers, {effective_auth, auth_context(state, call)})
     serialized_body = serialize_body(body, content_type)
     headers = if is_nil(serialized_body), do: Map.delete(headers, "Content-Type"), else: headers
 
@@ -684,9 +719,9 @@ defmodule PetstoreClient.Api.BaseApi do
   # the delta back on their freshly built headers, so a header the hook set is on
   # every send; the fresh credentials of a replay still replace a hook header of
   # the same name.
-  defp apply_call_hook({nil, _mode}, headers, _effective_auth), do: headers
+  defp apply_call_hook({nil, _mode}, headers, _auth), do: headers
 
-  defp apply_call_hook({hook, mode}, headers, effective_auth) do
+  defp apply_call_hook({hook, mode}, headers, {effective_auth, context}) do
     key = call_hook_key(hook)
 
     case Process.get(key) do
@@ -699,7 +734,7 @@ defmodule PetstoreClient.Api.BaseApi do
         rebuilt = put_header_delta(headers, delta)
 
         if mode == :replay do
-          fresh = auth_credentials(effective_auth, :auth_headers) || %{}
+          fresh = auth_credentials(effective_auth, :auth_headers, context) || %{}
 
           Enum.reduce(fresh, rebuilt, fn {name, value}, acc ->
             put_header(acc, to_string(name), value)
@@ -813,7 +848,9 @@ defmodule PetstoreClient.Api.BaseApi do
            deadline: integer() | nil | :unset,
            replayed: boolean(),
            stream: boolean(),
-           idle_timeout: non_neg_integer() | nil
+           idle_timeout: non_neg_integer() | nil,
+           cancellation_token: PetstoreClient.CancellationToken.t() | nil,
+           tokens: [PetstoreClient.CancellationToken.t()]
          }
 
   @months %{
@@ -864,7 +901,13 @@ defmodule PetstoreClient.Api.BaseApi do
       deadline: :unset,
       replayed: false,
       stream: Keyword.get(call, :stream, false),
-      idle_timeout: Keyword.get(call, :idle_timeout)
+      idle_timeout: Keyword.get(call, :idle_timeout),
+      cancellation_token: Keyword.get(call, :cancellation_token),
+      tokens:
+        Enum.reject(
+          [Keyword.get(call, :cancellation_token), transport && transport.cancellation_token],
+          &is_nil/1
+        )
     })
   end
 
@@ -877,6 +920,8 @@ defmodule PetstoreClient.Api.BaseApi do
         ) ::
           {:ok, term()} | {:error, Exception.t()}
   defp attempt(state, method, effective_auth, build_request, ctx) do
+    # A cancelled call sends nothing more: no token request, no request.
+    :ok = PetstoreClient.CancellationToken.check!(ctx.tokens)
     {url, headers, serialized_body} = build_request.(:attempt)
     ctx = if ctx.deadline == :unset, do: %{ctx | deadline: deadline(ctx.timeout)}, else: ctx
 
@@ -888,7 +933,7 @@ defmodule PetstoreClient.Api.BaseApi do
           url,
           headers,
           serialized_body,
-          {ctx.deadline, ctx.call_timeout, ctx.idle_timeout}
+          {ctx.deadline, ctx.call_timeout, ctx.idle_timeout, ctx.cancellation_token}
         )
       else
         send_once(
@@ -897,7 +942,7 @@ defmodule PetstoreClient.Api.BaseApi do
           url,
           headers,
           serialized_body,
-          {ctx.deadline, ctx.call_timeout}
+          {ctx.deadline, ctx.call_timeout, ctx.cancellation_token}
         )
       end
 
@@ -924,7 +969,7 @@ defmodule PetstoreClient.Api.BaseApi do
         case next_delay(result, method, ctx) do
           {:ok, delay} ->
             discard(result)
-            Process.sleep(delay)
+            pause(delay, ctx.tokens)
 
             attempt(state, method, effective_auth, build_request, %{
               ctx
@@ -950,20 +995,40 @@ defmodule PetstoreClient.Api.BaseApi do
       :error
   end
 
-  defp send_once(api_client, method, url, headers, body, {deadline, call_timeout}) do
+  # The wait before a retry. With a cancellation token it wakes every 10 ms to
+  # look at the tokens, so a cancel stops the retrying at once.
+  defp pause(delay, []), do: Process.sleep(delay)
+
+  defp pause(delay, tokens) do
+    stop_at = System.monotonic_time(:millisecond) + delay
+    pause_until(stop_at, tokens)
+  end
+
+  defp pause_until(stop_at, tokens) do
+    :ok = PetstoreClient.CancellationToken.check!(tokens)
+    left = stop_at - System.monotonic_time(:millisecond)
+
+    if left > 0 do
+      Process.sleep(min(left, 10))
+      pause_until(stop_at, tokens)
+    end
+  end
+
+  defp send_once(api_client, method, url, headers, body, {deadline, call_timeout, cancel}) do
     {:ok,
      case api_client do
        %{__struct__: mod} = client ->
-         if deadline != nil and function_exported?(mod, :send_request, 6) do
+         if (deadline != nil or cancel != nil) and function_exported?(mod, :send_request, 6) do
            mod.send_request(
              client,
              method,
              url,
              headers,
              body,
-             Enum.reject([deadline: deadline, timeout: call_timeout], fn {_key, value} ->
-               is_nil(value)
-             end)
+             Enum.reject(
+               [deadline: deadline, timeout: call_timeout, cancellation_token: cancel],
+               fn {_key, value} -> is_nil(value) end
+             )
            )
          else
            mod.send_request(client, method, url, headers, body)
@@ -986,7 +1051,7 @@ defmodule PetstoreClient.Api.BaseApi do
          url,
          headers,
          body,
-         {deadline, call_timeout, idle_timeout}
+         {deadline, call_timeout, idle_timeout, cancel}
        ) do
     ensure_streaming!(api_client)
 
@@ -1001,7 +1066,12 @@ defmodule PetstoreClient.Api.BaseApi do
              headers,
              body,
              Enum.reject(
-               [deadline: deadline, timeout: call_timeout, idle_timeout: idle_timeout],
+               [
+                 deadline: deadline,
+                 timeout: call_timeout,
+                 idle_timeout: idle_timeout,
+                 cancellation_token: cancel
+               ],
                fn {_key, value} -> is_nil(value) end
              )
            )
@@ -1248,7 +1318,7 @@ defmodule PetstoreClient.Api.BaseApi do
   # raised exception, while transport-level failures remain tagged
   # `{:error, _}` from the send try/rescue above. The success path returns
   # `{:ok, ApiResult}`.
-  defp decode_success_body(response, return_type) do
+  defp decode_success_body(response, return_type, operation_id) do
     return_type = return_type_for_status(return_type, response.status_code)
 
     data =
@@ -1316,10 +1386,13 @@ defmodule PetstoreClient.Api.BaseApi do
             # A non-JSON success body on an operation that returns a model, a
             # list or any other non-text type cannot be decoded; returning the
             # raw string as that type would be type confusion.
+            # The error names the operation, never the HTTP verb (errors054).
+            operation = if operation_id == "", do: "", else: " for #{operation_id}"
+
             raise PetstoreClient.Errors.SerializationError,
               message:
                 "Response Content-Type #{resp_content_type} is not JSON " <>
-                  "and cannot be decoded as #{return_type}"
+                  "and cannot be decoded as #{return_type}#{operation}"
         end
       else
         nil
@@ -1413,7 +1486,13 @@ defmodule PetstoreClient.Api.BaseApi do
   # the merge entirely. Reading these as struct fields would silently drop the
   # credential — every real authenticator defstruct holds only its secret
   # material (e.g. [:host, :token]), never an :auth_headers key.
-  defp auth_credentials(effective_auth, callback)
+  #
+  # `auth_headers/2`, when the authenticator has it, is called instead of
+  # `auth_headers/1` with the call context (`:cancellation_token`, the call's cancellation
+  # token), so a token request it makes is cancelled with the call.
+  defp auth_credentials(effective_auth, callback, context \\ [])
+
+  defp auth_credentials(effective_auth, callback, context)
        when is_map(effective_auth) and is_atom(callback) do
     case effective_auth do
       %{__struct__: mod} ->
@@ -1421,10 +1500,15 @@ defmodule PetstoreClient.Api.BaseApi do
         # are CALLBACK FUNCTIONS on the module, dispatched via the struct's
         # module (guarded so a struct that doesn't implement the callback
         # simply contributes nothing).
-        if function_exported?(mod, callback, 1) do
-          apply(mod, callback, [effective_auth])
-        else
-          nil
+        cond do
+          callback == :auth_headers and function_exported?(mod, :auth_headers, 2) ->
+            mod.auth_headers(effective_auth, context)
+
+          function_exported?(mod, callback, 1) ->
+            apply(mod, callback, [effective_auth])
+
+          true ->
+            nil
         end
 
       plain_map ->
@@ -1436,7 +1520,21 @@ defmodule PetstoreClient.Api.BaseApi do
     end
   end
 
-  defp auth_credentials(_effective_auth, _callback), do: nil
+  defp auth_credentials(_effective_auth, _callback, _context), do: nil
+
+  # What an authenticator is told about the call: its cancellation token (the
+  # call's own, else the client's). The authenticator runs in the calling
+  # process, so the caller's process-local values (the process dictionary,
+  # Logger metadata) are its own as well.
+  defp auth_context(state, call) do
+    client_cancel =
+      case transport_options(Map.get(state, :api_client)) do
+        nil -> nil
+        transport -> Map.get(transport, :cancellation_token)
+      end
+
+    [cancellation_token: Keyword.get(call, :cancellation_token) || client_cancel]
+  end
 
   # Query parameters keep their declaration order: the operation hands over an
   # ordered list of `{name, value}` tuples (a map is also accepted and then
@@ -1449,6 +1547,19 @@ defmodule PetstoreClient.Api.BaseApi do
 
     Enum.reject(Enum.to_list(query_params), fn {name, _value} -> name in auth_names end) ++
       auth_pairs
+  end
+
+  # The per-call raw query goes after everything the SDK encoded, as written: after
+  # `&` when the URL already has a non-empty query, after `?` otherwise. nil or
+  # an empty string adds nothing.
+  defp append_raw_query(url, raw_query) when raw_query in [nil, ""], do: url
+
+  defp append_raw_query(url, raw_query) do
+    case String.split(url, "?", parts: 2) do
+      [_no_query] -> "#{url}?#{raw_query}"
+      [_path, ""] -> url <> raw_query
+      [_path, _query] -> "#{url}&#{raw_query}"
+    end
   end
 
   defp build_query_string(query_params) do
@@ -1658,6 +1769,21 @@ defmodule PetstoreClient.Auth.AllOfAuthenticator do
   def auth_headers(%{parts: parts}), do: merge(parts, :auth_headers)
 
   @impl true
+  def auth_headers(%{parts: parts}, context) do
+    Enum.reduce(parts, %{}, fn part, merged ->
+      Map.merge(merged, auth_headers_of(part, context) || %{})
+    end)
+  end
+
+  defp auth_headers_of(%{__struct__: mod} = part, context) do
+    if function_exported?(mod, :auth_headers, 2),
+      do: mod.auth_headers(part, context),
+      else: call(part, :auth_headers)
+  end
+
+  defp auth_headers_of(part, _context), do: call(part, :auth_headers)
+
+  @impl true
   def query_params(%{parts: parts}), do: merge(parts, :query_params)
 
   @impl true
@@ -1690,6 +1816,9 @@ defmodule PetstoreClient.Auth.AllOfTokenAuthenticator do
 
   @impl true
   def auth_headers(self), do: AllOfAuthenticator.auth_headers(self)
+
+  @impl true
+  def auth_headers(self, context), do: AllOfAuthenticator.auth_headers(self, context)
 
   @impl true
   def query_params(self), do: AllOfAuthenticator.query_params(self)

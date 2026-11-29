@@ -103,6 +103,7 @@ public class TransportOptionsTest
             3,
             null,
             null,
+            new Dictionary<string, Func<byte[], byte[]>>(),
             CancellationToken.None
         );
 
@@ -740,5 +741,24 @@ public class TransportOptionsTest
             negative.Message,
             StringComparison.Ordinal
         );
+    }
+
+    [Fact]
+    public void BhvTransport802AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused()
+    {
+        string[] names = ["", "x reverse", "x,reverse", "identity", "Identity"];
+        foreach (string name in names)
+        {
+            var ex = Assert.Throws<ArgumentException>(() =>
+                TransportOptions.Builder().ContentDecoder(name, encoded => encoded)
+            );
+            Assert.StartsWith(
+                "Invalid content decoder name: must be an HTTP token other than identity (got '"
+                    + name
+                    + "')",
+                ex.Message,
+                StringComparison.Ordinal
+            );
+        }
     }
 }

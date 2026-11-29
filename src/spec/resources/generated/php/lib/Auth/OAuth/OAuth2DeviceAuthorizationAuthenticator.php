@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Auth\OAuth;
 
 use PetstoreClient\ApiClient;
+use PetstoreClient\CancellationToken;
 use PetstoreClient\Auth\BaseAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
 use PetstoreClient\Errors\OAuth2ServerException;
@@ -231,7 +232,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
      *
      * @throws \LogicException if pollForToken() has not succeeded
      */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         if (!$this->tokenManager->isExchanged()) {
             throw new \LogicException('Must call pollForToken() before making API requests');

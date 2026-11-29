@@ -392,6 +392,23 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
   # ── Header injection tests ──────────────────────────────────────────────────
 
+  test "bhv misc 100 a multipart body keeps its declared subtype and falls back to form-data when it is unsafe" do
+    for {declared, expected} <- [
+          {nil, "multipart/form-data; boundary="},
+          {"multipart/related", "multipart/related; boundary="},
+          {"multipart/bad subtype", "multipart/form-data; boundary="}
+        ] do
+      {base_url, _port} = start_header_capture_server()
+      client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new())
+      headers = if declared, do: %{"Content-Type" => declared}, else: %{}
+
+      {{moduleName}}.DefaultApiClient.send_request(client, :post, "#{base_url}/upload", headers, %{"field" => "value"})
+
+      assert_receive {:captured_headers, captured}, 5000
+      assert String.starts_with?(captured["content-type"], expected)
+    end
+  end
+
   test "bhv transport 041 injects custom User-Agent header" do
     {base_url, _port} = start_header_capture_server()
     transport = {{moduleName}}.TransportOptions.new(user_agent: "MyApp/1.0")
@@ -1633,8 +1650,9 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   test "bhv errors 077 redact_url drops the query, userinfo and fragment" do
-    assert {{moduleName}}.DefaultApiClient.redact_url("https://u:p@h.example/pet?api_key=SECRET#frag") ==
-             "https://h.example/pet"
+    assert {{moduleName}}.DefaultApiClient.redact_url(
+             "https://user:secret@api.example.com:8443/v1/items?api_key=k#frag"
+           ) == "https://api.example.com:8443/v1/items"
 
     assert {{moduleName}}.DefaultApiClient.redact_url("http://h.example:8080/a/b") == "http://h.example:8080/a/b"
   end
@@ -1969,6 +1987,80 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     assert %{{moduleName}}.Errors.NetworkTimeoutError{} = Task.await(task, 5_000)
     :gen_tcp.close(socket)
+  end
+
+  test "bhv transport 068 a call made with a cancellation that has already happened raises the cancellation error and sends no request" do
+    {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
+    {:ok, port} = :inet.port(socket)
+    client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_retries: 0))
+    token = {{moduleName}}.CancellationToken.new()
+    :ok = {{moduleName}}.CancellationToken.cancel(token)
+
+    assert_raise {{moduleName}}.Errors.CancelledError, fn ->
+      {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://127.0.0.1:#{port}/slow", %{}, nil, cancellation_token: token)
+    end
+
+    assert :gen_tcp.accept(socket, 200) == {:error, :timeout}
+    :gen_tcp.close(socket)
+  end
+
+  # The request runs in a task of the calling process: the call's token reaches
+  # it, the caller is in its `$callers` (the caller context a task inherits),
+  # and cancelling the token kills that task.
+  test "bhv transport 069 the call's cancellation and its caller context reach the transport request, and cancelling the call cancels that request" do
+    test_pid = self()
+
+    adapter = fn request ->
+      send(test_pid, {:in_flight, self(), Process.get(:"$callers")})
+      Process.sleep(30_000)
+      {request, Req.Response.new(status: 200)}
+    end
+
+    transport = {{moduleName}}.TransportOptions.new(max_retries: 0, timeout: 60_000, req_options: [adapter: adapter])
+    client = {{moduleName}}.DefaultApiClient.new(transport)
+    token = {{moduleName}}.CancellationToken.new()
+
+    task =
+      Task.async(fn ->
+        try do
+          {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://127.0.0.1:1/slow", %{}, nil, cancellation_token: token)
+        rescue
+          error -> error
+        end
+      end)
+
+    assert_receive {:in_flight, request_pid, callers}, 5_000
+    assert task.pid in callers
+    ref = Process.monitor(request_pid)
+    :ok = {{moduleName}}.CancellationToken.cancel(token)
+
+    assert_receive {:DOWN, ^ref, :process, ^request_pid, :killed}, 1_000
+    assert %{{moduleName}}.Errors.CancelledError{} = Task.await(task, 1_000)
+  end
+
+  test "bhv misc 153 a cancellation set on the client or on the call cancels the same in-flight request" do
+    for place <- [:client, :call] do
+      {socket, port} = start_watching_server()
+      token = {{moduleName}}.CancellationToken.new()
+      {transport, call} = if place == :client, do: {[cancellation_token: token], []}, else: {[], [cancellation_token: token]}
+      client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new([timeout: 30_000, max_retries: 0] ++ transport))
+
+      task =
+        Task.async(fn ->
+          try do
+            {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://127.0.0.1:#{port}/slow", %{}, nil, call)
+          rescue
+            error -> error
+          end
+        end)
+
+      assert_receive :request_received, 5_000
+      :ok = {{moduleName}}.CancellationToken.cancel(token)
+
+      assert %{{moduleName}}.Errors.CancelledError{} = Task.await(task, 1_000), "cancelled through the #{place}"
+      assert_receive {:peer, {:error, :closed}}, 5_000
+      :gen_tcp.close(socket)
+    end
   end
 
   test "bhv misc 029 a deadline the caller sets around the call is the caller's own timeout, never an SDK error" do
@@ -3043,6 +3135,68 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert System.monotonic_time(:millisecond) - started < 3_000
   end
 
+  # Serves one request on a loopback port: a made-up encoding the SDK has no
+  # codec for, the body bytes reversed, with the request's Accept-Encoding
+  # echoed back in X-Seen-Accept-Encoding.
+  defp start_content_encoding_reverse_server do
+    {:ok, listen_socket} =
+      :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
+
+    {:ok, port} = :inet.port(listen_socket)
+
+    spawn(fn ->
+      {:ok, socket} = :gen_tcp.accept(listen_socket, 5000)
+      {:ok, request} = :gen_tcp.recv(socket, 0, 2000)
+
+      accept_encoding =
+        case Regex.run(~r/^accept-encoding:[ \t]*([^\r\n]*)/im, request) do
+          [_line, value] -> String.trim(value)
+          nil -> ""
+        end
+
+      body = "{\"ok\":true}" |> :binary.bin_to_list() |> Enum.reverse() |> :binary.list_to_bin()
+
+      :gen_tcp.send(
+        socket,
+        "HTTP/1.1 200 OK\r\nContent-Encoding: x-reverse\r\nContent-Type: application/json\r\n" <>
+          "X-Seen-Accept-Encoding: #{accept_encoding}\r\nContent-Length: #{byte_size(body)}\r\n" <>
+          "Connection: close\r\n\r\n" <> body
+      )
+
+      :gen_tcp.close(socket)
+      :gen_tcp.close(listen_socket)
+    end)
+
+    "http://127.0.0.1:#{port}"
+  end
+
+  test "bhv transport 801 a registered decoder is advertised and decodes its encoding" do
+    base_url = start_content_encoding_reverse_server()
+
+    reverse = fn encoded -> encoded |> :binary.bin_to_list() |> Enum.reverse() |> :binary.list_to_bin() end
+    client = DefaultApiClient.new({{moduleName}}.TransportOptions.new(content_decoders: [{"X-Reverse", reverse}]))
+    response = DefaultApiClient.send_request(client, :get, "#{base_url}/content-encoding-reverse", %{}, nil)
+
+    assert response.status_code == 200
+    assert response.body == "{\"ok\":true}"
+    assert String.ends_with?(response.headers["x-seen-accept-encoding"], ", x-reverse")
+    refute Map.has_key?(response.headers, "content-encoding")
+  end
+
+  test "bhv transport 075 a zstd body whose frame does not declare its size is decoded whatever the expansion ratio" do
+    # A streaming compressor writes no content size in the frame header.
+    {:ok, compressor} = :zstd.context(:compress)
+    {:continue, head} = :zstd.stream(compressor, String.duplicate("a", 4_000_000))
+    {:done, tail} = :zstd.finish(compressor, <<>>)
+    base_url = start_server(200, "text/plain", IO.iodata_to_binary([head, tail]), [{"Content-Encoding", "zstd"}])
+    client = DefaultApiClient.new({{moduleName}}.TransportOptions.new(max_retries: 0))
+
+    response = DefaultApiClient.send_request(client, :get, "#{base_url}/zstd", %{}, nil)
+
+    assert response.status_code == 200
+    assert byte_size(response.body) == 4_000_000
+  end
+
   test "bhv transport 095 a buffered body past max_response_bytes raises ResponseTooLargeError and no limit reads it" do
     body = String.duplicate("a", 4096)
     limited_url = start_server(200, "text/plain", body)
@@ -3275,6 +3429,27 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     Process.exit(pid, :shutdown)
     assert_receive {:DOWN, ^monitor, :process, ^pid, :shutdown}, 5_000
     assert_receive :client_gone, 10_000, "the stalled body was dropped"
+  end
+
+  test "bhv streaming 800 cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout" do
+    stalled =
+      RawServer.start(fn server, socket, _hit, _head ->
+        RawServer.head(socket, 200, ["Transfer-Encoding: chunked"])
+        RawServer.chunk(socket, "ab")
+        RawServer.watch(server, socket)
+      end)
+
+    token = {{moduleName}}.CancellationToken.new()
+    response = stream_from(stalled, "/items/blob", %{}, [], idle_timeout: 60_000, cancellation_token: token)
+    assert {{moduleName}}.StreamBody.read(response.body) == {:chunk, "ab"}
+
+    :ok = {{moduleName}}.CancellationToken.cancel(token)
+    started = System.monotonic_time(:millisecond)
+    error = assert_raise {{moduleName}}.Errors.CancelledError, fn -> Enum.to_list(response.body) end
+
+    assert error.message == "The call was cancelled"
+    assert System.monotonic_time(:millisecond) - started < 10_000
+    assert_receive :client_gone, 10_000, "the cancelled body was dropped"
   end
 
   defp wait_for_hits(server, tries \\ 200) do

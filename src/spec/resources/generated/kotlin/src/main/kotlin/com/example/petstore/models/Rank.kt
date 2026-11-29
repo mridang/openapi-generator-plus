@@ -24,9 +24,6 @@ enum class Rank(
 
     /** The highest rank. */
     HIGH(3),
-
-    /** Any wire value this SDK does not list; it has no wire value and cannot be written. */
-    UNKNOWN_DEFAULT_OPEN_API(0),
     ;
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
@@ -35,7 +32,7 @@ enum class Rank(
     companion object {
         fun fromValue(value: Int): Rank =
             entries.firstOrNull { it.value == value }
-                ?: UNKNOWN_DEFAULT_OPEN_API
+                ?: throw IllegalArgumentException("Unexpected value '$value' for enum Rank")
     }
 
     internal object Serializer : kotlinx.serialization.KSerializer<Rank> {
@@ -48,12 +45,7 @@ enum class Rank(
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
             value: Rank,
-        ) {
-            if (value == UNKNOWN_DEFAULT_OPEN_API) {
-                throw kotlinx.serialization.SerializationException("The catch-all enum member has no wire value and cannot be written")
-            }
-            encoder.encodeInt(value.value)
-        }
+        ) = encoder.encodeInt(value.value)
 
         override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Rank = fromValue(decoder.decodeInt())
     }

@@ -220,7 +220,7 @@ async fn test_bhv_authbearer_014_token_provider_is_called_for_every_request() {
     let calls = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let counter = calls.clone();
     let provider: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(move || {
-        format!("tok{}", counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1)
+        Ok(format!("tok{}", counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1))
     });
     let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
 
@@ -233,7 +233,7 @@ async fn test_bhv_authbearer_014_token_provider_is_called_for_every_request() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn test_bhv_authbearer_002_token_provider_returning_an_unusable_token_fails_the_request() {
-    let provider: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| "   ".to_string());
+    let provider: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| Ok("   ".to_string()));
     let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
 
     let err = auth.try_auth_headers().await.expect_err("an empty token must fail");
@@ -274,7 +274,7 @@ async fn test_bhv_auth_005_a_provided_token_is_read_again_for_each_request() {
     let counter = calls.clone();
     let auth = BearerAuthenticator::with_token_provider(
         "https://api.example.com",
-        std::sync::Arc::new(move || format!("token-{}", counter.fetch_add(1, Ordering::SeqCst) + 1)),
+        std::sync::Arc::new(move || Ok(format!("token-{}", counter.fetch_add(1, Ordering::SeqCst) + 1))),
     );
     for expected in ["Bearer token-1", "Bearer token-2", "Bearer token-3"] {
         let headers = auth.auth_headers().await;
@@ -306,7 +306,7 @@ async fn test_bhv_auth_037_a_token_provider_is_asked_again_for_each_request() {
     let current = std::sync::Arc::new(std::sync::Mutex::new("first".to_string()));
     let source = current.clone();
     let provider: {{packageName}}::auth::TokenProvider =
-        std::sync::Arc::new(move || source.lock().unwrap().clone());
+        std::sync::Arc::new(move || Ok(source.lock().unwrap().clone()));
     let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
 
     let before = auth.auth_headers().await;
@@ -329,12 +329,34 @@ fn test_bhv_misc_017_a_rejected_bearer_token_never_echoes_its_value() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn test_bhv_misc_066_a_token_provider_value_is_sent_as_the_bearer_credential() {
-    let provider: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| "live".to_string());
+    let provider: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| Ok("live".to_string()));
     let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
 
     let headers = auth.try_auth_headers().await.unwrap();
 
     assert_eq!(headers.get("Authorization").map(|s| s.as_str()), Some("Bearer live"));
+}
+
+/// The error a token provider raises.
+#[derive(Debug, PartialEq)]
+struct ProviderUnavailable;
+
+impl std::fmt::Display for ProviderUnavailable {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("provider unavailable")
+    }
+}
+
+impl std::error::Error for ProviderUnavailable {}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn test_bhv_misc_067_a_failing_token_provider_fails_the_request_with_that_same_error() {
+    let provider: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| Err(Box::new(ProviderUnavailable)));
+    let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
+
+    let err = auth.try_auth_headers().await.expect_err("a provider error must fail the request");
+
+    assert_eq!(err.downcast_ref::<ProviderUnavailable>(), Some(&ProviderUnavailable));
 }
 
 #[test]
@@ -353,7 +375,7 @@ async fn test_bhv_misc_193_the_bearer_scheme_header_matches_the_base_bearer_head
 
 #[tokio::test(flavor = "multi_thread")]
 async fn test_bhv_misc_195_a_whitespace_only_token_from_a_provider_is_rejected_when_the_request_is_made() {
-    let provider: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| "   ".to_string());
+    let provider: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| Ok("   ".to_string()));
     let auth = BearerAuthenticator::with_token_provider("https://api.example.com", provider);
 
     let err = auth.try_auth_headers().await.expect_err("an empty token must fail");
@@ -364,8 +386,8 @@ async fn test_bhv_misc_195_a_whitespace_only_token_from_a_provider_is_rejected_w
 
 #[tokio::test(flavor = "multi_thread")]
 async fn test_bhv_misc_194_a_token_from_a_provider_gets_the_same_bearer_prefix_as_a_static_token() {
-    let raw: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| "xyz".to_string());
-    let prefixed: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| "Bearer xyz".to_string());
+    let raw: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| Ok("xyz".to_string()));
+    let prefixed: {{packageName}}::auth::TokenProvider = std::sync::Arc::new(|| Ok("Bearer xyz".to_string()));
     let from_raw = BearerAuthenticator::with_token_provider("https://api.example.com", raw)
         .try_auth_headers()
         .await

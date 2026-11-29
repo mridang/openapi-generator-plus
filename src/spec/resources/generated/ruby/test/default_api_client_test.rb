@@ -516,17 +516,19 @@ describe Petstore::Client::DefaultApiClient do
       assert_cancelled_before_sending
     end
 
-    it 'bhv_transport_083 a cancellation raised into the thread of an in-flight call aborts the request and surfaces unchanged' do
+    it 'bhv_transport_083 cancelling the client-level cancellation token aborts a request already in flight' do
       server, accepted, thread, url = hanging_server
-      cancelled = Class.new(StandardError)
-      client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.timeout(30_000).build)
+      token = Petstore::Client::CancellationToken.new
+      options = Petstore::Client::TransportOptions.builder.timeout(30_000).cancellation_token(token).build
+      client = Petstore::Client::DefaultApiClient.new(options)
       worker = Thread.new { client.send_request(:GET, url, {}, nil) }
       worker.report_on_exception = false
       conn = accepted.pop
-      worker.raise(cancelled.new('stop'))
+      token.cancel
 
-      error = assert_raises(cancelled) { worker.join(10) }
-      _(error.message).must_equal 'stop'
+      error = assert_raises(Petstore::Client::Errors::CancelledError) { worker.join(10) }
+      _(error.message).must_equal 'The call was cancelled'
+      _(error).wont_be_kind_of Petstore::Client::Errors::NetworkTimeoutError
       _(peer_closed?(conn)).must_equal true
     ensure
       server&.close
@@ -968,6 +970,30 @@ describe Petstore::Client::DefaultApiClient do
       _(json['method']).must_equal('POST')
       _(json['body']).wont_be_nil
       _(json['body']).wont_be_empty
+    end
+
+    # One client instance is shared by 50 calls running at once on their own
+    # threads. Each call sends its own X-Call-Id, and the mock server echoes
+    # the request it received, so every response must carry the id of the
+    # call that got it.
+    it 'bhv_transport_800 one client shared by 50 concurrent calls returns each call its own response' do
+      chasm_url = ENV.fetch('CHASM_HTTP_URL')
+      client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.build)
+      calls = 50
+      gate = Queue.new
+
+      threads = Array.new(calls) do |i|
+        Thread.new do
+          gate.pop
+          response = client.send_request(:GET, "#{chasm_url}/test/echo", { 'X-Call-Id' => "call-#{i}" }, nil)
+          [response.status_code, JSON.parse(response.body)['headers']['x-call-id']]
+        end
+      end
+      calls.times { gate << :go }
+
+      threads.each_with_index do |thread, i|
+        _(thread.value).must_equal([200, "call-#{i}"])
+      end
     end
 
     # WAVE E parity: redirect counting and the "too many redirects" refusal

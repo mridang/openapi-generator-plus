@@ -471,11 +471,25 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis) {
+    return withClientCancellation(
+        () ->
+            sendStreamingAdmitted(
+                method, url, headers, body, timeoutMillis, maxRetries, idleTimeoutMillis));
+  }
+
+  private ApiStreamResponse sendStreamingAdmitted(
+      String method,
+      String url,
+      Map<String, String> headers,
+      @Nullable Object body,
+      @Nullable Integer timeoutMillis,
+      @Nullable Integer maxRetries,
+      @Nullable Integer idleTimeoutMillis) {
     beginRequest();
     boolean handedOver = false;
     PreparedCall call = null;
     try {
-      call = prepare(method, url, headers, body, false, false, timeoutMillis, maxRetries);
+      call = prepare(method, url, headers, body, false, false, timeoutMillis, maxRetries, true);
       HttpResponse<InputStream> response =
           sendHeaderPhase(
               call, HttpResponse.BodyHandlers.ofInputStream(), DefaultApiClient::closeQuietly);
@@ -493,7 +507,7 @@ public final class DefaultApiClient implements ApiClient {
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       java.util.concurrent.CancellationException cancelled =
-          new java.util.concurrent.CancellationException("request interrupted");
+          new java.util.concurrent.CancellationException("The call was cancelled");
       cancelled.initCause(e);
       throw cancelled;
     } finally {
@@ -578,6 +592,10 @@ public final class DefaultApiClient implements ApiClient {
     if (!registered) {
       closeQuietly(response);
       throw new IllegalStateException(CLOSED_MESSAGE);
+    }
+    CancellationToken token = transportOptions.getCancellationToken();
+    if (token != null) {
+      body.followToken(token);
     }
     return new ApiStreamResponse(status, responseHeaders, body);
   }
@@ -762,9 +780,10 @@ public final class DefaultApiClient implements ApiClient {
   }
 
   /**
-   * An open streamed body, tracked by the client so {@link #close()} can cancel it. A read arms the
-   * idle timer and disarms it when it returns; a failure is raised as the SDK's own error, never as
-   * the raw I/O error of the JDK.
+   * An open streamed body, tracked by the client so {@link #close()} can cancel it, and by the
+   * client-level {@link CancellationToken} so cancelling it aborts the body for its whole life. A
+   * read arms the idle timer and disarms it when it returns; a failure is raised as the SDK's own
+   * error, never as the raw I/O error of the JDK.
    */
   private final class StreamBody extends InputStream {
     private final String method;
@@ -780,6 +799,8 @@ public final class DefaultApiClient implements ApiClient {
         new java.util.concurrent.atomic.AtomicBoolean();
     private volatile boolean closed;
     private volatile boolean cancelledByClient;
+    private volatile boolean cancelledByToken;
+    @Nullable private volatile Runnable tokenRegistration;
     private volatile boolean idleExpired;
     private boolean ended;
     @Nullable private java.util.concurrent.ScheduledFuture<?> timer;
@@ -819,6 +840,9 @@ public final class DefaultApiClient implements ApiClient {
       if (cancelledByClient) {
         throw new IllegalStateException(CLOSED_MESSAGE);
       }
+      if (cancelledByToken) {
+        throw new java.util.concurrent.CancellationException("The call was cancelled");
+      }
       if (closed) {
         throw new IOException("Stream closed");
       }
@@ -828,6 +852,10 @@ public final class DefaultApiClient implements ApiClient {
       arm();
       try {
         int n = chain.read(buffer, offset, length);
+        if (n < 0 && cancelledByToken) {
+          /* An aborted body can end quietly: a token cancellation is still one. */
+          throw new java.util.concurrent.CancellationException("The call was cancelled");
+        }
         if (n < 0) {
           ended = true;
           finish();
@@ -853,6 +881,12 @@ public final class DefaultApiClient implements ApiClient {
       if (cancelledByClient) {
         return new IllegalStateException(CLOSED_MESSAGE);
       }
+      if (cancelledByToken) {
+        java.util.concurrent.CancellationException cancelled =
+            new java.util.concurrent.CancellationException("The call was cancelled");
+        cancelled.initCause(failure);
+        return cancelled;
+      }
       if (closed) {
         return null;
       }
@@ -865,7 +899,7 @@ public final class DefaultApiClient implements ApiClient {
           || failure.getCause() instanceof InterruptedException) {
         Thread.currentThread().interrupt();
         java.util.concurrent.CancellationException cancelled =
-            new java.util.concurrent.CancellationException("request interrupted");
+            new java.util.concurrent.CancellationException("The call was cancelled");
         cancelled.initCause(failure);
         return cancelled;
       }
@@ -907,7 +941,7 @@ public final class DefaultApiClient implements ApiClient {
 
     /** The body stayed silent for the idle timeout: abort it so the blocked read fails. */
     private void expire() {
-      if (closed || cancelledByClient) {
+      if (closed || cancelledByClient || cancelledByToken) {
         return;
       }
       idleExpired = true;
@@ -926,11 +960,33 @@ public final class DefaultApiClient implements ApiClient {
     private void finish() {
       abort();
       if (released.compareAndSet(false, true)) {
+        Runnable registration = tokenRegistration;
+        if (registration != null) {
+          registration.run();
+        }
         synchronized (lifecycle) {
           openStreams.remove(this);
         }
         endRequest();
       }
+    }
+
+    /**
+     * Ties the body to the client-level token: cancelling it aborts the connection, and the next
+     * read raises a {@link java.util.concurrent.CancellationException}, never a timeout. The read
+     * runs on whichever thread the caller picks, so the body is aborted rather than a thread
+     * interrupted.
+     */
+    void followToken(CancellationToken token) {
+      tokenRegistration = token.onCancel(this::cancelByToken);
+      if (released.get()) {
+        tokenRegistration.run();
+      }
+    }
+
+    private void cancelByToken() {
+      cancelledByToken = true;
+      finish();
     }
 
     /** Called by {@link #close()} of the client: the next read raises the closed-client error. */
@@ -957,17 +1013,61 @@ public final class DefaultApiClient implements ApiClient {
       @Nullable Integer maxRetriesOverride) {
     beginRequest();
     try {
-      return sendRequestInFlight(
-          method,
-          url,
-          headers,
-          body,
-          noRedirect,
-          noDefaultHeaders,
-          timeoutOverride,
-          maxRetriesOverride);
+      return withClientCancellation(
+          () ->
+              sendRequestInFlight(
+                  method,
+                  url,
+                  headers,
+                  body,
+                  noRedirect,
+                  noDefaultHeaders,
+                  timeoutOverride,
+                  maxRetriesOverride));
     } finally {
       endRequest();
+    }
+  }
+
+  /**
+   * Runs one call so that cancelling the client-level {@link
+   * TransportOptions#getCancellationToken() cancellation token} interrupts the thread making it,
+   * which is Java's own cancellation: the call then fails with a {@link
+   * java.util.concurrent.CancellationException}. A token that is already cancelled refuses the call
+   * before anything is sent. An interruption the token caused is cleared again when the call ends,
+   * so the caller's thread is left as it was.
+   */
+  private <T> T withClientCancellation(java.util.function.Supplier<T> call) {
+    final CancellationToken token = transportOptions.getCancellationToken();
+    if (token == null) {
+      return call.get();
+    }
+    if (token.isCancelled()) {
+      throw new java.util.concurrent.CancellationException("The call was cancelled");
+    }
+    final Thread caller = Thread.currentThread();
+    final Object lock = new Object();
+    final boolean[] state = {true, false};
+    final Runnable registration =
+        token.onCancel(
+            () -> {
+              synchronized (lock) {
+                if (state[0]) {
+                  state[1] = true;
+                  caller.interrupt();
+                }
+              }
+            });
+    try {
+      return call.get();
+    } finally {
+      registration.run();
+      synchronized (lock) {
+        state[0] = false;
+        if (state[1]) {
+          Thread.interrupted();
+        }
+      }
     }
   }
 
@@ -989,7 +1089,8 @@ public final class DefaultApiClient implements ApiClient {
             noRedirect,
             noDefaultHeaders,
             timeoutOverride,
-            maxRetriesOverride);
+            maxRetriesOverride,
+            false);
     try {
       final Long maxResponseBytes = transportOptions.getMaxResponseBytes();
       HttpResponse<byte[]> response =
@@ -1026,6 +1127,7 @@ public final class DefaultApiClient implements ApiClient {
             decompressBody(
                 bodyBytes,
                 contentEncoding,
+                transportOptions.getContentDecoders(),
                 maxResponseBytes == null ? Long.MAX_VALUE : maxResponseBytes);
       } catch (IOException e) {
         if (maxResponseBytes != null && tooLarge(e) != null) {
@@ -1076,7 +1178,7 @@ public final class DefaultApiClient implements ApiClient {
        * kept as its cause), never as an SDK error. */
       Thread.currentThread().interrupt();
       java.util.concurrent.CancellationException cancelled =
-          new java.util.concurrent.CancellationException("request interrupted");
+          new java.util.concurrent.CancellationException("The call was cancelled");
       cancelled.initCause(e);
       throw cancelled;
     } finally {
@@ -1289,7 +1391,8 @@ public final class DefaultApiClient implements ApiClient {
       boolean noRedirect,
       boolean noDefaultHeaders,
       @Nullable Integer timeoutOverride,
-      @Nullable Integer maxRetriesOverride) {
+      @Nullable Integer maxRetriesOverride,
+      boolean streamed) {
 
     /* A no-redirect request is an OAuth2 token request, and a no-default-headers
      * request is OpenID Connect discovery: both go to the identity provider, a
@@ -1390,7 +1493,10 @@ public final class DefaultApiClient implements ApiClient {
     }
 
     if (!hasHeader(mergedHeaders, "Accept-Encoding")) {
-      mergedHeaders.put("Accept-Encoding", getSupportedEncodings());
+      /* D205: a registered decoder decodes a whole buffered body, so a streamed call
+       * advertises only the built-in codecs. */
+      mergedHeaders.put(
+          "Accept-Encoding", streamed ? getBuiltInEncodings() : getSupportedEncodings());
     }
 
     if (proxyAuthHeader != null) {
@@ -1484,7 +1590,8 @@ public final class DefaultApiClient implements ApiClient {
           discard.accept(response);
           throw new ApiException(
               response.statusCode(),
-              "Refusing to follow redirect to non-HTTP(S) URL: " + withoutQuery(redirectUri),
+              "Refusing to follow redirect to non-HTTP(S) URL: "
+                  + redactUrl(redirectUri.toString()),
               failedHeaders,
               null);
         }
@@ -1508,9 +1615,9 @@ public final class DefaultApiClient implements ApiClient {
           throw new ApiException(
               response.statusCode(),
               "Refusing to replay request body across HTTPS->HTTP redirect: "
-                  + withoutQuery(originalUri)
+                  + redactUrl(originalUri.toString())
                   + " -> "
-                  + withoutQuery(redirectUri),
+                  + redactUrl(redirectUri.toString()),
               failedHeaders,
               null);
         }
@@ -1961,13 +2068,31 @@ public final class DefaultApiClient implements ApiClient {
   }
 
   /**
-   * The URL as it may appear in an error message: everything from the query on is dropped, so a
-   * credential sent as a query parameter never reaches a refusal message.
+   * The URL as it may appear in a diagnostic: the scheme, host, port and path are kept, and the
+   * query string, fragment and user information are dropped, because a query string can hold an API
+   * key and user information can carry a password.
    */
-  private static String withoutQuery(URI uri) {
-    String text = uri.toString();
-    int query = text.indexOf('?');
-    return query < 0 ? text : text.substring(0, query);
+  static String redactUrl(String url) {
+    String text = url;
+    int cut = text.indexOf('#');
+    if (cut >= 0) {
+      text = text.substring(0, cut);
+    }
+    cut = text.indexOf('?');
+    if (cut >= 0) {
+      text = text.substring(0, cut);
+    }
+    int authority = text.indexOf("://");
+    if (authority > 0) {
+      int start = authority + 3;
+      int slash = text.indexOf('/', start);
+      int end = slash < 0 ? text.length() : slash;
+      int at = text.lastIndexOf('@', end - 1);
+      if (at >= start) {
+        text = text.substring(0, start) + text.substring(at + 1);
+      }
+    }
+    return text;
   }
 
   /**
@@ -2157,17 +2282,39 @@ public final class DefaultApiClient implements ApiClient {
    * BodyTooLarge} as soon as they pass {@code limit} (D138), so a small body that inflates past it
    * is never decoded in full.
    *
+   * <p>A decoder registered in {@link TransportOptions#getContentDecoders()} under the encoding is
+   * used before any built-in codec.
+   *
    * @param data the raw response bytes
    * @param encoding the Content-Encoding header value
+   * @param decoders the registered decoders, by lower-case encoding name
    * @param limit the most decoded bytes to produce; {@link Long#MAX_VALUE} for no limit
    * @return the decompressed body bytes
    */
-  private static byte[] decompressBody(byte[] data, String encoding, long limit)
+  private static byte[] decompressBody(
+      byte[] data,
+      String encoding,
+      Map<String, TransportOptions.ContentDecoder> decoders,
+      long limit)
       throws IOException {
     if (data.length == 0) {
       return new byte[0];
     }
-    return switch (encoding.toLowerCase(Locale.ROOT)) {
+    String token = encoding.trim().toLowerCase(Locale.ROOT);
+    TransportOptions.ContentDecoder registered = decoders.get(token);
+    if (registered != null) {
+      byte[] decoded;
+      try {
+        decoded = registered.decode(data);
+      } catch (RuntimeException e) {
+        throw new IOException(e.getMessage(), e);
+      }
+      if (decoded.length > limit) {
+        throw new BodyTooLarge(limit, 0, Map.of());
+      }
+      return decoded;
+    }
+    return switch (token) {
       case "gzip", "x-gzip" -> {
         try (GZIPInputStream gis = new GZIPInputStream(new ByteArrayInputStream(data))) {
           yield readCapped(gis, limit);
@@ -2277,7 +2424,18 @@ public final class DefaultApiClient implements ApiClient {
     }
   }
 
-  private static String getSupportedEncodings() {
+  private String getSupportedEncodings() {
+    StringBuilder sb = new StringBuilder(getBuiltInEncodings());
+    for (String registered : transportOptions.getContentDecoders().keySet()) {
+      if (!java.util.Arrays.asList(sb.toString().split(", ")).contains(registered)) {
+        sb.append(", ").append(registered);
+      }
+    }
+    return sb.toString();
+  }
+
+  /** The codecs this client decodes without a registered decoder, as advertised. */
+  private static String getBuiltInEncodings() {
     StringBuilder sb = new StringBuilder("gzip, deflate");
     try {
       Class.forName("org.brotli.dec.BrotliInputStream");

@@ -7,7 +7,6 @@ module {{moduleName}}::Models
 {{#enumVars}}
     {{{name}}}: {{{dataType}}}
 {{/enumVars}}
-    UNKNOWN_DEFAULT_OPEN_API: {{{dataType}}}
     VALUES: Array[{{{dataType}}}]
 {{/allowableValues}}
     def self.all_vars: () -> Array[{{{dataType}}}]
@@ -77,7 +76,6 @@ module {{moduleName}}::Models
 {{#enumVars}}
       {{{name}}}: {{{dataType}}}
 {{/enumVars}}
-      UNKNOWN_DEFAULT_OPEN_API: {{{dataType}}}
       VALUES: Array[{{{dataType}}}]
       def self.all_vars: () -> Array[{{{dataType}}}]
       def self.validate!: ({{{dataType}}}?) -> {{{dataType}}}?

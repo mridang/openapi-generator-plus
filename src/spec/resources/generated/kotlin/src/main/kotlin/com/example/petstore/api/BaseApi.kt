@@ -39,6 +39,9 @@ private const val STREAM_ERROR_BODY_LIMIT = 64 * 1024
 /** The most bytes one line or event of a JSON Lines or server-sent events stream may have. */
 private const val DEFAULT_MAX_EVENT_BYTES = 1024 * 1024
 
+/** The punctuation RFC 3986 allows in a query besides letters, digits and percent-encodings. */
+private const val RAW_QUERY_MARKS = "-._~!\$&'()*+,;=:@/?"
+
 /**
  * Base class for all API classes. Provides the [invokeApi] method that
  * handles URL construction, header selection, body serialization, request
@@ -200,6 +203,7 @@ abstract class BaseApi {
      * @param errorSchemas the operation's error factories by declared status, or null
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
+     * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
      * @return ApiHttpResponse containing status code, body, and headers
      * @throws ApiException if the API call fails
      */
@@ -218,6 +222,7 @@ abstract class BaseApi {
         errorSchemas: Map<String, com.example.petstore.errors.ErrorFactory>? = null,
         operationId: String? = null,
         urlTemplate: String? = null,
+        callRawQuery: String? = null,
     ): ApiHttpResponse {
         val tracker = newCallTracker()
         val response =
@@ -237,6 +242,7 @@ abstract class BaseApi {
                 operationId,
                 urlTemplate,
                 tracker,
+                callRawQuery,
             )
         tracker.finishOk(response.statusCode, response.headers)
         return response
@@ -267,6 +273,7 @@ abstract class BaseApi {
         operationId: String?,
         urlTemplate: String?,
         tracker: CallTracker,
+        callRawQuery: String? = null,
     ): ApiHttpResponse =
         runCall(
             method,
@@ -286,6 +293,7 @@ abstract class BaseApi {
             tracker,
             BufferedCall(apiClient),
             null,
+            callRawQuery,
         )
 
     /**
@@ -370,12 +378,16 @@ abstract class BaseApi {
         tracker: CallTracker,
         transport: CallTransport<R>,
         idleTimeout: Long?,
+        callRawQuery: String?,
     ): R {
         require(callTimeout == null || callTimeout > 0) {
             "Invalid timeout: must be a positive number of milliseconds (got $callTimeout)"
         }
         require(callMaxRetries == null || callMaxRetries >= 0) {
             "Invalid maxRetries: must not be negative (got $callMaxRetries)"
+        }
+        require(callRawQuery == null || isRawQuery(callRawQuery)) {
+            "Invalid raw query: must hold only URL query characters and complete percent-encodings"
         }
         /* D189: with constraint validation on, a body that breaks a keyword of its schema is
          * refused here, before anything is encoded, the hook starts or a request is sent. */
@@ -433,6 +445,9 @@ abstract class BaseApi {
         if (query.isNotEmpty()) {
             url += (if (url.contains('?')) "&" else "?") + query
         }
+        /* D208: the per-call raw query goes after the whole encoded query, the credential's
+         * query included, exactly as written. */
+        url = appendRawQuery(url, callRawQuery)
 
         val isMultipart = "multipart/form-data" == contentType
         val headers = headerSelector.selectHeaders(accepts, contentType, isMultipart)
@@ -766,6 +781,7 @@ abstract class BaseApi {
      *   `default`), or null when it declares none
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
+     * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
      * @return ApiResult containing deserialized data, status code, raw body, and headers
      * @throws ApiException if the API call fails
      */
@@ -786,6 +802,7 @@ abstract class BaseApi {
         errorSchemas: Map<String, com.example.petstore.errors.ErrorFactory>? = null,
         operationId: String? = null,
         urlTemplate: String? = null,
+        callRawQuery: String? = null,
     ): ApiResult<T> {
         val tracker = newCallTracker()
         val response =
@@ -805,6 +822,7 @@ abstract class BaseApi {
                 operationId,
                 urlTemplate,
                 tracker,
+                callRawQuery,
             )
         val responseContentType =
             response.headers.entries
@@ -938,6 +956,7 @@ abstract class BaseApi {
      * @param errorSchemas the operation's error factories by declared status, or null
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
+     * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
      * @param idleTimeout optional idle timeout of the body in milliseconds for this call only; `0` disables it
      * @return the result whose data is the open [ByteStream]; its raw body is empty
      * @throws ApiException if the API call fails
@@ -958,6 +977,7 @@ abstract class BaseApi {
         operationId: String? = null,
         urlTemplate: String? = null,
         idleTimeout: Long? = null,
+        callRawQuery: String? = null,
     ): ApiResult<ByteStream> {
         val tracker = newCallTracker()
         val response =
@@ -979,6 +999,7 @@ abstract class BaseApi {
                 tracker,
                 StreamingCall(apiClient),
                 idleTimeout,
+                callRawQuery,
             )
         tracker.finishOk(response.statusCode, response.headers)
         return ApiResult(
@@ -1008,6 +1029,7 @@ abstract class BaseApi {
      * @param errorSchemas the operation's error factories by declared status, or null
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
+     * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
      * @param decoder decodes one line into an item, or null to hand each line over as a string
      * @param streamOptions the stream settings, or null
      * @return the open stream of items
@@ -1030,6 +1052,7 @@ abstract class BaseApi {
         urlTemplate: String? = null,
         decoder: ((String) -> T?)? = null,
         streamOptions: StreamOptions? = null,
+        callRawQuery: String? = null,
     ): JsonLinesStream<T> {
         val options = streamOptions ?: StreamOptions()
         val stream =
@@ -1049,6 +1072,7 @@ abstract class BaseApi {
                 operationId,
                 urlTemplate,
                 options.idleTimeout,
+                callRawQuery,
             ).data!!
 
         @Suppress("UNCHECKED_CAST")
@@ -1082,6 +1106,7 @@ abstract class BaseApi {
      * @param errorSchemas the operation's error factories by declared status, or null
      * @param operationId the operation id exactly as written in the spec, told to the call hook
      * @param urlTemplate the spec path template of the operation, told to the call hook
+     * @param callRawQuery optional query text appended verbatim after the encoded query, for this call only
      * @param decoder decodes the `data` field, or null to hand it over as a string
      * @param terminator a `data` value that ends the stream, or null
      * @param streamOptions the stream settings, or null
@@ -1106,6 +1131,7 @@ abstract class BaseApi {
         decoder: ((String) -> T?)? = null,
         terminator: String? = null,
         streamOptions: StreamOptions? = null,
+        callRawQuery: String? = null,
     ): SseStream<T> {
         val options = streamOptions ?: StreamOptions()
         val sseHeaders = LinkedHashMap(headerParams)
@@ -1139,6 +1165,7 @@ abstract class BaseApi {
                 operationId,
                 urlTemplate,
                 options.idleTimeout,
+                callRawQuery,
             ).data!!
         }
         return SseStream.open(
@@ -1179,6 +1206,45 @@ abstract class BaseApi {
         throw IllegalArgumentException(
             "No binary payload found in request body for raw octet-stream upload",
         )
+    }
+
+    /* RFC 3986 query characters: ASCII letters, digits, -._~, !$&'()*+,;=, :@/? and a percent
+     * sign followed by exactly two hex digits. */
+    private fun isRawQuery(value: String): Boolean {
+        var i = 0
+        while (i < value.length) {
+            val c = value[i]
+            when {
+                c == '%' -> {
+                    if (i + 2 >= value.length || !isHexDigit(value[i + 1]) || !isHexDigit(value[i + 2])) {
+                        return false
+                    }
+                    i += 3
+                }
+                c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in RAW_QUERY_MARKS -> i++
+                else -> return false
+            }
+        }
+        return true
+    }
+
+    private fun isHexDigit(c: Char): Boolean = c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
+
+    /* Appends a raw query to a URL exactly as written: after `&` when the URL already has a
+     * non-empty query, after `?` otherwise; nothing for a null or empty one. */
+    private fun appendRawQuery(
+        url: String,
+        rawQuery: String?,
+    ): String {
+        if (rawQuery.isNullOrEmpty()) {
+            return url
+        }
+        val mark = url.indexOf('?')
+        return when {
+            mark < 0 -> "$url?$rawQuery"
+            mark == url.length - 1 -> url + rawQuery
+            else -> "$url&$rawQuery"
+        }
     }
 
     /**

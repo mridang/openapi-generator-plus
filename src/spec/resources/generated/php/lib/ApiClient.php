@@ -19,6 +19,9 @@ namespace PetstoreClient;
  * Implementations handle the actual HTTP request/response cycle. The
  * default implementation uses Symfony's HttpClient.
  *
+ * The SDK checks the cancellation of a call ({@see CancellationToken}) when the call starts; a
+ * request already handed to a custom implementation is not interrupted.
+ *
  * @category Interface
  * @package  PetstoreClient
  */

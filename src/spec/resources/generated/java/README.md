@@ -104,17 +104,23 @@ replay.
 
 ### Request id
 
-The SDK adds a unique `X-Request-ID` header to every request unless you set
-your own (header names are matched case-insensitively). Quote it when you
-report a problem with a call.
+The SDK sends no request id by default. `TransportOptions.builder().injectRequestId(true)`
+adds a unique `X-Request-ID` header to every request unless you set your own
+(header names are matched case-insensitively). Quote it when you report a
+problem with a call.
 
 ### Cancellation
 
 Interrupt the calling thread (`Future.cancel(true)`, an executor shutdown, or
 `Thread.interrupt()`). The call throws `java.util.concurrent.CancellationException`,
 with the `InterruptedException` as its cause and the thread's interrupt flag
-restored. It is never reported as `NetworkTimeoutException`. To bound a call by
-time instead, set the timeout above.
+restored. It is never reported as `NetworkTimeoutException`. A `CancellationToken`
+set with `TransportOptions.builder().cancellationToken(token)` cancels every call
+of the client: `token.cancel()` interrupts the calls in flight and refuses the
+later ones with the same exception ("The call was cancelled"). It covers a
+streamed body for its whole life: cancelling it while the body is open aborts the
+connection, and the next read raises the same error. To bound a call by time
+instead, set the timeout above.
 
 ### Streaming
 
@@ -284,12 +290,13 @@ A new operation in the API adds a method to the interface, so a fake that implem
 Every operation takes an optional trailing options object named after it
 (`FindItemsOptions` and the like), even an operation that has no query, header,
 form or cookie parameter and no security. Besides the operation's own optional
-parameters, it accepts three per-call settings that apply to that one call only:
+parameters, it accepts four per-call settings that apply to that one call only:
 `timeout(millis)` replaces the transport's end-to-end timeout, `maxRetries(n)`
-replaces its retry count (`0` turns retries off), and `headers(map)` adds
-request headers after the default headers; authentication headers are applied
-last and still win. Leave the options object out, or pass `null`, to use the
-client's settings. An options object carries no authenticator: the credential comes
+replaces its retry count (`0` turns retries off), `headers(map)` adds
+request headers after the default headers (authentication headers are applied
+last and still win), and `rawQuery(text)` adds query text.
+`rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+Leave the options object out, or pass `null`, to use the client's settings. An options object carries no authenticator: the credential comes
 from the client, as described next.
 
 ### Hooks and telemetry
@@ -518,12 +525,11 @@ model cannot tell a missing key from an explicit `null`. The one exception is a
 property that is both required and nullable, which must be present when decoding
 and is always written, `null` included. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
 
-### Unknown enum values and discriminators
+### Unknown enum values and discriminators fail loudly
 
-An enum value the spec does not list decodes to the enum's catch-all member (`UNKNOWN_DEFAULT_OPEN_API`) instead of failing the
-response, so a server that adds a value does not break a client built before it. The catch-all member has no
-wire value, so writing it raises `SerializationException`. A discriminator value that maps to no variant still fails
-loudly with `SerializationException`.
+An enum value the spec does not list, and a discriminator value that maps to no
+variant, are errors (`SerializationException`), never a silent fallback. Regenerate
+the client when the API adds a value.
 
 ### Response headers are one string each
 
@@ -537,6 +543,8 @@ Requests advertise `Accept-Encoding: gzip, deflate`, plus `br` and `zstd` when t
 optional `org.brotli:dec` and `zstd-jni` dependencies are on the class path. A
 compressed body is decoded for you and the returned headers drop `content-encoding`
 and `content-length`. Set your own `Accept-Encoding` header to change it.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder("zstd", encoded -> Zstd.decompress(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
 ### Logging
 

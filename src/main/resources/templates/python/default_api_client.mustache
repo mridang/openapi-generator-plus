@@ -1,6 +1,6 @@
 {{>api_info}}
 
-from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tuple
 import base64
 import contextlib
 import contextvars
@@ -109,7 +109,7 @@ class RequestHandle:
             self._sock = None
             cancelled = self._cancelled
         if cancelled:
-            raise RuntimeError('The request was cancelled')
+            raise RuntimeError('The call was cancelled')
 
     def attach_socket(self, sock: Any) -> None:
         """Record the socket the connection just opened.
@@ -165,7 +165,7 @@ def _abort_if_cancelled(connection: Any) -> None:
     handle: Optional[RequestHandle] = getattr(_ACTIVE, 'handle', None)
     if handle is not None and handle.cancelled:
         connection.close()
-        raise RuntimeError('The request was cancelled')
+        raise RuntimeError('The call was cancelled')
 
 
 class _CancellableHTTPConnection(urllib3.connection.HTTPConnection):
@@ -303,15 +303,34 @@ def _pool_manager_follows_redirects(pool_manager: Any) -> bool:
     return isinstance(retries, urllib3.Retry) and retries.redirect not in (False, 0)
 
 
-def _redact_query(url: str) -> str:
-    """Replace a URL's query string with ``***`` before it goes into a message.
+def _redact_url(url: str) -> str:
+    """The URL as it may appear in a diagnostic.
 
-    A query-parameter API key is appended to the URL before the transport sees
-    it, so any message that quotes the URL would copy the key into logs and
-    error trackers.
+    The scheme, host, port and path are kept, and the query string, fragment
+    and user information are dropped, because a query string can hold an API
+    key and user information can carry a password.
     """
-    path, separator, _ = url.partition('?')
-    return path + separator + '***' if separator else url
+    text = url.split('#', 1)[0].split('?', 1)[0]
+    authority = text.find('://')
+    if authority > 0:
+        start = authority + 3
+        slash = text.find('/', start)
+        end = len(text) if slash < 0 else slash
+        at = text.rfind('@', start, end)
+        if at >= 0:
+            text = text[:start] + text[at + 1:]
+    return text
+
+
+def _has_content(body: Any) -> bool:
+    """Whether a request body carries bytes: ``None`` and a zero-length body carry none."""
+    if body is None:
+        return False
+    if isinstance(body, (bytes, bytearray, str)):
+        return len(body) > 0
+    if isinstance(body, BodySource):
+        return body.length != 0
+    return True
 
 
 def _remove_header(headers: Dict[str, str], name: str) -> None:
@@ -347,20 +366,36 @@ def _lower_headers(headers: Any) -> Dict[str, str]:
     return lowered
 
 
-def _supported_encodings() -> str:
-    """Return a comma-separated string of supported content encodings.
+def _built_in_encodings() -> str:
+    """Return a comma-separated string of the codecs this client decodes without a registered decoder.
 
     Includes gzip and deflate unconditionally. Brotli and zstd are
     included when their respective packages are installed.
 
     Returns:
-        Supported encoding names for the Accept-Encoding header.
+        Built-in encoding names for the Accept-Encoding header.
     """
     encodings = ['gzip', 'deflate']
     if _brotli is not None:
         encodings.append('br')
     if _zstandard is not None:
         encodings.append('zstd')
+    return ', '.join(encodings)
+
+
+def _supported_encodings(decoders: Mapping[str, Callable[[bytes], bytes]]) -> str:
+    """Return the built-in codecs, then each registered decoder name not already listed (D205).
+
+    Args:
+        decoders: The registered decoders, by lower-case encoding name, in registration order.
+
+    Returns:
+        Supported encoding names for the Accept-Encoding header of a buffered call.
+    """
+    encodings = _built_in_encodings().split(', ')
+    for registered in decoders:
+        if registered not in encodings:
+            encodings.append(registered)
     return ', '.join(encodings)
 
 
@@ -500,7 +535,10 @@ class _StreamBody:
     ends before its declared length, is a :class:`StreamException`; a silence longer
     than the idle timeout is a :class:`NetworkTimeoutException`, because the socket
     timeout is set to it once the headers have arrived. :meth:`close` aborts the
-    connection instead of draining it.
+    connection instead of draining it. The request's handle, and with it the
+    client-level cancellation token, stays bound until the body ends or is
+    closed: cancelling either while the body is open aborts the connection and
+    the next read raises :class:`RuntimeError` (``The call was cancelled``).
     """
 
     def __init__(
@@ -515,6 +553,8 @@ class _StreamBody:
         self._handle = handle
         self._cancelled = False
         self._aborted = False
+        self._call_cancelled = False
+        self._unbind: Callable[[], None] = lambda: None
         sock = handle.socket()
         if sock is not None:
             # The call timeout stopped at the headers; from here a recv that stays
@@ -525,6 +565,7 @@ class _StreamBody:
         """Return at most ``size`` bytes (the rest of the body when negative); ``b''`` at the end."""
         if self._cancelled:
             raise RuntimeError(_CLOSED_MESSAGE)
+        self._check_call_cancelled()
         if self._aborted:
             raise ValueError('I/O operation on a closed stream')
         try:
@@ -541,6 +582,7 @@ class _StreamBody:
         except Exception as error:
             if self._cancelled:
                 raise RuntimeError(_CLOSED_MESSAGE) from error
+            self._check_call_cancelled()
             if self._aborted:
                 raise ValueError('I/O operation on a closed stream') from error
             self._abort()
@@ -556,18 +598,37 @@ class _StreamBody:
             if isinstance(error, (urllib3.exceptions.TimeoutError, TimeoutError)):
                 raise NetworkTimeoutException(message=str(error)) from error
             raise StreamException(message=str(error)) from error
+        self._check_call_cancelled()
         if not data and size != 0:
             self._finish()
         return data
 
+    def bind_cancellation(self, unbind: Callable[[], None]) -> None:
+        """Keep the client-level cancellation bound to the request until the body ends."""
+        self._unbind = unbind
+
+    def _check_call_cancelled(self) -> None:
+        """Raise the cancellation error when the call was cancelled while the body was open.
+
+        The handle is cancelled by :meth:`_abort` too, so only a cancellation that
+        did not come from closing the stream counts.
+        """
+        if not self._call_cancelled and self._handle.cancelled and not self._aborted:
+            self._call_cancelled = True
+            self._abort()
+        if self._call_cancelled:
+            raise RuntimeError('The call was cancelled')
+
     def _finish(self) -> None:
         """The body ended: its connection has gone back to the pool, so nothing may touch it."""
+        self._unbind()
         self._handle.detach()
         self._client._forget(self)
 
     def _abort(self) -> None:
         """Drop the connection without draining the rest of the body."""
         self._aborted = True
+        self._unbind()
         if getattr(self._response, 'connection', None) is not None:
             self._handle.cancel()
         else:
@@ -846,19 +907,21 @@ class DefaultApiClient:
             with self._lock:
                 self._inflight.add(handle)
             _ACTIVE.handle = handle
+            unbind = self._bind_client_token(handle)
             try:
                 response = self._send(method, url, headers, body, no_redirect, deadline)
             except Exception as error:
                 if handle.cancelled:
-                    raise RuntimeError('The request was cancelled') from error
+                    raise RuntimeError('The call was cancelled') from error
                 raise
             finally:
+                unbind()
                 _ACTIVE.handle = None
                 handle.detach()
                 with self._lock:
                     self._inflight.discard(handle)
             if handle.cancelled:
-                raise RuntimeError('The request was cancelled')
+                raise RuntimeError('The call was cancelled')
             return response
 
     def send_streaming(
@@ -905,10 +968,12 @@ class DefaultApiClient:
             with self._lock:
                 self._inflight.add(handle)
             _ACTIVE.handle = handle
+            unbind = self._bind_client_token(handle)
+            bound_to_body = False
             opened: Optional[_StreamBody] = None
             response: Any = None
             try:
-                response = self._open(method, url, headers, body, False, deadline)
+                response = self._open(method, url, headers, body, False, deadline, streamed=True)
                 content_encoding = (response.headers.get('content-encoding') or '').lower()
                 self._require_decoder(response, content_encoding)
                 opened = _StreamBody(self, response, handle, idle_seconds)
@@ -917,13 +982,17 @@ class DefaultApiClient:
                         raise RuntimeError(_CLOSED_MESSAGE)
                     self._streams.add(opened)
                 if handle.cancelled:
-                    raise RuntimeError('The request was cancelled')
+                    raise RuntimeError('The call was cancelled')
                 response_headers = _lower_headers(response.headers)
                 if content_encoding not in ('', 'identity'):
                     # The body is decoded as it is read, so the headers describe the body the
                     # caller receives, not the encoded bytes on the wire (D92).
                     response_headers.pop('content-encoding', None)
                     response_headers.pop('content-length', None)
+                # The body is part of the call: the client-level cancellation stays bound
+                # to the request until the body ends or is closed (D202).
+                opened.bind_cancellation(unbind)
+                bound_to_body = True
                 return ApiStreamResponse(
                     status_code=response.status, headers=response_headers, body=opened
                 )
@@ -934,14 +1003,27 @@ class DefaultApiClient:
                 elif response is not None:
                     self._abort_response(response)
                 if was_cancelled:
-                    raise RuntimeError('The request was cancelled') from error
+                    raise RuntimeError('The call was cancelled') from error
                 raise
             finally:
+                if not bound_to_body:
+                    unbind()
                 _ACTIVE.handle = None
                 with self._lock:
                     self._inflight.discard(handle)
                 if opened is None:
                     handle.detach()
+
+    def _bind_client_token(self, handle: RequestHandle) -> Callable[[], None]:
+        """Let the client-level cancellation token cancel ``handle``; returns the unbinding.
+
+        A token that is already cancelled cancels the handle at once, so the
+        request is refused before a connection is used.
+        """
+        token = self._transport_options.cancellation_token
+        if token is None:
+            return lambda: None
+        return token.on_cancel(handle.cancel)
 
     @staticmethod
     def _abort_response(response: Any) -> None:
@@ -984,6 +1066,7 @@ class DefaultApiClient:
         body: Any = None,
         no_redirect: bool = False,
         deadline_at: Optional[float] = None,
+        streamed: bool = False,
     ) -> Any:
         """Run the header phase of one request and return the response with its body unread.
 
@@ -1005,6 +1088,8 @@ class DefaultApiClient:
                 inspects and rejects the 3xx itself.
             deadline_at: Optional ``time.monotonic()`` instant the call must
                 end by, replacing the configured timeout.
+            streamed: ``True`` for a streamed call, which advertises only the
+                built-in codecs in ``Accept-Encoding``.
 
         Returns:
             The urllib3 response: the headers have arrived and the body is not read.
@@ -1039,7 +1124,13 @@ class DefaultApiClient:
             merged_headers['X-Request-ID'] = str(uuid.uuid4())
 
         if not _has_header(merged_headers, 'Accept-Encoding'):
-            merged_headers['Accept-Encoding'] = _supported_encodings()
+            # D205: a registered decoder decodes a whole buffered body, so a streamed call
+            # advertises only the built-in codecs.
+            merged_headers['Accept-Encoding'] = (
+                _built_in_encodings()
+                if streamed
+                else _supported_encodings(self._transport_options.content_decoders)
+            )
 
         encoded_body: Any
         if isinstance(body, dict):
@@ -1281,16 +1372,19 @@ class DefaultApiClient:
             # carrying that response's status -- never a NetworkException and
             # never a raw gzip.BadGzipFile / zlib.error / OSError.
             content_encoding = (response.headers.get('content-encoding') or '').lower()
+            decoders = self._transport_options.content_decoders
             # Refused before any decode, so an empty body with an unknown
             # encoding is not passed through as if it were identity.
-            if content_encoding not in ('', 'identity', 'gzip', 'x-gzip', 'deflate', 'br', 'zstd'):
+            if content_encoding.strip() not in decoders and content_encoding not in (
+                '', 'identity', 'gzip', 'x-gzip', 'deflate', 'br', 'zstd'
+            ):
                 raise ApiException(
                     status_code=response.status,
                     message=f"Unsupported Content-Encoding '{content_encoding}'",
                     response_headers=_lower_headers(response.headers),
                 )
             try:
-                decompressed = self._decompress_body(raw_data, content_encoding, limit)
+                decompressed = self._decompress_body(raw_data, content_encoding, limit, decoders)
             except _BodyTooLarge:
                 assert limit is not None
                 raise _too_large(response, limit) from None
@@ -1434,7 +1528,7 @@ class DefaultApiClient:
                 self._release_response(response, self._transport_options.max_response_bytes)
                 raise ApiException(
                     status_code=response.status,
-                    message=f'Refusing to follow redirect to non-HTTP(S) URL: {_redact_query(next_url)}',
+                    message=f'Refusing to follow redirect to non-HTTP(S) URL: {_redact_url(next_url)}',
                     response_headers=_lower_headers(response.headers),
                 )
 
@@ -1450,7 +1544,7 @@ class DefaultApiClient:
             # (a body-bearing POST that would otherwise be demoted and the
             # body replayed) and on 307 / 308 (body preserved).
             if (
-                current_body is not None
+                _has_content(current_body)
                 and self._is_https_to_http_downgrade(current_url, next_url)
                 and response.status in (301, 302, 307, 308)
             ):
@@ -1459,7 +1553,7 @@ class DefaultApiClient:
                     status_code=response.status,
                     message=(
                         f'Refusing to replay request body across HTTPS->HTTP '
-                        f'redirect: {_redact_query(current_url)} -> {_redact_query(next_url)}'
+                        f'redirect: {_redact_url(current_url)} -> {_redact_url(next_url)}'
                     ),
                     response_headers=_lower_headers(response.headers),
                 )
@@ -1865,16 +1959,24 @@ class DefaultApiClient:
             return part.encode('utf-8')
 
     @staticmethod
-    def _decompress_body(data: bytes, encoding: str, limit: Optional[int] = None) -> bytes:
+    def _decompress_body(
+        data: bytes,
+        encoding: str,
+        limit: Optional[int] = None,
+        decoders: Optional[Mapping[str, Callable[[bytes], bytes]]] = None,
+    ) -> bytes:
         """Decompress response body based on Content-Encoding header.
 
         Supports gzip and deflate natively. Brotli and zstd are supported
         when their respective packages (brotli, zstandard) are installed.
+        A decoder registered in ``decoders`` under the encoding is used
+        before any built-in codec.
 
         Args:
             data: Raw response bytes.
             encoding: Content-Encoding header value.
             limit: The most decompressed bytes allowed (``max_response_bytes``), or ``None``.
+            decoders: The registered decoders, by lower-case encoding name.
 
         Returns:
             Decompressed bytes.
@@ -1884,6 +1986,12 @@ class DefaultApiClient:
         """
         if not data:
             return data
+        registered = (decoders or {}).get(encoding.strip().lower())
+        if registered is not None:
+            decoded = registered(data)
+            if limit is not None and len(decoded) > limit:
+                raise _BodyTooLarge()
+            return decoded
         if limit is not None and encoding not in ('', 'identity'):
             return DefaultApiClient._decompress_capped(data, encoding, limit)
         if encoding in ('gzip', 'x-gzip'):

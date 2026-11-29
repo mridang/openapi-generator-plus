@@ -397,7 +397,7 @@ class TestReadmeAndSkillsText:
             "### Behaviours to know",
         ):
             assert readme.index(heading) < not_supported
-        assert "Unknown enum values decode to the catch-all member" in readme
+        assert "Unknown values fail loudly" in readme
         assert "Streaming is not supported" not in readme
         assert "stay separate objects" in readme
 
@@ -1349,11 +1349,7 @@ class TestMetadataBehaviours:
     ) -> None:
         from petstore_client.models.priority import Priority
 
-        assert [
-            member.value
-            for member in Priority
-            if member is not Priority.UNKNOWN_DEFAULT_OPEN_API
-        ] == [1, 2, 3]
+        assert [member.value for member in Priority] == [1, 2, 3]
         assert Priority.NUMBER_3.value == 3
 
     def test_bhv_models_022_a_model_whose_schema_allows_undeclared_properties_reports_it(

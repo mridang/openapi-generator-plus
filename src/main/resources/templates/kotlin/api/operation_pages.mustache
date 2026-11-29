@@ -40,10 +40,10 @@
      * @param {{paramName}} {{{description}}}{{vendorExtensions.requiredLabel}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers and maxRetries
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
 {{/vendorExtensions.op.hasOptionsParam}}
 {{^vendorExtensions.op.hasOptionsParam}}
-     * @param options the per-call timeout, headers and maxRetries
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
 {{/vendorExtensions.op.hasOptionsParam}}
      * @return the paginator over the items
 {{#isDeprecated}}

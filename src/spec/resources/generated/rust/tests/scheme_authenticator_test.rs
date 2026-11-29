@@ -408,7 +408,7 @@ mod pet_store_bearer_authenticator {
         let auth = with_variables(&set_all(), || {
             PetStoreBearerAuthenticator::with_token_provider(
                 "https://api.example.com",
-                std::sync::Arc::new(|| "from-provider".to_string()),
+                std::sync::Arc::new(|| Ok("from-provider".to_string())),
             )
         });
         let headers = auth.auth_headers().await;
@@ -565,7 +565,7 @@ mod pet_store_bearer_authenticator {
     async fn test_bhv_langrust_083_a_token_provider_is_called_for_every_request() {
         let auth = PetStoreBearerAuthenticator::with_token_provider(
             "https://api.example.com",
-            std::sync::Arc::new(|| "from-provider".to_string()),
+            std::sync::Arc::new(|| Ok("from-provider".to_string())),
         );
         let headers = auth.auth_headers().await;
         assert_eq!(

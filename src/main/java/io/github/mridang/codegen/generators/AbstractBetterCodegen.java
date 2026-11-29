@@ -28,6 +28,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -6962,6 +6963,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             injectTagMetadata(operations);
             final List<CodegenOperation> ops =
                     (List<CodegenOperation>) operations.get("operation");
+            // An inline enum on a parameter carries the upstream sentinel too (D200: no
+            // enum has a catch-all member), so strip it like the model enums.
+            if (ops != null) {
+                for (final CodegenOperation op : ops) {
+                    for (final List<CodegenParameter> params :
+                            Arrays.asList(
+                                    op.allParams, op.queryParams, op.pathParams,
+                                    op.headerParams, op.cookieParams, op.formParams,
+                                    op.requiredParams, op.optionalParams)) {
+                        if (params == null) {
+                            continue;
+                        }
+                        for (final CodegenParameter param : params) {
+                            stripGhostEnumFromAllowableValues(param.allowableValues);
+                            if (param.items != null) {
+                                stripGhostEnumFromAllowableValues(param.items.allowableValues);
+                            }
+                        }
+                    }
+                }
+            }
             // Decode HTML entities in operation doc text here, not in
             // preprocessOpenAPI: the Zitadel index.json $refs its path items, so
             // operations are not inline on the OpenAPI object at preprocess time

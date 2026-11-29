@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Auth\OAuth;
 
 use PetstoreClient\ApiClient;
+use PetstoreClient\CancellationToken;
 use PetstoreClient\Auth\BaseAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
 
@@ -150,7 +151,7 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAware
      *
      * @throws \LogicException if setAccessToken() has not been called
      */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         if ($this->accessToken === null || $this->accessToken === '') {
             throw new \LogicException('Must set the access token before making API requests');

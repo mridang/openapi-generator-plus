@@ -684,6 +684,20 @@ class TransportOptionsTest {
         }
         assertEquals("Invalid maxResponseBytes: must be a positive number of bytes (got -1)", negative.message)
     }
+
+    @Test
+    @DisplayName("bhvTransport802 a content decoder name that is not an HTTP token or is identity is refused")
+    fun bhvTransport802AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused() {
+        for (name in listOf("", "x reverse", "x,reverse", "identity", "Identity")) {
+            val ex = assertThrowsExactly(IllegalArgumentException::class.java) {
+                TransportOptions.builder().contentDecoder(name) { encoded -> encoded }
+            }
+            assertEquals(
+                "Invalid content decoder name: must be an HTTP token other than identity (got '$name')",
+                ex.message,
+            )
+        }
+    }
     @Test
     @DisplayName("bhvMisc186 combining a ready-made connection with a CA bundle setting is rejected when the options are built")
     fun bhvMisc186ReadyMadeConnectionWithCaBundleIsRejectedAtBuild() {

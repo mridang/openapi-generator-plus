@@ -958,6 +958,17 @@ class ApiExceptionTest {
   }
 
   @Test
+  @DisplayName(
+      "bhvErrors077 a URL written into diagnostics keeps scheme, host, port and path and drops"
+          + " query, userinfo and fragment")
+  void bhvErrors077DiagnosticUrlDropsQueryUserInfoAndFragment() {
+    assertEquals(
+        "https://api.example.com:8443/v1/items",
+        DefaultApiClient.redactUrl(
+            "https://user:secret@api.example.com:8443/v1/items?api_key=k#frag"));
+  }
+
+  @Test
   void bhvErrors024RenderedFormPutsStatusThenHeadersThenBody() {
     ApiException ex = ApiException.fromResponse(500, Map.of("X-Trace", "t1"), "oops");
     String rendered = ex.toString();

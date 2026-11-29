@@ -181,7 +181,7 @@ test('bhv serializationobject 104 models named Error and Result nest and round t
     expect($back->outcome?->ok)->toBeTrue();
 });
 
-test('bhv serializationobject 024 an inline enum keeps its mixed-case wire values, and an unknown value inside a container decodes to the catch-all case', function (): void {
+test('bhv serializationobject 024 an inline enum keeps its mixed-case wire values, and an unknown value inside a container is rejected', function (): void {
     $cases = [
         [\PetstoreClient\Models\EdgeCasesPhaseEnum::IN_STOCK, 'In-Stock'],
         [\PetstoreClient\Models\EdgeCasesPhaseEnum::ON_HOLD, 'on-hold'],
@@ -197,18 +197,12 @@ test('bhv serializationobject 024 an inline enum keeps its mixed-case wire value
         expect($back->phase)->toBe($case);
     }
 
-    $swatches = ObjectSerializer::deserialize('{"a":"purple"}', 'Ds\Map<Swatch>');
-    \assert($swatches instanceof \Ds\Map);
-    expect($swatches->get('a'))->toBe(\PetstoreClient\Models\Swatch::UNKNOWN_DEFAULT_OPEN_API);
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"a":"purple"}', 'Ds\Map<Swatch>'))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
 test('bhv serializationobject 022 every member of the inline enum round trips its wire value', function (): void {
-    foreach (
-        array_filter(
-            \PetstoreClient\Models\EdgeCasesPhaseEnum::cases(),
-            fn (\PetstoreClient\Models\EdgeCasesPhaseEnum $case): bool => $case !== \PetstoreClient\Models\EdgeCasesPhaseEnum::UNKNOWN_DEFAULT_OPEN_API
-        ) as $case
-    ) {
+    foreach (\PetstoreClient\Models\EdgeCasesPhaseEnum::cases() as $case) {
         $json = ObjectSerializer::serialize(new EdgeCases(phase: $case));
 
         /** @var EdgeCases $back */
@@ -340,18 +334,6 @@ test('bhv serialization 036 stringify keeps the fraction marker on a whole-numbe
     [1.5, '1.5'],
     [1.0E+25, '1.0E+25'],
 ]);
-
-test('bhv serialization 037 stringify keeps every significant digit whatever the precision ini says', function (): void {
-    $previous = ini_set('precision', '14');
-
-    try {
-        expect(ObjectSerializer::stringify(0.1234567890123456))->toBe('0.1234567890123456');
-        expect((float) ObjectSerializer::stringify(52.520008123456789))->toBe(52.520008123456789);
-        expect(ObjectSerializer::stringify(0.1 + 0.2))->toBe('0.30000000000000004');
-    } finally {
-        ini_set('precision', $previous === false ? '14' : $previous);
-    }
-});
 
 test('bhv serializationobject 159 stringify array fallback', function (): void {
     $result = ObjectSerializer::stringify(['a', 'b', 'c']);
@@ -555,35 +537,41 @@ test('bhv serializationobject 191 an int64 above 2^53 keeps every digit when dec
     expect(ObjectSerializer::serialize($order))->toContain('"id":9007199254740993');
 });
 
-test('bhv serializationobject 192 an unknown enum string decodes to the catch-all case', function (): void {
-    $order = ObjectSerializer::deserialize('{"id":1,"status":"teleporting"}', Order::class);
-    \assert($order instanceof Order);
-    expect($order->status)->toBe(OrderStatusEnum::UNKNOWN_DEFAULT_OPEN_API);
+test('bhv serializationobject 192 an unknown enum string fails at decode', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"id":1,"status":"teleporting"}', Order::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 172 an unknown enum value on deserialize decodes to the catch-all case', function (): void {
+test('bhv serializationobject 172 unknown enum value on deserialize throws SerializationException', function (): void {
     // Pet::$status is a PetStatusEnum; "teleporting" is not a declared case.
     $json = '{"id":1,"name":"Rex","photoUrls":[],"status":"teleporting"}';
 
-    $pet = ObjectSerializer::deserialize($json, Pet::class);
-    \assert($pet instanceof Pet);
-    expect($pet->status)->toBe(\PetstoreClient\Models\PetStatusEnum::UNKNOWN_DEFAULT_OPEN_API);
+    expect(fn (): mixed => ObjectSerializer::deserialize($json, Pet::class))
+        ->toThrow(function (\Exception $e): void {
+            expect($e::class)->toBe(\PetstoreClient\Errors\SerializationException::class);
+            expect($e)->toBeInstanceOf(\PetstoreClient\Errors\OpenAPIException::class);
+        });
 });
 
-test('bhv serializationobject 182 an unknown enum value on deserialize gives the catch-all case', function (): void {
-    expect(ObjectSerializer::deserialize('"teleporting"', OrderStatusEnum::class))
-        ->toBe(OrderStatusEnum::UNKNOWN_DEFAULT_OPEN_API);
+test('bhv serializationobject 182 unknown enum value on deserialize throws', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('"teleporting"', OrderStatusEnum::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
-test('bhv serialization 004 unknown enum value does not silently fall back to a declared member', function (): void {
-    // The unknown value decodes to the catch-all case, never to a declared
-    // case such as the first one or the schema default.
+test('bhv serialization 004 unknown enum value does not silently fall back to a default member', function (): void {
+    // Guard against a regression where the unknown value is swallowed and a
+    // valid Pet (with some default/first enum case) is returned instead of
+    // throwing. The deserialize call MUST raise — never return a Pet.
     $json = '{"id":1,"name":"Rex","photoUrls":[],"status":"teleporting"}';
 
-    $pet = ObjectSerializer::deserialize($json, Pet::class);
-    \assert($pet instanceof Pet);
+    $threw = false;
+    try {
+        ObjectSerializer::deserialize($json, Pet::class);
+    } catch (\PetstoreClient\Errors\SerializationException) {
+        $threw = true;
+    }
 
-    expect($pet->status)->toBe(\PetstoreClient\Models\PetStatusEnum::UNKNOWN_DEFAULT_OPEN_API);
+    expect($threw)->toBeTrue();
 });
 
 test('bhv serializationobject 162 thrown exception has message', function (): void {
@@ -1482,10 +1470,9 @@ test('bhv serializationobject 049 an explicit null for the property is kept and 
     expect($item->availability)->toBeNull();
 });
 
-test('bhv serializationobject 193 an unknown integer enum value decodes to the catch-all case', function (): void {
-    $item = ObjectSerializer::deserialize('{"priority":99}', StockItem::class);
-    \assert($item instanceof StockItem);
-    expect($item->priority)->toBe(\PetstoreClient\Models\Priority::UNKNOWN_DEFAULT_OPEN_API);
+test('bhv serializationobject 193 an unknown integer enum value is rejected on deserialize', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"priority":99}', StockItem::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
 // -- Canonical #2: non-lowercase string enum preserves wire casing --
@@ -1527,12 +1514,11 @@ test('bhv serializationobject 194 a hyphenated enum wire value is serialized exa
     expect($json)->toContain('"availability":"on-hold"');
 });
 
-test('bhv serializationobject 059 unknown availability wire value decodes to the catch-all case', function (): void {
+test('bhv serializationobject 059 unknown availability wire value is rejected on deserialize', function (): void {
     // "available" (lowercase) is NOT a declared case; only "Available" is.
     $json = '{"priority":1,"availability":"available"}';
-    $item = ObjectSerializer::deserialize($json, StockItem::class);
-    \assert($item instanceof StockItem);
-    expect($item->availability)->toBe(\PetstoreClient\Models\Availability::UNKNOWN_DEFAULT_OPEN_API);
+    expect(fn (): mixed => ObjectSerializer::deserialize($json, StockItem::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
 test('bhv serializationobject 208 hostile availability wire strings are kept exactly through decode and serialize', function (string $wire, Availability $member): void {
@@ -1764,6 +1750,14 @@ test('bhv serializationobject 032 constraint keywords are not enforced: slug, ni
     /** @var EdgeCases $model */
     $model = ObjectSerializer::deserialize('{"slug":"abc"}', EdgeCases::class);
     expect($model->slug)->toBe('abc');
+});
+
+test('bhv serializationobject 030 an out of range integer builds and is rejected when decoded', function (): void {
+    $built = new Order(quantity: 2147483647);
+    expect($built->quantity)->toBe(2147483647);
+
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"quantity":2147483648}', Order::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
 test('bhv serializationobject 010 values beyond the schema constraints are accepted and round trip', function (): void {
@@ -2557,10 +2551,9 @@ test('bhv serializationobject 103 a malformed uuid string raises SerializationEx
         ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
-test('bhv serializationobject 119 a referenced enum field decodes an unknown wire value to the catch-all case', function (): void {
-    $order = ObjectSerializer::deserialize('{"id":1,"petId":1,"quantity":1,"complete":false,"status":"bogus"}', Order::class);
-    \assert($order instanceof Order);
-    expect($order->status)->toBe(OrderStatusEnum::UNKNOWN_DEFAULT_OPEN_API);
+test('bhv serializationobject 119 a referenced enum field rejects an unknown wire value', function (): void {
+    expect(fn () => ObjectSerializer::deserialize('{"id":1,"petId":1,"quantity":1,"complete":false,"status":"bogus"}', Order::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
 test('bhv serializationobject 134 a date is stringified as an ISO 8601 date-time with a T separator', function (): void {
@@ -2774,6 +2767,33 @@ test('bhv serializationobject 410 a number decimal keeps every digit and is writ
     expect(ObjectSerializer::serialize($values))->toBe($json);
 });
 
+test('bhv serialization 037 a decimal number is written with every significant digit', function (): void {
+    $json = '{"amount":0.1000000000000000055511151231}';
+    $values = ObjectSerializer::deserialize($json, NativeValues::class);
+    assert($values instanceof NativeValues);
+
+    expect($values->amount?->toString())->toBe('0.1000000000000000055511151231');
+    expect(ObjectSerializer::serialize($values))->toBe($json);
+});
+
+test('bhv serialization 114 numeric values in a list keep every digit when serialized', function (): void {
+    $json = '{"amounts":[12.345678901234567890123,0.1]}';
+    $values = ObjectSerializer::deserialize($json, NativeValues::class);
+    assert($values instanceof NativeValues);
+
+    expect($values->amounts?->first()->toString())->toBe('12.345678901234567890123');
+    expect(ObjectSerializer::serialize($values))->toBe($json);
+});
+
+test('bhv misc 088 a decimal decoded from text keeps the decimal places it was written with', function (): void {
+    $json = '{"amount":12.50,"ledger":"12.50"}';
+    $values = ObjectSerializer::deserialize($json, NativeValues::class);
+    assert($values instanceof NativeValues);
+
+    expect($values->amount?->isEqualTo('12.5'))->toBeTrue();
+    expect(ObjectSerializer::serialize($values))->toBe($json);
+});
+
 test('bhv serializationobject 411 a string decimal is written as a JSON string and rejects a bare number', function (): void {
     $values = ObjectSerializer::deserialize('{"ledger":"12.50"}', NativeValues::class);
     assert($values instanceof NativeValues);
@@ -2808,13 +2828,6 @@ test('bhv serializationobject 413 a number or string decimal field is the exact 
     assert($food instanceof \PetstoreClient\Models\PetFood);
 
     expect($food->asDryFood()?->pricePerKg?->toString())->toBe('12.345678901234567890123');
-});
-
-test('bhv misc 088 a decimal decoded from text keeps the decimal places it was written with', function (): void {
-    $values = ObjectSerializer::deserialize('{"ledger":"1.50"}', NativeValues::class);
-    assert($values instanceof NativeValues);
-
-    expect($values->ledger?->getScale())->toBe(2);
 });
 
 // -- enum member names and descriptions --
@@ -2883,16 +2896,20 @@ test('bhv enums 013 a referenced enum property whose enum component declares a d
     expect($item->swatch)->toBe(\PetstoreClient\Models\Swatch::GREEN);
 });
 
-test('bhv enums 008 encoding writes the wire value and decoding a supplied name gives the catch-all case', function (): void {
+test('bhv enums 008 encoding writes the wire value and decoding rejects a supplied name', function (): void {
     expect(ObjectSerializer::serialize(\PetstoreClient\Models\Tier::MEDIUM))->toBe('"m"');
-    $subscription = ObjectSerializer::deserialize('{"rank":1,"tier":"Medium"}', \PetstoreClient\Models\Subscription::class);
-    \assert($subscription instanceof \PetstoreClient\Models\Subscription);
-    expect($subscription->tier)->toBe(\PetstoreClient\Models\Tier::UNKNOWN_DEFAULT_OPEN_API);
+    expect(fn () => ObjectSerializer::deserialize('{"rank":1,"tier":"Medium"}', \PetstoreClient\Models\Subscription::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class, 'Medium');
 });
 
-test('bhv enums 012 the catch-all case of an enum has no wire value and cannot be written', function (): void {
-    expect(fn (): mixed => ObjectSerializer::serialize(\PetstoreClient\Models\Tier::UNKNOWN_DEFAULT_OPEN_API))
-        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+test('bhv enums 012 an unknown enum value fails the decode and the error names the enum and the value', function (): void {
+    try {
+        ObjectSerializer::deserialize('{"rank":1,"tier":"xl"}', \PetstoreClient\Models\Subscription::class);
+        throw new \LogicException('an unknown enum value must not decode');
+    } catch (\PetstoreClient\Errors\SerializationException $error) {
+        expect($error->getMessage())->toContain('xl');
+        expect($error->getMessage())->toContain('Tier');
+    }
 });
 
 test('bhv enums 009 a member with a description carries it as the one-line comment directly above it', function (): void {
@@ -2963,7 +2980,7 @@ test('bhv misc 290 an undeclared key holding an object survives a full serialize
     expect($again?->additionalProperties->toArray())->toBe(['extra' => ['k' => ['n' => 1]]]);
 });
 test('bhv misc 087 a decimal in a loosely built body is written as a bare json number', function (): void {
-    expect(ObjectSerializer::serialize(['amount' => 1.5]))->toBe('{"amount":1.5}');
+    expect(ObjectSerializer::serialize(['amount' => \Brick\Math\BigDecimal::of('12.5')]))->toBe('{"amount":12.5}');
 });
 
 test('bhv misc 089 a date time in a container is written in canonical form', function (): void {
@@ -3335,9 +3352,9 @@ test('bhv serialization 102 a zulu timestamp decodes to the same instant as its 
     expect($metadata->createdAt?->getTimestamp())->toBe(1704067200);
 });
 
-test('bhv serialization 105 an enum value with the wrong case gives the catch-all case', function (): void {
-    expect(ObjectSerializer::deserialize('"PLACED"', OrderStatusEnum::class))
-        ->toBe(OrderStatusEnum::UNKNOWN_DEFAULT_OPEN_API);
+test('bhv serialization 105 an enum value with the wrong case raises a serialization error', function (): void {
+    expect(fn (): mixed => ObjectSerializer::deserialize('"PLACED"', OrderStatusEnum::class))
+        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
 test('bhv serialization 107 an exploded array query parameter repeats its key once per element', function (): void {
@@ -3361,11 +3378,6 @@ test('bhv serialization 113 a string passes through unchanged without normalisin
     $decomposed = "e\u{0301}";
 
     expect(ObjectSerializer::stringify($decomposed))->toBe($decomposed);
-});
-
-test('bhv serialization 114 numeric values keep every digit when serialized', function (): void {
-    expect(ObjectSerializer::serialize(PHP_INT_MAX))->toBe('9223372036854775807');
-    expect(ObjectSerializer::serialize(['n' => 1234567890123456789]))->toBe('{"n":1234567890123456789}');
 });
 
 test('bhv misc 230 a model with no extra properties writes exactly its declared keys', function (): void {

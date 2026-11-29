@@ -7,11 +7,10 @@
 
 from __future__ import annotations
 
-import re
-from pydantic import ConfigDict, Field, field_validator
+from pydantic import ConfigDict, Field
 from pydantic import StrictInt, StrictStr
 from petstore_client._types import ApiModel, hash_model
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 
 
 class Allowance(ApiModel):
@@ -19,29 +18,18 @@ class Allowance(ApiModel):
     Allowance
     """
 
-    label: Optional[StrictStr] = Field(
-        default=None, alias="label", min_length=2, max_length=5
+    label: Optional[StrictStr] = Field(default=None, alias="label")
+    count: Optional[StrictInt] = Field(
+        default=None, alias="count", ge=-2147483648, le=2147483647
     )
-    count: Optional[StrictInt] = Field(default=None, alias="count", ge=1, le=10)
-    ratio: Optional[LaxFloat] = Field(default=None, alias="ratio", gt=0, lt=1)
-    step: Optional[StrictInt] = Field(default=None, alias="step", multiple_of=5)
-    codes: Optional[List[StrictStr]] = Field(
-        default=None, alias="codes", min_length=1, max_length=3
+    ratio: Optional[LaxFloat] = Field(default=None, alias="ratio")
+    step: Optional[StrictInt] = Field(
+        default=None, alias="step", ge=-2147483648, le=2147483647
     )
-    limits: Optional[Dict[str, StrictInt]] = Field(
-        default=None, alias="limits", min_length=1, max_length=2
-    )
+    codes: Optional[List[StrictStr]] = Field(default=None, alias="codes")
+    limits: Optional[Dict[str, StrictInt]] = Field(default=None, alias="limits")
     tier: Optional[AllowanceTier] = Field(default=None, alias="tier")
     parts: Optional[List[AllowanceTier]] = Field(default=None, alias="parts")
-
-    @field_validator("label")
-    def label_validate_regular_expression(cls, value: Any) -> Any:
-        """Validates the regular expression"""
-        if value is None:
-            return value
-        if not re.match("^[a-z]+$", value):
-            raise ValueError("must validate the regular expression " + "^[a-z]+$")
-        return value
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

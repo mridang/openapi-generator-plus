@@ -1,3 +1,5 @@
+import '../../cancellation_token.dart';
+
 /// Options for the listPetNotes operation.
 class ListPetNotesOptions {
   final String? pos;
@@ -15,20 +17,38 @@ class ListPetNotesOptions {
   /// the transport's value.
   final int? maxRetries;
 
+  /// Query text appended after the encoded query parameters exactly as written, for a parameter
+  /// the specification does not declare. It may hold only URL query characters and complete
+  /// percent-encodings.
+  final String? rawQuery;
+
+  /// Cancels this call: a token that is already cancelled sends nothing, and
+  /// one cancelled while the call runs aborts its request (and the token
+  /// request it started). Either way the call raises `CancelledException`
+  /// (`The call was cancelled`). Merged with the client-level token of
+  /// `TransportOptions`; null leaves only that one.
+  final CancellationToken? cancellationToken;
+
   const ListPetNotesOptions({
     this.pos,
     this.timeout,
     this.headers,
     this.maxRetries,
+    this.rawQuery,
+    this.cancellationToken,
   });
 
   /// Returns a copy of these options that continues the list at [cursor]: the
-  /// same value for every other parameter and the same timeout, headers and
-  /// retry count. A paged list uses it to send each page with its own cursor.
+  /// same value for every other parameter and the same timeout, headers,
+  /// retry count, raw query and cancellation token. A paged list uses it to send
+  /// each page with
+  /// its own cursor.
   ListPetNotesOptions withCursor(String cursor) => ListPetNotesOptions(
     pos: cursor,
     timeout: timeout,
     headers: headers,
     maxRetries: maxRetries,
+    rawQuery: rawQuery,
+    cancellationToken: cancellationToken,
   );
 }
