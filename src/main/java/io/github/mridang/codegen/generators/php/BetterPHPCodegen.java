@@ -1750,8 +1750,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         for (final CodegenParameter p : optionsParams) {
             final Map<String, Object> param = new HashMap<>();
             param.put("paramName", p.paramName);
-            final String phpType = resolvePhpType(p);
-            final String phpDocType = resolvePhpDocType(p);
+            final String fileType = multipartFileType(op, p);
+            final String phpType = fileType == null ? resolvePhpType(p) : (p.isArray ? "array" : fileType);
+            final String phpDocType = fileType == null ? resolvePhpDocType(p) : (p.isArray ? fileType + "[]" : fileType);
             param.put("phpType", phpType);
             param.put("phpDocType", phpDocType);
             final List<String> exampleLines = exampleDocLines(p);
@@ -1912,6 +1913,25 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
         }
         return lines;
+    }
+
+    /**
+     * The type of a multipart file part: a file field, or each element of a list of files, is the
+     * {@code BodySource} a raw binary body takes, so every file input is one type and is streamed,
+     * never read whole into memory.
+     *
+     * @param op the operation
+     * @param p a parameter of its Options class
+     * @return the fully qualified {@code BodySource}, or null when the parameter is not a file part
+     */
+    @Nullable
+    String multipartFileType(final CodegenOperation op, final CodegenParameter p) {
+        if (!op.isMultipart || !p.isFormParam) {
+            return null;
+        }
+        final boolean file = p.isFile || p.isBinary;
+        final boolean files = p.isArray && p.items != null && (p.items.isFile || p.items.isBinary);
+        return file || files ? "\\" + invokerPackage + "\\" + BINARY_BODY_CLASS : null;
     }
 
     /**
