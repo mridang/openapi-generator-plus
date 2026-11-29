@@ -141,6 +141,13 @@ class GeneratedFileLayoutTest {
         "client",
         "the mock seam: IClient is the interface a fake implements, declared in its own file beside"
             + " the Client class that implements it");
+    allow(
+        ALLOWED_DUPLICATE,
+        "go",
+        "bodysource",
+        "the options package cannot import the root package (an import cycle), so BodySource is"
+            + " declared in pkg/internal/bodysource and pkg/body_source.go re-exports it as an alias"
+            + " (D234)");
 
     allow(ALLOWED_EXTRA, "elixir", "streambody", "the process that owns an open response body, because Req can be read only by the process that sent the request");
     allow(ALLOWED_EXTRA, "ruby", "streambody", "the open response body fed by the producer thread that runs the Faraday request");
