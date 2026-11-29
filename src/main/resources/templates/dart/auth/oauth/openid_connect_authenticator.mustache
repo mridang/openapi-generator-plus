@@ -203,8 +203,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
       {CancellationToken? cancellationToken}) async {
     /* The discovery request is shared by every caller, so a cancelled call
      * stops waiting for it without stopping it for the others. */
-    final delegate = await raceCancellation(_resolveDelegate(),
-        [cancellationToken], Uri.tryParse(_openIdConnectUrl));
+    final delegate =
+        await raceCancellation(_resolveDelegate(), [cancellationToken]);
     return delegate.authHeadersAsync(cancellationToken: cancellationToken);
   }
 

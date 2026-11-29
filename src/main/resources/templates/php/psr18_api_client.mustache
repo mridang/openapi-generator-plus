@@ -235,7 +235,7 @@ class Psr18ApiClient extends AbstractApiClient
      * Handles multipart/form-data encoding when $body is an array, owning the
      * boundary-bearing `Content-Type` header in that case.
      *
-     * The cancellation of the call ({@see CancellationToken::current()}) is checked before the
+     * The cancellation of the call ({@see CancellationScope::current()}) is checked before the
      * request is handed to the PSR-18 client, never after: PSR-18 has no way to abort a request in
      * flight, so a request already sent runs to its end (bound it with your client's own timeout).
      *
@@ -249,7 +249,7 @@ class Psr18ApiClient extends AbstractApiClient
         array $headers,
         mixed $body,
     ): RawHttpResponse {
-        CancellationToken::current()?->throwIfCancelled();
+        CancellationScope::throwIfCancelled(CancellationScope::current());
         $request = $this->buildRequest($method, $url, $headers, $body);
 
         try {
@@ -301,7 +301,7 @@ class Psr18ApiClient extends AbstractApiClient
         mixed $body,
         ?float $idleSeconds,
     ): RawStreamResponse {
-        CancellationToken::current()?->throwIfCancelled();
+        CancellationScope::throwIfCancelled(CancellationScope::current());
         $request = $this->buildRequest($method, $url, $headers, $body);
         try {
             $response = $this->httpClient->sendRequest($request);

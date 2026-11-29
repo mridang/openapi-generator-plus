@@ -3368,6 +3368,27 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert_receive :client_gone, 10_000, "the stalled body was dropped"
   end
 
+  test "bhv streaming 800 cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout" do
+    stalled =
+      RawServer.start(fn server, socket, _hit, _head ->
+        RawServer.head(socket, 200, ["Transfer-Encoding: chunked"])
+        RawServer.chunk(socket, "ab")
+        RawServer.watch(server, socket)
+      end)
+
+    token = {{moduleName}}.CancellationToken.new()
+    response = stream_from(stalled, "/items/blob", %{}, [], idle_timeout: 60_000, cancellation_token: token)
+    assert {{moduleName}}.StreamBody.read(response.body) == {:chunk, "ab"}
+
+    :ok = {{moduleName}}.CancellationToken.cancel(token)
+    started = System.monotonic_time(:millisecond)
+    error = assert_raise {{moduleName}}.Errors.CancelledError, fn -> Enum.to_list(response.body) end
+
+    assert error.message == "The call was cancelled"
+    assert System.monotonic_time(:millisecond) - started < 10_000
+    assert_receive :client_gone, 10_000, "the cancelled body was dropped"
+  end
+
   defp wait_for_hits(server, tries \\ 200) do
     cond do
       RawServer.hits(server) > 0 ->

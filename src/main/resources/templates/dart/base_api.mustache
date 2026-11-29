@@ -34,6 +34,7 @@ import '../stream_options.dart';
 import '../value_serializer.dart';
 import '../trace_context_util.dart';
 import '../errors/api_exception.dart';
+import '../errors/cancelled_exception.dart';
 import '../errors/network_exception.dart';
 import '../errors/network_timeout_exception.dart';
 
@@ -165,10 +166,10 @@ class BaseApi {
   ///   - [urlTemplate]: the spec path template of the operation, handed to the
   ///     [CallHook] of the configuration
   ///   - [cancellationToken]: cancels this call, merged with the client-level
-  ///     token of the transport. A cancelled call raises `package:http`'s
-  ///     [RequestAbortedException] unwrapped: before anything is sent when it
-  ///     is already cancelled, else as soon as it is cancelled, wherever the
-  ///     call is (the token request, the request, a retry wait)
+  ///     token of the transport. A cancelled call raises
+  ///     [CancelledException], never a network error: before anything is sent
+  ///     when it is already cancelled, else as soon as it is cancelled,
+  ///     wherever the call is (the token request, the request, a retry wait)
   Future<ApiHttpResponse> invokeApi({
     required String method,
     required String path,
@@ -258,8 +259,7 @@ class BaseApi {
       if (transportClient is AbstractApiClient) transportClient.cancellationToken,
       cancellationToken,
     ];
-    final target = Uri.tryParse(targetUrl);
-    throwIfCancelled(tokens, target);
+    throwIfCancelled(tokens);
 
     /* Three-state auth resolution (the no-auth sentinel is a distinct
      * third state, so `null` is no longer overloaded):
@@ -339,8 +339,7 @@ class BaseApi {
            through to the synchronous authHeaders via the default implementation. */
         final authHeaders = await raceCancellation(
             effectiveAuth.authHeadersAsync(cancellationToken: cancellationToken),
-            tokens,
-            target);
+            tokens);
         headers.addAll(authHeaders);
         authNames.addAll(authHeaders.keys.map((name) => name.toLowerCase()));
 {{#hasDigestAuth}}
@@ -450,7 +449,6 @@ class BaseApi {
           final pending = raceCancellation(
             sendOnce(),
             tokens,
-            target,
             (ApiHttpResponse unread) =>
                 unread is _StreamReply ? unread.stream.close() : null,
           );
@@ -470,6 +468,10 @@ class BaseApi {
         } on _HookStartFailure catch (e) {
           /* An error of the hook's start reaches the caller unchanged. */
           Error.throwWithStackTrace(e.error, e.stackTrace);
+        } on RequestAbortedException catch (e) {
+          /* A transport that aborted the request reports the cancellation;
+           * it is the SDK's cancellation, never a network error or a retry. */
+          throw CancelledException(cause: e);
         } on NetworkException catch (e) {
           failure = e.withRequest(method, requestPath);
         } on ApiException catch (e) {
@@ -496,10 +498,9 @@ class BaseApi {
               await raceCancellation(
                   effectiveAuth!
                       .authHeadersAsync(cancellationToken: cancellationToken),
-                  tokens,
-                  target);
+                  tokens);
               continue;
-            } on RequestAbortedException {
+            } on CancelledException {
               /* A cancelled re-authentication is the caller's cancellation. */
               rethrow;
             } catch (_) {
@@ -525,7 +526,7 @@ class BaseApi {
             final delay = _retryDelay(retries, response.headers);
             if (_withinBudget(delay, budgetMs, clock)) {
               retries++;
-              await raceCancellation(sleepBeforeRetry(delay), tokens, target);
+              await raceCancellation(sleepBeforeRetry(delay), tokens);
               continue;
             }
           }
@@ -552,7 +553,7 @@ class BaseApi {
           final delay = _retryDelay(retries, const {});
           if (_withinBudget(delay, budgetMs, clock)) {
             retries++;
-            await raceCancellation(sleepBeforeRetry(delay), tokens, target);
+            await raceCancellation(sleepBeforeRetry(delay), tokens);
             continue;
           }
         }
@@ -626,7 +627,7 @@ class BaseApi {
   ///
   /// Parameters are as for [invokeApi], without the return type; cancelling
   /// [cancellationToken] also aborts the body once it is handed out, and its
-  /// next read raises [RequestAbortedException]. Returns an [ApiResult] whose
+  /// next read raises [CancelledException]. Returns an [ApiResult] whose
   /// data is the open [ByteStream] and whose raw body is empty. Throws an
   /// [UnsupportedError] naming the transport when it does not implement
   /// [StreamingApiClient].

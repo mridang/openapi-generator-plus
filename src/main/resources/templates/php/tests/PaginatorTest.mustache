@@ -9,6 +9,7 @@ use {{invokerPackage}}\Api\Options\ListPetFeedOptions;
 use {{invokerPackage}}\Api\PetApi;
 use {{invokerPackage}}\Api\StoreApi;
 use {{invokerPackage}}\Auth\Authenticator;
+use {{invokerPackage}}\CancellationScope;
 use {{invokerPackage}}\CancellationToken;
 use {{invokerPackage}}\CancelledException;
 use {{invokerPackage}}\Configuration;
@@ -443,7 +444,7 @@ test('bhv pagination 019 cancelling mid-iteration aborts the in-flight page requ
     $first = $items->current();
     assert($first instanceof Pet);
     expect($first->name)->toBe('p0-0');
-    $token->cancelAfter(300);
+    CancellationScope::cancelAfter($token, 300);
     $started = microtime(true);
     $caught = null;
 
@@ -503,7 +504,7 @@ test('bhv pagination 022 a refreshed credential is used for the next page', func
             return '';
         }
 
-        public function getAuthHeaders(): array
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
         {
             $this->issued->count++;
 

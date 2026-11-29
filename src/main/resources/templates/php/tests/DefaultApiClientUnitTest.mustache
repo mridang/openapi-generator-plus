@@ -7,6 +7,7 @@ namespace {{invokerPackage}}\Test;
 use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\BodySource;
 use {{invokerPackage}}\ByteStream;
+use {{invokerPackage}}\CancellationScope;
 use {{invokerPackage}}\CancellationToken;
 use {{invokerPackage}}\CancelledException;
 use {{invokerPackage}}\Errors\ApiException;
@@ -3267,7 +3268,7 @@ test('bhv retries 028 cancelling the caller during the retry wait stops the retr
         $token->cancel();
     };
 
-    expect(fn (): mixed => $token->run(
+    expect(fn (): mixed => CancellationScope::run($token,
         static fn (): mixed => $client->sendWithRetries('GET', 'http://example.com/flaky', static fn (): array => [], null)
     ))->toThrow(CancelledException::class);
     expect($sent)->toBe(1);

@@ -1,7 +1,6 @@
 {{#hasExampleOperation}}
 {{#exampleOperation}}
 ```dart file
-import 'package:http/http.dart' show RequestAbortedException;
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 Future<void> {{operationId}}Cancelled({{clientClassName}} client) async {
@@ -12,7 +11,7 @@ Future<void> {{operationId}}Cancelled({{clientClassName}} client) async {
   cancellation.cancel();
   try {
     await pending;
-  } on RequestAbortedException {
+  } on CancelledException {
     /* The call was cancelled: nothing more was sent or read. */
   }
 }

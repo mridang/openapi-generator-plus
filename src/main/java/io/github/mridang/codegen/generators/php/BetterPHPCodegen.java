@@ -483,6 +483,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.php"),
             new SupportingFileSpec("client_lifecycle.mustache", invokerFolder, "ClientLifecycle.php"),
             new SupportingFileSpec("cancellation_token.mustache", invokerFolder, "CancellationToken.php"),
+            new SupportingFileSpec("cancellation_scope.mustache", invokerFolder, "CancellationScope.php"),
             new SupportingFileSpec("cancelled_exception.mustache", invokerFolder, "CancelledException.php"),
             new SupportingFileSpec("raw_http_response.mustache", invokerFolder, "RawHttpResponse.php"),
             new SupportingFileSpec("raw_stream_response.mustache", invokerFolder, "RawStreamResponse.php"),

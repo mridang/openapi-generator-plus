@@ -2,6 +2,7 @@
 namespace {{invokerPackage}}\Auth\OAuth;
 
 use {{invokerPackage}}\ApiClient;
+use {{invokerPackage}}\CancellationToken;
 use {{invokerPackage}}\Auth\BaseAuthenticator;
 use {{invokerPackage}}\Auth\HttpAwareAuthenticator;
 use {{invokerPackage}}\Errors\OAuth2ServerException;
@@ -219,7 +220,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
      *
      * @throws \LogicException if pollForToken() has not succeeded
      */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         if (!$this->tokenManager->isExchanged()) {
             throw new \LogicException('Must call pollForToken() before making API requests');

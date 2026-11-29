@@ -14,6 +14,7 @@ import 'api_stream_response.dart';
 import 'body_source.dart';
 import 'cancellation_token.dart';
 import 'errors/api_exception.dart';
+import 'errors/cancelled_exception.dart';
 import 'errors/network_exception.dart';
 import 'errors/network_timeout_exception.dart';
 import 'errors/response_too_large_exception.dart';
@@ -286,10 +287,9 @@ abstract class AbstractApiClient
     final link = linkCancellation(
         [_transportOptions.cancellationToken, cancellationToken]);
     final cancel = link?.token;
-    final target = Uri.tryParse(url);
     var handedOut = false;
     try {
-      throwIfCancelled([cancel], target);
+      throwIfCancelled([cancel]);
       final clock = _Deadline(timeout ?? _transportOptions.timeout);
       final opened = await _mapped<http.StreamedResponse>(() => _open(method,
           url, headers, body, noRedirect, noDefaultHeaders, clock, cancel));
@@ -303,7 +303,7 @@ abstract class AbstractApiClient
       }
       if (cancel != null && cancel.isCancelled) {
         unawaited(opened.stream.listen(null).cancel());
-        throw http.RequestAbortedException(target);
+        throw const CancelledException();
       }
       final responseHeaders = _lowerResponseHeaders(opened);
       final contentEncoding =
@@ -349,8 +349,7 @@ abstract class AbstractApiClient
       if (cancel != null) {
         /* Cancelling drops the connection and the next read raises the
          * cancellation, whatever the http.Client does with the trigger. */
-        onCancelled(
-            cancel, () => guard.abort(http.RequestAbortedException(target)));
+        onCancelled(cancel, () => guard.abort(const CancelledException()));
       }
       handedOut = true;
       return ApiStreamResponse(
@@ -380,8 +379,11 @@ abstract class AbstractApiClient
   ) {
     if (error is ApiException ||
         error is StateError ||
-        error is http.RequestAbortedException) {
+        error is CancelledException) {
       return error;
+    }
+    if (error is http.RequestAbortedException) {
+      return CancelledException(cause: error);
     }
     if (decoded && error is FormatException) {
       return ApiException(
@@ -445,7 +447,7 @@ abstract class AbstractApiClient
     CancellationToken? cancel,
   ) async {
     /* A cancelled call sends nothing. */
-    throwIfCancelled([cancel], Uri.tryParse(url));
+    throwIfCancelled([cancel]);
     final clock = _Deadline(timeout ?? _transportOptions.timeout);
     final maxBytes = _transportOptions.maxResponseBytes;
     /* Read the response body INSIDE the transport guard so a connection
@@ -579,10 +581,15 @@ abstract class AbstractApiClient
       /* A caller mistake the transport itself rejected is not a network
        * failure. */
       rethrow;
-    } on http.RequestAbortedException {
+    } on CancelledException {
       /* The caller cancelled the request: their cancellation, never a network
-       * failure or a timeout, and never wrapped. */
+       * failure or a timeout. */
       rethrow;
+    } on http.RequestAbortedException catch (e) {
+      /* The http.Client aborted the request: the cancellation the SDK
+       * raises, with the abort as its cause, never a network failure or a
+       * timeout. */
+      throw CancelledException(cause: e);
     } on http.ClientException catch (e) {
       /* package:http surfaces send-phase failures and post-header body-read
        * failures (truncated/malformed chunked body, connection reset
@@ -1000,7 +1007,6 @@ abstract class AbstractApiClient
     final pending = raceCancellation<http.StreamedResponse>(
       _httpClient.send(request),
       [cancel],
-      request.url,
       (http.StreamedResponse unread) => unread.stream.listen(null).cancel(),
     );
     final limit = clock.limit;
@@ -1021,7 +1027,7 @@ abstract class AbstractApiClient
   /// subscription is also cancelled as soon as the running count of the bytes
   /// received passes it, and the read fails with [_BodyLimitExceeded]. When
   /// [cancel] is cancelled the subscription is cancelled too and the read
-  /// fails with `RequestAbortedException`.
+  /// fails with [CancelledException].
   Future<Uint8List> _readWithin(
     http.ByteStream stream,
     _Deadline clock, {
@@ -1075,7 +1081,7 @@ abstract class AbstractApiClient
         : onCancelled(cancel, () {
             unawaited(subscription.cancel());
             if (!done.isCompleted) {
-              done.completeError(http.RequestAbortedException());
+              done.completeError(const CancelledException());
             }
           });
     return done.future.whenComplete(() {

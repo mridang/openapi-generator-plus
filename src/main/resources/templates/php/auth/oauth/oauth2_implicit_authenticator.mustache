@@ -2,6 +2,7 @@
 namespace {{invokerPackage}}\Auth\OAuth;
 
 use {{invokerPackage}}\ApiClient;
+use {{invokerPackage}}\CancellationToken;
 use {{invokerPackage}}\Auth\BaseAuthenticator;
 use {{invokerPackage}}\Auth\HttpAwareAuthenticator;
 
@@ -138,7 +139,7 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAware
      *
      * @throws \LogicException if setAccessToken() has not been called
      */
-    public function getAuthHeaders(): array
+    public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
     {
         if ($this->accessToken === null || $this->accessToken === '') {
             throw new \LogicException('Must set the access token before making API requests');
