@@ -9,9 +9,8 @@ import base64
 import hashlib
 import json
 import re
-from typing import Any
+from typing import Any, Dict, List, NamedTuple, cast
 import pytest
-from unittest.mock import MagicMock, patch
 from urllib.parse import urlparse, parse_qs
 
 from petstore_client.auth.oauth.oauth2_authorization_code_authenticator import (
@@ -19,6 +18,50 @@ from petstore_client.auth.oauth.oauth2_authorization_code_authenticator import (
 )
 from petstore_client.api_http_response import ApiHttpResponse
 from petstore_client.errors import OpenAPIException
+
+
+class _SentRequest(NamedTuple):
+    method: str
+    url: str
+    headers: Dict[str, str]
+    body: Any
+    no_redirect: bool
+
+
+class _ScriptedApiClient:
+    """An ApiClient that answers with its replies in order, repeating the last one, and
+    keeps every request it was sent.
+
+    A reply is an ApiHttpResponse to return, an exception to raise, or a function
+    that is called with the request and returns the response.
+    """
+
+    def __init__(self, *replies: Any) -> None:
+        self.replies: List[Any] = list(replies)
+        self.requests: List[_SentRequest] = []
+
+    def send_request(
+        self,
+        method: str,
+        url: str,
+        headers: Dict[str, str],
+        body: Any = None,
+        no_redirect: bool = False,
+    ) -> ApiHttpResponse:
+        self.requests.append(_SentRequest(method, url, headers, body, no_redirect))
+        if not self.replies:
+            raise AssertionError("no request was expected, got " + method + " " + url)
+        reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        if isinstance(reply, BaseException) or (
+            isinstance(reply, type) and issubclass(reply, BaseException)
+        ):
+            raise reply
+        if callable(reply):
+            return cast(
+                ApiHttpResponse,
+                reply(method, url, headers, body, no_redirect=no_redirect),
+            )
+        return cast(ApiHttpResponse, reply)
 
 
 def _without_pkce(url: str) -> str:
@@ -82,7 +125,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         self,
     ) -> None:
         auth = _create_authenticator()
-        auth.set_api_client(MagicMock())
+        auth.set_api_client(_ScriptedApiClient())
         with pytest.raises(ValueError, match="^Authorization code must not be empty$"):
             auth.exchange_code("")
 
@@ -90,12 +133,12 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        auth.set_api_client(mock_client)
+        api_client = _ScriptedApiClient()
+        auth.set_api_client(api_client)
         with pytest.raises(ValueError, match="^Authorization code must not be empty$"):
             auth.exchange_code("   ")
         # The token POST must never have been issued for an empty code.
-        mock_client.send_request.assert_not_called()
+        assert api_client.requests == []
 
     def test_bhv_auth_001_a_synchronous_header_call_on_a_credential_that_needs_an_async_step_raises_an_error(
         self,
@@ -109,7 +152,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         self,
     ) -> None:
         auth = _create_authenticator()
-        auth.set_api_client(MagicMock())
+        auth.set_api_client(_ScriptedApiClient())
         with pytest.raises(
             RuntimeError,
             match=r"^Must call exchange_code\(\) before making API requests$",
@@ -131,27 +174,28 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "access_token": "access_abc",
-                    "refresh_token": "refresh_xyz",
-                    "expires_in": 3600,
-                }
-            ),
-            headers={"content-type": "application/json"},
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": "access_abc",
+                        "refresh_token": "refresh_xyz",
+                        "expires_in": 3600,
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
         )
-        auth.set_api_client(mock_client)
+        auth.set_api_client(api_client)
 
         auth.exchange_code("auth_code_123")
 
-        mock_client.send_request.assert_called_once()
-        call_args = mock_client.send_request.call_args
-        assert call_args[0][0] == "POST"
-        assert call_args[0][1] == "https://auth.example.com/token"
-        body = call_args[0][3]
+        assert len(api_client.requests) == 1
+        call_args = api_client.requests[-1]
+        assert call_args.method == "POST"
+        assert call_args.url == "https://auth.example.com/token"
+        body = call_args.body
         assert "grant_type=authorization_code" in body
         assert "code=auth_code_123" in body
         assert "client_id=my_client_id" in body
@@ -161,37 +205,41 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
+        api_client = _ScriptedApiClient()
         # First call: exchange_code returns a refresh token with immediate expiry
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "access_token": "access_1",
-                    "refresh_token": "refresh_token_value",
-                    "expires_in": 0,
-                }
-            ),
-            headers={"content-type": "application/json"},
-        )
-        auth.set_api_client(mock_client)
+        api_client.replies = [
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": "access_1",
+                        "refresh_token": "refresh_token_value",
+                        "expires_in": 0,
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
+        ]
+        auth.set_api_client(api_client)
         auth.exchange_code("code")
 
         # Second call: get_auth_headers triggers refresh
-        mock_client.send_request.return_value = ApiHttpResponse(
-            status_code=200,
-            body=json.dumps(
-                {
-                    "access_token": "access_2",
-                    "expires_in": 3600,
-                }
-            ),
-            headers={"content-type": "application/json"},
-        )
+        api_client.replies = [
+            ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": "access_2",
+                        "expires_in": 3600,
+                    }
+                ),
+                headers={"content-type": "application/json"},
+            )
+        ]
         headers = auth.get_auth_headers()
 
-        second_call = mock_client.send_request.call_args
-        body = second_call[0][3]
+        second_call = api_client.requests[-1]
+        body = second_call.body
         assert "refresh_token=refresh_token_value" in body
         assert "grant_type=refresh_token" in body
         assert headers["Authorization"] == "Bearer access_2"
@@ -370,15 +418,12 @@ class TestAuthorizationUrlEncoding:
             redirect_uri="https://app.example.com/callback",
             scopes=["read"],
         )
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = _code_reply(
-            access_token="at", expires_in=3600
-        )
-        auth.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(_code_reply(access_token="at", expires_in=3600))
+        auth.set_api_client(api_client)
 
         auth.exchange_code("C")
 
-        assert mock_client.send_request.call_args[0][3] == (
+        assert api_client.requests[-1].body == (
             "grant_type=authorization_code&code=C&client_id=id&client_secret=sec"
             "&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback"
         )
@@ -395,15 +440,12 @@ class TestAuthorizationUrlEncoding:
             redirect_uri="https://app.example.com/callback",
             scopes=["read"],
         )
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = _code_reply(
-            access_token="at", expires_in=3600
-        )
-        auth.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(_code_reply(access_token="at", expires_in=3600))
+        auth.set_api_client(api_client)
 
         auth.exchange_code("c~*(1)")
 
-        assert mock_client.send_request.call_args[0][3] == (
+        assert api_client.requests[-1].body == (
             "grant_type=authorization_code&code=c~%2A%281%29&client_id=id~%2A"
             "&client_secret=s%21%27%28%29"
             "&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback"
@@ -423,17 +465,16 @@ class TestAuthorizationCodeRefreshUrlRouting:
             scopes=["read"],
             refresh_url=refresh_url,
         )
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=0),
             _code_reply(access_token="t2", expires_in=3600),
-        ]
-        auth.set_api_client(mock_client)
+        )
+        auth.set_api_client(api_client)
 
         auth.exchange_code("code")
         auth.get_auth_headers()
 
-        return [call[0][1] for call in mock_client.send_request.call_args_list]
+        return [call.url for call in api_client.requests]
 
     def test_bhv_authoauthtwoauthcode_024_the_code_exchange_goes_to_token_url_and_the_refresh_grant_to_refresh_url(
         self,
@@ -462,8 +503,8 @@ def _code_error(error: str) -> ApiHttpResponse:
     )
 
 
-def _form_of(call: Any) -> dict[str, list[str]]:
-    return parse_qs(call[0][3], keep_blank_values=True)
+def _form_of(call: _SentRequest) -> dict[str, list[str]]:
+    return parse_qs(call.body, keep_blank_values=True)
 
 
 class TestAuthorizationCodeSession:
@@ -472,9 +513,8 @@ class TestAuthorizationCodeSession:
     ) -> None:
         cause = OSError("connection reset")
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = cause
-        auth.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(cause)
+        auth.set_api_client(api_client)
 
         with pytest.raises(OSError) as exc_info:
             auth.exchange_code("the-code")
@@ -485,17 +525,16 @@ class TestAuthorizationCodeSession:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=0),
             _code_reply(access_token="t2", expires_in=3600),
-        ]
-        auth.set_api_client(mock_client)
+        )
+        auth.set_api_client(api_client)
         auth.exchange_code("a")
 
         auth.get_auth_headers()
 
-        assert _form_of(mock_client.send_request.call_args_list[1]) == {
+        assert _form_of(api_client.requests[1]) == {
             "grant_type": ["refresh_token"],
             "refresh_token": ["r1"],
             "client_id": ["my_client_id"],
@@ -508,36 +547,34 @@ class TestAuthorizationCodeSession:
         from petstore_client.errors import OAuth2ServerException
 
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=0),
             _code_error("invalid_grant"),
             _code_reply(access_token="unexpected", expires_in=3600),
-        ]
-        auth.set_api_client(mock_client)
+        )
+        auth.set_api_client(api_client)
         auth.exchange_code("a")
 
         with pytest.raises(OAuth2ServerException) as excinfo:
             auth.get_auth_headers()
 
         assert excinfo.value.code == "invalid_grant"
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
     def test_bhv_authoauthtwoauthcode_021_second_exchange_code_sends_the_new_code(
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=3600),
             _code_reply(access_token="t2", refresh_token="r2", expires_in=3600),
-        ]
-        auth.set_api_client(mock_client)
+        )
+        auth.set_api_client(api_client)
         auth.exchange_code("a")
 
         auth.exchange_code("b")
 
-        second = _form_of(mock_client.send_request.call_args_list[1])
+        second = _form_of(api_client.requests[1])
         assert second["grant_type"] == ["authorization_code"]
         assert second["code"] == ["b"]
         assert auth.get_auth_headers() == {"Authorization": "Bearer t2"}
@@ -546,19 +583,18 @@ class TestAuthorizationCodeSession:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=3600),
             _code_reply(access_token="t2", expires_in=0),
             _code_reply(access_token="t3", expires_in=3600),
-        ]
-        auth.set_api_client(mock_client)
+        )
+        auth.set_api_client(api_client)
         auth.exchange_code("a")
         auth.exchange_code("b")
 
         auth.get_auth_headers()
 
-        third = _form_of(mock_client.send_request.call_args_list[2])
+        third = _form_of(api_client.requests[2])
         assert third["refresh_token"] == [""]
 
     def test_bhv_authoauthtwoauthcode_013_failed_exchange_keeps_the_previous_session(
@@ -567,19 +603,18 @@ class TestAuthorizationCodeSession:
         from petstore_client.errors import OAuth2ServerException
 
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=3600),
             _code_error("invalid_grant"),
-        ]
-        auth.set_api_client(mock_client)
+        )
+        auth.set_api_client(api_client)
         auth.exchange_code("a")
 
         with pytest.raises(OAuth2ServerException):
             auth.exchange_code("bad")
 
         assert auth.get_auth_headers() == {"Authorization": "Bearer t1"}
-        assert mock_client.send_request.call_count == 2
+        assert len(api_client.requests) == 2
 
 
 class TestUserAuthWrapper:
@@ -593,12 +628,11 @@ class TestUserAuthWrapper:
         auth = UserAuthAuthorizationCodeAuthenticator(
             "https://api.example.com", "cid", "sec", "https://app.example.com/cb"
         )
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=0),
             _code_reply(access_token="t2", expires_in=3600),
-        ]
-        auth.set_api_client(mock_client)
+        )
+        auth.set_api_client(api_client)
 
         assert _without_pkce(auth.build_authorization_url()) == (
             "https://auth.example.com/authorize?response_type=code&client_id=cid"
@@ -608,9 +642,9 @@ class TestUserAuthWrapper:
         auth.exchange_code("code")
         auth.get_auth_headers()
 
-        first, second = mock_client.send_request.call_args_list
-        assert first[0][1] == "https://auth.example.com/oauth/token"
-        assert second[0][1] == "https://auth.example.com/oauth/refresh"
+        first, second = api_client.requests
+        assert first.url == "https://auth.example.com/oauth/token"
+        assert second.url == "https://auth.example.com/oauth/refresh"
 
     def test_bhv_misc_062_the_authorization_url_from_a_per_scheme_wrapper_carries_that_schemes_declared_scopes(
         self,
@@ -663,16 +697,13 @@ class TestPkce:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = _code_reply(
-            access_token="at", expires_in=3600
-        )
-        auth.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(_code_reply(access_token="at", expires_in=3600))
+        auth.set_api_client(api_client)
         params = parse_qs(urlparse(auth.build_authorization_url()).query)
 
         auth.exchange_code("c")
 
-        verifier = _form_of(mock_client.send_request.call_args)["code_verifier"][0]
+        verifier = _form_of(api_client.requests[-1])["code_verifier"][0]
         assert len(verifier) == 43
         assert re.fullmatch(r"[A-Za-z0-9_-]+", verifier)
         assert self._challenge_of(verifier) == params["code_challenge"][0]
@@ -695,34 +726,26 @@ class TestPkce:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = _code_reply(
-            access_token="at", expires_in=3600
-        )
-        auth.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(_code_reply(access_token="at", expires_in=3600))
+        auth.set_api_client(api_client)
 
         auth.exchange_code("c")
 
-        assert "code_verifier" not in _form_of(mock_client.send_request.call_args)
+        assert "code_verifier" not in _form_of(api_client.requests[-1])
 
     def test_bhv_auth_020_a_pkce_code_verifier_is_sent_only_with_the_first_code_exchange_never_with_a_refresh(
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.return_value = _code_reply(
-            access_token="at", expires_in=3600
-        )
-        auth.set_api_client(mock_client)
+        api_client = _ScriptedApiClient(_code_reply(access_token="at", expires_in=3600))
+        auth.set_api_client(api_client)
         auth.build_authorization_url()
         auth.exchange_code("a")
 
         auth.exchange_code("b")
 
-        assert "code_verifier" in _form_of(mock_client.send_request.call_args_list[0])
-        assert "code_verifier" not in _form_of(
-            mock_client.send_request.call_args_list[1]
-        )
+        assert "code_verifier" in _form_of(api_client.requests[0])
+        assert "code_verifier" not in _form_of(api_client.requests[1])
 
 
 class TestInvalidateAccessToken:
@@ -730,19 +753,18 @@ class TestInvalidateAccessToken:
         self,
     ) -> None:
         auth = _create_authenticator()
-        mock_client = MagicMock()
-        mock_client.send_request.side_effect = [
+        api_client = _ScriptedApiClient(
             _code_reply(access_token="t1", refresh_token="r1", expires_in=3600),
             _code_reply(access_token="t2", expires_in=3600),
-        ]
-        auth.set_api_client(mock_client)
+        )
+        auth.set_api_client(api_client)
         auth.exchange_code("a")
         assert auth.get_auth_headers() == {"Authorization": "Bearer t1"}
 
         auth.invalidate_access_token()
 
         assert auth.get_auth_headers() == {"Authorization": "Bearer t2"}
-        refresh = _form_of(mock_client.send_request.call_args_list[1])
+        refresh = _form_of(api_client.requests[1])
         assert refresh["grant_type"] == ["refresh_token"]
         assert refresh["refresh_token"] == ["r1"]
 
@@ -751,12 +773,8 @@ class TestPkceAppendixB:
     def test_bhv_auth_008_the_pkce_s256_challenge_matches_the_rfc_7636_appendix_b_value(
         self,
     ) -> None:
-        authenticator = _create_authenticator()
+        challenge = OAuth2AuthorizationCodeAuthenticator._pkce_challenge(
+            "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+        )
 
-        with patch(
-            "secrets.token_urlsafe",
-            return_value="dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
-        ):
-            url = authenticator.build_authorization_url()
-
-        assert "code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM" in url
+        assert challenge == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
