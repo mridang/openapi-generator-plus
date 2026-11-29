@@ -2136,6 +2136,141 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Renders the schema default of an array or map ({@code type: object} with typed
+     * {@code additionalProperties}) property as a literal of the language, so an optional
+     * property that is absent from a payload decodes to its default like a scalar one (D225).
+     * Each element is rendered by the language's own {@link #toDefaultValue} on the item
+     * schema, so a leaf is written exactly as a scalar default of that type is; nested arrays
+     * and maps recurse. A default whose leaves are not plain strings, integers, numbers or
+     * booleans (an enum, a date, a model) yields {@code null}, and the property keeps no
+     * default.
+     *
+     * @param schema the property schema
+     * @return the literal, or {@code null} when the schema is no container with a default
+     */
+    @Nullable
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    protected final String toContainerDefaultValue(@Nullable final Schema schema) {
+        if (schema == null) {
+            return null;
+        }
+        final Schema resolved = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (resolved == null || resolved.getDefault() == null) {
+            return null;
+        }
+        return containerLiteral(resolved, plainDefault(resolved.getDefault()));
+    }
+
+    /** Converts a parsed JSON default (a Jackson node or plain Java value) to plain Java values. */
+    @Nullable
+    private static Object plainDefault(@Nullable final Object value) {
+        if (value instanceof com.fasterxml.jackson.databind.JsonNode) {
+            return new com.fasterxml.jackson.databind.ObjectMapper()
+                    .convertValue(value, Object.class);
+        }
+        return value;
+    }
+
+    /** Renders {@code value} as a literal of {@code schema}, or {@code null} if unsupported. */
+    @Nullable
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private String containerLiteral(final Schema schema, @Nullable final Object value) {
+        if (value == null) {
+            return null;
+        }
+        final Schema resolved = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (ModelUtils.isArraySchema(resolved)) {
+            if (!(value instanceof List)) {
+                return null;
+            }
+            final Schema items = ModelUtils.getSchemaItems(resolved);
+            final List<String> elements = new ArrayList<>();
+            for (final Object element : (List<Object>) value) {
+                final String literal = containerLiteral(items, element);
+                if (literal == null) {
+                    return null;
+                }
+                elements.add(literal);
+            }
+            return formatArrayDefault(resolved, getTypeDeclaration(items), elements);
+        }
+        if (ModelUtils.isMapSchema(resolved)) {
+            final Object additional = resolved.getAdditionalProperties();
+            if (!(value instanceof Map) || !(additional instanceof Schema)) {
+                return null;
+            }
+            final Schema values = (Schema) additional;
+            final List<Map.Entry<String, String>> entries = new ArrayList<>();
+            for (final Map.Entry<Object, Object> entry : ((Map<Object, Object>) value).entrySet()) {
+                final String key = toDefaultValue(
+                        new io.swagger.v3.oas.models.media.StringSchema()
+                                ._default(String.valueOf(entry.getKey())));
+                final String literal = containerLiteral(values, entry.getValue());
+                if (key == null || literal == null) {
+                    return null;
+                }
+                entries.add(Map.entry(key, literal));
+            }
+            return formatMapDefault(resolved, getTypeDeclaration(values), entries);
+        }
+        final boolean plainString = ModelUtils.isStringSchema(resolved)
+                && (resolved.getEnum() == null || resolved.getEnum().isEmpty())
+                && getTypeDeclaration(resolved).equals(
+                        getTypeDeclaration(new io.swagger.v3.oas.models.media.StringSchema()));
+        final boolean scalar = (ModelUtils.isIntegerSchema(resolved)
+                        || ModelUtils.isNumberSchema(resolved)
+                        || ModelUtils.isBooleanSchema(resolved))
+                && (resolved.getEnum() == null || resolved.getEnum().isEmpty())
+                && !"decimal".equals(resolved.getFormat());
+        if (!plainString && !scalar) {
+            return null;
+        }
+        if (plainString != (value instanceof String)) {
+            return null;
+        }
+        final Schema leaf = new Schema<>();
+        leaf.setType(ModelUtils.getType(resolved));
+        leaf.setFormat(resolved.getFormat());
+        leaf.setDefault(value);
+        return toDefaultValue(leaf);
+    }
+
+    /**
+     * Renders an array default from its rendered elements. The default writes nothing, so a
+     * language opts in to container defaults (D225) by overriding this and
+     * {@link #formatMapDefault}.
+     *
+     * @param schema   the array schema
+     * @param itemType the declared type of an element
+     * @param elements each element rendered as a literal
+     * @return the literal, or {@code null} when the language writes no container default
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        return null;
+    }
+
+    /**
+     * Renders a map default from its rendered entries, keys first, in the order the
+     * specification writes them.
+     *
+     * @param schema    the map schema
+     * @param valueType the declared type of a value
+     * @param entries   each key and value rendered as literals
+     * @return the literal, or {@code null} when the language writes no container default
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        return null;
+    }
+
+    /**
      * Produces the full type declaration for a schema,
      * including generic type parameters for arrays and maps.
      * Delegates to {@link #formatArrayType} and
@@ -6995,6 +7130,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         capturePropertyPluralExamples(property, p);
         applyConstAsSingleValueEnum(property, p);
         captureRefSiblingDefault(property, p);
+        if (property.isContainer && toContainerDefaultValue(p) != null) {
+            /* D225: an array or map default is a real default, unlike the empty collection
+             * some languages hand back for every container. */
+            property.vendorExtensions.put("containerDefault", true);
+        }
         return property;
     }
 

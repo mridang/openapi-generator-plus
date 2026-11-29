@@ -297,6 +297,46 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void anArrayDefaultIsATypedConstListOfItsLeaves() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(new OpenAPI());
+
+    assertThat(codegen.toDefaultValue(
+            new io.swagger.v3.oas.models.media.ArraySchema()
+                .items(new StringSchema())
+                ._default(List.of("alpha", "beta"))))
+        .isEqualTo("const <String>['alpha', 'beta']");
+  }
+
+  @Test
+  void aMapDefaultIsATypedConstMapInTheOrderOfTheSpecification() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(new OpenAPI());
+    final Map<String, Object> value = new LinkedHashMap<>();
+    value.put("low", 1);
+    value.put("high", 9);
+
+    final io.swagger.v3.oas.models.media.MapSchema map = new io.swagger.v3.oas.models.media.MapSchema();
+    map.setAdditionalProperties(new io.swagger.v3.oas.models.media.IntegerSchema());
+    map.setDefault(value);
+
+    assertThat(codegen.toDefaultValue(map))
+        .isEqualTo("const <String, int>{'low': 1, 'high': 9}");
+  }
+
+  @Test
+  void anArrayDefaultWithAnEnumLeafIsNotRendered() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(new OpenAPI());
+    final StringSchema leaf = new StringSchema();
+    leaf.setEnum(List.of("alpha", "beta"));
+
+    assertThat(codegen.toDefaultValue(
+            new io.swagger.v3.oas.models.media.ArraySchema().items(leaf)._default(List.of("alpha"))))
+        .isNull();
+  }
+
+  @Test
   void tagsTheShapeOfADecimalAndOfItsContainerLeaves() {
     final CodegenProperty number = new CodegenProperty();
     number.dataType = "Decimal";

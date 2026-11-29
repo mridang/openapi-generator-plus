@@ -230,13 +230,16 @@ field petstore/pkg/models.Circle.ShapeType string `json:"shapeType"`
 field petstore/pkg/models.Counters.AdditionalProperties map[string]int32 `json:"-"`
 field petstore/pkg/models.Counters.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.Defaults.Ceiling *int64 `json:"ceiling,omitempty"`
+field petstore/pkg/models.Defaults.Enabled *bool `json:"enabled,omitempty"`
 field petstore/pkg/models.Defaults.Greeting *string `json:"greeting,omitempty"`
 field petstore/pkg/models.Defaults.Label *string `json:"label"`
+field petstore/pkg/models.Defaults.Limits *map[string]int32 `json:"limits,omitempty"`
 field petstore/pkg/models.Defaults.Mode *petstore/pkg/models.DefaultsModeEnum `json:"mode,omitempty"`
 field petstore/pkg/models.Defaults.Ratio *float64 `json:"ratio,omitempty"`
 field petstore/pkg/models.Defaults.Retries *int32 `json:"retries,omitempty"`
 field petstore/pkg/models.Defaults.Scale *float32 `json:"scale,omitempty"`
 field petstore/pkg/models.Defaults.Swatch *petstore/pkg/models.Swatch `json:"swatch,omitempty"`
+field petstore/pkg/models.Defaults.Tags *[]string `json:"tags,omitempty"`
 field petstore/pkg/models.Defaults.Weight *float64 `json:"weight,omitempty"`
 field petstore/pkg/models.Department.Lead *petstore/pkg/models.Employee `json:"lead,omitempty"`
 field petstore/pkg/models.Department.Name string `json:"name"`
@@ -1434,22 +1437,28 @@ method (petstore/pkg/models.DateTime).Time() time.Time
 method (petstore/pkg/models.Defaults).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Defaults).String() string
 method (petstore/pkg/models.Defaults).WithCeiling(int64) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithEnabled(bool) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithGreeting(string) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithLabel(string) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithLimits(map[string]int32) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithMode(petstore/pkg/models.DefaultsModeEnum) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithRatio(float64) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithRetries(int32) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithScale(float32) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithSwatch(petstore/pkg/models.Swatch) petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithTags([]string) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithWeight(float64) petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutCeiling() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutEnabled() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutGreeting() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutLabel() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutLimits() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutMode() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutRatio() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutRetries() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutScale() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutSwatch() petstore/pkg/models.Defaults
+method (petstore/pkg/models.Defaults).WithoutTags() petstore/pkg/models.Defaults
 method (petstore/pkg/models.Defaults).WithoutWeight() petstore/pkg/models.Defaults
 method (petstore/pkg/models.DefaultsModeEnum).IsValid() bool
 method (petstore/pkg/models.DefaultsModeEnum).MarshalJSON() ([]byte, error)

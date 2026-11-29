@@ -322,13 +322,16 @@ Defaults.constructor(data?: Partial<Defaults>)
 Defaults.equals(other: unknown): boolean
 Defaults.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 Defaults.readonly ceiling?: number | undefined
+Defaults.readonly enabled?: boolean | undefined
 Defaults.readonly greeting?: string | undefined
 Defaults.readonly label?: string | null | undefined
+Defaults.readonly limits?: { [key: string]: number; } | undefined
 Defaults.readonly mode?: DefaultsModeEnum | undefined
 Defaults.readonly ratio?: Decimal | undefined [uses decimal.js:Decimal]
 Defaults.readonly retries?: number | undefined
 Defaults.readonly scale?: number | undefined
 Defaults.readonly swatch?: Swatch | undefined
+Defaults.readonly tags?: string[] | undefined
 Defaults.readonly weight?: number | undefined
 Defaults.static readonly __decimalFields: ReadonlySet<string>
 Defaults.static readonly __propertyNames: ReadonlySet<string>

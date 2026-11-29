@@ -848,6 +848,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
+            final String containerDefault = toContainerDefaultValue(unaliased);
+            if (containerDefault != null) {
+                return containerDefault;
+            }
+        }
         if (ModelUtils.isArraySchema(unaliased)) {
             if (Boolean.TRUE.equals(unaliased.getUniqueItems())) {
                 return "mutableSetOf()";
@@ -892,6 +898,29 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        final String factory = Boolean.TRUE.equals(schema.getUniqueItems()) ? "setOf(" : "listOf(";
+        return factory + String.join(", ", elements) + ")";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(entry.getKey() + " to " + entry.getValue());
+        }
+        return "mapOf(" + String.join(", ", pairs) + ")";
     }
 
     /** Appends {@code .0} to an integral numeric literal. */

@@ -781,6 +781,9 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
+            return toContainerDefaultValue(resolved);
+        }
         final Object effectiveDefault = resolved.getDefault();
         if (effectiveDefault != null) {
             if (schema.get$ref() != null
@@ -924,6 +927,31 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             seedSiblingDefault(property);
         }
         return property;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        if (Boolean.TRUE.equals(schema.getUniqueItems())) {
+            return "std::collections::HashSet::from([" + String.join(", ", elements) + "])";
+        }
+        return "vec![" + String.join(", ", elements) + "]";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add("(" + entry.getKey() + ", " + entry.getValue() + ")");
+        }
+        return "std::collections::HashMap::from([" + String.join(", ", pairs) + "])";
     }
 
     /**

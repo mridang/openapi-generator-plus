@@ -629,13 +629,16 @@ field petstore::models::Circle::shape_type: String
 field petstore::models::Counters::additional_properties: HashMap<String, i32>
 field petstore::models::Counters::label: Option<String>
 field petstore::models::Defaults::ceiling: Option<i64>
+field petstore::models::Defaults::enabled: Option<bool>
 field petstore::models::Defaults::greeting: Option<String>
 field petstore::models::Defaults::label: Option<String>
+field petstore::models::Defaults::limits: Option<HashMap<String, i32>>
 field petstore::models::Defaults::mode: Option<petstore::models::DefaultsModeEnum>
 field petstore::models::Defaults::ratio: Option<f64>
 field petstore::models::Defaults::retries: Option<i32>
 field petstore::models::Defaults::scale: Option<f32>
 field petstore::models::Defaults::swatch: Option<petstore::models::Swatch>
+field petstore::models::Defaults::tags: Option<Vec<String>>
 field petstore::models::Defaults::weight: Option<f64>
 field petstore::models::Department::lead: Option<Box<petstore::models::Employee>>
 field petstore::models::Department::name: String
@@ -1834,13 +1837,16 @@ fn petstore::models::Counters::with_additional_properties(self, HashMap<String, 
 fn petstore::models::Counters::with_label(self, String) -> Self
 fn petstore::models::Defaults::new() -> Self
 fn petstore::models::Defaults::with_ceiling(self, i64) -> Self
+fn petstore::models::Defaults::with_enabled(self, bool) -> Self
 fn petstore::models::Defaults::with_greeting(self, String) -> Self
 fn petstore::models::Defaults::with_label(self, String) -> Self
+fn petstore::models::Defaults::with_limits(self, HashMap<String, i32>) -> Self
 fn petstore::models::Defaults::with_mode(self, petstore::models::DefaultsModeEnum) -> Self
 fn petstore::models::Defaults::with_ratio(self, f64) -> Self
 fn petstore::models::Defaults::with_retries(self, i32) -> Self
 fn petstore::models::Defaults::with_scale(self, f32) -> Self
 fn petstore::models::Defaults::with_swatch(self, petstore::models::Swatch) -> Self
+fn petstore::models::Defaults::with_tags(self, Vec<String>) -> Self
 fn petstore::models::Defaults::with_weight(self, f64) -> Self
 fn petstore::models::Department::new(String) -> Self
 fn petstore::models::Department::with_lead(self, Box<petstore::models::Employee>) -> Self

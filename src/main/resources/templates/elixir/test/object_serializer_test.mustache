@@ -1071,6 +1071,25 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       assert defaults.greeting == "it's \"quoted\" \\ back\tslash\nnext $USD \#{x} a*/b"
     end
 
+    test "bhv serializationobject 850 a boolean array or object default applies to an absent property" do
+      filled = {{moduleName}}.ObjectSerializer.deserialize(~s({}), "Defaults")
+      assert %{{moduleName}}.Models.Defaults{} = filled
+      assert filled.enabled === true
+      assert filled.tags == ["alpha", "beta"]
+      assert filled.limits == %{"low" => 1, "high" => 9}
+
+      given =
+        {{moduleName}}.ObjectSerializer.deserialize(
+          ~s({"enabled":false,"tags":["x"],"limits":{"mid":5}}),
+          "Defaults"
+        )
+
+      assert %{{moduleName}}.Models.Defaults{} = given
+      assert given.enabled === false
+      assert given.tags == ["x"]
+      assert given.limits == %{"mid" => 5}
+    end
+
     test "bhv serializationobject 111 numeric schema defaults are exact typed values" do
       defaults = {{moduleName}}.ObjectSerializer.deserialize(~s({}), "Defaults")
       assert defaults.ratio === 1.5

@@ -1404,6 +1404,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (unaliased.getDefault() != null
+                && (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased))) {
+            return toContainerDefaultValue(unaliased);
+        }
         if (unaliased.getDefault() != null) {
             /* A default written next to a $ref to an enum component (OAS 3.1
              * sibling keywords): construct the enum member from its wire
@@ -1435,6 +1439,31 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return unaliased.getDefault().toString();
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        if (Boolean.TRUE.equals(schema.getUniqueItems())) {
+            return elements.isEmpty() ? "set()" : "{" + String.join(", ", elements) + "}";
+        }
+        return "[" + String.join(", ", elements) + "]";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(entry.getKey() + ": " + entry.getValue());
+        }
+        return "{" + String.join(", ", pairs) + "}";
     }
 
     /** {@inheritDoc} */

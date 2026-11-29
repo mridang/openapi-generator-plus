@@ -1125,6 +1125,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
+            return toContainerDefaultValue(resolved);
+        }
         if (ModelUtils.isIntegerSchema(resolved)
                 || ModelUtils.isNumberSchema(resolved)
                 || ModelUtils.isBooleanSchema(resolved)) {
@@ -1147,6 +1150,31 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             }
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        return "[" + String.join(", ", elements) + "]";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        if (entries.isEmpty()) {
+            return "[:]";
+        }
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(entry.getKey() + ": " + entry.getValue());
+        }
+        return "[" + String.join(", ", pairs) + "]";
     }
 
     /** {@inheritDoc} */

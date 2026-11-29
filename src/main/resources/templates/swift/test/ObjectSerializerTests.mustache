@@ -335,6 +335,20 @@ import Testing
             "absent greeting must default to the exact spec string")
     }
 
+    /* A boolean, array or object property with a schema default that is absent from the payload decodes to that
+       default, as a scalar one does. */
+    @Test func testBhvSerializationobject850ABooleanArrayOrObjectDefaultAppliesToAnAbsentProperty() throws {
+        let filled = try ObjectSerializer.deserialize("{}", as: Defaults.self)
+        #expect(filled?.enabled == true)
+        #expect(filled?.tags == ["alpha", "beta"])
+        #expect(filled?.limits == ["low": 1, "high": 9])
+        let given = try ObjectSerializer.deserialize(
+            "{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5}}", as: Defaults.self)
+        #expect(given?.enabled == false)
+        #expect(given?.tags == ["x"])
+        #expect(given?.limits == ["mid": 5])
+    }
+
     /* A string default from the schema is applied as the exact literal, quotes, backslashes, control characters
        and template-like text included, both when a model is built and when an absent field is decoded. */
     @Test func testBhvMisc122ASchemaStringDefaultIsAppliedAsTheExactLiteralQuotesAndTemplateTextIncluded() throws {

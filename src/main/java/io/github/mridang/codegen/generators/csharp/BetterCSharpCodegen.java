@@ -784,6 +784,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (resolved.getDefault() == null) {
             return null;
         }
+        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
+            return toContainerDefaultValue(resolved);
+        }
         final boolean isEnum = resolved.getEnum() != null && !resolved.getEnum().isEmpty();
         if (ModelUtils.isStringSchema(resolved)) {
             if (isEnum) {
@@ -817,6 +820,28 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return resolved.getDefault().toString();
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        return "[" + String.join(", ", elements) + "]";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add("[" + entry.getKey() + "] = " + entry.getValue());
+        }
+        return "new() { " + String.join(", ", pairs) + " }";
     }
 
     /**

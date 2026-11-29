@@ -2375,13 +2375,16 @@ com.example.petstore.models.Counters: public java.util.Map<java.lang.String, jav
 com.example.petstore.models.Counters: public static com.example.petstore.models.Counters$Builder builder()
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults build()
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder ceiling(java.lang.Long)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder enabled(java.lang.Boolean)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder greeting(java.lang.String)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder label(java.lang.String)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder limits(java.util.Map<java.lang.String, java.lang.Integer>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder mode(com.example.petstore.models.Defaults$ModeEnum)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder ratio(java.math.BigDecimal)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder retries(java.lang.Integer)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder scale(java.lang.Float)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder swatch(com.example.petstore.models.Swatch)
+com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder tags(java.util.List<java.lang.String>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder weight(java.lang.Double)
 com.example.petstore.models.Defaults$ModeEnum: public java.lang.String getValue()
 com.example.petstore.models.Defaults$ModeEnum: public java.lang.String toString()
@@ -2396,6 +2399,7 @@ com.example.petstore.models.Defaults: public com.example.petstore.models.Default
 com.example.petstore.models.Defaults: public com.example.petstore.models.Defaults()
 com.example.petstore.models.Defaults: public final com.example.petstore.models.Defaults$ModeEnum mode
 com.example.petstore.models.Defaults: public final com.example.petstore.models.Swatch swatch
+com.example.petstore.models.Defaults: public final java.lang.Boolean enabled
 com.example.petstore.models.Defaults: public final java.lang.Double weight
 com.example.petstore.models.Defaults: public final java.lang.Float scale
 com.example.petstore.models.Defaults: public final java.lang.Integer retries
@@ -2403,6 +2407,8 @@ com.example.petstore.models.Defaults: public final java.lang.Long ceiling
 com.example.petstore.models.Defaults: public final java.lang.String greeting
 com.example.petstore.models.Defaults: public final java.lang.String label
 com.example.petstore.models.Defaults: public final java.math.BigDecimal ratio
+com.example.petstore.models.Defaults: public final java.util.List<java.lang.String> tags
+com.example.petstore.models.Defaults: public final java.util.Map<java.lang.String, java.lang.Integer> limits
 com.example.petstore.models.Defaults: public int hashCode()
 com.example.petstore.models.Defaults: public java.lang.String toString()
 com.example.petstore.models.Defaults: public static com.example.petstore.models.Defaults$Builder builder()

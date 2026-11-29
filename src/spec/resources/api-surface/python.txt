@@ -2163,14 +2163,17 @@ petstore_client.models.counters.Counters.model_config: dict
 petstore_client.models.defaults.Defaults.__init__(self, /, **data: Any) -> None
 petstore_client.models.defaults.Defaults.ceiling: int | None
 petstore_client.models.defaults.Defaults.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.defaults.Defaults.enabled: bool | None
 petstore_client.models.defaults.Defaults.greeting: str | None
 petstore_client.models.defaults.Defaults.label: str | None
+petstore_client.models.defaults.Defaults.limits: dict[str, int] | None
 petstore_client.models.defaults.Defaults.mode: petstore_client.models.defaults.DefaultsModeEnum | None
 petstore_client.models.defaults.Defaults.model_config: dict
 petstore_client.models.defaults.Defaults.ratio: decimal.Decimal | None
 petstore_client.models.defaults.Defaults.retries: int | None
 petstore_client.models.defaults.Defaults.scale: float | None
 petstore_client.models.defaults.Defaults.swatch: petstore_client.models.swatch.Swatch | None
+petstore_client.models.defaults.Defaults.tags: list[str] | None
 petstore_client.models.defaults.Defaults.weight: float | None
 petstore_client.models.department.Department.__init__(self, /, **data: Any) -> None
 petstore_client.models.department.Department.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT

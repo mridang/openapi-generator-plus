@@ -1720,6 +1720,9 @@ com/example/petstore/models/Defaults$ModeEnum: public static fun getEntries ()Lk
 com/example/petstore/models/Defaults$ModeEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Defaults$ModeEnum;
 com/example/petstore/models/Defaults$ModeEnum: public static fun values ()[Lcom/example/petstore/models/Defaults$ModeEnum;
 com/example/petstore/models/Defaults: public final fun component1 ()Ljava/lang/Integer;
+com/example/petstore/models/Defaults: public final fun component10 ()Ljava/lang/Boolean;
+com/example/petstore/models/Defaults: public final fun component11 ()Ljava/util/List;
+com/example/petstore/models/Defaults: public final fun component12 ()Ljava/util/Map;
 com/example/petstore/models/Defaults: public final fun component2 ()Lcom/example/petstore/models/Defaults$ModeEnum;
 com/example/petstore/models/Defaults: public final fun component3 ()Ljava/lang/String;
 com/example/petstore/models/Defaults: public final fun component4 ()Ljava/lang/String;
@@ -1728,18 +1731,21 @@ com/example/petstore/models/Defaults: public final fun component6 ()Ljava/math/B
 com/example/petstore/models/Defaults: public final fun component7 ()Ljava/lang/Float;
 com/example/petstore/models/Defaults: public final fun component8 ()Ljava/lang/Double;
 com/example/petstore/models/Defaults: public final fun component9 ()Ljava/lang/Long;
-com/example/petstore/models/Defaults: public final fun copy (Ljava/lang/Integer;Lcom/example/petstore/models/Defaults$ModeEnum;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/Swatch;Ljava/math/BigDecimal;Ljava/lang/Float;Ljava/lang/Double;Ljava/lang/Long;)Lcom/example/petstore/models/Defaults;
+com/example/petstore/models/Defaults: public final fun copy (Ljava/lang/Integer;Lcom/example/petstore/models/Defaults$ModeEnum;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/Swatch;Ljava/math/BigDecimal;Ljava/lang/Float;Ljava/lang/Double;Ljava/lang/Long;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/Map;)Lcom/example/petstore/models/Defaults;
 com/example/petstore/models/Defaults: public final fun getCeiling ()Ljava/lang/Long;
+com/example/petstore/models/Defaults: public final fun getEnabled ()Ljava/lang/Boolean;
 com/example/petstore/models/Defaults: public final fun getGreeting ()Ljava/lang/String;
 com/example/petstore/models/Defaults: public final fun getLabel ()Ljava/lang/String;
+com/example/petstore/models/Defaults: public final fun getLimits ()Ljava/util/Map;
 com/example/petstore/models/Defaults: public final fun getMode ()Lcom/example/petstore/models/Defaults$ModeEnum;
 com/example/petstore/models/Defaults: public final fun getRatio ()Ljava/math/BigDecimal;
 com/example/petstore/models/Defaults: public final fun getRetries ()Ljava/lang/Integer;
 com/example/petstore/models/Defaults: public final fun getScale ()Ljava/lang/Float;
 com/example/petstore/models/Defaults: public final fun getSwatch ()Lcom/example/petstore/models/Swatch;
+com/example/petstore/models/Defaults: public final fun getTags ()Ljava/util/List;
 com/example/petstore/models/Defaults: public final fun getWeight ()Ljava/lang/Double;
 com/example/petstore/models/Defaults: public fun <init> ()V
-com/example/petstore/models/Defaults: public fun <init> (Ljava/lang/Integer;Lcom/example/petstore/models/Defaults$ModeEnum;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/Swatch;Ljava/math/BigDecimal;Ljava/lang/Float;Ljava/lang/Double;Ljava/lang/Long;)V
+com/example/petstore/models/Defaults: public fun <init> (Ljava/lang/Integer;Lcom/example/petstore/models/Defaults$ModeEnum;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/models/Swatch;Ljava/math/BigDecimal;Ljava/lang/Float;Ljava/lang/Double;Ljava/lang/Long;Ljava/lang/Boolean;Ljava/util/List;Ljava/util/Map;)V
 com/example/petstore/models/Defaults: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Defaults: public fun hashCode ()I
 com/example/petstore/models/Defaults: public fun toString ()Ljava/lang/String;

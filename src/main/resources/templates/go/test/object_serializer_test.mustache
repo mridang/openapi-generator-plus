@@ -549,6 +549,39 @@ func TestBhvSerializationobject025_ObjectSerializer_AppliesDefaultsOnlyForAbsent
 	}
 }
 
+// A boolean, array or object property with a schema default that is absent
+// from the payload decodes to that default, as a scalar one does (D225).
+func TestBhvSerializationobject850_ObjectSerializer_ABooleanArrayOrObjectDefaultAppliesToAnAbsentProperty(t *testing.T) {
+	t.Parallel()
+	var filled models.Defaults
+	if err := deserialize([]byte("{}"), &filled); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if filled.Enabled == nil || !*filled.Enabled {
+		t.Errorf("expected enabled default true, got %v", filled.Enabled)
+	}
+	if filled.Tags == nil || !reflect.DeepEqual(*filled.Tags, []string{"alpha", "beta"}) {
+		t.Errorf("expected tags default [alpha beta], got %v", filled.Tags)
+	}
+	if filled.Limits == nil || !reflect.DeepEqual(*filled.Limits, map[string]int32{"low": 1, "high": 9}) {
+		t.Errorf("expected limits default {low: 1, high: 9}, got %v", filled.Limits)
+	}
+
+	var given models.Defaults
+	if err := deserialize([]byte(`{"enabled":false,"tags":["x"],"limits":{"mid":5}}`), &given); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if given.Enabled == nil || *given.Enabled {
+		t.Errorf("expected enabled false, got %v", given.Enabled)
+	}
+	if given.Tags == nil || !reflect.DeepEqual(*given.Tags, []string{"x"}) {
+		t.Errorf("expected tags [x], got %v", given.Tags)
+	}
+	if given.Limits == nil || !reflect.DeepEqual(*given.Limits, map[string]int32{"mid": 5}) {
+		t.Errorf("expected limits {mid: 5}, got %v", given.Limits)
+	}
+}
+
 // F1115: the numeric schema defaults keep their exact typed values: a float32
 // that is exactly 0.25, an integral float64 and an int64 beyond int32.
 func TestBhvSerializationobject111_ObjectSerializer_NumericSchemaDefaultsAreExactTypedValues(t *testing.T) {

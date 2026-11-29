@@ -658,7 +658,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#isArray}}
       {{! recursive-container-deserialize (optional): same recursive descent as }}
       {{! the required branch, guarded for an absent/null key. }}
-      {{name}}: json['{{baseName}}'] != null ? deserializeArray(json['{{baseName}}'] as List, {{#vendorExtensions.isIpv4Items}}(e) => parseIpv4Address(e as String){{/vendorExtensions.isIpv4Items}}{{#vendorExtensions.isIpv6Items}}(e) => parseIpv6Address(e as String){{/vendorExtensions.isIpv6Items}}{{^vendorExtensions.isIpv4Items}}{{^vendorExtensions.isIpv6Items}}{{#items}}{{>deserialize_arg}}{{/items}}{{/vendorExtensions.isIpv6Items}}{{/vendorExtensions.isIpv4Items}}){{#uniqueItems}}.toSet(){{/uniqueItems}} : null,
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}json['{{baseName}}'] != null ? deserializeArray(json['{{baseName}}'] as List, {{#vendorExtensions.isIpv4Items}}(e) => parseIpv4Address(e as String){{/vendorExtensions.isIpv4Items}}{{#vendorExtensions.isIpv6Items}}(e) => parseIpv6Address(e as String){{/vendorExtensions.isIpv6Items}}{{^vendorExtensions.isIpv4Items}}{{^vendorExtensions.isIpv6Items}}{{#items}}{{>deserialize_arg}}{{/items}}{{/vendorExtensions.isIpv6Items}}{{/vendorExtensions.isIpv4Items}}){{#uniqueItems}}.toSet(){{/uniqueItems}} : null{{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
 {{/isArray}}
 {{^isArray}}
 {{#isMap}}
@@ -669,18 +669,18 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#items.isByteArray}}
       {{! Optional map-of-byte: each value is a base64 STRING on the wire, decoded
           to native bytes, mirroring the array-of-byte branch above. }}
-      {{name}}: (json['{{baseName}}'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, decodeBase64(v as String))),
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}(json['{{baseName}}'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, decodeBase64(v as String))){{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
 {{/items.isByteArray}}
 {{^items.isByteArray}}
 {{#items.vendorExtensions.isDecimal}}
-      {{name}}: json['{{baseName}}'] != null ? deserializeMap(json['{{baseName}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null,
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}json['{{baseName}}'] != null ? deserializeMap(json['{{baseName}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null{{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
 {{/items.vendorExtensions.isDecimal}}
 {{^items.vendorExtensions.isDecimal}}
 {{#items.isPrimitiveType}}
-      {{name}}: (json['{{baseName}}'] as Map<String, dynamic>?)?.cast<String, {{#items}}{{{dataType}}}{{/items}}>(),
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}(json['{{baseName}}'] as Map<String, dynamic>?)?.cast<String, {{#items}}{{{dataType}}}{{/items}}>(){{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
 {{/items.isPrimitiveType}}
 {{^items.isPrimitiveType}}
-      {{name}}: json['{{baseName}}'] != null ? deserializeMap(json['{{baseName}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null,
+      {{name}}: {{#vendorExtensions.containerDefault}}json.containsKey('{{baseName}}') ? ({{/vendorExtensions.containerDefault}}json['{{baseName}}'] != null ? deserializeMap(json['{{baseName}}'] as Map<String, dynamic>, {{#items}}{{>deserialize_arg}}{{/items}}) : null{{#vendorExtensions.containerDefault}}) : {{{defaultValue}}}{{/vendorExtensions.containerDefault}},
 {{/items.isPrimitiveType}}
 {{/items.vendorExtensions.isDecimal}}
 {{/items.isByteArray}}

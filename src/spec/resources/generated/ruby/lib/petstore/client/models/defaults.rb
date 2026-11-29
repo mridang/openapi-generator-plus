@@ -55,7 +55,10 @@ module Petstore::Client
         ratio: 'ratio',
         scale: 'scale',
         weight: 'weight',
-        ceiling: 'ceiling'
+        ceiling: 'ceiling',
+        enabled: 'enabled',
+        tags: 'tags',
+        limits: 'limits'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -73,7 +76,10 @@ module Petstore::Client
         ratio: 'BigDecimal',
         scale: 'Float',
         weight: 'Float',
-        ceiling: 'Integer'
+        ceiling: 'Integer',
+        enabled: 'Boolean',
+        tags: 'Array<String>',
+        limits: 'Hash<String, Integer>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -159,6 +165,9 @@ module Petstore::Client
       attribute :scale, Types::Any.optional.meta(omittable: true).default(0.25)
       attribute :weight, Types::Any.optional.meta(omittable: true).default(2)
       attribute :ceiling, Types::Any.optional.meta(omittable: true).default(9_000_000_000)
+      attribute :enabled, Types::Any.optional.meta(omittable: true).default(true)
+      attribute :tags, Types::Any.optional.meta(omittable: true).default(['alpha', 'beta'].freeze)
+      attribute :limits, Types::Any.optional.meta(omittable: true).default({ 'low' => 1, 'high' => 9 }.freeze)
     end
   end
 end

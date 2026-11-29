@@ -832,6 +832,20 @@ describe {{moduleName}}::ObjectSerializer do
       _(from_null.retries).must_equal(7)
     end
 
+    it 'bhv_serializationobject_850 a boolean array or object default applies to an absent property' do
+      filled = {{moduleName}}::ObjectSerializer.deserialize('{}', 'Defaults')
+      _(filled).must_be_kind_of({{moduleName}}::Models::Defaults)
+      _(filled.enabled).must_equal(true)
+      _(filled.tags).must_equal(%w[alpha beta])
+      _(filled.limits).must_equal({ 'low' => 1, 'high' => 9 })
+
+      given = {{moduleName}}::ObjectSerializer.deserialize('{"enabled":false,"tags":["x"],"limits":{"mid":5}}', 'Defaults')
+      _(given).must_be_kind_of({{moduleName}}::Models::Defaults)
+      _(given.enabled).must_equal(false)
+      _(given.tags).must_equal(['x'])
+      _(given.limits).must_equal({ 'mid' => 5 })
+    end
+
     it 'bhv_serialization_095 a value present on the wire even an explicit null replaces the schema default' do
       defaults = {{moduleName}}::ObjectSerializer.deserialize('{"label":null}', 'Defaults')
       _(defaults.label).must_be_nil

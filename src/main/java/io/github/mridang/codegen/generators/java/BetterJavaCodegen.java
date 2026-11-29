@@ -1237,6 +1237,12 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
+            final String containerDefault = toContainerDefaultValue(unaliased);
+            if (containerDefault != null) {
+                return containerDefault;
+            }
+        }
         if (ModelUtils.isArraySchema(unaliased)) {
             if (Boolean.TRUE.equals(unaliased.getUniqueItems())) {
                 return "new LinkedHashSet<>()";
@@ -1285,6 +1291,30 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             }
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        final String container = Boolean.TRUE.equals(schema.getUniqueItems())
+                ? "new java.util.LinkedHashSet<>(" : "new java.util.ArrayList<>(";
+        return container + "java.util.List.of(" + String.join(", ", elements) + "))";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add("java.util.Map.entry(" + entry.getKey() + ", " + entry.getValue() + ")");
+        }
+        return "new java.util.HashMap<>(java.util.Map.ofEntries(" + String.join(", ", pairs) + "))";
     }
 
     /**

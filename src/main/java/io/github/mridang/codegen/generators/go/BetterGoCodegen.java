@@ -843,6 +843,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
+            return toContainerDefaultValue(resolved);
+        }
         if (resolved != null && isDecimalFormat(resolved)) {
             if (resolved.getDefault() == null) {
                 return null;
@@ -866,6 +869,28 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatArrayDefault(
+            final Schema schema, final String itemType, final List<String> elements) {
+        return "[]" + itemType + "{" + String.join(", ", elements) + "}";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected String formatMapDefault(
+            final Schema schema,
+            final String valueType,
+            final List<Map.Entry<String, String>> entries) {
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(entry.getKey() + ": " + entry.getValue());
+        }
+        return "map[string]" + valueType + "{" + String.join(", ", pairs) + "}";
     }
 
     /**

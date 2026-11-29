@@ -135,6 +135,36 @@ fn default_ceiling() -> Option<i64> {
     Some(9000000000)
 }
 
+/// Serde default for the optional `enabled` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `enabled` deserializes to `Some(true)` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_enabled() -> Option<bool> {
+    Some(true)
+}
+
+/// Serde default for the optional `tags` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `tags` deserializes to `Some(vec![String::from("alpha"), String::from("beta")])` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_tags() -> Option<Vec<String>> {
+    Some(vec![String::from("alpha"), String::from("beta")])
+}
+
+/// Serde default for the optional `limits` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `limits` deserializes to `Some(std::collections::HashMap::from([(String::from("low"), 1), (String::from("high"), 9)]))` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_limits() -> Option<std::collections::HashMap<String, i32>> {
+    Some(std::collections::HashMap::from([
+        (String::from("low"), 1),
+        (String::from("high"), 9),
+    ]))
+}
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Defaults {
     #[serde(
@@ -187,6 +217,25 @@ pub struct Defaults {
         skip_serializing_if = "Option::is_none"
     )]
     pub ceiling: Option<i64>,
+    #[serde(
+        rename = "enabled",
+        default = "default_enabled",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub enabled: Option<bool>,
+    #[serde(
+        rename = "tags",
+        default = "default_tags",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub tags: Option<Vec<String>>,
+    #[serde(
+        rename = "limits",
+        default = "default_limits",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_map::option"
+    )]
+    pub limits: Option<std::collections::HashMap<String, i32>>,
 }
 
 impl Defaults {
@@ -209,6 +258,12 @@ impl Defaults {
             scale: Some(0.25),
             weight: Some(2.0),
             ceiling: Some(9000000000),
+            enabled: Some(true),
+            tags: Some(vec![String::from("alpha"), String::from("beta")]),
+            limits: Some(std::collections::HashMap::from([
+                (String::from("low"), 1),
+                (String::from("high"), 9),
+            ])),
         }
     }
 
@@ -283,6 +338,30 @@ impl Defaults {
         self.ceiling = Some(ceiling);
         self
     }
+
+    /// Returns this value with `enabled` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_enabled(mut self, enabled: bool) -> Self {
+        self.enabled = Some(enabled);
+        self
+    }
+
+    /// Returns this value with `tags` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_tags(mut self, tags: Vec<String>) -> Self {
+        self.tags = Some(tags);
+        self
+    }
+
+    /// Returns this value with `limits` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_limits(mut self, limits: std::collections::HashMap<String, i32>) -> Self {
+        self.limits = Some(limits);
+        self
+    }
 }
 
 /* Hand-written `Default` impl (the derive is suppressed above) so that
@@ -333,6 +412,21 @@ impl Default for Defaults {
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
             ceiling: Some(9000000000),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            enabled: Some(true),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            tags: Some(vec![String::from("alpha"), String::from("beta")]),
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            limits: Some(std::collections::HashMap::from([
+                (String::from("low"), 1),
+                (String::from("high"), 9),
+            ])),
         }
     }
 }

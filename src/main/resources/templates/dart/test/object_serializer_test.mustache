@@ -410,6 +410,23 @@ void main() {
       expect(withNull.retries, equals(7));
     });
 
+    test('bhv serializationobject 850 a boolean array or object default applies to an absent property', () {
+      final filled = deserialize<Defaults>('{}', Defaults.fromJson);
+      expect(filled, isNotNull);
+      expect(filled!.enabled, isTrue);
+      expect(filled.tags, equals(<String>['alpha', 'beta']));
+      expect(filled.limits, equals(<String, int>{'low': 1, 'high': 9}));
+
+      final given = deserialize<Defaults>(
+        '{"enabled":false,"tags":["x"],"limits":{"mid":5}}',
+        Defaults.fromJson,
+      );
+      expect(given, isNotNull);
+      expect(given!.enabled, isFalse);
+      expect(given.tags, equals(<String>['x']));
+      expect(given.limits, equals(<String, int>{'mid': 5}));
+    });
+
     // A `default` written next to a `$ref` (an OAS 3.1 sibling keyword, D60,
     // F866): StockItem.availability references the Availability enum with the
     // sibling default `on-hold`. Construction, decode of an absent key and

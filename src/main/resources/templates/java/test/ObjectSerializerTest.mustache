@@ -1375,6 +1375,30 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @DisplayName("bhvSerializationObject850 a boolean array or object default applies to an absent property")
+        void bhvSerializationObject850ABooleanArrayOrObjectDefaultAppliesToAnAbsentProperty() {
+            {{modelPackage}}.Defaults filled =
+                    serializer.deserialize(
+                            "{}",
+                            new com.fasterxml.jackson.core.type.TypeReference<
+                                    {{modelPackage}}.Defaults>() {}.getType());
+            assertNotNull(filled);
+            assertEquals(Boolean.TRUE, filled.enabled);
+            assertEquals(java.util.List.of("alpha", "beta"), filled.tags);
+            assertEquals(java.util.Map.of("low", 1, "high", 9), filled.limits);
+
+            {{modelPackage}}.Defaults given =
+                    serializer.deserialize(
+                            "{\"enabled\":false,\"tags\":[\"x\"],\"limits\":{\"mid\":5}}",
+                            new com.fasterxml.jackson.core.type.TypeReference<
+                                    {{modelPackage}}.Defaults>() {}.getType());
+            assertNotNull(given);
+            assertEquals(Boolean.FALSE, given.enabled);
+            assertEquals(java.util.List.of("x"), given.tags);
+            assertEquals(java.util.Map.of("mid", 5), given.limits);
+        }
+
+        @Test
         @DisplayName("bhvSerializationObject082 from Json silently ignores unknown extra fields")
         void bhvSerializationObject082FromJsonSilentlyIgnoresUnknownExtraFields() {
             // Gap #14: extras must be discarded on deserialize (FAIL_ON_UNKNOWN_PROPERTIES=false).

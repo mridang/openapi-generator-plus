@@ -3688,6 +3688,25 @@ components:
           type: integer
           format: int64
           default: 9000000000
+        # Boolean, array and object defaults apply on decode like the scalars above.
+        enabled:
+          type: boolean
+          default: true
+        tags:
+          type: array
+          items:
+            type: string
+          default:
+            - alpha
+            - beta
+        limits:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
+          default:
+            low: 1
+            high: 9
 
     # Named string enum used as the leaf of a nested container (array<map<enum>>)
     # to exercise enum-leaf deep deserialization (must not be routed through the

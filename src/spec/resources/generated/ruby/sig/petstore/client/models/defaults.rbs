@@ -26,5 +26,8 @@ module Petstore::Client::Models
     attr_reader scale: Float?
     attr_reader weight: Float?
     attr_reader ceiling: Integer?
+    attr_reader enabled: bool?
+    attr_reader tags: Array[String]?
+    attr_reader limits: Hash[String, Integer]?
   end
 end
