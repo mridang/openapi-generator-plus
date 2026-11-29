@@ -114,7 +114,7 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry002 a 2xx sets the method, template, server and status attributes and leaves the span status unset")
+    @DisplayName("bhvTelemetry002 a 2xx response sets the method URL template server address and status code span unset")
     fun aSuccessSetsTheAttributes() {
         val telemetry = Telemetry()
         runCall(Replying(200), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -132,7 +132,7 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry003 a 4xx or 5xx sets error.type to the status code as text and marks the span as an error")
+    @DisplayName("bhvTelemetry003 a 4xx or 5xx response sets the error type to the status code and marks the span as an error")
     fun anErrorStatusMarksTheSpan() {
         for (status in listOf(404, 503)) {
             val telemetry = Telemetry()
@@ -145,7 +145,7 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry004 error.type is timeout, network_error, serialization_error, cancelled or _OTHER by the kind of error")
+    @DisplayName("bhvTelemetry004 the error type is timeout network error serialization error cancelled or OTHER as matched")
     fun errorTypeNamesTheKindOfError() {
         val cause = java.io.IOException("x")
         val cases =
@@ -166,7 +166,7 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry005 a call with no response sets no http.response.status_code")
+    @DisplayName("bhvTelemetry005 a call with no response sets no status code on the span")
     fun noResponseNoStatusCode() {
         val telemetry = Telemetry()
         runCall(Failing(NetworkException("n", java.io.IOException("x"))), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -174,7 +174,7 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry006 the span is a child of the active span and the traceparent sent names the client span, once")
+    @DisplayName("bhvTelemetry006 the span is a child of the callers active span and the traceparent names it as parent")
     fun theClientSpanIsAChildAndNamedInTraceparent() {
         GlobalOpenTelemetry.resetForTest()
         val telemetry = Telemetry()
@@ -235,7 +235,7 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry009 the duration histogram records one value in seconds per call with the same attributes as the span")
+    @DisplayName("bhvTelemetry009 the duration histogram records one value in seconds per call with the spans attributes")
     fun theDurationIsRecordedInSeconds() {
         val telemetry = Telemetry()
         val slow = object : BaseApiTest.CapturingApiClient() {
@@ -309,7 +309,7 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry013 the span ends exactly once, also when the call throws")
+    @DisplayName("bhvTelemetry013 the span ends exactly once also when the call throws")
     fun theSpanEndsOnceEvenOnAThrow() {
         val telemetry = Telemetry()
         val result = runCall(Failing(IllegalStateException("boom")), OpenTelemetryCallHook.create(telemetry.sdk))
@@ -321,7 +321,7 @@ class OpenTelemetryCallHookTest {
     }
 
     @Test
-    @DisplayName("bhvTelemetry014 no attribute carries a query string, a header value or a credential")
+    @DisplayName("bhvTelemetry014 no attribute carries a query string a header value or a credential")
     fun noAttributeLeaksTheRequest() {
         val telemetry = Telemetry()
         val secret = BaseApiTest.TestAuthenticator(mapOf("Authorization" to "Bearer s3cr3t"), emptyMap(), emptyMap())
