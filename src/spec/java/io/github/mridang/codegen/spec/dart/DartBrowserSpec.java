@@ -24,7 +24,9 @@ public class DartBrowserSpec extends AbstractIntegrationSpec implements DartSpec
    * shared by every Dart spec, so a setup command of this spec never runs when another Dart spec
    * created the container first. The install is skipped when the browser is already there and
    * retried like make, because the package mirror is flaky on CI runners. CHROME_EXECUTABLE names
-   * the browser binary itself, not Debian's {@code /usr/bin/chromium} wrapper script.
+   * the browser binary itself, not Debian's {@code /usr/bin/chromium} wrapper script, behind a
+   * small script that adds --no-sandbox, because the container runs as root and Chrome refuses
+   * to start as root with its sandbox on.
    */
   @Override
   protected String[] getBuildCommands() {
@@ -34,9 +36,11 @@ public class DartBrowserSpec extends AbstractIntegrationSpec implements DartSpec
           + " echo \"apt attempt $i failed; retrying\" >&2; sleep 3; done;"
           + " command -v chromium > /dev/null || { echo \"chromium missing after retries\" >&2; exit 1; };"
           + " chrome=/usr/lib/chromium/chromium; [ -x \"$chrome\" ] || chrome=$(readlink -f \"$(command -v chromium)\");"
+          + " printf '#!/bin/sh\\nexec %s --no-sandbox \"$@\"\\n' \"$chrome\" > /tmp/chrome-no-sandbox;"
+          + " chmod +x /tmp/chrome-no-sandbox;"
           + " sed \"s|String.fromEnvironment('CHASM_HTTP_URL')|'$CHASM_HTTP_URL'|\""
           + " test/default_api_client_web_test.dart > test/web_run_test.dart"
-          + " && CHROME_EXECUTABLE=\"$chrome\" dart test -p chrome test/web_run_test.dart;"
+          + " && CHROME_EXECUTABLE=/tmp/chrome-no-sandbox dart test -p chrome test/web_run_test.dart;"
           + " status=$?; rm -f test/web_run_test.dart; exit $status"
     };
   }
