@@ -663,6 +663,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                             "test/ChasmFixture.mustache", "Test", "ChasmFixture.cs"));
             supportingFiles.add(
                     new SupportingFile(
+                            "test/FakeTimeProvider.mustache", "Test", "FakeTimeProvider.cs"));
+            supportingFiles.add(
+                    new SupportingFile(
                             "test/BaseApiTest.mustache",
                             "Test",
                             "BaseApiTest.cs"));

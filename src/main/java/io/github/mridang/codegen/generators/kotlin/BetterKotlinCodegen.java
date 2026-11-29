@@ -556,6 +556,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("errors/StreamException.mustache", errorsFolder, "StreamException.kt"),
             new SupportingFileSpec("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.kt"),
             new SupportingFileSpec("errors/PaginationException.mustache", errorsFolder, "PaginationException.kt"),
+            new SupportingFileSpec("clock.mustache", invokerFolder, "Clock.kt"),
+            new SupportingFileSpec("system_clock.mustache", invokerFolder, "SystemClock.kt"),
             new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.kt"),
             new SupportingFileSpec("default_api_client.mustache", invokerFolder, "DefaultApiClient.kt"),
             new SupportingFileSpec("api_response.mustache", invokerFolder, "ApiHttpResponse.kt"),
@@ -726,6 +728,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             supportingFiles.add(
                     new SupportingFile(
                             "test/ChasmContainer.mustache", testFolder, "ChasmContainer.kt"));
+            supportingFiles.add(
+                    new SupportingFile("test/FakeClock.mustache", testFolder, "FakeClock.kt"));
             supportingFiles.add(
                     new SupportingFile(
                             "test/SquidContainer.mustache", testFolder, "SquidContainer.kt"));

@@ -214,8 +214,7 @@ class OpenTelemetryCallHookTest {
             followRedirects = false
             install(io.ktor.client.plugins.HttpTimeout)
         }
-        val transport = DefaultApiClient(http, TransportOptions.builder().maxRetries(2).build())
-        transport.sleeper = { }
+        val transport = DefaultApiClient(http, TransportOptions.builder().maxRetries(2).clock(FakeClock()).build())
         runCall(transport, OpenTelemetryCallHook.create(telemetry.sdk))
         assertEquals(2, sends)
         assertEquals(1, telemetry.spans().size)
