@@ -1493,8 +1493,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             existing instanceof Map
                                     ? (Map<String, Object>) existing
                                     : new HashMap<>();
-                    final boolean hasMultipleConsumes =
-                            op.consumes != null && op.consumes.size() > 1;
+                    final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     opDeco.put("hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryStream(op, opDeco);
                     markPaginator(opDeco);

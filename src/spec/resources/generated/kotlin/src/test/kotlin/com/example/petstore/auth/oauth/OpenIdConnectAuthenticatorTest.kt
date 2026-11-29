@@ -89,7 +89,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc018EmptyStateIsOmittedFromTheAuthorizationUrl() {
+    fun bhvAuthoidc018OmitsAnEmptyStateFromTheAuthorizationUrl() {
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -107,7 +107,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc010TheDiscoveryDocumentIsFetchedFromTheIssuer() {
+    fun bhvAuthoidc010FetchesDiscoveryDocument() {
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -123,7 +123,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc008DiscoveryIsAnIdentityProviderRequestThatCarriesNoDefaultHeaders() {
+    fun bhvAuthoidc008DoesNotSendTheTransportDefaultHeadersToTheDiscoveryEndpoint() {
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -137,7 +137,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc033AFailedDiscoveryReportsItsRequest() {
+    fun bhvAuthoidc033AFailedDiscoveryRequestReportsItsMethodAndPathInTheError() {
         val client = FakeApiClient()
         client.enqueue("down", statusCode = 503)
         val auth = createAuthenticator()
@@ -190,7 +190,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc027ThrowsWhenDiscoveryReturnsNon2xxStatus() {
+    fun bhvAuthoidc027ThrowsWhenDiscoveryReturnsANon2xxStatus() {
         val client = FakeApiClient()
         // A non-2xx discovery response (e.g. a 500 HTML error page) must
         // surface as a clear error, not as an "invalid JSON" parse failure.
@@ -267,10 +267,8 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvMisc070 a discovery document that is not a JSON object raises the serialization error with the canonical message, keeps no cause, and does not repeat the body",
-    )
-    fun bhvMisc070ANonObjectDiscoveryDocumentKeepsNoCauseAndNoBody() {
+    @DisplayName("bhvMisc070 a discovery document that is not a JSON object raises a serialization error without the body")
+    fun bhvMisc070ADiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody() {
         val client = FakeApiClient()
         client.enqueue("[\"access_token\",\"gho_SECRET123\"]")
 
@@ -287,10 +285,8 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvMisc076 a call after a dropped code exchange reuses the discovered configuration and sees the code as not yet exchanged",
-    )
-    fun bhvMisc076ACallAfterADroppedCodeExchangeReusesDiscovery() {
+    @DisplayName("bhvMisc076 a call made during a code exchange reuses the discovered configuration")
+    fun bhvMisc076ACallMadeDuringACodeExchangeReusesTheDiscoveredConfiguration() {
         val client = FakeApiClient()
         client.enqueue(discovery("https://auth.example.com/authorize"), headers = mapOf("Cache-Control" to "max-age=3600"))
         client.enqueue("""{"error":"server_error"}""", 500)
@@ -314,8 +310,8 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvMisc078 an OpenID Connect authorization URL carries an S256 PKCE challenge and a nonce")
-    fun bhvMisc078AuthorizationUrlCarriesAnS256ChallengeAndANonce() {
+    @DisplayName("bhvMisc078 an Open ID Connect authorization URL carries an S256 PKCE challenge and a nonce")
+    fun bhvMisc078AnOpenIDConnectAuthorizationURLCarriesAnS256PKCEChallengeAndANonce() {
         val client = FakeApiClient()
         client.enqueue(discovery("https://auth.example.com/authorize"))
 
@@ -329,7 +325,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvSerialization103MalformedDiscoveryDocumentDoesNotEchoTheBody() {
+    fun bhvSerialization103ABodyThatIsNotWellFormedJSONIsRejectedWithAnErrorDescribingTheDocument() {
         // The parser's own message quotes an excerpt of its input, so neither
         // the message nor the cause may be kept.
         val client = FakeApiClient()
@@ -386,7 +382,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthscheme008SsoAuthTreatsAnEmptyVariableAsUnsetAndNamesIt() {
+    fun bhvAuthscheme008AnEmptyEnvironmentVariableForTheSsoAuthSchemeCountsAsUnset() {
         val saved = CredentialEnvironment.lookup
         CredentialEnvironment.lookup = { name ->
             when (name) {
@@ -468,7 +464,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc005DiscoveryAcceptsLoopbackClearTextAndRefusesOtherClearText() {
+    fun bhvAuthoidc005DiscoveryRejectsAClearTextEndpointUnlessItIsLoopback() {
         for ((tokenEndpoint, accepted) in listOf(
             "https://auth.example.com/token" to true,
             "http://localhost:8080/token" to true,
@@ -497,7 +493,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc022AuthorizationUrlRequestsTheOpenidScopeOnce() {
+    fun bhvAuthoidc022TheAuthorizationUrlAlwaysRequestsTheOpenidScopeOnce() {
         for (scopes in listOf(listOf("profile"), listOf("openid", "profile"), listOf("profile", "openid", "openid"))) {
             val client = FakeApiClient()
             client.enqueue(discovery("https://auth.example.com/authorize"))
@@ -525,7 +521,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc032ThrowsWhenDiscoveredEndpointIsNotHttps() {
+    fun bhvAuthoidc032ADiscoveredEndpointThatIsNotHttpsIsRejected() {
         // F859: the token endpoint receives the client secret and the code.
         val client = FakeApiClient()
         client.enqueue(
@@ -553,7 +549,7 @@ class OpenIdConnectAuthenticatorTest {
         """{"issuer":"https://auth.example.com","authorization_endpoint":"$authorizeUrl","token_endpoint":"https://auth.example.com/token"}"""
 
     @Test
-    fun bhvAuthoidc031DiscoveryIsFetchedAgainOnceItsMaxAgeHasElapsed() {
+    fun bhvAuthoidc031ACachedDiscoveryDocumentIsFetchedAgainOnceItsMaxAgeHasElapsed() {
         val client = FakeApiClient()
         client.enqueue(discovery("https://auth.example.com/authorize-v1"), headers = mapOf("cache-control" to "public, max-age=0"))
         client.enqueue(discovery("https://auth.example.com/authorize-v2"))
@@ -609,7 +605,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc003DiscoveryIsCachedWhileItsMaxAgeHasNotElapsed() {
+    fun bhvAuthoidc003CachesTheDiscoveryDocumentForTheCacheControlMaxAge() {
         val client = FakeApiClient()
         client.enqueue(discovery("https://auth.example.com/authorize"), headers = mapOf("Cache-Control" to "max-age=3600"))
 
@@ -625,7 +621,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc001HugeMaxAgeIsClampedAndTheDocumentStaysCached() {
+    fun bhvAuthoidc001AMaxAgeBeyondOneYearIsClampedToOneYear() {
         for (maxAge in listOf("9223372036854775807", "18446744073709551615")) {
             val client = FakeApiClient()
             client.enqueue(discovery("https://auth.example.com/authorize"), headers = mapOf("Cache-Control" to "max-age=$maxAge"))
@@ -641,7 +637,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuth011UnparseableMaxAgeFallsBackToTheOneDayDefault() {
+    fun bhvAuth011ADiscoveryResponseWithoutAUsableMaxAgeIsCachedForTheDefaultLifetime() {
         val client = FakeApiClient()
         client.enqueue(discovery("https://auth.example.com/authorize"), headers = mapOf("Cache-Control" to "max-age=soon"))
 
@@ -657,7 +653,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc023RedactedReprShowsExactlyTheNonSecretFields() {
+    fun bhvAuthoidc023TheRedactedReprShowsTheNonSecretFields() {
         assertEquals(
             "OpenIdConnectAuthenticator(host=https://api.example.com, " +
                 "openIdConnectUrl=https://auth.example.com/.well-known/openid-configuration, " +
@@ -692,7 +688,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc020ExchangedSessionSurvivesRediscovery() {
+    fun bhvAuthoidc020RediscoveryAfterMaxAgeExpiryKeepsTheExchangedSession() {
         // The discovery document expires immediately, so the next call fetches it
         // again and rebuilds the delegate; the exchanged token must carry over.
         val client = FakeApiClient()
@@ -711,7 +707,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuth029RediscoveredEndpointsAreUsedWithTheSameSession() {
+    fun bhvAuth029AfterTheCachedDiscoveryDocumentExpiresLaterCallsUseTheNewlyFetchedEndpoints() {
         val client = FakeApiClient()
         client.enqueue(discovery("https://auth.example.com/authorize-v1"), headers = mapOf("Cache-Control" to "max-age=0"))
         client.enqueue("""{"access_token":"t1","refresh_token":"r1","expires_in":3600}""")
@@ -752,7 +748,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc029ConcurrentCallsOnAColdAuthenticatorShareOneDiscovery() {
+    fun bhvAuthoidc029ConcurrentCallersOnAColdAuthenticatorShareOneDiscoveryRequest() {
         val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
         var gets = 0
         val client =
@@ -785,7 +781,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoidc030 a discovery document served with max-age=0 is fetched again on every use")
+    @DisplayName("bhvAuthoidc030 a discovery document served with max age of zero is fetched again on every use")
     fun discoveryWithMaxAgeZeroIsFetchedOnEveryUse() {
         val client = FakeApiClient()
         repeat(3) {
@@ -798,8 +794,8 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvMisc199 discovery runs again when the cached document has a max-age of zero and uses the rediscovered endpoints")
-    fun bhvMisc199DiscoveryRunsAgainWhenMaxAgeIsZero() {
+    @DisplayName("bhvMisc199 OIDC discovery runs again when the cached document expires or its max age is zero")
+    fun bhvMisc199OIDCDiscoveryRunsAgainWhenTheCachedDocumentExpiresOrItsMaxAgeIsZero() {
         val client = FakeApiClient()
         repeat(3) {
             client.enqueue(discovery("https://auth.example.com/authorize"), headers = mapOf("cache-control" to "max-age=0"))
@@ -811,8 +807,8 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvMisc200 a discovery document whose issuer names another server is rejected with a serialization error")
-    fun bhvMisc200DiscoveryIssuerOfAnotherServerIsRejected() {
+    @DisplayName("bhvMisc200 a discovery document whose issuer names another server is rejected")
+    fun bhvMisc200ADiscoveryDocumentWhoseIssuerNamesAnotherServerIsRejected() {
         val client = FakeApiClient()
         client.enqueue(
             """{"issuer":"https://evil.example.net","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
@@ -823,8 +819,8 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvMisc201 a failed discovery request reports its request path without the query string")
-    fun bhvMisc201FailedDiscoveryReportsPathWithoutQuery() {
+    @DisplayName("bhvMisc201 a failed OIDC discovery request reports its request path without the query string")
+    fun bhvMisc201AFailedOIDCDiscoveryRequestReportsItsRequestPathWithoutTheQueryString() {
         val client = FakeApiClient()
         client.enqueue("down", statusCode = 500)
         val auth =
@@ -916,7 +912,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc035AnIdTokenWithValidClaimsIsAccepted() {
+    fun bhvAuthoidc035AnIdTokenWithTheRightNonceIssuerAudienceAndAFutureExpiryIsAccepted() {
         val auth = authenticatorReturning { idToken(claims(it, "aud", """["other","my-client-id"]""")) }
 
         runBlocking { auth.exchangeCode("oidc-code") }
@@ -925,7 +921,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc036AnIdTokenWithAnotherNonceIsRejected() {
+    fun bhvAuthoidc036AnIdTokenWithADifferentNonceFromTheAuthorizationURLIsRejected() {
         val auth = authenticatorReturning { idToken(claims(it, "nonce", "\"replayed\"")) }
 
         val thrown =
@@ -937,7 +933,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc037AnIdTokenFromAnotherIssuerIsRejected() {
+    fun bhvAuthoidc037AnIdTokenWithADifferentIssuerFromTheDiscoveredIssuerIsRejected() {
         val auth = authenticatorReturning { idToken(claims(it, "iss", "\"https://evil.example.com\"")) }
 
         val thrown =
@@ -949,7 +945,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc038AnIdTokenForAnotherAudienceIsRejected() {
+    fun bhvAuthoidc038AnIdTokenWhoseAudienceLacksTheClientIdIsRejectedWithTheOAuth2TokenError() {
         val auth = authenticatorReturning { idToken(claims(it, "aud", "\"other-client\"")) }
 
         val thrown =
@@ -961,7 +957,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc039AnExpiredIdTokenIsRejected() {
+    fun bhvAuthoidc039AnIdTokenExpiredBeyondTheClockSkewIsRejectedWithTheOAuth2TokenError() {
         val expired =
             (
                 java.time.Instant
@@ -979,7 +975,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc040AMalformedIdTokenIsRejected() {
+    fun bhvAuthoidc040AnIdTokenThatIsNotADecodableJWTIsRejectedWithTheOAuth2TokenError() {
         val auth = authenticatorReturning { "not-a-jwt" }
 
         val thrown =
@@ -991,7 +987,7 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoidc041ARejectedIdTokenLeavesNoSession() {
+    fun bhvAuthoidc041ARejectedIdTokenLeavesNoSessionBehind() {
         val auth = authenticatorReturning { idToken(claims(it, "nonce", "\"replayed\"")) }
         assertThrows(com.example.petstore.errors.OAuth2TokenException::class.java) {
             runBlocking { auth.exchangeCode("oidc-code") }

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 
 class ApiKeyAuthenticatorTest {
     @Test
-    @DisplayName("bhvAuthapikey014 valid header key is exposed via getAuthHeaders")
+    @DisplayName("bhvAuthapikey014 valid header key passes")
     fun validHeaderKeyPasses() =
         runBlocking {
             val auth =
@@ -29,7 +29,7 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuthapikey015 valid query key is exposed via getQueryParams")
+    @DisplayName("bhvAuthapikey015 valid query key is exposed in query params")
     fun validQueryKeyPasses() {
         val auth =
             ApiKeyAuthenticator(
@@ -43,7 +43,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey013 valid cookie key is exposed via getCookieParams")
+    @DisplayName("bhvAuthapikey013 valid cookie key passes")
     fun validCookieKeyPasses() {
         val auth =
             ApiKeyAuthenticator(
@@ -57,7 +57,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey005 empty header key throws at construction")
+    @DisplayName("bhvAuthapikey005 empty key header throws at construction")
     fun emptyKeyHeaderThrowsAtConstruction() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
@@ -72,7 +72,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey006 empty query key throws at construction")
+    @DisplayName("bhvAuthapikey006 empty key query throws at construction")
     fun emptyKeyQueryThrowsAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -85,7 +85,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey004 empty cookie key throws at construction")
+    @DisplayName("bhvAuthapikey004 empty key cookie throws at construction")
     fun emptyKeyCookieThrowsAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -98,7 +98,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey017 whitespace-only key throws at construction")
+    @DisplayName("bhvAuthapikey017 whitespace only key throws at construction")
     fun whitespaceOnlyKeyThrowsAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -111,7 +111,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey011 only ASCII whitespace counts as blank")
+    @DisplayName("bhvAuthapikey011 rejects a key made only of ASCII whitespace such as a vertical tab")
     fun onlyAsciiWhitespaceCountsAsBlank() {
         for (blank in listOf("\u000C", "\u000B", " \t\r\n")) {
             assertThrows(IllegalArgumentException::class.java) {
@@ -137,7 +137,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey003 CR/LF in query key throws at construction")
+    @DisplayName("bhvAuthapikey003 crlf in query key throws at construction")
     fun crlfInQueryKeyThrowsAtConstruction() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
@@ -152,7 +152,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey002 CR/LF in cookie key throws at construction")
+    @DisplayName("bhvAuthapikey002 crlf in cookie key throws at construction")
     fun crlfInCookieKeyThrowsAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -165,7 +165,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey018 CR/LF in header key throws at construction")
+    @DisplayName("bhvAuthapikey018 rejects a CR in a header API key value at construction")
     fun crlfInHeaderKeyThrowsAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -178,7 +178,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey009 ApiKey query location accepts non-ASCII characters")
+    @DisplayName("bhvAuthapikey009 QUERY location accepts a non ASCII key")
     fun apiKeyQueryAcceptsNonAscii() {
         // The QUERY location is URL-encoded downstream, so it must accept a
         // non-ASCII key value verbatim and surface it through getQueryParams.
@@ -221,7 +221,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthapikey008 HEADER location rejects a non-ASCII key")
+    @DisplayName("bhvAuthapikey008 HEADER location rejects a non ASCII key")
     fun headerLocationRejectsNonAsciiKey() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator(
@@ -238,7 +238,7 @@ class ApiKeyAuthenticatorTest {
      * must be absent and a *** redaction marker present.
      */
     @Test
-    @DisplayName("bhvAuthapikey010 toString() redacts the API key and shows ***")
+    @DisplayName("bhvAuthapikey010 redacts the API key in to String")
     fun redactsSecret() {
         val auth =
             ApiKeyAuthenticator(
@@ -253,7 +253,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthapikey012RedactedReprShowsExactlyTheNonSecretFields() {
+    fun bhvAuthapikey012TheRedactedReprShowsTheNonSecretFieldsAndMasksTheKey() {
         val auth =
             ApiKeyAuthenticator(
                 "https://api.example.com",
@@ -290,7 +290,7 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    fun bhvAuthapikey020GeneratedSchemeWrappersValidateEagerlyAndMaskTheKey() {
+    fun bhvAuthapikey020EveryAPIKeyWrapperValidatesEagerlyAndRedactsTheKey() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyQueryAuthenticator("https://api.example.com", "")
         }
@@ -323,7 +323,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthapikey022KeyIsEmittedOnlyAtItsOwnLocation() =
+    fun bhvAuthapikey022AnAPIKeyIsSentOnlyAtItsOwnLocationAndNotAtTheOtherTwo() =
         runBlocking {
             val header = ApiKeyAuthenticator("https://api.example.com", "X-API-Key", "k", ApiKeyLocation.HEADER)
             assertEquals(mapOf("X-API-Key" to "k"), header.getAuthHeaders())
@@ -342,13 +342,13 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    fun bhvAuthapikey023CookieKeyAcceptsANonAsciiValue() {
+    fun bhvAuthapikey023ACookieKeyAcceptsANonASCIIValue() {
         val auth = ApiKeyAuthenticator("https://api.example.com", "SESSION_ID", "clé-é", ApiKeyLocation.COOKIE)
         assertEquals(mapOf("SESSION_ID" to "clé-é"), auth.getCookieParams())
     }
 
     @Test
-    fun bhvAuthapikey025GeneratedApiKeySchemeWrappersMaskTheKeyInTheirDebugOutput() {
+    fun bhvAuthapikey025GeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput() {
         assertEquals(
             "ApiKeyHeaderAuthenticator(host=https://api.example.com, keyParamName=X-API-Key, apiKey=***, location=HEADER)",
             ApiKeyHeaderAuthenticator("https://api.example.com", "k1").toString(),
@@ -360,7 +360,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthapikey026ApiKeyAuthenticatorDoesNotLeakItsKeyInItsDefaultDebugOutput() {
+    fun bhvAuthapikey026AnAPIKeyAuthenticatorDoesNotLeakItsKeyInItsDefaultDebugOutput() {
         val secret = "sec" + "ret-" + "key"
         val auth = ApiKeyAuthenticator("https://api.example.com", "X-API-Key", secret, ApiKeyLocation.HEADER)
         assertFalse("$auth".contains(secret))
@@ -368,10 +368,8 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvAuthscheme012 an empty environment variable for the api key scheme credential is treated as unset and fails naming the variable",
-    )
-    fun bhvAuthscheme012EmptyApiKeyVariableIsUnsetAndNamed() {
+    @DisplayName("bhvAuthscheme012 an empty API key scheme environment variable counts as unset and fails naming it")
+    fun bhvAuthscheme012AnEmptyAPIKeySchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
         val ex =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY" to "")) {
                 assertThrows(IllegalArgumentException::class.java) {
@@ -382,7 +380,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthscheme005ApiKeyHeaderAuthenticatorTreatsAnEmptyVariableAsUnsetAndNamesIt() {
+    fun bhvAuthscheme005AnEmptyEnvironmentVariableForTheApiKeyHeaderSchemeCountsAsUnset() {
         val ex =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY" to "")) {
                 assertThrows(IllegalArgumentException::class.java) { ApiKeyHeaderAuthenticator("https://api.example.com") }
@@ -391,7 +389,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthscheme006ApiKeyQueryAuthenticatorTreatsAnEmptyVariableAsUnsetAndNamesIt() {
+    fun bhvAuthscheme006AnEmptyEnvironmentVariableForTheApiKeyQuerySchemeCountsAsUnset() {
         val ex =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY" to "")) {
                 assertThrows(IllegalArgumentException::class.java) { ApiKeyQueryAuthenticator("https://api.example.com") }
@@ -400,7 +398,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthscheme007SessionCookieAuthenticatorTreatsAnEmptyVariableAsUnsetAndNamesIt() {
+    fun bhvAuthscheme007AnEmptyEnvironmentVariableForTheSessionCookieSchemeCountsAsUnset() {
         val ex =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY" to "")) {
                 assertThrows(IllegalArgumentException::class.java) { SessionCookieAuthenticator("https://api.example.com") }
@@ -422,10 +420,8 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvAuthapikey021 with no key passed, SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY is read once at construction, and a passed key wins",
-    )
-    fun bhvAuthapikey021KeyComesFromTheEnvironmentAndAPassedKeyWins() =
+    @DisplayName("bhvAuthapikey021 an API key is read from the environment when none is passed and a passed key wins")
+    fun bhvAuthapikey021AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins() =
         runBlocking {
             val auth =
                 withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY" to "from-env")) {
@@ -440,7 +436,7 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvSerializationobject187 F862: an explicit key wins over the environment, and a missing key fails at construction")
+    @DisplayName("bhvSerializationobject187 an explicit key wins over the environment")
     fun explicitKeyWinsAndAMissingKeyFails() {
         val auth =
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY" to "from-env")) {
@@ -457,7 +453,7 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth005 F862: a key provider feeds the header, query and cookie locations on every request")
+    @DisplayName("bhvAuth005 a key from a provider function is obtained again for each request")
     fun keyProviderFeedsEveryLocation() =
         runBlocking {
             var calls = 0
@@ -497,7 +493,7 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvMisc060 an API key and an API key provider passed together are refused")
+    @DisplayName("bhvMisc060 supplying both an API key and an API key provider is refused")
     fun keyAndProviderTogetherAreRefused() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator("https://api.example.com", "k", "x", ApiKeyLocation.HEADER, { "y" })
@@ -505,8 +501,8 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin001 F862: a security scheme's authenticator reads the variable of its own scheme")
-    fun bhvLangkotlin001SchemeWrapperReadsItsOwnVariable() =
+    @DisplayName("bhvLangkotlin001 the generated scheme wrapper reads each of its credentials from its own variable")
+    fun bhvLangkotlin001TheGeneratedSchemeWrapperReadsEachOfItsCredentialsFromItsOwnVariable() =
         runBlocking {
             val env = mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY" to "from-env")
             val auth =
@@ -523,8 +519,8 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvLangkotlin002 F862: a scheme's authenticator uses its provider when neither argument nor variable is set")
-    fun bhvLangkotlin002SchemeWrapperFallsBackToItsProvider() =
+    @DisplayName("bhvLangkotlin002 a scheme wrapper with no credential of its own falls back to the authenticator it was built with")
+    fun bhvLangkotlin002ASchemeWrapperWithNoCredentialOfItsOwnFallsBackToTheAuthenticatorItWasBuiltWith() =
         runBlocking {
             val auth =
                 withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY" to "")) {
@@ -539,7 +535,7 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuth006 an API key sent in a header appears under the header name the spec declares")
+    @DisplayName("bhvAuth006 an API key in a header is sent under the header name the spec declares")
     fun apiKeyHeaderUsesTheDeclaredName() =
         runBlocking {
             val auth =
@@ -553,8 +549,8 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvLangkotlin003 an API key that holds a line break or NUL is refused when built")
-    fun bhvLangkotlin003ApiKeyWithLineBreakOrNulIsRefusedWhenBuilt() {
+    @DisplayName("bhvLangkotlin003 an API key with a line break or NUL character is refused when the authenticator is built")
+    fun bhvLangkotlin003AnAPIKeyWithALineBreakOrNULCharacterIsRefusedWhenTheAuthenticatorIsBuilt() {
         for (bad in listOf("abc\r\nInjected: yes", "abc\u0000")) {
             assertThrows(IllegalArgumentException::class.java) {
                 ApiKeyAuthenticator("https://api.example.com", "X-API-Key", bad, ApiKeyLocation.HEADER)
@@ -563,8 +559,8 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth031 an API key sent in a header carries the fixed name and value on the wire")
-    fun bhvAuth031ApiKeyHeaderIsExactOnTheWire() =
+    @DisplayName("bhvAuth031 an API key sender puts its key in the fixed header name and value exactly on the wire")
+    fun bhvAuth031AnAPIKeySenderPutsItsKeyInTheFixedHeaderNameAndValueExactlyOnTheWire() =
         runBlocking {
             val auth =
                 ApiKeyAuthenticator(
@@ -577,15 +573,15 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvAuth032 a session-cookie key is sent as the SESSION_ID cookie with exact name and value")
-    fun bhvAuth032SessionCookieIsExactOnTheWire() {
+    @DisplayName("bhvAuth032 the session cookie authenticator sends the SESSION ID cookie with exact name and value")
+    fun bhvAuth032TheSessionCookieAuthenticatorSendsTheSESSIONIDCookieWithExactNameAndValue() {
         val auth = SessionCookieAuthenticator("https://api.example.com", "k4")
         assertEquals(mapOf("SESSION_ID" to "k4"), auth.getCookieParams())
     }
 
     @Test
-    @DisplayName("bhvAuth033 printing an API-key authenticator never reveals its secret")
-    fun bhvAuth033ToStringNeverRevealsTheSecret() {
+    @DisplayName("bhvAuth033 printing dumping or debugging an authenticator never reveals its secret")
+    fun bhvAuth033PrintingDumpingOrDebuggingAnAuthenticatorNeverRevealsItsSecret() {
         val auth =
             ApiKeyAuthenticator(
                 "https://api.example.com",
@@ -597,8 +593,8 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth034 an API-key authenticator rejects a blank key when it is constructed")
-    fun bhvAuth034BlankKeyIsRejectedAtConstruction() {
+    @DisplayName("bhvAuth034 an API key authenticator rejects an empty or blank key at construction")
+    fun bhvAuth034AnAPIKeyAuthenticatorRejectsAnEmptyOrBlankKeyAtConstruction() {
         for (blank in listOf("", "   ", "\t\n")) {
             assertThrows(IllegalArgumentException::class.java) {
                 ApiKeyAuthenticator("https://api.example.com", "X-API-Key", blank, ApiKeyLocation.HEADER)
@@ -607,8 +603,8 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth035 a key containing NUL or a non-ASCII character in a header is rejected")
-    fun bhvAuth035ControlAndNonAsciiHeaderValuesAreRejected() {
+    @DisplayName("bhvAuth035 a header value with a control or non ASCII character is rejected with an error")
+    fun bhvAuth035AHeaderValueWithAControlOrNonASCIICharacterIsRejectedWithAnError() {
         for (bad in listOf("abc\u0000def", "kéy")) {
             assertThrows(IllegalArgumentException::class.java) {
                 ApiKeyAuthenticator("https://api.example.com", "X-API-Key", bad, ApiKeyLocation.HEADER)
@@ -617,8 +613,8 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth037 a key provider is asked again for each request and its current value is sent")
-    fun bhvAuth037ProviderIsAskedOnEachRequest() =
+    @DisplayName("bhvAuth037 a token or credentials provider is asked again for each request")
+    fun bhvAuth037ATokenOrCredentialsProviderIsAskedAgainForEachRequest() =
         runBlocking {
             var calls = 0
             val auth =
@@ -635,7 +631,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @DisplayName("bhvMisc057 an API key configured for one location is never sent at another location")
-    fun bhvMisc057ApiKeyIsSentOnlyAtItsConfiguredLocation() =
+    fun bhvMisc057AnAPIKeyConfiguredForOneLocationIsNeverSentAtAnotherLocation() =
         runBlocking {
             for (location in ApiKeyLocation.values()) {
                 val auth = ApiKeyAuthenticator("https://api.example.com", "k", "key-value", location = location)
@@ -647,8 +643,8 @@ class ApiKeyAuthenticatorTest {
         }
 
     @Test
-    @DisplayName("bhvMisc189 the API-key query wrapper sends its key as the api_key query parameter")
-    fun bhvMisc189ApiKeyQueryWrapperSendsTheKeyAsTheApiKeyParameter() {
+    @DisplayName("bhvMisc189 the API key query wrapper sends its key as the api key query parameter on the wire")
+    fun bhvMisc189TheAPIKeyQueryWrapperSendsItsKeyAsTheApiKeyQueryParameterOnTheWire() {
         val auth = ApiKeyAuthenticator("https://api.example.com", "api_key", "key-value", ApiKeyLocation.QUERY)
         assertEquals("key-value", auth.getQueryParams()["api_key"])
     }

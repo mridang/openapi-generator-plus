@@ -73,7 +73,7 @@ import Testing
 
   // MARK: - Tests
 
-  @Test func testBhvAuthoidc002BuildsAuthorizationURLFromDiscovery() async throws {
+  @Test func testBhvAuthoidc002BuildsAuthorizationUrlFromDiscovery() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
 
@@ -96,9 +96,9 @@ import Testing
     (["profile", "openid"], "openid profile"),
     (["OpenID", "profile"], "openid OpenID profile"),
   ])
-  func testBhvAuthoidc022OpenidScopeIsAlwaysRequested(scopes: [String], expected: String)
-    async throws
-  {
+  func testBhvAuthoidc022TheAuthorizationUrlAlwaysRequestsTheOpenidScopeOnce(
+    scopes: [String], expected: String
+  ) async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
     let auth = OpenIdConnectAuthenticator(
@@ -125,8 +125,7 @@ import Testing
   }
 
   /* Discovery 1.0 section 4.3: the issuer must match the discovery URL. */
-  @Test func testBhvAuthoidc024DiscoveryRejectsAnIssuerThatDiffersFromTheDiscoveryUrl() async throws
-  {
+  @Test func testBhvAuthoidc024ThrowsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl() async throws {
     let client = MockApiClient()
     client.responses.append(
       .success(makeResponse(body: discoveryWith(issuer: "https://evil.example.com"))))
@@ -143,7 +142,9 @@ import Testing
   }
 
   @Test(arguments: ["https://auth.example.com", "https://auth.example.com/"])
-  func testBhvAuthoidc004DiscoveryAcceptsAMatchingIssuer(issuer: String) async throws {
+  func testBhvAuthoidc004DiscoveryAcceptsAMatchingIssuerWithATrailingSlash(issuer: String)
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: discoveryWith(issuer: issuer))))
     let auth = createAuthenticator()
@@ -162,7 +163,7 @@ import Testing
     ("http://127.0.0.1:8080/token", true),
     ("ftp://auth.example.com/token", false),
   ])
-  func testBhvAuthoidc005DiscoveryRefusesAClearTextEndpointUnlessLoopback(
+  func testBhvAuthoidc005DiscoveryRejectsAClearTextEndpointUnlessItIsLoopback(
     endpoint: String, accepted: Bool
   ) async throws {
     let client = MockApiClient()
@@ -181,7 +182,7 @@ import Testing
     }
   }
 
-  @Test func testBhvAuthoidc010TheDiscoveryDocumentIsFetchedFromTheIssuer() async throws {
+  @Test func testBhvAuthoidc010FetchesDiscoveryDocument() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
 
@@ -243,7 +244,7 @@ import Testing
    * a transport failure passes through as the NetworkError /
    * NetworkTimeoutError it already is, and an unparseable document is a
    * SerializationError. */
-  @Test func testBhvAuthoidc006DiscoveryFailuresAreTyped() async {
+  @Test func testBhvAuthoidc006DiscoveryTransportFailurePropagatesNetworkException() async {
     let notFound = MockApiClient()
     notFound.responses.append(.success(makeResponse(body: "missing", statusCode: 404)))
     var auth = createAuthenticator()
@@ -282,7 +283,7 @@ import Testing
   // returns a non-2xx status (e.g. a 500 HTML error page), the authenticator
   // must throw a status-based error rather than attempt to JSON-decode the
   // body and surface a misleading "invalid JSON" failure.
-  @Test func testBhvAuthoidc027DiscoveryNon2xxStatusThrowsBeforeJsonDecode() async {
+  @Test func testBhvAuthoidc027ThrowsWhenDiscoveryReturnsANon2xxStatus() async {
     let client = MockApiClient()
     // A 500 with an HTML body that is NOT valid discovery JSON.
     client.responses.append(
@@ -338,7 +339,8 @@ import Testing
   }
 
   /* The delay keeps the first discovery in flight while the other callers arrive. */
-  @Test func testBhvAuthoidc029ConcurrentCallersOnAColdAuthenticatorShareOneDiscovery() async throws
+  @Test func testBhvAuthoidc029ConcurrentCallersOnAColdAuthenticatorShareOneDiscoveryRequest()
+    async throws
   {
     let client = MockApiClient()
     client.delayNanoseconds = 100_000_000
@@ -377,7 +379,7 @@ import Testing
 
   /* A rediscovery after the cached document expired must keep the code
    * exchange made before it: the session lives in the token manager. */
-  @Test func testBhvAuthoidc020RediscoveryAfterExpiryKeepsTheExchangedSession() async throws {
+  @Test func testBhvAuthoidc020RediscoveryAfterMaxAgeExpiryKeepsTheExchangedSession() async throws {
     let client = MockApiClient()
     let expired = ApiHttpResponse(
       statusCode: 200, body: Self.discoveryJSON, headers: ["Cache-Control": "max-age=0"])
@@ -401,9 +403,9 @@ import Testing
 
   /* A discovery response whose Cache-Control has no usable max-age is cached for the default lifetime. */
   @Test(arguments: ["no-cache", "max-age=soon"])
-  func testBhvAuth011UnusableCacheControlFallsBackToTheDefaultLifetime(cacheControl: String)
-    async throws
-  {
+  func testBhvAuth011ADiscoveryResponseWithoutAUsableMaxAgeIsCachedForTheDefaultLifetime(
+    cacheControl: String
+  ) async throws {
     let client = MockApiClient()
     client.responses.append(
       .success(
@@ -420,7 +422,10 @@ import Testing
   }
 
   /* After the cached discovery document expires, later calls use the endpoints of the newly fetched document. */
-  @Test func testBhvAuth029LaterCallsUseTheEndpointsOfTheRediscoveredDocument() async throws {
+  @Test
+  func testBhvAuth029AfterTheCachedDiscoveryDocumentExpiresLaterCallsUseTheNewlyFetchedEndpoints()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(
       .success(
@@ -450,7 +455,9 @@ import Testing
     #expect(client.lastURL == "https://auth.example.com/token-new")
   }
 
-  @Test func testBhvAuthoidc030MaxAgeZeroFetchesDiscoveryAgainOnEveryUse() async throws {
+  @Test func testBhvAuthoidc030ADiscoveryDocumentServedWithMaxAgeOfZeroIsFetchedAgainOnEveryUse()
+    async throws
+  {
     let client = MockApiClient()
     for _ in 0..<3 {
       client.responses.append(
@@ -468,7 +475,9 @@ import Testing
     #expect(client.getCount == 3)
   }
 
-  @Test func testBhvAuthoidc031CachedDiscoveryIsFetchedAgainOnceMaxAgeHasElapsed() async throws {
+  @Test func testBhvAuthoidc031ACachedDiscoveryDocumentIsFetchedAgainOnceItsMaxAgeHasElapsed()
+    async throws
+  {
     let client = MockApiClient()
     for _ in 0..<2 {
       client.responses.append(
@@ -489,7 +498,7 @@ import Testing
     #expect(client.getCount == 2)
   }
 
-  @Test func testBhvAuthoidc032DiscoveredEndpointThatIsNotHttpsIsRejected() async throws {
+  @Test func testBhvAuthoidc032ADiscoveredEndpointThatIsNotHttpsIsRejected() async throws {
     let client = MockApiClient()
     client.responses.append(
       .success(makeResponse(body: discoveryWith(token: "http://auth.example.com/token"))))
@@ -502,7 +511,7 @@ import Testing
     #expect(error?.message.contains("'token_endpoint' must be an https URL") == true)
   }
 
-  @Test func testBhvAuthoidc033FailedDiscoveryRequestNamesTheMethodAndPathInTheError() async {
+  @Test func testBhvAuthoidc033AFailedDiscoveryRequestReportsItsMethodAndPathInTheError() async {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: "missing", statusCode: 404)))
     let auth = createAuthenticator()
@@ -525,7 +534,7 @@ import Testing
     ("max-age=abc", 1),
     ("max-age=99999999999999999999999", 1),
   ])
-  func testBhvAuthoidc003DiscoveryIsCachedForTheMaxAgeTheServerSent(
+  func testBhvAuthoidc003CachesTheDiscoveryDocumentForTheCacheControlMaxAge(
     cacheControl: String, discoveryRequests: Int
   ) async throws {
     let client = MockApiClient()
@@ -555,7 +564,8 @@ import Testing
     ("max-age=99999999999999999999999", 31_536_000),
     ("no-store", 86400),
   ])
-  func testBhvAuthoidc001DiscoveryMaxAgeIsClampedToOneYear(cacheControl: String, seconds: Int) {
+  func testBhvAuthoidc001AMaxAgeBeyondOneYearIsClampedToOneYear(cacheControl: String, seconds: Int)
+  {
     #expect(OpenIdConnectAuthenticator.parseMaxAge(["Cache-Control": cacheControl]) == seconds)
   }
 
@@ -578,7 +588,7 @@ import Testing
     #expect(Mirror(reflecting: auth).children.isEmpty)
   }
 
-  @Test func testBhvAuthoidc007Discovery404RaisesNotFoundError() async throws {
+  @Test func testBhvAuthoidc007Discovery404RaisesNotFoundException() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: "missing", statusCode: 404)))
     let auth = createAuthenticator()
@@ -609,7 +619,9 @@ import Testing
 
   /* The discovery request goes to the identity provider, another origin, so the
    * transport's default headers are not sent with it. */
-  @Test func testBhvAuthoidc008DiscoveryRequestLeavesTheTransportDefaultHeadersOff() async throws {
+  @Test func testBhvAuthoidc008DoesNotSendTheTransportDefaultHeadersToTheDiscoveryEndpoint()
+    async throws
+  {
     var discoveryHeaders: [String: String] = [:]
     let server = try scriptedServer { request in
       discoveryHeaders = request.allHTTPHeaderFields ?? [:]
@@ -690,7 +702,8 @@ import Testing
     #expect(body.contains("refresh_token=rt-1"))
   }
 
-  @Test func testBhvAuthoidc016MalformedDiscoveryDocumentRaisesSerializationError() async throws {
+  @Test func testBhvAuthoidc016MalformedDiscoveryDocumentRaisesSerializationException() async throws
+  {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: "{not json")))
     let auth = createAuthenticator()
@@ -703,7 +716,10 @@ import Testing
   }
 
   /* A discovery document that is not a JSON object keeps no cause and does not repeat the body. */
-  @Test func testBhvMisc070ANonObjectDiscoveryDocumentKeepsNoCauseAndNoBody() async throws {
+  @Test
+  func testBhvMisc070ADiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: "<html>not json</html>")))
     let auth = createAuthenticator()
@@ -718,7 +734,9 @@ import Testing
   }
 
   /* The authorization URL carries an S256 PKCE challenge and a nonce. */
-  @Test func testBhvMisc078TheAuthorizationUrlCarriesAnS256ChallengeAndANonce() async throws {
+  @Test func testBhvMisc078AnOpenIDConnectAuthorizationURLCarriesAnS256PKCEChallengeAndANonce()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
     let auth = createAuthenticator()
@@ -732,7 +750,8 @@ import Testing
   }
 
   /* A call made while the code exchange is in flight reuses the discovered configuration. */
-  @Test func testBhvMisc076ACallDuringTheCodeExchangeReusesTheDiscoveredConfiguration() async throws
+  @Test func testBhvMisc076ACallMadeDuringACodeExchangeReusesTheDiscoveredConfiguration()
+    async throws
   {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
@@ -752,7 +771,7 @@ import Testing
     #expect(client.getCount == 1)
   }
 
-  @Test func testBhvAuthoidc018EmptyStateIsOmittedFromTheAuthorizationUrl() async throws {
+  @Test func testBhvAuthoidc018OmitsAnEmptyStateFromTheAuthorizationUrl() async throws {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: Self.discoveryJSON)))
     let auth = createAuthenticator()
@@ -791,7 +810,7 @@ import Testing
     #expect(PKCE.challenge(for: verifier) == challenge)
   }
 
-  @Test func testBhvAuthoidc023ReprShowsTheNonSecretFieldsAndMasksTheSecret() {
+  @Test func testBhvAuthoidc023TheRedactedReprShowsTheNonSecretFields() {
     let auth = createAuthenticator()
 
     #expect(
@@ -805,7 +824,9 @@ import Testing
 
   /* The openIdConnect securityScheme's wrapper carries the spec's discovery
    * URL and masks the client secret. */
-  @Test func testBhvAuthoidc012SchemeWrapperCarriesTheSpecDiscoveryUrl() throws {
+  @Test func testBhvAuthoidc012GeneratedSchemeWrapperDiscoversFromItsSpecUrlAndSendsTheOpenIdScope()
+    throws
+  {
     let auth = try SsoAuthAuthenticator(
       host: "https://api.example.com", clientId: "cid", clientSecret: "csecret",
       redirectUri: "https://app.example.com/cb")
@@ -816,7 +837,9 @@ import Testing
   }
 
   /* Discovery runs again on every use when max-age is zero, so the cached document never outlives its lifetime. */
-  @Test func testBhvMisc199AnExpiredDiscoveryDocumentIsFetchedAgain() async throws {
+  @Test func testBhvMisc199OIDCDiscoveryRunsAgainWhenTheCachedDocumentExpiresOrItsMaxAgeIsZero()
+    async throws
+  {
     let client = MockApiClient()
     for _ in 0..<2 {
       client.responses.append(
@@ -834,7 +857,8 @@ import Testing
   }
 
   /* A discovery document whose issuer names another server is rejected. */
-  @Test func testBhvMisc200ADiscoveryDocumentNamingAnotherIssuerIsRejected() async throws {
+  @Test func testBhvMisc200ADiscoveryDocumentWhoseIssuerNamesAnotherServerIsRejected() async throws
+  {
     let client = MockApiClient()
     client.responses.append(
       .success(makeResponse(body: discoveryWith(issuer: "https://evil.example.com"))))
@@ -851,7 +875,9 @@ import Testing
   }
 
   /* A failed discovery request reports its request path without the query string. */
-  @Test func testBhvMisc201AFailedDiscoveryReportsItsPathWithoutTheQuery() async throws {
+  @Test func testBhvMisc201AFailedOIDCDiscoveryRequestReportsItsRequestPathWithoutTheQueryString()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(.success(makeResponse(body: "missing", statusCode: 404)))
     let auth = OpenIdConnectAuthenticator(
@@ -935,7 +961,9 @@ import Testing
     #expect(firstNonce != secondNonce)
   }
 
-  @Test func testBhvAuthoidc035AnIdTokenWithValidClaimsIsAccepted() async throws {
+  @Test func testBhvAuthoidc035AnIdTokenWithTheRightNonceIssuerAudienceAndAFutureExpiryIsAccepted()
+    async throws
+  {
     let (auth, _) = try await authenticatorReturning {
       Self.idToken(Self.claims(nonce: $0, replacing: "aud", with: "[\"other\",\"my-client-id\"]"))
     }
@@ -945,7 +973,9 @@ import Testing
     #expect(try await auth.authHeaders()["Authorization"] == "Bearer oidc-tok")
   }
 
-  @Test func testBhvAuthoidc036AnIdTokenWithAnotherNonceIsRejected() async throws {
+  @Test func testBhvAuthoidc036AnIdTokenWithADifferentNonceFromTheAuthorizationURLIsRejected()
+    async throws
+  {
     let (auth, _) = try await authenticatorReturning {
       Self.idToken(Self.claims(nonce: $0, replacing: "nonce", with: "\"replayed\""))
     }
@@ -957,7 +987,9 @@ import Testing
       error == .invalidResponse("The id_token nonce does not match the authorization request"))
   }
 
-  @Test func testBhvAuthoidc037AnIdTokenFromAnotherIssuerIsRejected() async throws {
+  @Test func testBhvAuthoidc037AnIdTokenWithADifferentIssuerFromTheDiscoveredIssuerIsRejected()
+    async throws
+  {
     let (auth, _) = try await authenticatorReturning {
       Self.idToken(Self.claims(nonce: $0, replacing: "iss", with: "\"https://evil.example.com\""))
     }
@@ -968,7 +1000,10 @@ import Testing
     #expect(error == .invalidResponse("The id_token issuer does not match the discovered issuer"))
   }
 
-  @Test func testBhvAuthoidc038AnIdTokenForAnotherAudienceIsRejected() async throws {
+  @Test
+  func testBhvAuthoidc038AnIdTokenWhoseAudienceLacksTheClientIdIsRejectedWithTheOAuth2TokenError()
+    async throws
+  {
     let (auth, _) = try await authenticatorReturning {
       Self.idToken(Self.claims(nonce: $0, replacing: "aud", with: "\"other-client\""))
     }
@@ -979,7 +1014,9 @@ import Testing
     #expect(error == .invalidResponse("The id_token audience does not contain the client id"))
   }
 
-  @Test func testBhvAuthoidc039AnExpiredIdTokenIsRejected() async throws {
+  @Test func testBhvAuthoidc039AnIdTokenExpiredBeyondTheClockSkewIsRejectedWithTheOAuth2TokenError()
+    async throws
+  {
     let expired = String(Int(Date().timeIntervalSince1970) - 120)
     let (auth, _) = try await authenticatorReturning {
       Self.idToken(Self.claims(nonce: $0, replacing: "exp", with: expired))
@@ -992,7 +1029,9 @@ import Testing
   }
 
   @Test(arguments: ["not-a-jwt", "boolean-exp"])
-  func testBhvAuthoidc040AMalformedIdTokenIsRejected(_ shape: String) async throws {
+  func testBhvAuthoidc040AnIdTokenThatIsNotADecodableJWTIsRejectedWithTheOAuth2TokenError(
+    _ shape: String
+  ) async throws {
     let (auth, _) = try await authenticatorReturning { nonce in
       shape == "boolean-exp"
         ? Self.idToken(Self.claims(nonce: nonce, replacing: "exp", with: "true"))
@@ -1005,7 +1044,7 @@ import Testing
     #expect(error == .invalidResponse("The id_token is malformed"))
   }
 
-  @Test func testBhvAuthoidc041ARejectedIdTokenLeavesNoSession() async throws {
+  @Test func testBhvAuthoidc041ARejectedIdTokenLeavesNoSessionBehind() async throws {
     let (auth, _) = try await authenticatorReturning {
       Self.idToken(Self.claims(nonce: $0, replacing: "nonce", with: "\"replayed\""))
     }

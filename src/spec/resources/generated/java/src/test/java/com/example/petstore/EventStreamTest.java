@@ -100,17 +100,17 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvStreaming002AJsonLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines() {
+  void bhvStreaming002AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines() {
     assertEquals(List.of("a", "b", "c"), lines("a\n\n  \nb\nc\n"));
   }
 
   @Test
-  void bhvStreaming003AJsonLinesStreamAcceptsCrlfLineEndsAndALastLineWithoutANewline() {
+  void bhvStreaming003AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline() {
     assertEquals(List.of("a", "b", "c"), lines("a\r\nb\r\nc"));
   }
 
   @Test
-  void bhvStreaming004AJsonLinesLineThatDoesNotDecodeNamesItsLineAndEndsTheStream() {
+  void bhvStreaming004AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine() {
     JsonLinesStream<Integer> stream =
         new JsonLinesStream<>(
             bytes("1\n2\nnope\n4\n"),
@@ -147,7 +147,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse001AnSseStreamYieldsTheIdEventDataAndRetryFieldsOfEachEventWithMessageAsTheDefault()
+  void bhvSse001AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault()
       throws IOException {
     List<EventStream.RawEvent> events =
         parse("id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n");
@@ -168,7 +168,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse002AnSseStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines()
+  void bhvSse002AnSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines()
       throws IOException {
     List<EventStream.RawEvent> events = parse(": a comment\ndata: one\n: another\ndata: two\n\n");
     assertEquals(1, events.size());
@@ -176,7 +176,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse003AnSseStreamDropsAByteOrderMarkAcceptsEveryLineEndAndRemovesOneSpaceAfterTheColon()
+  void bhvSse003AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds()
       throws IOException {
     for (String end : List.of("\n", "\r", "\r\n")) {
       List<EventStream.RawEvent> events = parse("﻿data: a" + end + "data:  b" + end + end);
@@ -187,7 +187,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse004AnSseEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept() throws IOException {
+  void bhvSse004AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept() throws IOException {
     EventStream.SseParser parser =
         new EventStream.SseParser(
             new ByteArrayInputStream("id: 9\n\n".getBytes(StandardCharsets.UTF_8)), 1024, null);
@@ -196,8 +196,7 @@ class EventStreamTest {
   }
 
   @Test
-  void
-      bhvSse005AnSseDataPayloadIsDecodedAndAPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream() {
+  void bhvSse005AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream() {
     Function<String, Integer> number =
         data -> {
           try {
@@ -221,7 +220,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse008AnSseReconnectWaitsTheServerRetryValueElseTheReconnectDelayDoublingToACap() {
+  void bhvSse008AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap() {
     assertEquals(250L, SseStream.reconnectWaitMillis(3, 1000, 250L, null, 0.0));
     assertEquals(1000L, SseStream.reconnectWaitMillis(1, 1000, null, null, 0.0));
     assertEquals(2000L, SseStream.reconnectWaitMillis(2, 1000, null, null, 0.0));
@@ -234,7 +233,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse009AnSseGetStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure() {
+  void bhvSse009AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure() {
     Script script = new Script("");
     SseStream<String> stream = sse(script, fast());
     assertThrows(NetworkException.class, stream::hasNext);
@@ -242,7 +241,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse010AnSseReconnectCounterResetsAfterAnEventIsReceived() {
+  void bhvSse010AnSSEReconnectCounterResetsAfterAnEventIsReceived() {
     Script script = new Script("data: a\n\n", "data: b\n\n", "data: c\n\n", "");
     SseStream<String> stream = sse(script, new StreamOptions().reconnectDelay(1).maxReconnects(1));
     List<String> seen = new ArrayList<>();
@@ -252,7 +251,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse011AnSseStreamDoesNotReconnectAfterA204A4xxStatusOrAResponseThatIsNotAnEventStream() {
+  void bhvSse011AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse() {
     Script none = new Script(new ByteStream(204, Map.of(), new ByteArrayInputStream(new byte[0])));
     assertEquals(List.of(), dataOf(sse(none, fast())));
     assertEquals(1, none.lastIds.size());
@@ -271,7 +270,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse014AnSseRetryFieldThatIsNotDigitsAndAnIdContainingNulAreIgnored() throws IOException {
+  void bhvSse014AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored() throws IOException {
     EventStream.SseParser parser =
         new EventStream.SseParser(
             new ByteArrayInputStream(
@@ -285,7 +284,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse016AnSseRequestWithABodyIsNotReconnectedUnlessTheCallerTurnsReconnectOn() {
+  void bhvSse016AnSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody() {
     Script off = new Script("data: a\n\n", "data: b\n\n");
     SseStream<String> noReconnect =
         SseStream.open(off, null, null, fast(), true, "POST", "/events");
@@ -324,8 +323,7 @@ class EventStreamTest {
   }
 
   @Test
-  void
-      bhvSse017AnSseEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventIdAndAReconnectResumesFromIt() {
+  void bhvSse017AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId() {
     Script script = new Script("data: a\nid: 1\n\nid: 2\n\n", "data: b\nid: 3\n\n", noContent());
     SseStream<String> stream = sse(script, fast());
     assertEquals(List.of("a", "b"), dataOf(stream));
@@ -333,7 +331,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse019AnSseEventCutOffByTheEndOfTheConnectionIsDiscarded() throws IOException {
+  void bhvSse019AnSSEEventCutOffByTheEndOfTheConnectionIsDiscarded() throws IOException {
     List<EventStream.RawEvent> events = parse("data: whole\n\ndata: cut off\n");
     assertEquals(1, events.size());
     assertEquals("whole", events.get(0).data());
@@ -341,7 +339,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse021TheConfiguredSseTerminatorEndsTheStreamAndIsNotDelivered() {
+  void bhvSse021TheConfiguredSSETerminatorEndsTheStreamAndIsNotDelivered() {
     SseStream<String> stream =
         SseStream.open(
             new Script("data: a\n\ndata: [DONE]\n\ndata: b\n\n"),
@@ -355,7 +353,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse022AnSseEventNamedErrorRaisesTheApiErrorWithTheStatusAndDataAndAnyOtherNameIsAnItem() {
+  void bhvSse022AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected() {
     Script script =
         new Script(
             "event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n",
@@ -370,7 +368,7 @@ class EventStreamTest {
   }
 
   @Test
-  void bhvSse023AnUnknownSseFieldIsIgnored() throws IOException {
+  void bhvSse023AnUnknownSSEFieldIsIgnored() throws IOException {
     List<EventStream.RawEvent> events = parse("mystery: 1\ndata: x\nanother\n\n");
     assertEquals(1, events.size());
     assertEquals("x", events.get(0).data());

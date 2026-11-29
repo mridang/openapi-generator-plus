@@ -30,8 +30,8 @@ class DefaultApiClientTest {
     class TlsVerificationDisabled {
 
         @Test
-        @DisplayName("bhvTransport018 makes HTTPS request with verifySsl=false")
-        void bhvTransport018MakesHttpsRequestWithVerifySslFalse() throws Exception {
+        @DisplayName("bhvTransport018 an HTTPS request with certificate verification off is made")
+        void bhvTransport018AnHTTPSRequestWithCertificateVerificationOffIsMade() throws Exception {
             String chasmUrl = ChasmContainer.getHttpsBaseUrl();
 
             TransportOptions transport = TransportOptions.builder()
@@ -53,8 +53,8 @@ class DefaultApiClientTest {
     class DefaultTlsVerification {
 
         @Test
-        @DisplayName("bhvMisc038 with no CA certificate, server certificates use the platform trust store")
-        void bhvMisc038WithNoCaCertificateServerCertificatesUseThePlatformTrustStore() {
+        @DisplayName("bhvMisc038 with no CA certificate configured certificates are verified against the platform store")
+        void bhvMisc038WithNoCACertificateConfiguredCertificatesAreVerifiedAgainstThePlatformStore() {
             String chasmUrl = ChasmContainer.getHttpsBaseUrl();
 
             DefaultApiClient client = new DefaultApiClient();
@@ -64,7 +64,7 @@ class DefaultApiClientTest {
 
         @Test
         @DisplayName("bhvTransport023 the default transport rejects a certificate from an untrusted CA")
-        void bhvTransport023DefaultTransportRejectsAnUntrustedCertificate() {
+        void bhvTransport023TheDefaultTransportRejectsACertificateFromAnUntrustedCA() {
             String chasmUrl = ChasmContainer.getHttpsBaseUrl();
 
             DefaultApiClient client = new DefaultApiClient();
@@ -89,8 +89,8 @@ class DefaultApiClientTest {
          */
 
         @Test
-        @DisplayName("bhvTransport025 verifySsl=true rejects hostname mismatch (cert is for localhost, request is to 127.0.0.1)")
-        void bhvTransport025VerifySslTrueRejectsHostnameMismatch() throws ApiException {
+        @DisplayName("bhvTransport025 with certificate verification on an address the certificate does not name is rejected")
+        void bhvTransport025WithCertificateVerificationOnAnAddressTheCertificateDoesNotNameIsRejected() throws ApiException {
             int httpsPort = java.net.URI.create(ChasmContainer.getHttpsBaseUrl()).getPort();
             String chasmUrl = "https://127.0.0.1:" + httpsPort;
 
@@ -105,8 +105,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport062 verifySsl=false accepts hostname mismatch (curl -k semantics)")
-        void bhvTransport062VerifySslFalseAcceptsHostnameMismatch() throws Exception {
+        @DisplayName("bhvTransport062 with TLS verification disabled a certificate that fails validation is accepted")
+        void bhvTransport062WithTLSVerificationDisabledACertificateThatFailsValidationIsAccepted() throws Exception {
             /* Reach the mock server by its IP address, which the certificate
              * does not name, so the host name check would fail if it ran. */
             java.net.URI httpsBase = java.net.URI.create(ChasmContainer.getHttpsBaseUrl());
@@ -135,7 +135,7 @@ class DefaultApiClientTest {
 
         @Test
         @DisplayName("bhvTransport017 makes HTTPS request with custom CA cert")
-        void bhvTransport017MakesHttpsRequestWithCustomCaCert() throws Exception {
+        void bhvTransport017MakesHTTPSRequestWithCustomCACert() throws Exception {
             String chasmUrl = ChasmContainer.getHttpsBaseUrl();
 
             TransportOptions transport = TransportOptions.builder()
@@ -153,8 +153,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc033 a root-only pinned CA file accepts a server that also sends the intermediate")
-        void bhvMisc033ARootOnlyPinnedCaAcceptsAServerThatSendsTheIntermediate() throws Exception {
+        @DisplayName("bhvMisc033 a pinned CA file holding only a root accepts a server that also sends the intermediate")
+        void bhvMisc033APinnedCAFileHoldingOnlyARootAcceptsAServerThatAlsoSendsTheIntermediate() throws Exception {
             String pem = java.nio.file.Files.readString(java.nio.file.Path.of(CA_CERT_PATH));
             assertEquals(1, pem.split("BEGIN CERTIFICATE", -1).length - 1);
 
@@ -175,7 +175,7 @@ class DefaultApiClientTest {
 
         @Test
         @DisplayName("bhvTransport015 makes HTTP request through proxy")
-        void bhvTransport015MakesHttpRequestThroughProxy() throws ApiException {
+        void bhvTransport015MakesHTTPRequestThroughProxy() throws ApiException {
             String chasmUrl = ChasmContainer.getInternalHttpUrl();
             String proxyUrl = SquidContainer.getProxyUrl();
 
@@ -193,7 +193,7 @@ class DefaultApiClientTest {
 
         @Test
         @DisplayName("bhvTransport063 a proxy that requires credentials answers 407 when none are sent")
-        void bhvTransport063ProxyThatRequiresCredentialsAnswers407WhenNoneAreSent() throws ApiException {
+        void bhvTransport063AProxyThatRequiresCredentialsAnswers407WhenNoneAreSent() throws ApiException {
             String chasmUrl = ChasmContainer.getInternalHttpUrl();
 
             DefaultApiClient client = new DefaultApiClient(
@@ -211,8 +211,8 @@ class DefaultApiClientTest {
     class AmbientProxySettings {
 
         @Test
-        @DisplayName("bhvTransport009 ignores the JVM proxy properties when no proxy is configured")
-        void bhvTransport009IgnoresAmbientJvmProxyProperties() throws ApiException {
+        @DisplayName("bhvTransport009 ignores ambient proxy environment variables when no proxy is configured")
+        void bhvTransport009IgnoresAmbientProxyEnvironmentVariablesWhenNoProxyIsConfigured() throws ApiException {
             String chasmUrl = ChasmContainer.getBaseUrl();
             String[] keys = {
                 "http.proxyHost", "http.proxyPort", "https.proxyHost", "https.proxyPort",
@@ -262,7 +262,7 @@ class DefaultApiClientTest {
          * extracted `alice:s3cret` into a Basic Proxy-Authorization header.
          */
         @Test
-        @DisplayName("bhvTransport021 proxy_with_credentials_injects_basic_authorization")
+        @DisplayName("bhvTransport021 proxy with credentials injects basic authorization")
         void bhvTransport021ProxyWithCredentialsInjectsBasicAuthorization() throws Exception {
             TransportOptions transport = TransportOptions.builder()
                     .proxy("http://alice:s3cret@127.0.0.1:3128")
@@ -286,8 +286,8 @@ class DefaultApiClientTest {
          * for AK; this asserts the credentials are now carried.
          */
         @Test
-        @DisplayName("bhvTransport020 proxy_userinfo_carried_as_basic_proxy_authorization")
-        void bhvTransport020ProxyUserInfoCarriedAsBasicProxyAuthorization() throws Exception {
+        @DisplayName("bhvTransport020 a proxy URL with user and password in its userinfo carries proxy credentials")
+        void bhvTransport020AProxyURLWithUserAndPasswordInItsUserinfoCarriesProxyCredentials() throws Exception {
             TransportOptions transport = TransportOptions.builder()
                     .proxy("http://user:pass@127.0.0.1:3128")
                     .build();
@@ -308,8 +308,8 @@ class DefaultApiClientTest {
     class HttpProxyWithTls {
 
         @Test
-        @DisplayName("bhvTransport016 makes HTTPS request through proxy with verifySsl=false")
-        void bhvTransport016MakesHttpsRequestThroughProxyWithVerifySslFalse() throws ApiException {
+        @DisplayName("bhvTransport016 an HTTPS request through a proxy with certificate verification off is made")
+        void bhvTransport016AnHTTPSRequestThroughAProxyWithCertificateVerificationOffIsMade() throws ApiException {
             String chasmUrl = ChasmContainer.getInternalHttpsUrl();
             String proxyUrl = SquidContainer.getProxyUrl();
 
@@ -349,7 +349,7 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport058 timeout raises NetworkTimeoutError")
+        @DisplayName("bhvTransport058 timeout raises Network Timeout Error")
         void bhvTransport058TimeoutRaisesNetworkTimeoutError() throws ApiException {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -364,8 +364,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport060 cancelling an in-flight call aborts the request without reporting a timeout")
-        void bhvTransport060CancellingAnInFlightCallAbortsTheRequest() throws Exception {
+        @DisplayName("bhvTransport060 cancelling an in flight call aborts the request without reporting a timeout")
+        void bhvTransport060CancellingAnInFlightCallAbortsTheRequestWithoutReportingATimeout() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
             DefaultApiClient client =
                     new DefaultApiClient(TransportOptions.builder().timeout(20000).build());
@@ -390,8 +390,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects009 one timeout covers the whole redirect chain")
-        void bhvRedirects009TimeoutCoversTheWholeRedirectChain() {
+        @DisplayName("bhvRedirects009 the timeout is one budget for every redirect hop")
+        void bhvRedirects009TheTimeoutIsOneBudgetForEveryRedirectHop() {
             String chasmUrl = ChasmContainer.getBaseUrl();
             DefaultApiClient client = new DefaultApiClient(
                     TransportOptions.builder().followRedirects(true).timeout(1200).build());
@@ -401,7 +401,7 @@ class DefaultApiClientTest {
 
         @Test
         @DisplayName("bhvRedirects002 a redirect chain inside the budget completes")
-        void bhvRedirects002RedirectChainInsideTheBudgetCompletes() {
+        void bhvRedirects002ARedirectChainInsideTheBudgetCompletes() {
             String chasmUrl = ChasmContainer.getBaseUrl();
             DefaultApiClient client = new DefaultApiClient(
                     TransportOptions.builder().followRedirects(true).timeout(5000).build());
@@ -416,8 +416,8 @@ class DefaultApiClientTest {
     class ResponseHeaderFixtures {
 
         @Test
-        @DisplayName("bhvTransport003 a response header reaches the caller lower-cased")
-        void bhvTransport003ResponseHeaderReachesTheCaller() {
+        @DisplayName("bhvTransport003 a caller header in any letter case suppresses the injected User Agent and X Request ID")
+        void bhvTransport003ACallerHeaderInAnyLetterCaseSuppressesTheInjectedUserAgentAndXRequestID() {
             DefaultApiClient client = new DefaultApiClient();
             ApiHttpResponse response = client.sendRequest(
                     "GET", ChasmContainer.getBaseUrl() + "/test/response-headers", new HashMap<>(), null);
@@ -432,7 +432,7 @@ class DefaultApiClientTest {
     class UserAgentHeader {
 
         @Test
-        @DisplayName("bhvTransport012 injects custom User-Agent header")
+        @DisplayName("bhvTransport012 injects custom User Agent header")
         void bhvTransport012InjectsCustomUserAgentHeader() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -455,8 +455,8 @@ class DefaultApiClientTest {
     class RequestIdInjection {
 
         @Test
-        @DisplayName("bhvTransport014 injects X-Request-ID header with UUID format")
-        void bhvTransport014InjectsRequestIdHeader() throws Exception {
+        @DisplayName("bhvTransport014 injects X Request ID header with UUID format")
+        void bhvTransport014InjectsXRequestIDHeaderWithUUIDFormat() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
             TransportOptions transport = TransportOptions.builder()
@@ -520,8 +520,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport008 generates unique X-Request-ID per request")
-        void bhvTransport008GeneratesUniqueRequestIds() throws Exception {
+        @DisplayName("bhvTransport008 generates unique X Request ID per request")
+        void bhvTransport008GeneratesUniqueXRequestIDPerRequest() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
             TransportOptions transport = TransportOptions.builder()
@@ -568,8 +568,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport011 includes transport-level default headers")
-        void bhvTransport011IncludesTransportDefaultHeaders() throws Exception {
+        @DisplayName("bhvTransport011 includes transport level default headers")
+        void bhvTransport011IncludesTransportLevelDefaultHeaders() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
             TransportOptions transport = TransportOptions.builder()
@@ -586,7 +586,7 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvOptions004 caller headers override transport default headers")
+        @DisplayName("bhvOptions004 caller headers override transport defaults")
         void bhvOptions004CallerHeadersOverrideTransportDefaults() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -632,7 +632,7 @@ class DefaultApiClientTest {
             "/test/redirect/no-location, no-location"
         })
         @DisplayName("an unusable or missing Location returns the 3xx untouched")
-        void bhvLangjava063UnusableLocationReturnsTheRedirectResponse(String path, String marker)
+        void bhvLangjava063A3xxResponseWithAnUnusableOrMissingLocationIsReturnedToTheCallerUntouched(String path, String marker)
                 throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -651,7 +651,7 @@ class DefaultApiClientTest {
 
         @Test
         @DisplayName("bhvRedirects007 returns redirect response when disabled")
-        void bhvRedirects007ReturnsRedirectWhenDisabled() throws ApiException {
+        void bhvRedirects007ReturnsRedirectResponseWhenDisabled() throws ApiException {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
             TransportOptions transport = TransportOptions.builder()
@@ -666,8 +666,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects005 303 switches to GET and drops body (Gap T3)")
-        void bhvRedirects005Redirect303SwitchesToGetAndDropsBody() throws Exception {
+        @DisplayName("bhvRedirects005 redirect 303 switches to GET and drops body")
+        void bhvRedirects005Redirect303SwitchesToGETAndDropsBody() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
             TransportOptions transport = TransportOptions.builder()
@@ -693,7 +693,7 @@ class DefaultApiClientTest {
          * request after a 307 still carries the multipart form parts.
          */
         @Test
-        @DisplayName("bhvRetries012 307 replays multipart body to redirected location (T-new-3)")
+        @DisplayName("bhvRetries012 multipart body replayed on 307 redirect")
         void bhvRetries012MultipartBodyReplayedOn307Redirect() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -730,8 +730,8 @@ class DefaultApiClientTest {
          * hand one call another call's echo.
          */
         @Test
-        @DisplayName("bhvTransport800 one client shared by 50 concurrent calls returns each call its own response")
-        void bhvTransport800OneClientSharedByConcurrentCallsReturnsEachCallItsOwnResponse() throws Exception {
+        @DisplayName("bhvTransport800 one client shared by 50 concurrent calls returns each call the response to its own request")
+        void bhvTransport800OneClientSharedBy50ConcurrentCallsReturnsEachCallTheResponseToItsOwnRequest() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
             DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
             int calls = 50;
@@ -782,8 +782,8 @@ class DefaultApiClientTest {
          * per-request counter every call returns its own 200.
          */
         @Test
-        @DisplayName("bhvRedirects003 concurrent requests do not share redirect budget (Wave E)")
-        void bhvRedirects003ConcurrentRequestsDoNotShareRedirectBudget() throws Exception {
+        @DisplayName("bhvRedirects003 concurrent requests do not share their redirect budget")
+        void bhvRedirects003ConcurrentRequestsDoNotShareTheirRedirectBudget() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
             // maxRedirects(1): a single-hop 302 is allowed, but there is no
@@ -854,7 +854,7 @@ class DefaultApiClientTest {
          */
         @Test
         @DisplayName("a redirect-limit refusal on one request does not surface on another (Wave E)")
-        void bhvRedirects047RedirectRefusalIsNotSharedAcrossConcurrentRequests() throws Exception {
+        void bhvRedirects047ARedirectRefusalInOneRequestDoesNotChangeTheOutcomeOfConcurrentRequests() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
             TransportOptions transport = TransportOptions.builder()
@@ -930,7 +930,7 @@ class DefaultApiClientTest {
     @DisplayName("max redirects")
     class MaxRedirects {
         @Test
-        @DisplayName("bhvRedirects006 respects maxRedirects limit")
+        @DisplayName("bhvRedirects006 respects max Redirects limit")
         void bhvRedirects006RespectsMaxRedirectsLimit() throws ApiException {
             TransportOptions transport = TransportOptions.builder()
                     .followRedirects(true)
@@ -944,7 +944,7 @@ class DefaultApiClientTest {
 
         @Test
         @DisplayName("throws when redirect budget is exhausted")
-        void bhvRedirects046ThrowsWhenRedirectBudgetExhausted() throws ApiException {
+        void bhvRedirects046ARedirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus() throws ApiException {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
             // followRedirects=true but maxRedirects=0: the server still
@@ -992,7 +992,7 @@ class DefaultApiClientTest {
          * uses a String value so it exercises the non-binary branch.
          */
         @Test
-        @DisplayName("bhvSerializationWire026 multipart_field_name_with_crlf_rejected_on_string_value")
+        @DisplayName("bhvSerializationWire026 multipart field name with crlf rejected on string value")
         void bhvSerializationWire026MultipartFieldNameWithCrlfRejectedOnStringValue() {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -1011,7 +1011,7 @@ class DefaultApiClientTest {
     @DisplayName("client lifecycle (Gap T6)")
     class ClientLifecycle {
         @Test
-        @DisplayName("bhvLifecycle018 close releases underlying client and blocks new requests")
+        @DisplayName("bhvLifecycle018 close releases underlying client")
         void bhvLifecycle018CloseReleasesUnderlyingClient() {
             DefaultApiClient client = new DefaultApiClient();
             client.close();
@@ -1035,7 +1035,7 @@ class DefaultApiClientTest {
 
         @Test
         @DisplayName("bhvTransport005 decompresses gzip response")
-        void bhvTransport005AGzipResponseBodyIsDecompressed() throws ApiException {
+        void bhvTransport005DecompressesGzipResponse() throws ApiException {
             DefaultApiClient client = new DefaultApiClient();
             HashMap<String, String> headers = new HashMap<>();
             headers.put("Accept-Encoding", "gzip");
@@ -1047,8 +1047,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport004 decompresses brotli response")
-        void bhvTransport004ABrotliResponseBodyIsDecompressed() throws ApiException {
+        @DisplayName("bhvTransport004 a br response is decoded with the SDK codec where available or a registered br decoder")
+        void bhvTransport004ABrResponseIsDecodedWithTheSDKCodecWhereAvailableOrARegisteredBrDecoder() throws ApiException {
             DefaultApiClient client = new DefaultApiClient();
             HashMap<String, String> headers = new HashMap<>();
             headers.put("Accept-Encoding", "br");
@@ -1086,8 +1086,8 @@ class DefaultApiClientTest {
          * equal and credentials survive the hop.
          */
         @Test
-        @DisplayName("bhvRedirects037 redirect_to_explicit_default_port_preserves_authorization")
-        void bhvRedirects037RedirectToExplicitDefaultPortPreservesAuthorization() throws Exception {
+        @DisplayName("bhvRedirects037 a redirect to the explicit default port of the same origin keeps the Authorization header")
+        void bhvRedirects037ARedirectToTheExplicitDefaultPortOfTheSameOriginKeepsTheAuthorizationHeader() throws Exception {
             java.lang.reflect.Method method = DefaultApiClient.class
                     .getDeclaredMethod("effectivePort", java.net.URI.class);
             method.setAccessible(true);
@@ -1117,7 +1117,7 @@ class DefaultApiClientTest {
          */
         @Test
         @DisplayName("https_to_http_same_host_strips_authorization")
-        void bhvRedirects053HttpsToHttpSameHostStripsAuthorization() throws Exception {
+        void bhvRedirects053AuthorizationIsKeptOnSameOriginRedirectsAndRemovedWhenTheSchemeChanges() throws Exception {
             java.lang.reflect.Method method = DefaultApiClient.class
                     .getDeclaredMethod("sameOrigin", java.net.URI.class, java.net.URI.class);
             method.setAccessible(true);
@@ -1165,8 +1165,8 @@ class DefaultApiClientTest {
          * so the exact status matrix is locked.
          */
         @Test
-        @DisplayName("bhvRedirects001 302_307_308_https_to_http_with_body_throw")
-        void bhvRedirects001Redirect302307And308ThrowWithBody() {
+        @DisplayName("bhvRedirects001 a 302 from https to http with a body is refused because the body is never replayed in plain text")
+        void bhvRedirects001A302FromHttpsToHttpWithABodyIsRefusedBecauseTheBodyIsNeverReplayedInPlainText() {
             java.net.URI origin = java.net.URI.create("https://api.example.com/secret");
             java.net.URI target = java.net.URI.create("http://api.example.com/landed");
 
@@ -1199,7 +1199,7 @@ class DefaultApiClientTest {
          * emits the header for us — assert it lands on the wire.
          */
         @Test
-        @DisplayName("bhvTransport019 post_with_null_body_sends_content_length_zero")
+        @DisplayName("bhvTransport019 post with null body sends content length zero")
         void bhvTransport019PostWithNullBodySendsContentLengthZero() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
@@ -1219,8 +1219,8 @@ class DefaultApiClientTest {
     class MiscBehaviours {
 
         @Test
-        @DisplayName("bhvMisc266 caller default headers replace the user agent and request id in any case")
-        void bhvMisc266CallerHeaderReplacesTheRequestIdDefaultWhateverItsCase() throws Exception {
+        @DisplayName("bhvMisc266 default headers the caller supplies replace the SDK user agent and request id on the wire")
+        void bhvMisc266DefaultHeadersTheCallerSuppliesReplaceTheSDKUserAgentAndRequestIdOnTheWire() throws Exception {
             DefaultApiClient client = new DefaultApiClient(
                     TransportOptions.builder().injectRequestId(true).build());
             Map<String, String> headers = new HashMap<>();
@@ -1236,8 +1236,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc268 a trusted CA certificate is rejected when the hostname does not match")
-        void bhvMisc268ATrustedCaCertificateIsRejectedWhenTheHostnameDoesNotMatch() throws Exception {
+        @DisplayName("bhvMisc268 a server certificate from a trusted CA is still rejected when the hostname does not match")
+        void bhvMisc268AServerCertificateFromATrustedCAIsStillRejectedWhenTheHostnameDoesNotMatch() throws Exception {
             int httpsPort = java.net.URI.create(ChasmContainer.getHttpsBaseUrl()).getPort();
             TransportOptions transport = TransportOptions.builder()
                     .verifySsl(true)
@@ -1251,8 +1251,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc269 a self-signed endpoint is reached only with verification disabled")
-        void bhvMisc269ASelfSignedEndpointIsReachedOnlyWithVerificationDisabled() throws Exception {
+        @DisplayName("bhvMisc269 a self signed endpoint is reached when certificate verification is off and rejected when on")
+        void bhvMisc269ASelfSignedEndpointIsReachedWhenCertificateVerificationIsOffAndRejectedWhenOn() throws Exception {
             String chasmUrl = ChasmContainer.getHttpsBaseUrl();
 
             DefaultApiClient off = new DefaultApiClient(TransportOptions.builder().verifySsl(false).build());
@@ -1264,8 +1264,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc270 a missing CA certificate file is rejected even with verification disabled")
-        void bhvMisc270AMissingCaFileIsRejectedEvenWithVerificationDisabled() {
+        @DisplayName("bhvMisc270 a missing CA certificate file is rejected even when verification is off naming the file")
+        void bhvMisc270AMissingCACertificateFileIsRejectedEvenWhenVerificationIsOffNamingTheFile() {
             TransportOptions transport = TransportOptions.builder()
                     .verifySsl(false)
                     .caCertPath("/nonexistent/ca.pem")
@@ -1277,8 +1277,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc271 a client without a proxy connects directly")
-        void bhvMisc271AClientWithoutAProxyConnectsDirectly() throws Exception {
+        @DisplayName("bhvMisc271 with no proxy configured the client connects directly even when a proxy variable is set")
+        void bhvMisc271WithNoProxyConfiguredTheClientConnectsDirectlyEvenWhenAProxyVariableIsSet() throws Exception {
             assertEquals(null, TransportOptions.builder().build().getProxy());
 
             DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
@@ -1288,8 +1288,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc272 an authenticating proxy accepts credentials from the proxy URL")
-        void bhvMisc272AnAuthenticatingProxyAcceptsCredentialsFromTheProxyUrl() throws Exception {
+        @DisplayName("bhvMisc272 credentials in the proxy URL are accepted by an authenticating proxy end to end")
+        void bhvMisc272CredentialsInTheProxyURLAreAcceptedByAnAuthenticatingProxyEndToEnd() throws Exception {
             String authProxy = SquidContainer.getAuthProxyUrl();
             if (!authProxy.contains("@")) {
                 authProxy = authProxy.replaceFirst("^(https?://)", "$1user:pass@");
@@ -1303,8 +1303,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc273 the request id is a UUID v4 when enabled and omitted when disabled")
-        void bhvMisc273TheRequestIdIsAUuidV4WhenEnabledAndOmittedWhenDisabled() throws Exception {
+        @DisplayName("bhvMisc273 the request id header carries a UUID v4 when enabled and is omitted when disabled")
+        void bhvMisc273TheRequestIdHeaderCarriesAUUIDV4WhenEnabledAndIsOmittedWhenDisabled() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
             ObjectMapper mapper = new ObjectMapper();
 
@@ -1322,8 +1322,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc274 a non-2xx response is returned to the caller with its status code intact")
-        void bhvMisc274ANon2xxResponseIsReturnedWithItsStatusCodeIntact() throws Exception {
+        @DisplayName("bhvMisc274 a non 2xx response is returned to the caller with its status code intact")
+        void bhvMisc274ANon2xxResponseIsReturnedToTheCallerWithItsStatusCodeIntact() throws Exception {
             DefaultApiClient client = new DefaultApiClient();
             ApiHttpResponse response = client.sendRequest(
                     "GET", ChasmContainer.getBaseUrl() + "/test/status/404", new HashMap<>(), null);
@@ -1331,8 +1331,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc275 the request is sent with the intended method and the response is returned")
-        void bhvMisc275TheRequestIsSentWithTheIntendedMethodAndTheResponseIsReturned() throws Exception {
+        @DisplayName("bhvMisc275 the request is sent with the intended HTTP method and its response is returned")
+        void bhvMisc275TheRequestIsSentWithTheIntendedHTTPMethodAndItsResponseIsReturned() throws Exception {
             DefaultApiClient client = new DefaultApiClient();
             ApiHttpResponse response = client.sendRequest(
                     "PATCH", ChasmContainer.getBaseUrl() + "/test/echo", new HashMap<>(), null);
@@ -1340,8 +1340,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvMisc282 a dropped connection keeps the transport error as the cause")
-        void bhvMisc282ADroppedConnectionKeepsTheTransportErrorAsTheCause() {
+        @DisplayName("bhvMisc282 a network failure after the connection drops keeps the transport error as its cause")
+        void bhvMisc282ANetworkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause() {
             DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
 
             {{invokerPackage}}.errors.NetworkException ex = assertThrows({{invokerPackage}}.errors.NetworkException.class,
@@ -1351,8 +1351,8 @@ class DefaultApiClientTest {
     }
 
     @Test
-    @DisplayName("bhvMisc285 an undecodable content encoding is refused with the exact message")
-    void bhvMisc285AnUndecodableContentEncodingIsRefusedWithTheExactMessage() throws Exception {
+    @DisplayName("bhvMisc285 a response with an encoding the SDK cannot decode is refused with the unsupported message")
+    void bhvMisc285AResponseWithAnEncodingTheSDKCannotDecodeIsRefusedWithTheUnsupportedMessage() throws Exception {
         String message = "Unsupported Content-Encoding 'x-unknown'";
         com.sun.net.httpserver.HttpServer server =
                 com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
@@ -1378,8 +1378,8 @@ class DefaultApiClientTest {
     }
 
     @Test
-    @DisplayName("bhvMisc296 by default a failed request is retried twice so three requests reach the wire")
-    void bhvMisc296ByDefaultAFailedRequestIsRetriedTwiceSoThreeRequestsReachTheWire() throws Exception {
+    @DisplayName("bhvMisc296 by default a failed request is retried twice with backoff so three requests reach the wire")
+    void bhvMisc296ByDefaultAFailedRequestIsRetriedTwiceWithBackoffSoThreeRequestsReachTheWire() throws Exception {
         java.util.concurrent.atomic.AtomicInteger hits = new java.util.concurrent.atomic.AtomicInteger();
         com.sun.net.httpserver.HttpServer server =
                 com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
@@ -1404,8 +1404,8 @@ class DefaultApiClientTest {
     }
 
     @Test
-    @DisplayName("bhvMisc299 a caller header overrides the transport default of the same role")
-    void bhvMisc299ACallerHeaderOverridesTheTransportDefaultOfTheSameRole() throws Exception {
+    @DisplayName("bhvMisc299 a header set by the caller is sent with its own value overriding the transport default")
+    void bhvMisc299AHeaderSetByTheCallerIsSentWithItsOwnValueOverridingTheTransportDefault() throws Exception {
         DefaultApiClient client = new DefaultApiClient(
                 TransportOptions.builder().defaultHeader("User-Agent", "transport-agent").build());
         Map<String, String> headers = new HashMap<>();
@@ -1463,8 +1463,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport085 a timeout still raises the network timeout error when no cancellation fires")
-        void bhvTransport085TimeoutStillRaisesWhenNoCancellationFires() {
+        @DisplayName("bhvTransport085 a timeout still raises the network timeout error when an unused cancellation token is supplied")
+        void bhvTransport085ATimeoutStillRaisesTheNetworkTimeoutErrorWhenAnUnusedCancellationTokenIsSupplied() {
             DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().timeout(500).build());
             assertThrows({{invokerPackage}}.errors.NetworkTimeoutException.class,
                     () -> client.sendRequest("GET", ChasmContainer.getBaseUrl() + "/test/slow", new HashMap<>(), null));
@@ -1472,8 +1472,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport086 a request past its timeout fails with the network timeout error within the budget")
-        void bhvTransport086RequestPastItsTimeoutFailsWithinTheBudget() {
+        @DisplayName("bhvTransport086 a request that exceeds its timeout fails with the network timeout error within the budget")
+        void bhvTransport086ARequestThatExceedsItsTimeoutFailsWithTheNetworkTimeoutErrorWithinTheBudget() {
             DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().timeout(500).build());
             long started = System.nanoTime();
             assertThrows({{invokerPackage}}.errors.NetworkTimeoutException.class,
@@ -1482,16 +1482,16 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport087 a connection that cannot be established raises the network error")
-        void bhvTransport087ConnectionFailureRaisesTheNetworkError() {
+        @DisplayName("bhvTransport087 a connection that cannot be established raises the SDKs network error")
+        void bhvTransport087AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError() {
             DefaultApiClient client = new DefaultApiClient();
             assertThrows({{invokerPackage}}.errors.NetworkException.class,
                     () -> client.sendRequest("GET", "http://127.0.0.1:1/unreachable", new HashMap<>(), null));
         }
 
         @Test
-        @DisplayName("bhvTransport088 a validly gzip-encoded body is decoded before it is returned")
-        void bhvTransport088ValidlyGzipEncodedBodyIsDecodedBeforeItIsReturned() throws ApiException {
+        @DisplayName("bhvTransport088 a response body that is validly gzip encoded is decoded before it is returned")
+        void bhvTransport088AResponseBodyThatIsValidlyGzipEncodedIsDecodedBeforeItIsReturned() throws ApiException {
             HashMap<String, String> headers = new HashMap<>();
             headers.put("Accept-Encoding", "gzip");
             ApiHttpResponse response = new DefaultApiClient().sendRequest(
@@ -1500,8 +1500,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport089 a content encoding that does not match the body raises the API error")
-        void bhvTransport089MismatchedContentEncodingRaisesTheApiError() throws Exception {
+        @DisplayName("bhvTransport089 a response whose Content Encoding does not match its body raises the API error not a crash")
+        void bhvTransport089AResponseWhoseContentEncodingDoesNotMatchItsBodyRaisesTheAPIErrorNotACrash() throws Exception {
             com.sun.net.httpserver.HttpServer server =
                     com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
             server.createContext("/", exchange -> {
@@ -1523,8 +1523,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport090 response headers repeated on the wire keep every value")
-        void bhvTransport090RepeatedResponseHeadersKeepEveryValue() throws Exception {
+        @DisplayName("bhvTransport090 response headers repeated on the wire are returned with every value present")
+        void bhvTransport090ResponseHeadersRepeatedOnTheWireAreReturnedWithEveryValuePresent() throws Exception {
             com.sun.net.httpserver.HttpServer server =
                     com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
             server.createContext("/", exchange -> {
@@ -1547,8 +1547,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport092 a caller-supplied HTTP client receives the SDK's request")
-        void bhvTransport092TheSuppliedHttpClientReceivesTheRequest() throws Exception {
+        @DisplayName("bhvTransport092 a caller supplied HTTP client or connection pool receives the SDKs request")
+        void bhvTransport092ACallerSuppliedHTTPClientOrConnectionPoolReceivesTheSDKsRequest() throws Exception {
             java.util.concurrent.atomic.AtomicInteger hits = new java.util.concurrent.atomic.AtomicInteger();
             com.sun.net.httpserver.HttpServer proxy =
                     com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
@@ -1573,8 +1573,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvTransport093 a server signed by a CA other than the configured one is rejected with a network error")
-        void bhvTransport093ServerSignedByAnotherCaIsRejected() throws Exception {
+        @DisplayName("bhvTransport093 a server certificate signed by another CA than the configured one is rejected as a network error")
+        void bhvTransport093AServerCertificateSignedByAnotherCAThanTheConfiguredOneIsRejectedAsANetworkError() throws Exception {
             javax.net.ssl.TrustManagerFactory factory =
                     javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
             factory.init((java.security.KeyStore) null);
@@ -1593,8 +1593,8 @@ class DefaultApiClientTest {
         }
 
         @Test
-        @DisplayName("bhvSerialization119 a body is decoded by its declared charset and falls back to UTF-8")
-        void bhvSerialization119BodyDecodesByDeclaredCharsetAndFallsBackToUtf8() throws Exception {
+        @DisplayName("bhvSerialization119 a response body decodes with its declared charset falling back to UTF 8")
+        void bhvSerialization119AResponseBodyDecodesWithItsDeclaredCharsetFallingBackToUTF8() throws Exception {
             assertEquals("café", bodyWithContentType("text/plain; charset=ISO-8859-1",
                     "café".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)));
             assertEquals("café", bodyWithContentType("text/plain; charset=no-such-charset",
@@ -1606,8 +1606,8 @@ class DefaultApiClientTest {
 
 
     @Test
-    @DisplayName("bhvMisc240 a multipart file part is echoed back with its content")
-    void bhvMisc240AMultipartFilePartIsEchoedBackWithItsContent() throws ApiException {
+    @DisplayName("bhvMisc240 a multipart form upload sends its file part with the file content in the request")
+    void bhvMisc240AMultipartFormUploadSendsItsFilePartWithTheFileContentInTheRequest() throws ApiException {
         Map<String, Object> formFields = new HashMap<>();
         formFields.put("file", "file content".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         ApiHttpResponse response = new DefaultApiClient().sendRequest(

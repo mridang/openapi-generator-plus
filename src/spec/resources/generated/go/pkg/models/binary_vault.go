@@ -11,8 +11,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // BinaryVault is a model class generated from the OpenAPI schema.
@@ -100,34 +98,33 @@ func (o BinaryVault) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *BinaryVault) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *BinaryVault) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out BinaryVault
-	err := readObject(dec, "BinaryVault", func(key string) error {
-		switch key {
-		case "seal":
-			return decodeValue(dec, &out.Seal)
-		case "shards":
-			return decodeValue(dec, &out.Shards)
-		case "labels":
-			return decodeValue(dec, &out.Labels)
-		}
-		return dec.SkipValue()
-	})
+func (o *BinaryVault) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "BinaryVault")
 	if err != nil {
 		return err
+	}
+	var out BinaryVault
+	if value, ok := members["seal"]; ok {
+		if err := decodeChecked(value, &out.Seal, "seal", checkBase64); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["shards"]; ok {
+		if err := decodeChecked(value, &out.Shards, "shards", checkBase64); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["labels"]; ok {
+		if err := decodeChecked(value, &out.Labels, "labels", checkBase64); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

@@ -461,10 +461,19 @@ class ObjectSerializer
             }
         }
         /* A required property that is nullable always has its key on the wire,
-         * as null when unset, although null values are otherwise skipped. */
+         * as null when unset, and an optional nullable property with a schema
+         * default is written as null when it is null (D222), although null
+         * values are otherwise skipped. */
         foreach (self::requiredNullableProperties($value::class) as $wireName) {
             if (!array_key_exists($wireName, $normalized)) {
                 $normalized[$wireName] = null;
+            }
+        }
+        /* A `format: date` property is written as its calendar day, YYYY-MM-DD. */
+        foreach (self::dateProperties($value::class) as $wireName) {
+            $day = isset($properties[$wireName]) ? $properties[$wireName]->getValue($value) : null;
+            if ($day instanceof \DateTimeInterface) {
+                $normalized[$wireName] = $day->format('Y-m-d');
             }
         }
         if (
@@ -1432,6 +1441,7 @@ class ObjectSerializer
                 self::assertNoUnknownProperties($payload, $class);
                 self::assertBase64Fields($payload, $class);
                 self::assertInt32Fields($payload, $class);
+                $payload = self::readDateFields($payload, $class);
                 $payload = self::liftDecimals($payload, $class, $path, 0);
                 /* Canonical #4: pass the JSON format so Symfony widens an
                  * integral JSON value to a `float` property (e.g. {"lat":5}
@@ -1464,6 +1474,7 @@ class ObjectSerializer
                 self::assertNoUnknownProperties($data, $class);
                 self::assertBase64Fields($data, $class);
                 self::assertInt32Fields($data, $class);
+                $data = self::readDateFields($data, $class);
                 $data = self::liftDecimals($data, $class, $path, 0);
             }
             /* Pass the JSON format so Symfony widens an integral JSON value
@@ -1857,6 +1868,67 @@ class ObjectSerializer
                 }
             }
         }
+    }
+
+    /**
+     * The wire names of a model's `format: date` properties, from its protected
+     * DATE_PROPERTIES constant (a subclass adds to its parents').
+     *
+     * @return list<string>
+     */
+    private static function dateProperties(string $class): array
+    {
+        if (!class_exists($class)) {
+            return [];
+        }
+        $found = [];
+        $reflection = new \ReflectionClass($class);
+        while ($reflection !== false) {
+            $constant = $reflection->getReflectionConstant('DATE_PROPERTIES');
+            if ($constant !== false && $constant->getDeclaringClass()->getName() === $reflection->getName()) {
+                $names = $constant->getValue();
+                if (is_array($names)) {
+                    foreach ($names as $name) {
+                        if (is_string($name)) {
+                            $found[] = $name;
+                        }
+                    }
+                }
+            }
+            $reflection = $reflection->getParentClass();
+        }
+
+        return $found;
+    }
+
+    /**
+     * Read each `format: date` model property as a calendar day: the wire text
+     * must be an RFC 3339 full-date (YYYY-MM-DD) naming a real day, and it is
+     * handed on as that day at midnight UTC so it decodes to a \DateTime like a
+     * date-time does.
+     *
+     * @param array<array-key, mixed> $data
+     * @return array<array-key, mixed>
+     */
+    private static function readDateFields(array $data, string $class): array
+    {
+        foreach (self::dateProperties($class) as $wireName) {
+            if (!array_key_exists($wireName, $data) || !is_string($data[$wireName])) {
+                continue;
+            }
+            $text = $data[$wireName];
+            if (
+                preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $text, $parts) !== 1
+                || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
+            ) {
+                throw new \InvalidArgumentException(
+                    sprintf("Invalid date '%s': expected an RFC 3339 full-date", $text)
+                );
+            }
+            $data[$wireName] = $text . 'T00:00:00Z';
+        }
+
+        return $data;
     }
 
     /**
@@ -2262,6 +2334,12 @@ class ObjectSerializer
     {
         if ($left instanceof \DateTimeInterface) {
             return $right instanceof \DateTimeInterface && $left == $right;
+        }
+        if ($left instanceof \DateInterval) {
+            /* PHP cannot compare two \DateInterval objects with ==, so durations compare
+             * by the wire value they encode to, as in the other SDKs. */
+            return $right instanceof \DateInterval
+                && self::formatProtobufDuration($left) === self::formatProtobufDuration($right);
         }
         if ($left instanceof BigNumber) {
             /* Decimals compare by value, so 1.5 equals 1.50, as in the other SDKs. */

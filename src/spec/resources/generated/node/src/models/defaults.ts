@@ -23,6 +23,23 @@ export class Defaults {
   static readonly __decimalFields: ReadonlySet<string> = new Set(["ratio"]);
 
   /**
+   * The runtime property names of the model. ObjectSerializer.serialize reads
+   * them to tell a plain request-body literal shaped like a model (its keys
+   * keep their order) from a map (its keys are written in ascending order).
+   */
+  static readonly __propertyNames: ReadonlySet<string> = new Set([
+    "retries",
+    "mode",
+    "label",
+    "greeting",
+    "swatch",
+    "ratio",
+    "scale",
+    "weight",
+    "ceiling",
+  ]);
+
+  /**
    * The `type: string` decimal fields: a Decimal under one of these names is
    * written as a JSON string holding its plain-notation text.
    */
@@ -36,18 +53,20 @@ export class Defaults {
   static readonly __uuidFields: ReadonlySet<string> = new Set([]);
 
   /**
-   * Fields that are both required and nullable. ObjectSerializer.serialize
-   * drops a null value everywhere else; for these the key is always written,
-   * as null when the value is null. Empty when the model has no such field.
+   * Nullable fields whose null is written as null: the required ones, and
+   * the optional ones with a schema default (D222). ObjectSerializer.serialize
+   * drops a null value everywhere else. Empty when the model has no such field.
    */
-  static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
+  static readonly __requiredNullableFields: ReadonlySet<string> = new Set([
+    "label",
+  ]);
 
   @Expose({ name: "retries" })
   readonly retries?: number = 3;
   @Expose({ name: "mode" })
   readonly mode?: DefaultsModeEnum = DefaultsModeEnum.Medium;
   @Expose({ name: "label" })
-  readonly label?: string = "untitled";
+  readonly label?: string | null = "untitled";
   @Expose({ name: "greeting" })
   readonly greeting?: string =
     'it\'s "quoted" \\ back\tslash\nnext $USD #{x} a*/b';
@@ -268,8 +287,11 @@ export class Defaults {
     if (a === b) {
       return true;
     }
+    /* A field left unset and a field holding null carry the same value: the
+     * encoder omits both unless the property writes its null (D222), and no
+     * other SDK can tell them apart, so null equals undefined here. */
     if (a == null || b == null) {
-      return a === b;
+      return a == null && b == null;
     }
     /* Decimals compare by value, so 1.5 equals 1.50. */
     if (

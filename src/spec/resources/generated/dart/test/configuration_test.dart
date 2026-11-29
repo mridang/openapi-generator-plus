@@ -10,30 +10,36 @@ import 'package:petstore_client/petstore_client.dart';
 
 void main() {
   group('Configuration', () {
-    test(
-      'bhv config 005 builder with no calls produces the default values',
-      () {
-        final config = ConfigurationBuilder().build();
+    test('bhv config 005 builder produces correct defaults', () {
+      final config = ConfigurationBuilder().build();
 
-        expect(config.baseUrl, equals('/api/v3'));
-        expect(config.defaultHeaders, isEmpty);
-      },
-    );
+      expect(config.baseUrl, equals('/api/v3'));
+      expect(config.defaultHeaders, isEmpty);
+    });
 
-    test('bhv config 014 a default configuration carries no shared state', () {
+    test('bhv config 014 default configuration is stateless', () {
       final config = Configuration.defaultConfiguration();
 
       expect(config.baseUrl, equals('/api/v3'));
       expect(config.defaultHeaders, isEmpty);
     });
 
-    test('bhv config 007 builder returns builder instance', () {
+    test(
+      'bhv config 024 there is no process-wide default configuration to set',
+      () {
+        ConfigurationBuilder().baseUrl('https://elsewhere.example.com').build();
+
+        expect(Configuration.defaultConfiguration().baseUrl, equals('/api/v3'));
+      },
+    );
+
+    test('bhv config 007 builder returns configuration builder instance', () {
       final builder = Configuration.builder();
       expect(builder, isA<ConfigurationBuilder>());
     });
 
     test(
-      'bhv langdart 034 builder is the static entry point for the builder',
+      'bhv langdart 034 the configuration builder is reachable as a static entry point',
       () {
         final config = Configuration.builder()
             .baseUrl('https://static.example.com')
@@ -44,7 +50,7 @@ void main() {
     );
 
     test(
-      'bhv config 026 the builder returns the base URL that was set on it',
+      'bhv config 026 a configuration built through the builder returns the base URL set on the builder',
       () {
         final config = ConfigurationBuilder()
             .baseUrl('https://builder.example.com')
@@ -54,7 +60,7 @@ void main() {
       },
     );
 
-    test('bhv config 011 the builder sets the base URL', () {
+    test('bhv config 011 builder sets base url', () {
       final config = ConfigurationBuilder()
           .baseUrl('https://custom.example.com')
           .build();
@@ -62,7 +68,7 @@ void main() {
       expect(config.baseUrl, equals('https://custom.example.com'));
     });
 
-    test('bhv config 013 builder sets default header', () {
+    test('bhv config 013 builder sets single default header', () {
       final config = ConfigurationBuilder()
           .defaultHeader('X-Custom', 'value')
           .build();
@@ -83,7 +89,7 @@ void main() {
     });
 
     test(
-      'bhv config 020 a builder chain sets the base URL and default headers in one configuration',
+      'bhv config 020 a configuration builder chain sets the base URL and default headers in one configuration',
       () {
         final config = ConfigurationBuilder()
             .baseUrl('https://api.example.com')
@@ -95,7 +101,7 @@ void main() {
       },
     );
 
-    test('bhv config 008 the builder resolves the server URL', () {
+    test('bhv config 008 builder server resolves url', () {
       final server = ServerConfiguration(
         urlTemplate: 'https://{env}.example.com/api/{version}',
         description: 'Test server',
@@ -142,7 +148,7 @@ void main() {
       },
     );
 
-    test('bhv config 001 a base URL overrides the server', () {
+    test('bhv config 001 base Url overrides server', () {
       final config = ConfigurationBuilder()
           .baseUrl('https://original.example.com')
           .baseUrl('https://override.example.com')
@@ -152,7 +158,7 @@ void main() {
     });
 
     test(
-      'bhv misc 136 the debug text shows the base URL and the non-sensitive default headers',
+      'bhv misc 136 the configurations debug text shows the base URL and the non sensitive default headers',
       () {
         final text = Configuration.builder()
             .baseUrl('https://api.example.com')
@@ -180,7 +186,7 @@ void main() {
       },
     );
 
-    test('bhv config 002 builder accumulates multiple headers', () {
+    test('bhv config 002 builder accumulates headers', () {
       final config = ConfigurationBuilder()
           .defaultHeader('X-First', 'one')
           .defaultHeader('X-Second', 'two')
@@ -206,7 +212,7 @@ void main() {
       expect(headers['X-Third'], equals('three'));
     });
 
-    test('bhv config 009 builder server applies every variable override', () {
+    test('bhv config 009 builder server with variable overrides', () {
       final server = ServerConfiguration(
         urlTemplate: 'https://{env}.example.com/api/{version}',
         description: 'Test server',
@@ -230,7 +236,7 @@ void main() {
       expect(config.baseUrl, equals('https://staging.example.com/api/v2'));
     });
 
-    test('bhv config 010 builder sets every field', () {
+    test('bhv config 010 builder sets all fields', () {
       final config = ConfigurationBuilder()
           .baseUrl('https://all.example.com')
           .defaultHeader('X-One', 'one')
@@ -273,7 +279,7 @@ void main() {
       );
     });
 
-    test('bhv config 003 builder methods return the builder for chaining', () {
+    test('bhv config 003 builder is fluent', () {
       final builder = ConfigurationBuilder();
       final server = ServerConfiguration(urlTemplate: 'https://example.com');
 
@@ -292,7 +298,7 @@ void main() {
       expect(identical(builder.server(server), builder), isTrue);
     });
 
-    test('bhv config 017 configuration is immutable once built', () {
+    test('bhv config 017 configuration is immutable', () {
       final builder = ConfigurationBuilder().defaultHeader('X-Key', 'value');
       final config = builder.build();
 
@@ -314,7 +320,7 @@ void main() {
     );
 
     test(
-      'bhv config 019 the default configuration factory returns the spec base URL and no default headers',
+      'bhv config 019 the default configuration factory returns the spec base URL',
       () {
         final config = Configuration.defaultConfiguration();
 
@@ -324,7 +330,7 @@ void main() {
     );
 
     test(
-      'bhv config 023 each call to the default configuration factory returns a fresh instance',
+      'bhv config 023 repeated calls to the default configuration factory return the same base URL',
       () {
         final first = Configuration.defaultConfiguration();
         final second = Configuration.defaultConfiguration();
@@ -348,7 +354,7 @@ void main() {
     });
 
     test(
-      'bhv langdart 036 builder sets the call hook and returns the builder',
+      'bhv langdart 036 the builder stores the call hook and returns the builder',
       () {
         final hook = _NoopHook();
         final builder = ConfigurationBuilder();
@@ -358,22 +364,28 @@ void main() {
       },
     );
 
-    test('bhv langdart 037 builder removes the call hook when given null', () {
-      final config = ConfigurationBuilder()
-          .callHook(_NoopHook())
-          .callHook(null)
-          .build();
-
-      expect(config.callHook, isNull);
-    });
-
-    test('bhv langdart 038 toString does not print the call hook', () {
-      final config = ConfigurationBuilder().callHook(_NoopHook()).build();
-
-      expect(config.toString(), isNot(contains('_NoopHook')));
-    });
     test(
-      'bhv misc 276 The default configuration and the default builder both use the base URL declared in the spec',
+      'bhv langdart 037 the builder clears the call hook when given null',
+      () {
+        final config = ConfigurationBuilder()
+            .callHook(_NoopHook())
+            .callHook(null)
+            .build();
+
+        expect(config.callHook, isNull);
+      },
+    );
+
+    test(
+      'bhv langdart 038 the string form of a configuration omits the call hook',
+      () {
+        final config = ConfigurationBuilder().callHook(_NoopHook()).build();
+
+        expect(config.toString(), isNot(contains('_NoopHook')));
+      },
+    );
+    test(
+      'bhv misc 276 the default configuration and builder both use the base URL declared in the specification',
       () {
         expect(Configuration.defaultConfiguration().baseUrl, equals('/api/v3'));
         expect(Configuration.builder().build().baseUrl, equals('/api/v3'));
@@ -381,7 +393,7 @@ void main() {
     );
 
     test(
-      'bhv misc 277 Each call to the default configuration returns a distinct configuration object',
+      'bhv misc 277 each call to the default configuration returns a distinct configuration object',
       () {
         expect(
           identical(
@@ -394,7 +406,7 @@ void main() {
     );
 
     test(
-      'bhv misc 279 Changing the headers returned from a configuration does not change the headers it holds',
+      'bhv misc 279 changing the headers returned from a configuration does not change the headers it holds',
       () {
         final config = Configuration.builder()
             .defaultHeader('X-Keep', 'yes')

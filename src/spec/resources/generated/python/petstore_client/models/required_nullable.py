@@ -24,10 +24,11 @@ class RequiredNullable(ApiModel):
     def _write_required_nullable(
         self, handler: Callable[[Any], Dict[str, Any]], info: SerializationInfo
     ) -> Dict[str, Any]:
-        """Always write the key of a required nullable property.
+        """Write a null as null where the schema needs it.
 
         The serializer drops every None value, but a required property that
-        is nullable must stay on the wire as an explicit null.
+        is nullable, and an optional nullable property with a schema default
+        (D222), must stay on the wire as an explicit null.
         """
         data = handler(self)
         data.setdefault("note" if info.by_alias else "note", None)

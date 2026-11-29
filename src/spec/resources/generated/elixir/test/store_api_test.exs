@@ -15,12 +15,12 @@ defmodule PetstoreClient.Api.StoreApiTest do
     %{api: api}
   end
 
-  test "bhv operations 102 get_inventory", %{api: api} do
+  test "bhv operations 102 getting the inventory returns the counts by status", %{api: api} do
     assert {:ok, result} = PetstoreClient.Api.StoreApi.get_inventory(api)
     assert is_map(result)
   end
 
-  test "bhv operations 117 place_order", %{api: api} do
+  test "bhv operations 117 placing an order returns the placed order", %{api: api} do
     order = %PetstoreClient.Models.Order{
       id: :rand.uniform(1_000_000_000),
       pet_id: :rand.uniform(1_000_000_000),
@@ -35,13 +35,13 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert result.id != nil
   end
 
-  test "bhv operations 103 get_inventory_with_http_info", %{api: api} do
+  test "bhv operations 103 get inventory with http info", %{api: api} do
     assert {:ok, result} = PetstoreClient.Api.StoreApi.get_inventory_with_http_info(api)
     assert result.status_code >= 200 and result.status_code < 300
     assert result.data != nil
   end
 
-  test "bhv operations 119 place_order_with_http_info", %{api: api} do
+  test "bhv operations 119 place order with http info", %{api: api} do
     order = %PetstoreClient.Models.Order{
       id: :rand.uniform(1_000_000_000),
       pet_id: :rand.uniform(1_000_000_000),
@@ -56,7 +56,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert result.data != nil
   end
 
-  test "bhv operations 104 get_order_by_id", %{api: api} do
+  test "bhv operations 104 getting an order by id returns that order", %{api: api} do
     assert {:ok, result} =
              PetstoreClient.Api.StoreApi.get_order_by_id(api, :rand.uniform(1_000_000_000))
 
@@ -64,7 +64,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert result.id != nil
   end
 
-  test "bhv operations 105 get_order_by_id_with_http_info", %{api: api} do
+  test "bhv operations 105 get order by id with http info", %{api: api} do
     assert {:ok, result} =
              PetstoreClient.Api.StoreApi.get_order_by_id_with_http_info(
                api,
@@ -75,7 +75,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert result.data != nil
   end
 
-  test "bhv operations 099 delete_order", %{api: api} do
+  test "bhv operations 099 deleting an order sends the delete request", %{api: api} do
     assert {:ok, _result} =
              PetstoreClient.Api.StoreApi.delete_order(api, :rand.uniform(1_000_000_000))
   end
@@ -109,14 +109,14 @@ defmodule PetstoreClient.Api.StoreApiTest do
     PetstoreClient.Api.StoreApi.new(client, config)
   end
 
-  test "bhv operations 106 get_order_not_found" do
+  test "bhv operations 106 getting an order that is not found raises the not found error" do
     api = new_store_api_for_mock(404, "application/json", ~s({"message":"Order not found"}))
 
     assert {:error, %PetstoreClient.Errors.NotFoundError{status_code: 404}} =
              PetstoreClient.Api.StoreApi.get_order_by_id(api, 99_999)
   end
 
-  test "bhv operations 118 place_order_server_error" do
+  test "bhv operations 118 placing an order that fails with a server error raises the server error" do
     api = new_store_api_for_mock(500, "application/json", ~s({"message":"Internal server error"}))
 
     order = %PetstoreClient.Models.Order{
@@ -131,7 +131,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
              PetstoreClient.Api.StoreApi.place_order(api, order)
   end
 
-  test "bhv operations 120 reserve_stock decodes the 200 body and the 201 body as their own schemas" do
+  test "bhv operations 120 reserve Stock decodes a 201 body as the new receipt" do
     existing =
       new_store_api_for_mock(200, "application/json", ~s({"reservationId":7,"quantity":2}))
 
@@ -149,7 +149,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
              PetstoreClient.Api.StoreApi.reserve_stock(created)
   end
 
-  test "bhv misc 048 a success status that no declared response row names decodes as the union return type" do
+  test "bhv misc 048 a success status no declared response names decodes as the operations union return type" do
     accepted =
       new_store_api_for_mock(202, "application/json", ~s({"reservationId":7,"quantity":2}))
 
@@ -157,7 +157,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     refute is_nil(result)
   end
 
-  test "bhv misc 079 a 201 reply from reserve_stock decodes as the receipt declared for 201" do
+  test "bhv misc 079 operations declaring different body types per success status decode each by its own status" do
     created =
       new_store_api_for_mock(
         201,
@@ -169,7 +169,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
              PetstoreClient.Api.StoreApi.reserve_stock(created)
   end
 
-  test "bhv misc 080 a body that fits another status's schema is refused with an error" do
+  test "bhv misc 080 a response body is decoded with the schema of its own status code so other bodies are refused" do
     existing =
       new_store_api_for_mock(
         200,
@@ -182,7 +182,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     end
   end
 
-  test "bhv operations 129 a 200 response from reserve_stock decodes as the existing reservation" do
+  test "bhv operations 129 a 200 response from reserve Stock decodes as the existing reservation" do
     existing =
       new_store_api_for_mock(200, "application/json", ~s({"reservationId":9,"quantity":3}))
 
@@ -190,7 +190,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
              PetstoreClient.Api.StoreApi.reserve_stock(existing)
   end
 
-  test "bhv operations 154 a body is checked only against the schema of its own status" do
+  test "bhv operations 154 a response body is checked only against the schema of its own status code" do
     created =
       new_store_api_for_mock(201, "application/json", ~s({"reservationId":1,"quantity":2}))
 
@@ -222,7 +222,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     end
   end
 
-  test "bhv operations 136 a bare JSON null body from a model operation throws an API error naming the operation" do
+  test "bhv operations 136 a bare JSON null body from a model operation raises an API error naming the operation" do
     api = new_store_api_for_mock(200, "application/json", "null")
 
     assert {:error, %PetstoreClient.Errors.ApiError{message: message}} =
@@ -231,7 +231,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert message =~ "get_order_by_id"
   end
 
-  test "bhv langelixir 089 an error response names the request" do
+  test "bhv langelixir 089 an error response names the request that produced it" do
     api = new_store_api_for_mock(404, "application/json", ~s({"message":"Order not found"}))
 
     assert {:error,
@@ -246,7 +246,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   # status, and the matching status-specific error struct is chosen. The route
   # /test/status/<code>/store/order/<id> is reached by putting the status in
   # the base URL.
-  test "bhv operations 110 get_order_by_id picks the status-specific error struct for each typed route" do
+  test "bhv operations 110 get Order By Id picks the status specific error class for each typed status route" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
 
     client =
@@ -303,7 +303,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     end
   end
 
-  test "bhv operations 100 delete_order_not_found" do
+  test "bhv operations 100 deleting an order that is not found raises the not found error" do
     api = new_store_api_for_mock(404, "application/json", ~s({"message":"Order not found"}))
 
     assert {:error, %PetstoreClient.Errors.NotFoundError{status_code: 404}} =
@@ -313,7 +313,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   # Nested container deserialization: getGroupedCategories returns
   # Array<Record<string, Category>>. Each leaf of the array-of-maps must be
   # decoded into a typed Category struct, not left as a raw map.
-  test "bhv operations 101 get_grouped_categories deserializes nested map leaves into typed Category structs" do
+  test "bhv operations 101 get grouped categories deserializes nested leaves to typed models" do
     body = ~s([{"a":{"id":1,"name":"Dogs"}},{"b":{"id":2,"name":"Cats"}}])
     api = new_store_api_for_mock(200, "application/json", body)
 
@@ -352,7 +352,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     end
   end
 
-  test "bhv operations 132 a missing required path argument names the first required parameter" do
+  test "bhv operations 132 a missing required options object or body names the first required field" do
     {:ok, name} = StubApiClient.start("{}")
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -364,7 +364,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 126 place_order without an order sends no body and no content type" do
+  test "bhv operations 126 place order without an argument sends no body" do
     {:ok, name} = StubApiClient.start(~s({"id":1}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -380,7 +380,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 018 with_http_info variant returns ApiResult with status, data, headers, and raw_body",
+  test "bhv operations 018 the with http info variant returns a result with status data headers and raw body",
        %{api: api} do
     assert {:ok, result} = PetstoreClient.Api.StoreApi.get_inventory_with_http_info(api)
     assert result.status_code >= 200 and result.status_code < 300
@@ -410,7 +410,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 109 get_matrix decodes an array of integer arrays" do
+  test "bhv operations 109 get Matrix decodes an array of integer arrays" do
     {:ok, name} = StubApiClient.start("[[1,2],[3]]")
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -422,7 +422,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
 
   # A named-enum ($ref) parameter goes on the wire as its declared value in a
   # path, a query string and a header, never as the atom's debug form.
-  test "bhv operations 122 get_by_swatch sends the named enum's wire value in path, query and header" do
+  test "bhv operations 122 test get by swatch sends the enum wire value in path query and header" do
     {:ok, name} = StubApiClient.start(~s({"id":1,"name":"sample"}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -448,7 +448,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
 
   # An operation with no query, header, form or cookie parameter and no security
   # still takes an options struct, which carries only the per-call settings.
-  test "bhv authintegration 011 get_inventory takes an options struct that carries the per-call settings and no auth" do
+  test "bhv authintegration 011 has no per call authenticator on any Options object" do
     {:ok, name} = StubApiClient.start(~s({"available":1}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -466,7 +466,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 096 get_inventory takes the per-call settings in opts after a nil options struct" do
+  test "bhv operations 096 an operation without parameters or security takes per call headers" do
     {:ok, name} = StubApiClient.start(~s({"available":1}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -491,7 +491,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   # F857: an operation declared `security: []` sends no credential, however many
   # a client holds; an operation that inherits the root requirement (petStoreBasic
   # or petStoreBearer) uses the first of those two the client holds.
-  test "bhv authintegration 016 get_inventory (security: []) sends no credential even when the client holds several" do
+  test "bhv authintegration 016 an operation with empty security sends no scheme credential" do
     {:ok, name} = StubApiClient.start(~s({"available":1}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     default = %{auth_headers: %{"Authorization" => "default"}}
@@ -505,7 +505,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv authintegration 007 each operation sends the credential of the scheme it names, not another's" do
+  test "bhv authintegration 007 each operation sends the credential of its own scheme" do
     {:ok, name} = StubApiClient.start(~s({"id":1}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     bearer = %{auth_headers: %{"Authorization" => "bearer"}}
@@ -524,7 +524,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 148 an operation that inherits the root security uses the first scheme of that requirement the client holds" do
+  test "bhv operations 148 an operation uses the first scheme of its security requirement that the client holds" do
     {:ok, name} = StubApiClient.start(~s({"id":1}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     bearer = %{auth_headers: %{"Authorization" => "bearer"}}
@@ -549,7 +549,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 107 get_by_swatch omits the optional query parameter and header when they are not set" do
+  test "bhv operations 107 get By Swatch omits the optional query parameter and header when they are not set" do
     {:ok, name} = StubApiClient.start(~s({"id":1,"name":"sample"}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -567,7 +567,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   # A parameter declared with `content: application/json` goes through the
   # SDK's own object serializer, so a model is encoded with its wire names and
   # canonical date-time and a map keeps its keys.
-  test "bhv operations 121 search_store sends content-encoded query and header parameters through the object serializer" do
+  test "bhv operations 121 search Store sends the content header X Filter as the Object Serializer JSON" do
     {:ok, name} = StubApiClient.start("")
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -594,7 +594,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 139 search_store keeps the fractional seconds of a time parameter when non-zero" do
+  test "bhv operations 139 a time query parameter keeps its fractional seconds when non zero" do
     {:ok, name} = StubApiClient.start("")
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -607,7 +607,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv serialization 008 a content-typed query parameter is JSON-encoded exactly once" do
+  test "bhv serialization 008 a content typed parameter is JSON encoded once then encoded by its location only as needed" do
     {:ok, name} = StubApiClient.start("")
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -628,7 +628,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 128 a content query parameter that cannot be serialized raises a serialization error and sends no request" do
+  test "bhv operations 128 a content query parameter that cannot be serialized raises a serialization error sending nothing" do
     {:ok, name} = StubApiClient.start("")
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -644,7 +644,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv servers 031 an operation under a path item with its own servers is sent to the server chosen from them" do
+  test "bhv servers 031 an operation under a path item with its own servers is sent to a server chosen from them" do
     {:ok, name} = StubApiClient.start(~s({"memoId":"m1"}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -665,7 +665,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 166 a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method" do
+  test "bhv operations 166 a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method" do
     {:ok, name} = StubApiClient.start(~s({"memoId":"m1"}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -693,7 +693,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   # The response-shape operations: each return type is decoded by the
   # generated function itself, so a wrong return type or a decoder that cannot
   # handle a bare enum, a map-of-array or a recursive model fails here.
-  test "bhv operations 113 get_swatch decodes a bare enum response to its atom" do
+  test "bhv operations 113 get Swatch decodes a bare enum" do
     {:ok, name} = StubApiClient.start(~s("blue"))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -704,7 +704,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 114 get_swatch_groups decodes an array of maps of enums" do
+  test "bhv operations 114 get Swatch Groups decodes enum leaves into Swatch" do
     {:ok, name} = StubApiClient.start(~s([{"a":"red"},{"b":"blue"}]))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -715,7 +715,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 115 get_timestamp_groups decodes an array of maps of date-times" do
+  test "bhv operations 115 get Timestamp Groups decodes date time leaves into Date" do
     {:ok, name} = StubApiClient.start(~s([{"a":"2024-01-15T10:30:00Z"}]))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -728,7 +728,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 108 get_department decodes the mutually recursive Department and Employee" do
+  test "bhv operations 108 get Department decodes the mutually recursive models" do
     body = ~s({"name":"eng","lead":{"name":"ann","department":{"name":"eng"}}})
     {:ok, name} = StubApiClient.start(body)
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
@@ -743,7 +743,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 116 get_tree decodes the self-referential TreeNode" do
+  test "bhv operations 116 get Tree decodes the self recursive model" do
     {:ok, name} = StubApiClient.start(~s({"value":"root","child":{"value":"leaf"}}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -756,7 +756,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 123 get_defaults decodes an empty object with the schema defaults applied" do
+  test "bhv operations 123 test get defaults applies the schema defaults to missing fields" do
     {:ok, name} = StubApiClient.start(~s({}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -767,7 +767,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 112 get_stock_item sends asOf as a date-time and decodes the referenced enums" do
+  test "bhv operations 112 get Stock Item decodes the int enum and the nested arrays" do
     {:ok, name} = StubApiClient.start(~s({"priority":1,"availability":"Sold"}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -782,7 +782,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 124 get_order_by_tracking_id puts the canonical lowercase uuid in the path" do
+  test "bhv operations 124 test get order by tracking id puts the lowercase uuid in the path" do
     {:ok, name} = StubApiClient.start(~s({"id":1}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -799,7 +799,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv operations 111 get_order_by_tracking_id rejects a malformed uuid before sending" do
+  test "bhv operations 111 get Order By Tracking Id rejects a malformed uuid before sending a request" do
     {:ok, name} = StubApiClient.start(~s({"id":1}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -815,7 +815,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
 
   # readOnly and writeOnly have no wire effect: the writeOnly password is sent
   # and the readOnly id of the response is decoded.
-  test "bhv operations 098 create_account sends the writeOnly property and decodes the readOnly one" do
+  test "bhv operations 098 create Account sends the write Only password and decodes the read Only id" do
     {:ok, name} = StubApiClient.start(~s({"id":7,"username":"u","password":"p"}))
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -831,7 +831,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv misc 011 an options object for an operation with no parameters defaults the timeout and headers when omitted",
+  test "bhv misc 011 an options object for an operation with no parameters accepts timeout headers and retries",
        %{api: api} do
     options = %PetstoreClient.Api.Options.GetInventoryOptions{}
 
@@ -840,13 +840,13 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert {:ok, _} = PetstoreClient.Api.StoreApi.get_inventory(api, options)
   end
 
-  test "bhv misc 013 an operation with no parameters returns its result when called with no argument",
+  test "bhv misc 013 an operation with no parameters can be called with no argument and returns its result",
        %{api: api} do
     assert {:ok, result} = PetstoreClient.Api.StoreApi.get_inventory(api)
     assert is_map(result)
   end
 
-  test "bhv misc 114 a success response is decoded by the schema for the status actually received" do
+  test "bhv misc 114 a success response is decoded by the decoder for the status code actually received" do
     created =
       new_store_api_for_mock(
         201,
@@ -881,7 +881,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     "http://127.0.0.1:#{port}"
   end
 
-  test "bhv streaming 028 an operation with a streaming media type gets a stream method, and an SSE or JSON Lines only operation gets no buffered method" do
+  test "bhv streaming 028 a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one" do
     callbacks = PetstoreClient.Api.StoreApiBehaviour.behaviour_info(:callbacks)
 
     for name <- [
@@ -976,7 +976,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     PetstoreClient.Api.StoreApi.new(StubApiClient, config)
   end
 
-  test "bhv models 706 a body that breaks its constraints is sent unchanged when validation is left at its default" do
+  test "bhv models 706 constraint validation is off by default so a body breaking a keyword is sent unchanged" do
     {:ok, name} = StubApiClient.start("")
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
@@ -1057,7 +1057,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     Agent.stop(name)
   end
 
-  test "bhv headers 501 a response headers struct reads each declared header in its declared type, in any letter case" do
+  test "bhv headers 501 typed response headers read each declared header in its type leaving absent ones empty" do
     headers =
       PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers(%{
         "x-revision" => "7",
@@ -1069,7 +1069,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert headers.x_archived == nil
   end
 
-  test "bhv headers 502 a response header that does not parse as its declared type raises SerializationError" do
+  test "bhv headers 502 a response header that does not parse as its declared type raises a serialization error" do
     error =
       assert_raise PetstoreClient.Errors.SerializationError, fn ->
         PetstoreClient.Api.ResponseHeaders.GetMemoResponseHeaders.from_headers(%{

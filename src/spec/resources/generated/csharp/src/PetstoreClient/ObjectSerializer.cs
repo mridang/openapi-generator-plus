@@ -909,6 +909,24 @@ internal partial class ObjectSerializer
             return leftBytes.AsSpan().SequenceEqual(rightBytes);
         }
 
+        /* A free-form (any-type) value decodes to a JSON element or node; two
+           compare by the JSON they hold, not by reference. */
+        if (
+            left is System.Text.Json.JsonElement leftElement
+            && right is System.Text.Json.JsonElement rightElement
+        )
+        {
+            return System.Text.Json.JsonElement.DeepEquals(leftElement, rightElement);
+        }
+
+        if (
+            left is System.Text.Json.Nodes.JsonNode leftNode
+            && right is System.Text.Json.Nodes.JsonNode rightNode
+        )
+        {
+            return System.Text.Json.Nodes.JsonNode.DeepEquals(leftNode, rightNode);
+        }
+
         if (left is IDictionary leftDict && right is IDictionary rightDict)
         {
             if (leftDict.Count != rightDict.Count)
@@ -1024,6 +1042,18 @@ internal partial class ObjectSerializer
         if (value is null)
         {
             return 0;
+        }
+
+        /* Equal JSON values share their kind; a coarse hash stays consistent
+           with the deep comparison in StructuralEquals. */
+        if (value is System.Text.Json.JsonElement element)
+        {
+            return (int)element.ValueKind;
+        }
+
+        if (value is System.Text.Json.Nodes.JsonNode node)
+        {
+            return (int)node.GetValueKind();
         }
 
         if (value is byte[] bytes)

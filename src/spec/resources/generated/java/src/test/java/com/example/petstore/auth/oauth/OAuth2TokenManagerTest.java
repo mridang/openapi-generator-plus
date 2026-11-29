@@ -46,7 +46,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvMisc185StoppingTwiceIsANoOpAndALaterTokenRequestFailsWithAFixedMessage() {
+  void bhvMisc185StoppingATokenManagerTwiceIsANoOpAndALaterTokenRequestFailsWithATypedError() {
     AtomicInteger sent = new AtomicInteger();
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
@@ -80,7 +80,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr028TheRefreshTokenFromTheTokenResponseIsStored() {
+  void bhvAuthOauthTwoTokenMgr028StoresRefreshToken() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
         fakeClient("{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":3600}"));
@@ -261,7 +261,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr035TokenRequestCarriesTheFormContentTypeAndTheJsonAccept() {
+  void bhvAuthOauthTwoTokenMgr035TokenRequestIsAFormPostAcceptingJson() {
     Map<String, String> captured = new HashMap<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -308,7 +308,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr004ShortLivedTokenIsReusedOnceAndNotRefetched() {
+  void bhvAuthOauthTwoTokenMgr004ATokenWithA60SecondLifetimeIsReusedAndNotFetchedOnEveryCall() {
     AtomicInteger callCount = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -435,7 +435,7 @@ class OAuth2TokenManagerTest {
     "DPoP,false",
     "N_A,false"
   })
-  void bhvAuthOauthTwoTokenMgr038TokenTypeOtherThanBearerIsRejected(
+  void bhvAuthOauthTwoTokenMgr038TokenTypeOtherThanBearerIsRefusedWithoutEchoingIt(
       String tokenType, boolean accepted) {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
@@ -455,7 +455,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvMisc198GrantWithoutExpiresInClearsThePreviousExpiry() {
+  void bhvMisc198ANewClientCredentialsGrantWithoutExpiresInClearsTheExpiryOfThePreviousToken() {
     AtomicInteger calls = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -476,7 +476,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr003RefreshResponseWithoutExpiresInKeepsNoExpiry() {
+  void bhvAuthOauthTwoTokenMgr003ARefreshResponseWithoutExpiresInClearsTheStaleExpiry() {
     /* A refresh answer without expires_in must not keep the lapsed expiry of
      * the first grant, or every following call would refresh again. */
     AtomicInteger callCount = new AtomicInteger(0);
@@ -577,7 +577,8 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr046StringExpiresInOutsideTheDecimalGrammarIsStale() {
+  void
+      bhvAuthOauthTwoTokenMgr046AnExpiresInStringOutsideThePlainDecimalGrammarLeavesTheTokenStale() {
     // Only plain decimal digits with an optional fraction are a lifetime; an exponent is not.
     AtomicInteger callCount = new AtomicInteger(0);
     ApiClient client =
@@ -602,7 +603,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuth056ExpiresInWithTypeSuffixIsTreatedAsStale() {
+  void bhvAuth056AnExpiresInValueIsHonouredOnlyAsADecimalNumberOtherwiseTheTokenIsStale() {
     // Double.parseDouble accepts "3600d"; the grammar is decimal digits with
     // an optional fraction, so this is unusable and the token is not cached.
     AtomicInteger callCount = new AtomicInteger(0);
@@ -626,7 +627,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr045ExpiresInQuotedWithTrailingNewlineIsAccepted() {
+  void bhvAuthOauthTwoTokenMgr045APaddedDecimalExpiresInStringIsAcceptedAsALifetime() {
     AtomicInteger callCount = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -650,7 +651,8 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr041NonJsonTokenBodyIsNotEchoedIntoTheError() {
+  void
+      bhvAuthOauthTwoTokenMgr041A2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed() {
     // A form-encoded 2xx answer carries the token itself; Jackson's parse
     // message quotes the text, so the error must not repeat it.
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -733,7 +735,7 @@ class OAuth2TokenManagerTest {
         "\"Infinity\"|2",
         "\"1e400\"|2"
       })
-  void bhvAuthOauthTwoTokenMgr005ExpiresInBeyondTheCeilingIsClampedNotAnOverflow(
+  void bhvAuthOauthTwoTokenMgr005AnExpiresInBeyondOneYearIsClampedToOneYear(
       String expiresIn, int expectedFetches) {
     /* A server-supplied lifetime too large for Instant arithmetic is
      * clamped to one year and cached; a non-numeric one stays stale.
@@ -758,7 +760,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvMisc059ANonFiniteLifetimeIsNotCachedSoTheNextCallFetches() {
+  void bhvMisc059ATokenWhoseLifetimeIsNotAFiniteNumberIsNotCachedSoTheNextCallFetchesOne() {
     AtomicInteger callCount = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -823,7 +825,8 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr047AServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody() {
+  void
+      bhvAuthOauthTwoTokenMgr047AnOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(fakeClient(502, "<html>bad gateway</html>"));
 
@@ -839,7 +842,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr001MalformedTokenResponseRaisesOAuth2TokenException() {
+  void bhvAuthOauthTwoTokenMgr001A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError() {
     // A 2xx answer whose body is not JSON is unusable: OAuth2TokenException,
     // never a raw parser exception or a wrapping RuntimeException.
     OAuth2TokenManager manager = new OAuth2TokenManager();
@@ -921,7 +924,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr042ServerErrorMessageNamesTheStatusCodeAndDescription() {
+  void bhvAuthOauthTwoTokenMgr042ATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
         fakeClient(
@@ -940,7 +943,8 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr043TokenRequestBodyUsesTheFixedKeyOrder() {
+  void
+      bhvAuthOauthTwoTokenMgr043TheTokenRequestBodyIsSerialisedWithItsParametersInOneFixedKeyOrder() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -1022,7 +1026,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr029RefreshGrantGoesToTheRefreshUrlInTheCanonicalOrder() {
+  void bhvAuthOauthTwoTokenMgr029TheRefreshGrantGoesToTheRefreshUrl() {
     java.util.List<String> urls = new java.util.ArrayList<>();
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
@@ -1092,7 +1096,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoTokenMgr006ExchangeBypassesTheCacheAndTheRefreshGrant() {
+  void bhvAuthOauthTwoTokenMgr006ExchangeBypassesTheCachedTokenAndTheRefreshToken() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -1189,7 +1193,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuth027CancelledRefreshIsRethrownWithoutFallingBack() {
+  void bhvAuth027ACancelledTokenRefreshIsRethrownAndTheOriginalGrantIsNotRunAsAFallback() {
     // Cancelling an in-flight refresh is not a refresh failure: the
     // original grant must not run behind the caller's back.
     AtomicInteger callCount = new AtomicInteger(0);
@@ -1241,7 +1245,7 @@ class OAuth2TokenManagerTest {
    * We capture the boolean flag on a fake client to assert the contract.
    */
   @Test
-  void bhvAuthOauthTwoTokenMgr034TokenPostInvokesNoRedirectOverload() {
+  void bhvAuthOauthTwoTokenMgr034TokenPostRequestsNoRedirectFromTransport() {
     java.util.concurrent.atomic.AtomicReference<Boolean> seenFlag =
         new java.util.concurrent.atomic.AtomicReference<>(null);
     ApiClient client =
@@ -1376,7 +1380,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuth002InvalidatingBeforeAnyExchangeRaisesNothingAndSendsNoRequest() {
+  void bhvAuth002InvalidatingTheTokenBeforeAnyExchangeRaisesNothingAndSendsNoRequest() {
     AtomicInteger calls = new AtomicInteger(0);
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
@@ -1392,8 +1396,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuth013CancellingTheCallStopsTheTokenRequestWithoutWaitingForTheEndpoint()
-      throws Exception {
+  void bhvAuth013CancellingACallStopsTheTokenRequestItStarted() throws Exception {
     // A token endpoint that accepts the connection and never answers. The interrupted
     // call reports the cancellation at once instead of waiting for the endpoint.
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
@@ -1415,7 +1418,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuth017TokenBodyWritesASpaceAsPlusAndEncodesOtherReservedPunctuation() {
+  void bhvAuth017AFormTokenRequestWritesASpaceAsPlusAndEncodesOtherReservedPunctuation() {
     AtomicReference<String> sent = new AtomicReference<>();
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
@@ -1431,7 +1434,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuth026FailedRefreshAndFailedFallbackRaiseTheFallbackErrorWithItsStatus() {
+  void bhvAuth026WhenRefreshAndTheFallbackGrantBothFailTheCallerGetsTheFallbackGrantsError() {
     // The first grant issues a refresh token and an access token that is already
     // stale. The refresh is rejected, and so is the fallback grant: the caller must see
     // the fallback grant's error with its own status code.
@@ -1472,7 +1475,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvLangjava061FailedFirstExchangeLeavesNoSessionAndIsNotExchanged() {
+  void bhvLangjava061AFailedFirstTokenExchangeLeavesNoSessionBehindAndIsNotRepeated() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(fakeClient(400, "{\"error\":\"invalid_grant\"}"));
     Map<String, String> params = new HashMap<>();
@@ -1486,7 +1489,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvErrors082MalformedOptionalFieldsAreDroppedAndAValidCodeIsKept() {
+  void bhvErrors082ATokenErrorKeepsAValidErrorCodeWhenItsOptionalFieldsAreMalformed() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
         fakeClient(
@@ -1513,7 +1516,8 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvMisc001ReplacingTheTokenWhileOthersReadIsRaceFree() throws InterruptedException {
+  void bhvMisc001ReplacingTheAccessTokenWhileOthersReadHeadersIsRaceFreeAndEachReadSeesOneToken()
+      throws InterruptedException {
     // Every read gets one complete token that was set; the last one set is the one used.
     String[] tokens = {"token-a", "token-b"};
     Set<String> allowed = Set.of(tokens);
@@ -1550,7 +1554,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuth057RejectedOrMalformedRefreshFallsBackToTheOriginalGrant() {
+  void bhvAuth057ARejectedUnreachableOrMalformedRefreshFallsBackToTheOriginalGrant() {
     {
       java.util.List<String> bodies = new java.util.ArrayList<>();
       ApiClient client =
@@ -1614,7 +1618,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuth058AnExpiredTokenIsRefreshedWithTheRefreshGrantFirst() {
+  void bhvAuth058ARequestThatNeedsANewTokenUsesTheRefreshGrantFirstWhenARefreshTokenIsHeld() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -1642,7 +1646,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvMisc069ANonStringAccessTokenIsRefusedNamingTheField() {
+  void bhvMisc069ATokenResponseWithAnEmptyOrNonStringAccessTokenOrANonObjectBodyIsRefused() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(fakeClient(200, "{\"access_token\":123}"));
 
@@ -1657,7 +1661,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvMisc172ATokenRequestIsSentOnceEvenWhenTheServerAnswers503() {
+  void bhvMisc172ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503() {
     AtomicInteger callCount = new AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -1713,7 +1717,7 @@ class OAuth2TokenManagerTest {
 
   @Test
   void
-      bhvAuthOauthTwoDevice700RequestDeviceAuthorizationPostsTheClientAndScopesAndReturnsTheFields() {
+      bhvAuthOauthTwoDevice700TheDeviceAuthorizationRequestPostsTheClientIdAndSpaceSeparatedScopes() {
     java.util.List<String> urls = new java.util.ArrayList<>();
     java.util.List<String> bodies = new java.util.ArrayList<>();
     OAuth2DeviceAuthorizationAuthenticator auth =
@@ -1802,7 +1806,8 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoDevice702PollForTokenPostsTheDeviceCodeGrantAndKeepsPollingWhilePending() {
+  void
+      bhvAuthOauthTwoDevice702PollingPostsTheDeviceCodeGrantAndKeepsPollingWhileAuthorizationIsPending() {
     java.util.List<String> urls = new java.util.ArrayList<>();
     java.util.List<String> bodies = new java.util.ArrayList<>();
     OAuth2DeviceAuthorizationAuthenticator auth =
@@ -1825,7 +1830,7 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoDevice703ASlowDownAnswerAddsFiveSecondsToTheInterval() {
+  void bhvAuthOauthTwoDevice703ASlowDownAnswerAddsFiveSecondsToThePollingInterval() {
     java.util.List<Long> slept = new java.util.ArrayList<>();
     OAuth2DeviceAuthorizationAuthenticator auth =
         deviceAuthenticator(
@@ -1886,7 +1891,8 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoDevice705TheBearerHeaderNeedsAPolledToken() {
+  void
+      bhvAuthOauthTwoDevice705BeforePollingCompletesTheAuthenticatorRefusesAndAfterwardsSendsTheToken() {
     OAuth2DeviceAuthorizationAuthenticator auth =
         deviceAuthenticator(
             sequenceClient(
@@ -1904,7 +1910,8 @@ class OAuth2TokenManagerTest {
   }
 
   @Test
-  void bhvAuthOauthTwoDevice706TheSchemeWrapperPassesTheSpecUrlsAndScopes() {
+  void
+      bhvAuthOauthTwoDevice706TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndScopesInDeclaredOrder() {
     java.util.List<String> urls = new java.util.ArrayList<>();
     java.util.List<String> bodies = new java.util.ArrayList<>();
     DeviceAuthDeviceAuthorizationAuthenticator auth =

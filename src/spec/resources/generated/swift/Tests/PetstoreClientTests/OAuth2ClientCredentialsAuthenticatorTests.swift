@@ -86,7 +86,11 @@ import Testing
     #expect(bodyString.contains("client_secret=my-client-secret"))
   }
 
-  @Test func testBhvAuthoauthtwoclientcred016TokenBodyUsesFixedParameterOrder() async throws {
+  @Test
+  func
+    testBhvAuthoauthtwoclientcred016TheClientCredentialsTokenRequestBodyUsesAFixedParameterOrder()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
 
@@ -103,7 +107,10 @@ import Testing
   }
 
   /* The token request goes to the token URL that the security scheme declares. */
-  @Test func testBhvMisc063TheTokenRequestGoesToTheDeclaredTokenUrl() async throws {
+  @Test
+  func testBhvMisc063APerSchemeWrapperSendsItsTokenRequestToTheTokenURLItsSecuritySchemeDeclares()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
     let auth = try MachineAuthClientCredentialsAuthenticator(
@@ -114,7 +121,9 @@ import Testing
   }
 
   /* The client-credentials grant posts grant_type client_credentials and the scopes joined by a plus to the token URL. */
-  @Test func testBhvAuth050ClientCredentialsPostsItsGrantAndJoinedScopesToTheTokenUrl() async throws
+  @Test
+  func testBhvAuth050TheClientCredentialsGrantPostsTheDeclaredScopesJoinedByAPlusToTheTokenURL()
+    async throws
   {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
@@ -132,7 +141,7 @@ import Testing
   }
 
   /* A non-success token response surfaces as an OAuth2 server error that names the status and the body. */
-  @Test func testBhvAuth054NonSuccessTokenResponseIsAnOAuth2ServerErrorNamingStatusAndBody()
+  @Test func testBhvAuth054ANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody()
     async throws
   {
     let client = MockApiClient()
@@ -153,7 +162,7 @@ import Testing
   }
 
   /* A network failure during the token request reaches the caller unchanged. */
-  @Test func testBhvAuth055NetworkFailureDuringTokenRequestReachesTheCallerUnchanged() async {
+  @Test func testBhvAuth055ANetworkFailureDuringATokenRequestReachesTheCallerUnchanged() async {
     let client = MockApiClient()
     client.failure = NetworkDown()
 
@@ -168,7 +177,7 @@ import Testing
   private struct NetworkDown: Error, Equatable {}
 
   /* An expires_in is honoured only as a decimal number: a numeric one caches the token, any other value marks it stale. */
-  @Test func testBhvAuth056ExpiresInIsHonouredAsDecimalSecondsAndAnythingElseMarksTheTokenStale()
+  @Test func testBhvAuth056AnExpiresInValueIsHonouredOnlyAsADecimalNumberOtherwiseTheTokenIsStale()
     async throws
   {
     do {
@@ -199,9 +208,7 @@ import Testing
     }
   }
 
-  @Test func testBhvAuthoauthtwoclientcred013TheConfiguredScopesAreSentInTheTokenRequest()
-    async throws
-  {
+  @Test func testBhvAuthoauthtwoclientcred013SendsScopes() async throws {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
 
@@ -228,7 +235,7 @@ import Testing
     #expect(headers["Authorization"] == "Bearer tok-abc")
   }
 
-  @Test func testBhvAuthoauthtwoclientcred012SendsRequestToTokenURL() async throws {
+  @Test func testBhvAuthoauthtwoclientcred012SendsRequestToTokenUrl() async throws {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
 
@@ -242,7 +249,9 @@ import Testing
 
   /* Invalidating the token drops the cached one, so the next call asks the
    * token endpoint again and sends the fresh token. */
-  @Test func testBhvAuthoauthtwoclientcred005InvalidateAccessTokenDropsTheCachedTokenOnTheNextCall()
+  @Test
+  func
+    testBhvAuthoauthtwoclientcred005InvalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne()
     async throws
   {
     let client = MockApiClient()
@@ -262,7 +271,9 @@ import Testing
 
   /* RFC 3986 unreserved set: the tilde stays literal in the token request
    * body, while * ! ' ( ) are percent-encoded and a space is sent as +. */
-  @Test func testBhvAuthoauthtwoclientcred006TokenBodyKeepsTildeAndPercentEncodesSubDelimiters()
+  @Test
+  func
+    testBhvAuthoauthtwoclientcred006TheTokenRequestBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
     async throws
   {
     let client = MockApiClient()
@@ -330,7 +341,9 @@ import Testing
 
   /* RFC 6749 section 2.3.1: only letters, digits and - . _ ~ stay literal
    * in the Basic credentials, and * ! ' ( ) are percent-encoded. */
-  @Test func testBhvAuthoauthtwoclientcred001BasicAuthEncodesTildeAndTheSubDelimitersInCredentials()
+  @Test
+  func
+    testBhvAuthoauthtwoclientcred001BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
     async throws
   {
     let client = MockApiClient()
@@ -404,7 +417,9 @@ import Testing
 
   /* The client-credentials securityScheme's wrapper carries the spec's
    * token URL and scopes and masks the client secret. */
-  @Test func testBhvAuthoauthtwoclientcred009SchemeWrapperCarriesTheSpecTokenUrlAndScopes() throws {
+  @Test func testBhvAuthoauthtwoclientcred009SchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
+    throws
+  {
     let auth = try MachineAuthClientCredentialsAuthenticator(
       host: "https://api.example.com", clientId: "cid", clientSecret: "csecret")
     #expect(
@@ -413,7 +428,7 @@ import Testing
     )
   }
 
-  @Test func testBhvAuthoauthtwoclientcred014ReprShowsNonSecretFieldsAndMasksSecret() throws {
+  @Test func testBhvAuthoauthtwoclientcred014TheRedactedReprShowsTheNonSecretFields() throws {
     let auth = OAuth2ClientCredentialsAuthenticator(
       host: "https://api.example.com", clientID: "client-1", clientSecret: "masked-client-secret",
       tokenURL: "https://auth.example.com/token")
@@ -423,7 +438,10 @@ import Testing
   }
 
   /* A new grant without expires_in clears the expiry of the previous token, so the new token is kept until invalidated. */
-  @Test func testBhvMisc198ANewGrantWithoutExpiresInClearsThePreviousExpiry() async throws {
+  @Test
+  func testBhvMisc198ANewClientCredentialsGrantWithoutExpiresInClearsTheExpiryOfThePreviousToken()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":0}"))
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok2\"}"))

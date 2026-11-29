@@ -84,9 +84,7 @@ class TestOpenIdConnectAuthenticator:
         assert params["response_type"] == ["code"]
         assert params["scope"] == ["openid profile"]
 
-    def test_bhv_authoidc_010_the_discovery_document_is_fetched_from_the_issuer(
-        self,
-    ) -> None:
+    def test_bhv_authoidc_010_fetches_discovery_document(self) -> None:
         auth, mock_client = _create_authenticator_with_discovery()
 
         auth.build_authorization_url()
@@ -98,7 +96,7 @@ class TestOpenIdConnectAuthenticator:
             == "https://auth.example.com/.well-known/openid-configuration"
         )
 
-    def test_bhv_authoidc_008_discovery_is_sent_without_the_transport_default_headers(
+    def test_bhv_authoidc_008_does_not_send_the_transport_default_headers_to_the_discovery_endpoint(
         self,
     ) -> None:
         auth, mock_client = _create_authenticator_with_discovery()
@@ -182,7 +180,7 @@ class TestOpenIdConnectAuthenticator:
         ("status", "expected"),
         [(404, NotFoundException), (500, InternalServerErrorException)],
     )
-    def test_bhv_authoidc_027_discovery_non_2xx_status_raises(
+    def test_bhv_authoidc_027_throws_when_discovery_returns_a_non_2xx_status(
         self, status: int, expected: type[ApiException]
     ) -> None:
         # Discovery is an HTTP call like any other: a non-2xx answer (e.g. a
@@ -201,7 +199,9 @@ class TestOpenIdConnectAuthenticator:
         assert type(exc_info.value) is expected
         assert exc_info.value.status_code == status
 
-    def test_bhv_authoidc_016_discovery_document_not_json_raises(self) -> None:
+    def test_bhv_authoidc_016_malformed_discovery_document_raises_serialization_exception(
+        self,
+    ) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.return_value = ApiHttpResponse(
@@ -214,7 +214,7 @@ class TestOpenIdConnectAuthenticator:
             auth.build_authorization_url()
         assert type(exc_info.value) is SerializationException
 
-    def test_bhv_authoidc_025_discovery_missing_authorization_endpoint_raises(
+    def test_bhv_authoidc_025_throws_when_discovery_missing_authorization_endpoint(
         self,
     ) -> None:
         auth = _create_authenticator()
@@ -231,7 +231,7 @@ class TestOpenIdConnectAuthenticator:
         ):
             auth.build_authorization_url()
 
-    def test_bhv_authoidc_007_discovery_404_raises_not_found_exception(self) -> None:
+    def test_bhv_authoidc_007_discovery404_raises_not_found_exception(self) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.return_value = ApiHttpResponse(
@@ -245,7 +245,9 @@ class TestOpenIdConnectAuthenticator:
         assert type(exc_info.value) is NotFoundException
         assert exc_info.value.status_code == 404
 
-    def test_bhv_authoidc_026_discovery_missing_token_endpoint_raises(self) -> None:
+    def test_bhv_authoidc_026_throws_when_discovery_missing_token_endpoint(
+        self,
+    ) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.return_value = ApiHttpResponse(
@@ -273,7 +275,7 @@ class TestOpenIdConnectAuthenticator:
 
         assert mock_client.send_request.call_count == 1
 
-    def test_bhv_authoidc_029_concurrent_callers_on_a_cold_authenticator_share_one_discovery(
+    def test_bhv_authoidc_029_concurrent_callers_on_a_cold_authenticator_share_one_discovery_request(
         self,
     ) -> None:
         # The async layer runs each blocking call on its own thread, so callers
@@ -317,7 +319,9 @@ class TestOpenIdConnectAuthenticator:
 
         assert len(discoveries) == 1
 
-    def test_bhv_authoidc_018_discovery_empty_token_endpoint_raises(self) -> None:
+    def test_bhv_authoidc_018_omits_an_empty_state_from_the_authorization_url(
+        self,
+    ) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.return_value = ApiHttpResponse(
@@ -374,7 +378,9 @@ class TestDiscoveryDocumentIsChecked:
         auth.set_api_client(_client_serving({**self._OK, **overrides}))
         return auth
 
-    def test_bhv_misc_200_an_issuer_for_another_server_is_rejected(self) -> None:
+    def test_bhv_misc_200_a_discovery_document_whose_issuer_names_another_server_is_rejected(
+        self,
+    ) -> None:
         auth = self._authenticator_serving(issuer="https://evil.example.com")
         with pytest.raises(
             SerializationException,
@@ -382,7 +388,7 @@ class TestDiscoveryDocumentIsChecked:
         ):
             auth.build_authorization_url()
 
-    def test_bhv_misc_070_a_discovery_document_that_is_not_an_object_keeps_no_cause_and_hides_its_body(
+    def test_bhv_misc_070_a_discovery_document_that_is_not_a_json_object_raises_a_serialization_error_without_the_body(
         self,
     ) -> None:
         mock_client = MagicMock()
@@ -402,20 +408,24 @@ class TestDiscoveryDocumentIsChecked:
         assert exc_info.value.__cause__ is None
         assert "leaked-body" not in str(exc_info.value)
 
-    def test_bhv_authoidc_004_an_issuer_with_a_trailing_slash_is_accepted(self) -> None:
+    def test_bhv_authoidc_004_discovery_accepts_a_matching_issuer_with_a_trailing_slash(
+        self,
+    ) -> None:
         auth = self._authenticator_serving(issuer="https://auth.example.com/")
         assert auth.build_authorization_url().startswith(
             "https://auth.example.com/authorize?"
         )
 
-    def test_bhv_authoidc_024_a_document_without_an_issuer_is_accepted(self) -> None:
+    def test_bhv_authoidc_024_throws_when_discovery_issuer_does_not_match_the_discovery_url(
+        self,
+    ) -> None:
         auth = self._authenticator_serving()
         assert auth.build_authorization_url().startswith(
             "https://auth.example.com/authorize?"
         )
 
     @pytest.mark.parametrize("field", ["authorization_endpoint", "token_endpoint"])
-    def test_bhv_authoidc_005_a_clear_text_endpoint_is_rejected(
+    def test_bhv_authoidc_005_discovery_rejects_a_clear_text_endpoint_unless_it_is_loopback(
         self, field: str
     ) -> None:
         auth = self._authenticator_serving(**{field: "http://auth.example.com/x"})
@@ -470,7 +480,7 @@ class TestDiscoveryCacheLifetime:
             (None, 86400),
         ],
     )
-    def test_bhv_authoidc_003_max_age_is_read_from_the_cache_control_header(
+    def test_bhv_authoidc_003_caches_the_discovery_document_for_the_cache_control_max_age(
         self, headers: Any, expected: int
     ) -> None:
         from petstore_client.auth.oauth.openid_connect_authenticator import (
@@ -543,7 +553,7 @@ class TestDiscoveryCacheLifetime:
             clock.monotonic.return_value = 1101.0
             assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
 
-    def test_bhv_authoidc_020_rediscovery_after_expiry_keeps_the_exchanged_session(
+    def test_bhv_authoidc_020_rediscovery_after_max_age_expiry_keeps_the_exchanged_session(
         self,
     ) -> None:
         from unittest.mock import patch
@@ -577,7 +587,7 @@ class TestDiscoveryCacheLifetime:
             # exchange made before it must still count.
             assert auth.get_auth_headers() == {"Authorization": "Bearer at-1"}
 
-    def test_bhv_authoidc_031_a_document_is_refetched_once_its_max_age_has_passed(
+    def test_bhv_authoidc_031_a_cached_discovery_document_is_fetched_again_once_its_max_age_has_elapsed(
         self,
     ) -> None:
         from unittest.mock import patch
@@ -599,7 +609,9 @@ class TestDiscoveryCacheLifetime:
 
         assert mock_client.send_request.call_count == 2
 
-    def test_bhv_authoidc_030_max_age_zero_refetches_on_every_use(self) -> None:
+    def test_bhv_authoidc_030_a_discovery_document_served_with_max_age_of_zero_is_fetched_again_on_every_use(
+        self,
+    ) -> None:
         auth = _create_authenticator()
         mock_client = _discovery_client("max-age=0")
         auth.set_api_client(mock_client)
@@ -612,7 +624,7 @@ class TestDiscoveryCacheLifetime:
     @pytest.mark.parametrize(
         "cache_control", ["public", "max-age=abc", "no-cache, must-revalidate"]
     )
-    def test_bhv_auth_011_a_discovery_cache_header_without_a_usable_max_age_uses_the_default_lifetime(
+    def test_bhv_auth_011_a_discovery_response_without_a_usable_max_age_is_cached_for_the_default_lifetime(
         self, cache_control: str
     ) -> None:
         auth = _create_authenticator()
@@ -624,7 +636,7 @@ class TestDiscoveryCacheLifetime:
 
         assert mock_client.send_request.call_count == 1
 
-    def test_bhv_auth_029_after_the_cached_document_expires_later_calls_use_the_new_endpoints(
+    def test_bhv_auth_029_after_the_cached_discovery_document_expires_later_calls_use_the_newly_fetched_endpoints(
         self,
     ) -> None:
         from unittest.mock import patch
@@ -680,7 +692,7 @@ class TestDiscoveryCacheLifetime:
             == "https://auth2.example.com/token"
         )
 
-    def test_bhv_misc_199_discovery_runs_again_when_the_cached_document_has_a_zero_max_age(
+    def test_bhv_misc_199_oidc_discovery_runs_again_when_the_cached_document_expires_or_its_max_age_is_zero(
         self,
     ) -> None:
         auth = _create_authenticator()
@@ -694,7 +706,7 @@ class TestDiscoveryCacheLifetime:
 
 
 class TestDiscoveryTransportFailure:
-    def test_bhv_authoidc_033_a_failed_discovery_request_names_its_method_and_path(
+    def test_bhv_authoidc_033_a_failed_discovery_request_reports_its_method_and_path_in_the_error(
         self,
     ) -> None:
         auth = _create_authenticator()
@@ -710,7 +722,7 @@ class TestDiscoveryTransportFailure:
         assert exc_info.value.request_method == "GET"
         assert exc_info.value.request_path == "/.well-known/openid-configuration"
 
-    def test_bhv_authoidc_006_a_network_failure_reaches_the_caller_unchanged(
+    def test_bhv_authoidc_006_discovery_transport_failure_propagates_network_exception(
         self,
     ) -> None:
         from petstore_client.errors import NetworkException
@@ -726,7 +738,7 @@ class TestDiscoveryTransportFailure:
 
         assert excinfo.value is failure
 
-    def test_bhv_misc_201_a_failed_discovery_request_reports_its_path_without_the_query_string(
+    def test_bhv_misc_201_a_failed_oidc_discovery_request_reports_its_request_path_without_the_query_string(
         self,
     ) -> None:
         auth = OpenIdConnectAuthenticator(
@@ -766,7 +778,7 @@ class TestOidcAuthorizationUrl:
 
 
 class TestSsoAuthWrapper:
-    def test_bhv_authoidc_012_discovers_from_the_spec_url_and_requests_the_openid_scope(
+    def test_bhv_authoidc_012_generated_scheme_wrapper_discovers_from_its_spec_url_and_sends_the_open_id_scope(
         self,
     ) -> None:
         from petstore_client.auth.oauth.sso_auth_authenticator import (
@@ -789,7 +801,7 @@ class TestSsoAuthWrapper:
 
 
 class TestOpenIdConnectRedactedRepr:
-    def test_bhv_authoidc_023_repr_lists_the_non_secret_fields_and_masks_the_secret(
+    def test_bhv_authoidc_023_the_redacted_repr_shows_the_non_secret_fields(
         self,
     ) -> None:
         assert repr(_create_authenticator()) == (
@@ -803,7 +815,7 @@ class TestOpenIdConnectRedactedRepr:
 
 
 class TestOidcPkceAndInvalidation:
-    def test_bhv_misc_076_a_call_during_the_code_exchange_reuses_the_discovered_configuration(
+    def test_bhv_misc_076_a_call_made_during_a_code_exchange_reuses_the_discovered_configuration(
         self,
     ) -> None:
         auth, mock_client = _create_authenticator_with_discovery()
@@ -849,7 +861,7 @@ class TestOidcPkceAndInvalidation:
         # second build reuses it and sends no new discovery request.
         assert len(discovery_requests) == 0
 
-    def test_bhv_misc_078_the_authorization_url_carries_an_s256_challenge_and_a_nonce(
+    def test_bhv_misc_078_an_open_id_connect_authorization_url_carries_an_s256_pkce_challenge_and_a_nonce(
         self,
     ) -> None:
         auth, _ = _create_authenticator_with_discovery()
@@ -860,7 +872,7 @@ class TestOidcPkceAndInvalidation:
         assert re.fullmatch(r"[A-Za-z0-9_-]{43}", params["code_challenge"][0])
         assert re.fullmatch(r"[A-Za-z0-9_-]{43}", params["nonce"][0])
 
-    def test_bhv_authoidc_021_a_rediscovery_that_names_new_endpoints_keeps_the_verifier(
+    def test_bhv_authoidc_021_rediscovery_keeps_the_pkce_verifier_of_the_authorization_url(
         self,
     ) -> None:
         from unittest.mock import patch
@@ -911,14 +923,18 @@ class TestOidcPkceAndInvalidation:
         assert challenge == params["code_challenge"][0]
         assert re.fullmatch(r"[A-Za-z0-9_-]{43}", params["nonce"][0])
 
-    def test_bhv_auth_002_invalidating_before_any_discovery_does_nothing(self) -> None:
+    def test_bhv_auth_002_invalidating_the_token_before_any_exchange_raises_nothing_and_sends_no_request(
+        self,
+    ) -> None:
         auth, mock_client = _create_authenticator_with_discovery()
 
         auth.invalidate_access_token()
 
         mock_client.send_request.assert_not_called()
 
-    def test_bhv_authoidc_015_a_dropped_token_is_replaced_by_a_refresh(self) -> None:
+    def test_bhv_authoidc_015_invalidate_access_token_keeps_the_session_and_the_refresh_token(
+        self,
+    ) -> None:
         auth, mock_client = _create_authenticator_with_discovery()
         auth.build_authorization_url()
         mock_client.send_request.side_effect = [
@@ -999,7 +1015,9 @@ class TestOidcIdTokenValidation:
         assert re.fullmatch(r"[A-Za-z0-9_-]{43}", first)
         assert first != second
 
-    def test_bhv_authoidc_035_an_id_token_with_valid_claims_is_accepted(self) -> None:
+    def test_bhv_authoidc_035_an_id_token_with_the_right_nonce_issuer_audience_and_a_future_expiry_is_accepted(
+        self,
+    ) -> None:
         auth = _authenticator_returning(
             lambda nonce: _id_token(_claims(nonce, aud=["other", "oidc_client"]))
         )
@@ -1008,7 +1026,9 @@ class TestOidcIdTokenValidation:
 
         assert auth.get_auth_headers()["Authorization"] == "Bearer oidc-tok"
 
-    def test_bhv_authoidc_036_an_id_token_with_another_nonce_is_rejected(self) -> None:
+    def test_bhv_authoidc_036_an_id_token_with_a_different_nonce_from_the_authorization_url_is_rejected(
+        self,
+    ) -> None:
         auth = _authenticator_returning(
             lambda nonce: _id_token(_claims(nonce, nonce="replayed"))
         )
@@ -1021,7 +1041,9 @@ class TestOidcIdTokenValidation:
             == "The id_token nonce does not match the authorization request"
         )
 
-    def test_bhv_authoidc_037_an_id_token_from_another_issuer_is_rejected(self) -> None:
+    def test_bhv_authoidc_037_an_id_token_with_a_different_issuer_from_the_discovered_issuer_is_rejected(
+        self,
+    ) -> None:
         auth = _authenticator_returning(
             lambda nonce: _id_token(_claims(nonce, iss="https://evil.example.com"))
         )
@@ -1034,7 +1056,7 @@ class TestOidcIdTokenValidation:
             == "The id_token issuer does not match the discovered issuer"
         )
 
-    def test_bhv_authoidc_038_an_id_token_for_another_audience_is_rejected(
+    def test_bhv_authoidc_038_an_id_token_whose_audience_lacks_the_client_id_is_rejected_with_the_oauth2_token_error(
         self,
     ) -> None:
         auth = _authenticator_returning(
@@ -1048,7 +1070,9 @@ class TestOidcIdTokenValidation:
             str(raised.value) == "The id_token audience does not contain the client id"
         )
 
-    def test_bhv_authoidc_039_an_expired_id_token_is_rejected(self) -> None:
+    def test_bhv_authoidc_039_an_id_token_expired_beyond_the_clock_skew_is_rejected_with_the_oauth2_token_error(
+        self,
+    ) -> None:
         auth = _authenticator_returning(
             lambda nonce: _id_token(_claims(nonce, exp=int(time.time()) - 120))
         )
@@ -1058,7 +1082,9 @@ class TestOidcIdTokenValidation:
 
         assert str(raised.value) == "The id_token has expired"
 
-    def test_bhv_authoidc_040_a_malformed_id_token_is_rejected(self) -> None:
+    def test_bhv_authoidc_040_an_id_token_that_is_not_a_decodable_jwt_is_rejected_with_the_oauth2_token_error(
+        self,
+    ) -> None:
         auth = _authenticator_returning(lambda nonce: "not-a-jwt")
 
         with pytest.raises(OAuth2TokenException) as raised:
@@ -1066,7 +1092,9 @@ class TestOidcIdTokenValidation:
 
         assert str(raised.value) == "The id_token is malformed"
 
-    def test_bhv_authoidc_041_a_rejected_id_token_leaves_no_session(self) -> None:
+    def test_bhv_authoidc_041_a_rejected_id_token_leaves_no_session_behind(
+        self,
+    ) -> None:
         auth = _authenticator_returning(
             lambda nonce: _id_token(_claims(nonce, nonce="replayed"))
         )

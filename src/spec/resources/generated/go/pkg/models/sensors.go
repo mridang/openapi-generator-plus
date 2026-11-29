@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Sensors is a model class generated from the OpenAPI schema.
@@ -121,43 +119,39 @@ func (o Sensors) MarshalJSON() ([]byte, error) {
 	return append(b, extra[1:]...), nil
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Sensors) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is kept in AdditionalProperties.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Sensors) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+func (o *Sensors) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Sensors")
+	if err != nil {
+		return err
+	}
 	var out Sensors
-	err := readObject(dec, "Sensors", func(key string) error {
-		switch key {
-		case "site":
-			return decodeValue(dec, &out.Site)
+	if value, ok := members["site"]; ok {
+		if err := unmarshalValue(value, &out.Site); err != nil {
+			return err
 		}
+	}
+	for _, key := range undeclaredKeys(members, "site") {
+		value := members[key]
 		/* A typed extra decodes like an element of a map of the same type:
 		 * a null is rejected unless the value schema is nullable. */
-		if dec.PeekKind() == 'n' {
+		if isJSONNull(value) {
 			return fmt.Errorf("additional property '%s' must not be null in Sensors", key)
 		}
 		var extra int32
-		if err := decodeValue(dec, &extra); err != nil {
+		if err := unmarshalValue(value, &extra); err != nil {
 			return err
 		}
 		if out.AdditionalProperties == nil {
 			out.AdditionalProperties = make(map[string]int32)
 		}
 		out.AdditionalProperties[key] = extra
-		return nil
-	})
-	if err != nil {
-		return err
 	}
 	*o = out
 	return nil

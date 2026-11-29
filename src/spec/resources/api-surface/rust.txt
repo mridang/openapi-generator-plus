@@ -75,6 +75,8 @@ async fn petstore::api::PetApi::upload_pet_certificate(&self, i64, Option<&petst
 async fn petstore::api::PetApi::upload_pet_certificate_with_http_info(&self, i64, Option<&petstore::api::options::UploadPetCertificateOptions>) -> Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>
 async fn petstore::api::PetApi::upload_pet_document(&self, i64, Option<&petstore::api::options::UploadPetDocumentOptions>, Option<&str>) -> Result<petstore::models::ApiResponse, petstore::errors::Error>
 async fn petstore::api::PetApi::upload_pet_document_with_http_info(&self, i64, Option<&petstore::api::options::UploadPetDocumentOptions>, Option<&str>) -> Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>
+async fn petstore::api::PetApi::upload_pet_scan(&self, i64, petstore::BodySource, Option<&petstore::api::options::UploadPetScanOptions>, Option<&str>) -> Result<petstore::ByteStream, petstore::errors::Error>
+async fn petstore::api::PetApi::upload_pet_scan_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::UploadPetScanOptions>, Option<&str>) -> Result<petstore::ApiResult<petstore::ByteStream>, petstore::errors::Error>
 async fn petstore::api::ProblemsApi::get_fallback(&self, String, Option<&petstore::api::options::GetFallbackOptions>) -> Result<petstore::models::ModelResult, petstore::errors::Error>
 async fn petstore::api::ProblemsApi::get_fallback_with_http_info(&self, String, Option<&petstore::api::options::GetFallbackOptions>) -> Result<petstore::ApiResult<petstore::models::ModelResult>, petstore::errors::Error>
 async fn petstore::api::ProblemsApi::get_member(&self, String, Option<&petstore::api::options::GetMemberOptions>) -> Result<petstore::models::ModelResult, petstore::errors::Error>
@@ -567,6 +569,10 @@ field petstore::api::options::UploadPetDocumentOptions::raw_query: Option<String
 field petstore::api::options::UploadPetDocumentOptions::swatch: Option<petstore::models::Swatch>
 field petstore::api::options::UploadPetDocumentOptions::taken_at: Option<petstore::date_time::DateTime>
 field petstore::api::options::UploadPetDocumentOptions::timeout: Option<Duration>
+field petstore::api::options::UploadPetScanOptions::headers: HashMap<String, String>
+field petstore::api::options::UploadPetScanOptions::max_retries: Option<u32>
+field petstore::api::options::UploadPetScanOptions::raw_query: Option<String>
+field petstore::api::options::UploadPetScanOptions::timeout: Option<Duration>
 field petstore::api::options::WatchNoticesOptions::headers: HashMap<String, String>
 field petstore::api::options::WatchNoticesOptions::max_retries: Option<u32>
 field petstore::api::options::WatchNoticesOptions::raw_query: Option<String>
@@ -1105,6 +1111,8 @@ fn petstore::api::PetApiTrait::upload_pet_certificate(&self, i64, Option<&petsto
 fn petstore::api::PetApiTrait::upload_pet_certificate_with_http_info(&self, i64, Option<&petstore::api::options::UploadPetCertificateOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::upload_pet_document(&self, i64, Option<&petstore::api::options::UploadPetDocumentOptions>, Option<&str>) -> impl Future<Output = Result<petstore::models::ApiResponse, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::upload_pet_document_with_http_info(&self, i64, Option<&petstore::api::options::UploadPetDocumentOptions>, Option<&str>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::upload_pet_scan(&self, i64, petstore::BodySource, Option<&petstore::api::options::UploadPetScanOptions>, Option<&str>) -> impl Future<Output = Result<petstore::ByteStream, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::upload_pet_scan_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::UploadPetScanOptions>, Option<&str>) -> impl Future<Output = Result<petstore::ApiResult<petstore::ByteStream>, petstore::errors::Error>>
 fn petstore::api::ProblemsApi::new(Arc<dyn petstore::ApiClient>, petstore::Configuration, Option<Arc<dyn petstore::Authenticator>>) -> Self
 fn petstore::api::ProblemsApiTrait::get_fallback(&self, String, Option<&petstore::api::options::GetFallbackOptions>) -> impl Future<Output = Result<petstore::models::ModelResult, petstore::errors::Error>>
 fn petstore::api::ProblemsApiTrait::get_fallback_with_http_info(&self, String, Option<&petstore::api::options::GetFallbackOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ModelResult>, petstore::errors::Error>>
@@ -1606,6 +1614,11 @@ fn petstore::api::options::UploadPetDocumentOptions::raw_query(self, &str) -> Se
 fn petstore::api::options::UploadPetDocumentOptions::swatch(self, petstore::models::Swatch) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::taken_at(self, petstore::date_time::DateTime) -> Self
 fn petstore::api::options::UploadPetDocumentOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::UploadPetScanOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::UploadPetScanOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::UploadPetScanOptions::new() -> Self
+fn petstore::api::options::UploadPetScanOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::UploadPetScanOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::WatchNoticesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::WatchNoticesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::WatchNoticesOptions::new() -> Self
@@ -2207,6 +2220,7 @@ impl Clone for petstore::api::options::TraceMemoOptions
 impl Clone for petstore::api::options::UpdatePetOptions
 impl Clone for petstore::api::options::UploadPetCertificateOptions
 impl Clone for petstore::api::options::UploadPetDocumentOptions
+impl Clone for petstore::api::options::UploadPetScanOptions
 impl Clone for petstore::api::options::WatchNoticesOptions
 impl Clone for petstore::api::options::WatchOrdersOptions
 impl Clone for petstore::api_client::MultipartValue
@@ -2454,6 +2468,7 @@ impl Debug for petstore::api::options::TraceMemoOptions
 impl Debug for petstore::api::options::UpdatePetOptions
 impl Debug for petstore::api::options::UploadPetCertificateOptions
 impl Debug for petstore::api::options::UploadPetDocumentOptions
+impl Debug for petstore::api::options::UploadPetScanOptions
 impl Debug for petstore::api::options::WatchNoticesOptions
 impl Debug for petstore::api::options::WatchOrdersOptions
 impl Debug for petstore::api_client::MultipartValue
@@ -2703,6 +2718,7 @@ impl Default for petstore::api::options::SubmitAllowanceOptions
 impl Default for petstore::api::options::TakeLockOptions
 impl Default for petstore::api::options::TraceMemoOptions
 impl Default for petstore::api::options::UpdatePetOptions
+impl Default for petstore::api::options::UploadPetScanOptions
 impl Default for petstore::api::options::WatchNoticesOptions
 impl Default for petstore::api::options::WatchOrdersOptions
 impl Default for petstore::api_client::RequestOptions
@@ -3790,6 +3806,7 @@ struct petstore::api::options::TraceMemoOptions
 struct petstore::api::options::UpdatePetOptions
 struct petstore::api::options::UploadPetCertificateOptions
 struct petstore::api::options::UploadPetDocumentOptions
+struct petstore::api::options::UploadPetScanOptions
 struct petstore::api::options::WatchNoticesOptions
 struct petstore::api::options::WatchOrdersOptions
 struct petstore::api_client::RequestOptions

@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Defaults is a model class generated from the OpenAPI schema.
@@ -82,7 +80,7 @@ func (v DefaultsModeEnum) MarshalJSON() ([]byte, error) {
 type Defaults struct {
 	Retries  *int32            `json:"retries,omitempty"`
 	Mode     *DefaultsModeEnum `json:"mode,omitempty"`
-	Label    *string           `json:"label,omitempty"`
+	Label    *string           `json:"label"`
 	Greeting *string           `json:"greeting,omitempty"`
 	Swatch   *Swatch           `json:"swatch,omitempty"`
 	Ratio    *float64          `json:"ratio,omitempty"`
@@ -257,102 +255,101 @@ func (o Defaults) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Defaults) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Defaults) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Defaults
-	seenRetries := false
-	seenMode := false
-	seenLabel := false
-	seenGreeting := false
-	seenSwatch := false
-	seenRatio := false
-	seenScale := false
-	seenWeight := false
-	seenCeiling := false
-	err := readObject(dec, "Defaults", func(key string) error {
-		switch key {
-		case "retries":
-			seenRetries = true
-			return decodeValue(dec, &out.Retries)
-		case "mode":
-			seenMode = true
-			return decodeValue(dec, &out.Mode)
-		case "label":
-			seenLabel = true
-			return decodeValue(dec, &out.Label)
-		case "greeting":
-			seenGreeting = true
-			return decodeValue(dec, &out.Greeting)
-		case "swatch":
-			seenSwatch = true
-			return decodeValue(dec, &out.Swatch)
-		case "ratio":
-			seenRatio = true
-			return decodeValue(dec, &out.Ratio)
-		case "scale":
-			seenScale = true
-			return decodeValue(dec, &out.Scale)
-		case "weight":
-			seenWeight = true
-			return decodeValue(dec, &out.Weight)
-		case "ceiling":
-			seenCeiling = true
-			return decodeValue(dec, &out.Ceiling)
-		}
-		return dec.SkipValue()
-	})
+func (o *Defaults) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Defaults")
 	if err != nil {
 		return err
 	}
+	var out Defaults
+	if value, ok := members["retries"]; ok {
+		if err := unmarshalValue(value, &out.Retries); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["mode"]; ok {
+		if err := unmarshalValue(value, &out.Mode); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["label"]; ok {
+		if err := unmarshalValue(value, &out.Label); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["greeting"]; ok {
+		if err := unmarshalValue(value, &out.Greeting); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["swatch"]; ok {
+		if err := unmarshalValue(value, &out.Swatch); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["ratio"]; ok {
+		if err := unmarshalValue(value, &out.Ratio); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["scale"]; ok {
+		if err := unmarshalValue(value, &out.Scale); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["weight"]; ok {
+		if err := unmarshalValue(value, &out.Weight); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["ceiling"]; ok {
+		if err := unmarshalValue(value, &out.Ceiling); err != nil {
+			return err
+		}
+	}
 	/* Rather than pre-seed optional fields that declare a schema default
-	 * before decoding, the decode records which keys it read and gives each
+	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
-	if !seenRetries {
+	if _, ok := members["retries"]; !ok {
 		var defaultRetries int32 = 3
 		out.Retries = &defaultRetries
 	}
-	if !seenMode {
+	if _, ok := members["mode"]; !ok {
 		var defaultMode DefaultsModeEnum = "medium"
 		out.Mode = &defaultMode
 	}
-	if !seenLabel {
+	if _, ok := members["label"]; !ok {
 		var defaultLabel string = "untitled"
 		out.Label = &defaultLabel
 	}
-	if !seenGreeting {
+	if _, ok := members["greeting"]; !ok {
 		var defaultGreeting string = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b"
 		out.Greeting = &defaultGreeting
 	}
-	if !seenSwatch {
+	if _, ok := members["swatch"]; !ok {
 		var defaultSwatch Swatch = SwatchGreen
 		out.Swatch = &defaultSwatch
 	}
-	if !seenRatio {
+	if _, ok := members["ratio"]; !ok {
 		var defaultRatio float64 = 1.5
 		out.Ratio = &defaultRatio
 	}
-	if !seenScale {
+	if _, ok := members["scale"]; !ok {
 		var defaultScale float32 = 0.25
 		out.Scale = &defaultScale
 	}
-	if !seenWeight {
+	if _, ok := members["weight"]; !ok {
 		var defaultWeight float64 = 2
 		out.Weight = &defaultWeight
 	}
-	if !seenCeiling {
+	if _, ok := members["ceiling"]; !ok {
 		var defaultCeiling int64 = 9000000000
 		out.Ceiling = &defaultCeiling
 	}

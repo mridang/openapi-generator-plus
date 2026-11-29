@@ -1614,7 +1614,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.at {
       queryParams["at"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "at", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "at", value: val, location: "query", schemaType: "DateComponents", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 

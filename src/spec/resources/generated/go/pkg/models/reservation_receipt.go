@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // ReservationReceipt is a model class generated from the OpenAPI schema.
@@ -78,47 +76,39 @@ func (o ReservationReceipt) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *ReservationReceipt) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *ReservationReceipt) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out ReservationReceipt
-	seenReceiptCode := false
-	seenExpiresAt := false
-	err := readObject(dec, "ReservationReceipt", func(key string) error {
-		switch key {
-		case "receiptCode":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'receiptCode' must not be null in ReservationReceipt")
-			}
-			seenReceiptCode = true
-			return decodeValue(dec, &out.ReceiptCode)
-		case "expiresAt":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'expiresAt' must not be null in ReservationReceipt")
-			}
-			seenExpiresAt = true
-			return decodeValue(dec, &out.ExpiresAt)
-		}
-		return dec.SkipValue()
-	})
+func (o *ReservationReceipt) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "ReservationReceipt")
 	if err != nil {
 		return err
 	}
-	if !seenReceiptCode {
+	var out ReservationReceipt
+	if value, ok := members["receiptCode"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'receiptCode' must not be null in ReservationReceipt")
+		}
+		if err := unmarshalValue(value, &out.ReceiptCode); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["expiresAt"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'expiresAt' must not be null in ReservationReceipt")
+		}
+		if err := unmarshalValue(value, &out.ExpiresAt); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["receiptCode"]; !ok {
 		return fmt.Errorf("required field 'receiptCode' is missing in ReservationReceipt")
 	}
-	if !seenExpiresAt {
+	if _, ok := members["expiresAt"]; !ok {
 		return fmt.Errorf("required field 'expiresAt' is missing in ReservationReceipt")
 	}
 	*o = out

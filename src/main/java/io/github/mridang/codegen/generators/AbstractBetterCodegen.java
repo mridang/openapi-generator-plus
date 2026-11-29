@@ -573,6 +573,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void processOpts() {
+        final List<String> mappings = unsupportedMappings();
+        if (!mappings.isEmpty()) {
+            LOGGER.warn(UNSUPPORTED_MAPPINGS_WARNING, String.join(", ", mappings));
+        }
         super.processOpts();
         // The keyword warnings and the $defs hoist must see the document before the stock
         // 3.1 normaliser rebuilds array schemas (D184).
@@ -668,6 +672,48 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The one line logged when typeMappings or importMappings is set (D221). Neither option is
+     * supported: a type the caller substitutes cannot be tested by the generated suites or kept
+     * the same in all twelve SDKs.
+     */
+    static final String UNSUPPORTED_MAPPINGS_WARNING =
+            "typeMappings and importMappings are not supported and the generated SDK may not build"
+                    + " or round-trip with them (D221): {}";
+
+    /**
+     * Names the typeMappings and importMappings entries the caller set, as {@code typeMappings
+     * key=value} in key order: every entry of this generator's maps that a freshly constructed
+     * generator of the same class does not have. A generator that cannot be constructed again
+     * (no public no-argument constructor) reports nothing.
+     *
+     * @return the entries the caller set, empty when neither option is used
+     */
+    List<String> unsupportedMappings() {
+        final AbstractBetterCodegen defaults;
+        try {
+            defaults = getClass().getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return List.of();
+        }
+        final List<String> found = new ArrayList<>();
+        addChangedMappings("typeMappings", defaults.typeMapping(), typeMapping(), found);
+        addChangedMappings("importMappings", defaults.importMapping(), importMapping(), found);
+        return found;
+    }
+
+    private static void addChangedMappings(
+            final String option,
+            final Map<String, String> defaults,
+            final Map<String, String> actual,
+            final List<String> found) {
+        for (final Map.Entry<String, String> entry : new java.util.TreeMap<>(actual).entrySet()) {
+            if (!Objects.equals(defaults.get(entry.getKey()), entry.getValue())) {
+                found.add(option + " " + entry.getKey() + "=" + entry.getValue());
+            }
+        }
+    }
+
+    /**
      * Hands the templates the example operation: the first operation, in the order the
      * documents are generated, that needs no path, query, header, cookie or body parameter and
      * no security, is not a stream operation and is not deprecated (an example must not teach a deprecated call, and the
@@ -710,6 +756,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                 }
             }
+        }
+        final Object models = objs.get("models");
+        if (models instanceof List) {
+            objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
         }
         objs.put("hasExampleOperation", example != null);
         if (example != null) {
@@ -5342,15 +5392,40 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Map<String, Object> d = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
 
         // O1 / O2 — Effective Content-Type and Accept
-        final String effectiveConsumes = effectiveMediaType(op.consumes);
+        // D216: a media range (image/*, */*) is never sent as a Content-Type, so a
+        // range declared first defaults the request to application/octet-stream.
+        final String effectiveConsumes = effectiveRequestMediaType(op.consumes);
         final String effectiveProduces = effectiveMediaType(op.produces);
         d.put("effectiveConsumes", effectiveConsumes);
         d.put("effectiveProduces", effectiveProduces);
         // H3 — true when the operation declares more than one request Content-Type
-        // (e.g. setPetAvatar: image/jpeg, image/png, application/json). Templates
-        // use it to emit an optional request-content-type selector that defaults to
-        // effectiveConsumes (the first declared type) so existing calls are unchanged.
-        d.put("hasMultipleConsumes", op.consumes != null && op.consumes.size() > 1);
+        // (e.g. setPetAvatar: image/jpeg, image/png, application/json) or a media
+        // range (D216). Templates use it to emit an optional request-content-type
+        // selector that defaults to effectiveConsumes so existing calls are unchanged.
+        d.put("hasMultipleConsumes", offersRequestContentTypeSelector(op));
+        // D216: the declared ranges as lower-case prefixes ("image/" for image/*,
+        // the empty string for */*); a chosen concrete type that starts with one
+        // of them is accepted by the selector.
+        final List<Map<String, String>> rangePrefixes = mediaRangePrefixes(op.consumes);
+        d.put("hasMediaRangeConsumes", !rangePrefixes.isEmpty());
+        d.put("mediaRangePrefixes", rangePrefixes);
+        // A declared */* would close a block comment that lists the declared
+        // types, so each type also carries a form safe inside one.
+        if (op.consumes != null) {
+            final List<Map<String, String>> consumes = new ArrayList<>();
+            for (final Map<String, String> consume : op.consumes) {
+                final Map<String, String> copy = new LinkedHashMap<>();
+                if (consume != null) {
+                    copy.putAll(consume);
+                    final String mediaType = consume.get("mediaType");
+                    if (mediaType != null) {
+                        copy.put("mediaTypeDoc", blockCommentSafe(mediaType));
+                    }
+                }
+                consumes.add(copy);
+            }
+            op.consumes = consumes;
+        }
 
         // O3 / O4 / O5 — Derived class names from operationId
         final String opId = op.operationId == null ? "" : op.operationId;
@@ -6061,6 +6136,88 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (isMapOfModel) {
             d.put("mapValueComplexType", property.items.complexType);
         }
+    }
+
+    /**
+     * Returns {@code text} with every star-slash pair split by a space, so the
+     * text can sit inside a block comment of any C-family language.
+     *
+     * @param text the text to place in a block comment
+     * @return the text, safe inside a block comment
+     */
+    protected static String blockCommentSafe(final String text) {
+        return text.replace("*/", "* /");
+    }
+
+    /**
+     * Returns whether {@code mediaType} is a media range such as {@code image/*}
+     * or {@code *}{@code /*} rather than a concrete type (D216).
+     *
+     * @param mediaType the declared media type
+     * @return true for a range
+     */
+    protected static boolean isMediaRange(final @Nullable String mediaType) {
+        return mediaType != null && mediaType.indexOf('*') >= 0;
+    }
+
+    /**
+     * Returns whether the operation gets the request content-type selector: it
+     * declares more than one request media type, or a media range the caller
+     * narrows to a concrete type (D216).
+     *
+     * @param op the operation
+     * @return true when the selector is offered
+     */
+    protected static boolean offersRequestContentTypeSelector(final CodegenOperation op) {
+        if (op.consumes == null || op.consumes.isEmpty()) {
+            return false;
+        }
+        return op.consumes.size() > 1 || !mediaRangePrefixes(op.consumes).isEmpty();
+    }
+
+    /**
+     * The declared request media ranges as lower-case prefixes a concrete type
+     * must start with: {@code image/} for {@code image/*} and the empty string
+     * for {@code *}{@code /*}, each in a map under {@code prefix}.
+     *
+     * @param list the declared request media types
+     * @return the prefixes, in declaration order, without duplicates
+     */
+    protected static List<Map<String, String>> mediaRangePrefixes(
+            final List<Map<String, String>> list) {
+        final List<Map<String, String>> prefixes = new ArrayList<>();
+        if (list == null) {
+            return prefixes;
+        }
+        final Set<String> seen = new HashSet<>();
+        for (final Map<String, String> entry : list) {
+            final String mediaType = entry == null ? null : entry.get("mediaType");
+            if (mediaType == null || !isMediaRange(mediaType)) {
+                continue;
+            }
+            final String trimmed = mediaType.trim();
+            final String prefix = trimmed.startsWith("*/")
+                    ? ""
+                    : trimmed.substring(0, trimmed.indexOf('/') + 1).toLowerCase(Locale.ROOT);
+            if (seen.add(prefix)) {
+                prefixes.add(Map.of("prefix", prefix));
+            }
+        }
+        return prefixes;
+    }
+
+    /**
+     * The request Content-Type sent when the caller chooses none: the first
+     * declared type, {@code application/octet-stream} when that is a media range
+     * (a range is never a Content-Type, D216), or {@code application/json} when
+     * nothing is declared.
+     *
+     * @param list the declared request media types
+     * @return the default request Content-Type
+     */
+    protected static String effectiveRequestMediaType(final List<Map<String, String>> list) {
+        final String first = effectiveMediaType(list);
+        return isMediaRange(first) ? "application/octet-stream" : first;
     }
 
     /**
@@ -8653,6 +8810,50 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Marks the properties whose null is written as an explicit JSON null (D222): a nullable
+     * property that is required (S5) or has a schema default. An unset optional property of the
+     * second kind holds its default, so a null there was set by the caller, and omitting it would
+     * read back as the default instead of null. A nullable property with no default stays omitted
+     * when null, since null and unset are the same value (D112). The templates read the flag as
+     * {@code vendorExtensions.writesNull}.
+     *
+     * @param models every model of the document
+     */
+    static void markWritesNull(final Map<String, ModelsMap> models) {
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                for (final List<CodegenProperty> vars : Arrays.asList(
+                        model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (vars == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : vars) {
+                        prop.vendorExtensions.put("writesNull", writesNull(prop));
+                    }
+                }
+            }
+        }
+    }
+
+    /** The default literals that mean "no default" in one of the twelve languages. */
+    private static final Set<String> NO_DEFAULT_LITERALS =
+            Set.of("", "null", "None", "nil", "undefined", "NULL");
+
+    /**
+     * Whether a null of this property is written as an explicit JSON null (D222).
+     *
+     * @param prop the property
+     * @return true for a nullable property that is required or has a schema default
+     */
+    public static boolean writesNull(final CodegenProperty prop) {
+        return prop.isNullable
+                && (prop.required
+                        || (prop.defaultValue != null
+                                && !NO_DEFAULT_LITERALS.contains(prop.defaultValue.trim())));
+    }
+
+    /**
      * Wires discriminator-to-subtype parent links (Gap 20), builds
      * fully-qualified model imports (Gap 24), removes the
      * discriminator property from child struct field lists (Gap 25),
@@ -8662,6 +8863,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        markWritesNull(result);
         recordByteArrayExample(result);
         final Map<String, String> typeImportMap = getPropertyTypeImportMap();
         // Decorator pass over model properties — runs BEFORE the

@@ -149,7 +149,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoPassword021SendsThePasswordGrantFieldsInTheCanonicalOrder() {
+  void bhvAuthOauthTwoPassword021ThePasswordGrantTokenRequestBodyUsesAFixedParameterOrder() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -347,7 +347,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoPassword017SendsTheFirstGrantToTokenUrlAndTheRefreshGrantToRefreshUrl() {
+  void bhvAuthOauthTwoPassword017TheFirstGrantGoesToTokenUrlAndTheRefreshGrantToRefreshUrl() {
     // RFC 6749 §4.3.2 and §6: the password grant goes to the token
     // endpoint, the refresh grant to the (distinct) refresh endpoint.
     List<String> urls = new java.util.ArrayList<>();
@@ -384,7 +384,8 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoPassword006SendsTheRefreshGrantToTokenUrlWhenNoRefreshUrlIsConfigured() {
+  void
+      bhvAuthOauthTwoPassword006ThePasswordRefreshGrantGoesToTheRefreshURLAndFallsBackToTheTokenURL() {
     List<String> urls = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -410,7 +411,7 @@ class OAuth2PasswordAuthenticatorTest {
 
   @Test
   void
-      bhvAuthOauthTwoPassword022SchemeWrapperRoutesTheFirstGrantToTokenUrlAndTheRefreshToRefreshUrl() {
+      bhvAuthOauthTwoPassword022ThePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL() {
     List<String> urls = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -470,7 +471,8 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoPassword001KeepsTheRfc3986UnreservedSetLiteralInTheBodyAndBasicHeader() {
+  void
+      bhvAuthOauthTwoPassword001BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation() {
     // RFC 3986 unreserved '-._~' stays literal, '*!'()' is percent-encoded,
     // a space is '+', in the token body and in the Basic client credentials.
     AtomicReference<String> capturedBody = new AtomicReference<>();
@@ -528,8 +530,7 @@ class OAuth2PasswordAuthenticatorTest {
    * resource-owner password may appear, and a {@code ***} redaction marker must be present.
    */
   @Test
-  @DisplayName(
-      "bhvAuthOauthTwoPassword007 toString() redacts the client secret and password and shows ***")
+  @DisplayName("bhvAuthOauthTwoPassword007 redacts secret")
   void bhvAuthOauthTwoPassword007RedactsSecret() {
     OAuth2PasswordAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
@@ -547,7 +548,8 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoPassword005TokenBodyKeepsTheTildeLiteralAndEncodesTheSubDelimiters() {
+  void
+      bhvAuthOauthTwoPassword005ThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation() {
     AtomicReference<String> capturedBody = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -594,8 +596,8 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  @DisplayName("bhvAuthOauthTwoPassword018 the redacted repr shows the non-secret fields")
-  void bhvAuthOauthTwoPassword018ReprShowsTheNonSecretFields() {
+  @DisplayName("bhvAuthOauthTwoPassword018 the redacted repr shows the non secret fields")
+  void bhvAuthOauthTwoPassword018TheRedactedReprShowsTheNonSecretFields() {
     String repr = createAuthenticator().toString();
     assertTrue(repr.contains("host=https://api.example.com"), repr);
     assertTrue(repr.contains("clientId=my-client-id"), repr);
@@ -605,7 +607,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoPassword004InvalidatingTheTokenKeepsTheRefreshTokenForTheNextRequest() {
+  void bhvAuthOauthTwoPassword004InvalidateAccessTokenKeepsTheRefreshTokenAndRefreshesWithIt() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -631,7 +633,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthScheme014AnEmptyUsernameVariableIsUnsetAndNamesIt() {
+  void bhvAuthScheme014AnEmptyPasswordSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
     Map<String, String> environment =
         Map.of("SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME", "");
     IllegalArgumentException ex =
@@ -652,7 +654,7 @@ class OAuth2PasswordAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth051PasswordGrantPostsToTheDeclaredTokenUrlWithTheScopes() {
+  void bhvAuth051ThePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL() {
     java.util.concurrent.atomic.AtomicReference<String> calledUrl =
         new java.util.concurrent.atomic.AtomicReference<>();
     java.util.concurrent.atomic.AtomicReference<String> calledBody =

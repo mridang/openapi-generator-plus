@@ -220,7 +220,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_streaming_004_a_json_lines_line_that_does_not_decode_names_its_line_and_ends_the_stream() {
+    async fn test_bhv_streaming_004_a_json_lines_line_that_does_not_decode_raises_a_serialization_error_naming_its_line() {
         let decoder: LineDecoder<i64> = Box::new(|line| {
             line.parse::<i64>()
                 .map_err(|e| SerializationError::new("not a number".to_string(), Some(Box::new(e))))

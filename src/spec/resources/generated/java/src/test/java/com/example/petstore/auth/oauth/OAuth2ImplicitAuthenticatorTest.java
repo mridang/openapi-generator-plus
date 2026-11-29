@@ -69,7 +69,8 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit001KeepsTheRfc3986UnreservedSetLiteralInTheAuthorizationUrl() {
+  void
+      bhvAuthOauthTwoImplicit001TheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     String url = auth.buildAuthorizationUrl("s-._~*!'() x");
@@ -79,7 +80,7 @@ class OAuth2ImplicitAuthenticatorTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"abc\r\nInjected: yes", "abc\u0000def", "abc\u007Fdef", "tökén"})
-  void bhvAuthOauthTwoImplicit014SetAccessTokenRejectsAControlOrNonAsciiCharacter(String token) {
+  void bhvAuthOauthTwoImplicit014RejectsANonASCIIAccessTokenWithTheRFC7230Message(String token) {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
     IllegalArgumentException ex =
@@ -92,7 +93,7 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit006SchemeWrapperBuildsTheSpecAuthorizationUrl() {
+  void bhvAuthOauthTwoImplicit006GeneratedSchemeWrapperUsesItsSpecUrlAndScopes() {
     BrowserAuthImplicitAuthenticator auth =
         new BrowserAuthImplicitAuthenticator("https://api.example.com", "my-client-id");
 
@@ -103,7 +104,7 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOauthTwoImplicit016SetAccessTokenAcceptsTabAndPrintableAscii() {
+  void bhvAuthOauthTwoImplicit016AnImplicitAccessTokenMayContainATab() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("a b\tc~");
 
@@ -163,7 +164,7 @@ class OAuth2ImplicitAuthenticatorTest {
    * set, its value must be absent from the string and a {@code ***} redaction marker present.
    */
   @Test
-  @DisplayName("bhvAuthOauthTwoImplicit010 toString() redacts the secret and shows ***")
+  @DisplayName("bhvAuthOauthTwoImplicit010 redacts secret")
   void bhvAuthOauthTwoImplicit010RedactsSecret() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("implicit-tok");
@@ -173,7 +174,7 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  @DisplayName("bhvAuthOauthTwoImplicit011 toString() redacts the access token and shows ***")
+  @DisplayName("bhvAuthOauthTwoImplicit011 the redacted repr shows the non secret fields")
   void bhvAuthOauthTwoImplicit011TheRedactedReprShowsTheNonSecretFields() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("implicit-tok");
@@ -191,14 +192,15 @@ class OAuth2ImplicitAuthenticatorTest {
   @Test
   @DisplayName(
       "the access token is volatile so a callback-thread write is visible to request threads")
-  void bhvAuth030AccessTokenFieldIsVolatile() throws NoSuchFieldException {
+  void bhvAuth030TokenStateSetAndReadFromSeveralThreadsNeverShowsAValueThatWasNotSet()
+      throws NoSuchFieldException {
     assertTrue(
         java.lang.reflect.Modifier.isVolatile(
             OAuth2ImplicitAuthenticator.class.getDeclaredField("accessToken").getModifiers()));
   }
 
   @Test
-  void bhvAuthScheme016AnEmptyClientIdVariableIsUnsetAndNamesIt() {
+  void bhvAuthScheme016AnEmptyImplicitSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
     Map<String, String> environment =
         Map.of("SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID", "");
     IllegalArgumentException ex =
@@ -213,7 +215,7 @@ class OAuth2ImplicitAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth049ImplicitAuthorizeUrlPercentEncodesScopesAsTwentyPercent() {
+  void bhvAuth049TheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes() {
     String url = createAuthenticator().buildAuthorizationUrl(null);
     assertTrue(url.startsWith("https://auth.example.com/authorize?"), url);
     assertTrue(url.contains("response_type=token"), url);

@@ -31,7 +31,7 @@ import (
 
 // A form-urlencoded body has no defined encoding for a nested object, so the
 // field is refused instead of being sent as a Go %v dump.
-func TestBhvSerializationwire014_BaseApi_SerializeBodyOrdered_FormUrlencodedRefusesANestedObjectField(t *testing.T) {
+func TestBhvSerializationwire014_BaseApi_FormUrlencodedBodyRejectsANestedObjectField(t *testing.T) {
 	t.Parallel()
 	body := map[string]any{"filter": map[string]any{"colour": "red"}}
 
@@ -46,7 +46,7 @@ func TestBhvSerializationwire014_BaseApi_SerializeBodyOrdered_FormUrlencodedRefu
 	}
 }
 
-func TestBhvSerializationwire013_BaseApi_SerializeBodyOrdered_FormUrlencodedRefusesAnArrayOfObjects(t *testing.T) {
+func TestBhvSerializationwire013_BaseApi_FormUrlencodedBodyKeepsAWellFormedSurrogatePair(t *testing.T) {
 	t.Parallel()
 	body := map[string]any{"rows": []map[string]any{{"a": "b"}}}
 
@@ -57,7 +57,7 @@ func TestBhvSerializationwire013_BaseApi_SerializeBodyOrdered_FormUrlencodedRefu
 	}
 }
 
-func TestBhvErrors027_BaseApi_RequestPathOf_CutsTheQueryAndTakesThePathOfAnAbsoluteUrl(t *testing.T) {
+func TestBhvErrors027_BaseApi_AnAbsoluteURLInAPathBypassesTheClientBaseURL(t *testing.T) {
 	t.Parallel()
 	for path, want := range map[string]string{
 		"/items/7":                              "/items/7",
@@ -72,7 +72,7 @@ func TestBhvErrors027_BaseApi_RequestPathOf_CutsTheQueryAndTakesThePathOfAnAbsol
 	}
 }
 
-func TestBhvLanggo019_BaseApi_AttachRequestContext_IsKeptOnceAndIgnoresOtherErrors(t *testing.T) {
+func TestBhvLanggo019_BaseApi_BaseAttachRequestContextIsKeptOnceAndIgnoresOtherErrors(t *testing.T) {
 	t.Parallel()
 	failure := pkgerrors.FromResponse(404, nil, "")
 	attachRequestContext(failure, "GET", "/first?x=1")
@@ -104,7 +104,7 @@ func (c *acceptCapturingClient) Close() error { return nil }
 
 // A configured default Accept written in another letter case replaces the
 // negotiated one; the two spellings never both reach the wire.
-func TestBhvHeaders030_BaseApi_InvokeApi_ALowerCaseDefaultAcceptReplacesTheNegotiatedOne(t *testing.T) {
+func TestBhvHeaders030_BaseApi_ADefaultHeaderInAnotherCaseReplacesTheNegotiatedOneInsteadOfJoiningIt(t *testing.T) {
 	t.Parallel()
 	client := &acceptCapturingClient{}
 	config := NewConfigurationBuilder().BaseURL("http://localhost").DefaultHeader("accept", "application/xml").Build()
@@ -131,7 +131,7 @@ func TestBhvHeaders030_BaseApi_InvokeApi_ALowerCaseDefaultAcceptReplacesTheNegot
 }
 
 // A text body sent without a declared content type goes out with the JSON media type and no parameters.
-func TestBhvMisc202_BaseApi_InvokeApi_ATextBodyWithNoDeclaredContentTypeIsSentAsJson(t *testing.T) {
+func TestBhvMisc202_BaseApi_ATextBodySentWithNoDeclaredContentTypeGoesOutAsJSONWithNoParameters(t *testing.T) {
 	t.Parallel()
 	client := &acceptCapturingClient{}
 	base := newBaseApi(client, NewConfigurationBuilder().BaseURL("http://localhost").Build(), nil)
@@ -153,7 +153,7 @@ func TestBhvMisc202_BaseApi_InvokeApi_ATextBodyWithNoDeclaredContentTypeIsSentAs
 // Accept has three layers: the one negotiated from the operation's responses,
 // the client's default, and a header parameter the caller passes for the call.
 // The parameter beats both of the others, and the default beats the negotiated.
-func TestBhvOperations004_BaseApi_InvokeApi_AnExplicitAcceptHeaderParameterBeatsTheDefaultAndTheNegotiatedOne(t *testing.T) {
+func TestBhvOperations004_BaseApi_AnExplicitAcceptHeaderParameterBeatsTheConfigDefaultAndTheNegotiatedAccept(t *testing.T) {
 	t.Parallel()
 	for name, tc := range map[string]struct {
 		params map[string]string
@@ -191,7 +191,7 @@ func TestBhvOperations004_BaseApi_InvokeApi_AnExplicitAcceptHeaderParameterBeats
 
 // A query value keeps the unreserved set literal and percent-encodes the other
 // sub-delims, so * ! ' ( ) never reach the wire unencoded.
-func TestBhvSerializationparam107_BaseApi_EncodeQueryValue_EncodesStarBangQuoteAndParensAndKeepsTheUnreservedSet(t *testing.T) {
+func TestBhvSerializationparam107_BaseApi_AQueryValueKeepsOnlyUnreservedCharactersLiteralAndPercentEncodesSubDelimiters(t *testing.T) {
 	t.Parallel()
 	got := encodeQueryValue("a~b*c!d'e(f)g h", false)
 	if want := "a~b%2Ac%21d%27e%28f%29g%20h"; got != want {
@@ -199,7 +199,7 @@ func TestBhvSerializationparam107_BaseApi_EncodeQueryValue_EncodesStarBangQuoteA
 	}
 }
 
-func TestBhvSerializationwire057_BaseApi_FormUrlencodedKeepsOnlyTheUnreservedSetLiteral(t *testing.T) {
+func TestBhvSerializationwire057_BaseApi_AFormUrlencodedBodyKeepsOnlyTheUnreservedSetLiteralAndEscapesTheRest(t *testing.T) {
 	t.Parallel()
 	body := map[string]any{"nickname": "a~b*c!d'e(f)g"}
 	wire, err := serializeBodyOrdered(body, "application/x-www-form-urlencoded", false, []string{"nickname"})
@@ -212,7 +212,7 @@ func TestBhvSerializationwire057_BaseApi_FormUrlencodedKeepsOnlyTheUnreservedSet
 }
 
 // A multipart file part takes its Content-Type from its file extension, and uses application/octet-stream when the extension is missing or unknown.
-func TestBhvSerialization120_BaseApi_AFilePartTypeFollowsItsExtension(t *testing.T) {
+func TestBhvSerialization120_BaseApi_AMultipartFilePartTakesItsContentTypeFromItsExtensionOrOctetStreamIfUnknown(t *testing.T) {
 	t.Parallel()
 	if got := mimeTypeForFilename("picture.png"); got != "image/png" {
 		t.Errorf("expected image/png, got %q", got)
@@ -226,7 +226,7 @@ func TestBhvSerialization120_BaseApi_AFilePartTypeFollowsItsExtension(t *testing
 }
 
 // A model sent as a multipart part is serialized with its wire property names and the SDK's date-time format.
-func TestBhvSerialization121_BaseApi_AModelPartUsesWireNamesAndDateTimeFormat(t *testing.T) {
+func TestBhvSerialization121_BaseApi_AModelSentAsAMultipartPartUsesItsWirePropertyNamesAndTheSDKDateFormat(t *testing.T) {
 	t.Parallel()
 	created := models.DateTime(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC))
 	body, err := buildMultipartBodyOrdered(map[string]any{"meta": models.EdgeCases{ExpiresAt: &created}}, "bnd", []string{"meta"})
@@ -239,7 +239,7 @@ func TestBhvSerialization121_BaseApi_AModelPartUsesWireNamesAndDateTimeFormat(t 
 }
 
 // A form-urlencoded body repeats the key for each element of an array property and keeps the order of its pairs.
-func TestBhvSerialization122_BaseApi_AFormBodyRepeatsTheKeyPerElementInOrder(t *testing.T) {
+func TestBhvSerialization122_BaseApi_AFormUrlencodedBodyRepeatsTheKeyForEachArrayElementKeepingThePairsOrder(t *testing.T) {
 	t.Parallel()
 	body, err := serializeBodyOrdered(map[string]any{"tags": []string{"a", "b"}, "z": "last"}, "application/x-www-form-urlencoded", false, []string{"tags", "z"})
 	if err != nil {
@@ -251,7 +251,7 @@ func TestBhvSerialization122_BaseApi_AFormBodyRepeatsTheKeyPerElementInOrder(t *
 }
 
 // Multipart field names and filenames containing carriage returns, line feeds or NUL are rejected; a quote is backslash-escaped.
-func TestBhvSerialization123_BaseApi_UnsafeMultipartNamesAreRejectedAndQuotesEscaped(t *testing.T) {
+func TestBhvSerialization123_BaseApi_AMultipartNameWithACarriageReturnLineFeedOrNULIsRefusedAndAQuoteIsEscaped(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"a\r\nb", "a\x00b"} {
 		if err := validateMultipartFieldName(name); err == nil {
@@ -274,7 +274,7 @@ func TestBhvSerialization123_BaseApi_UnsafeMultipartNamesAreRejectedAndQuotesEsc
 }
 
 // A multipart request keeps its declared multipart subtype, and falls back to form-data when the declared value is unsafe.
-func TestBhvMisc100_BaseApi_MultipartMediaTypeKeepsASafeSubtypeAndFallsBackOtherwise(t *testing.T) {
+func TestBhvMisc100_BaseApi_AMultipartRequestKeepsItsDeclaredSubtypeWithABoundaryOrFallsBackToFormData(t *testing.T) {
 	t.Parallel()
 	for declared, want := range map[string]string{
 		"multipart/form-data":     "multipart/form-data",
@@ -296,7 +296,7 @@ func TestBhvMisc100_BaseApi_MultipartMediaTypeKeepsASafeSubtypeAndFallsBackOther
 }
 
 // Form-urlencoded keys and values percent-encode reserved characters, and a literal plus sign is sent as %2B.
-func TestBhvSerialization125_BaseApi_FormValuesEncodeReservedCharacters(t *testing.T) {
+func TestBhvSerialization125_BaseApi_FormKeysAndValuesPercentEncodeReservedCharactersAndALiteralPlusSignIsEncoded(t *testing.T) {
 	t.Parallel()
 	body, err := serializeBodyOrdered(map[string]any{"q": "a+b&c"}, "application/x-www-form-urlencoded", false, []string{"q"})
 	if err != nil {
@@ -308,7 +308,7 @@ func TestBhvSerialization125_BaseApi_FormValuesEncodeReservedCharacters(t *testi
 }
 
 // A non-ASCII multipart field name is preserved as UTF-8 in the part header.
-func TestBhvSerialization126_BaseApi_ANonAsciiFieldNameIsPreservedAsUtf8(t *testing.T) {
+func TestBhvSerialization126_BaseApi_ANonASCIIMultipartFieldNameIsPreservedAsUTF8InThePartHeader(t *testing.T) {
 	t.Parallel()
 	body, err := buildMultipartBodyOrdered(map[string]any{"nom-é": "x"}, "bnd", []string{"nom-é"})
 	if err != nil {
@@ -320,7 +320,7 @@ func TestBhvSerialization126_BaseApi_ANonAsciiFieldNameIsPreservedAsUtf8(t *test
 }
 
 // Primitive multipart parts are sent as plain text in their canonical form, and only model parts are sent as JSON.
-func TestBhvSerialization127_BaseApi_PrimitivePartsAreTextAndModelPartsAreJson(t *testing.T) {
+func TestBhvSerialization127_BaseApi_PrimitiveMultipartPartsAreSentAsPlainTextAndOnlyModelPartsAreSentAsJSON(t *testing.T) {
 	t.Parallel()
 	body, err := buildMultipartBodyOrdered(map[string]any{"n": 5, "meta": models.Metadata{}}, "bnd", []string{"n", "meta"})
 	if err != nil {
@@ -337,7 +337,7 @@ func TestBhvSerialization127_BaseApi_PrimitivePartsAreTextAndModelPartsAreJson(t
 
 // A non-ASCII multipart filename is sent with an ASCII fallback plus an RFC 5987 encoded form that keeps
 // only unreserved characters literal.
-func TestBhvSerialization124_BaseApi_ANonAsciiFilenameKeepsAnRfc5987Form(t *testing.T) {
+func TestBhvSerialization124_BaseApi_ANonASCIIMultipartFilenameIsSentWithAnASCIIFallbackAndAnRFC5987EncodedForm(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	path := dir + "/naïve.txt"
@@ -358,7 +358,7 @@ func TestBhvSerialization124_BaseApi_ANonAsciiFilenameKeepsAnRfc5987Form(t *test
 	}
 }
 
-func TestBhvMisc169_BaseApiUnit_TheRetryWaitStartsAtHalfASecondDoublesAndNeverExceedsEightSeconds(t *testing.T) {
+func TestBhvMisc169_BaseApiUnit_TheRetryPauseStartsAtHalfASecondDoublesEachAttemptAndCapsAtEightSeconds(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
 	for retries := 0; retries < 8; retries++ {
@@ -393,7 +393,7 @@ func streamParams() invokeApiParams {
 	}
 }
 
-func TestBhvStreaming012_BaseApi_InvokeApiForStream_AConnectionResetInTheMiddleOfTheBodyRaisesANetworkErrorAndIsNotRetried(t *testing.T) {
+func TestBhvStreaming012_BaseApi_AConnectionResetInTheMiddleOfTheBodyRaisesANetworkErrorAndIsNotRetried(t *testing.T) {
 	t.Parallel()
 	server := serveRaw(t, rawResetAfterTwoBytes)
 	base := streamBase(t, server, nil, nil)
@@ -415,7 +415,7 @@ func TestBhvStreaming012_BaseApi_InvokeApiForStream_AConnectionResetInTheMiddleO
 	}
 }
 
-func TestBhvStreaming015_BaseApi_InvokeApiForStream_AStreamingCallNeverRetriesAfterTheFirstBodyByteWasDelivered(t *testing.T) {
+func TestBhvStreaming015_BaseApi_AStreamingCallNeverRetriesAfterTheFirstBodyByteWasDelivered(t *testing.T) {
 	t.Parallel()
 	server := serveRaw(t, func(s *rawServer, conn net.Conn, hit int, head string) {
 		rawHead(conn, 200, "Transfer-Encoding: chunked")
@@ -458,7 +458,7 @@ func requestHeaders(head string) map[string]string {
 	return headers
 }
 
-func TestBhvStreaming017_BaseApi_InvokeApiForStream_AStreamingCallSendsTheSameHeadersAsABufferedCall(t *testing.T) {
+func TestBhvStreaming017_BaseApi_AStreamingCallSendsTheSameUserAgentRequestIdTraceAndAuthHeadersAsBuffered(t *testing.T) {
 	t.Parallel()
 	server := serveRaw(t, func(s *rawServer, conn net.Conn, hit int, head string) {
 		rawHead(conn, 200, "Content-Type: text/plain", "Content-Length: 2")
@@ -582,7 +582,7 @@ func plainConfig(defaults map[string]string) *Configuration {
 	return builder.Build()
 }
 
-func TestBhvSse006_BaseApi_InvokeSse_AnSseRequestSendsTheEventStreamHeadersUnlessTheCallerSetThem(t *testing.T) {
+func TestBhvSse006_BaseApi_AnSSERequestSendsTheEventStreamAcceptHeaderNoCacheAndIdentityEncoding(t *testing.T) {
 	t.Parallel()
 	client := &eventStreamClient{bodies: []string{"data: a\n\n", ""}}
 	eventsOf(t, client, plainConfig(nil), nil, map[string]string{}, WithReconnectDelay(time.Millisecond))
@@ -599,7 +599,7 @@ func TestBhvSse006_BaseApi_InvokeSse_AnSseRequestSendsTheEventStreamHeadersUnles
 	}
 }
 
-func TestBhvSse012_BaseApi_InvokeSse_AnSseStreamSendsTheInitialLastEventIdOnItsFirstRequest(t *testing.T) {
+func TestBhvSse012_BaseApi_AnSSEStreamSendsTheInitialLastEventIdOfTheCallOnItsFirstRequest(t *testing.T) {
 	t.Parallel()
 	client := &eventStreamClient{bodies: []string{"data: a\n\n", ""}}
 
@@ -610,7 +610,7 @@ func TestBhvSse012_BaseApi_InvokeSse_AnSseStreamSendsTheInitialLastEventIdOnItsF
 	}
 }
 
-func TestBhvSse013_BaseApi_InvokeSse_AnSseReconnectRebuildsTheHeadersSoARefreshedTokenIsTheOneSent(t *testing.T) {
+func TestBhvSse013_BaseApi_AnSSEReconnectRebuildsTheHeadersSoARefreshedTokenIsTheOneSent(t *testing.T) {
 	t.Parallel()
 	client := &eventStreamClient{bodies: []string{"data: a\n\n", ""}}
 
@@ -624,7 +624,7 @@ func TestBhvSse013_BaseApi_InvokeSse_AnSseReconnectRebuildsTheHeadersSoARefreshe
 	}
 }
 
-func TestBhvSse020_BaseApi_InvokeSse_AnSseReconnectSendsLastEventIdOnlyWhenTheLastEventIdIsNotEmpty(t *testing.T) {
+func TestBhvSse020_BaseApi_AnSSEReconnectSendsLastEventIDOnlyWhenTheLastEventIdIsNotEmpty(t *testing.T) {
 	t.Parallel()
 	client := &eventStreamClient{bodies: []string{"data: a\n\n", "id: 5\ndata: b\n\n", ""}}
 
@@ -644,7 +644,7 @@ func TestBhvSse020_BaseApi_InvokeSse_AnSseReconnectSendsLastEventIdOnlyWhenTheLa
 	}
 }
 
-func TestBhvStreaming028_BaseApi_AnOperationWithAStreamingMediaTypeGetsAStreamMethodAndAnSseOrJsonLinesOnlyOperationGetsNoBufferedMethod(t *testing.T) {
+func TestBhvStreaming028_BaseApi_AStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne(t *testing.T) {
 	t.Parallel()
 	api := reflect.TypeOf((*StoreApiInterface)(nil)).Elem()
 	for _, operation := range []string{"ExportOrders", "WatchOrders", "WatchNotices"} {
@@ -676,7 +676,7 @@ func uploadParams(body *BodySource) invokeApiParams {
 	}
 }
 
-func TestBhvStreaming026_BaseApi_AReplayableUploadIsRewoundAndRetriedAfterA503AndASingleUseUploadIsNotRetriedAndSurfacesTheOriginalError(t *testing.T) {
+func TestBhvStreaming026_BaseApi_AReplayableUploadIsRewoundAndRetriedAfterA503AndASingleUseUploadIsNot(t *testing.T) {
 	t.Parallel()
 	data := patterned(20_000)
 	var mu sync.Mutex

@@ -454,8 +454,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         }
                     }
                     addSchemeLiterals(op);
-                    final boolean hasMultipleConsumes =
-                            op.consumes != null && op.consumes.size() > 1;
+                    final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put(
                             "hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);
@@ -1469,9 +1468,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
 
-        // S5: a required nullable property keeps its key on the wire as an
-        // explicit null, so the model template adds a serializer for it.
-        if (property.required && property.isNullable) {
+        // S5 and D222: a required nullable property, or an optional nullable one
+        // with a schema default, is written as an explicit null when it is null,
+        // so the model template adds a serializer for it.
+        if (writesNull(property)) {
             model.vendorExtensions.put("hasRequiredNullable", true);
         }
 

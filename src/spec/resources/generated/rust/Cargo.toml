@@ -84,6 +84,10 @@ features = ["trace", "metrics"]
 opentelemetry_sdk = { version = "0.32", features = ["testing"] }
 # Paused tokio time lets the device authorization tests poll without waiting.
 tokio = { version = "1", features = ["test-util"] }
+# The D220 round trip in tests/object_serializer_test.rs draws its values from fake,
+# seeded through rand's StdRng.
+fake = "4"
+rand = "0.9"
 # reusable-containers lets every integration binary share one set of fixture
 # containers. Cargo compiles each file under tests/ separately, so without it
 # each of them starts its own Squid and Chasm; see tests/testcontainers_helper.rs.

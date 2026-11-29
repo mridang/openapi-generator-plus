@@ -26,6 +26,7 @@ import (
 	"os"
 	"reflect"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -102,7 +103,7 @@ func newTempFile(t *testing.T, contents string) *os.File {
 	return f
 }
 
-func TestBhvOperations022_PetApi_AddPet(t *testing.T) {
+func TestBhvOperations022_PetApi_AddingAPetSendsThePetAndReturnsTheStoredPet(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -117,7 +118,7 @@ func TestBhvOperations022_PetApi_AddPet(t *testing.T) {
 	}
 }
 
-func TestBhvOperations025_PetApi_AddPetWithHTTPInfo(t *testing.T) {
+func TestBhvOperations025_PetApi_AddPetWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -141,7 +142,7 @@ func TestBhvOperations025_PetApi_AddPetWithHTTPInfo(t *testing.T) {
 	}
 }
 
-func TestBhvOperations047_PetApi_GetPetById(t *testing.T) {
+func TestBhvOperations047_PetApi_GettingAPetByIdReturnsThatPet(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -154,7 +155,7 @@ func TestBhvOperations047_PetApi_GetPetById(t *testing.T) {
 	}
 }
 
-func TestBhvOperations048_PetApi_GetPetByIdWithHTTPInfo(t *testing.T) {
+func TestBhvOperations048_PetApi_GetPetByIdWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -176,7 +177,7 @@ func TestBhvOperations048_PetApi_GetPetByIdWithHTTPInfo(t *testing.T) {
 	}
 }
 
-func TestBhvOperations087_PetApi_UpdatePet(t *testing.T) {
+func TestBhvOperations087_PetApi_UpdatingAPetSendsThePetAndReturnsTheUpdatedPet(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -191,7 +192,7 @@ func TestBhvOperations087_PetApi_UpdatePet(t *testing.T) {
 	}
 }
 
-func TestBhvOperations088_PetApi_UpdatePetWithHTTPInfo(t *testing.T) {
+func TestBhvOperations088_PetApi_UpdatePetWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -209,7 +210,7 @@ func TestBhvOperations088_PetApi_UpdatePetWithHTTPInfo(t *testing.T) {
 	}
 }
 
-func TestBhvOperations027_PetApi_DeletePet(t *testing.T) {
+func TestBhvOperations027_PetApi_DeletingAPetSendsTheDeleteRequestAndReturnsNothing(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -219,7 +220,7 @@ func TestBhvOperations027_PetApi_DeletePet(t *testing.T) {
 	}
 }
 
-func TestBhvOperations031_PetApi_DeletePetWithHTTPInfo(t *testing.T) {
+func TestBhvOperations031_PetApi_DeletePetWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -236,7 +237,7 @@ func TestBhvOperations031_PetApi_DeletePetWithHTTPInfo(t *testing.T) {
 }
 
 // F1158: a map-typed deepObject option goes out as bracketed keys.
-func TestBhvOperations044_PetApi_FindPetsByStatusSendsTheFilterAsDeepObject(t *testing.T) {
+func TestBhvOperations044_PetApi_FindPetsByStatusSendsTheDeepObjectFilterAsBracketedPairs(t *testing.T) {
 	t.Parallel()
 	var query string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -270,7 +271,7 @@ func newPetApiRecordingQueries(t *testing.T) (*petstore.PetApi, *[]string) {
 }
 
 // A raw query passed with the per-call raw query option is appended after the encoded query parameters, keeping its repeated keys, values and existing percent-encodings exactly as written.
-func TestBhvMisc083_PetApi_ARawQueryIsAppendedAfterTheEncodedQueryParametersAsWritten(t *testing.T) {
+func TestBhvMisc083_PetApi_ARawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten(t *testing.T) {
 	t.Parallel()
 	api, queries := newPetApiRecordingQueries(t)
 	status := options.FindPetsByStatusStatusSold
@@ -303,7 +304,7 @@ func TestBhvOptions800_PetApi_ARawQueryWithACharacterNotAllowedInAQueryIsRefused
 }
 
 // A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing.
-func TestBhvOptions801_PetApi_ARawQueryStartsAnEmptyQueryAndAnEmptyRawQueryAddsNothing(t *testing.T) {
+func TestBhvOptions801_PetApi_ARawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOneAddsNothing(t *testing.T) {
 	t.Parallel()
 	api, queries := newPetApiRecordingQueries(t)
 	status := options.FindPetsByStatusStatusSold
@@ -319,7 +320,7 @@ func TestBhvOptions801_PetApi_ARawQueryStartsAnEmptyQueryAndAnEmptyRawQueryAddsN
 	}
 }
 
-func TestBhvOperations039_PetApi_FindPetsByStatus(t *testing.T) {
+func TestBhvOperations039_PetApi_FindingPetsByStatusReturnsTheMatchingPets(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -333,7 +334,7 @@ func TestBhvOperations039_PetApi_FindPetsByStatus(t *testing.T) {
 	}
 }
 
-func TestBhvOperations042_PetApi_FindPetsByStatusWithHTTPInfo(t *testing.T) {
+func TestBhvOperations042_PetApi_FindPetsByStatusWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -356,7 +357,7 @@ func TestBhvOperations042_PetApi_FindPetsByStatusWithHTTPInfo(t *testing.T) {
 // always send the key. When the caller omits status (nil), the request URL must
 // carry no "status=" at all. When the caller supplies an explicit empty string,
 // the bare "status=" must appear. Both halves are asserted against the wire query.
-func TestBhvOperations040_PetApi_FindPetsByStatusOmitsKeyWhenUnset(t *testing.T) {
+func TestBhvOperations040_PetApi_FindPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery(t *testing.T) {
 	t.Parallel()
 	var capturedQuery string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -390,7 +391,7 @@ func TestBhvOperations040_PetApi_FindPetsByStatusOmitsKeyWhenUnset(t *testing.T)
 
 // An optional query parameter that allows an empty value is sent as the bare
 // key when the caller passes an empty string.
-func TestBhvOperations003_PetApi_AllowEmptyValueSendsTheKeyWhenEmpty(t *testing.T) {
+func TestBhvOperations003_PetApi_AllowEmptyValueParamIncludedWhenValueIsEmptyString(t *testing.T) {
 	t.Parallel()
 	var capturedQuery string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -434,7 +435,7 @@ func TestBhvOperations041_PetApi_FindPetsByStatusOmittingStatusSendsNoStatusKeyI
 
 // The digit-leading query param 2ndPage is carried by the Options field
 // N2ndPage, and the method reads that same field when it builds the query.
-func TestBhvOperations021_PetApi_FindPetsByStatusSendsTheDigitLeadingParam(t *testing.T) {
+func TestBhvOperations021_PetApi_ADigitLeadingQueryParameterKeepsItsWireName(t *testing.T) {
 	t.Parallel()
 	var capturedQuery string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -457,7 +458,7 @@ func TestBhvOperations021_PetApi_FindPetsByStatusSendsTheDigitLeadingParam(t *te
 
 // A string-returning operation answered with text/plain hands the body back
 // verbatim, spaces included, instead of the zero value.
-func TestBhvOperations017_PetApi_GetPetSummaryReturnsTheTextPlainBodyVerbatim(t *testing.T) {
+func TestBhvOperations017_PetApi_ATextPlainResponseReturnsAString(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
@@ -476,7 +477,7 @@ func TestBhvOperations017_PetApi_GetPetSummaryReturnsTheTextPlainBodyVerbatim(t 
 	}
 }
 
-func TestBhvOperations053_PetApi_GetPetPassport(t *testing.T) {
+func TestBhvOperations053_PetApi_GettingAPetPassportReturnsThePassportWithItsFields(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -489,7 +490,7 @@ func TestBhvOperations053_PetApi_GetPetPassport(t *testing.T) {
 	}
 }
 
-func TestBhvOperations054_PetApi_GetPetPassportWithHTTPInfo(t *testing.T) {
+func TestBhvOperations054_PetApi_GetPetPassportWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -505,7 +506,7 @@ func TestBhvOperations054_PetApi_GetPetPassportWithHTTPInfo(t *testing.T) {
 	}
 }
 
-func TestBhvOperations070_PetApi_SetPetAvatar(t *testing.T) {
+func TestBhvOperations070_PetApi_SettingAPetAvatarUploadsTheAvatarBytes(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "fake-image-data")
@@ -519,7 +520,7 @@ func TestBhvOperations070_PetApi_SetPetAvatar(t *testing.T) {
 // typo never rides the wire as an undeclared Content-Type (it must not be
 // silently dropped in favour of the first declared type). The error is raised
 // before any HTTP call, so no reachable server is needed.
-func TestBhvOperations076_PetApi_SetPetAvatarRejectsUnknownContentType(t *testing.T) {
+func TestBhvOperations076_PetApi_SetPetAvatarRejectsAnUnrecognisedRequestContentType(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "fake-image-data")
@@ -536,7 +537,7 @@ func TestBhvOperations076_PetApi_SetPetAvatarRejectsUnknownContentType(t *testin
 
 // The other multi-consumes operation rejects an undeclared selector the same
 // way, naming the types it does declare.
-func TestBhvOperations093_PetApi_UploadPetDocumentRejectsUnknownContentType(t *testing.T) {
+func TestBhvOperations093_PetApi_UploadPetDocumentRejectsAnUndeclaredRequestContentType(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "fake-document-data")
@@ -552,7 +553,7 @@ func TestBhvOperations093_PetApi_UploadPetDocumentRejectsUnknownContentType(t *t
 }
 
 // An invalid per-call option is reported before any request is built.
-func TestBhvOptions056_PetApi_SetPetAvatarRejectsAnInvalidCallOption(t *testing.T) {
+func TestBhvOptions056_PetApi_APerCallTimeoutOfZeroOrLessOrANegativeRetryCountIsRefusedBeforeSending(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "fake-image-data")
@@ -628,7 +629,7 @@ func TestBhvOperations073_PetApi_SetPetAvatarStreamsRawBytesWithDeclaredContentT
 //	    content-type (image/jpeg) — backward compatible with prior call sites.
 //	(2) Calling SetPetAvatar with the option set to "image/png" and the same
 //	    raw bytes sends Content-Type: image/png (NOT image/jpeg).
-func TestBhvOperations071_PetApi_SetPetAvatarHonoursSelectedRequestContentType(t *testing.T) {
+func TestBhvOperations071_PetApi_SetPetAvatarHonoursTheSelectedRequestContentType(t *testing.T) {
 	t.Parallel()
 	// The same raw bytes are sent in both cases; only the header changes.
 	payload := []byte{0xFF, 0xD8, 0xFF, 0xE0}
@@ -680,10 +681,67 @@ func TestBhvOperations071_PetApi_SetPetAvatarHonoursSelectedRequestContentType(t
 	}
 }
 
+// TestBhvOperations850 checks an operation whose request body is declared under
+// image/* and whose response is declared under */* (D216): the caller picks the
+// concrete type inside the range, application/octet-stream is sent when it
+// picks none, the Accept header is the declared */*, the bytes go out and come
+// back verbatim, and a type outside the range or a range itself is refused.
+func TestBhvOperations850_PetApi_UploadPetScanSendsTheChosenTypeInsideTheDeclaredMediaRange(t *testing.T) {
+	t.Parallel()
+	payload := []byte{0x52, 0x49, 0x46, 0x46}
+	var mu sync.Mutex
+	var contentTypes, accepts []string
+	var bodies [][]byte
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		defer mu.Unlock()
+		contentTypes = append(contentTypes, r.Header.Get("Content-Type"))
+		accepts = append(accepts, r.Header.Get("Accept"))
+		bodies = append(bodies, body)
+		w.Header().Set("Content-Type", "image/png")
+		w.WriteHeader(200)
+		_, _ = w.Write([]byte("processed-scan"))
+	}))
+	defer server.Close()
+	api := newPetApiForMock(t, server)
+
+	for _, selector := range [][]petstore.RequestOption{{petstore.WithRequestContentType("image/webp")}, nil} {
+		scan, err := api.UploadPetScan(context.Background(), int64(1), petstore.BodyFromBytes(payload), selector...)
+		if err != nil {
+			t.Fatalf("UploadPetScan failed: %v", err)
+		}
+		data, err := scan.ReadAll()
+		_ = scan.Close()
+		if err != nil || string(data) != "processed-scan" {
+			t.Errorf("expected the response bytes back, got %q (%v)", data, err)
+		}
+	}
+	for _, refused := range []string{"text/plain", "image/*"} {
+		_, err := api.UploadPetScan(context.Background(), int64(1), petstore.BodyFromBytes(payload), petstore.WithRequestContentType(refused))
+		want := fmt.Sprintf("unsupported request content-type %q for UploadPetScan; declared types are [image/*]", refused)
+		if err == nil || err.Error() != want {
+			t.Errorf("expected %q, got %v", want, err)
+		}
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	if strings.Join(contentTypes, ",") != "image/webp,application/octet-stream" {
+		t.Errorf("expected Content-Type image/webp then application/octet-stream, got %v", contentTypes)
+	}
+	if strings.Join(accepts, ",") != "*/*,*/*" {
+		t.Errorf("expected Accept */* on both calls, got %v", accepts)
+	}
+	if len(bodies) == 0 || !bytes.Equal(bodies[0], payload) {
+		t.Errorf("expected the raw request bytes, got %v", bodies)
+	}
+}
+
 // A format:binary body sent with the application/json selector still goes on
 // the wire as the caller's exact bytes: the selector changes only the
 // Content-Type header, never routes the bytes through the JSON serializer.
-func TestBhvOperations072_PetApi_SetPetAvatarSendsBinaryBytesVerbatimUnderTheJsonSelector(t *testing.T) {
+func TestBhvOperations072_PetApi_SetPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector(t *testing.T) {
 	t.Parallel()
 	payload := []byte{0xFF, 0xD8, 0xFF, 0xE0}
 
@@ -712,7 +770,7 @@ func TestBhvOperations072_PetApi_SetPetAvatarSendsBinaryBytesVerbatimUnderTheJso
 
 // A format:byte JSON body is still serialized: its bytes travel as a base64
 // JSON string, so the verbatim rule for binary bodies cannot leak into it.
-func TestBhvOperations077_PetApi_SetPetAvatarThumbnailStillSendsBase64Json(t *testing.T) {
+func TestBhvOperations077_PetApi_SetPetAvatarThumbnailStillSendsAByteBodyAsABase64JsonString(t *testing.T) {
 	t.Parallel()
 	var capturedBody []byte
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -731,7 +789,7 @@ func TestBhvOperations077_PetApi_SetPetAvatarThumbnailStillSendsBase64Json(t *te
 	}
 }
 
-func TestBhvOperations045_PetApi_GetPetAvatar(t *testing.T) {
+func TestBhvOperations045_PetApi_GettingAPetAvatarReturnsTheAvatarBytes(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -742,7 +800,7 @@ func TestBhvOperations045_PetApi_GetPetAvatar(t *testing.T) {
 	defer func() { _ = stream.Close() }()
 }
 
-func TestBhvStreaming009_PetApi_ABinaryStreamExposesTheStatusAndTheLowerCasedResponseHeaders(t *testing.T) {
+func TestBhvStreaming009_PetApi_AStreamExposesTheStatusAndTheLowerCasedResponseHeaders(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -773,7 +831,7 @@ func TestBhvStreaming009_PetApi_ABinaryStreamExposesTheStatusAndTheLowerCasedRes
 	}
 }
 
-func TestBhvOperations046_PetApi_GetPetAvatarThumbnail(t *testing.T) {
+func TestBhvOperations046_PetApi_GettingAPetAvatarThumbnailReturnsTheThumbnailBytes(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -786,7 +844,7 @@ func TestBhvOperations046_PetApi_GetPetAvatarThumbnail(t *testing.T) {
 	}
 }
 
-func TestBhvOperations074_PetApi_SetPetAvatarThumbnail(t *testing.T) {
+func TestBhvOperations074_PetApi_SettingAPetAvatarThumbnailUploadsTheThumbnailBytes(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -796,7 +854,7 @@ func TestBhvOperations074_PetApi_SetPetAvatarThumbnail(t *testing.T) {
 	}
 }
 
-func TestBhvOperations090_PetApi_UploadPetCertificate(t *testing.T) {
+func TestBhvOperations090_PetApi_UploadingAPetCertificateSendsTheCertificateAndReturnsTheResult(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "certificate-content")
@@ -810,7 +868,7 @@ func TestBhvOperations090_PetApi_UploadPetCertificate(t *testing.T) {
 	}
 }
 
-func TestBhvOperations091_PetApi_UploadPetDocument(t *testing.T) {
+func TestBhvOperations091_PetApi_UploadingAPetDocumentSendsTheDocumentAndReturnsTheResult(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "document-content")
@@ -833,7 +891,7 @@ func TestBhvOperations091_PetApi_UploadPetDocument(t *testing.T) {
 // The typed multipart scalars of uploadPetDocument are text parts carrying the
 // stringify form, with no part Content-Type: true, 3, the canonical date-time
 // and the enum's wire value.
-func TestBhvOperations095_PetApi_UploadPetDocumentSendsTypedScalarsAsTextParts(t *testing.T) {
+func TestBhvOperations095_PetApi_UploadPetDocumentSendsPrimitiveFieldsAsPlainTextParts(t *testing.T) {
 	t.Parallel()
 	parts := map[string]string{}
 	partTypes := map[string]string{}
@@ -896,7 +954,7 @@ func TestBhvOperations095_PetApi_UploadPetDocumentSendsTypedScalarsAsTextParts(t
 //	    form map ("{\"file\":{}}").
 //	(2) The default (no selector) must still send a multipart/form-data body,
 //	    guarding against over-correcting the octet-stream fix.
-func TestBhvOperations092_PetApi_UploadPetDocumentOctetStreamSendsRawBytes(t *testing.T) {
+func TestBhvOperations092_PetApi_UploadPetDocumentOctetStreamSelectionSendsRawBytesNotMultipart(t *testing.T) {
 	t.Parallel()
 	// A non-trivial binary payload including a NUL and a non-ASCII byte so a
 	// stray JSON/base64/multipart re-encoding would be detected.
@@ -937,7 +995,7 @@ func TestBhvOperations092_PetApi_UploadPetDocumentOctetStreamSendsRawBytes(t *te
 // TestPetApi_UploadPetDocumentDefaultSendsMultipart confirms the multipart case
 // still works after the octet-stream fix: omitting the selector (or selecting
 // multipart/form-data) must send a multipart/form-data body.
-func TestBhvOperations094_PetApi_UploadPetDocumentDefaultSendsMultipart(t *testing.T) {
+func TestBhvOperations094_PetApi_UploadPetDocumentDefaultSelectionStillSendsAMultipartBody(t *testing.T) {
 	t.Parallel()
 
 	var capturedContentType string
@@ -963,7 +1021,7 @@ func TestBhvOperations094_PetApi_UploadPetDocumentDefaultSendsMultipart(t *testi
 	}
 }
 
-func TestBhvOperations023_PetApi_AddPetPhotos(t *testing.T) {
+func TestBhvOperations023_PetApi_AddingPetPhotosSendsThePhotosAndReturnsThePet(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "photo1")
@@ -986,7 +1044,7 @@ func TestBhvOperations023_PetApi_AddPetPhotos(t *testing.T) {
 	}
 }
 
-func TestBhvOperations035_PetApi_DownloadPetDocument(t *testing.T) {
+func TestBhvOperations035_PetApi_DownloadingAPetDocumentReturnsTheDocumentStream(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -997,7 +1055,7 @@ func TestBhvOperations035_PetApi_DownloadPetDocument(t *testing.T) {
 	defer func() { _ = stream.Close() }()
 }
 
-func TestBhvOperations055_PetApi_GetPetPhoto(t *testing.T) {
+func TestBhvOperations055_PetApi_GettingAPetPhotoReturnsThePhotoBytes(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -1012,7 +1070,7 @@ func TestBhvOperations055_PetApi_GetPetPhoto(t *testing.T) {
 }
 
 // A per-call Accept header picks one of the declared response media types and replaces the declared list on the wire.
-func TestBhvOperations501_PetApi_GetPetPhotoSendsOnlyThePerCallAccept(t *testing.T) {
+func TestBhvOperations501_PetApi_APerCallAcceptHeaderReplacesTheDeclaredResponseMediaTypesOnTheWire(t *testing.T) {
 	t.Parallel()
 	var accepts []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1036,7 +1094,7 @@ func TestBhvOperations501_PetApi_GetPetPhotoSendsOnlyThePerCallAccept(t *testing
 
 // A format:byte query and header parameter is base64 (standard alphabet, with
 // padding) before the normal query and header encoding.
-func TestBhvOperations059_PetApi_GetPetTagSendsByteParametersAsBase64(t *testing.T) {
+func TestBhvOperations059_PetApi_GetPetTagSendsByteParametersAsStandardPaddedBase64(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		name       string
@@ -1075,7 +1133,7 @@ func TestBhvOperations059_PetApi_GetPetTagSendsByteParametersAsBase64(t *testing
 // D47/F1143, F1158: the PetCriteria parameters go out as exploded form, comma
 // form, deepObject and a simple header, and the path parameters keep their
 // matrix and label styles.
-func TestBhvOperations067_PetApi_GetPetTagSendsObjectValuedAndStyledParameters(t *testing.T) {
+func TestBhvOperations067_PetApi_GetPetTagSendsObjectValuedQueryAndHeaderParametersInTheirStyles(t *testing.T) {
 	t.Parallel()
 	var rawPath, query, header string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1113,7 +1171,7 @@ func TestBhvOperations067_PetApi_GetPetTagSendsObjectValuedAndStyledParameters(t
 	}
 }
 
-func TestBhvOperations058_PetApi_GetPetTag(t *testing.T) {
+func TestBhvOperations058_PetApi_GettingAPetTagReturnsTheTag(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -1133,7 +1191,7 @@ func TestBhvOperations058_PetApi_GetPetTag(t *testing.T) {
 
 // The matrix date segment, the date array and the required session cookie all
 // reach the wire of getPetSummary.
-func TestBhvOperations057_PetApi_GetPetSummarySendsTheMatrixDateDateArrayAndSessionCookie(t *testing.T) {
+func TestBhvOperations057_PetApi_ACallSendsTheMatrixDateSegmentTheSessionCookieAndTheDateArray(t *testing.T) {
 	t.Parallel()
 	var rawPath, query, cookie string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1185,7 +1243,7 @@ func TestBhvOperations060_PetApi_GetPetTagUsesTheMatrixAndLabelPathStyles(t *tes
 }
 
 // A 200 JSON string literal holding base64 is decoded to the raw bytes.
-func TestBhvOperations062_PetApi_GetPetAvatarThumbnailDecodesAJsonStringLiteralAsBase64(t *testing.T) {
+func TestBhvOperations062_PetApi_GetPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -1205,7 +1263,7 @@ func TestBhvOperations062_PetApi_GetPetAvatarThumbnailDecodesAJsonStringLiteralA
 }
 
 // A JSON string literal that is not valid base64 is a SerializationError.
-func TestBhvOperations063_PetApi_GetPetAvatarThumbnailRejectsMalformedBase64(t *testing.T) {
+func TestBhvOperations063_PetApi_GetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -1223,7 +1281,7 @@ func TestBhvOperations063_PetApi_GetPetAvatarThumbnailRejectsMalformedBase64(t *
 }
 
 // Per-call options override the options object, and an option that is unset falls through to the object's value.
-func TestBhvMisc050_PetApi_PerCallHeadersOverrideTheOptionsObjectAndUnsetFallsThrough(t *testing.T) {
+func TestBhvMisc050_PetApi_PerCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToItsValue(t *testing.T) {
 	t.Parallel()
 	var seen []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1268,7 +1326,7 @@ func TestBhvOperations064_PetApi_GetPetByNameKeepsANameThatOnlyContainsDots(t *t
 	}
 }
 
-func TestBhvOperations157_PetApi_NullRequiredNullableQueryIsAnEmptyValueAndBinaryBodyIsRawBytes(t *testing.T) {
+func TestBhvOperations157_PetApi_ANullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValue(t *testing.T) {
 	t.Parallel()
 	t.Run("nullRequiredNullableQueryIsAnEmptyValue", func(t *testing.T) {
 		var query string
@@ -1307,7 +1365,7 @@ func TestBhvOperations157_PetApi_NullRequiredNullableQueryIsAnEmptyValueAndBinar
 	})
 }
 
-func TestBhvOperations158_PetApi_EveryNullRequiredNullableQueryIsSentInOrderAndPerCallHeaderIsSent(t *testing.T) {
+func TestBhvOperations158_PetApi_EveryNullRequiredNullableQueryParameterIsSentAsAnEmptyValueInDeclarationOrder(t *testing.T) {
 	t.Parallel()
 	t.Run("everyNullRequiredNullableQueryIsSentInOrder", func(t *testing.T) {
 		var query string
@@ -1350,7 +1408,7 @@ func TestBhvOperations158_PetApi_EveryNullRequiredNullableQueryIsSentInOrderAndP
 	})
 }
 
-func TestBhvOperations159_PetApi_NonNullRequiredNullableQueryIsSentAndEmptyBodyIsATypedError(t *testing.T) {
+func TestBhvOperations159_PetApi_ANonNullRequiredNullableQueryParameterIsSentWithItsValue(t *testing.T) {
 	t.Parallel()
 	t.Run("nonNullRequiredNullableQueryIsSentWithItsValue", func(t *testing.T) {
 		var query string
@@ -1391,7 +1449,7 @@ func TestBhvOperations159_PetApi_NonNullRequiredNullableQueryIsSentAndEmptyBodyI
 	})
 }
 
-func TestBhvOperations066_PetApi_GetPetTagPercentEncodesAHashInAnAllowReservedValue(t *testing.T) {
+func TestBhvOperations066_PetApi_AnAllowReservedTagValueKeepsReservedCharactersAndPercentEncodesTheHashSign(t *testing.T) {
 	t.Parallel()
 	var query string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1418,7 +1476,7 @@ type mockExternalPetInfoServer struct{}
 
 func (mockExternalPetInfoServer) GetUrl() string { return chasmURL }
 
-func TestBhvOperations061_PetApi_GetExternalPetInfo(t *testing.T) {
+func TestBhvOperations061_PetApi_GetExternalPetInfoUsesThePerOperationServer(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -1431,7 +1489,7 @@ func TestBhvOperations061_PetApi_GetExternalPetInfo(t *testing.T) {
 	}
 }
 
-func TestBhvOperations034_PetApi_DownloadBinaryMock(t *testing.T) {
+func TestBhvOperations034_PetApi_DownloadingABinaryMockReturnsTheBytes(t *testing.T) {
 	t.Parallel()
 	binaryData := []byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1454,7 +1512,7 @@ func TestBhvOperations034_PetApi_DownloadBinaryMock(t *testing.T) {
 	}
 }
 
-func TestBhvOperations089_PetApi_UploadMultipartMock(t *testing.T) {
+func TestBhvOperations089_PetApi_UploadingAMultipartMockSendsThePartsAndReturnsTheResult(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -1472,7 +1530,7 @@ func TestBhvOperations089_PetApi_UploadMultipartMock(t *testing.T) {
 // as JSON must carry a per-part Content-Type: application/json header, matching
 // the other 11 SDKs. AddPetPhotos sends a PhotoMetadata object as the "metadata"
 // part.
-func TestBhvSerialization060_PetApi_MultipartObjectPartHasJSONContentType(t *testing.T) {
+func TestBhvSerialization060_PetApi_AModelSentAsAMultipartPartDeclaresTheApplicationJsonMediaType(t *testing.T) {
 	t.Parallel()
 	var metadataPartContentType string
 	var sawMetadataPart bool
@@ -1683,7 +1741,7 @@ func TestBhvLanggo002_PetApi_MultipartFilePartContentTypeFromExtension(t *testin
 
 // S16/F406: a handle the caller passes in stays the caller's to close, after a
 // raw binary body and after a multipart file part alike.
-func TestBhvTransport091_PetApi_CallerSuppliedFileHandleIsNeverClosedByTheSdk(t *testing.T) {
+func TestBhvTransport091_PetApi_TheSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingTheRequest(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.Copy(io.Discard, r.Body)
@@ -1713,7 +1771,7 @@ func TestBhvTransport091_PetApi_CallerSuppliedFileHandleIsNeverClosedByTheSdk(t 
 }
 
 // An empty required query parameter is refused before any request is sent.
-func TestBhvOperations125_PetApi_EmptyRequiredQueryParamIsRefusedBeforeAnyRequest(t *testing.T) {
+func TestBhvOperations125_PetApi_ANilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter(t *testing.T) {
 	t.Parallel()
 	requests := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1734,7 +1792,7 @@ func TestBhvOperations125_PetApi_EmptyRequiredQueryParamIsRefusedBeforeAnyReques
 
 // F1127: a required header and a required cookie are refused before dispatch
 // when they are empty, naming the caller-facing parameter.
-func TestBhvOperations050_PetApi_RequiredHeaderAndCookieAreRefusedBeforeAnyRequest(t *testing.T) {
+func TestBhvOperations050_PetApi_GetPetByNameRefusesAnEmptyRequiredHeaderBeforeSending(t *testing.T) {
 	t.Parallel()
 	requests := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1819,7 +1877,7 @@ func TestBhvLanggo003_PetApi_UploadFieldAcceptsAnIoReader(t *testing.T) {
 	}
 }
 
-func TestBhvOperations037_PetApi_ErrorHandling_NotFound(t *testing.T) {
+func TestBhvOperations037_PetApi_ErrorHandlingReturnsANotFoundErrorForAMissingPet(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -1844,7 +1902,7 @@ func TestBhvOperations037_PetApi_ErrorHandling_NotFound(t *testing.T) {
 }
 
 // A 500 response is a typed InternalServerError that carries its status code.
-func TestBhvOperations038_PetApi_ErrorHandlingServerError(t *testing.T) {
+func TestBhvOperations038_PetApi_ErrorHandlingRaisesTheServerErrorForAFailingPetCall(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -1868,7 +1926,7 @@ func TestBhvOperations038_PetApi_ErrorHandlingServerError(t *testing.T) {
 // body-returning operation must surface a typed ApiError from the convenience
 // method (not a silent nil / zero-valued struct), while WithHTTPInfo reports
 // nil Data.
-func TestBhvOperations036_PetApi_EmptyBodyConvenienceReturnsApiError(t *testing.T) {
+func TestBhvOperations036_PetApi_EmptyBodyOnABodyReturningOpThrowsApiError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -1902,7 +1960,7 @@ func TestBhvOperations036_PetApi_EmptyBodyConvenienceReturnsApiError(t *testing.
 
 // F857: a client built with one authenticator applies it to a secured
 // operation, and an operation has no per-call override of the scheme.
-func TestBhvOperations026_PetApi_AddPetAppliesTheClientAuthenticator(t *testing.T) {
+func TestBhvOperations026_PetApi_AnOperationNoSchemeCredentialMatchesUsesTheClientLevelAuthenticator(t *testing.T) {
 	t.Parallel()
 	var capturedAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1926,7 +1984,7 @@ func TestBhvOperations026_PetApi_AddPetAppliesTheClientAuthenticator(t *testing.
 }
 
 // A credential held only for a scheme AddPet does not name is never sent.
-func TestBhvOperations020_PetApi_ACredentialForAnotherSchemeIsNeverSent(t *testing.T) {
+func TestBhvOperations020_PetApi_ACredentialHeldForASchemeTheOperationDoesNotNameIsNeverSent(t *testing.T) {
 	t.Parallel()
 	var gotAuth, gotQuery string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1960,7 +2018,7 @@ func TestBhvOperations020_PetApi_ACredentialForAnotherSchemeIsNeverSent(t *testi
 
 // With no credential held for the scheme AddPet requires, the client's
 // configured default credentials are used, even when options are passed.
-func TestBhvOperations078_PetApi_AddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld(t *testing.T) {
+func TestBhvOperations078_PetApi_TestAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld(t *testing.T) {
 	t.Parallel()
 	var capturedAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1989,7 +2047,7 @@ func TestBhvOperations078_PetApi_AddPetUsesConfiguredCredentialsWhenNoSchemeCred
 // F857: a client takes one optional credential per security scheme. AddPet
 // accepts the api key header and the bearer scheme, so a credential of a scheme
 // it does not accept (the api key query parameter) never reaches the wire.
-func TestBhvOperations079_PetApi_AddPetUsesOnlyTheCredentialOfTheSchemeItRequires(t *testing.T) {
+func TestBhvOperations079_PetApi_TestAddPetUsesTheCredentialOfTheSchemeTheSpecRequires(t *testing.T) {
 	t.Parallel()
 	var gotAuth, gotQuery string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2027,7 +2085,7 @@ func TestBhvOperations079_PetApi_AddPetUsesOnlyTheCredentialOfTheSchemeItRequire
 
 // F857: an API group built on its own takes the per-scheme credentials as its
 // last constructor argument, like the client hands them to its groups.
-func TestBhvLanggo004_PetApi_NewPetApiTakesTheCredentialsOfEachScheme(t *testing.T) {
+func TestBhvLanggo004_PetApi_NewTakesTheCredentialsOfEachScheme(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2055,7 +2113,7 @@ func TestBhvLanggo004_PetApi_NewPetApiTakesTheCredentialsOfEachScheme(t *testing
 
 // F857: of the schemes an operation accepts, the first in spec order that has a
 // credential wins.
-func TestBhvOperations080_PetApi_AddPetPrefersTheFirstAcceptedSchemeInSpecOrder(t *testing.T) {
+func TestBhvOperations080_PetApi_TestAddPetUsesTheFirstDeclaredSchemeTheClientHoldsACredentialFor(t *testing.T) {
 	t.Parallel()
 	var gotKey, gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2083,7 +2141,7 @@ func TestBhvOperations080_PetApi_AddPetPrefersTheFirstAcceptedSchemeInSpecOrder(
 }
 
 // Each API group of a client holds the default credential and the scheme credentials the client was built with.
-func TestBhvMisc072_PetApi_EveryGroupOfAClientHoldsItsSchemeCredentials(t *testing.T) {
+func TestBhvMisc072_PetApi_EachAPIGroupOfAClientHoldsTheDefaultAndSchemeCredentialsItWasBuiltWith(t *testing.T) {
 	t.Parallel()
 	var petKey, storeAuth, storeKey string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2118,7 +2176,7 @@ func TestBhvMisc072_PetApi_EveryGroupOfAClientHoldsItsSchemeCredentials(t *testi
 }
 
 // An alternative whose requirement names two schemes sends the credentials of both.
-func TestBhvMisc074_PetApi_ARequirementNamingTwoSchemesSendsBothCredentials(t *testing.T) {
+func TestBhvMisc074_PetApi_AnAlternativeWhoseRequirementNamesTwoSchemesSendsTheCredentialsOfBoth(t *testing.T) {
 	t.Parallel()
 	var gotAuth, gotKey string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2145,7 +2203,7 @@ func TestBhvMisc074_PetApi_ARequirementNamingTwoSchemesSendsBothCredentials(t *t
 }
 
 // A declared multipart content type other than form-data reaches the transport unchanged.
-func TestBhvMisc178_PetApi_AMultipartMixedBodyKeepsItsDeclaredType(t *testing.T) {
+func TestBhvMisc178_PetApi_ADeclaredMultipartContentTypeOtherThanFormDataReachesTheTransportUnchanged(t *testing.T) {
 	t.Parallel()
 	var gotType string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2175,7 +2233,7 @@ func TestBhvMisc178_PetApi_AMultipartMixedBodyKeepsItsDeclaredType(t *testing.T)
 }
 
 // F857: an operation declared without security sends no credential at all.
-func TestBhvAuth044_PetApi_AnOperationWithoutSecuritySendsNoCredential(t *testing.T) {
+func TestBhvAuth044_PetApi_AnOperationThatDeclaresNoSecurityRequirementSendsNoCredentialOnTheWire(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2200,7 +2258,7 @@ func TestBhvAuth044_PetApi_AnOperationWithoutSecuritySendsNoCredential(t *testin
 
 // F857: the host of a credentials client resolves like every credential: the
 // argument, then the environment variable, then ErrMissingCredential.
-func TestBhvLifecycle039_PetApi_CredentialsClientNeedsAHost(t *testing.T) {
+func TestBhvLifecycle039_PetApi_AClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "")
 	client, err := petstore.NewClientWithCredentials("", petstore.Credentials{}, nil)
 	if !errors.Is(err, petstore.ErrMissingCredential) || client != nil {
@@ -2211,7 +2269,7 @@ func TestBhvLifecycle039_PetApi_CredentialsClientNeedsAHost(t *testing.T) {
 // auth-in-options-go (2/3): omitting the Authenticator (nil Options, or Options
 // with a nil Auth) must fall back to the client's Configuration credentials. A
 // nil options pointer must not panic.
-func TestBhvOperations081_PetApi_AddPetNilOptionsUsesConfiguredCredentials(t *testing.T) {
+func TestBhvOperations081_PetApi_TestAddPetUsingConfiguredCredentials(t *testing.T) {
 	t.Parallel()
 	var capturedAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2254,7 +2312,7 @@ func TestBhvOperations081_PetApi_AddPetNilOptionsUsesConfiguredCredentials(t *te
 // GetPetByIdOptions type at all, and the operation takes no Options arg. This is
 // a compile-time assertion: GetPetById's signature is (petId, server) with no
 // authenticator anywhere.
-func TestBhvOperations086_PetApi_GetPetByIdUnsecuredHasNoAuthField(t *testing.T) {
+func TestBhvOperations086_PetApi_UnsecuredOperationOptionsHasNoAuthField(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if got := r.Header.Get("Authorization"); got != "" {
@@ -2286,7 +2344,7 @@ func TestBhvOperations086_PetApi_GetPetByIdUnsecuredHasNoAuthField(t *testing.T)
 // A value containing a CR/LF or other control character must be rejected with the
 // RFC-6265 error BEFORE any request is sent, so it cannot be smuggled into the
 // Cookie header — mirroring the auth-cookie validation assertions.
-func TestBhvOperations029_PetApi_CookieParamWithCRLFFailsClosed(t *testing.T) {
+func TestBhvOperations029_PetApi_DeletePetCookieParamWithCRLFFailsClosed(t *testing.T) {
 	t.Parallel()
 	var called bool
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2319,7 +2377,7 @@ func TestBhvOperations029_PetApi_CookieParamWithCRLFFailsClosed(t *testing.T) {
 // F840: a cookie value is sent raw when every character is a legal RFC 6265
 // cookie-octet (a value the caller percent-encoded stays as written), and the
 // call fails before sending when one is not.
-func TestBhvOperations030_PetApi_CookieParamIsSentRawOrRefusedBeforeSending(t *testing.T) {
+func TestBhvOperations030_PetApi_DeletePetSendsALegalCookieValueRaw(t *testing.T) {
 	t.Parallel()
 	var sawCookie string
 	var hits int
@@ -2355,7 +2413,7 @@ func TestBhvOperations030_PetApi_CookieParamIsSentRawOrRefusedBeforeSending(t *t
 }
 
 // A well-formed api_key cookie value passes validation and the call proceeds.
-func TestBhvOperations028_PetApi_CookieParamValidValuePasses(t *testing.T) {
+func TestBhvOperations028_PetApi_DeletePetCookieParamWithACharacterOutsideCookieOctetFailsBeforeSending(t *testing.T) {
 	t.Parallel()
 	var sawCookie string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2379,7 +2437,7 @@ func TestBhvOperations028_PetApi_CookieParamValidValuePasses(t *testing.T) {
 // A 200 response whose JSON body is malformed must surface the deserialize error
 // to the caller rather than silently returning the raw string / a zero-valued
 // model. GetPetById returns a *Pet; a truncated JSON body must propagate an error.
-func TestBhvOperations127_PetApi_Malformed2xxBodyFailsLoud(t *testing.T) {
+func TestBhvOperations127_PetApi_AMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -2497,7 +2555,7 @@ func TestBhvLanggo007_PetApi_OperationDocEndsWithTheMethodAndPath(t *testing.T) 
 
 // Every operation documents its options argument; one with no parameters of its
 // own says to pass nil.
-func TestBhvOperations082_PetApi_OperationsDocumentTheirOptionsArgument(t *testing.T) {
+func TestBhvOperations082_PetApi_TestNoOperationOptionsOffersAPerCallAuthenticator(t *testing.T) {
 	t.Parallel()
 	cases := map[string]string{
 		"AddPet":        "param options: Options for this operation; it has no parameters of its own, so pass nil.",
@@ -2512,7 +2570,7 @@ func TestBhvOperations082_PetApi_OperationsDocumentTheirOptionsArgument(t *testi
 	}
 }
 
-func TestBhvOperations033_PetApi_DeprecatedOperationsCarryADeprecatedParagraph(t *testing.T) {
+func TestBhvOperations033_PetApi_DeprecationMarkersSitOnEveryVariantOfADeprecatedOperation(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"GetPetById", "GetPetByIdWithHTTPInfo", "FindPetsByStatus", "FindPetsByStatusWithHTTPInfo"} {
 		doc := declDoc(t, "../pkg/pet_api.go", name)
@@ -2525,7 +2583,7 @@ func TestBhvOperations033_PetApi_DeprecatedOperationsCarryADeprecatedParagraph(t
 	}
 }
 
-func TestBhvOperations032_PetApi_DeprecatedOptionsFieldCarriesADeprecatedParagraph(t *testing.T) {
+func TestBhvOperations032_PetApi_DeprecatedOperationsParametersAndModelsCarryTheDeprecationMarker(t *testing.T) {
 	t.Parallel()
 	path := "../pkg/options/find_pets_by_status_options.go"
 	file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ParseComments)
@@ -2555,7 +2613,7 @@ func TestBhvOperations032_PetApi_DeprecatedOptionsFieldCarriesADeprecatedParagra
 
 // A oneOf request body goes on the wire as the variant that was decoded, with
 // its own fields and no wrapper around them.
-func TestBhvOperations024_PetApi_AddPetTreatmentSendsTheChosenVariantAsTheBody(t *testing.T) {
+func TestBhvOperations024_PetApi_AddPetTreatmentSendsTheChosenAnyOfVariantAsTheBody(t *testing.T) {
 	t.Parallel()
 	var body string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2588,7 +2646,7 @@ func TestBhvOperations024_PetApi_AddPetTreatmentSendsTheChosenVariantAsTheBody(t
 	}
 }
 
-func TestBhvOperations130_PetApi_MalformedJSONSuccessBodyPropagatesTheDeserializeError(t *testing.T) {
+func TestBhvOperations130_PetApi_AMalformed2xxJSONBodyPropagatesTheDeserializationError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -2604,7 +2662,7 @@ func TestBhvOperations130_PetApi_MalformedJSONSuccessBodyPropagatesTheDeserializ
 	}
 }
 
-func TestBhvOperations138_PetApi_GetPetByIdPicksTheStatusSpecificErrorThroughTheTypedRoutes(t *testing.T) {
+func TestBhvOperations138_PetApi_AnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughTheTypedRoutes(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		status int
@@ -2633,7 +2691,7 @@ func TestBhvOperations138_PetApi_GetPetByIdPicksTheStatusSpecificErrorThroughThe
 	}
 }
 
-func TestBhvOperations147_PetApi_UploadPetDocumentSendsThePartsInDeclarationOrder(t *testing.T) {
+func TestBhvOperations147_PetApi_MultipartPartsAreSentInDeclarationOrder(t *testing.T) {
 	t.Parallel()
 	var names []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2667,7 +2725,7 @@ func TestBhvOperations147_PetApi_UploadPetDocumentSendsThePartsInDeclarationOrde
 	}
 }
 
-func TestBhvOperations148_PetApi_AddPetUsesTheFirstHeldSchemeOfItsRequirement(t *testing.T) {
+func TestBhvOperations148_PetApi_AnOperationUsesTheFirstSchemeOfItsSecurityRequirementThatTheClientHolds(t *testing.T) {
 	t.Parallel()
 	var gotKey, gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2693,7 +2751,7 @@ func TestBhvOperations148_PetApi_AddPetUsesTheFirstHeldSchemeOfItsRequirement(t 
 	}
 }
 
-func TestBhvOptions054_PetApi_OperationAcceptsPerCallOptionsAlongsideItsArguments(t *testing.T) {
+func TestBhvOptions054_PetApi_AnOperationAcceptsPerCallRequestOptionsAlongsideItsOtherArguments(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -2708,7 +2766,7 @@ func TestBhvOptions054_PetApi_OperationAcceptsPerCallOptionsAlongsideItsArgument
 	}
 }
 
-func TestBhvConfig025_PetApi_EmptyBaseUrlEnvironmentValueIsTreatedAsUnset(t *testing.T) {
+func TestBhvConfig025_PetApi_AnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "")
 	client, err := petstore.NewClientWithCredentials("", petstore.Credentials{}, nil)
 	if err == nil || !strings.Contains(err.Error(), "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL") || client != nil {
@@ -2755,7 +2813,7 @@ func classifyLookupError(err error) string {
 	return "other"
 }
 
-func TestBhvMocking003_PetApi_FakeIsAcceptedWhereTheInterfaceIsAccepted(t *testing.T) {
+func TestBhvMocking003_PetApi_AHandWrittenFakeOfAGroupIsAcceptedWhereverTheGroupInterfaceIs(t *testing.T) {
 	t.Parallel()
 	fake := &recordingPetApi{}
 
@@ -2769,7 +2827,7 @@ func TestBhvMocking003_PetApi_FakeIsAcceptedWhereTheInterfaceIsAccepted(t *testi
 	}
 }
 
-func TestBhvMocking004_PetApi_FakeRaisesTheTypedErrorTheCallerHandles(t *testing.T) {
+func TestBhvMocking004_PetApi_AFakeRaisesTheSDKTypedErrorFromAnOperationAsTheRealClientDoes(t *testing.T) {
 	t.Parallel()
 	typed := &pkgerrors.NotFoundError{ClientError: pkgerrors.ClientError{ApiError: *pkgerrors.NewApiError(404, "not found", "", nil, nil, nil)}}
 	fake := &recordingPetApi{err: typed}
@@ -2795,7 +2853,7 @@ func TestBhvMocking004_PetApi_FakeRaisesTheTypedErrorTheCallerHandles(t *testing
 	}
 }
 
-func TestBhvMocking005_PetApi_InterfaceCallSendsTheSameRequestAsTheClassCall(t *testing.T) {
+func TestBhvMocking005_PetApi_AnOperationCalledThroughTheInterfaceSendsTheSameRequestAndReturnsTheSameResult(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	var viaInterface petstore.PetApiInterface = api
@@ -2814,7 +2872,7 @@ func TestBhvMocking005_PetApi_InterfaceCallSendsTheSameRequestAsTheClassCall(t *
 	}
 }
 
-func TestBhvMocking006_PetApi_CallWithoutOptionsReachesTheFullSignatureWithNoneSet(t *testing.T) {
+func TestBhvMocking006_PetApi_CallingAnOperationWithoutPerCallOptionsReachesTheFakeWithTheOptionsAbsent(t *testing.T) {
 	t.Parallel()
 	fake := &recordingPetApi{}
 
@@ -2829,7 +2887,7 @@ func TestBhvMocking006_PetApi_CallWithoutOptionsReachesTheFullSignatureWithNoneS
 }
 
 // Each operation sends only the credential of the scheme it names in its security requirement.
-func TestBhvAuth043_PetApi_AddPetSendsOnlyTheSchemeItNames(t *testing.T) {
+func TestBhvAuth043_PetApi_EachOperationSendsOnlyTheCredentialOfTheSchemeItNames(t *testing.T) {
 	t.Parallel()
 	var gotKey, gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2857,7 +2915,7 @@ func TestBhvAuth043_PetApi_AddPetSendsOnlyTheSchemeItNames(t *testing.T) {
 }
 
 // A credential supplied for an operation's scheme replaces a default Authorization header set on the client.
-func TestBhvAuth045_PetApi_SchemeCredentialReplacesADefaultAuthorizationHeader(t *testing.T) {
+func TestBhvAuth045_PetApi_AnOperationsSchemeCredentialReplacesTheDefaultAuthorizationHeader(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2888,7 +2946,7 @@ func TestBhvAuth045_PetApi_SchemeCredentialReplacesADefaultAuthorizationHeader(t
 }
 
 // An operation that inherits the document-level security receives the client's authenticator on the wire.
-func TestBhvAuth046_PetApi_InheritedSecurityReceivesTheClientAuthenticator(t *testing.T) {
+func TestBhvAuth046_PetApi_AnOperationThatInheritsDocumentLevelSecuritySendsTheClientsAuthenticator(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2911,7 +2969,7 @@ func TestBhvAuth046_PetApi_InheritedSecurityReceivesTheClientAuthenticator(t *te
 }
 
 // When an operation lists several schemes, the client uses the first one it holds and sends no scheme credential when it holds none.
-func TestBhvAuth047_PetApi_AddPetUsesTheFirstHeldSchemeAndSendsNoneWhenItHoldsNone(t *testing.T) {
+func TestBhvAuth047_PetApi_WithSeveralSchemesTheClientUsesTheFirstItHoldsAndSendsNoneWhenItHoldsNone(t *testing.T) {
 	t.Parallel()
 	var gotKey, gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2954,7 +3012,7 @@ func TestBhvAuth047_PetApi_AddPetUsesTheFirstHeldSchemeAndSendsNoneWhenItHoldsNo
 }
 
 // A request with no body sends no Content-Type header, whatever the case of the default header name.
-func TestBhvOperations163_PetApi_ABodilessRequestSendsNoContentType(t *testing.T) {
+func TestBhvOperations163_PetApi_ARequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase(t *testing.T) {
 	t.Parallel()
 	var got string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2982,7 +3040,7 @@ func TestBhvOperations163_PetApi_ABodilessRequestSendsNoContentType(t *testing.T
 }
 
 // A call with a missing required parameter raises an argument error and sends no request.
-func TestBhvOperations164_PetApi_AMissingRequiredParameterSendsNoRequest(t *testing.T) {
+func TestBhvOperations164_PetApi_ACallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing(t *testing.T) {
 	t.Parallel()
 	hits := make(chan struct{}, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3029,7 +3087,7 @@ func (rt *variantRecordingRoundTripper) RoundTrip(req *http.Request) (*http.Resp
 }
 
 // A call to an external-variant operation is sent to the URL of the generated server variant.
-func TestBhvOperations160_PetApi_AServerVariantSendsTheCallToItsUrl(t *testing.T) {
+func TestBhvOperations160_PetApi_ACallToAnExternalVariantOperationIsSentToTheURLOfTheGeneratedServerVariant(t *testing.T) {
 	t.Parallel()
 	rt := &variantRecordingRoundTripper{seen: make(chan string, 1)}
 	opts, err := petstore.NewTransportOptionsBuilder().RoundTripper(rt).Build()
@@ -3051,7 +3109,7 @@ func TestBhvOperations160_PetApi_AServerVariantSendsTheCallToItsUrl(t *testing.T
 }
 
 // A date-only parameter is sent as a bare date with no time component in the path, query and header positions.
-func TestBhvOperations162_PetApi_ADateOnlyParameterIsSentAsABareDate(t *testing.T) {
+func TestBhvOperations162_PetApi_ADateOnlyParameterIsSentAsABareDateInFormQueryHeaderAndPathPositions(t *testing.T) {
 	t.Parallel()
 	var gotPath, gotQuery, gotReportDate string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3091,7 +3149,7 @@ func TestBhvOperations162_PetApi_ADateOnlyParameterIsSentAsABareDate(t *testing.
 }
 
 // A path parameter is written into the request path using the serialization style the operation declares.
-func TestBhvOperations165_PetApi_APathParameterUsesTheDeclaredStyle(t *testing.T) {
+func TestBhvOperations165_PetApi_APathParameterIsWrittenUsingTheSerializationStyleTheOperationDeclares(t *testing.T) {
 	t.Parallel()
 	var gotPath string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3115,7 +3173,7 @@ func TestBhvOperations165_PetApi_APathParameterUsesTheDeclaredStyle(t *testing.T
 }
 
 // A response whose declared type is a string is returned unchanged as text, whatever the text content type.
-func TestBhvSerialization128_PetApi_AStringResponseIsReturnedUnchanged(t *testing.T) {
+func TestBhvSerialization128_PetApi_AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentType(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
@@ -3135,7 +3193,7 @@ func TestBhvSerialization128_PetApi_AStringResponseIsReturnedUnchanged(t *testin
 }
 
 // An operation whose parameters are all optional runs with no arguments and sends no omitted parameter.
-func TestBhvMisc003_PetApi_AnAllOptionalOperationSendsNoOmittedParameter(t *testing.T) {
+func TestBhvMisc003_PetApi_AnOperationWhoseParametersAreAllOptionalRunsWithNoArgumentsAndSendsNone(t *testing.T) {
 	t.Parallel()
 	var gotQuery string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3159,7 +3217,7 @@ func TestBhvMisc003_PetApi_AnAllOptionalOperationSendsNoOmittedParameter(t *test
 }
 
 // Calling an operation with required fields without an options object raises an argument error naming the first missing field.
-func TestBhvMisc004_PetApi_AMissingRequiredOptionsFieldIsNamed(t *testing.T) {
+func TestBhvMisc004_PetApi_CallingAnOperationWithRequiredFieldsAndNoOptionsObjectNamesTheFirstMissingField(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
@@ -3178,7 +3236,7 @@ func TestBhvMisc004_PetApi_AMissingRequiredOptionsFieldIsNamed(t *testing.T) {
 }
 
 // When both a required path parameter and the options object are missing, the error names the path parameter and no request is sent.
-func TestBhvMisc007_PetApi_AMissingPathParameterIsNamedAndNothingIsSent(t *testing.T) {
+func TestBhvMisc007_PetApi_AMissingRequiredPathParameterAndOptionsObjectAreNamedAndNothingIsSent(t *testing.T) {
 	t.Parallel()
 	hits := make(chan struct{}, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3207,7 +3265,7 @@ func TestBhvMisc007_PetApi_AMissingPathParameterIsNamedAndNothingIsSent(t *testi
 }
 
 // A supplied required cookie parameter is sent in the Cookie header.
-func TestBhvMisc008_PetApi_ARequiredCookieIsSentInTheCookieHeader(t *testing.T) {
+func TestBhvMisc008_PetApi_ASuppliedRequiredCookieParameterIsSentInTheCookieHeader(t *testing.T) {
 	t.Parallel()
 	var gotCookie string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3231,7 +3289,7 @@ func TestBhvMisc008_PetApi_ARequiredCookieIsSentInTheCookieHeader(t *testing.T) 
 }
 
 // An operation called without an options object sends none of the per-call headers.
-func TestBhvMisc009_PetApi_ACallWithoutOptionsSendsNoPerCallHeaders(t *testing.T) {
+func TestBhvMisc009_PetApi_AnOperationCalledWithoutAnOptionsObjectSendsNoneOfThePerCallHeaders(t *testing.T) {
 	t.Parallel()
 	var gotPerCall string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3255,7 +3313,7 @@ func TestBhvMisc009_PetApi_ACallWithoutOptionsSendsNoPerCallHeaders(t *testing.T
 }
 
 // An operation whose options have required fields refuses a call that omits the options argument.
-func TestBhvMisc010_PetApi_AnOptionsObjectWithRequiredFieldsIsRequired(t *testing.T) {
+func TestBhvMisc010_PetApi_AnOperationWhoseOptionsHaveRequiredFieldsRefusesACallThatOmitsTheOptions(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
@@ -3273,7 +3331,7 @@ func TestBhvMisc010_PetApi_AnOptionsObjectWithRequiredFieldsIsRequired(t *testin
 }
 
 // An options object for an operation with no parameters accepts the timeout, headers and retry settings.
-func TestBhvMisc011_Store_ANoParameterOperationAcceptsCallSettings(t *testing.T) {
+func TestBhvMisc011_Store_AnOptionsObjectForAnOperationWithNoParametersAcceptsTimeoutHeadersAndRetries(t *testing.T) {
 	t.Parallel()
 	var gotPerCall string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3295,7 +3353,7 @@ func TestBhvMisc011_Store_ANoParameterOperationAcceptsCallSettings(t *testing.T)
 }
 
 // An operation with no parameters can be called with no argument and returns its result.
-func TestBhvMisc013_Store_ANoParameterOperationReturnsItsResult(t *testing.T) {
+func TestBhvMisc013_Store_AnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsItsResult(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3315,7 +3373,7 @@ func TestBhvMisc013_Store_ANoParameterOperationReturnsItsResult(t *testing.T) {
 }
 
 // A list operation that receives a bare JSON null body raises an API error.
-func TestBhvMisc005_PetApi_ABareNullListBodyIsAnApiError(t *testing.T) {
+func TestBhvMisc005_PetApi_AListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3336,7 +3394,7 @@ func TestBhvMisc005_PetApi_ABareNullListBodyIsAnApiError(t *testing.T) {
 }
 
 // A success response whose body is the literal null, for an operation that must return a body, raises the API error and returns no value.
-func TestBhvMisc014_Store_ALiteralNullSuccessBodyIsAnApiError(t *testing.T) {
+func TestBhvMisc014_Store_ASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3357,7 +3415,7 @@ func TestBhvMisc014_Store_ALiteralNullSuccessBodyIsAnApiError(t *testing.T) {
 }
 
 // A typed result keeps the decoded data, the raw body and the response headers together.
-func TestBhvResults007_PetApi_AResultKeepsDataBodyAndHeaders(t *testing.T) {
+func TestBhvResults007_PetApi_AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3381,7 +3439,7 @@ func TestBhvResults007_PetApi_AResultKeepsDataBodyAndHeaders(t *testing.T) {
 }
 
 // A success status that no declared response row names decodes as the operation's union return type.
-func TestBhvMisc048_Store_AnUndeclaredSuccessStatusDecodesAsTheUnion(t *testing.T) {
+func TestBhvMisc048_Store_ASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3402,7 +3460,7 @@ func TestBhvMisc048_Store_AnUndeclaredSuccessStatusDecodesAsTheUnion(t *testing.
 }
 
 // A per-call retry budget of zero is accepted, and the call sends exactly one request.
-func TestBhvMisc053_Store_APerCallRetryBudgetOfZeroSendsOneRequest(t *testing.T) {
+func TestBhvMisc053_Store_APerCallRetryBudgetOfZeroIsAcceptedAndANegativeOrFractionalBudgetIsRefused(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3425,7 +3483,7 @@ func TestBhvMisc053_Store_APerCallRetryBudgetOfZeroSendsOneRequest(t *testing.T)
 }
 
 // A per-call header set is a copy: later changes to the caller's map do not reach the call.
-func TestBhvMisc054_Store_PerCallHeadersAreACopy(t *testing.T) {
+func TestBhvMisc054_Store_PerCallHeadersAreAReadOnlyCopyThatLaterChangesToTheCallersMapDoNotReach(t *testing.T) {
 	t.Parallel()
 	var got string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3452,7 +3510,7 @@ func TestBhvMisc054_Store_PerCallHeadersAreACopy(t *testing.T) {
 }
 
 // A per-call timeout, retry count or header set that is not valid is refused with an argument error.
-func TestBhvMisc055_Store_AnInvalidPerCallSettingIsRefused(t *testing.T) {
+func TestBhvMisc055_Store_AnInvalidPerCallTimeoutRetryCountOrHeaderSetIsRefusedWithAnArgumentError(t *testing.T) {
 	t.Parallel()
 	client, err := petstore.NewClientWithToken("https://api.example.com", "test-token", nil)
 	if err != nil {
@@ -3470,7 +3528,7 @@ func TestBhvMisc055_Store_AnInvalidPerCallSettingIsRefused(t *testing.T) {
 
 // When an operation declares different body types for several success statuses, each response is decoded
 // as the type declared for the status it arrived with.
-func TestBhvMisc079_Store_EachSuccessStatusDecodesItsOwnDeclaredType(t *testing.T) {
+func TestBhvMisc079_Store_OperationsDeclaringDifferentBodyTypesPerSuccessStatusDecodeEachByItsOwnStatus(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3491,7 +3549,7 @@ func TestBhvMisc079_Store_EachSuccessStatusDecodesItsOwnDeclaredType(t *testing.
 }
 
 // A body that fits another status's schema is refused with an error: the body is decoded with the schema of its own status.
-func TestBhvMisc080_Store_ABodyIsDecodedWithItsOwnStatusSchema(t *testing.T) {
+func TestBhvMisc080_Store_AResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -3511,7 +3569,7 @@ func TestBhvMisc080_Store_ABodyIsDecodedWithItsOwnStatusSchema(t *testing.T) {
 }
 
 // A cookie value the caller has already percent-encoded reaches the wire unchanged.
-func TestBhvMisc123_PetApi_PreEncodedCookieValueIsSentUnchanged(t *testing.T) {
+func TestBhvMisc123_PetApi_ACookieValueAlreadyPercentEncodedByTheCallerReachesTheWireUnchanged(t *testing.T) {
 	t.Parallel()
 	var cookie string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3530,7 +3588,7 @@ func TestBhvMisc123_PetApi_PreEncodedCookieValueIsSentUnchanged(t *testing.T) {
 	}
 }
 
-func TestBhvMisc176_PetApi_ARequiredCookieParamIsSentInTheCookieHeaderWithItsValue(t *testing.T) {
+func TestBhvMisc176_PetApi_ARequiredCookieParameterIsSentInTheCookieHeaderWithItsValue(t *testing.T) {
 	t.Parallel()
 	var cookie string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

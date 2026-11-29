@@ -11,8 +11,6 @@ package models
 
 import (
 	"encoding/json"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // ProjectNotFound is a model class generated from the OpenAPI schema.
@@ -84,32 +82,28 @@ func (o ProjectNotFound) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *ProjectNotFound) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *ProjectNotFound) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out ProjectNotFound
-	err := readObject(dec, "ProjectNotFound", func(key string) error {
-		switch key {
-		case "code":
-			return decodeValue(dec, &out.Code)
-		case "message":
-			return decodeValue(dec, &out.Message)
-		}
-		return dec.SkipValue()
-	})
+func (o *ProjectNotFound) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "ProjectNotFound")
 	if err != nil {
 		return err
+	}
+	var out ProjectNotFound
+	if value, ok := members["code"]; ok {
+		if err := unmarshalValue(value, &out.Code); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["message"]; ok {
+		if err := unmarshalValue(value, &out.Message); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

@@ -423,7 +423,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc212A404And500ResponseRaiseTheMatchingErrorThroughTheApiLayer()
+    public async Task BhvMisc212A404Or500ResponseRaisesTheCorrespondingErrorThroughTheAPILayer()
     {
         var notFound = new TestableApi(new StatusSequenceApiClient(404), "http://localhost");
         await Assert.ThrowsAsync<NotFoundException>(() =>
@@ -453,7 +453,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc209AVoidOperationIgnoresASuccessBodyThatIsTextOrANonObjectJson()
+    public async Task BhvMisc209AVoidOperationIgnoresASuccessBodyOfAnyKindAndReturnsNoData()
     {
         var textApi = new TestableApi(
             new FixedBodyApiClient("Deleted", "text/plain"),
@@ -508,7 +508,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors036AnApiErrorNamesTheRequestMethodAndPathWithoutTheQuery()
+    public async Task BhvErrors036TheErrorCarriesTheMethodAndThePathWithoutTheQueryString()
     {
         var client = new StatusSequenceApiClient(404);
         var api = new TestableApi(client, "http://localhost");
@@ -532,7 +532,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors092ATimeoutNamesTheRequestMethodAndPathAndStaysATimeout()
+    public async Task BhvErrors092EveryRequestErrorIncludingNetworkAndTimeoutFailuresCarriesMethodAndPath()
     {
         var api = new TestableApi(new TimeoutApiClient(), "http://localhost");
 
@@ -553,7 +553,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors057ANetworkFailureNamesTheRequestMethodAndPath()
+    public async Task BhvErrors057ANetworkFailureErrorCarriesTheRequestMethodAndPath()
     {
         var api = new TestableApi(new RefusedApiClient(), "http://localhost");
 
@@ -574,7 +574,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors027AnApiErrorKeepsTheBasePathOfTheServer()
+    public async Task BhvErrors027AnAbsoluteURLInAPathBypassesTheClientBaseURL()
     {
         var api = new TestableApi(new StatusSequenceApiClient(500), "http://localhost/v2/");
 
@@ -595,7 +595,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvRetries009PerCallOptionsReachTheTransportAndTheRequestHeaders()
+    public async Task BhvRetries009TimeoutAndMaxRetriesReachTheTransport()
     {
         var client = new CallOptionsApiClient(200, "{}");
         var api = new TestableApi(client, "http://localhost");
@@ -627,7 +627,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations001PerCallHeadersReplaceAHeaderOfTheSameNameWhateverItsCasing()
+    public async Task BhvOperations001APerCallHeaderReplacesADefaultHeaderOfTheSameName()
     {
         var client = new CallOptionsApiClient(200, "{}");
         var api = new TestableApi(client, "http://localhost");
@@ -651,7 +651,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks007TheFreshAuthenticationHeadersOfAReplayStillReplaceAHookHeaderOfTheSameName()
+    public async Task BhvHooks007FreshAuthenticationHeadersOfAReplayReplaceAHookHeaderOfTheSameName()
     {
         var hook = new RecordingHook { Edit = headers => headers["Authorization"] = "Bearer hook" };
         var client = new ScriptedApiClient(401, 200);
@@ -664,7 +664,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks008ACallTheTransportRetriesCallsStartOnceAndFinishOnce()
+    public async Task BhvHooks008ACallThatIsRetriedByTheTransportCallsStartOnceAndFinishOnce()
     {
         var hook = new RecordingHook();
         var client = new ScriptedApiClient(503, 200);
@@ -695,7 +695,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks011FinishGetsTheStatusTheLowerCasedHeadersAndNoErrorOnA2xx()
+    public async Task BhvHooks011FinishGetsTheStatusAndLowerCasedResponseHeadersWithNoErrorOnA2xx()
     {
         var hook = new RecordingHook();
 
@@ -710,7 +710,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks012FinishGetsTheStatusTheHeadersAndTheSameTypedErrorTheCallerReceivesOnANon2xx()
+    public async Task BhvHooks012FinishGetsTheStatusHeadersAndTheSameTypedAPIErrorTheCallerReceives()
     {
         var hook = new RecordingHook();
 
@@ -725,7 +725,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks013FinishGetsStatusZeroNullHeadersAndTheNetworkErrorWhenNoResponseArrived()
+    public async Task BhvHooks013FinishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived()
     {
         var hook = new RecordingHook();
         var failure = new NetworkException("down");
@@ -742,7 +742,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks014FinishGetsTheTimeoutErrorWhenTheBudgetIsExhaustedNeverTheCancellation()
+    public async Task BhvHooks014FinishGetsTheTimeoutErrorWhenTheEndToEndBudgetRunsOut()
     {
         var hook = new RecordingHook();
         var transport = new DefaultApiClient(
@@ -788,7 +788,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks016FinishGetsTheSerializationErrorWithTheStatusThatArrivedWhenTheResponseCannotBeDecoded()
+    public async Task BhvHooks016FinishGetsTheSerializationErrorWithTheStatusThatArrivedWhenDecodingFails()
     {
         var hook = new RecordingHook();
 
@@ -829,7 +829,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks018AnErrorThrownByStartReachesTheCallerUnchangedNothingIsSentAndFinishIsNotCalled()
+    public async Task BhvHooks018AnErrorThrownByStartReachesTheCallerUnchangedWithNothingSent()
     {
         var failure = new InvalidOperationException("refused");
         var hook = new RecordingHook { ThrowOnStart = failure };
@@ -845,7 +845,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks019AnErrorThrownByFinishIsSwallowedAndTheCallerStillGetsItsResultOrItsOwnError()
+    public async Task BhvHooks019AnErrorThrownByFinishIsSwallowedAndTheCallerStillGetsItsOwnResultOrError()
     {
         var hook = new RecordingHook { ThrowOnFinish = new InvalidOperationException("observer") };
 
@@ -895,7 +895,7 @@ public class BaseApiTest
         };
 
     [Fact]
-    public void BhvMisc233ACookieCarryingAJsonModelEncodesItsDot()
+    public void BhvMisc233ACookieParameterCarryingAJSONModelIsFullyPercentEncodedColonsAndDotsIncluded()
     {
         var api = new TestableApi("http://localhost");
 
@@ -908,7 +908,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvSerializationobject224ContentCookieValueIsJsonPercentEncodedKeepingOnlyTheUnreservedSet()
+    public void BhvSerializationobject224AContentCookieValueIsJSONPercentEncodedKeepingOnlyUnreservedCharactersLiteral()
     {
         var api = new TestableApi("http://localhost");
 
@@ -924,7 +924,9 @@ public class BaseApiTest
     [InlineData("path")]
     [InlineData("header")]
     [InlineData("cookie")]
-    public void BhvSerialization009ContentParameterFailureIsASerializationException(string location)
+    public void BhvSerialization009AValueThatCannotBeSerializedRaisesTheSerializationErrorBeforeAnyOutputIsProduced(
+        string location
+    )
     {
         var api = new TestableApi("http://localhost");
         var unserializable = new PetstoreClient.Models.PhotoMetadata
@@ -936,7 +938,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration019InvalidAuthCookieFailsBeforeAnyRequestIsSent()
+    public async Task BhvAuthintegration019AnInvalidAuthCookieFailsTheCallBeforeAnyRequestIsSent()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -961,7 +963,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationparam107QueryValueKeepsOnlyTheUnreservedSetLiteral()
+    public async Task BhvSerializationparam107AQueryValueKeepsOnlyUnreservedCharactersLiteralAndPercentEncodesSubDelimiters()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -996,7 +998,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors040AMalformedRequestUrlRaisesAnArgumentExceptionAndSendsNothing()
+    public async Task BhvErrors040MalformedRequestURLRaisesArgumentError()
     {
         var client = new CapturingApiClient();
         var api = new TestableApi(client, "http://exa mple.invalid");
@@ -1017,7 +1019,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc178ADeclaredMultipartTypeOtherThanFormDataReachesTheTransportUnchanged()
+    public async Task BhvMisc178ADeclaredMultipartContentTypeOtherThanFormDataReachesTheTransportUnchanged()
     {
         var client = new CapturingApiClient();
         var api = new TestableApi(client, "http://localhost");
@@ -1036,15 +1038,16 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc030ACallPastItsDeadlineAfterObtainingCredentialsNeverReachesTheTransport()
+    public async Task BhvMisc030ARequestWhoseDeadlineHasAlreadyPassedRaisesATimeoutErrorAndSendsNothing()
     {
         var client = new CapturingApiClient();
         var api = new TestableApi(client, "http://localhost");
 
-        await Assert.ThrowsAsync<NetworkTimeoutException>(() =>
+        var timeout = await Assert.ThrowsAsync<NetworkTimeoutException>(() =>
             api.CallWithTimeoutAsync<JsonNode>(new DelayedAuthenticator(), 5)
         );
 
+        Assert.Equal("The call timed out before it was sent", timeout.Message);
         Assert.Null(client.CapturedUrl);
     }
 
@@ -1082,7 +1085,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvTracing013AnOperationSendsTheTraceparentOfTheActiveSpan()
+    public async Task BhvTracing013AnOperationSendsTheTraceparentOfTheSpanActiveInTheCallersContext()
     {
         using var listener = RecordAllActivities();
         using var source = new ActivitySource("test.base.api.caller");
@@ -1095,7 +1098,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvTracing014TheSpanStillReachesTraceparentWhenTheCredentialsAreAwaitedFirst()
+    public async Task BhvTracing014TheSpanStillReachesTheTraceparentWhenHeadersAreBuiltBeforeCredentialsAreWaitedOn()
     {
         using var listener = RecordAllActivities();
         using var source = new ActivitySource("test.base.api.awaited");
@@ -1108,7 +1111,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvTracing015ConcurrentOperationsEachSendTheirOwnCallersTraceparent()
+    public async Task BhvTracing015ConcurrentOperationsEachSendTheTraceparentOfTheirOwnCallersSpan()
     {
         using var listener = RecordAllActivities();
         using var source = new ActivitySource("test.base.api.concurrent");
@@ -1132,7 +1135,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvTracing016AnOperationWithNoActiveSpanSendsNoTraceparent()
+    public async Task BhvTracing016AnOperationCalledWithNoActiveSpanSendsNoTraceparentEvenWithAPropagatorSet()
     {
         using var listener = RecordAllActivities();
         using var source = new ActivitySource("test.base.api.stale");
@@ -1150,7 +1153,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc006ABareJsonNullResponseGivesNoDataAndKeepsTheRawBody()
+    public async Task BhvMisc006ABareJSONNullResponseGivesNoDataThroughTheVariantThatAlsoReturnsHeaders()
     {
         var api = new TestableApi(new CallOptionsApiClient(200, "null"), "http://localhost");
 
@@ -1169,7 +1172,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc008ASuppliedCookieParameterIsSentInTheCookieHeader()
+    public async Task BhvMisc008ASuppliedRequiredCookieParameterIsSentInTheCookieHeader()
     {
         var client = new CapturingApiClient();
         var api = new PetApi(client, new Configuration("https://example.test"));
@@ -1180,7 +1183,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc009AnOperationCalledWithoutOptionsSendsNoCookieHeader()
+    public async Task BhvMisc009AnOperationCalledWithoutAnOptionsObjectSendsNoneOfThePerCallHeaders()
     {
         var client = new CapturingApiClient();
         var api = new PetApi(client, new Configuration("https://example.test"));
@@ -1191,7 +1194,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc012ANilRequiredArgumentNamesItAndSendsNothing()
+    public async Task BhvMisc012ACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent()
     {
         var client = new CapturingApiClient();
         var api = new PetApi(client, new Configuration("https://example.test"));
@@ -1205,7 +1208,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc019ARequestTargetIsReducedToItsPathInTheError()
+    public async Task BhvMisc019ARequestTargetShownInAnErrorIsReducedToItsPathWithoutQueryOrFragment()
     {
         var api = new TestableApi(new StatusSequenceApiClient(500), "https://example.test/v2/");
 
@@ -1225,7 +1228,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc021TheRequestPathKeepsTheBasePathAndDropsTheQuery()
+    public async Task BhvMisc021TheRequestPathAnErrorReportsKeepsTheBaseURLPathPrefixAndDropsTheQuery()
     {
         var api = new TestableApi(new StatusSequenceApiClient(500), "http://localhost/v2/");
 
@@ -1266,7 +1269,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc061AnAuthenticatorThatNeedsRequestsReceivesTheCallContextAndSendsItsHeaders()
+    public async Task BhvMisc061AnAuthenticatorThatMakesARequestReceivesTheCallersCancellationAndContextValues()
     {
         var token = TestContext.Current.CancellationToken;
         var auth = new TokenRecordingAuthenticator();
@@ -1289,7 +1292,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc064AnOperationThatDeclaresNoSecurityNeverSendsTheClientCredential()
+    public async Task BhvMisc064AnOperationThatDeclaresNoSecurityNeverSendsTheClientsDefaultCredential()
     {
         var client = new CapturingApiClient();
         var clientAuth = new TestAuthenticator(
@@ -1312,7 +1315,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc176ARequiredCookieParamIsSentInTheCookieHeaderWithItsValue()
+    public async Task BhvMisc176ARequiredCookieParameterIsSentInTheCookieHeaderWithItsValue()
     {
         var client = new CapturingApiClient();
         var api = new PetApi(client, new Configuration("https://example.test"));
@@ -1323,7 +1326,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc179AFormUrlencodedBodySendsItsFormContentType()
+    public async Task BhvMisc179AnOperationWithAFormUrlencodedBodySendsTheFormUrlencodedContentType()
     {
         var client = new CapturingApiClient();
         var api = new HookedApi(client, new Configuration("http://localhost"));
@@ -1338,7 +1341,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc181AHeaderValueIsSentAsSerialisedWithoutPercentEncoding()
+    public async Task BhvMisc181ContentPlacedInAHeaderIsSentExactlyAsSerialisedWithNoPercentEncodingApplied()
     {
         var client = new CapturingApiClient();
         var api = new HookedApi(
@@ -1355,7 +1358,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc191AnAuthCookieWithAForbiddenCharacterRaisesAnArgumentError()
+    public async Task BhvMisc191AnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError()
     {
         var client = new CapturingApiClient();
         var api = new HookedApi(client, new Configuration("http://localhost"));
@@ -1372,7 +1375,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc192AnAuthCookieOfLegalOctetsIsSentExactlyAsGiven()
+    public async Task BhvMisc192AnAuthCookieMadeOnlyOfLegalCookieOctetsIsSentExactlyAsGiven()
     {
         var client = new CapturingApiClient();
         var api = new HookedApi(client, new Configuration("http://localhost"));
@@ -1408,7 +1411,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerialization122AFormArrayRepeatsItsKeyInOrder()
+    public async Task BhvSerialization122AFormUrlencodedBodyRepeatsTheKeyForEachArrayElementKeepingThePairsOrder()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -1432,7 +1435,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerialization125FormValuesPercentEncodeAPlusSign()
+    public async Task BhvSerialization125FormKeysAndValuesPercentEncodeReservedCharactersAndALiteralPlusSignIsEncoded()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -1452,7 +1455,7 @@ public class BaseApiTest
     [InlineData("application/octet-stream")]
     [InlineData("text/plain")]
     [InlineData("application/json")]
-    public async Task BhvSerialization128AStringResponseIsReturnedUnchangedWhateverItsContentType(
+    public async Task BhvSerialization128AResponseDeclaredAsBytesOrStringIsReturnedUnchangedWhateverItsContentType(
         string contentType
     )
     {
@@ -1690,7 +1693,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvStreaming008ANon2xxStreamingCallRaisesTheTypedErrorAndNeverReturnsAStream()
+    public async Task BhvStreaming008ANon2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeverAStream()
     {
         var client = new ScriptedStreamingClient(
             "application/json",
@@ -1715,7 +1718,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvStreaming017AStreamingCallSendsTheSameHeadersAsABufferedCall()
+    public async Task BhvStreaming017AStreamingCallSendsTheSameUserAgentRequestIdTraceAndAuthHeadersAsBuffered()
     {
         using var listener = RecordAllActivities();
         using var source = new ActivitySource("test.base.api.stream");
@@ -1788,7 +1791,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvStreaming018A401OnAStreamingCallRefreshesTheTokenAndReplaysOnce()
+    public async Task BhvStreaming018A401OnAStreamingCallRefreshesTheOAuth2TokenAndReplaysOnceBeforeTheStreamReturns()
     {
         var client = new ScriptedStreamingClient(
             "application/octet-stream",
@@ -1824,7 +1827,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvStreaming030ATransportThatCannotStreamFailsAStreamCallAndStillServesBufferedCalls()
+    public async Task BhvStreaming030ATransportWithoutAStreamingMethodFailsAStreamCallAsUnsupportedBufferedCallsWork()
     {
         var transport = new BufferedOnlyApiClient();
         var api = new TestableApi(transport, "http://localhost");
@@ -1934,7 +1937,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvStreaming028AStreamingOperationGetsAStreamMethodAndNoBufferedMethod()
+    public void BhvStreaming028AStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne()
     {
         var names = typeof(StoreApi).GetMethods().Select(m => m.Name).ToHashSet();
         foreach (string operation in new[] { "ExportOrders", "WatchOrders", "WatchNotices" })
@@ -1956,7 +1959,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSse006AnSseRequestSendsTheEventStreamHeadersUnlessTheCallerSetThem()
+    public async Task BhvSse006AnSSERequestSendsTheEventStreamAcceptHeaderNoCacheAndIdentityEncoding()
     {
         var client = new EventStreamClient("data: a\n\n", "");
         await DrainAsync(await new TestableApi(client, "http://localhost").EventsAsync([], null));
@@ -1997,7 +2000,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSse012AnSseStreamSendsTheInitialLastEventIdOnItsFirstRequest()
+    public async Task BhvSse012AnSSEStreamSendsTheInitialLastEventIdOfTheCallOnItsFirstRequest()
     {
         var client = new EventStreamClient("data: a\n\n", "");
 
@@ -2012,7 +2015,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSse013AnSseReconnectRebuildsTheHeadersSoARefreshedTokenIsTheOneSent()
+    public async Task BhvSse013AnSSEReconnectRebuildsTheHeadersSoARefreshedTokenIsTheOneSent()
     {
         var client = new EventStreamClient("data: a\n\n", "");
 
@@ -2030,7 +2033,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSse020AnSseReconnectSendsLastEventIdOnlyWhenTheLastEventIdIsNotEmpty()
+    public async Task BhvSse020AnSSEReconnectSendsLastEventIDOnlyWhenTheLastEventIdIsNotEmpty()
     {
         var client = new EventStreamClient("data: a\n\n", "id: 5\ndata: b\n\n", "");
 
@@ -2163,7 +2166,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration001AFailedReauthenticationLeavesThe401AsItIs()
+    public async Task BhvAuthintegration001AFailedReAuthenticationLeavesThe401AsItIs()
     {
         var client = new StatusSequenceApiClient(401, 200);
         var auth = new FailingRefreshAuthenticator();
@@ -2174,7 +2177,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration002InjectsItsClientIntoAPerCallHttpAwareAuthenticator()
+    public async Task BhvAuthintegration002APerCallHTTPAwareAuthenticatorIsGivenTheAPIsClient()
     {
         var capturing = new CapturingApiClient();
         var api = new TestableApi(capturing, "http://localhost");
@@ -2195,7 +2198,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration004JoinsSeveralAuthCookiesWithASemicolon()
+    public async Task BhvAuthintegration004AppendsAuthCookiesToACookieHeaderTheOperationAlreadySet()
     {
         var auth = new TestAuthenticator(
             cookies: new Dictionary<string, string> { { "session", "abc123" }, { "theme", "dark" } }
@@ -2219,7 +2222,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration005SecurityNoneOperationSuppressesClientAuthenticator()
+    public async Task BhvAuthintegration005TheClientAuthenticatorIsSuppressedOnAnOperationWithEmptySecurity()
     {
         var client = new CapturingApiClient();
         var clientAuth = new TestAuthenticator(
@@ -2260,7 +2263,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc074AnAlternativeNamingTwoSchemesSendsBothCredentials()
+    public async Task BhvMisc074AnAlternativeWhoseRequirementNamesTwoSchemesSendsTheCredentialsOfBoth()
     {
         var client = new CapturingApiClient();
         var bearer = new TestAuthenticator(
@@ -2295,7 +2298,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration009FallsBackToClientLevelAuthenticator()
+    public async Task BhvAuthintegration009FallsBackToClientLevelAuthenticatorWhenNoPerCallAuthIsSupplied()
     {
         var client = new CapturingApiClient();
         var clientAuth = new TestAuthenticator(
@@ -2315,7 +2318,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration010AuthHeadersAreForwardedOnTheRequest()
+    public async Task BhvAuthintegration010ForwardsAuthHeaders()
     {
         var auth = new TestAuthenticator(
             headers: new Dictionary<string, string> { { "X-Custom", "auth-value" } }
@@ -2340,7 +2343,7 @@ public class BaseApiTest
     [InlineData(0, null)]
     [InlineData(-5, null)]
     [InlineData(null, -1)]
-    public async Task BhvAuthintegration011InvalidPerCallOptionsAreRejectedBeforeSending(
+    public async Task BhvAuthintegration011HasNoPerCallAuthenticatorOnAnyOptionsObject(
         int? timeout,
         int? maxRetries
     )
@@ -2353,7 +2356,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration012InheritedGlobalSecurityOperationAppliesClientAuthenticator()
+    public async Task BhvAuthintegration012InheritedSecurityOperationAppliesTheConfiguredClientAuthenticator()
     {
         var client = new CapturingApiClient();
         var clientAuth = new TestAuthenticator(
@@ -2382,7 +2385,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration013PerCallAuthOverridesClientLevelAuthenticator()
+    public async Task BhvAuthintegration013APerCallAuthOptionOverridesTheClientLevelAuthenticator()
     {
         var client = new CapturingApiClient();
         var clientAuth = new TestAuthenticator(
@@ -2406,7 +2409,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvAuthintegration015NoAuthSentinelIsSingletonAndCarriesNoCredential()
+    public void BhvAuthintegration015AnOperationWithEmptySecuritySuppressesAConfiguredAPIKeyAuthenticator()
     {
         Assert.Same(NoAuth.Instance, NoAuth.Instance);
         // GetQueryParams/GetCookieParams are default interface methods, callable
@@ -2418,7 +2421,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration016NoSchemeCredentialIsSentOnASecurityNoneOperation()
+    public async Task BhvAuthintegration016AnOperationWithEmptySecuritySendsNoSchemeCredential()
     {
         var client = new CapturingApiClient();
         var schemes = new Dictionary<string, IAuthenticator>
@@ -2470,7 +2473,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvErrors029GetTypedErrorBodyDeserializesRawBody()
+    public void BhvErrors029GetTypedErrorBodyDeserializesTheRawBodyIntoTheRequestedType()
     {
         var ex = new BadRequestException(
             "boom",
@@ -2492,7 +2495,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors031InternalServerErrorHierarchy()
+    public async Task BhvErrors031InternalServerErrorExceptionIsAServerException()
     {
         var ex = await Assert.ThrowsAsync<InternalServerErrorException>(() =>
             Api()
@@ -2546,7 +2549,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors034ParsesJsonErrorBody()
+    public async Task BhvErrors034ParsesJSONErrorBody()
     {
         var ex = await Assert.ThrowsAsync<BadRequestException>(() =>
             Api()
@@ -2564,7 +2567,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors035RejectsNonJsonContentTypeForNonStringReturn()
+    public async Task BhvErrors035ATextPlainBodyForAModelReturnIsRejectedNamingTheContentType()
     {
         var textApi = new TestableApi(new TextPlainApiClient(), "http://localhost");
         var ex = await Assert.ThrowsAsync<PetstoreClient.Errors.SerializationException>(() =>
@@ -2583,10 +2586,7 @@ public class BaseApiTest
 
     [Theory]
     [MemberData(nameof(StatusToException))]
-    public async Task BhvErrors037AnErrorResponseThrowsTheExceptionTypeMatchingItsStatus(
-        int status,
-        Type expectedType
-    )
+    public async Task BhvErrors037ThrowsCorrectException(int status, Type expectedType)
     {
         try
         {
@@ -2630,7 +2630,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations003AllowEmptyValueParamIncludedWhenEmpty()
+    public async Task BhvOperations003AllowEmptyValueParamIncludedWhenValueIsEmptyString()
     {
         var client = new CapturingApiClient();
         var config = new Configuration("http://localhost");
@@ -2647,7 +2647,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations004HeaderParamsAcceptWinsOverConfigDefaultAndComputedAccept()
+    public async Task BhvOperations004AnExplicitAcceptHeaderParameterBeatsTheConfigDefaultAndTheNegotiatedAccept()
     {
         var client = new CapturingApiClient();
         var config = Configuration
@@ -2669,7 +2669,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvOperations005ApiRequestUsesResolvedServerUrl()
+    public void BhvOperations005APIRequestUsesResolvedServerURL()
     {
         var config = Configuration
             .Builder()
@@ -2682,7 +2682,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations006ApiResultExposesResponseHeadersAsReadOnly()
+    public async Task BhvOperations006TheRawBodyIsANonNilStringEvenForAnEmptyBody()
     {
         var client = new CapturingApiClient();
         var api = new TestableApi(client, "https://example.test");
@@ -2721,7 +2721,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations008ConfigDefaultHeaderAcceptWinsOverOperationNegotiatedAccept()
+    public async Task BhvOperations008ADefaultAcceptHeaderFromTheConfigurationWinsOverTheOperationNegotiatedAccept()
     {
         var client = new CapturingApiClient();
         var config = Configuration
@@ -2743,14 +2743,14 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvOperations009DefaultServerVariablesProduceCorrectBaseUrl()
+    public void BhvOperations009DefaultServerVariablesProduceCorrectBaseURL()
     {
         var config = Configuration.Builder().Server(Servers.Server1).Build();
         Assert.Equal("https://api.example.com/api/v3", config.BaseUrl);
     }
 
     [Fact]
-    public async Task BhvOperations010BinaryResponseOctetStreamEmptyBodyYieldsEmpty()
+    public async Task BhvOperations010EmptyBodyYieldsNull()
     {
         var client = new BinaryResponseApiClient
         {
@@ -2767,7 +2767,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations011EmptyStringBodyPostSendsContentType()
+    public async Task BhvOperations011EmptyStringBodyIncludesContentType()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -2787,7 +2787,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations012BinaryResponseImagePngBodyRepresentsBytes()
+    public async Task BhvOperations012ImagePngResponseDecodedAsBytes()
     {
         var client = new BinaryResponseApiClient
         {
@@ -2806,7 +2806,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations013NullBodyPostDoesNotSendContentType()
+    public async Task BhvOperations013NullBodyPOSTDoesNotSendContentType()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -2843,7 +2843,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations015ReturnsNullWhenReturnTypeIsNull()
+    public async Task BhvOperations015ReturnsNilWhenTheReturnTypeIsNil()
     {
         var result = await Api()
             .CallAsyncWithNullReturnType(
@@ -2876,7 +2876,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations017BinaryResponseTextPlainReturnsString()
+    public async Task BhvOperations017ATextPlainResponseReturnsAString()
     {
         var textClient = new TextPlainApiClient();
         var testApi = new TestableApi(textClient, "http://localhost");
@@ -2894,7 +2894,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOptions001ConfigDefaultCustomHeaderPropagatesToRequest()
+    public async Task BhvOptions001ConfigDefaultHeaderOverridesOperationNegotiatedAccept()
     {
         var client = new CapturingApiClient();
         var config = Configuration
@@ -2916,7 +2916,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvOptions003ServerVariableOverridesResolveInBaseUrl()
+    public void BhvOptions003ServerVariableOverridesResolveInBaseURL()
     {
         var config = Configuration
             .Builder()
@@ -2929,7 +2929,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvRetries001A401OnAnOAuthCallInvalidatesTheTokenAndReplaysTheRequestOnceWithFreshHeaders()
+    public async Task BhvRetries001A401DropsTheTokenAndReplaysTheRequestOnceWithFreshHeaders()
     {
         var client = new StatusSequenceApiClient(401, 200);
         var auth = new RefreshableAuthenticator();
@@ -2943,7 +2943,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvRetries002AnAuthenticatorWithoutATokenCacheNeverReplaysA401()
+    public async Task BhvRetries002ABearerAuthenticatorNeverReplays()
     {
         var client = new StatusSequenceApiClient(401, 200);
         var auth = new TestAuthenticator(new Dictionary<string, string> { ["X-Api-Key"] = "k" });
@@ -2954,7 +2954,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvRetries006AMultipartBodyIsNotReplayedAfterA401()
+    public async Task BhvRetries006DoesNotReplayAMultipartBody()
     {
         var client = new StatusSequenceApiClient(401, 200);
         var auth = new RefreshableAuthenticator();
@@ -2973,7 +2973,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvRetries008ASecond401IsReportedAsUnauthorized()
+    public async Task BhvRetries008ReportsASecond401AsUnauthorizedAfterExactlyOneReplay()
     {
         var client = new StatusSequenceApiClient(401);
         var auth = new RefreshableAuthenticator();
@@ -3029,7 +3029,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthdigest702AChallengeIsAnsweredAndTheRequestReplayedOnceAndASecond401Stands()
+    public async Task BhvAuthdigest702ADigest401IsAnsweredOnceAndASecond401IsReturnedAsIs()
     {
         var client = new DigestChallengeApiClient(401, 200);
         var auth = new DigestAuthenticator(
@@ -3053,7 +3053,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthdigest703ALaterRequestAnswersTheRememberedChallengeWithTheNextNonceCount()
+    public async Task BhvAuthdigest703ALaterRequestAnswersTheRememberedChallengeUpFrontWithTheNonceCountIncremented()
     {
         var client = new DigestChallengeApiClient(401, 200, 200);
         var auth = new DigestAuthenticator(
@@ -3070,7 +3070,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire001AllowEmptyValueParamOmittedWithDefaultOptions()
+    public async Task BhvSerializationwire001AllowEmptyValueParamOmittedWhenValueIsNullInOptions()
     {
         var client = new CapturingApiClient();
         var config = new Configuration("http://localhost");
@@ -3104,7 +3104,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire003BinaryResponseApplicationJsonParsesObject()
+    public async Task BhvSerializationwire003AnApplicationJsonResponseIsParsedToAnObject()
     {
         var vendorClient = new VendorJsonApiClient();
         var testApi = new TestableApi(vendorClient, "http://localhost");
@@ -3122,7 +3122,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire004AJSONResponseIsDeserializedIntoTheDeclaredType()
+    public async Task BhvSerializationwire004DeserializesJSONResponse()
     {
         var result = await Api()
             .CallAsync<JsonNode>(
@@ -3140,7 +3140,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire005DeserializesVendorJsonMimeTypes()
+    public async Task BhvSerializationwire005VendorJSONMediaTypesSuchAsApplicationProblemJsonAreParsedAsJSON()
     {
         var vendorJsonClient = new VendorJsonApiClient();
         var testApi = new TestableApi(vendorJsonClient, "http://localhost");
@@ -3179,7 +3179,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire007EmptyContentTypeDefaultsToJson()
+    public async Task BhvSerializationwire007AnEmptyContentTypeDefaultsToApplicationJson()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -3196,7 +3196,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire008EmptyJsonObjectBodyPostSendsContentTypeAndCorrectBody()
+    public async Task BhvSerializationwire008EmptyJsonObjectBodyIncludesContentType()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -3241,7 +3241,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire010FindPetsByStatusOmittingStatusSendsNoStatusInTheQuery()
+    public async Task BhvSerializationwire010OmittingAnOptionalStatusArraySendsNoStatusKeyInTheQuery()
     {
         var client = new CapturingApiClient();
         var api = new PetApi(client, new Configuration("http://localhost"));
@@ -3275,7 +3275,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire012FormUrlencodedBodyEncodesSpaceAsPlusNotPercent20()
+    public async Task BhvSerializationwire012AFormUrlencodedBodyEncodesASpaceAsPlusNot20()
     {
         // form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
         // is defined by the WHATWG/HTML form-encoding standard, which mandates
@@ -3317,7 +3317,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire014RejectsFormUrlencodedFieldHoldingAMap()
+    public async Task BhvSerializationwire014FormUrlencodedBodyRejectsANestedObjectField()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -3363,7 +3363,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire016IncludesEmptyValueParamInQueryString()
+    public async Task BhvSerializationwire016IncludesEmptyValueParamInQueryStringWhenValueIsEmptyString()
     {
         await Api()
             .CallAsync<object>(
@@ -3378,7 +3378,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire017OctetStreamBinaryResponseRoundtripsEveryByteExactly()
+    public async Task BhvSerializationwire017OctetStreamBinaryResponseRoundtripsExactlyViaBase64Decode()
     {
         byte[] original = Enumerable.Range(0, 256).Select(i => (byte)i).ToArray();
         var client = new BinaryResponseApiClient
@@ -3401,7 +3401,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire018BinaryResponseOctetStreamBase64DecodesToCorrectBytes()
+    public async Task BhvSerializationwire018OctetStreamResponseDecodedAsBase64Bytes()
     {
         // AP9C is base64 for [0x00, 0xFF, 0x42] — values that would mangle under UTF-8
         byte[] original = new byte[] { 0x00, 0xFF, 0x42 };
@@ -3424,7 +3424,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc081AStringResultUnderABinaryContentTypeIsTheDecodedBody()
+    public async Task BhvMisc081AStringResultUnderABinaryContentTypeIsTheDecodedBodyNeverBase64Text()
     {
         var client = new BinaryResponseApiClient
         {
@@ -3445,7 +3445,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire019ReturnsRawStringForNonJson()
+    public async Task BhvSerializationwire019ReturnsRawStringForNonJSONResponse()
     {
         var result = await Api()
             .CallAsync<string>(
@@ -3540,7 +3540,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire024SerializesTextPlainBody()
+    public async Task BhvSerializationwire024ATextPlainBodyIsSerializedAsText()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -3576,7 +3576,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvTransport001ProxyAuthenticationCredentialsAreSentToProxy()
+    public async Task BhvTransport001ProxyURLWithEmbeddedBasicAuthCredentialsRoutesThroughProxy()
     {
         var proxyUri = new Uri(_fixture.AuthProxyUrl);
         var proxyWithAuth =
@@ -3596,7 +3596,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire053ArrayFormFieldEmitsRepeatedKeys()
+    public async Task BhvSerializationwire053AnArrayFormFieldEmitsRepeatedKeys()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -3621,7 +3621,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors048Status418ThrowsClientException()
+    public async Task BhvErrors048A418ThrowsClientException()
     {
         var ex = await Assert.ThrowsAsync<ClientException>(() =>
             Api()
@@ -3655,7 +3655,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuthintegration018SecuredOperationStillAppliesClientAuthenticator()
+    public async Task BhvAuthintegration018AConfiguredClientAuthenticatorIsAppliedToASecuredOperation()
     {
         var client = new CapturingApiClient();
         var clientAuth = new TestAuthenticator(
@@ -3686,7 +3686,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvErrors054ContentTypeErrorNamesTheOperationNotTheType()
+    public async Task BhvErrors054AnUnexpectedContentTypeErrorNamesTheOperationRatherThanTheHTTPVerb()
     {
         var textApi = new TestableApi(new TextPlainApiClient(), "http://localhost");
         var ex = await Assert.ThrowsAsync<PetstoreClient.Errors.SerializationException>(() =>
@@ -3706,7 +3706,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvOperations131GetWithoutBodySendsNoContentTypeHeader()
+    public async Task BhvOperations131ARequestWithNoBodySendsNoContentTypeHeader()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -3745,7 +3745,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvSerializationparam118ContentCookieValueIsEncodedToSharedBytes()
+    public void BhvSerializationparam118AContentCookieValueIsEncodedToTheSharedPercentEncodedBytes()
     {
         var api = new TestableApi("http://localhost");
 
@@ -3756,7 +3756,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire057FormUrlencodedBodyKeepsOnlyUnreservedLiteral()
+    public async Task BhvSerializationwire057AFormUrlencodedBodyKeepsOnlyTheUnreservedSetLiteralAndEscapesTheRest()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -3773,7 +3773,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvSerializationwire060BinaryReturnTypeGetsRawBytesOfJsonBody()
+    public async Task BhvSerializationwire060ABinaryReturnTypeGetsTheRawBytesOfAJSONBody()
     {
         const string json = "{\"id\":7,\"name\":\"photo\"}";
         var client = new BinaryResponseApiClient { ContentType = "application/json", Body = json };
@@ -3793,7 +3793,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvTransport063ProxyThatRequiresCredentialsAnswers407WhenNoneAreSent()
+    public async Task BhvTransport063AProxyThatRequiresCredentialsAnswers407WhenNoneAreSent()
     {
         var transport = TransportOptions.Builder().Proxy(_fixture.AuthProxyUrl).Build();
 
@@ -3809,7 +3809,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHeaders030ADefaultHeaderInAnotherCaseReplacesTheNegotiatedOne()
+    public async Task BhvHeaders030ADefaultHeaderInAnotherCaseReplacesTheNegotiatedOneInsteadOfJoiningIt()
     {
         /* Header names are case-insensitive, so a default spelled "accept" replaces
            the negotiated "Accept" instead of being sent beside it. */
@@ -3840,7 +3840,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuth021RequestWithNoCredentialSendsNoAuthorizationHeaderAndIsNotRefused()
+    public async Task BhvAuth021ARequestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused()
     {
         var client = new CapturingApiClient();
         var api = new StoreApi(
@@ -3869,7 +3869,7 @@ public class BaseApiTest
     [InlineData("path", "%7B%22a%20b%22:%22c%2Fd%22%7D")]
     [InlineData("header", "{\"a b\":\"c/d\"}")]
     [InlineData("cookie", "%7B%22a%20b%22%3A%22c%2Fd%22%7D")]
-    public void BhvSerialization008ContentParameterIsSdkJsonEncodedOnceByLocation(
+    public void BhvSerialization008AContentTypedParameterIsJSONEncodedOnceThenEncodedByItsLocationOnlyAsNeeded(
         string location,
         string expected
     )
@@ -3909,7 +3909,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks001WithoutAHookACallSendsTheSameHeadersAndReturnsTheSameResult()
+    public async Task BhvHooks001WithoutAHookSetACallSendsTheSameHeadersAndReturnsTheSameResultAsBefore()
     {
         var plain = new ScriptedApiClient(200);
         var passive = new ScriptedApiClient(200);
@@ -3926,7 +3926,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks002StartIsCalledOnceWithTheSpecOperationIdTheUpperCaseMethodTheTemplateAndTheUrlWithoutItsQuery()
+    public async Task BhvHooks002StartIsCalledOncePerCallWithTheOperationIdMethodAndURLWithoutItsQuery()
     {
         var hook = new RecordingHook();
 
@@ -3944,7 +3944,7 @@ public class BaseApiTest
     [InlineData("http://Example.COM:8080/v1", "example.com")]
     [InlineData("http://[::1]:8080", "::1")]
     [InlineData("https://api.example.com", "api.example.com")]
-    public async Task BhvHooks003ServerAddressIsTheHostWithoutPortAndWithoutTheBracketsOfAnIpv6Literal(
+    public async Task BhvHooks003ServerAddressIsTheHostWithoutPortAndWithoutTheBracketsOfAnIPv6Literal(
         string baseUrl,
         string expected
     )
@@ -3971,7 +3971,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks005StartSeesTheFinalHeaderSetAndCanReplaceOneOfIt()
+    public async Task BhvHooks005StartSeesTheFinalHeaderSetAndCanReplaceOneOfItsHeaders()
     {
         var hook = new RecordingHook { Edit = headers => headers["X-Custom"] = "replaced" };
         var client = new ScriptedApiClient(200);
@@ -4002,7 +4002,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvHooks006AHeaderTheHookSetsIsOnEverySendOfTheCallRetriesIncluded()
+    public async Task BhvHooks006AHeaderSetByAHookIsSentOnEveryAttemptOfTheCallIncludingRetriesAndReplays()
     {
         var hook = new RecordingHook { Edit = headers => headers["X-Hook"] = "yes" };
         var client = new ScriptedApiClient(503, 503, 200);
@@ -4014,7 +4014,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvAuth046InheritedSecurityOperationReceivesTheClientAuthenticator()
+    public async Task BhvAuth046AnOperationThatInheritsDocumentLevelSecuritySendsTheClientsAuthenticator()
     {
         var client = new CapturingApiClient();
         var clientAuth = new TestAuthenticator(
@@ -4038,7 +4038,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc079ASuccessBodyIsDecodedByTheStatusThatArrived()
+    public async Task BhvMisc079OperationsDeclaringDifferentBodyTypesPerSuccessStatusDecodeEachByItsOwnStatus()
     {
         var decodedStatuses = new List<int>();
         string? Decode(int status, string body)
@@ -4063,7 +4063,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc114ASuccessResponseIsDecodedByTheDecoderForItsStatus()
+    public async Task BhvMisc114ASuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived()
     {
         string? Decode(int status, string body) => status == 202 ? "accepted" : "other";
 
@@ -4076,7 +4076,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc159A401IsReplayedOnceEvenWithRetriesOffWhenTheAuthenticatorCanRefresh()
+    public async Task BhvMisc159A401IsReplayedOnceEvenWithRetriesOffWhenAnAuthenticatorCanRefresh()
     {
         var client = new StatusSequenceApiClient(401, 200);
         var auth = new RefreshableAuthenticator();
@@ -4088,7 +4088,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc210AFormDateTimeFieldIsEncodedInCanonicalFormOnTheWire()
+    public async Task BhvMisc210ADateTimeFormFieldIsEncodedInCanonicalFormWithColonsAndPlusSignEscaped()
     {
         var client = new CapturingApiClient();
         var testApi = new TestableApi(client, "http://localhost");
@@ -4109,7 +4109,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc254AnUnmarkedQueryValueEncodesReservedCharacters()
+    public async Task BhvMisc254AnUnmarkedQueryValuePercentEncodesReservedCharactersSuchAsSlashAndColon()
     {
         var client = new CallOptionsApiClient(200, "{}");
         var api = new TestableApi(client, "http://localhost");
@@ -4128,7 +4128,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc255SeparateQueryParametersEncodeASpaceAsPercent20()
+    public async Task BhvMisc255SeparateQueryParametersEncodeASpaceAs20()
     {
         var client = new CallOptionsApiClient(200, "{}");
         var api = new TestableApi(client, "http://localhost");
@@ -4156,7 +4156,9 @@ public class BaseApiTest
     [InlineData(429)]
     [InlineData(500)]
     [InlineData(502)]
-    public async Task BhvMisc264EachListedErrorStatusRaisesAnApiErrorCarryingThatStatus(int status)
+    public async Task BhvMisc264EachListedErrorStatusFromTheServerRaisesTheSDKAPIErrorWithThatStatus(
+        int status
+    )
     {
         var ex = await Assert.ThrowsAnyAsync<ApiException>(() =>
             Api()
@@ -4175,7 +4177,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvMisc281HeadersFromAReceivedResponseAreCopiedOntoItsError()
+    public async Task BhvMisc281HeadersFromAReceivedResponseAreCopiedOntoTheErrorRaisedForThatResponse()
     {
         var ex = await Assert.ThrowsAnyAsync<ApiException>(() =>
             Api()
@@ -4196,7 +4198,7 @@ public class BaseApiTest
 
     [Theory]
     [MemberData(nameof(StatusToException))]
-    public async Task BhvMisc284ATypedErrorIsRaisedForEachListedStatus(
+    public async Task BhvMisc284ATypedErrorStatusSuchAs400404409422Or500RaisesThatTypedError(
         int status,
         Type expectedType
     )
@@ -4218,7 +4220,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvRetries045AStreamedRequestBodyIsSentOnlyOnceAndNotReplayedAfterA401()
+    public async Task BhvRetries045AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed()
     {
         var client = new StatusSequenceApiClient(401);
         var auth = new RefreshableAuthenticator();
@@ -4558,7 +4560,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination002ATokenCursorOperationYieldsEveryItemOfEveryPageInOrderAndSendsTheNextPagesCursor()
+    public async Task BhvPagination002ATokenCursorOperationYieldsEveryItemOfEveryPageInOrderSendingEachNextCursor()
     {
         using PagedServer server = CatalogServer(3, 2);
 
@@ -4585,7 +4587,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination004AnOffsetAndLimitOperationAdvancesTheOffsetAndEndsOnAnEmptyPage()
+    public async Task BhvPagination004AnOffsetAndLimitOperationAdvancesTheOffsetByTheItemsReceivedAndEndsOnAnEmptyPage()
     {
         using PagedServer server = OffsetServer();
 
@@ -4648,7 +4650,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination008ALinkNextUrlOnAnotherOriginIsRefusedAndNoCredentialsAreSentToIt()
+    public async Task BhvPagination008ALinkNextURLOnAnotherOriginIsRefusedAndNoCredentialsAreSentToIt()
     {
         using PagedServer elsewhere = new((_, _) => Reply.Ok("[" + PetJson("stolen") + "]"));
         using PagedServer origin = new(
@@ -4680,7 +4682,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination009AnEmptyPageWithANextCursorContinuesAndAnAbsentNullOrEmptyCursorEnds()
+    public async Task BhvPagination009AnEmptyPageWithANextCursorContinuesAndAnAbsentNullOrEmptyCursorEndsIteration()
     {
         foreach (string end in new[] { "", ",\"next_cursor\":null", ",\"next_cursor\":\"\"" })
         {
@@ -4699,7 +4701,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination010PagesYieldsOnePagePerResponseWithItsItemsStatusHeadersDecodedBodyAndNextCursor()
+    public async Task BhvPagination010PagesYieldOnePagePerResponseWithItsItemsStatusHeadersBodyAndNextCursor()
     {
         using PagedServer server = new(
             (request, _) =>
@@ -4804,7 +4806,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination014ACursorEqualToTheOneJustSentRaisesAPaginationErrorInsteadOfLooping()
+    public async Task BhvPagination014ARepeatedCursorOrAnOffsetThatDoesNotAdvanceRaisesAPaginationErrorNotALoop()
     {
         using PagedServer server = new(
             (_, number) =>
@@ -4828,7 +4830,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination015AnErrorOnALaterPageIsRaisedAfterTheEarlierPagesItemsWereDeliveredAndEndsIteration()
+    public async Task BhvPagination015AnErrorOnALaterPageIsRaisedAfterTheEarlierItemsAreDeliveredAndEndsIteration()
     {
         using PagedServer server = new(
             (request, _) =>
@@ -4936,7 +4938,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination019CancellingMidIterationAbortsTheInFlightPageRequestAndIsNotReportedAsATimeout()
+    public async Task BhvPagination019CancellingMidIterationAbortsTheInFlightPageRequestAndIsNotATimeout()
     {
         using PagedServer server = new(
             (request, _) =>
@@ -4983,7 +4985,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination021APageThatDoesNotDecodeOnALaterPageFailsWithTheSerializationErrorAfterTheEarlierItemsWereDelivered()
+    public async Task BhvPagination021APageThatDoesNotDecodeFailsWithASerializationErrorAfterTheEarlierItems()
     {
         using PagedServer server = new(
             (_, number) =>
@@ -5047,7 +5049,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvPagination024AnOperationWithTwoCandidateCursorsTwoArrayPropertiesANonGetMethodOrSeveral2xxBodiesGetsNoPagedMethod()
+    public void BhvPagination024AnOperationWithAmbiguousCursorsSeveralArraysOrANonGETMethodGetsNoPagedMethod()
     {
         HashSet<string> paged =
         [
@@ -5075,7 +5077,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvPagination025APagedMethodHasTheSameParametersInTheSameOrderAsTheBaseMethodAndTheBaseMethodIsUnchanged()
+    public void BhvPagination025APagedMethodHasTheSameParametersInTheSameOrderAsTheBaseMethod()
     {
         foreach (
             System.Reflection.MethodInfo pages in typeof(PetApi)
@@ -5104,7 +5106,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public void BhvPagination026TheGeneratorOptionOverridesInferenceAndCanSwitchAnOperationOrTheWholeFeatureOff()
+    public void BhvPagination026TheGeneratorOptionOverridesInferenceAndCanSwitchAnOperationOrTheFeatureOff()
     {
         HashSet<string> names = [.. typeof(PetApi).GetMethods().Select(m => m.Name)];
 
@@ -5135,7 +5137,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination028TheCursorForTheNextPageIsTakenFromTheAcceptedResponseNeverFromARetriedAttempt()
+    public async Task BhvPagination028TheNextPagesCursorComesFromTheAcceptedResponseNeverFromARetriedAttempt()
     {
         using PagedServer server = new(
             (request, number) =>
@@ -5156,7 +5158,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination029ANextUrlInTheBodyIsFollowedAndANextUrlOnAnotherOriginIsRefused()
+    public async Task BhvPagination029ANextURLInTheBodyIsFollowedAndANextURLOnAnotherOriginIsRefused()
     {
         using PagedServer server = NextUrlServer(3);
         Assert.Equal(
@@ -5198,7 +5200,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvPagination031TheRepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnApiError()
+    public async Task BhvPagination031ARepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError()
     {
         Assert.Equal(typeof(OpenAPIException), typeof(PaginationException).BaseType);
         using PagedServer server = new((_, _) => Reply.Ok("{\"items\":[],\"next_cursor\":\"c1\"}"));
@@ -5362,7 +5364,7 @@ public class BaseApiTest
     }
 
     [Fact]
-    public async Task BhvModels706ConstraintValidationIsOffByDefault()
+    public async Task BhvModels706ConstraintValidationIsOffByDefaultSoABodyBreakingAKeywordIsSentUnchanged()
     {
         var client = new ScriptedApiClient(204);
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());

@@ -14,8 +14,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/go-json-experiment/json/jsontext"
-
 	"petstore/pkg/internal/protoduration"
 )
 
@@ -395,68 +393,118 @@ func (o EdgeCases) MarshalJSON() ([]byte, error) {
 	return b, nil
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *EdgeCases) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *EdgeCases) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out EdgeCases
-	err := readObject(dec, "EdgeCases", func(key string) error {
-		switch key {
-		case "freeFormAny":
-			return decodeValue(dec, &out.FreeFormAny)
-		case "favoriteColor":
-			return decodeValue(dec, &out.FavoriteColor)
-		case "permissionsNote":
-			return decodeValue(dec, &out.PermissionsNote)
-		case "and":
-			return decodeValue(dec, &out.And)
-		case "or":
-			return decodeValue(dec, &out.Or)
-		case "not":
-			return decodeValue(dec, &out.Not)
-		case "class":
-			return decodeValue(dec, &out.Class)
-		case "return":
-			return decodeValue(dec, &out.Return)
-		case "retryAfter":
-			return decodeValue(dec, &out.RetryAfter)
-		case "expiresAt":
-			return decodeValue(dec, &out.ExpiresAt)
-		case "2fa":
-			return decodeValue(dec, &out.N2fa)
-		case "separator":
-			return decodeValue(dec, &out.Separator)
-		case "null":
-			return decodeValue(dec, &out.Null)
-		case "true":
-			return decodeValue(dec, &out.True)
-		case "false":
-			return decodeValue(dec, &out.False)
-		case "lastError":
-			return decodeValue(dec, &out.LastError)
-		case "outcome":
-			return decodeValue(dec, &out.Outcome)
-		case "cutoff":
-			return decodeValue(dec, &out.Cutoff)
-		case "phase":
-			return decodeValue(dec, &out.Phase)
-		case "slug":
-			return decodeValue(dec, &out.Slug)
-		}
-		return dec.SkipValue()
-	})
+func (o *EdgeCases) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "EdgeCases")
 	if err != nil {
 		return err
+	}
+	var out EdgeCases
+	if value, ok := members["freeFormAny"]; ok {
+		if err := unmarshalValue(value, &out.FreeFormAny); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["favoriteColor"]; ok {
+		if err := unmarshalValue(value, &out.FavoriteColor); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["permissionsNote"]; ok {
+		if err := unmarshalValue(value, &out.PermissionsNote); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["and"]; ok {
+		if err := unmarshalValue(value, &out.And); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["or"]; ok {
+		if err := unmarshalValue(value, &out.Or); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["not"]; ok {
+		if err := unmarshalValue(value, &out.Not); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["class"]; ok {
+		if err := unmarshalValue(value, &out.Class); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["return"]; ok {
+		if err := unmarshalValue(value, &out.Return); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["retryAfter"]; ok {
+		if err := unmarshalValue(value, &out.RetryAfter); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["expiresAt"]; ok {
+		if err := unmarshalValue(value, &out.ExpiresAt); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["2fa"]; ok {
+		if err := unmarshalValue(value, &out.N2fa); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["separator"]; ok {
+		if err := unmarshalValue(value, &out.Separator); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["null"]; ok {
+		if err := unmarshalValue(value, &out.Null); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["true"]; ok {
+		if err := unmarshalValue(value, &out.True); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["false"]; ok {
+		if err := unmarshalValue(value, &out.False); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["lastError"]; ok {
+		if err := unmarshalValue(value, &out.LastError); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["outcome"]; ok {
+		if err := unmarshalValue(value, &out.Outcome); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["cutoff"]; ok {
+		if err := unmarshalValue(value, &out.Cutoff); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["phase"]; ok {
+		if err := unmarshalValue(value, &out.Phase); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["slug"]; ok {
+		if err := unmarshalValue(value, &out.Slug); err != nil {
+			return err
+		}
 	}
 	*o = out
 	return nil

@@ -80,7 +80,7 @@ func newFakeTokenClient(responses ...fakeResponse) *fakeTokenClient {
 
 // F1075: a token request is a form POST that asks for JSON, whatever the
 // caller's extra headers add.
-func TestBhvAuthoauthtwotokenmgr035_OAuth2TokenManager_TokenRequestCarriesFormContentTypeAndJsonAccept(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr035_OAuth2TokenManager_TokenRequestIsAFormPostAcceptingJson(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(fakeResponse{body: `{"access_token":"tok","expires_in":3600}`, statusCode: 200})
 	manager := oauth.NewOAuth2TokenManager()
@@ -98,7 +98,7 @@ func TestBhvAuthoauthtwotokenmgr035_OAuth2TokenManager_TokenRequestCarriesFormCo
 
 // The manager holds the live access and refresh tokens, so no formatting verb
 // may print them.
-func TestBhvLanggo062_OAuth2TokenManager_RedactsStoredTokens(t *testing.T) {
+func TestBhvLanggo062_OAuth2TokenManager_Oauth2TokenManagerRedactsStoredTokens(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"access_token":"secret-access","refresh_token":"secret-refresh","expires_in":3600}`,
@@ -125,7 +125,7 @@ func TestBhvLanggo062_OAuth2TokenManager_RedactsStoredTokens(t *testing.T) {
 // replay the form-encoded `client_secret` (and `refresh_token` on refresh
 // grants) onto the redirect target. Pins the option propagation from the
 // token manager down to the underlying ApiClient.
-func TestBhvAuthoauthtwotokenmgr034_OAuth2TokenManager_TokenPostsSetNoRedirect(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr034_OAuth2TokenManager_TokenPostRequestsNoRedirectFromTransport(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"access_token":"tok","expires_in":3600}`,
@@ -150,7 +150,7 @@ func TestBhvAuthoauthtwotokenmgr034_OAuth2TokenManager_TokenPostsSetNoRedirect(t
 // must refuse the whole 300-399 range (302 and 307 both exercised below, plus
 // 301/303/308) rather than silently falling through. Like any non-2xx answer,
 // the refusal is an *OAuth2ServerError carrying that status.
-func TestBhvAuthoauthtwotokenmgr033_OAuth2TokenManager_RejectsRedirect(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr033_OAuth2TokenManager_TokenEndpointRedirectIsRejected(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{301, 302, 303, 307, 308} {
 		client := newFakeTokenClient(fakeResponse{body: "", statusCode: status})
@@ -359,7 +359,7 @@ func (c *slowFakeTokenClient) SendRequestWithOptions(_, _ string, _ map[string]s
 	return &auth.ApiHttpResponse{StatusCode: 200, Body: c.body, Headers: map[string]string{}}, nil
 }
 
-func TestBhvAuthoauthtwotokenmgr027_OAuth2TokenManager_SingleFlightCoalescesConcurrentCallers(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr027_OAuth2TokenManager_SingleFlightRefreshCoalescesConcurrentCallers(t *testing.T) {
 	t.Parallel()
 	// 10 goroutines all see no cached token and race into GetAccessToken.
 	// The mutex + double-checked cache must coalesce them into exactly one
@@ -420,7 +420,7 @@ func TestBhvAuthoauthtwotokenmgr030_OAuth2TokenManager_ThrowsWhenNoApiClientInje
 // Token endpoint: a 2xx body that is not JSON is an *OAuth2TokenError, and a
 // transport failure is returned unchanged as the *NetworkError /
 // *NetworkTimeoutError it already is.
-func TestBhvAuthoauthtwotokenmgr037_OAuth2TokenManager_UnusableAnswersAndTransportFailuresAreTyped(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr037_OAuth2TokenManager_TokenTransportFailurePropagatesNetworkException(t *testing.T) {
 	t.Parallel()
 	params := map[string]string{"grant_type": "client_credentials"}
 
@@ -460,7 +460,7 @@ func TestBhvAuthoauthtwotokenmgr037_OAuth2TokenManager_UnusableAnswersAndTranspo
 }
 
 // The three unusable 2xx answers carry fixed text with no parser detail.
-func TestBhvAuthoauthtwotokenmgr040_OAuth2TokenManager_UnusableTokenResponsesUseTheFixedMessages(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr040_OAuth2TokenManager_UnusableTokenResponseHasTheCanonicalMessageAndNoCause(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		body string
@@ -489,7 +489,7 @@ func TestBhvAuthoauthtwotokenmgr040_OAuth2TokenManager_UnusableTokenResponsesUse
 }
 
 // A 2xx token body that is not JSON is never echoed into the error message.
-func TestBhvAuthoauthtwotokenmgr041_OAuth2TokenManager_ANonJsonTokenBodyIsNotEchoedIntoTheError(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr041_OAuth2TokenManager_A2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed(t *testing.T) {
 	t.Parallel()
 	marker := "marker-" + "41f3"
 	manager := oauth.NewOAuth2TokenManager()
@@ -505,7 +505,7 @@ func TestBhvAuthoauthtwotokenmgr041_OAuth2TokenManager_ANonJsonTokenBodyIsNotEch
 
 // RFC 6749 section 7.1: only a bearer token (any case) or an absent type is
 // used; the refusal does not echo the issued type.
-func TestBhvAuthoauthtwotokenmgr038_OAuth2TokenManager_ATokenTypeThatIsNotBearerIsRefusedWithoutEchoingIt(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr038_OAuth2TokenManager_TokenTypeOtherThanBearerIsRefusedWithoutEchoingIt(t *testing.T) {
 	t.Parallel()
 	for _, tokenType := range []string{`"DPoP"`, `"MAC"`, `42`} {
 		manager := oauth.NewOAuth2TokenManager()
@@ -524,7 +524,7 @@ func TestBhvAuthoauthtwotokenmgr038_OAuth2TokenManager_ATokenTypeThatIsNotBearer
 	}
 }
 
-func TestBhvAuthoauthtwotokenmgr002_OAuth2TokenManager_ABearerOrMissingTokenTypeIsAccepted(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr002_OAuth2TokenManager_ABearerOrAbsentTokenTypeIsAccepted(t *testing.T) {
 	t.Parallel()
 	for _, tokenType := range []string{`,"token_type":"bearer"`, `,"token_type":"Bearer"`, `,"token_type":"BEARER"`, `,"token_type":null`, ``} {
 		manager := oauth.NewOAuth2TokenManager()
@@ -596,7 +596,7 @@ func TestBhvAuthoauthtwotokenmgr010_OAuth2TokenManager_ExpiresInLongLivedTokenAp
 
 // One safety margin, capped at half the lifetime, so a short token is reused
 // for part of its life instead of being refetched on every call.
-func TestBhvAuthoauthtwotokenmgr004_OAuth2TokenManager_ShortLivedTokensAreStillReused(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr004_OAuth2TokenManager_ATokenWithA60SecondLifetimeIsReusedAndNotFetchedOnEveryCall(t *testing.T) {
 	t.Parallel()
 	for _, expiresIn := range []int{30, 60, 90, 120} {
 		client := &recordingTokenClient{responses: []fakeResponse{
@@ -710,7 +710,7 @@ func TestBhvAuthoauthtwotokenmgr008_OAuth2TokenManager_ExpiresInAsFloatIsFloored
 // A lifetime beyond what time.Duration holds is clamped to one year, so the
 // token is cached instead of the expiry wrapping into the past and every call
 // refetching.
-func TestBhvAuthoauthtwotokenmgr005_OAuth2TokenManager_ExpiresInHugeValueIsClampedAndCached(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr005_OAuth2TokenManager_AnExpiresInBeyondOneYearIsClampedToOneYear(t *testing.T) {
 	t.Parallel()
 	for _, expiresIn := range []string{`9999999999`, `1e20`, `"99999999999999999999"`} {
 		client := newFakeTokenClient(
@@ -857,7 +857,7 @@ func TestBhvAuthoauthtwotokenmgr032_OAuth2TokenManager_TokenEndpointErrorRespons
 // RFC 6749 section 5.2: `error` must be a non-empty string, and a non-string
 // error_description or error_uri is dropped on its own without losing a valid
 // code. A body that is not an error object keeps the raw body as the message.
-func TestBhvErrors082_OAuth2TokenManager_TokenEndpointErrorFieldTypesAreCheckedIndependently(t *testing.T) {
+func TestBhvErrors082_OAuth2TokenManager_ATokenErrorKeepsAValidErrorCodeWhenItsOptionalFieldsAreMalformed(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		name            string
@@ -956,7 +956,7 @@ func (c *numberingSlowTokenClient) SendRequestWithOptions(_, _ string, _ map[str
 	return &auth.ApiHttpResponse{StatusCode: 200, Body: body, Headers: map[string]string{}}, nil
 }
 
-func TestBhvAuthoauthtwotokenmgr019_OAuth2TokenManager_InvalidateTriggersSingleRefetchUnderConcurrency(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr019_OAuth2TokenManager_InvalidateAccessTokenTriggersSingleRefetchUnderConcurrency(t *testing.T) {
 	t.Parallel()
 	// After invalidation, 10 goroutines must coalesce into exactly ONE
 	// additional token request (single-flight), all observing the refreshed
@@ -1064,7 +1064,7 @@ func (c *recordingTokenClient) requestCount() int {
 // The refresh grant carries the cached refresh token and the client credentials
 // from the original grant, and nothing else of it: the ordered form body pins the
 // exact parameter set.
-func TestBhvAuthoauthtwotokenmgr022_OAuth2TokenManager_RefreshGrantCarriesRefreshTokenAndClientCredentials(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr022_OAuth2TokenManager_RefreshGrantCarriesTheRefreshTokenAndTheClientCredentialsOnly(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"old_access","refresh_token":"old_refresh","expires_in":0}`, statusCode: 200},
@@ -1100,7 +1100,7 @@ func TestBhvAuthoauthtwotokenmgr022_OAuth2TokenManager_RefreshGrantCarriesRefres
 
 // A rejected refresh token is not fatal: the manager falls back to the original
 // grant, whose body is sent unchanged, and returns that token.
-func TestBhvAuthoauthtwotokenmgr016_OAuth2TokenManager_RejectedRefreshFallsBackToTheOriginalGrant(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr016_OAuth2TokenManager_FailedRefreshFallsBackToTheOriginalGrant(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"first","refresh_token":"revoked","expires_in":0}`, statusCode: 200},
@@ -1139,7 +1139,7 @@ func TestBhvAuthoauthtwotokenmgr016_OAuth2TokenManager_RejectedRefreshFallsBackT
 
 // A token response without expires_in never expires: the second call is served
 // from the cache and sends no second request.
-func TestBhvAuthoauthtwotokenmgr039_OAuth2TokenManager_NoExpiresInCachesTheTokenIndefinitely(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr039_OAuth2TokenManager_TokenWithoutExpiresInIsCachedIndefinitely(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"forever"}`, statusCode: 200},
@@ -1165,7 +1165,7 @@ func TestBhvAuthoauthtwotokenmgr039_OAuth2TokenManager_NoExpiresInCachesTheToken
 // A refresh response that omits expires_in leaves the token no expiry, as the
 // first fetch does: the third call is served from the cache instead of running
 // another refresh grant.
-func TestBhvAuthoauthtwotokenmgr003_OAuth2TokenManager_RefreshWithoutExpiresInCachesTheNewToken(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr003_OAuth2TokenManager_ARefreshResponseWithoutExpiresInClearsTheStaleExpiry(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"a1","refresh_token":"r1","expires_in":0}`, statusCode: 200},
@@ -1197,7 +1197,7 @@ func TestBhvAuthoauthtwotokenmgr003_OAuth2TokenManager_RefreshWithoutExpiresInCa
 
 // The refresh goes to the refresh URL with the same extra headers as the
 // original grant, which still goes to the token URL.
-func TestBhvAuthoauthtwotokenmgr029_OAuth2TokenManager_RefreshGoesToTheRefreshUrlWithTheSameHeaders(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr029_OAuth2TokenManager_TheRefreshGrantGoesToTheRefreshUrl(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"a1","refresh_token":"r1","expires_in":0}`, statusCode: 200},
@@ -1231,7 +1231,7 @@ func TestBhvAuthoauthtwotokenmgr029_OAuth2TokenManager_RefreshGoesToTheRefreshUr
 
 // Params that already are a refresh_token grant are sent once, to the refresh
 // URL; a rejection is returned without a second, identical POST.
-func TestBhvAuthoauthtwotokenmgr023_OAuth2TokenManager_RefreshGrantParamsSendExactlyOnePost(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr023_OAuth2TokenManager_RefreshGrantInTheParamsIsPostedExactlyOnce(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"a1","refresh_token":"r1","expires_in":0}`, statusCode: 200},
@@ -1261,7 +1261,7 @@ func TestBhvAuthoauthtwotokenmgr023_OAuth2TokenManager_RefreshGrantParamsSendExa
 
 // Keys outside the shared order follow it, sorted, so every body is
 // deterministic.
-func TestBhvAuthoauthtwotokenmgr043_OAuth2TokenManager_TokenBodyUsesTheSharedKeyOrder(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr043_OAuth2TokenManager_TheTokenRequestBodyIsSerialisedWithItsParametersInOneFixedKeyOrder(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"a1"}`, statusCode: 200},
@@ -1284,7 +1284,7 @@ func TestBhvAuthoauthtwotokenmgr043_OAuth2TokenManager_TokenBodyUsesTheSharedKey
 
 // Exchange always POSTs, even with a valid cached token and a refresh token
 // held, and replaces the session with exactly what the response carries.
-func TestBhvAuthoauthtwotokenmgr006_OAuth2TokenManager_ExchangeBypassesTheCacheAndTheRefresh(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr006_OAuth2TokenManager_ExchangeBypassesTheCachedTokenAndTheRefreshToken(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"a1","refresh_token":"r1","expires_in":3600}`, statusCode: 200},
@@ -1348,7 +1348,7 @@ func TestBhvAuthoauthtwotokenmgr015_OAuth2TokenManager_FailedExchangeRestoresThe
 }
 
 // A 2xx token response that is not JSON is an OAuth2TokenError, not a raw parse error.
-func TestBhvAuthoauthtwotokenmgr001_OAuth2TokenManager_ANonJsonTokenResponseRaisesOAuth2TokenError(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr001_OAuth2TokenManager_A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError(t *testing.T) {
 	t.Parallel()
 	manager := oauth.NewOAuth2TokenManager()
 	manager.SetApiClient(newFakeTokenClient(fakeResponse{body: "not json at all", statusCode: 200}))
@@ -1411,7 +1411,7 @@ func TestBhvAuthoauthtwotokenmgr012_OAuth2TokenManager_ExpiresInOfZeroIsStaleAtO
 }
 
 // A refresh_token that is not a string is ignored: the cached refresh token survives.
-func TestBhvAuthoauthtwotokenmgr017_OAuth2TokenManager_ANonStringRefreshTokenKeepsTheCachedOne(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr017_OAuth2TokenManager_IgnoresNonStringRefreshToken(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"a1","refresh_token":"r1","expires_in":0}`, statusCode: 200},
@@ -1438,7 +1438,7 @@ func TestBhvAuthoauthtwotokenmgr017_OAuth2TokenManager_ANonStringRefreshTokenKee
 
 // A refresh_token that is not a string is ignored on the first grant too, so no
 // refresh token is held and the access token is still returned.
-func TestBhvAuthoauthtwotokenmgr020_OAuth2TokenManager_ANonStringRefreshTokenIsIgnoredOnAFirstGrant(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr020_OAuth2TokenManager_NonStringRefreshTokenIsIgnored(t *testing.T) {
 	t.Parallel()
 	manager := oauth.NewOAuth2TokenManager()
 	manager.SetApiClient(newFakeTokenClient(fakeResponse{
@@ -1459,7 +1459,7 @@ func TestBhvAuthoauthtwotokenmgr020_OAuth2TokenManager_ANonStringRefreshTokenIsI
 }
 
 // A token error with a code and no description names the status and the code.
-func TestBhvAuthoauthtwotokenmgr042_OAuth2TokenManager_ErrorMessageNamesTheStatusAndTheCodeWithoutDescription(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr042_OAuth2TokenManager_ATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"error":"invalid_grant"}`,
@@ -1481,7 +1481,7 @@ func TestBhvAuthoauthtwotokenmgr042_OAuth2TokenManager_ErrorMessageNamesTheStatu
 
 // A padded decimal expires_in with a fraction and a trailing newline is read as a
 // lifetime, so the token is cached and the second call sends no request.
-func TestBhvAuthoauthtwotokenmgr045_OAuth2TokenManager_PaddedDecimalStringExpiresInIsAcceptedAsALifetime(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr045_OAuth2TokenManager_APaddedDecimalExpiresInStringIsAcceptedAsALifetime(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"pad-1","expires_in":" 3600.5\n"}`, statusCode: 200},
@@ -1509,7 +1509,7 @@ func TestBhvAuthoauthtwotokenmgr045_OAuth2TokenManager_PaddedDecimalStringExpire
 
 // A string expires_in outside the plain decimal grammar is no lifetime, so the
 // token is stale at once and the next call fetches a new one.
-func TestBhvAuthoauthtwotokenmgr046_OAuth2TokenManager_StringExpiresInOutsideTheDecimalGrammarLeavesTheTokenStale(t *testing.T) {
+func TestBhvAuthoauthtwotokenmgr046_OAuth2TokenManager_AnExpiresInStringOutsideThePlainDecimalGrammarLeavesTheTokenStale(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"stale-1","expires_in":"3600s"}`, statusCode: 200},
@@ -1536,7 +1536,7 @@ func TestBhvAuthoauthtwotokenmgr046_OAuth2TokenManager_StringExpiresInOutsideThe
 }
 
 // When the refresh grant fails and the fallback grant fails too, the caller gets the fallback grant's error.
-func TestBhvAuth026_OAuth2TokenManager_FallbackGrantErrorIsTheOneReturned(t *testing.T) {
+func TestBhvAuth026_OAuth2TokenManager_WhenRefreshAndTheFallbackGrantBothFailTheCallerGetsTheFallbackGrantsError(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(
 		fakeResponse{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -1561,7 +1561,7 @@ func TestBhvAuth026_OAuth2TokenManager_FallbackGrantErrorIsTheOneReturned(t *tes
 }
 
 // A cancelled refresh is returned to the caller and the original grant is not run as a fallback.
-func TestBhvAuth027_OAuth2TokenManager_CancelledRefreshIsRethrownWithoutTheFallbackGrant(t *testing.T) {
+func TestBhvAuth027_OAuth2TokenManager_ACancelledTokenRefreshIsRethrownAndTheOriginalGrantIsNotRunAsAFallback(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(
 		fakeResponse{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -1586,7 +1586,7 @@ func TestBhvAuth027_OAuth2TokenManager_CancelledRefreshIsRethrownWithoutTheFallb
 }
 
 // Concurrent sets and reads of the stored token only ever observe a token that was set.
-func TestBhvAuth030_OAuth2TokenManager_ConcurrentSetAndReadNeverSeesAnUnsetToken(t *testing.T) {
+func TestBhvAuth030_OAuth2TokenManager_TokenStateSetAndReadFromSeveralThreadsNeverShowsAValueThatWasNotSet(t *testing.T) {
 	t.Parallel()
 	manager := oauth.NewOAuth2TokenManager()
 	manager.SetAccessToken("seed")
@@ -1625,7 +1625,7 @@ func TestBhvAuth030_OAuth2TokenManager_ConcurrentSetAndReadNeverSeesAnUnsetToken
 }
 
 // Exchanging a code discards the refresh token held from an earlier exchange.
-func TestBhvAuth053_OAuth2TokenManager_ExchangeDiscardsAPreviouslyHeldRefreshToken(t *testing.T) {
+func TestBhvAuth053_OAuth2TokenManager_ExchangingACodeDiscardsAnyRefreshTokenPreviouslyHeld(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}`, statusCode: 200},
@@ -1649,7 +1649,7 @@ func TestBhvAuth053_OAuth2TokenManager_ExchangeDiscardsAPreviouslyHeldRefreshTok
 }
 
 // An expires_in string is honoured only as a plain decimal; any other value marks the token as stale.
-func TestBhvAuth056_OAuth2TokenManager_ExpiresInStringIsHonouredOnlyAsADecimal(t *testing.T) {
+func TestBhvAuth056_OAuth2TokenManager_AnExpiresInValueIsHonouredOnlyAsADecimalNumberOtherwiseTheTokenIsStale(t *testing.T) {
 	t.Parallel()
 	for _, value := range []string{`"1e3"`, `"0x10"`, `"NaN"`, `"Inf"`, `"-5"`, `"abc"`} {
 		client := &recordingTokenClient{responses: []fakeResponse{
@@ -1706,7 +1706,7 @@ func (c *refreshFailingTokenClient) SendRequestWithOptions(method, url string, h
 }
 
 // A refresh that is rejected, unreachable or malformed falls back to the original grant.
-func TestBhvAuth057_OAuth2TokenManager_AFailedRefreshFallsBackToTheOriginalGrant(t *testing.T) {
+func TestBhvAuth057_OAuth2TokenManager_ARejectedUnreachableOrMalformedRefreshFallsBackToTheOriginalGrant(t *testing.T) {
 	t.Parallel()
 	const tokenURL = "https://auth.example.com/token"
 	const refreshURL = "https://auth.example.com/refresh"
@@ -1752,7 +1752,7 @@ func TestBhvAuth057_OAuth2TokenManager_AFailedRefreshFallsBackToTheOriginalGrant
 }
 
 // A request that needs a new token sends the refresh grant first when a refresh token is held.
-func TestBhvAuth058_OAuth2TokenManager_RefreshGrantComesFirstWhenARefreshTokenIsHeld(t *testing.T) {
+func TestBhvAuth058_OAuth2TokenManager_ARequestThatNeedsANewTokenUsesTheRefreshGrantFirstWhenARefreshTokenIsHeld(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
@@ -1779,7 +1779,7 @@ func TestBhvAuth058_OAuth2TokenManager_RefreshGrantComesFirstWhenARefreshTokenIs
 }
 
 // A token endpoint error with a non-JSON body exposes the status, no error code, and the raw body text.
-func TestBhvMisc018_OAuth2TokenManager_ANonJsonTokenErrorKeepsTheRawBody(t *testing.T) {
+func TestBhvMisc018_OAuth2TokenManager_ATokenEndpointErrorWithANonJSONBodyKeepsItsStatusAndTheRawBodyText(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: "plain text failure", statusCode: 400},
@@ -1795,7 +1795,7 @@ func TestBhvMisc018_OAuth2TokenManager_ANonJsonTokenErrorKeepsTheRawBody(t *test
 }
 
 // A token whose lifetime is not a finite number is not cached, so the next call fetches a new token.
-func TestBhvMisc059_OAuth2TokenManager_ANonFiniteLifetimeIsNotCached(t *testing.T) {
+func TestBhvMisc059_OAuth2TokenManager_ATokenWhoseLifetimeIsNotAFiniteNumberIsNotCachedSoTheNextCallFetchesOne(t *testing.T) {
 	t.Parallel()
 	for _, value := range []string{`"NaN"`, `"Inf"`, `"-Inf"`} {
 		client := &recordingTokenClient{responses: []fakeResponse{
@@ -1817,7 +1817,7 @@ func TestBhvMisc059_OAuth2TokenManager_ANonFiniteLifetimeIsNotCached(t *testing.
 }
 
 // A token response whose access token is empty, not a string, or whose body is not an object is refused with a named problem.
-func TestBhvMisc069_OAuth2TokenManager_AnUnusableTokenResponseIsRefusedWithAProblem(t *testing.T) {
+func TestBhvMisc069_OAuth2TokenManager_ATokenResponseWithAnEmptyOrNonStringAccessTokenOrANonObjectBodyIsRefused(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		body string
@@ -1838,7 +1838,7 @@ func TestBhvMisc069_OAuth2TokenManager_AnUnusableTokenResponseIsRefusedWithAProb
 	}
 }
 
-func TestBhvMisc198_OAuth2TokenManager_GrantWithoutExpiresInClearsThePreviousExpiry(t *testing.T) {
+func TestBhvMisc198_OAuth2TokenManager_ANewClientCredentialsGrantWithoutExpiresInClearsTheExpiryOfThePreviousToken(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"access_token":"a1","expires_in":60}`, statusCode: 200},
@@ -1867,7 +1867,7 @@ func TestBhvMisc198_OAuth2TokenManager_GrantWithoutExpiresInClearsThePreviousExp
 }
 
 // Stopping a token manager a second time is a no-op, and any token request after stop fails with a typed error and a fixed message.
-func TestBhvMisc185_OAuth2TokenManager_StopTwiceIsANoOpAndALaterRequestFails(t *testing.T) {
+func TestBhvMisc185_OAuth2TokenManager_StoppingATokenManagerTwiceIsANoOpAndALaterTokenRequestFailsWithATypedError(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(fakeResponse{body: `{"access_token":"tok","expires_in":3600}`, statusCode: 200})
 	manager := oauth.NewOAuth2TokenManager()
@@ -1901,7 +1901,7 @@ func newDeviceAuthenticator(client auth.ApiClient, scopes []string) *oauth.OAuth
 // The device authorization request is a form POST of the client id and the
 // scopes in declared order, and the answer is read into DeviceAuthorization,
 // with an interval of 5 seconds when the server sends none.
-func TestBhvAuthoauthtwodevice700_OAuth2TokenManager_DeviceAuthorizationRequestAndResponse(t *testing.T) {
+func TestBhvAuthoauthtwodevice700_OAuth2TokenManager_TheDeviceAuthorizationRequestPostsTheClientIdAndSpaceSeparatedScopes(t *testing.T) {
 	t.Parallel()
 	client := &recordingTokenClient{responses: []fakeResponse{
 		{body: `{"device_code":"dev-1","user_code":"ABCD-EFGH","verification_uri":"https://auth.example.com/activate","verification_uri_complete":"https://auth.example.com/activate?user_code=ABCD-EFGH","expires_in":1800,"interval":7}`, statusCode: 200},
@@ -1999,7 +1999,7 @@ func TestBhvAuthoauthtwodevice701_OAuth2TokenManager_UnusableDeviceAuthorization
 
 // Polling posts the device code grant to the token URL and keeps polling while
 // the server answers authorization_pending.
-func TestBhvAuthoauthtwodevice702_OAuth2TokenManager_PollForTokenPostsTheDeviceCodeGrantUntilApproved(t *testing.T) {
+func TestBhvAuthoauthtwodevice702_OAuth2TokenManager_PollingPostsTheDeviceCodeGrantAndKeepsPollingWhileAuthorizationIsPending(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		client := &recordingTokenClient{responses: []fakeResponse{
@@ -2027,7 +2027,7 @@ func TestBhvAuthoauthtwodevice702_OAuth2TokenManager_PollForTokenPostsTheDeviceC
 }
 
 // A slow_down answer adds five seconds to the polling interval.
-func TestBhvAuthoauthtwodevice703_OAuth2TokenManager_SlowDownAddsFiveSecondsToTheInterval(t *testing.T) {
+func TestBhvAuthoauthtwodevice703_OAuth2TokenManager_ASlowDownAnswerAddsFiveSecondsToThePollingInterval(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		client := &recordingTokenClient{responses: []fakeResponse{
@@ -2086,7 +2086,7 @@ func TestBhvAuthoauthtwodevice704_OAuth2TokenManager_PollingEndsOnOtherErrorsAnd
 
 // Before a token is obtained the authenticator refuses to authenticate; after
 // it, the bearer header carries the polled access token.
-func TestBhvAuthoauthtwodevice705_OAuth2TokenManager_AuthHeadersNeedAPolledToken(t *testing.T) {
+func TestBhvAuthoauthtwodevice705_OAuth2TokenManager_BeforePollingCompletesTheAuthenticatorRefusesAndAfterwardsSendsTheToken(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		authObj := newDeviceAuthenticator(newFakeTokenClient(
@@ -2114,7 +2114,7 @@ func TestBhvAuthoauthtwodevice705_OAuth2TokenManager_AuthHeadersNeedAPolledToken
 
 // The per-scheme wrapper passes the spec's device authorization URL, token URL
 // and scopes in declared order.
-func TestBhvAuthoauthtwodevice706_OAuth2TokenManager_DeviceAuthWrapper_SendsTheSpecScopesAndUrls(t *testing.T) {
+func TestBhvAuthoauthtwodevice706_OAuth2TokenManager_TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndScopesInDeclaredOrder(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		client := &recordingTokenClient{responses: []fakeResponse{

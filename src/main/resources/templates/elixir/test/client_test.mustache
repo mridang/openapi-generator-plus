@@ -27,7 +27,7 @@ defmodule {{moduleName}}.ClientTest do
     assert %{{moduleName}}.{{clientClassName}}{} = client
   end
 
-  test "bhv lifecycle 042 a client built with a caller-supplied Req adapter sends its requests through it" do
+  test "bhv lifecycle 042 a client built with a caller supplied HTTP transport sends its requests through it" do
     test_pid = self()
 
     adapter = fn request ->
@@ -43,7 +43,7 @@ defmodule {{moduleName}}.ClientTest do
     assert_received :through_adapter
   end
 
-  test "bhv langelixir 020 close releases the transport and the authenticator's token manager" do
+  test "bhv langelixir 020 closing a client releases its transport and its authenticators token manager" do
     authenticator =
       {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
         "{{{basePath}}}",
@@ -69,7 +69,7 @@ defmodule {{moduleName}}.ClientTest do
     assert err.message == "ApiClient has been closed and can no longer send requests"
   end
 
-  test "bhv streaming 021 closing the client cancels the open streams, the next read of each raises the closed-client error, and new calls are refused" do
+  test "bhv streaming 021 closing the client cancels open streams and the next read raises the closed client error" do
     {:ok, listen} = :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
     {:ok, port} = :inet.port(listen)
 
@@ -103,7 +103,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv langelixir 021 close works for an authenticator that starts nothing" do
+  test "bhv langelixir 021 closing a client works when its authenticator holds no resources to release" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
 
@@ -133,7 +133,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv mocking 008 a client built from fakes never connects and closes without error" do
+  test "bhv mocking 008 a fake client built from fake groups never opens a connection and closing it does not fail" do
     fake =
       struct!(FakeClient,
         notify: self(){{#apiInfo}}{{#apis}}{{#operations}},
@@ -212,7 +212,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv lifecycle 021 closing the client lets a running request finish and releases the authenticator after it" do
+  test "bhv lifecycle 021 closing the client lets a running request finish" do
     {_adapter, transport} = blocked_transport()
     authenticator = %ClosingAuthenticator{notify: self()}
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, transport)
@@ -252,7 +252,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {{moduleName}}.Auth.BearerAuthenticator.auth_headers(client.authenticator)["Authorization"] == "Bearer passed-token"
   end
 
-  test "bhv lifecycle 008 a request that starts after close fails with the one canonical client closed error" do
+  test "bhv lifecycle 008 closed client rejects further requests" do
     authenticator = %ClosingAuthenticator{notify: self()}
     {_adapter, transport} = blocked_transport()
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, transport)
@@ -265,7 +265,7 @@ defmodule {{moduleName}}.ClientTest do
     refute_received {:waiting, _pid}
   end
 
-  test "bhv lifecycle 035 a request issued after close fails with the closed error and never reaches the transport" do
+  test "bhv lifecycle 035 a request after close fails with the closed client error and never reaches the transport" do
     test_pid = self()
 
     adapter = fn request ->
@@ -283,7 +283,7 @@ defmodule {{moduleName}}.ClientTest do
     refute_received :reached_transport
   end
 
-  test "bhv lifecycle 043 a new request after close fails with the closed-client error" do
+  test "bhv lifecycle 043 after close a new request fails with a closed client error and never reaches the network" do
     client = {{moduleName}}.{{clientClassName}}.new(%ClosingAuthenticator{notify: self()})
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
 
@@ -291,7 +291,7 @@ defmodule {{moduleName}}.ClientTest do
     assert error.message == "ApiClient has been closed and can no longer send requests"
   end
 
-  test "bhv lifecycle 044 a request in flight when the client is closed still completes" do
+  test "bhv lifecycle 044 a request in flight when the client is closed retries included still completes" do
     {_adapter, transport} = blocked_transport()
     client = {{moduleName}}.{{clientClassName}}.new(%ClosingAuthenticator{notify: self()}, transport)
 
@@ -303,7 +303,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {:ok, _result} = Task.await(task)
   end
 
-  test "bhv lifecycle 045 closing a client does not close the HTTP client the caller supplied" do
+  test "bhv lifecycle 045 closing the SDK client does not close an HTTP client or session the caller supplied" do
     adapter = fn request -> {request, Req.Response.new(status: 200, body: "")} end
     transport = {{moduleName}}.TransportOptions.new(req_options: [adapter: adapter])
 
@@ -314,7 +314,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {:ok, _result} = call_through(second).()
   end
 
-  test "bhv lifecycle 036 close twice releases the authenticator once" do
+  test "bhv lifecycle 036 closing a client a second time raises no error and releases nothing further" do
     client = {{moduleName}}.{{clientClassName}}.new(%ClosingAuthenticator{notify: self()})
 
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
@@ -323,7 +323,7 @@ defmodule {{moduleName}}.ClientTest do
     refute_received {:released, _label}
   end
 
-  test "bhv lifecycle 037 closing after the last in-flight request does not release the authenticator a second time" do
+  test "bhv lifecycle 037 closing during in flight requests releases resources only after the last one finishes" do
     {_adapter, transport} = blocked_transport()
     client = {{moduleName}}.{{clientClassName}}.new(%ClosingAuthenticator{notify: self()}, transport)
     call = call_through(client)
@@ -339,7 +339,7 @@ defmodule {{moduleName}}.ClientTest do
     refute_received {:released, _label}
   end
 
-  test "bhv lifecycle 009 close never touches a transport the caller supplied" do
+  test "bhv lifecycle 009 closing a client never closes a transport the caller supplied" do
     {adapter, transport} = blocked_transport()
     first = {{moduleName}}.{{clientClassName}}.new(%ClosingAuthenticator{notify: self()}, transport)
     second = {{moduleName}}.{{clientClassName}}.new(%ClosingAuthenticator{notify: self()}, transport)
@@ -355,7 +355,7 @@ defmodule {{moduleName}}.ClientTest do
   end
 
 {{#hasClientSchemes}}
-  test "bhv lifecycle 015 construct with one credential per security scheme and no authenticator" do
+  test "bhv lifecycle 015 takes one optional keyword credential per security scheme named after it" do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(nil, nil{{#clientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/clientSchemes}})
@@ -374,7 +374,7 @@ defmodule {{moduleName}}.ClientTest do
 {{/apiInfo}}
   end
 
-  test "bhv lifecycle 030 the base URL comes from the authenticator first, then the first scheme credential" do
+  test "bhv lifecycle 030 the base URL comes from the default authenticator then the first scheme credential" do
     default = {{moduleName}}.Auth.BearerAuthenticator.new("https://default.example.com", "t")
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("https://scheme.example.com", "t")
 
@@ -393,7 +393,7 @@ defmodule {{moduleName}}.ClientTest do
 {{/apiInfo}}
   end
 
-  test "bhv langelixir 022 a key that names no security scheme of the API raises ArgumentError" do
+  test "bhv langelixir 022 a credential keyed to a name that is not a declared security scheme is refused" do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
 
     assert_raise ArgumentError, ~r/unknown keys \[:no_such_scheme\]/, fn ->
@@ -401,7 +401,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv lifecycle 039 a client with no host or an empty token is refused at construction, and a valid token builds one" do
+  test "bhv lifecycle 039 a client with no host or an empty token is refused at construction" do
     assert_raise ArgumentError, fn ->
       {{moduleName}}.Auth.BearerAuthenticator.new("https://api.example.com", "")
     end
@@ -415,7 +415,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
   end
 
-  test "bhv lifecycle 040 leaving a scope that closes the client releases its transport" do
+  test "bhv lifecycle 040 leaving the languages scoped disposal construct closes the client and its transport" do
     authenticator =
       {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
         "{{{basePath}}}",
@@ -454,7 +454,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv langelixir 023 close releases the authenticator and every scheme credential once" do
+  test "bhv langelixir 023 closing a client releases the authenticator and each scheme credential exactly once" do
     default = %ClosingAuthenticator{notify: self(), label: :default}
     credential = %ClosingAuthenticator{notify: self(), label: :scheme}
     client = {{moduleName}}.{{clientClassName}}.new(default, nil, {{#clientSchemes}}{{#-first}}{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/clientSchemes}})
@@ -468,7 +468,7 @@ defmodule {{moduleName}}.ClientTest do
   end
 
 {{/hasClientSchemes}}
-  test "bhv lifecycle 002 api key header rejects CR, LF and non-ASCII keys at construction" do
+  test "bhv lifecycle 002 api key header rejects crlf and non ascii" do
     for key <- ["abc\r", "abc\n", "kéy"] do
       assert_raise ArgumentError, fn ->
         {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePath}}}", "X-Api-Key", key, :header)
@@ -476,13 +476,13 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv lifecycle 003 api key query accepts non-ASCII keys and values" do
+  test "bhv lifecycle 003 api key query accepts non ascii" do
     authenticator = {{moduleName}}.Auth.ApiKeyAuthenticator.new("{{{basePath}}}", "api_key", "kéy ñ", :query)
 
     assert {{moduleName}}.Auth.ApiKeyAuthenticator.query_params(authenticator) == %{"api_key" => "kéy ñ"}
   end
 
-  test "bhv lifecycle 007 closing a client leaves its supplied transport usable for another client" do
+  test "bhv lifecycle 007 close on a client with a supplied transport leaves that transport usable" do
     adapter = fn request -> {request, Req.Response.new(status: 200, body: "")} end
     transport = {{moduleName}}.TransportOptions.new(req_options: [adapter: adapter], max_retries: 0)
     first = {{moduleName}}.{{clientClassName}}.new(%ClosingAuthenticator{notify: self()}, transport)
@@ -493,7 +493,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {:ok, %{status_code: 200}} = call_through(second).()
   end
 
-  test "bhv lifecycle 017 takes a token provider instead of a token and calls it for every request" do
+  test "bhv lifecycle 017 with Token takes a token provider instead of a token" do
     {:ok, counter} = Agent.start_link(fn -> 0 end)
     provider = fn -> "t" <> Integer.to_string(Agent.get_and_update(counter, fn n -> {n + 1, n + 1} end)) end
     client = {{moduleName}}.{{clientClassName}}.new({{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", provider))
@@ -502,7 +502,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {{moduleName}}.Auth.BearerAuthenticator.auth_headers(client.authenticator)["Authorization"] == "Bearer t2"
   end
 
-  test "bhv lifecycle 006 BearerAuthenticator rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)" do
+  test "bhv lifecycle 006 the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230" do
     assert_raise ArgumentError, fn ->
       {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "tok\r\nInjected: yes")
     end
@@ -512,7 +512,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv lifecycle 005 BearerAuthenticator rejects an empty or whitespace token" do
+  test "bhv lifecycle 005 bearer rejects empty token" do
     # bearer-no-empty-token-guard: an empty/whitespace token would emit a
     # bare "Authorization: Bearer " header, sending the request
     # unauthenticated, so new/2 must reject it.
@@ -525,7 +525,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv lifecycle 004 ApiKeyAuthenticator :header rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)" do
+  test "bhv lifecycle 004 the API key authenticator in header mode rejects CR LF and non ASCII characters" do
     # HEADER location must reject anything outside printable ASCII + TAB
     # to prevent header injection (\r\n) and silent UTF-8 mangling that
     # varies per HTTP lib.
@@ -542,14 +542,14 @@ defmodule {{moduleName}}.ClientTest do
     assert {{moduleName}}.Auth.ApiKeyAuthenticator.query_params(query_auth) == %{"api_key" => "kéy"}
   end
 
-  test "bhv misc 203 closing a client that is already closed does nothing and raises no error" do
+  test "bhv misc 203 calling close on a client that is already closed does nothing and raises no error" do
     client = {{moduleName}}.{{clientClassName}}.new({{moduleName}}.Auth.BearerAuthenticator.new("https://api.example.com", "test-token"))
 
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
   end
 
-  test "bhv misc 204 constructing a client without a required host or token fails immediately with a missing-credential error" do
+  test "bhv misc 204 a client built without a required host or token fails at once with a missing credential error" do
     assert_raise ArgumentError, ~r/At least one credential is required/, fn ->
       {{moduleName}}.{{clientClassName}}.new(nil)
     end
@@ -563,7 +563,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
   end
 
-  test "bhv misc 207 a token not passed to the client is read from its environment variable" do
+  test "bhv misc 207 a credential not passed to the constructor is read from the matching environment variable" do
     name = "{{envVarPrefix}}_TOKEN"
     System.put_env(name, "from-env")
     on_exit(fn -> System.delete_env(name) end)
@@ -574,13 +574,13 @@ defmodule {{moduleName}}.ClientTest do
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
   end
 
-  test "bhv misc 183 closing a client whose credentials hold nothing to release succeeds" do
+  test "bhv misc 183 closing a client whose credentials hold nothing that needs releasing succeeds" do
     client = {{moduleName}}.{{clientClassName}}.new({{moduleName}}.Auth.BearerAuthenticator.new("https://api.example.com", "test-token"))
 
     assert {{moduleName}}.{{clientClassName}}.close(client) == :ok
   end
 
-  test "bhv misc 184 closing a client returns while a request is still running and does not cancel it" do
+  test "bhv misc 184 closing a client returns without waiting for a running request and does not cancel it" do
     {_adapter, transport} = blocked_transport()
     client = {{moduleName}}.{{clientClassName}}.new(%ClosingAuthenticator{notify: self()}, transport)
 
@@ -594,7 +594,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {:ok, _result} = Task.await(task)
   end
 
-  test "bhv misc 188 a client is not closed until close is called, and requests fail with the closed error afterwards" do
+  test "bhv misc 188 a client reports itself as closed only after close has been called on it" do
     client = {{moduleName}}.{{clientClassName}}.new(%ClosingAuthenticator{notify: self()})
     refute_received {:released, _label}
 
@@ -603,7 +603,7 @@ defmodule {{moduleName}}.ClientTest do
     assert error.message == "ApiClient has been closed and can no longer send requests"
   end
 
-  test "bhv lifecycle 001 API groups are accessible" do
+  test "bhv lifecycle 001 api groups are accessible" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
@@ -616,7 +616,7 @@ defmodule {{moduleName}}.ClientTest do
 {{/apis}}
 {{/apiInfo}}
   end
-  test "bhv auth 025 a credential that sends HTTP requests is given the client's transport when the client is built" do
+  test "bhv auth 025 a credential that sends HTTP requests uses the clients transport" do
     authenticator =
       {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
         "{{{basePath}}}",
@@ -631,7 +631,7 @@ defmodule {{moduleName}}.ClientTest do
     assert Agent.get(authenticator.token_manager, & &1.api_client) == client.api_client
   end
 
-  test "bhv misc 064 an operation that declares no security never sends the client's default credential" do
+  test "bhv misc 064 an operation that declares no security never sends the clients default credential" do
     test_pid = self()
 
     adapter = fn request ->
@@ -653,7 +653,7 @@ defmodule {{moduleName}}.ClientTest do
     assert_received {:authorization, []}
   end
 
-  test "bhv misc 066 a token provider's value is sent as the bearer on the authenticated request" do
+  test "bhv misc 066 a token providers value is sent as the bearer credential on the authenticated request" do
     test_pid = self()
 
     adapter = fn request ->
@@ -675,7 +675,7 @@ defmodule {{moduleName}}.ClientTest do
     assert_received {:authorization, ["Bearer provider-token"]}
   end
 
-  test "bhv misc 067 a token provider that raises fails the request with that same error" do
+  test "bhv misc 067 when a token provider raises an error the request fails with that same error" do
     authenticator =
       {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", fn -> raise RuntimeError, "vault unavailable" end)
 
@@ -684,7 +684,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv misc 065 scheme credentials are copied when the client is built" do
+  test "bhv misc 065 scheme credentials are copied when the API is built so later map changes do not reach it" do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "first-token")
 
     client =
@@ -696,7 +696,7 @@ defmodule {{moduleName}}.ClientTest do
     assert credential != client.schemes[{{#clientSchemes}}{{#-first}}"{{{schemeId}}}"{{/-first}}{{/clientSchemes}}]
   end
 
-  test "bhv misc 071 a client-level credential that sends HTTP requests is given the client's transport" do
+  test "bhv misc 071 a client level credential that needs the HTTP transport receives the clients own transport" do
     authenticator =
       {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new(
         "{{{basePath}}}",
@@ -711,7 +711,7 @@ defmodule {{moduleName}}.ClientTest do
     assert Agent.get(authenticator.token_manager, & &1.api_client) == client.api_client
   end
 
-  test "bhv misc 072 each API group holds the default credential and the scheme credentials the client was built with" do
+  test "bhv misc 072 each API group of a client holds the default and scheme credentials it was built with" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "default-token")
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
 
@@ -738,7 +738,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-  test "bhv mocking 001 every group has a behaviour the module implements" do
+  test "bhv mocking 001 every API group has an interface listing its operations and the with http info variants" do
 {{#apiInfo}}
 {{#apis}}
 {{#operations}}
@@ -767,7 +767,7 @@ defmodule {{moduleName}}.ClientTest do
 {{/apiInfo}}
   end
 
-  test "bhv mocking 002 the group behaviour lists exactly the public operations of the module" do
+  test "bhv mocking 002 the group interface lists exactly the public operations of the group class" do
 {{#apiInfo}}
 {{#apis}}
 {{#operations}}
@@ -790,7 +790,7 @@ defmodule {{moduleName}}.ClientTest do
 {{/apiInfo}}
   end
 
-  test "bhv mocking 007 the client holds every group and can be closed" do
+  test "bhv mocking 007 the top level client interface exposes every group as its group interface plus close" do
     behaviours = Keyword.get_values({{moduleName}}.{{clientClassName}}.module_info(:attributes), :behaviour)
     keys = Map.keys(struct({{moduleName}}.{{clientClassName}}))
 
@@ -806,7 +806,7 @@ defmodule {{moduleName}}.ClientTest do
     assert function_exported?({{moduleName}}.{{clientClassName}}, :close, 1)
   end
 
-  test "bhv langelixir 024 a call hook given to the client reaches the configuration of every API" do
+  test "bhv langelixir 024 a call hook set on the client reaches the configuration of every API module" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "test-token")
     hook = {{moduleName}}.CallHook.chain([])
 

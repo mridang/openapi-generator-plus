@@ -81,7 +81,7 @@ function newHeaderCapturingStoreApi(): array
     return [new StoreApi(apiClient: $client, config: $config), $captured];
 }
 
-test('bhv operations 148 an operation that inherits the root security uses the first scheme the client holds', function (): void {
+test('bhv operations 148 an operation uses the first scheme of its security requirement that the client holds', function (): void {
     /** @var \ArrayObject<string, mixed> $captured */
     $captured = new \ArrayObject(['headers' => []]);
     $client = new readonly class ($captured) implements \PetstoreClient\ApiClient {
@@ -125,7 +125,7 @@ test('bhv operations 096 an operation without parameters or security takes per c
     expect($captured->headers['X-Tenant'] ?? null)->toBe('t1');
 });
 
-test('bhv misc 011 an operation without parameters or security still runs with no options', function (): void {
+test('bhv misc 011 an options object for an operation with no parameters accepts timeout headers and retries', function (): void {
     [$api, $captured] = newHeaderCapturingStoreApi();
 
     $api->getInventory();
@@ -133,7 +133,7 @@ test('bhv misc 011 an operation without parameters or security still runs with n
     expect($captured->headers)->not->toHaveKey('X-Tenant');
 });
 
-test('bhv misc 055 a per call timeout and retry count of an operation without parameters must be valid', function (): void {
+test('bhv misc 055 an invalid per call timeout retry count or header set is refused with an argument error', function (): void {
     expect(fn () => new GetInventoryOptions(timeout: 0))
         ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got 0)');
     expect(fn () => new GetInventoryOptions(maxRetries: -1))
@@ -142,7 +142,7 @@ test('bhv misc 055 a per call timeout and retry count of an operation without pa
 
 // -- Integration tests via Chasm --
 
-test('bhv operations 102 get inventory', function (): void {
+test('bhv operations 102 getting the inventory returns the counts by status', function (): void {
     $result = $this->api->getInventory();
 
     // Phase 2 PHP type-surface: OAS `map` now maps to `\Ds\Map` (was
@@ -161,7 +161,7 @@ test('bhv operations 103 get inventory with http info', function (): void {
     expect($result->data)->not->toBeNull();
 });
 
-test('bhv operations 104 get order by id', function (): void {
+test('bhv operations 104 getting an order by id returns that order', function (): void {
     $result = $this->api->getOrderById(1);
 
     expect($result)->toBeInstanceOf(Order::class);
@@ -225,7 +225,7 @@ test('bhv operations 126 place order without an argument sends no body', functio
     expect($captured['headers'])->not->toHaveKey('Content-Type');
 });
 
-test('bhv operations 117 place order', function (): void {
+test('bhv operations 117 placing an order returns the placed order', function (): void {
     $order = new Order(
         id: 1,
         petId: 12345,
@@ -241,7 +241,7 @@ test('bhv operations 117 place order', function (): void {
     expect($result->id)->not->toBeNull();
 });
 
-test('bhv operations 099 delete order', function (): void {
+test('bhv operations 099 deleting an order sends the delete request', function (): void {
     $this->api->deleteOrder(1);
 
     expect(true)->toBeTrue();
@@ -281,13 +281,13 @@ test('bhv operations 101 get grouped categories deserializes nested leaves to ty
 
 // -- Mock-based error handling tests --
 
-test('bhv operations 106 get order not found', function (): void {
+test('bhv operations 106 getting an order that is not found raises the not found error', function (): void {
     $api = newStoreApiForMock(404, 'application/json', '{"message":"Order not found"}');
 
     expect(fn () => $api->getOrderById(99999))->toThrow(NotFoundException::class);
 });
 
-test('bhv operations 118 place order server error', function (): void {
+test('bhv operations 118 placing an order that fails with a server error raises the server error', function (): void {
     $order = new Order(
         id: 1,
         petId: 12345,
@@ -302,7 +302,7 @@ test('bhv operations 118 place order server error', function (): void {
     expect(fn () => $api->placeOrder($order))->toThrow(ServerException::class);
 });
 
-test('bhv operations 110 get order by id picks the status specific error class', function (int $status, string $expectedClass): void {
+test('bhv operations 110 get Order By Id picks the status specific error class for each typed status route', function (int $status, string $expectedClass): void {
     /* The typed mock routes answer getOrderById with each status and a JSON
      * body, so the error is decoded through the real operation. */
     $config = Configuration::builder()
@@ -327,7 +327,7 @@ test('bhv operations 110 get order by id picks the status specific error class',
     [502, BadGatewayException::class],
 ]);
 
-test('bhv operations 120 an operation with several 2xx responses decodes the body as the schema of the actual status', function (
+test('bhv operations 120 reserve Stock decodes a 201 body as the new receipt', function (
     int $status,
     string $expected
 ): void {
@@ -345,7 +345,7 @@ test('bhv operations 120 an operation with several 2xx responses decodes the bod
     'the 201 body is a ReservationReceipt' => [201, ReservationReceipt::class],
 ]);
 
-test('bhv operations 129 reserve stock decodes a 200 body as the existing reservation', function (): void {
+test('bhv operations 129 a 200 response from reserve Stock decodes as the existing reservation', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{"reservationId":31,"quantity":4}');
 
     $union = $api->reserveStock();
@@ -357,14 +357,14 @@ test('bhv operations 129 reserve stock decodes a 200 body as the existing reserv
     expect($union->asReservationReceipt())->toBeNull();
 });
 
-test('bhv unions 036 the status code selects the declared schema, so a 201 body of the 200 shape is refused', function (): void {
+test('bhv unions 036 the response status selects which declared variant decodes a response and a misfit is refused', function (): void {
     $api = newStoreApiForMock(201, 'application/json', '{"reservationId":31,"quantity":4}');
 
     expect(fn () => $api->reserveStock())
         ->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
-test('bhv unions 044 a multi 2xx result has a typed factory, test and accessor per variant', function (): void {
+test('bhv unions 044 each union variant has a typed constructor or factory and a typed accessor that identify it', function (): void {
     $reservation = new Reservation(reservationId: 7, quantity: 2);
     $union = ReserveStockResponse::fromReservation($reservation);
 
@@ -374,7 +374,7 @@ test('bhv unions 044 a multi 2xx result has a typed factory, test and accessor p
     expect($union->asReservationReceipt())->toBeNull();
 });
 
-test('bhv operations 128 an unserializable content query parameter raises and sends no request', function (): void {
+test('bhv operations 128 a content query parameter that cannot be serialized raises a serialization error sending nothing', function (): void {
     $client = new \PetstoreClient\Test\CapturingApiClient();
     $api = new StoreApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost')->build());
     $photo = new \PetstoreClient\Models\PhotoMetadata(
@@ -386,13 +386,13 @@ test('bhv operations 128 an unserializable content query parameter raises and se
     expect($client->capturedUrl)->toBe('');
 });
 
-test('bhv operations 130 a malformed 2xx json body propagates the deserialization error', function (): void {
+test('bhv operations 130 a malformed 2xx JSON body propagates the deserialization error', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '[1,2');
 
     expect(fn () => $api->getOrderById(1))->toThrow(\PetstoreClient\Errors\SerializationException::class);
 });
 
-test('bhv operations 100 delete order not found', function (): void {
+test('bhv operations 100 deleting an order that is not found raises the not found error', function (): void {
     $api = newStoreApiForMock(404, 'application/json', '{"message":"Order not found"}');
 
     expect(fn () => $api->deleteOrder(99999))->toThrow(NotFoundException::class);
@@ -456,7 +456,7 @@ test('bhv operations 097 content json query param is the object serializer outpu
     expect($captured->url)->toContain('q=%7B%22caption%22%3A%22a%2Fb%3C%C3%A9%22%7D');
 });
 
-test('bhv operations 121 content json header param is the object serializer output', function (): void {
+test('bhv operations 121 search Store sends the content header X Filter as the Object Serializer JSON', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
     try {
@@ -470,7 +470,7 @@ test('bhv operations 121 content json header param is the object serializer outp
     expect($captured->headers['X-Filter'] ?? null)->toBe('{"k":"a/b<"}');
 });
 
-test('bhv operations 122 named enum path, query and header params travel as their wire values', function (): void {
+test('bhv operations 122 test get by swatch sends the enum wire value in path query and header', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
     $api->getBySwatch(
@@ -485,7 +485,7 @@ test('bhv operations 122 named enum path, query and header params travel as thei
     expect($captured->headers['Preferred-Swatch'] ?? null)->toBe('blue');
 });
 
-test('bhv operations 107 named enum query and header params are omitted when absent', function (): void {
+test('bhv operations 107 get By Swatch omits the optional query parameter and header when they are not set', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
     $api->getBySwatch(\PetstoreClient\Models\Swatch::BLUE);
@@ -494,7 +494,7 @@ test('bhv operations 107 named enum query and header params are omitted when abs
     expect($captured->headers)->not->toHaveKey('Preferred-Swatch');
 });
 
-test('bhv operations 124 a uuid path parameter puts the canonical lowercase uuid in the path', function (): void {
+test('bhv operations 124 test get order by tracking id puts the lowercase uuid in the path', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
     $api->getOrderByTrackingId(\Symfony\Component\Uid\Uuid::fromString('123E4567-E89B-12D3-A456-426614174000'));
@@ -502,7 +502,7 @@ test('bhv operations 124 a uuid path parameter puts the canonical lowercase uuid
     expect($captured->url)->toBe('http://localhost:9999/store/order/by-tracking/123e4567-e89b-12d3-a456-426614174000');
 });
 
-test('bhv operations 111 a malformed uuid is refused before any request is sent', function (): void {
+test('bhv operations 111 get Order By Tracking Id rejects a malformed uuid before sending a request', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
     expect(fn () => $api->getOrderByTrackingId(\Symfony\Component\Uid\Uuid::fromString('not-a-uuid')))
@@ -510,7 +510,7 @@ test('bhv operations 111 a malformed uuid is refused before any request is sent'
     expect($captured->url)->toBe('');
 });
 
-test('bhv operations 098 create account sends the writeOnly password as an unauthenticated json body', function (): void {
+test('bhv operations 098 create Account sends the write Only password and decodes the read Only id', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
     try {
@@ -528,13 +528,13 @@ test('bhv operations 098 create account sends the writeOnly password as an unaut
 
 // -- response-shape operations: the generated method picks the return type --
 
-test('bhv operations 113 get swatch decodes a bare enum', function (): void {
+test('bhv operations 113 get Swatch decodes a bare enum', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '"red"');
 
     expect($api->getSwatch())->toBe(\PetstoreClient\Models\Swatch::RED);
 });
 
-test('bhv operations 114 get swatch groups decodes a list of string keyed enum maps', function (): void {
+test('bhv operations 114 get Swatch Groups decodes enum leaves into Swatch', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '[{"a":"red","b":"blue"},{"c":"green"}]');
 
     $groups = $api->getSwatchGroups();
@@ -549,7 +549,7 @@ test('bhv operations 114 get swatch groups decodes a list of string keyed enum m
     expect($second->get('c'))->toBe(\PetstoreClient\Models\Swatch::GREEN);
 });
 
-test('bhv operations 115 get timestamp groups decodes a list of string keyed date-time maps', function (): void {
+test('bhv operations 115 get Timestamp Groups decodes date time leaves into Date', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '[{"at":"2024-01-15T10:00:00Z"}]');
 
     $groups = $api->getTimestampGroups();
@@ -562,7 +562,7 @@ test('bhv operations 115 get timestamp groups decodes a list of string keyed dat
     expect($at->getTimestamp())->toBe(1705312800);
 });
 
-test('bhv operations 108 get department decodes the mutually recursive pair', function (): void {
+test('bhv operations 108 get Department decodes the mutually recursive models', function (): void {
     $api = newStoreApiForMock(
         200,
         'application/json',
@@ -578,7 +578,7 @@ test('bhv operations 108 get department decodes the mutually recursive pair', fu
     expect($department->lead?->department?->name)->toBe('Inner');
 });
 
-test('bhv operations 116 get tree decodes the self recursive node', function (): void {
+test('bhv operations 116 get Tree decodes the self recursive model', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{"value":"root","child":{"value":"leaf"}}');
 
     $tree = $api->getTree();
@@ -588,13 +588,13 @@ test('bhv operations 116 get tree decodes the self recursive node', function ():
     expect($tree->child?->child)->toBeNull();
 });
 
-test('bhv misc 013 a no parameter operation can be called with no argument and returns its result', function (): void {
+test('bhv misc 013 an operation with no parameters can be called with no argument and returns its result', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{"retries":9}');
 
     expect($api->getDefaults()->retries)->toBe(9);
 });
 
-test('bhv operations 123 get defaults keeps the schema defaults for absent fields', function (): void {
+test('bhv operations 123 test get defaults applies the schema defaults to missing fields', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{"retries":9}');
 
     $defaults = $api->getDefaults();
@@ -605,7 +605,7 @@ test('bhv operations 123 get defaults keeps the schema defaults for absent field
     expect($defaults->label)->toBe('untitled');
 });
 
-test('bhv operations 109 get matrix decodes an array of integer arrays', function (): void {
+test('bhv operations 109 get Matrix decodes an array of integer arrays', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '[[1,2],[3]]');
 
     $matrix = $api->getMatrix();
@@ -614,7 +614,7 @@ test('bhv operations 109 get matrix decodes an array of integer arrays', functio
     expect($matrix->toArray()[1]->toArray())->toBe([3]);
 });
 
-test('bhv operations 112 get stock item decodes the integer backed enum and the nested arrays', function (): void {
+test('bhv operations 112 get Stock Item decodes the int enum and the nested arrays', function (): void {
     $api = newStoreApiForMock(
         200,
         'application/json',
@@ -638,7 +638,7 @@ test('bhv operations 154 a response body is checked only against the schema of i
     'a 201 body that fits neither schema' => [201, '{"unrelated":true}'],
 ]);
 
-test('bhv auth 021 a request with no client or operation credential is sent without an authorization header and is not refused', function (): void {
+test('bhv auth 021 a request with no credential is sent with no Authorization header and is not refused', function (): void {
     $client = new \PetstoreClient\Test\CapturingApiClient();
     $api = new StoreApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost')->build());
 
@@ -647,7 +647,7 @@ test('bhv auth 021 a request with no client or operation credential is sent with
     expect($client->capturedHeaders)->not->toHaveKey('Authorization');
 });
 
-test('bhv misc 003 an all optional operation runs with no arguments and sends no omitted parameter', function (): void {
+test('bhv misc 003 an operation whose parameters are all optional runs with no arguments and sends none', function (): void {
     /** @var \ArrayObject<string, mixed> $captured */
     $captured = new \ArrayObject(['url' => '']);
 
@@ -675,7 +675,7 @@ test('bhv misc 003 an all optional operation runs with no arguments and sends no
     expect($captured['url'])->not->toContain('?');
 });
 
-test('bhv misc 048 a success status that no declared response row names decodes as the union return type', function (): void {
+test('bhv misc 048 a success status no declared response names decodes as the operations union return type', function (): void {
     $api = newStoreApiForMock(202, 'application/json', '{"reservationId":7,"quantity":2}');
 
     $union = $api->reserveStock();
@@ -684,7 +684,7 @@ test('bhv misc 048 a success status that no declared response row names decodes 
     expect($union->isReservation())->toBeTrue();
 });
 
-test('bhv misc 079 a 201 body is decoded as the receipt schema declared for that status', function (): void {
+test('bhv misc 079 operations declaring different body types per success status decode each by its own status', function (): void {
     $api = newStoreApiForMock(201, 'application/json', '{"receiptCode":"C1","expiresAt":"2030-01-01T00:00:00.000+00:00"}');
 
     $union = $api->reserveStock();
@@ -693,7 +693,7 @@ test('bhv misc 079 a 201 body is decoded as the receipt schema declared for that
     expect($union->asReservationReceipt()?->receiptCode)->toBe('C1');
 });
 
-test('bhv misc 080 a 200 body is refused when it only fits the 201 schema', function (): void {
+test('bhv misc 080 a response body is decoded with the schema of its own status code so other bodies are refused', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{"receiptCode":"C1","expiresAt":"2030-01-01T00:00:00.000+00:00"}');
 
     expect(fn () => $api->reserveStock())
@@ -709,7 +709,7 @@ test('bhv misc 114 a success response is decoded by the decoder for the status c
     expect($union->asReservationReceipt()?->receiptCode)->toBe('C1');
 });
 
-test('bhv misc 085 a non canonical uuid text is refused as a type error when it is written as a parameter and when the model is built', function (): void {
+test('bhv misc 085 a UUID not in canonical form is refused with a type error when built or as a parameter', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{}');
 
     expect(fn () => callUnchecked($api, 'getOrderByTrackingId', 'not-a-uuid'))->toThrow(\TypeError::class);
@@ -756,7 +756,7 @@ function newMethodRecordingStoreApi(): array
     return [new StoreApi(apiClient: $client, config: $config), $recorded];
 }
 
-test('bhv servers 031 an operation under a path item that declares its own servers is sent to the server chosen from them', function (): void {
+test('bhv servers 031 an operation under a path item with its own servers is sent to a server chosen from them', function (): void {
     [$api, $recorded] = newMethodRecordingStoreApi();
 
     $memo = $api->getMemo('m1', new \PetstoreClient\Api\GetMemoServerMemos());
@@ -766,7 +766,7 @@ test('bhv servers 031 an operation under a path item that declares its own serve
     expect($recorded->urls[0])->toStartWith('https://memos.example.com/v1/store/memos/m1');
 });
 
-test('bhv headers 501 the typed response headers read each declared header in its type whatever its case', function (): void {
+test('bhv headers 501 typed response headers read each declared header in its type leaving absent ones empty', function (): void {
     $headers = GetMemoResponseHeaders::from(['x-revision' => '7', 'X-LABELS' => 'a, b']);
 
     expect($headers->xRevision)->toBe(7);
@@ -774,12 +774,12 @@ test('bhv headers 501 the typed response headers read each declared header in it
     expect($headers->xArchived)->toBeNull();
 });
 
-test('bhv headers 502 a response header that does not parse as its type raises a serialization error', function (): void {
+test('bhv headers 502 a response header that does not parse as its declared type raises a serialization error', function (): void {
     expect(fn (): GetMemoResponseHeaders => GetMemoResponseHeaders::from(['x-revision' => 'seven']))
         ->toThrow(SerializationException::class, "Response header 'X-Revision' is not a valid integer: 'seven'");
 });
 
-test('bhv operations 166 a patch, head, options or trace operation is sent with its own http method', function (): void {
+test('bhv operations 166 a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method', function (): void {
     [$api, $recorded] = newMethodRecordingStoreApi();
 
     $api->patchMemo('m1', new \PetstoreClient\Models\Memo('m1'));

@@ -8,7 +8,7 @@
 import { ApiResult } from "../src/api-result.js";
 
 describe("ApiResult", () => {
-  it("bhv results 003 carries deserialized data, status code, raw body, and headers", () => {
+  it("bhv results 003 exposes status Code data raw Body and headers", () => {
     const result: ApiResult<{ id: number }> = {
       statusCode: 200,
       data: { id: 42 },
@@ -22,7 +22,7 @@ describe("ApiResult", () => {
     expect(result.headers["content-type"]).toBe("application/json");
   });
 
-  it("bhv results 001 allows undefined data with a non-null raw body", () => {
+  it("bhv results 001 allows nil data for empty responses", () => {
     // apiresult-rawbody-nullability: the transport always produces a body
     // string (possibly empty), so rawBody is non-null even when data is absent.
     const result: ApiResult<unknown> = {
@@ -38,7 +38,7 @@ describe("ApiResult", () => {
     expect(result.headers).toEqual({});
   });
 
-  it("bhv results 002 exposes the response headers", () => {
+  it("bhv results 002 exposes headers", () => {
     const result: ApiResult<unknown> = {
       statusCode: 200,
       data: undefined,
@@ -53,7 +53,7 @@ describe("ApiResult", () => {
     ]);
   });
 
-  it("bhv results 004 exposes the deserialized data", () => {
+  it("bhv results 004 an API result exposes the deserialized data", () => {
     const result: ApiResult<{ id: number }> = {
       statusCode: 200,
       data: { id: 7 },
@@ -64,7 +64,7 @@ describe("ApiResult", () => {
     expect(result.data).toEqual({ id: 7 });
   });
 
-  it("bhv results 005 exposes the raw response body", () => {
+  it("bhv results 005 a result exposes the raw response body", () => {
     const result: ApiResult<{ id: number }> = {
       statusCode: 200,
       data: { id: 7 },
@@ -77,7 +77,7 @@ describe("ApiResult", () => {
 });
 
 describe("ApiResult misc behaviours", () => {
-  test("bhv results 007 a result returns the payload data, the raw body and the response headers together", () => {
+  test("bhv results 007 a result returns the payload raw body and response headers together exactly as supplied", () => {
     const result: ApiResult<{ id: number }> = {
       statusCode: 200,
       data: { id: 5 },

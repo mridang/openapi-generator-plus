@@ -4,13 +4,13 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
   alias PetstoreClient.Auth.ApiKeyAuthenticator
 
   describe "ApiKeyAuthenticator" do
-    test "bhv authapikey 014 valid header key is emitted as a header" do
+    test "bhv authapikey 014 valid header key passes" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "abc123", :header)
       headers = ApiKeyAuthenticator.auth_headers(auth)
       assert headers["X-Api-Key"] == "abc123"
     end
 
-    test "bhv misc 057 an API key is sent only at the location it was configured for" do
+    test "bhv misc 057 an API key configured for one location is never sent at another location" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "abc123", :header)
 
       assert Enum.empty?(ApiKeyAuthenticator.query_params(auth))
@@ -18,19 +18,19 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert ApiKeyAuthenticator.auth_headers(auth)["X-Api-Key"] == "abc123"
     end
 
-    test "bhv authapikey 015 valid query key is emitted as a query param" do
+    test "bhv authapikey 015 valid query key is exposed in query params" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "api_key", "abc123", :query)
       params = ApiKeyAuthenticator.query_params(auth)
       assert params["api_key"] == "abc123"
     end
 
-    test "bhv authapikey 013 valid cookie key is emitted as a cookie param" do
+    test "bhv authapikey 013 valid cookie key passes" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "session", "abc123", :cookie)
       cookies = ApiKeyAuthenticator.cookie_params(auth)
       assert cookies["session"] == "abc123"
     end
 
-    test "bhv authapikey 021 a nil key is read once from the environment and a passed key wins" do
+    test "bhv authapikey 021 an API key is read from the environment when none is passed and a passed key wins" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
@@ -58,7 +58,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert ApiKeyAuthenticator.auth_headers(auth)["X-Api-Key"] == "explicit-key"
     end
 
-    test "bhv authscheme 012 an empty environment variable for the api key scheme credential is treated as unset and fails naming the variable" do
+    test "bhv authscheme 012 an empty API key scheme environment variable counts as unset and fails naming it" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       on_exit(fn -> System.delete_env(name) end)
 
@@ -78,7 +78,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv auth 005 a zero-argument function supplies the key for every request in every location" do
+    test "bhv auth 005 a key from a provider function is obtained again for each request" do
       {:ok, counter} = Agent.start_link(fn -> 0 end)
 
       provider = fn ->
@@ -96,7 +96,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert ApiKeyAuthenticator.cookie_params(cookie)["session"] == "k4"
     end
 
-    test "bhv auth 009 a key the function returns is checked like a passed one" do
+    test "bhv auth 009 an empty or control character key or token is refused however it is supplied" do
       auth =
         ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", fn -> "" end, :header)
 
@@ -105,7 +105,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv authapikey 005 rejects an empty key for every location at construction" do
+    test "bhv authapikey 005 empty key header throws at construction" do
       assert_raise ArgumentError, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "", :header)
       end
@@ -119,7 +119,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv authapikey 011 rejects a key of only ASCII whitespace, including form feed and vertical tab" do
+    test "bhv authapikey 011 rejects a key made only of ASCII whitespace such as a vertical tab" do
       for blank <- [" ", "\t", "\n", "\r", "\f", "\v", " \t\f\v"] do
         assert_raise ArgumentError, fn ->
           ApiKeyAuthenticator.new("https://api.example.com", "api_key", blank, :query)
@@ -134,14 +134,14 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv authapikey 017 rejects a whitespace-only key at construction" do
+    test "bhv authapikey 017 whitespace only key throws at construction" do
       assert_raise ArgumentError, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "   ", :header)
       end
     end
 
     # CR/LF/NUL are forbidden control characters in ALL locations.
-    test "bhv authapikey 002 rejects CR/LF/NUL keys for query and cookie at construction" do
+    test "bhv authapikey 002 crlf in cookie key throws at construction" do
       assert_raise ArgumentError, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "api_key", "abc\r\n", :query)
       end
@@ -157,7 +157,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
 
     # HEADER location must reject anything outside printable ASCII + TAB
     # (RFC 7230 §3.2.6); non-header locations accept arbitrary chars.
-    test "bhv authapikey 008 header location rejects non-ASCII while query accepts it" do
+    test "bhv authapikey 008 HEADER location rejects a non ASCII key" do
       assert_raise ArgumentError, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "kéy", :header)
       end
@@ -168,7 +168,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert ApiKeyAuthenticator.query_params(query_auth) == %{"api_key" => "kéy"}
     end
 
-    test "bhv auth 012 rejects each invalid key with its own message" do
+    test "bhv auth 012 each rejected credential raises a message that states why it was refused" do
       assert_raise ArgumentError,
                    "API key value for 'X-Api-Key' must not be empty",
                    fn ->
@@ -193,7 +193,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
                    end
     end
 
-    test "bhv authapikey 022 a key emits only at its own location" do
+    test "bhv authapikey 022 an API key is sent only at its own location and not at the other two" do
       for location <- [:header, :query, :cookie] do
         auth = ApiKeyAuthenticator.new("https://api.example.com", "k", "abc123", location)
 
@@ -210,7 +210,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
 
     # The authenticators generated for the spec's API key schemes fix the key
     # name and the location the spec declares.
-    test "bhv authapikey 007 scheme authenticators send their key under the declared name and location" do
+    test "bhv authapikey 007 generated scheme wrappers emit their key at their spec location" do
       header =
         PetstoreClient.Auth.ApiKeyHeaderAuthenticator.new("https://api.example.com", "abc123")
 
@@ -235,7 +235,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert ApiKeyAuthenticator.auth_headers(cookie) == %{}
     end
 
-    test "bhv authapikey 019 every API-key wrapper rejects an empty key at construction" do
+    test "bhv authapikey 019 wrappers reject an empty key at construction" do
       for module <- [
             PetstoreClient.Auth.ApiKeyHeaderAuthenticator,
             PetstoreClient.Auth.InternalApiKeyAuthenticator,
@@ -248,12 +248,12 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv misc 189 the API-key query wrapper sends its key as the api_key query parameter" do
+    test "bhv misc 189 the API key query wrapper sends its key as the api key query parameter on the wire" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "api_key", "k123", :query)
       assert ApiKeyAuthenticator.query_params(auth) == %{"api_key" => "k123"}
     end
 
-    test "bhv misc 190 the printed output of an API-key authenticator hides the secret" do
+    test "bhv misc 190 printed output of the authenticator hides the secret" do
       auth =
         ApiKeyAuthenticator.new(
           "https://api.example.com",
@@ -266,7 +266,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert inspect(auth) =~ ~s(api_key: "***")
     end
 
-    test "bhv authapikey 020 every API-key wrapper redacts the key in its inspect output" do
+    test "bhv authapikey 020 every API key wrapper validates eagerly and redacts the key" do
       for module <- [
             PetstoreClient.Auth.ApiKeyHeaderAuthenticator,
             PetstoreClient.Auth.InternalApiKeyAuthenticator,
@@ -279,7 +279,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv authapikey 025 generated API key wrappers mask the key in their debug output" do
+    test "bhv authapikey 025 generated API key scheme wrappers mask the key in their debug output" do
       secret = Enum.join(["super", "secret", "key"], "-")
 
       for module <- [
@@ -307,7 +307,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
                    end
     end
 
-    test "bhv langelixir 048 scheme authenticators for Basic and Bearer delegate to the base authenticators" do
+    test "bhv langelixir 048 the Basic and Bearer scheme authenticators delegate to the base authenticators" do
       basic =
         PetstoreClient.Auth.AdminBasicAuthenticator.new(
           "https://api.example.com",
@@ -343,7 +343,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv authapikey 003 rejects a CR/LF key for the query location at construction" do
+    test "bhv authapikey 003 crlf in query key throws at construction" do
       assert_raise ArgumentError,
                    "API key value for 'api_key' contains forbidden control characters (CR/LF/NUL)",
                    fn ->
@@ -356,36 +356,36 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
                    end
     end
 
-    test "bhv authapikey 004 rejects an empty cookie key at construction" do
+    test "bhv authapikey 004 empty key cookie throws at construction" do
       assert_raise ArgumentError, ~r/must not be empty/, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "session", "", :cookie)
       end
     end
 
-    test "bhv authapikey 006 rejects an empty query key at construction" do
+    test "bhv authapikey 006 empty key query throws at construction" do
       assert_raise ArgumentError, ~r/must not be empty/, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "api_key", "", :query)
       end
     end
 
-    test "bhv authapikey 009 the query location accepts a non-ASCII key" do
+    test "bhv authapikey 009 QUERY location accepts a non ASCII key" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "api_key", "kéy", :query)
 
       assert ApiKeyAuthenticator.query_params(auth) == %{"api_key" => "kéy"}
     end
 
-    test "bhv authapikey 023 a cookie key accepts a non-ASCII value" do
+    test "bhv authapikey 023 a cookie key accepts a non ASCII value" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "session", "kéy", :cookie)
 
       assert ApiKeyAuthenticator.cookie_params(auth) == %{"session" => "kéy"}
     end
 
-    test "bhv authapikey 016 a valid query key builds an authenticator" do
+    test "bhv authapikey 016 valid query key passes" do
       assert %ApiKeyAuthenticator{} =
                ApiKeyAuthenticator.new("https://api.example.com", "api_key", "abc123", :query)
     end
 
-    test "bhv authapikey 012 the redacted representation shows the non-secret fields and masks the key" do
+    test "bhv authapikey 012 the redacted repr shows the non secret fields and masks the key" do
       auth =
         ApiKeyAuthenticator.new(
           "https://api.example.com",
@@ -402,7 +402,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
 
     # authenticator-secret-in-default-string-repr: the key must never appear
     # in the authenticator's default Inspect representation.
-    test "bhv authapikey 010 default inspect/1 redacts the API key" do
+    test "bhv authapikey 010 redacts the API key in to String" do
       auth =
         ApiKeyAuthenticator.new(
           "https://api.example.com",
@@ -415,7 +415,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert inspect(auth) =~ ~s(api_key: "***")
     end
 
-    test "bhv auth 006 an api key sent in a header is keyed by the header name the spec declares" do
+    test "bhv auth 006 an API key in a header is sent under the header name the spec declares" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "abc123", :header)
       assert Map.keys(ApiKeyAuthenticator.auth_headers(auth)) == ["X-Api-Key"]
 
@@ -425,7 +425,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert Map.keys(ApiKeyAuthenticator.auth_headers(header)) == ["X-API-Key"]
     end
 
-    test "bhv auth 016 every string form of an api key authenticator masks the key and names its own type" do
+    test "bhv auth 016 every debug or repr form of an authenticator masks its secrets and names its own type" do
       auth =
         ApiKeyAuthenticator.new(
           "https://api.example.com",
@@ -440,7 +440,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv auth 023 an explicitly passed empty api key is refused and is not replaced by the environment value" do
+    test "bhv auth 023 an explicitly passed empty credential is refused and not replaced by the environment value" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
@@ -450,28 +450,28 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv auth 031 an API key is sent in the fixed header name with its exact value" do
+    test "bhv auth 031 an API key sender puts its key in the fixed header name and value exactly on the wire" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "abc123", :header)
       assert ApiKeyAuthenticator.auth_headers(auth) == %{"X-Api-Key" => "abc123"}
     end
 
-    test "bhv auth 032 a session-cookie key is sent as the SESSION_ID cookie with its exact value" do
+    test "bhv auth 032 the session cookie authenticator sends the SESSION ID cookie with exact name and value" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "SESSION_ID", "abc123", :cookie)
       assert ApiKeyAuthenticator.cookie_params(auth) == %{"SESSION_ID" => "abc123"}
     end
 
-    test "bhv auth 033 inspecting an API key authenticator never reveals the key" do
+    test "bhv auth 033 printing dumping or debugging an authenticator never reveals its secret" do
       auth = ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "abc123", :header)
       refute inspect(auth) =~ "abc123"
     end
 
-    test "bhv auth 034 a blank API key is rejected at construction" do
+    test "bhv auth 034 an API key authenticator rejects an empty or blank key at construction" do
       assert_raise ArgumentError, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "   ", :header)
       end
     end
 
-    test "bhv auth 035 a key holding a control, NUL or non-ASCII character is rejected at construction" do
+    test "bhv auth 035 a header value with a control or non ASCII character is rejected with an error" do
       for bad <- ["abc\x00def", "abc\rdef", "abcé"] do
         assert_raise ArgumentError, fn ->
           ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", bad, :header)
@@ -479,7 +479,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv auth 037 a key provider is called again for every request and its current value is sent" do
+    test "bhv auth 037 a token or credentials provider is asked again for each request" do
       counter = :counters.new(1, [])
 
       provider = fn ->
@@ -492,7 +492,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert ApiKeyAuthenticator.auth_headers(auth) == %{"X-Api-Key" => "key-2"}
     end
 
-    test "bhv auth 040 an empty API key environment variable is treated as unset" do
+    test "bhv auth 040 an environment variable that is set but empty is treated as unset" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "")
       on_exit(fn -> System.delete_env(name) end)
@@ -502,7 +502,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       end
     end
 
-    test "bhv auth 041 an explicitly passed key takes precedence over the environment variable" do
+    test "bhv auth 041 a value passed to a constructor takes precedence over the same environment variable" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
@@ -511,7 +511,7 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
       assert ApiKeyAuthenticator.auth_headers(auth) == %{"X-Api-Key" => "explicit"}
     end
 
-    test "bhv auth 042 an explicitly passed empty key is rejected by its own check and not replaced by the environment" do
+    test "bhv auth 042 an explicitly passed empty value is rejected by its own validation not the environment" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)

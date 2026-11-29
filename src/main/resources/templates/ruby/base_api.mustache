@@ -730,7 +730,7 @@ module {{moduleName}}
 
         elapsed_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).floor
         if elapsed_ms >= timeout
-          raise ::{{moduleName}}::Errors::NetworkTimeoutError.new(message: "Request timed out after #{timeout} ms")
+          raise ::{{moduleName}}::Errors::NetworkTimeoutError.new(message: 'The call timed out before it was sent')
         end
 
         call_options.merge(timeout: timeout - elapsed_ms)

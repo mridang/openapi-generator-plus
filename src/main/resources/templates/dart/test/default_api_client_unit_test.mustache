@@ -164,7 +164,7 @@ final Matcher _cancelled = isA<CancelledException>()
 
 void main() {
   group('DefaultApiClientUnit', () {
-    test('bhv transport 040 a caller-supplied http client receives the request with the SDK defaults', () async {
+    test('bhv transport 040 injected http client receives the request with sdk defaults applied', () async {
       http.BaseRequest? seen;
       final custom = MockClient((request) async {
         seen = request;
@@ -193,7 +193,7 @@ void main() {
       expect(seen!.headers.keys.map((k) => k.toLowerCase()), contains('x-request-id'));
     });
 
-    test('bhv lifecycle 020 close never closes a caller-supplied http client', () async {
+    test('bhv lifecycle 020 close never closes a caller supplied http client', () async {
       final custom = _CloseTrackingClient(MockClient((_) async => http.Response('', 200)));
       final client = DefaultApiClient(
         transportOptions: TransportOptionsBuilder().httpClient(custom).build(),
@@ -204,7 +204,7 @@ void main() {
       expect(custom.closed, isFalse);
     });
 
-    test('bhv redirects 048 a 301 or 302 turns a POST follow-up into a GET with no body and keeps the other methods', () async {
+    test('bhv redirects 048 a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs', () async {
       const rows = <(int, String, String)>[
         (301, 'POST', 'GET'),
         (302, 'POST', 'GET'),
@@ -254,7 +254,7 @@ void main() {
       }
     });
 
-    test('bhv misc 223 A redirect that turns the follow-up into a GET drops the request body and its Content-Length; otherwise the body is forwarded unchanged', () async {
+    test('bhv misc 223 a redirect that turns the follow up into a GET drops the body and its length', () async {
       const rows = <(int, String, String)>[
         (301, 'POST', 'GET'),
         (302, 'POST', 'GET'),
@@ -304,7 +304,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 046 a chain within the limit reaches its target and a chain past it raises the 3xx status and message', () async {
+    test('bhv redirects 046 a redirect chain past the configured limit raises a too many redirects error with the 3xx status', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
         await request.drain<void>();
@@ -342,7 +342,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 052 a redirect to a different origin removes Authorization, Cookie, Proxy-Authorization and a secret-named header', () async {
+    test('bhv redirects 052 a redirect to a different origin removes Authorization Cookie and secret headers', () async {
       final received = <String, String?>{};
       final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       target.listen((request) {
@@ -384,7 +384,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 053 Authorization is kept on a same-origin redirect and removed when the scheme changes between https and http', () async {
+    test('bhv redirects 053 authorization is kept on same origin redirects and removed when the scheme changes', () async {
       final certDir = 'test/fixtures/certs';
       final tlsContext = SecurityContext()
         ..useCertificateChain('$certDir/server.pem')
@@ -483,7 +483,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 050 the follow-up method matches the RFC 9110 table for 301, 302, 303, 307 and 308', () async {
+    test('bhv redirects 050 for redirects 301 302 303 307 and 308 the follow up method and body match RFC 9110', () async {
       const rows = <(int, String, String)>[
         (301, 'POST', 'GET'),
         (301, 'GET', 'GET'),
@@ -532,7 +532,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 049 a 307 redirect repeats the same method and body and redirects are followed by default', () async {
+    test('bhv redirects 049 a 307 or 308 repeats the request with the same method and body and redirects are followed', () async {
       var landedMethod = '';
       var landedBody = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -568,7 +568,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 051 a 303 redirect turns a PUT into a GET and keeps a HEAD as HEAD', () async {
+    test('bhv redirects 051 a 303 turns a follow up request into a GET except that a HEAD request stays HEAD', () async {
       const rows = <(String, String)>[('PUT', 'GET'), ('HEAD', 'HEAD')];
       var landedMethod = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -606,7 +606,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 047 a refused redirect does not change the outcome of a request running at the same time', () async {
+    test('bhv redirects 047 a redirect refusal in one request does not change the outcome of concurrent requests', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
         if (request.uri.path == '/loop') {
@@ -647,7 +647,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 029 redirects rewrite the method only as RFC 9110 15.4 allows', () async {
+    test('bhv redirects 029 a redirect rewrites the method only as RFC 9110 section 15 4 allows', () async {
       const rows = <(int, String, String)>[
         (301, 'POST', 'GET'),
         (301, 'PUT', 'PUT'),
@@ -709,7 +709,7 @@ void main() {
       }
     });
 
-    test('bhv transport 026 a lower-case caller user-agent and x-request-id suppress injection',
+    test('bhv transport 026 a callers lower case accept encoding suppresses the SDKs own',
         () async {
       List<String>? receivedUA;
       List<String>? receivedRequestId;
@@ -743,7 +743,7 @@ void main() {
       }
     });
 
-    test('bhv transport 003 a caller header in mixed letter case suppresses the injected User-Agent and X-Request-ID', () async {
+    test('bhv transport 003 a caller header in any letter case suppresses the injected User Agent and X Request ID', () async {
       List<String>? receivedUA;
       List<String>? receivedRequestId;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -775,7 +775,7 @@ void main() {
       }
     });
 
-    test('bhv transport 041 injects custom User-Agent header', () async {
+    test('bhv transport 041 injects custom user agent', () async {
       String? receivedUA;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -803,7 +803,7 @@ void main() {
       }
     });
 
-    test('bhv transport 052 sends an empty User-Agent header when the option is the empty string',
+    test('bhv transport 052 sends an empty User Agent header when the option is the empty string',
         () async {
       final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final received = StringBuffer();
@@ -838,7 +838,7 @@ void main() {
       }
     });
 
-    test('bhv transport 042 injects default User-Agent when not explicitly set', () async {
+    test('bhv transport 042 injects default user agent when not explicitly set', () async {
       String? receivedUA;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -863,7 +863,7 @@ void main() {
       }
     });
 
-    test('bhv transport 043 injects X-Request-ID when enabled', () async {
+    test('bhv transport 043 injects request id', () async {
       String? receivedRequestId;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -892,7 +892,7 @@ void main() {
       }
     });
 
-    test('bhv transport 036 does not inject X-Request-ID when disabled', () async {
+    test('bhv transport 036 does not inject request id when disabled', () async {
       String? receivedRequestId;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -920,7 +920,7 @@ void main() {
       }
     });
 
-    test('bhv options 006 does not override caller-provided X-Request-ID', () async {
+    test('bhv options 006 does not override caller request id', () async {
       String? receivedRequestId;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -948,7 +948,7 @@ void main() {
       }
     });
 
-    test('bhv transport 039 includes transport-level default headers', () async {
+    test('bhv transport 039 includes transport default headers', () async {
       String? receivedCustom;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -976,7 +976,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 016 noDefaultHeaders leaves the transport default headers off a request', () async {
+    test('bhv redirects 016 no Default Headers leaves the transport default headers off a request', () async {
       String? receivedDefault;
       String? receivedCaller;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1008,7 +1008,7 @@ void main() {
       }
     });
 
-    test('bhv transport 028 a per-call timeout replaces the transport timeout for that request', () async {
+    test('bhv transport 028 a per call timeout replaces the transport timeout', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
         await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -1043,7 +1043,7 @@ void main() {
       }
     });
 
-    test('bhv transport 094 a per-call timeout bounds the whole call including a trickling body',
+    test('bhv transport 094 a per call timeout bounds the whole call including the body and a trickling body fails in budget',
         () async {
       final sockets = <Socket>[];
       final timers = <Timer>[];
@@ -1104,7 +1104,7 @@ void main() {
       }
     });
 
-    test('bhv options 005 caller headers override transport default headers', () async {
+    test('bhv options 005 caller headers override defaults', () async {
       String? receivedCustom;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -1132,7 +1132,7 @@ void main() {
       }
     });
 
-    test('bhv transport 038 generates unique X-Request-ID per request', () async {
+    test('bhv transport 038 generates unique request ids', () async {
       final List<String?> ids = [];
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -1168,7 +1168,7 @@ void main() {
       }
     });
 
-    test('bhv transport 054 sends GET request and returns response', () async {
+    test('bhv transport 054 sends get request and returns response', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1193,7 +1193,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 052 sends POST with JSON body', () async {
+    test('bhv serializationwire 052 sends post with json body', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1219,7 +1219,7 @@ void main() {
       }
     });
 
-    test('bhv transport 051 response headers are returned with the response', () async {
+    test('bhv transport 051 returns response headers', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1250,7 +1250,7 @@ void main() {
       }
     });
 
-    test('bhv transport 050 returns non-2xx status code', () async {
+    test('bhv transport 050 returns non 2xx status code', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1274,7 +1274,7 @@ void main() {
       }
     });
 
-    test('bhv transport 055 a PUT request is sent with the PUT method', () async {
+    test('bhv transport 055 sends put request', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1299,7 +1299,7 @@ void main() {
       }
     });
 
-    test('bhv transport 053 a DELETE request is sent with the DELETE method', () async {
+    test('bhv transport 053 sends delete request', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1324,7 +1324,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 051 returns JSON body for vendor JSON content type', () async {
+    test('bhv serializationwire 051 returns json body for vendor json content type', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1351,7 +1351,7 @@ void main() {
 
     // -- Gap AL: Content-Encoding mismatch surfaces ApiException, no process crash --
     test(
-      'bhv transport 030 gzip Content-Encoding with non-gzip body surfaces ApiException, not crash',
+      'bhv transport 030 a gzip content encoding over a plaintext body surfaces an API error',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1391,7 +1391,7 @@ void main() {
     );
 
     test(
-      'bhv errors 042 unsupported Content-Encoding surfaces ApiException, not the encoded body',
+      'bhv errors 042 surfaces Api Error for an unsupported Content Encoding',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1431,7 +1431,7 @@ void main() {
       },
     );
 
-    test('bhv transport 033 Content-Encoding: identity passes the body through undecoded', () async {
+    test('bhv transport 033 a content encoding of identity passes the body through undecoded', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response.headers.set('Content-Encoding', 'identity');
@@ -1456,7 +1456,7 @@ void main() {
     });
 
     test(
-      'bhv langdart 086 deflate Content-Encoding with non-deflate body surfaces ApiException, not crash',
+      'bhv langdart 086 a deflate body that is not deflate data surfaces as an API error not a crash',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1497,7 +1497,7 @@ void main() {
 
     // -- Gap AL: empty body declared gzip passes through as empty, no crash --
     test(
-      'bhv transport 037 empty body declared gzip passes through as empty, not an exception',
+      'bhv transport 037 empty gzip body passes through as empty',
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
@@ -1531,7 +1531,7 @@ void main() {
      * whether the spec declared any apiKey-in-header schemes. A
      * non-sensitive header (`X-Trace`) must survive the hop so we know the
      * strip is targeted, not a blanket header wipe. */
-    test('bhv redirects 012 strips always-sensitive headers on cross-origin redirect, keeps others',
+    test('bhv redirects 012 cross origin redirect strips sensitive headers',
         () async {
       String? targetAuthorization;
       String? targetCookie;
@@ -1585,7 +1585,7 @@ void main() {
       }
     });
 
-    test('bhv misc 126 a HEAD request redirected by a 303 is followed as HEAD', () async {
+    test('bhv misc 126 a HEAD request redirected with a 303 is followed as HEAD rather than converted to GET', () async {
       String? landedMethod;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -1614,7 +1614,7 @@ void main() {
       }
     });
 
-    test('bhv misc 127 a Location that holds only a query keeps the redirected path and replaces its query', () async {
+    test('bhv misc 127 a Location holding only a query keeps the redirected path and replaces its query', () async {
       Uri? landed;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -1644,7 +1644,7 @@ void main() {
       }
     });
 
-    test('bhv misc 125 a 307 redirect that stays on one scheme is followed with its body', () async {
+    test('bhv misc 125 a 307 redirect that stays on one scheme or upgrades to HTTPS is not refused', () async {
       String? landedBody;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -1679,7 +1679,7 @@ void main() {
       }
     });
 
-    test('bhv misc 128 a cross-origin redirect keeps the proxy credential the transport applies', () async {
+    test('bhv misc 128 a cross origin redirect never removes the proxy credential applied to every request', () async {
       final second = <String, String?>{};
       final proxy = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       proxy.listen((request) {
@@ -1711,7 +1711,7 @@ void main() {
       }
     });
 
-    test('bhv misc 129 the proxy credential is sent once on a hop to a different origin', () async {
+    test('bhv misc 129 a proxy credential the SDK adds is not sent again when a redirect changes origin', () async {
       int? count;
       final proxy = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       proxy.listen((request) {
@@ -1741,7 +1741,7 @@ void main() {
       }
     });
 
-    test('bhv misc 130 a credential removed by a cross-origin hop is not restored on a later hop to the origin', () async {
+    test('bhv misc 130 credentials removed by a cross origin redirect are not restored on a later return', () async {
       String? seen = 'unset';
       final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       final other = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1785,7 +1785,7 @@ void main() {
       }
     });
 
-    test('bhv misc 131 a supplied session follows a redirect under the SDK redirect rules', () async {
+    test('bhv misc 131 a session the caller supplies still has the SDKs redirect rules applied', () async {
       String? landedPath;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -1825,7 +1825,7 @@ void main() {
       }
     });
 
-    test('bhv misc 133 a 300 or 305 response is returned as it is, even when it carries a Location header', () async {
+    test('bhv misc 133 a 300 or 305 response is returned as it is even when it carries a Location header', () async {
       for (final status in [300, 305]) {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) async {
@@ -1853,7 +1853,7 @@ void main() {
       }
     });
 
-    test('bhv misc 165 a request body is replayed across a 308 redirect that keeps the plain-text scheme', () async {
+    test('bhv misc 165 a request body is replayed across a redirect that keeps the same plain text scheme', () async {
       String? landedBody;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -1888,7 +1888,7 @@ void main() {
       }
     });
 
-    test('bhv misc 177 a default Content-Type header in any letter case is not sent when the request has no body', () async {
+    test('bhv misc 177 a default Content Type header in any letter case is not sent when the request has no body', () async {
       String? contentType = 'unset';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -1912,7 +1912,7 @@ void main() {
       }
     });
 
-    test('bhv misc 181 content placed in a header is sent exactly as serialised, with no percent-encoding applied', () async {
+    test('bhv misc 181 content placed in a header is sent exactly as serialised with no percent encoding applied', () async {
       String? raw;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -1939,7 +1939,7 @@ void main() {
       }
     });
 
-    test('bhv misc 182 a cross-origin redirect removes the Authorization header whatever its letter case', () async {
+    test('bhv misc 182 removing a header matches its name in any letter case so every spelling of it is removed', () async {
       final seen = <String?>[];
       final other = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       other.listen((request) async {
@@ -1977,7 +1977,7 @@ void main() {
       }
     });
 
-    test('bhv misc 132 a per-call header whose name holds a credential word is dropped on a cross-origin redirect', () async {
+    test('bhv misc 132 a header set for a single call is treated as a credential header when a redirect is followed', () async {
       String? firstSeen;
       String? landedSeen;
       final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2015,7 +2015,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 025 strips a header whose name says key, token or secret on a cross-origin redirect', () async {
+    test('bhv redirects 025 strips default headers and credential named headers on a cross origin redirect', () async {
       final seen = <String, String?>{};
       final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       target.listen((request) {
@@ -2057,7 +2057,7 @@ void main() {
       }
     });
 
-    test('bhv transport 047 a call header replaces a default header of the same name in any case', () async {
+    test('bhv transport 047 lets a caller header replace a default of another case', () async {
       final values = <String>[];
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2086,7 +2086,7 @@ void main() {
      * codegen time, so a custom credential header (e.g. `X-API-Key`) does
      * not leak to the redirect target. The first spec-declared name is
      * used for the assertion. */
-    test('bhv redirects 011 strips spec-declared API-key header on cross-origin redirect',
+    test('bhv redirects 011 api key header stripped on cross origin redirect',
         () async {
       final apiKeyHeader = <String>[
 {{#apiKeyHeaderNames}}
@@ -2134,7 +2134,7 @@ void main() {
     /* Gap 3.2: when sendRequest is called with noRedirect:true the
      * client must surface the raw 3xx response instead of following the
      * Location header. */
-    test('bhv redirects 021 noRedirect: true returns raw 307 without following', () async {
+    test('bhv redirects 021 a 307 is returned verbatim when redirects are turned off for the call', () async {
       var targetHits = 0;
       final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       target.listen((request) {
@@ -2176,7 +2176,7 @@ void main() {
      * self-signed HTTPS server that 307s to a plain-HTTP target and
      * assert that the downgrade-replay guard stops the loop instead of
      * forwarding `client_secret=hunter2` over the wire. */
-    test('bhv retries 017 does not replay body across https->http downgrade', () async {
+    test('bhv retries 017 https to http downgrade refuses body replay on 307', () async {
       final certDir = 'test/fixtures/certs';
       final tlsContext = SecurityContext()
         ..useCertificateChain('$certDir/server.pem')
@@ -2242,7 +2242,7 @@ void main() {
       }
     });
 
-    test('bhv retries 020 refuses to replay a POST body when redirected from https to http', () async {
+    test('bhv retries 020 refuses to replay POST body when redirected from HTTPS to HTTP', () async {
       final certDir = 'test/fixtures/certs';
       final tlsContext = SecurityContext()
         ..useCertificateChain('$certDir/server.pem')
@@ -2293,7 +2293,7 @@ void main() {
       }
     });
 
-    test('bhv misc 124 a request body is not replayed across a 301 redirect from HTTPS to HTTP', () async {
+    test('bhv misc 124 a request body is not replayed across a 301 from HTTPS to HTTP and the call fails', () async {
       final certDir = 'test/fixtures/certs';
       final tlsContext = SecurityContext()
         ..useCertificateChain('$certDir/server.pem')
@@ -2346,7 +2346,7 @@ void main() {
 
     /* T-D1: exceeding maxRedirects must raise a typed ApiException, not
      * silently return the last 3xx as a normal response. */
-    test('bhv redirects 026 throws ApiException when maxRedirects is exceeded', () async {
+    test('bhv redirects 026 throws Api Exception when max Redirects is exceeded', () async {
       late HttpServer server;
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2385,7 +2385,7 @@ void main() {
 
     /* F916: a spent redirect budget whose last 3xx has no Location is a
      * terminal response, not a too-many-redirects error. */
-    test('bhv redirects 023 returns the last 3xx when the budget is spent and it has no Location',
+    test('bhv redirects 023 returns the last 3xx without a Location when the redirect budget is used up',
         () async {
       var hits = 0;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2414,7 +2414,7 @@ void main() {
       }
     });
 
-    test('bhv misc 237 an ISO-8859-1 error response body decodes to UTF-8 text', () async {
+    test('bhv misc 237 an ISO 8859 1 error response body decodes to UTF 8 text in the error', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response.statusCode = 400;
@@ -2460,7 +2460,7 @@ void main() {
       }
     });
 
-    test('bhv misc 263 a per-call timeout longer than the client timeout lets a slow response complete', () async {
+    test('bhv misc 263 a per call timeout longer than the client timeout lets a slow response complete', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
         await Future<void>.delayed(const Duration(milliseconds: 1500));
@@ -2484,7 +2484,7 @@ void main() {
       }
     });
 
-    test('bhv misc 265 a redirect to a non-HTTP scheme surfaces as an API error carrying the redirect status', () async {
+    test('bhv misc 265 a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response.statusCode = 302;
@@ -2509,7 +2509,7 @@ void main() {
       }
     });
 
-    test('bhv misc 266 default headers supplied by the caller replace the SDK user agent and request id regardless of case', () async {
+    test('bhv misc 266 default headers the caller supplies replace the SDK user agent and request id on the wire', () async {
       final received = <String, List<String>>{};
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2536,7 +2536,7 @@ void main() {
       }
     });
 
-    test('bhv misc 224 transport default headers are not sent on a request that goes to another origin after a redirect', () async {
+    test('bhv misc 224 transport default headers are not sent to another origin after a redirect', () async {
       final seen = <String?>[];
       final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       target.listen((request) {
@@ -2572,7 +2572,7 @@ void main() {
       }
     });
 
-    test('bhv misc 225 A 3xx response that has no Location header is returned to the caller as the final response instead of raising an error', () async {
+    test('bhv misc 225 a 3xx response with no Location header is returned to the caller as the final response', () async {
       var hits = 0;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2602,7 +2602,7 @@ void main() {
 
     /* T-D3: a Location header pointing at a non-http(s) scheme must be
      * refused with a typed ApiException, not silently returned as a 3xx. */
-    test('bhv redirects 055 a redirect to a non-http(s) scheme is refused with an error', () async {
+    test('bhv redirects 055 a redirect to a scheme other than http or https is refused with an error', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -2622,7 +2622,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 020 throws ApiException on redirect to non-http(s) scheme', () async {
+    test('bhv redirects 020 a redirect to a non http or https scheme raises an API exception', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -2659,7 +2659,7 @@ void main() {
     /* close-lifecycle-three-way: a request issued after close() is a
      * wrong call order, so it throws the invalid-state StateError, never
      * the http package's own closed-client exception. */
-    test('bhv lifecycle 023 throws StateError when used after close()', () async {
+    test('bhv lifecycle 023 calling send after close throws the invalid state error', () async {
       final client = DefaultApiClient();
       client.close();
       await expectLater(
@@ -2676,7 +2676,7 @@ void main() {
     /* F1078: close is graceful. A request that started before close() runs
      * to the end, a request that starts after it raises the StateError, and
      * closing twice changes nothing. */
-    test('bhv lifecycle 019 close lets an in-flight request finish and refuses a new one', () async {
+    test('bhv lifecycle 019 close lets an in flight request finish and refuses a new one', () async {
       final gate = Completer<void>();
       final custom = MockClient((_) async {
         await gate.future;
@@ -2701,7 +2701,7 @@ void main() {
 
     /* A malformed request URL or a header value with CR/LF is a caller
      * mistake: an ArgumentError, never a NetworkException. */
-    test('bhv errors 040 throws ArgumentError for a malformed request URL', () async {
+    test('bhv errors 040 malformed request URL raises Argument Error', () async {
       final client = DefaultApiClient();
       await expectLater(
         client.sendRequest('GET', 'not a url', {}, null),
@@ -2713,7 +2713,7 @@ void main() {
       );
     });
 
-    test('bhv headers 031 throws ArgumentError for a header value with CR/LF', () async {
+    test('bhv headers 031 a request header value with a carriage return or line feed is refused before sending', () async {
       final client = DefaultApiClient();
       await expectLater(
         client.sendRequest(
@@ -2722,7 +2722,7 @@ void main() {
       );
     });
 
-    test('bhv misc 174 the header-value ArgumentError never carries the secret value',
+    test('bhv misc 174 a header value refused for a line break or NUL byte is not repeated in the error',
         () async {
       final client = DefaultApiClient();
       await expectLater(
@@ -2738,7 +2738,7 @@ void main() {
       );
     });
 
-    test('bhv redirects 019 the URL ArgumentErrors never carry the URL or its query token',
+    test('bhv redirects 019 redirect refusal messages never carry a query parameter credential',
         () async {
       final client = DefaultApiClient();
       await expectLater(
@@ -2756,7 +2756,7 @@ void main() {
     /* dart-charset-utf16-mojibake: a response declared charset=utf-16
      * must be decoded correctly (parity with the other 11 SDKs), not
      * thrown as a FormatException nor mangled into mojibake. */
-    test('bhv serializationwire 030 decodes a charset=utf-16 response body correctly', () async {
+    test('bhv serializationwire 030 decodes a big endian BOM utf 16 body as big endian', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       // UTF-16BE with BOM for the string "héllo"
       final payload = <int>[
@@ -2790,7 +2790,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 054 decodes a little-endian BOM utf-16 body as little-endian', () async {
+    test('bhv serializationwire 054 decodes a little endian BOM utf 16 body as little endian', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       // UTF-16LE with a little-endian byte-order mark for the string "Log".
       final payload = <int>[
@@ -2827,7 +2827,7 @@ void main() {
      * with the other 11 SDKs. The bytes 00 54 00 61 00 67 are "Tag" when
      * read big-endian; read little-endian they would decode to U+5400
      * U+6100 U+6700 instead, so a correct decode proves the byte order. */
-    test('bhv serializationwire 031 decodes a BOM-less charset=utf-16 body as big-endian', () async {
+    test('bhv serializationwire 031 decodes bom less utf 16 body as big endian', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       // UTF-16BE for "Tag", no BOM.
       final payload = <int>[
@@ -2863,7 +2863,7 @@ void main() {
       }
     });
 
-    test('bhv langdart 041 decodes a quoted charset="windows-1252" parameter', () async {
+    test('bhv langdart 041 a quoted charset parameter naming a Windows code page decodes the body with it', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -2887,7 +2887,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 033 decodes a charset=windows-1252 response body, including 0x80..0x9F',
+    test('bhv serializationwire 033 decodes response body using declared charset',
         () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2915,7 +2915,7 @@ void main() {
     /* dart-charset-utf16-mojibake (lenient fallback): an unrecognised
      * charset with non-UTF-8 bytes must fall back to a lossy UTF-8
      * decode rather than throwing a FormatException. */
-    test('bhv serializationwire 035 falls back leniently for an unknown charset, never throws',
+    test('bhv serializationwire 035 falls back to utf8 when charset is unknown',
         () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2946,7 +2946,7 @@ void main() {
      * AFTER the response headers (here: a declared Content-Length that
      * is never fully delivered before the socket is destroyed) must
      * surface as a NetworkException, not a raw dart:io exception. */
-    test('bhv errors 043 wraps a body-read failure in NetworkException', () async {
+    test('bhv errors 043 wraps a body read failure in Network Exception', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
         // Announce 100 bytes, send only a few, then kill the socket so
@@ -2979,7 +2979,7 @@ void main() {
       }
     });
 
-    test('bhv transport 029 a response body that stalls after the headers throws NetworkTimeoutException',
+    test('bhv transport 029 a response body that stalls after the headers throws Network Timeout Exception',
         () async {
       final sockets = <Socket>[];
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
@@ -3017,7 +3017,7 @@ void main() {
       }
     });
 
-    test('bhv transport 058 a redirect body that stalls throws NetworkTimeoutException', () async {
+    test('bhv transport 058 timeout raises Network Timeout Error', () async {
       final sockets = <Socket>[];
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((conn) {
@@ -3075,7 +3075,7 @@ void main() {
       return server;
     }
 
-    test('bhv redirects 009 the timeout covers the whole redirect chain', () async {
+    test('bhv redirects 009 the timeout is one budget for every redirect hop', () async {
       final server = await slowChain();
       try {
         final client = DefaultApiClient(
@@ -3160,7 +3160,7 @@ void main() {
       expect(resp.body, equals('finished'));
     });
 
-    test('bhv lifecycle 022 releases the transport at once when idle and a second close is a no-op', () {
+    test('bhv lifecycle 022 closing releases the transport at once when idle and a second close is a no op', () {
       final inner = _CloseTrackingClient(MockClient((_) async => http.Response('', 200)));
       final client = _OwnedTransportClient(inner);
 
@@ -3169,7 +3169,7 @@ void main() {
       expect(client.close, returnsNormally);
     });
 
-    test('bhv redirects 008 returns the redirect as is when following is disabled', () async {
+    test('bhv redirects 008 returns redirect when disabled', () async {
       var hits = 0;
       final custom = MockClient((_) async {
         hits++;
@@ -3188,7 +3188,7 @@ void main() {
       expect(hits, equals(1));
     });
 
-    test('bhv redirects 015 no redirect returns the 307 response itself', () async {
+    test('bhv redirects 015 no redirect returns307 response', () async {
       var hits = 0;
       final custom = MockClient((_) async {
         hits++;
@@ -3210,7 +3210,7 @@ void main() {
       expect(hits, equals(1));
     });
 
-    test('bhv redirects 018 raises ApiException when the redirect budget is exhausted', () async {
+    test('bhv redirects 018 raises Api Error when the redirect budget is exhausted', () async {
       final custom = MockClient((_) async {
         return http.Response('', 301, headers: {'location': 'http://custom.test/again'});
       });
@@ -3225,7 +3225,7 @@ void main() {
       );
     });
 
-    test('bhv errors 038 a body truncated after the headers throws NetworkException with status 0', () async {
+    test('bhv errors 038 a body truncated after the headers throws Network Error with status 0', () async {
       final sockets = <Socket>[];
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((conn) {
@@ -3259,7 +3259,7 @@ void main() {
       }
     });
 
-    test('bhv langdart 042 a server that never answers throws NetworkTimeoutException', () async {
+    test('bhv langdart 042 a server that never answers raises a network timeout exception', () async {
       final sockets = <Socket>[];
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       server.listen(sockets.add);
@@ -3285,7 +3285,7 @@ void main() {
       }
     });
 
-    test('bhv transport 032 a refused connection throws NetworkException', () async {
+    test('bhv transport 032 connection refused raises Network Error', () async {
       // Bind then release a port so nothing listens on it.
       final probe = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final port = probe.port;
@@ -3310,7 +3310,7 @@ void main() {
      * same expired deadline used to surface as NetworkException or
      * NetworkTimeoutException depending on which timer fired first. It is a
      * timeout either way. */
-    test('bhv transport 031 an expired connect deadline throws NetworkTimeoutException', () async {
+    test('bhv transport 031 connect deadline raises network timeout exception', () async {
       final client = DefaultApiClient(
         transportOptions: TransportOptionsBuilder().timeout(200).build(),
       );
@@ -3328,7 +3328,7 @@ void main() {
       );
     });
 
-    test('bhv transport 072 a connect-timeout message is classified as a timeout', () {
+    test('bhv transport 072 a deadline that expires during connection or body send raises the timeout error not a connection error', () {
       // The wording dart:io uses when HttpClient.connectionTimeout expires.
       expect(
         AbstractApiClient.isTimeoutMessage(
@@ -3343,7 +3343,7 @@ void main() {
       );
     });
 
-    test('bhv transport 044 joins multi-value response headers', () async {
+    test('bhv transport 044 joins multi value response headers', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -3378,7 +3378,7 @@ void main() {
      * be read or parsed must fail fast at construction with an ArgumentError
      * (a configuration error) — NOT a raw dart:io FileSystemException /
      * TlsException, and not an ApiException. */
-    test('bhv transport 048 a nonexistent caCertPath fails even when verifySsl is false', () {
+    test('bhv transport 048 nonexistent ca cert path fails even when verify ssl is false', () {
       final transport = TransportOptionsBuilder()
           .verifySsl(false)
           .caCertPath('/nonexistent/ca.pem')
@@ -3389,7 +3389,7 @@ void main() {
       );
     });
 
-    test('bhv errors 041 non-existent caCertPath throws ArgumentError at construction', () {
+    test('bhv errors 041 non existent ca Cert Path throws Argument Error at construction', () {
       final transport =
           TransportOptionsBuilder().caCertPath('/nonexistent/ca.pem').build();
       expect(
@@ -3436,7 +3436,7 @@ void main() {
       expect(source, contains('SecurityContext(withTrustedRoots: !pinned)'));
     });
 
-    test('bhv errors 039 garbage-PEM caCertPath throws ArgumentError at construction', () async {
+    test('bhv errors 039 garbage PEM ca Cert Path throws Argument Error at construction', () async {
       final dir = await Directory.systemTemp.createTemp('ca_cert_test');
       final badPem = File('${dir.path}/garbage.pem');
       await badPem.writeAsString('-----BEGIN CERTIFICATE-----\n'
@@ -3465,35 +3465,35 @@ void main() {
 
     // -- Gap BI / Gap F: multipart filename directive + validation --
 
-    test('bhv serializationwire 044 non-ASCII multipart filename emits RFC 5987 filename*', () {
+    test('bhv serializationwire 044 multipart filename non ascii emits rfc 5987', () {
       final directive = buildFilenameDirective('日本.pdf');
       expect(directive, contains("filename*=UTF-8''"));
       expect(directive, contains('%E6%97%A5%E6%9C%AC'));
       expect(directive, startsWith('filename="'));
     });
 
-    test('bhv serializationwire 028 a non-BMP character in a multipart filename becomes one underscore',
+    test('bhv serializationwire 028 a non BMP character in a multipart filename becomes one underscore',
         () {
       final directive = buildFilenameDirective('a\u{1F600}.png');
       expect(directive, startsWith('filename="a_.png"'));
     });
 
-    test('bhv serializationwire 041 ASCII-only multipart filename omits filename*', () {
+    test('bhv serializationwire 041 multipart filename ascii only omits filename star', () {
       final directive = buildFilenameDirective('file.png');
       expect(directive, equals('filename="file.png"'));
       expect(directive, isNot(contains('filename*=')));
     });
 
-    test('bhv serializationwire 042 backslash-escapes quotes in multipart filename', () {
+    test('bhv serializationwire 042 multipart filename backslash escapes quotes', () {
       final directive = buildFilenameDirective('a"b.txt');
       expect(directive, contains('a\\"b.txt'));
     });
 
-    test('bhv serializationwire 061 a multipart filename with an embedded quote is backslash-escaped', () {
+    test('bhv serializationwire 061 a multipart filename with an embedded quote is backslash escaped', () {
       expect(buildFilenameDirective('a"b.txt'), equals('filename="a\\"b.txt"'));
     });
 
-    test('bhv serializationwire 043 rejects multipart filename containing CRLF', () {
+    test('bhv serializationwire 043 multipart filename crlf rejected', () {
       expect(() => validateMultipartFilename('a\rb.pdf'),
           throwsA(isA<ArgumentError>()));
       expect(() => validateMultipartFilename('a\nb.pdf'),
@@ -3509,13 +3509,13 @@ void main() {
           throwsA(isA<ArgumentError>()));
     });
 
-    test('bhv serialization 056 quotes and backslashes in multipart field and file names are escaped', () {
+    test('bhv serialization 056 quotes and backslashes in multipart names are escaped so the part header stays well formed', () {
       expect(escapeMultipartFieldName('a"b\\c'), equals('a\\"b\\\\c'));
       expect(buildFilenameDirective('x"y\\z.txt'),
           equals('filename="x\\"y\\\\z.txt"'));
     });
 
-    test('bhv serialization 057 a multipart field name containing a NUL byte or a line break is refused before any request is sent', () async {
+    test('bhv serialization 057 a multipart field or file name with a NUL byte or line break is refused before sending', () async {
       var requests = 0;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3566,7 +3566,7 @@ void main() {
     Future<String> readBodyAsLatin1(HttpRequest request) async =>
         (await readBodyAsLatin1Raw(request)).toLowerCase();
 
-    test('bhv misc 096 a text part carries only its Content-Disposition', () async {
+    test('bhv misc 096 a multipart part has no Content Transfer Encoding and a text part only its disposition', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3591,7 +3591,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 039 multipart .png field sets image/png Content-Type', () async {
+    test('bhv serializationwire 039 multipart file with png extension sets image png content type', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3615,7 +3615,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 047 a png file part beside a text field gets image/png', () async {
+    test('bhv serializationwire 047 multipart png file gets image png content type', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3642,7 +3642,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 038 multipart .pdf field sets application/pdf Content-Type', () async {
+    test('bhv serializationwire 038 multipart file with pdf extension sets application pdf content type', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3666,7 +3666,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 040 multipart field without extension defaults to octet-stream',
+    test('bhv serializationwire 040 multipart file without extension defaults to octet stream',
         () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -3691,7 +3691,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 056 a binary field with an unknown extension falls back to octet-stream', () async {
+    test('bhv serializationwire 056 an unknown file extension falls back to application octet stream', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3715,7 +3715,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 037 multipart text file part sets text/plain Content-Type from its extension', () async {
+    test('bhv serializationwire 037 multipart file part content type follows the filename extension', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3739,7 +3739,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 036 multipart file extension is matched case-insensitively', () async {
+    test('bhv serializationwire 036 is case insensitive on the extension', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3763,7 +3763,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 045 multipart model part uses wire property names and date-time format', () async {
+    test('bhv serializationwire 045 multipart model part uses wire property names and date time format', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3793,7 +3793,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 046 multipart non-ASCII field name is preserved as UTF-8', () async {
+    test('bhv serializationwire 046 multipart non ascii field name preserved as utf8', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3817,7 +3817,7 @@ void main() {
       }
     });
 
-    test('bhv misc 097 multipart array field sends one part per element', () async {
+    test('bhv misc 097 each element of a multipart array field is sent as its own part in order', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3852,7 +3852,7 @@ void main() {
       }
     });
 
-    test('bhv serialization 060 a model sent as a multipart part declares application/json without a charset', () async {
+    test('bhv serialization 060 a model sent as a multipart part declares the application json media type', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3880,7 +3880,7 @@ void main() {
       }
     });
 
-    test('bhv serializationwire 048 multipart primitive fields are text parts in the canonical form', () async {
+    test('bhv serializationwire 048 multipart primitive parts are plain text and only models are json', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3924,7 +3924,7 @@ void main() {
       }
     });
 
-    test('bhv langdart 043 multipart scalar field is still sent as a single part', () async {
+    test('bhv langdart 043 a scalar multipart field is sent as a single part', () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -3949,7 +3949,7 @@ void main() {
       }
     });
 
-    test('bhv retries 046 a Map multipart body is replayed intact across a 307 redirect',
+    test('bhv retries 046 a request body is resent unchanged when a 307 redirect keeps the same scheme',
         () async {
       var firstHits = 0;
       var secondHits = 0;
@@ -4002,7 +4002,7 @@ void main() {
 
     // -- Gap 3.2: noRedirect controls redirect following --
 
-    test('bhv redirects 022 noRedirect: true returns raw 308 without following', () async {
+    test('bhv redirects 022 a 308 is returned verbatim when redirects are turned off for the call', () async {
       var targetHits = 0;
       final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       target.listen((request) {
@@ -4038,7 +4038,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 014 noRedirect: false follows redirects normally', () async {
+    test('bhv redirects 014 no redirect false follows redirects as before', () async {
       var targetHits = 0;
       final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       target.listen((request) {
@@ -4085,7 +4085,7 @@ void main() {
       return server;
     }
 
-    test('bhv serializationwire 029 advertises exactly gzip and deflate when the caller sets none', () async {
+    test('bhv serializationwire 029 advertises the codecs it can decode in Accept Encoding by default', () async {
       String? received;
       final server = await serve((request) {
         received = request.headers.value('accept-encoding');
@@ -4107,7 +4107,7 @@ void main() {
       }
     });
 
-    test('bhv transport 034 decompresses a gzip response', () async {
+    test('bhv transport 034 decompresses a valid gzip encoded response body', () async {
       final server = await serve((request) {
         request.response
           ..statusCode = 200
@@ -4129,7 +4129,7 @@ void main() {
       }
     });
 
-    test('bhv transport 035 decompresses a zlib-wrapped deflate response', () async {
+    test('bhv transport 035 decompresses a zlib wrapped deflate response', () async {
       final server = await serve((request) {
         request.response
           ..statusCode = 200
@@ -4151,7 +4151,7 @@ void main() {
       }
     });
 
-    test('bhv transport 049 raw headerless DEFLATE surfaces an ApiException with the real status', () async {
+    test('bhv transport 049 raw headerless deflate surfaces Api Exception with the real status', () async {
       final server = await serve((request) {
         request.response
           ..statusCode = 200
@@ -4186,7 +4186,7 @@ void main() {
   });
 
   group('Caller Accept-Encoding and decoded headers', () {
-    test('bhv transport 045 keeps a caller-supplied Accept-Encoding in any letter case', () async {
+    test('bhv transport 045 keeps a caller supplied Accept Encoding', () async {
       List<String>? received;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -4209,7 +4209,7 @@ void main() {
       }
     });
 
-    test('bhv transport 027 a decoded body drops the Content-Encoding and Content-Length headers', () async {
+    test('bhv transport 027 a decoded body drops the Content Encoding and Content Length headers', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -4236,7 +4236,7 @@ void main() {
   });
 
   group('Same-origin redirects', () {
-    test('bhv redirects 013 forward Authorization and Cookie to the same origin', () async {
+    test('bhv redirects 013 keeps Authorization and Cookie on a same origin redirect', () async {
       final seen = <String, String?>{};
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -4276,7 +4276,7 @@ void main() {
    * hop reaches it as an absolute-URI request and no listener has to bind
    * port 80. */
   group('Redirect origin with an explicit default port', () {
-    test('bhv redirects 024 a default port, in either spelling, keeps Authorization and a different port strips it', () async {
+    test('bhv redirects 024 same origin redirect keeps sensitive headers', () async {
       for (final hop in <List<Object>>[
         ['http://a.test/x', 'http://a.test:80/y', true],
         ['http://a.test:80/x', 'http://a.test/y', true],
@@ -4378,7 +4378,7 @@ void main() {
       expect(second['authorization'], equals('Bearer caller-secret'));
     });
 
-    test('bhv redirects 031 a 3xx without a Location header is returned unchanged when the budget is zero', () async {
+    test('bhv redirects 031 a 3xx response without a Location header is returned unchanged instead of failing', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -4415,7 +4415,7 @@ void main() {
       expect(second['authorization'], isNull);
     });
 
-    test('bhv redirects 034 origin comparison separates a different host or port', () async {
+    test('bhv redirects 034 origin comparison separates a different scheme host or port', () async {
       for (final to in ['http://b.test/y', 'http://a.test:8080/y']) {
         final second = await secondHop(
           'http://a.test/x',
@@ -4464,7 +4464,7 @@ void main() {
   });
 
   group('Redirect to an explicit default port', () {
-    test('bhv redirects 037 a redirect to the explicit default port of the same origin keeps Authorization', () async {
+    test('bhv redirects 037 a redirect to the explicit default port of the same origin keeps the Authorization header', () async {
       final second = <String, String?>{};
       final proxy = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       proxy.listen((request) {
@@ -4504,7 +4504,7 @@ void main() {
   group('Proxy credentials across redirects', () {
     /* The stub is the forward proxy: it sees every hop as an absolute-URI
      * request, so a cross-origin redirect needs no second host. */
-    test('bhv redirects 044 keep the proxy Proxy-Authorization and drop the caller Authorization',
+    test('bhv redirects 044 on a cross origin redirect the SDK keeps its own proxy credential and drops authorization headers',
         () async {
       final second = <String, String?>{};
       final proxy = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -4546,7 +4546,7 @@ void main() {
       }
     });
 
-    test('bhv misc 031 the proxy credential is carried over http and not over https', () async {
+    test('bhv misc 031 a proxy credential is sent to the proxy exactly when the proxy URL has user information', () async {
       for (final target in <List<Object>>[
         ['http://api.test/x', true],
         ['https://api.test/x', false],
@@ -4569,7 +4569,7 @@ void main() {
   });
 
   group('Response cookies', () {
-    test('bhv lifecycle 035 a request issued after close fails with the one closed-client error and never reaches the transport', () async {
+    test('bhv lifecycle 035 a request after close fails with the closed client error and never reaches the transport', () async {
       var calls = 0;
       final client = _OwnedTransportClient(MockClient((_) async {
         calls++;
@@ -4585,7 +4585,7 @@ void main() {
       expect(calls, equals(0));
     });
 
-    test('bhv retries 015 a Set-Cookie answer is never replayed as a Cookie on the next request', () async {
+    test('bhv retries 015 does not replay a Set Cookie response header on the next request', () async {
       final seen = <String?>[];
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -4607,7 +4607,7 @@ void main() {
       }
     });
 
-    test('bhv transport 073 a response claiming a compression encoding with a corrupt stream raises the SDK error, not the raw bytes', () async {
+    test('bhv transport 073 a response claiming a compression encoding with a corrupt stream raises the API error', () async {
       final mock = MockClient((request) async => http.Response.bytes(
             utf8.encode('not gzip data'),
             200,
@@ -4622,7 +4622,7 @@ void main() {
       );
     });
 
-    test('bhv transport 074 a response compressed with a codec the client cannot decode raises an error, never the encoded body', () async {
+    test('bhv transport 074 a response compressed with an uninstalled codec raises an error not the encoded body', () async {
       final mock = MockClient((request) async => http.Response.bytes(
             utf8.encode('still encoded'),
             200,
@@ -4637,7 +4637,7 @@ void main() {
       );
     });
 
-    test('bhv transport 076 percent-escapes in the proxy user information are decoded and a literal plus sign stays a plus', () {
+    test('bhv transport 076 percent escapes in a proxy URLs user information are decoded before the credentials are sent', () {
       final header = AbstractApiClient.buildProxyAuthHeader(
         Uri.parse('http://us%40er:p%2Bass@proxy.test:3128'),
       );
@@ -4648,7 +4648,7 @@ void main() {
       );
     });
 
-    test('bhv transport 081 a caller-supplied HTTP client receives every request with its URL and headers unchanged', () async {
+    test('bhv transport 081 a caller supplied HTTP client is the one every request is sent through unchanged', () async {
       http.BaseRequest? seen;
       final custom = MockClient((request) async {
         seen = request;
@@ -4664,7 +4664,7 @@ void main() {
       expect(seen?.headers['X-Caller'], equals('yes'));
     });
 
-    test('bhv transport 082 a client built with only a timeout completes a request and returns its response', () async {
+    test('bhv transport 082 a client built with default configuration or only a timeout completes a request', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -4687,7 +4687,7 @@ void main() {
       }
     });
 
-    test('bhv transport 077 a CA certificate path that names a directory fails when the client is built and names that path', () {
+    test('bhv transport 077 an unreadable directory or empty CA certificate path fails at build naming the file', () {
       final dir = Directory.systemTemp.createTempSync('ca-dir');
       addTearDown(() => dir.deleteSync(recursive: true));
 
@@ -4700,14 +4700,14 @@ void main() {
       );
     });
 
-    test('bhv transport 079 turning off certificate verification is honoured when the client is built', () {
+    test('bhv transport 079 turning off certificate verification fails at construction on a client that cannot honour it', () {
       final opts = TransportOptionsBuilder().verifySsl(false).build();
 
       expect(opts.verifySsl, isFalse);
       expect(() => DefaultApiClient(transportOptions: opts), returnsNormally);
     });
 
-    test('bhv errors 078 a network failure message never shows the query string of the request URL', () async {
+    test('bhv errors 078 a transport failure message never shows the query string of the request URL', () async {
       final client = DefaultApiClient();
       Object? failure;
       try {
@@ -4721,7 +4721,7 @@ void main() {
       expect('$failure', isNot(contains('secretvalue')));
     });
 
-    test('bhv redirects 038 a 307 redirect that keeps the method sends the original body and its Content-Type to the new location', () async {
+    test('bhv redirects 038 a 307 or 308 redirect keeps the method and resends the original body with its Content Type', () async {
       final calls = <http.BaseRequest>[];
       final mock = MockClient((request) async {
         calls.add(request);
@@ -4742,7 +4742,7 @@ void main() {
       expect(calls[1].headers['content-type'], startsWith('application/json'));
     });
 
-    test('bhv redirects 039 a bodyless request is followed across a redirect from HTTPS to plain HTTP that keeps its method', () async {
+    test('bhv redirects 039 a bodyless request is followed across a redirect from https to http since no body is sent', () async {
       final calls = <http.BaseRequest>[];
       final mock = MockClient((request) async {
         calls.add(request);
@@ -4761,7 +4761,7 @@ void main() {
       expect(calls[1].method, equals('GET'));
     });
 
-    test('bhv redirects 040 a 301, 302 or 303 redirect from HTTPS to plain HTTP is followed rather than refused', () async {
+    test('bhv redirects 040 a 303 from https to http is followed while a 301 or 302 that carries a body is refused', () async {
       for (final status in [301, 302, 303]) {
         final calls = <http.BaseRequest>[];
         final mock = MockClient((request) async {
@@ -4781,7 +4781,7 @@ void main() {
       }
     });
 
-    test('bhv redirects 041 a redirect that turns a POST into a GET sends the follow-up with no Content-Length or Content-Type', () async {
+    test('bhv redirects 041 a 301 302 or 303 that turns a POST into a GET sends no Content Length or Content Type', () async {
       final calls = <http.BaseRequest>[];
       final mock = MockClient((request) async {
         calls.add(request);
@@ -4801,7 +4801,7 @@ void main() {
       expect(calls[1].headers.containsKey('content-type'), isFalse);
     });
 
-    test('bhv redirects 042 a 307 redirect of a bodyless POST keeps the request a POST and sends Content-Length zero', () async {
+    test('bhv redirects 042 a 307 redirect of a bodyless POST stays a POST and sends Content Length zero', () async {
       final calls = <http.BaseRequest>[];
       final mock = MockClient((request) async {
         calls.add(request);
@@ -4836,7 +4836,7 @@ void main() {
       expect(calls[1].url.toString(), equals('http://example.com/a/next'));
     });
 
-    test('bhv serialization 055 the charset named in a response content type is honoured, matched by parameter name ignoring letter case', () async {
+    test('bhv serialization 055 the charset in a response content type is honoured matched by parameter name only', () async {
       final mock = MockClient((_) async => http.Response.bytes(
             [0xE9],
             200,
@@ -4852,7 +4852,7 @@ void main() {
     });
   });
   group('Transport contract', () {
-    test('bhv misc 029 a caller timeout surfaces as the callers own TimeoutException, not an SDK error', () async {
+    test('bhv misc 029 a cancellation or deadline set by the caller surfaces as the callers own error', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {});
       addTearDown(() => server.close(force: true));
@@ -4866,7 +4866,7 @@ void main() {
       );
     });
 
-    test('bhv misc 032 the raw response exposes its status code, body and headers under public names', () async {
+    test('bhv misc 032 the raw HTTP response exposes its status code body and headers under public names', () async {
       final mock = MockClient((request) async =>
           http.Response('raw-body', 201, headers: {'x-raw': 'yes'}));
       final client = DefaultApiClient(
@@ -4880,7 +4880,7 @@ void main() {
       expect(response.headers['x-raw'], equals('yes'));
     });
 
-    test('bhv misc 036 a caller body part stays readable after the request it was sent with fails', () async {
+    test('bhv misc 036 a callers body part stays readable after the request it was sent with fails', () async {
       final mock = MockClient((request) async {
         throw http.ClientException('connection refused');
       });
@@ -4897,7 +4897,7 @@ void main() {
       expect(utf8.decode(payload), equals('payload'));
     });
 
-    test('bhv misc 037 a response body that is not decoded keeps its Content-Length header', () async {
+    test('bhv misc 037 a response body that is not decoded keeps its Content Length header', () async {
       final mock = MockClient((request) async =>
           http.Response('ok', 200, headers: {'content-length': '2'}));
       final client = DefaultApiClient(
@@ -4909,7 +4909,7 @@ void main() {
       expect(response.headers['content-length'], equals('2'));
     });
 
-    test('bhv misc 038 with no CA certificate configured, server certificates are verified against the platform trust store', () async {
+    test('bhv misc 038 with no CA certificate configured certificates are verified against the platform store', () async {
       final certDir = 'test/fixtures/certs';
       final tlsContext = SecurityContext()
         ..useCertificateChain('$certDir/server.pem')
@@ -4936,7 +4936,7 @@ void main() {
       );
     });
 
-    test('bhv misc 039 a gzip stream that decodes to an empty string or to zero is returned as that content', () async {
+    test('bhv misc 039 a well formed gzip or deflate stream of empty or zero content is returned as that content', () async {
       for (final text in <String>['', '0']) {
         final mock = MockClient((request) async => http.Response.bytes(
               gzip.encode(utf8.encode(text)),
@@ -4981,7 +4981,7 @@ void main() {
       expect(seen?.body, equals('payload'));
     });
 
-    test('bhv misc 043 a user agent that is explicitly cleared is omitted from the request', () async {
+    test('bhv misc 043 a user agent that is explicitly cleared is omitted from the request entirely', () async {
       http.BaseRequest? seen;
       final mock = MockClient((request) async {
         seen = request;
@@ -4998,7 +4998,7 @@ void main() {
           isNot(contains('user-agent')));
     });
 
-    test('bhv serialization 119 a response is decoded by its declared charset, falling back to UTF-8 and reading BOM-less UTF-16 as big-endian', () async {
+    test('bhv serialization 119 a response body decodes with its declared charset falling back to UTF 8', () async {
       final cases = <String, List<int>>{
         'ISO-8859-1': latin1.encode('café'),
         'no-such-charset': utf8.encode('café'),
@@ -5034,7 +5034,7 @@ void main() {
         await server.close(force: true);
       }
     });
-    test('bhv misc 267 A default header on a caller-supplied HTTP client is sent with each request', () async {
+    test('bhv misc 267 a caller supplied HTTP clients own default headers are sent on the wire with each request', () async {
       http.BaseRequest? seen;
       final custom = _DefaultHeaderClient(MockClient((request) async {
         seen = request;
@@ -5049,7 +5049,7 @@ void main() {
       expect(seen!.headers['X-Client'], equals('yes'));
     });
 
-    test('bhv misc 270 A missing CA file is rejected even when certificate verification is disabled', () {
+    test('bhv misc 270 a missing CA certificate file is rejected even when verification is off naming the file', () {
       final transport = TransportOptionsBuilder()
           .verifySsl(false)
           .caCertPath('/nonexistent/ca.pem')
@@ -5065,7 +5065,7 @@ void main() {
       );
     });
 
-    test('bhv misc 272 An authenticating proxy accepts the credentials from the proxy URL end to end', () async {
+    test('bhv misc 272 credentials in the proxy URL are accepted by an authenticating proxy end to end', () async {
       final proxy = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => proxy.close(force: true));
       final expected = 'Basic ${base64Encode(utf8.encode('user:pass'))}';
@@ -5087,7 +5087,7 @@ void main() {
       expect(resp.body, equals('proxied'));
     });
 
-    test('bhv misc 273 The request-id header carries a UUID v4 when enabled and is omitted when disabled', () async {
+    test('bhv misc 273 the request id header carries a UUID v4 when enabled and is omitted when disabled', () async {
       String? enabledId;
       String? disabledId = 'unset';
       final on = DefaultApiClient(
@@ -5121,7 +5121,7 @@ void main() {
       expect(disabledId, isNull);
     });
 
-    test('bhv misc 274 A non-2xx response is returned to the caller with its status code intact', () async {
+    test('bhv misc 274 a non 2xx response is returned to the caller with its status code intact', () async {
       final transport = TransportOptionsBuilder()
           .httpClient(MockClient((request) async => http.Response('missing', 404)))
           .build();
@@ -5133,7 +5133,7 @@ void main() {
       expect(resp.body, equals('missing'));
     });
 
-    test('bhv misc 282 A network failure raised after the connection drops keeps the transport error as its cause', () async {
+    test('bhv misc 282 a network failure after the connection drops keeps the transport error as its cause', () async {
       final boom = SocketException('Connection reset by peer');
       final transport = TransportOptionsBuilder()
           .httpClient(MockClient((request) async => throw boom))
@@ -5147,7 +5147,7 @@ void main() {
       );
     });
 
-    test('bhv misc 285 An undecodable content encoding is refused with the exact unsupported-encoding message', () async {
+    test('bhv misc 285 a response with an encoding the SDK cannot decode is refused with the unsupported message', () async {
       final transport = TransportOptionsBuilder()
           .httpClient(MockClient((request) async => http.Response.bytes(
                 [1, 2, 3],
@@ -5166,7 +5166,7 @@ void main() {
         )),
       );
     });
-    test('bhv misc 296 By default a failed request is retried twice so three requests reach the wire', () async {
+    test('bhv misc 296 by default a failed request is retried twice with backoff so three requests reach the wire', () async {
       var hits = 0;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
@@ -5189,7 +5189,7 @@ void main() {
       expect(hits, equals(3));
     });
 
-    test('bhv misc 299 A header the caller sets on a request is sent with the caller value, overriding the transport default', () async {
+    test('bhv misc 299 a header set by the caller is sent with its own value overriding the transport default', () async {
       http.BaseRequest? seen;
       final transport = TransportOptionsBuilder()
           .userAgent('MyApp/1.0')
@@ -5206,7 +5206,7 @@ void main() {
       expect(seen!.headers['user-agent'], equals('Caller/2.0'));
     });
 
-    test('bhv redirects 056 An opted-out request sends no transport default header and the next normal request sends it', () async {
+    test('bhv redirects 056 a request opting out of default headers sends none and the next request sends them again', () async {
       final received = <String?>[];
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
@@ -5278,7 +5278,7 @@ void main() {
       }
     });
 
-    test('bhv transport 087 a connection that cannot be established raises the network error', () async {
+    test('bhv transport 087 a connection that cannot be established raises the SDKs network error', () async {
       final probe = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final port = probe.port;
       await probe.close();
@@ -5288,7 +5288,7 @@ void main() {
       );
     });
 
-    test('bhv transport 060 cancelling an in-flight call aborts the request without reporting a timeout', () async {
+    test('bhv transport 060 cancelling an in flight call aborts the request without reporting a timeout', () async {
       final server = await _silentServer();
       final client = DefaultApiClient(
           transportOptions:
@@ -5313,7 +5313,7 @@ void main() {
       }
     });
 
-    test('bhv transport 068 a call whose token is already cancelled raises the cancellation and sends no request', () async {
+    test('bhv transport 068 a call whose cancellation has already happened raises the cancellation error and sends nothing', () async {
       var hits = 0;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -5337,7 +5337,7 @@ void main() {
       }
     });
 
-    test('bhv transport 069 the cancellation token and the caller zone values reach the transport request and cancelling the call cancels it', () async {
+    test('bhv transport 069 cancellation and context values given to a call reach the transport and cancelling cancels it', () async {
       final server = await _silentServer();
       final transport = _AbortRecordingClient(http.Client());
       final client = DefaultApiClient(
@@ -5400,7 +5400,7 @@ void main() {
       }
     });
 
-    test('bhv transport 085 a timeout still raises the network timeout error when a token is supplied but never cancelled', () async {
+    test('bhv transport 085 a timeout still raises the network timeout error when an unused cancellation token is supplied', () async {
       final server = await _silentServer();
       final client = DefaultApiClient(
           transportOptions:
@@ -5417,7 +5417,7 @@ void main() {
       }
     });
 
-    test('bhv misc 262 cancelling pending requests on the underlying HTTP client surfaces the cancellation to the caller without wrapping it', () async {
+    test('bhv misc 262 cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped', () async {
       final transport = _PendingClient();
       final client = DefaultApiClient(
           transportOptions: TransportOptionsBuilder()
@@ -5440,7 +5440,7 @@ void main() {
       }
     });
 
-    test('bhv transport 088 a validly gzip-encoded response body is decoded before it is returned', () async {
+    test('bhv transport 088 a response body that is validly gzip encoded is decoded before it is returned', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -5463,7 +5463,7 @@ void main() {
       }
     });
 
-    test('bhv transport 089 a Content-Encoding that does not match the body raises the API error rather than crashing', () async {
+    test('bhv transport 089 a response whose Content Encoding does not match its body raises the API error not a crash', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -5488,7 +5488,7 @@ void main() {
       }
     });
 
-    test('bhv transport 090 response headers repeated on the wire keep every value', () async {
+    test('bhv transport 090 response headers repeated on the wire are returned with every value present', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -5511,7 +5511,7 @@ void main() {
       }
     });
 
-    test('bhv transport 092 a caller-supplied HTTP client or connection pool receives the SDK request', () async {
+    test('bhv transport 092 a caller supplied HTTP client or connection pool receives the SDKs request', () async {
       var received = false;
       final custom = MockClient((request) async {
         received = true;
@@ -5524,7 +5524,7 @@ void main() {
 
       expect(received, isTrue);
     });
-    test('bhv retries 051 a request with a body is refused with status 307 when a redirect downgrades https to http', () async {
+    test('bhv retries 051 a request with a body fails with status 307 when a redirect downgrades https to http', () async {
       var calls = 0;
       final transport = TransportOptionsBuilder()
           .followRedirects(true)
@@ -5601,7 +5601,7 @@ void main() {
       }
     }
 
-    test('bhv streaming 001 a binary stream delivers the bytes in order and returns before the body has ended', () async {
+    test('bhv streaming 001 a binary stream call delivers the bytes in order and returns before the body has ended', () async {
       final server = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(socket, 200,
             ['Content-Type: application/octet-stream', 'Transfer-Encoding: chunked']);
@@ -5625,7 +5625,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 010 the call timeout bounds only the wait for the headers, not the body', () async {
+    test('bhv streaming 010 the call timeout bounds only the wait for the response headers not the body', () async {
       final server = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(socket, 200, ['Transfer-Encoding: chunked']);
         await rawChunk(socket, 'ab');
@@ -5643,7 +5643,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 011 the idle timeout raises a network timeout error when the server stalls in the middle of the body', () async {
+    test('bhv streaming 011 the idle timeout raises a network timeout error when the server stalls mid body', () async {
       final server = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(socket, 200, ['Transfer-Encoding: chunked']);
         await rawChunk(socket, 'ab');
@@ -5668,7 +5668,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 013 a body shorter than its Content-Length raises a network error and is never a silent short success', () async {
+    test('bhv streaming 013 a body shorter than its Content Length raises a network error never a silent short success', () async {
       final server = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(socket, 200, ['Content-Length: 10']);
         await rawBytes(socket, utf8.encode('abcd'));
@@ -5760,7 +5760,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 800 cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout', () async {
+    test('bhv streaming 800 cancelling the client cancellation token mid stream aborts the next read with the cancellation error', () async {
       final server = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(socket, 200, ['Transfer-Encoding: chunked']);
         await rawChunk(socket, 'ab');
@@ -5794,7 +5794,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 022 the string form of a stream hides credentials, the query and the data', () async {
+    test('bhv streaming 022 the string form of a stream hides credentials the query and the data', () async {
       final server = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(
             socket, 200, ['Content-Length: 7', 'Set-Cookie: sid=secret-cookie']);
@@ -5820,7 +5820,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 031 closing a live endless stream returns promptly and does not wait for the server', () async {
+    test('bhv streaming 031 closing a live endless stream returns promptly without waiting for the server to finish', () async {
       final server = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(socket, 200, ['Transfer-Encoding: chunked']);
         await rawChunk(socket, 'tick');
@@ -5839,7 +5839,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 032 a reset or truncation after the headers raises a stream error that is a network error', () async {
+    test('bhv streaming 032 a reset or truncation after the headers raises a stream error which is a network error', () async {
       final reset = await RawServer.serve((self, socket, hit, head) async {
         await rawHead(socket, 200, ['Transfer-Encoding: chunked']);
         await rawChunk(socket, 'ab');
@@ -5911,7 +5911,7 @@ void main() {
       return out;
     }
 
-    test('bhv streaming 006 a gzip encoded stream is decoded incrementally, so the first item arrives before the body ends', () async {
+    test('bhv streaming 006 a gzip encoded stream is decoded incrementally so the first item arrives early', () async {
       final filter = RawZLibFilter.deflateFilter(gzip: true);
       filter.process(utf8.encode('first\n'), 0, 6);
       final head = drained(filter);
@@ -5941,7 +5941,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 007 a corrupt compressed stream raises an API error with the real status and the decoder error as its cause, and is not retried', () async {
+    test('bhv streaming 007 a corrupt compressed stream raises an API error with the real status and is not retried', () async {
       final server = await RawServer.serve((self, socket, hit, request) async {
         await rawHead(socket, 200, ['Content-Encoding: gzip', 'Content-Length: 8']);
         await rawBytes(socket, utf8.encode('notgzip!'));
@@ -5965,7 +5965,7 @@ void main() {
       }
     });
 
-    test('bhv sse 007 an SSE stream reconnects after the connection drops and sends the last event id in Last-Event-ID', () async {
+    test('bhv sse 007 an SSE stream reconnects after the connection drops and sends the last event id', () async {
       final server = await RawServer.serve((self, socket, hit, request) async {
         if (hit >= 3) {
           await rawHead(socket, 204, ['Content-Length: 0']);
@@ -6027,7 +6027,7 @@ void main() {
       }
     });
 
-    test('bhv sse 018 an SSE comment line such as a heartbeat is skipped and counts as activity for the idle timeout', () async {
+    test('bhv sse 018 an SSE comment line such as a heartbeat is skipped but counts as idle timeout activity', () async {
       final server = await RawServer.serve((self, socket, hit, request) async {
         await eventsHead(socket);
         for (var beat = 0; beat < 8; beat++) {
@@ -6053,7 +6053,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 029 the read-all helper of a byte stream returns every byte in order and leaves the stream closed', () async {
+    test('bhv streaming 029 the read all helper of a byte stream returns every byte in order and closes the stream', () async {
       final payload = Uint8List.fromList(
           List<int>.generate(100000, (i) => (i * 31) & 0xFF));
       final server = await RawServer.serve((self, socket, hit, head) async {
@@ -6141,7 +6141,7 @@ void main() {
       }
     });
 
-    test('bhv streaming 024 a streamed upload with a known length sends Content-Length', () async {
+    test('bhv streaming 024 a streamed upload with a known length sends Content Length', () async {
       final data = patterned(100000);
       final directory = await Directory.systemTemp.createTemp('upload');
       final file = File('${directory.path}/body.bin');
@@ -6252,7 +6252,7 @@ void main() {
       }
     });
 
-    test('bhv misc 173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused', () async {
+    test('bhv misc 173 a body is replayed across a 307 or 308 from HTTPS to HTTP only when it is empty', () async {
       final tlsContext = SecurityContext()
         ..useCertificateChain('test/fixtures/certs/server.pem')
         ..usePrivateKey('test/fixtures/certs/server-key.pem');
@@ -6335,7 +6335,7 @@ void main() {
       await server.close(force: true);
     });
 
-    test('bhv transport 801 a registered decoder is advertised and decodes its encoding', () async {
+    test('bhv transport 801 a registered decoder is advertised in Accept Encoding after the built in codecs and decodes it', () async {
       final client = DefaultApiClient(
         transportOptions: TransportOptionsBuilder().contentDecoder('X-Reverse', reverse).build(),
       );
@@ -6350,7 +6350,7 @@ void main() {
       }
     });
 
-    test('bhv transport 004 a br response is decoded through a registered br decoder', () async {
+    test('bhv transport 004 a br response is decoded with the SDK codec where available or a registered br decoder', () async {
       final client = DefaultApiClient(
         transportOptions: TransportOptionsBuilder().contentDecoder('br', reverse).build(),
       );
@@ -6408,7 +6408,7 @@ void main() {
       return server;
     }
 
-    test('bhv transport 095 a body larger than maxResponseBytes fails with ResponseTooLargeException and no limit reads it', () async {
+    test('bhv transport 095 with a response size limit a larger buffered body fails with the too large error', () async {
       final server = await serving(List<int>.filled(4096, 0x61));
       final limited = DefaultApiClient(
         transportOptions: TransportOptionsBuilder().maxResponseBytes(1024).maxRetries(0).build(),
@@ -6436,7 +6436,7 @@ void main() {
       }
     });
 
-    test('bhv transport 096 a small gzip body that inflates past maxResponseBytes fails with ResponseTooLargeException', () async {
+    test('bhv transport 096 with a response size limit a small compressed body that inflates past it fails the same way', () async {
       final compressed = gzip.encode(List<int>.filled(100000, 0));
       expect(compressed.length, lessThan(1024));
       final server = await serving(compressed, contentEncoding: 'gzip');

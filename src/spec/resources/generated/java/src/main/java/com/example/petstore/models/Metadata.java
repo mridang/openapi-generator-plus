@@ -207,12 +207,14 @@ public class Metadata {
       return false;
     }
     return java.util.Objects.equals(this.createdAt, other.createdAt)
-        && java.util.Objects.equals(this.additionalProperties, other.additionalProperties);
+        && com.example.petstore.ObjectSerializer.structuralEquals(
+            this.additionalProperties, other.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(createdAt, additionalProperties);
+    return java.util.Objects.hash(
+        createdAt, com.example.petstore.ObjectSerializer.structuralHashCode(additionalProperties));
   }
 
   @Override

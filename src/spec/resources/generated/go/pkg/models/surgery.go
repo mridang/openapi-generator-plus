@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Surgery is a model class generated from the OpenAPI schema.
@@ -94,41 +92,38 @@ func (o Surgery) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Surgery) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Surgery) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Surgery
-	seenProcedureName := false
-	err := readObject(dec, "Surgery", func(key string) error {
-		switch key {
-		case "procedureName":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'procedureName' must not be null in Surgery")
-			}
-			seenProcedureName = true
-			return decodeValue(dec, &out.ProcedureName)
-		case "durationMinutes":
-			return decodeValue(dec, &out.DurationMinutes)
-		case "notes":
-			return decodeValue(dec, &out.Notes)
-		}
-		return dec.SkipValue()
-	})
+func (o *Surgery) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Surgery")
 	if err != nil {
 		return err
 	}
-	if !seenProcedureName {
+	var out Surgery
+	if value, ok := members["procedureName"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'procedureName' must not be null in Surgery")
+		}
+		if err := unmarshalValue(value, &out.ProcedureName); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["durationMinutes"]; ok {
+		if err := unmarshalValue(value, &out.DurationMinutes); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["notes"]; ok {
+		if err := unmarshalValue(value, &out.Notes); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["procedureName"]; !ok {
 		return fmt.Errorf("required field 'procedureName' is missing in Surgery")
 	}
 	*o = out

@@ -5,7 +5,7 @@ public struct SetPetPreferencesOptions: Sendable {
   public let nickname: String
   public let tags: [String]?
   public let note: String?
-  public let renewalDate: String?
+  public let renewalDate: DateComponents?
   public let reminder: Date?
   public let intervalDays: Int?
   public let ratio: Double?
@@ -28,10 +28,11 @@ public struct SetPetPreferencesOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    nickname: String, tags: [String]? = nil, note: String? = nil, renewalDate: String? = nil,
-    reminder: Date? = nil, intervalDays: Int? = nil, ratio: Double? = nil, urgent: Bool? = nil,
-    snooze: Duration? = nil, route: String? = nil, aliases: [String]? = nil, timeout: Int? = nil,
-    headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil
+    nickname: String, tags: [String]? = nil, note: String? = nil,
+    renewalDate: DateComponents? = nil, reminder: Date? = nil, intervalDays: Int? = nil,
+    ratio: Double? = nil, urgent: Bool? = nil, snooze: Duration? = nil, route: String? = nil,
+    aliases: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
+    maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
     self.nickname = nickname
     self.tags = tags

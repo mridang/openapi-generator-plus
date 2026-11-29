@@ -56,7 +56,7 @@ const {
 ) as typeof import("@opentelemetry/sdk-trace-base");
 
 describe("TraceContextUtil", () => {
-  test("bhv tracing 007 is a no-op without tracer", () => {
+  test("bhv tracing 007 no op without tracer", () => {
     const headers: Record<string, string> = {};
     injectTraceContext(headers);
     expect(Object.keys(headers).length).toBe(0);
@@ -80,7 +80,7 @@ describe("TraceContextUtil", () => {
     expect(headers["tracestate"]).toBeUndefined();
   });
 
-  test("bhv tracing 010 the Authorization header is preserved on the traced request", () => {
+  test("bhv tracing 010 preserves Authorization header", () => {
     const headers: Record<string, string> = {
       Authorization: "Bearer token123",
     };
@@ -88,7 +88,7 @@ describe("TraceContextUtil", () => {
     expect(headers["Authorization"]).toBe("Bearer token123");
   });
 
-  test("bhv tracing 011 the Content-Type header is preserved on the traced request", () => {
+  test("bhv tracing 011 preserves Content Type header", () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
@@ -96,7 +96,7 @@ describe("TraceContextUtil", () => {
     expect(headers["Content-Type"]).toBe("application/json");
   });
 
-  test("bhv tracing 012 the X-Request-ID header is preserved on the traced request", () => {
+  test("bhv tracing 012 preserves X Request ID header", () => {
     const headers: Record<string, string> = { "X-Request-ID": "req-12345" };
     injectTraceContext(headers);
     expect(headers["X-Request-ID"]).toBe("req-12345");
@@ -115,7 +115,7 @@ describe("TraceContextUtil", () => {
     expect(headers["X-Request-ID"]).toBe("abc-123");
   });
 
-  test("bhv misc 002 a trace propagator the caller registers is the one used, and headers already present are kept", () => {
+  test("bhv misc 002 a trace propagator the caller registers injects trace context and keeps existing headers", () => {
     const custom = {
       inject(_context: unknown, carrier: Record<string, string>): void {
         carrier["x-caller-trace"] = "registered";

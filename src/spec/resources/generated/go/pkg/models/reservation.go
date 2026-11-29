@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // Reservation is a model class generated from the OpenAPI schema.
@@ -78,47 +76,39 @@ func (o Reservation) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Reservation) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Reservation) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Reservation
-	seenReservationId := false
-	seenQuantity := false
-	err := readObject(dec, "Reservation", func(key string) error {
-		switch key {
-		case "reservationId":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'reservationId' must not be null in Reservation")
-			}
-			seenReservationId = true
-			return decodeValue(dec, &out.ReservationId)
-		case "quantity":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'quantity' must not be null in Reservation")
-			}
-			seenQuantity = true
-			return decodeValue(dec, &out.Quantity)
-		}
-		return dec.SkipValue()
-	})
+func (o *Reservation) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Reservation")
 	if err != nil {
 		return err
 	}
-	if !seenReservationId {
+	var out Reservation
+	if value, ok := members["reservationId"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'reservationId' must not be null in Reservation")
+		}
+		if err := unmarshalValue(value, &out.ReservationId); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["quantity"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'quantity' must not be null in Reservation")
+		}
+		if err := unmarshalValue(value, &out.Quantity); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["reservationId"]; !ok {
 		return fmt.Errorf("required field 'reservationId' is missing in Reservation")
 	}
-	if !seenQuantity {
+	if _, ok := members["quantity"]; !ok {
 		return fmt.Errorf("required field 'quantity' is missing in Reservation")
 	}
 	*o = out

@@ -69,7 +69,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     authenticator.setApiClient(mockClient);
   });
 
-  test("bhv auth 052 an OAuth authenticator that holds no token refuses to produce auth headers, sync and async", async () => {
+  test("bhv auth 052 an OAuth authenticator with no token refuses to produce headers", async () => {
     expect(() => authenticator.getAuthHeaders()).toThrow(
       "OAuth2 authenticators require async token exchange; use getAuthHeadersAsync() instead.",
     );
@@ -85,7 +85,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(JSON.stringify(authenticator)).toContain("***");
   });
 
-  test("bhv authoauthtwoauthcode 006 builds authorization URL with required params", () => {
+  test("bhv authoauthtwoauthcode 006 builds authorization url with required params", () => {
     const url = authenticator.buildAuthorizationUrl();
     expect(url).toContain("https://auth.example.com/authorize?");
     expect(url).toContain("client_id=my-client-id");
@@ -97,7 +97,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(url).toContain("response_type=code");
   });
 
-  test("bhv authoauthtwoauthcode 007 builds authorization URL with state", () => {
+  test("bhv authoauthtwoauthcode 007 builds authorization url with state", () => {
     const url = authenticator.buildAuthorizationUrl("csrf-state-123");
     expect(url).toContain("state=csrf-state-123");
   });
@@ -106,7 +106,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(authenticator.buildAuthorizationUrl("")).not.toContain("state=");
   });
 
-  test("bhv authoauthtwoauthcode 017 the code exchange body keeps the tilde literal and percent-encodes * ! ' ( )", async () => {
+  test("bhv authoauthtwoauthcode 017 the code exchange body keeps tilde literal and percent encodes reserved punctuation", async () => {
     const auth = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "a~b*c!d'e(f)",
@@ -130,7 +130,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
   });
 
   describe("PKCE (RFC 7636)", () => {
-    test("bhvMisc077 a generated PKCE verifier is 43 characters from the unreserved set and differs on every call", async () => {
+    test("bhvMisc077 a generated PKCE verifier is 43 unreserved characters and differs on every call", async () => {
       const verifiers: string[] = [];
       for (let i = 0; i < 2; i++) {
         authenticator.buildAuthorizationUrl();
@@ -158,7 +158,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       expires_in: 3600,
     });
 
-    test("bhv authoauthtwoauthcode 023 the authorization URL carries an S256 challenge and no nonce", () => {
+    test("bhv authoauthtwoauthcode 023 the authorization url carries a PKCE S256 challenge that the code exchange proves", () => {
       const query = new URL(authenticator.buildAuthorizationUrl("csrf"))
         .searchParams;
 
@@ -167,7 +167,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       expect(query.has("nonce")).toBe(false);
     });
 
-    test("bhv authoauthtwoauthcode 008 the code exchange sends the 43-character verifier the challenge was made from", async () => {
+    test("bhv authoauthtwoauthcode 008 code exchange proves the challenge of the authorization url", async () => {
       mockClient.responseBody = tokenBody;
       const challenge = new URL(
         authenticator.buildAuthorizationUrl(),
@@ -200,7 +200,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       expect(s256(verifier!)).toBe(second);
     });
 
-    test("bhv auth 008 the S256 challenge of the RFC 7636 appendix B verifier is the published challenge", () => {
+    test("bhv auth 008 the PKCE S256 challenge matches the RFC 7636 appendix B value", () => {
       const appendixVerifier = Buffer.from(
         "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
         "base64url",
@@ -222,7 +222,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       }
     });
 
-    test("bhv auth 020 the refresh grant carries no code verifier", async () => {
+    test("bhv auth 020 a PKCE code verifier is sent only with the first code exchange never with a refresh", async () => {
       mockClient.queued = [
         {
           status: 200,
@@ -242,7 +242,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       expect(mockClient.calls[1]!.params.has("code_verifier")).toBe(false);
     });
 
-    test("bhv authoauthtwoauthcode 001 a used verifier is not sent again", async () => {
+    test("bhv authoauthtwoauthcode 001 a code exchange without a built authorization url sends no code verifier", async () => {
       mockClient.responseBody = tokenBody;
       authenticator.buildAuthorizationUrl();
       await authenticator.exchangeCode("first-code");
@@ -318,7 +318,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     );
   });
 
-  test("bhv auth 048 the authorize URL is exact and the code exchange posts to the declared token URL", async () => {
+  test("bhv auth 048 the authorization code flow builds the exact authorize URL with the declared scopes", async () => {
     expect(authenticator.buildAuthorizationUrl()).toMatch(
       /^https:\/\/auth\.example\.com\/authorize\?response_type=code&client_id=my-client-id&redirect_uri=https%3A%2F%2Fmyapp\.example\.com%2Fcallback&scope=read%20write&code_challenge=[A-Za-z0-9_-]{43}&code_challenge_method=S256$/,
     );
@@ -333,7 +333,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(mockClient.lastBody).toContain("grant_type=authorization_code");
   });
 
-  test("bhv auth 053 exchanging a code discards the refresh token previously held", async () => {
+  test("bhv auth 053 exchanging a code discards any refresh token previously held", async () => {
     mockClient.queued = [
       {
         status: 200,
@@ -356,7 +356,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");
   });
 
-  test("bhv authoauthtwoauthcode 032 the code exchange body uses a fixed parameter order", async () => {
+  test("bhv authoauthtwoauthcode 032 the authorization code exchange body uses a fixed parameter order", async () => {
     mockClient.responseBody = JSON.stringify({
       access_token: "access-token-123",
       expires_in: 3600,
@@ -368,7 +368,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     );
   });
 
-  test("bhv authoauthtwoauthcode 010 exchangeCode rejects empty code", async () => {
+  test("bhv authoauthtwoauthcode 010 exchange code rejects empty code", async () => {
     // oauth-exchangecode-no-empty-code-guard: an empty code can only fail
     // at the token endpoint, so reject it up front.
     await expect(authenticator.exchangeCode("")).rejects.toThrow(
@@ -378,7 +378,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(mockClient.lastMethod).toBe("");
   });
 
-  test("bhv authoauthtwoauthcode 011 exchangeCode rejects whitespace-only code", async () => {
+  test("bhv authoauthtwoauthcode 011 exchange code rejects whitespace only code", async () => {
     // oauth-exchangecode-no-empty-code-guard: a whitespace-only code is
     // distinct from the empty-string case and must also be rejected before
     // any token POST is issued (code.trim().length === 0 guard).
@@ -389,11 +389,11 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(mockClient.lastMethod).toBe("");
   });
 
-  test("bhv authoauthtwoauthcode 014 getHost returns configured host", () => {
+  test("bhv authoauthtwoauthcode 014 get host returns configured host", () => {
     expect(authenticator.getHost()).toBe("https://api.example.com");
   });
 
-  test("bhv authoauthtwoauthcode 003 auth_headers_before_exchange_returns_recoverable_error", async () => {
+  test("bhv authoauthtwoauthcode 003 auth headers before exchange returns recoverable error", async () => {
     // Fresh authenticator without exchangeCode -- the test must demonstrate
     // the precondition violation surfaces as a catchable rejection so
     // callers can recover, not as a process crash.
@@ -419,7 +419,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(fresh.getHost()).toBe("https://api.example.com");
   });
 
-  test("bhv authoauthtwoauthcode 004 the authorize URL keeps the tilde literal and percent-encodes * ! ' ( )", () => {
+  test("bhv authoauthtwoauthcode 004 the authorization URL percent encodes reserved punctuation and keeps tilde literal", () => {
     const auth = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "a~b*c!d'e(f)",
@@ -435,7 +435,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     );
   });
 
-  test("bhv authoauthtwoauthcode 024 sends the code exchange to the token URL and the refresh grant to the refresh URL", async () => {
+  test("bhv authoauthtwoauthcode 024 the code exchange goes to token Url and the refresh grant to refresh Url", async () => {
     const refreshing = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "my-client-id",
@@ -495,7 +495,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     });
   });
 
-  test("bhv authoauthtwoauthcode 002 a rejected refresh surfaces OAuth2ServerError after exactly one refresh request", async () => {
+  test("bhv authoauthtwoauthcode 002 a rejected refresh surfaces OAuth2 Server Exception after one POST", async () => {
     mockClient.queued = [
       {
         status: 200,
@@ -522,7 +522,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(mockClient.calls).toHaveLength(2);
   });
 
-  test("bhv authoauthtwoauthcode 021 a second exchangeCode sends the new code and replaces the session", async () => {
+  test("bhv authoauthtwoauthcode 021 second exchange code sends the new code", async () => {
     mockClient.queued = [
       {
         status: 200,
@@ -546,7 +546,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(headers["Authorization"]).toBe("Bearer tok2");
   });
 
-  test("bhv authoauthtwoauthcode 022 a second exchange without refresh_token drops the old refresh token", async () => {
+  test("bhv authoauthtwoauthcode 022 second exchange without refresh token drops the old refresh token", async () => {
     mockClient.queued = [
       {
         status: 200,
@@ -569,7 +569,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");
   });
 
-  test("bhv authoauthtwoauthcode 013 a failed exchange keeps the previous session", async () => {
+  test("bhv authoauthtwoauthcode 013 failed exchange keeps the previous session", async () => {
     mockClient.queued = [
       {
         status: 200,
@@ -589,7 +589,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(mockClient.calls).toHaveLength(2);
   });
 
-  test("bhv authoauthtwoauthcode 005 authorize URL with existing query string uses amp separator", () => {
+  test("bhv authoauthtwoauthcode 005 authorize url with existing query string uses amp separator", () => {
     const auth = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "my-client-id",
@@ -607,7 +607,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect((url.match(/\?/g) ?? []).length).toBe(1);
   });
 
-  test("bhv authoauthtwoauthcode 016 invalidateAccessToken drops the access token but keeps the refresh token", async () => {
+  test("bhv authoauthtwoauthcode 016 invalidate Access Token drops the access token and keeps the refresh token", async () => {
     mockClient.queued = [
       {
         status: 200,
@@ -628,7 +628,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(mockClient.calls[1]!.params.get("refresh_token")).toBe("ref1");
   });
 
-  test("bhv authoauthtwoauthcode 025 the redacted representation shows exactly the agreed non-secret fields", () => {
+  test("bhv authoauthtwoauthcode 025 the redacted repr shows the non secret fields", () => {
     expect(util.inspect(authenticator)).toBe(
       "OAuth2AuthorizationCodeAuthenticator(host=https://api.example.com, clientId=my-client-id, clientSecret=***)",
     );
@@ -638,7 +638,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       clientSecret: "***",
     });
   });
-  test("bhv auth 014 the authorization URL encodes the spaces between scopes as %20 and never as a plus sign", () => {
+  test("bhv auth 014 the authorization URL encodes spaces between scopes as 20 never as a plus sign", () => {
     const scoped = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "my-client-id",
@@ -653,7 +653,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     expect(url).not.toContain("+");
   });
 
-  test("bhv auth 019 the authorization URL lists its parameters in one fixed order", () => {
+  test("bhv auth 019 the authorization URL and token request bodies keep one fixed parameter order and encoding", () => {
     const keys = [
       ...new URL(
         authenticator.buildAuthorizationUrl("csrf"),
@@ -670,7 +670,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     ]);
   });
 
-  test("bhv auth 028 a failed first code exchange records no session and the client still reports it as unexchanged", async () => {
+  test("bhv auth 028 when the first code exchange fails no session is recorded", async () => {
     mockClient.queued = [{ status: 400, body: { error: "invalid_grant" } }];
 
     const error = await authenticator
@@ -685,7 +685,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
 });
 
 describe("OAuth2AuthorizationCodeAuthenticator misc behaviours", () => {
-  test("bhv misc 028 a transport failure during the code exchange reaches the caller unchanged", async () => {
+  test("bhv misc 028 a transport failure during the code exchange reaches the caller as the same error", async () => {
     const failure = new Error("connection reset");
     const auth = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
@@ -702,7 +702,7 @@ describe("OAuth2AuthorizationCodeAuthenticator misc behaviours", () => {
 });
 
 describe("OAuth2AuthorizationCodeAuthenticator configured urls", () => {
-  it("bhv misc 058 the configured endpoint and redirect URI reach the authorization URL exactly as configured", () => {
+  it("bhv misc 058 the configured authorization endpoint and redirect URI reach the URL exactly as configured", () => {
     const auth = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "my-client-id",
@@ -723,7 +723,7 @@ describe("OAuth2AuthorizationCodeAuthenticator configured urls", () => {
     ).toBe("https://MyApp.example.com:443/callback");
   });
 
-  it("bhv misc 062 the authorization URL carries the declared scopes", () => {
+  it("bhv misc 062 the authorization URL from a per scheme wrapper carries that schemes declared scopes", () => {
     const auth = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "cid",

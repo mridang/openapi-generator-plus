@@ -124,6 +124,7 @@ kotlin {
                 // exercise the br/zstd decode paths, so provide them to the test runtime.
                 implementation("org.brotli:dec:0.1.2")
                 implementation("com.github.luben:zstd-jni:1.5.6-4")
+                implementation("io.kotest:kotest-property:5.9.1")
                 implementation("org.testcontainers:testcontainers:1.21.4")
             }
         }

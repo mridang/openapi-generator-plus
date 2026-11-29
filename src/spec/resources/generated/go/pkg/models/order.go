@@ -13,8 +13,6 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/go-json-experiment/json/jsontext"
-
 	"github.com/google/uuid"
 )
 
@@ -222,50 +220,59 @@ func (o Order) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *Order) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Order) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out Order
-	seenStatus := false
-	err := readObject(dec, "Order", func(key string) error {
-		switch key {
-		case "id":
-			return decodeValue(dec, &out.Id)
-		case "petId":
-			return decodeValue(dec, &out.PetId)
-		case "quantity":
-			return decodeValue(dec, &out.Quantity)
-		case "trackingId":
-			return decodeChecked(dec, &out.TrackingId, key, checkUuid)
-		case "shipDate":
-			return decodeValue(dec, &out.ShipDate)
-		case "status":
-			seenStatus = true
-			return decodeValue(dec, &out.Status)
-		case "complete":
-			return decodeValue(dec, &out.Complete)
-		}
-		return dec.SkipValue()
-	})
+func (o *Order) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "Order")
 	if err != nil {
 		return err
 	}
+	var out Order
+	if value, ok := members["id"]; ok {
+		if err := unmarshalValue(value, &out.Id); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["petId"]; ok {
+		if err := unmarshalValue(value, &out.PetId); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["quantity"]; ok {
+		if err := unmarshalValue(value, &out.Quantity); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["trackingId"]; ok {
+		if err := decodeChecked(value, &out.TrackingId, "trackingId", checkUuid); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["shipDate"]; ok {
+		if err := unmarshalValue(value, &out.ShipDate); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["status"]; ok {
+		if err := unmarshalValue(value, &out.Status); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["complete"]; ok {
+		if err := unmarshalValue(value, &out.Complete); err != nil {
+			return err
+		}
+	}
 	/* Rather than pre-seed optional fields that declare a schema default
-	 * before decoding, the decode records which keys it read and gives each
+	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
-	if !seenStatus {
+	if _, ok := members["status"]; !ok {
 		var defaultStatus OrderStatusEnum = "placed"
 		out.Status = &defaultStatus
 	}

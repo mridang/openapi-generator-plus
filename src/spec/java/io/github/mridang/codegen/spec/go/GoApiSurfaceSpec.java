@@ -34,7 +34,6 @@ public class GoApiSurfaceSpec extends AbstractApiSurfaceSpec implements GoSpec {
     protected List<Pattern> getThirdPartyPatterns() {
         return List.of(
                 Pattern.compile("\\bgo\\.opentelemetry\\.io/"),
-                Pattern.compile("\\bgithub\\.com/go-json-experiment/json"),
                 Pattern.compile("\\bgithub\\.com/google/uuid"),
                 Pattern.compile("\\bgithub\\.com/shopspring/decimal"),
                 Pattern.compile("\\bcloud\\.google\\.com/go/"),

@@ -568,6 +568,24 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
     ];
 
 {{/hasInt32Vars}}
+{{#hasDateVars}}
+    /**
+     * The wire names of the `format: date` properties: the serializer reads and
+     * writes them as a calendar day (YYYY-MM-DD), not as a date-time.
+     *
+     * @var list<string>
+     */
+    protected const array DATE_PROPERTIES = [
+{{#vars}}
+{{^isContainer}}
+{{#isDate}}
+        '{{baseName}}',
+{{/isDate}}
+{{/isContainer}}
+{{/vars}}
+    ];
+
+{{/hasDateVars}}
 {{#vendorExtensions.hasTypedAdditionalProperties}}
     /**
      * The decode type of an additional property value: the serializer decodes each extra
@@ -590,7 +608,8 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{/vendorExtensions.hasTypedAdditionalProperties}}
 {{#hasRequiredNullableVars}}
     /**
-     * The required properties that are nullable: their key is always on the wire, as null when unset.
+     * The nullable properties whose null is written as null (D222): the required ones, whose key is
+     * always on the wire, and the optional ones with a schema default.
      *
      * @var list<string>
      */

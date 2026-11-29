@@ -33,7 +33,7 @@ public class ApiResultTest
     }
 
     [Fact]
-    public void BhvResults001DataIsNullForVoidResponses()
+    public void BhvResults001AllowsNilDataForEmptyResponses()
     {
         var result = new ApiResult<string>(
             204,
@@ -49,7 +49,7 @@ public class ApiResultTest
     }
 
     [Fact]
-    public void BhvResults002HeadersAreReadOnly()
+    public void BhvResults002ExposesHeaders()
     {
         var source = new Dictionary<string, string> { ["X-Key"] = "value" };
         var result = new ApiResult<int>(200, 42, "42", source);
@@ -65,7 +65,7 @@ public class ApiResultTest
     }
 
     [Fact]
-    public void BhvResults004ExposesTheDeserializedData()
+    public void BhvResults004AnAPIResultExposesTheDeserializedData()
     {
         var result = new ApiResult<string>(
             200,
@@ -78,7 +78,7 @@ public class ApiResultTest
     }
 
     [Fact]
-    public void BhvResults005ExposesTheRawResponseBody()
+    public void BhvResults005AResultExposesTheRawResponseBody()
     {
         var result = new ApiResult<string>(
             200,
@@ -91,7 +91,7 @@ public class ApiResultTest
     }
 
     [Fact]
-    public void BhvLangcsharp073CarriesTypedValueData()
+    public void BhvLangcsharp073ATypedValueCarriesItsDataUnchanged()
     {
         var result = new ApiResult<int>(200, 42, "42", new Dictionary<string, string>());
 
@@ -99,7 +99,7 @@ public class ApiResultTest
     }
 
     [Fact]
-    public void BhvResults006HeadersAreACopyTakenWhenTheResultIsBuilt()
+    public void BhvResults006TheHeadersOfAnAPIResultAreAReadOnlyCopyTakenWhenTheResultIsBuilt()
     {
         var source = new Dictionary<string, string> { ["x-trace"] = "abc" };
         var result = new ApiResult<string>(200, "ok", "ok", source);
@@ -115,7 +115,7 @@ public class ApiResultTest
     }
 
     [Fact]
-    public void BhvResults007AResultKeepsItsDataRawBodyAndHeadersTogether()
+    public void BhvResults007AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied()
     {
         var headers = new Dictionary<string, string> { ["X-Request-Id"] = "42" };
         var result = new ApiResult<Freeform>(

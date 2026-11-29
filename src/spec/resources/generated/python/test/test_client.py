@@ -29,7 +29,9 @@ class TestClient:
         with pytest.raises(ValueError):
             BearerAuthenticator("/api/v3", "tok\r\nInjected: yes")
 
-    def test_bhv_lifecycle_006_bearer_rejects_non_ascii(self) -> None:
+    def test_bhv_lifecycle_006_the_bearer_authenticator_rejects_cr_lf_and_non_ascii_characters_per_rfc_7230(
+        self,
+    ) -> None:
         with pytest.raises(ValueError):
             BearerAuthenticator("/api/v3", "ñoño")
 
@@ -42,7 +44,7 @@ class TestClient:
         with pytest.raises(ValueError):
             BearerAuthenticator("/api/v3", "   ")
 
-    def test_bhv_lifecycle_002_api_key_header_rejects_crlf(self) -> None:
+    def test_bhv_lifecycle_002_api_key_header_rejects_crlf_and_non_ascii(self) -> None:
         # RFC 7230 §3.2.6 — HEADER location must reject anything outside
         # printable ASCII + TAB to prevent header injection (\r\n) and
         # silent UTF-8 mangling that varies per HTTP lib.
@@ -51,7 +53,9 @@ class TestClient:
                 "/api/v3", "X-Api-Key", "abc\r\nInjected: yes", ApiKeyLocation.HEADER
             )
 
-    def test_bhv_lifecycle_004_api_key_header_rejects_non_ascii(self) -> None:
+    def test_bhv_lifecycle_004_the_api_key_authenticator_in_header_mode_rejects_cr_lf_and_non_ascii_characters(
+        self,
+    ) -> None:
         with pytest.raises(ValueError):
             ApiKeyAuthenticator("/api/v3", "X-Api-Key", "kéy", ApiKeyLocation.HEADER)
 
@@ -67,7 +71,7 @@ class TestClient:
 
         assert client is not None
 
-    def test_bhv_lifecycle_010_construct_with_authenticator_and_none_transport_options(
+    def test_bhv_lifecycle_010_construct_with_authenticator_and_nil_transport_options(
         self,
     ) -> None:
         authenticator = BearerAuthenticator("/api/v3", "test-token")
@@ -128,7 +132,7 @@ class TestClientCredentials:
         assert _host(client) == "https://arg.example.com"
         assert _authorization(client) == "Bearer arg-token"
 
-    def test_bhv_lifecycle_032_a_token_passed_to_the_client_is_preferred_to_the_environment(
+    def test_bhv_lifecycle_032_a_token_passed_to_the_client_is_preferred_to_the_one_in_the_environment(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
@@ -137,7 +141,7 @@ class TestClientCredentials:
 
         assert _authorization(client) == "Bearer arg-token"
 
-    def test_bhv_auth_024_the_environment_fills_what_was_not_passed(
+    def test_bhv_auth_024_each_credential_field_takes_its_passed_value_or_else_its_own_environment_variable(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv(
@@ -150,7 +154,7 @@ class TestClientCredentials:
         assert _host(client) == "https://env.example.com"
         assert _authorization(client) == "Bearer env-token"
 
-    def test_bhv_lifecycle_014_the_environment_is_read_once_at_construction(
+    def test_bhv_lifecycle_014_reads_the_token_from_the_environment_when_none_is_passed(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "first")
@@ -160,7 +164,7 @@ class TestClientCredentials:
 
         assert _authorization(client) == "Bearer first"
 
-    def test_bhv_authbearer_019_an_empty_environment_value_counts_as_unset(
+    def test_bhv_authbearer_019_an_empty_environment_token_counts_as_unset_and_construction_fails_naming_the_variable(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "")
@@ -170,7 +174,7 @@ class TestClientCredentials:
         ):
             Client.with_token("https://arg.example.com")
 
-    def test_bhv_lifecycle_013_a_missing_host_fails_when_the_client_is_built(
+    def test_bhv_lifecycle_013_fails_when_the_client_is_built_with_no_token_and_no_variable(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.delenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", raising=False)
@@ -178,7 +182,7 @@ class TestClientCredentials:
         with pytest.raises(ValueError, match="SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"):
             Client.with_token(access_token="arg-token")
 
-    def test_bhv_config_025_an_empty_base_url_environment_value_counts_as_unset(
+    def test_bhv_config_025_an_empty_base_url_or_token_environment_value_counts_as_unset_and_fails_naming_it(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "")
@@ -186,7 +190,7 @@ class TestClientCredentials:
         with pytest.raises(ValueError, match="SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"):
             Client.with_token(access_token="arg-token")
 
-    def test_bhv_lifecycle_039_a_client_with_no_host_or_an_empty_token_is_refused_and_a_valid_token_builds(
+    def test_bhv_lifecycle_039_a_client_with_no_host_or_an_empty_token_is_refused_at_construction(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.delenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", raising=False)
@@ -201,7 +205,9 @@ class TestClientCredentials:
 
         assert _authorization(client) == "Bearer arg-token"
 
-    def test_bhv_lifecycle_017_a_token_provider_runs_for_every_request(self) -> None:
+    def test_bhv_lifecycle_017_with_token_takes_a_token_provider_instead_of_a_token(
+        self,
+    ) -> None:
         tokens = iter(["one", "two"])
         client = Client.with_token(
             "https://arg.example.com", token_provider=lambda: next(tokens)
@@ -210,7 +216,7 @@ class TestClientCredentials:
         assert _authorization(client) == "Bearer one"
         assert _authorization(client) == "Bearer two"
 
-    def test_bhv_lifecycle_016_a_token_provider_needs_no_environment_token(
+    def test_bhv_lifecycle_016_with_token_fails_when_no_token_provider_or_environment_variable_gives_one(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.delenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", raising=False)
@@ -229,7 +235,7 @@ class TestClientCredentials:
                 "https://arg.example.com", "arg-token", token_provider=lambda: "live"
             )
 
-    def test_bhv_misc_187_a_client_built_without_host_or_token_takes_both_from_the_environment(
+    def test_bhv_misc_187_a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_not_passed(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv(
@@ -246,7 +252,7 @@ class TestClientCredentials:
 class TestClientSchemeCredentials:
     """F857: one optional credential per security scheme, named after the scheme."""
 
-    def test_bhv_lifecycle_026_a_client_built_with_no_credential_is_refused(
+    def test_bhv_lifecycle_026_a_client_built_with_no_credential_at_all_is_refused(
         self,
     ) -> None:
         with pytest.raises(ValueError, match="At least one credential is required"):
@@ -261,7 +267,7 @@ class TestClientSchemeCredentials:
 
         assert _host(client) == "https://default.example.com"
 
-    def test_bhv_misc_206_a_client_built_with_only_a_default_authenticator_takes_its_host(
+    def test_bhv_misc_206_a_client_built_with_only_a_default_authenticator_takes_its_host_from_that_authenticator(
         self,
     ) -> None:
         client = Client(
@@ -270,7 +276,7 @@ class TestClientSchemeCredentials:
 
         assert _host(client) == "https://only-default.example.com"
 
-    def test_bhv_lifecycle_015_the_client_takes_one_keyword_argument_per_security_scheme(
+    def test_bhv_lifecycle_015_takes_one_optional_keyword_credential_per_security_scheme_named_after_it(
         self,
     ) -> None:
         parameters = inspect.signature(Client.__init__).parameters
@@ -400,7 +406,7 @@ class TestClientSchemeCredentials:
 
         assert _schemes(client) == {"ssoAuth": held}
 
-    def test_bhv_lifecycle_030_the_base_url_comes_from_the_first_credential_the_authenticator_first(
+    def test_bhv_lifecycle_030_the_base_url_comes_from_the_default_authenticator_then_the_first_scheme_credential(
         self,
     ) -> None:
         scheme = BearerAuthenticator("https://scheme.example.com", "tok")
@@ -412,7 +418,9 @@ class TestClientSchemeCredentials:
         assert _host(with_default) == "https://default.example.com"
         assert _host(scheme_only) == "https://scheme.example.com"
 
-    def test_bhv_misc_072_every_api_group_holds_the_same_credentials(self) -> None:
+    def test_bhv_misc_072_each_api_group_of_a_client_holds_the_default_and_scheme_credentials_it_was_built_with(
+        self,
+    ) -> None:
         held = BearerAuthenticator("https://scheme.example.com", "tok")
         default = BearerAuthenticator("https://default.example.com", "tok")
 
@@ -425,7 +433,7 @@ class TestClientSchemeCredentials:
         assert client.store._authenticator is default
         assert list(client.store._scheme_authenticators.values()) == [held]
 
-    def test_bhv_misc_071_a_credential_that_needs_http_receives_the_clients_transport(
+    def test_bhv_misc_071_a_client_level_credential_that_needs_the_http_transport_receives_the_clients_own_transport(
         self,
     ) -> None:
         class TransportAware(BearerAuthenticator, HttpAwareAuthenticator):
@@ -440,7 +448,7 @@ class TestClientSchemeCredentials:
 
         assert aware.received is client._api_client
 
-    def test_bhv_misc_075_a_credential_keyed_to_an_undeclared_scheme_is_refused_at_build(
+    def test_bhv_misc_075_a_credential_keyed_to_a_scheme_the_api_does_not_declare_is_refused_when_the_client_is_built(
         self,
     ) -> None:
         with pytest.raises(TypeError):
@@ -467,7 +475,7 @@ class TestClientSchemeCredentials:
         assert client.problems._config.call_hook is hook
         assert client.store._config.call_hook is hook
 
-    def test_bhv_auth_025_a_credential_that_needs_the_transport_is_given_it(
+    def test_bhv_auth_025_a_credential_that_sends_http_requests_uses_the_clients_transport(
         self,
     ) -> None:
         class _NeedsTransport(HttpAwareAuthenticator):
@@ -547,7 +555,7 @@ async def _send(client: Client) -> Any:
 class TestClientClose:
     """F1078: closing is graceful and idempotent; requests in flight finish."""
 
-    async def test_bhv_lifecycle_037_a_request_in_flight_finishes_and_the_transport_is_released_after_it(
+    async def test_bhv_lifecycle_037_closing_during_in_flight_requests_releases_resources_only_after_the_last_one_finishes(
         self,
     ) -> None:
         pool = _SlowPool()
@@ -591,7 +599,9 @@ class TestClientClose:
 
         assert pool.clears == 1
 
-    async def test_bhv_lifecycle_036_a_second_close_does_nothing(self) -> None:
+    async def test_bhv_lifecycle_036_closing_a_client_a_second_time_raises_no_error_and_releases_nothing_further(
+        self,
+    ) -> None:
         pool = _SlowPool()
         client = _owning(pool)
         request = asyncio.ensure_future(_send(client))
@@ -606,7 +616,7 @@ class TestClientClose:
 
         assert pool.clears == 1
 
-    async def test_bhv_lifecycle_035_a_closed_client_rejects_a_new_request_with_the_client_closed_error(
+    async def test_bhv_lifecycle_035_a_request_after_close_fails_with_the_closed_client_error_and_never_reaches_the_transport(
         self,
     ) -> None:
         pool = _SlowPool()
@@ -622,7 +632,7 @@ class TestClientClose:
         )
         assert pool.requests == 0
 
-    async def test_bhv_lifecycle_009_a_pool_manager_the_caller_supplied_is_never_cleared(
+    async def test_bhv_lifecycle_009_closing_a_client_never_closes_a_transport_the_caller_supplied(
         self,
     ) -> None:
         pool = _SlowPool()
@@ -638,7 +648,9 @@ class TestClientClose:
 
         assert pool.clears == 0
 
-    def test_bhv_lifecycle_040_leaving_the_with_block_closes_the_client(self) -> None:
+    def test_bhv_lifecycle_040_leaving_the_languages_scoped_disposal_construct_closes_the_client_and_its_transport(
+        self,
+    ) -> None:
         pool = _SlowPool()
 
         with _owning(pool):
@@ -646,7 +658,7 @@ class TestClientClose:
 
         assert pool.clears == 1
 
-    async def test_bhv_misc_184_close_returns_without_waiting_for_a_running_request(
+    async def test_bhv_misc_184_closing_a_client_returns_without_waiting_for_a_running_request_and_does_not_cancel_it(
         self,
     ) -> None:
         pool = _SlowPool()
@@ -678,7 +690,7 @@ class TestClientPoolManager:
         with pytest.raises(RuntimeError, match="closed"):
             client._api_client.send_request("GET", "/api/v3/x", {}, None)
 
-    def test_bhv_lifecycle_007_supplied_pool_manager_stays_usable_after_close(
+    def test_bhv_lifecycle_007_close_on_a_client_with_a_supplied_transport_leaves_that_transport_usable(
         self,
     ) -> None:
         pool = _OwnedPool()
@@ -688,7 +700,7 @@ class TestClientPoolManager:
 
         assert pool.cleared is False
 
-    def test_bhv_lifecycle_043_a_request_after_close_fails_and_never_reaches_the_pool(
+    def test_bhv_lifecycle_043_after_close_a_new_request_fails_with_a_closed_client_error_and_never_reaches_the_network(
         self,
     ) -> None:
         class _CountingPool(urllib3.PoolManager):
@@ -706,7 +718,7 @@ class TestClientPoolManager:
             client._api_client.send_request("GET", "/api/v3/x", {}, None)
         assert pool.requests == 0
 
-    def test_bhv_lifecycle_045_closing_the_client_leaves_a_supplied_pool_manager_open(
+    def test_bhv_lifecycle_045_closing_the_sdk_client_does_not_close_an_http_client_or_session_the_caller_supplied(
         self,
     ) -> None:
         pool = _OwnedPool()
@@ -716,7 +728,9 @@ class TestClientPoolManager:
 
         assert pool.cleared is False
 
-    def test_bhv_lifecycle_042_with_token_accepts_a_pool_manager(self) -> None:
+    def test_bhv_lifecycle_042_a_client_built_with_a_caller_supplied_http_transport_sends_its_requests_through_it(
+        self,
+    ) -> None:
         pool = _OwnedPool()
 
         with Client.with_token("/api/v3", "test-token", pool_manager=pool):
@@ -726,7 +740,7 @@ class TestClientPoolManager:
 
 
 class TestCallerTransportWithoutClose:
-    def test_bhv_lifecycle_038_a_caller_transport_without_close_is_valid_and_closing_twice_succeeds(
+    def test_bhv_lifecycle_038_a_caller_transport_with_no_close_operation_is_valid_and_closing_repeatedly_succeeds(
         self,
     ) -> None:
         client = DefaultApiClient(pool_manager=object())
@@ -773,7 +787,7 @@ def _public_names(owner: Any) -> set[str]:
 
 
 class TestMocking:
-    def test_bhv_mocking_001_every_group_has_a_protocol_the_class_satisfies(
+    def test_bhv_mocking_001_every_api_group_has_an_interface_listing_its_operations_and_the_with_http_info_variants(
         self,
     ) -> None:
         client = Client(BearerAuthenticator("/api/v3", "test-token"))
@@ -853,6 +867,8 @@ class TestMocking:
         assert "upload_pet_certificate_with_http_info" in pet_listed
         assert "upload_pet_document" in pet_listed
         assert "upload_pet_document_with_http_info" in pet_listed
+        assert "upload_pet_scan" in pet_listed
+        assert "upload_pet_scan_with_http_info" in pet_listed
         problems_group: ProblemsApiProtocol = client.problems
         problems_listed = _public_names(ProblemsApiProtocol)
         assert problems_group is client.problems
@@ -932,14 +948,14 @@ class TestMocking:
         assert "watch_orders_stream" in store_listed
         client.close()
 
-    def test_bhv_mocking_002_group_protocol_lists_exactly_the_public_operations_of_the_class(
+    def test_bhv_mocking_002_the_group_interface_lists_exactly_the_public_operations_of_the_group_class(
         self,
     ) -> None:
         assert _public_names(PetApiProtocol) == _public_names(PetApi)
         assert _public_names(ProblemsApiProtocol) == _public_names(ProblemsApi)
         assert _public_names(StoreApiProtocol) == _public_names(StoreApi)
 
-    def test_bhv_mocking_007_client_protocol_exposes_every_group_typed_as_its_protocol_and_close(
+    def test_bhv_mocking_007_the_top_level_client_interface_exposes_every_group_as_its_group_interface_plus_close(
         self,
     ) -> None:
         client = Client(BearerAuthenticator("/api/v3", "test-token"))
@@ -953,7 +969,7 @@ class TestMocking:
         with pytest.raises(RuntimeError, match="closed"):
             client._api_client.send_request("GET", "/api/v3/x", {}, None)
 
-    def test_bhv_mocking_008_client_built_from_fakes_never_connects_and_closes_without_error(
+    def test_bhv_mocking_008_a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_does_not_fail(
         self,
     ) -> None:
         fake = _FakeClient()
@@ -969,14 +985,16 @@ class TestMocking:
 
 
 class TestClientCloseState:
-    def test_bhv_misc_183_closing_a_client_with_nothing_to_release_succeeds(
+    def test_bhv_misc_183_closing_a_client_whose_credentials_hold_nothing_that_needs_releasing_succeeds(
         self,
     ) -> None:
         client = DefaultApiClient(TransportOptions.builder().build())
 
         client.close()
 
-    def test_bhv_misc_188_a_client_reports_closed_only_after_close(self) -> None:
+    def test_bhv_misc_188_a_client_reports_itself_as_closed_only_after_close_has_been_called_on_it(
+        self,
+    ) -> None:
         client = DefaultApiClient(TransportOptions.builder().build())
         before = client._closed
 
@@ -985,7 +1003,9 @@ class TestClientCloseState:
         assert before is False
         assert client._closed is True
 
-    def test_bhv_misc_203_closing_an_already_closed_client_does_nothing(self) -> None:
+    def test_bhv_misc_203_calling_close_on_a_client_that_is_already_closed_does_nothing_and_raises_no_error(
+        self,
+    ) -> None:
         client = DefaultApiClient(TransportOptions.builder().build())
         client.close()
 
@@ -993,7 +1013,7 @@ class TestClientCloseState:
 
 
 class TestClientCloseCancelsStreams:
-    async def test_bhv_streaming_021_closing_the_client_cancels_the_open_streams_and_refuses_new_calls(
+    async def test_bhv_streaming_021_closing_the_client_cancels_open_streams_and_the_next_read_raises_the_closed_client_error(
         self, raw_server: Any
     ) -> None:
         def script(connection: Any) -> None:

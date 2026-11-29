@@ -170,6 +170,9 @@ class Defaults {
     if (mode != null) {
       json['mode'] = mode?.toJson();
     }
+    if (label == null) {
+      json['label'] = null;
+    }
     if (label != null) {
       json['label'] = label;
     }

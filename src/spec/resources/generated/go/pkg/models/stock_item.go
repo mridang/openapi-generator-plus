@@ -12,8 +12,6 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // StockItem is a model class generated from the OpenAPI schema.
@@ -97,50 +95,45 @@ func (o StockItem) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *StockItem) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *StockItem) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out StockItem
-	seenPriority := false
-	seenAvailability := false
-	err := readObject(dec, "StockItem", func(key string) error {
-		switch key {
-		case "priority":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'priority' must not be null in StockItem")
-			}
-			seenPriority = true
-			return decodeValue(dec, &out.Priority)
-		case "availability":
-			seenAvailability = true
-			return decodeValue(dec, &out.Availability)
-		case "matrix":
-			return decodeValue(dec, &out.Matrix)
-		}
-		return dec.SkipValue()
-	})
+func (o *StockItem) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "StockItem")
 	if err != nil {
 		return err
 	}
+	var out StockItem
+	if value, ok := members["priority"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'priority' must not be null in StockItem")
+		}
+		if err := unmarshalValue(value, &out.Priority); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["availability"]; ok {
+		if err := unmarshalValue(value, &out.Availability); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["matrix"]; ok {
+		if err := unmarshalValue(value, &out.Matrix); err != nil {
+			return err
+		}
+	}
 	/* Rather than pre-seed optional fields that declare a schema default
-	 * before decoding, the decode records which keys it read and gives each
+	 * before decoding, the decode checks which keys it read and gives each
 	 * absent one its default here; a key that is present, null included,
 	 * keeps what it decoded to, matching the other SDKs. */
-	if !seenPriority {
+	if _, ok := members["priority"]; !ok {
 		return fmt.Errorf("required field 'priority' is missing in StockItem")
 	}
-	if !seenAvailability {
+	if _, ok := members["availability"]; !ok {
 		var defaultAvailability Availability = AvailabilityOnHold
 		out.Availability = &defaultAvailability
 	}

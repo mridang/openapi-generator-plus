@@ -86,7 +86,7 @@ test('bhv authoidc 022 the authorization url always requests the openid scope on
     'de-duplication is case sensitive' => [['OpenID'], 'openid OpenID'],
 ]);
 
-test('bhv authoidc 024 discovery rejects a document whose issuer differs from the discovery url', function (): void {
+test('bhv authoidc 024 throws when discovery issuer does not match the discovery url', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'issuer' => 'https://evil.example.com',
@@ -107,7 +107,7 @@ test('bhv authoidc 024 discovery rejects a document whose issuer differs from th
         ->toThrow(SerializationException::class, "issuer 'https://evil.example.com' does not match 'https://auth.example.com'");
 });
 
-test('bhv authoidc 004 discovery accepts an issuer that matches up to a trailing slash', function (): void {
+test('bhv authoidc 004 discovery accepts a matching issuer with a trailing slash', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'issuer' => 'https://auth.example.com/',
@@ -157,7 +157,7 @@ test('bhv authoidc 005 discovery rejects a clear text endpoint unless it is loop
     'ftp scheme' => ['ftp://auth.example.com/token', false],
 ]);
 
-test('bhv authoidc 018 empty state is omitted', function (): void {
+test('bhv authoidc 018 omits an empty state from the authorization url', function (): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -267,7 +267,7 @@ test('bhv authoidc 011 fetches discovery document only once', function (): void 
     expect($discoveryRequests)->toHaveCount(1);
 });
 
-test('bhv authoidc 010 the discovery document is fetched from the issuer', function (): void {
+test('bhv authoidc 010 fetches discovery document', function (): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();
 
     $authenticator = new OpenIdConnectAuthenticator(
@@ -287,7 +287,7 @@ test('bhv authoidc 010 the discovery document is fetched from the issuer', funct
         ->toBe('https://auth.example.com/.well-known/openid-configuration');
 });
 
-test('bhv authoidc 031 oidc refetches discovery once its Cache-Control max-age has elapsed', function (): void {
+test('bhv authoidc 031 a cached discovery document is fetched again once its max age has elapsed', function (): void {
     $client = new MockTokenApiClient();
     $discovery = (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
@@ -318,7 +318,7 @@ test('bhv authoidc 031 oidc refetches discovery once its Cache-Control max-age h
     expect($client->capturedRequests)->toHaveCount(2);
 });
 
-test('bhv authoidc 032 a discovered authorization endpoint that is not https is rejected', function (): void {
+test('bhv authoidc 032 a discovered endpoint that is not https is rejected', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'http://auth.example.com/authorize',
@@ -361,7 +361,7 @@ test('bhv authoidc 033 a failed discovery request reports its method and path in
     });
 });
 
-test('bhv authoidc 027 oidc throws when discovery returns non-2xx status', function (): void {
+test('bhv authoidc 027 throws when discovery returns a non 2xx status', function (): void {
     $client = new MockTokenApiClient();
     // A non-2xx discovery response (e.g. a 500 HTML error page) must surface
     // as a clear error, not as an "invalid JSON" parse failure of the body.
@@ -405,7 +405,7 @@ function makeOpenIdConnectAuthenticatorForErrors(MockTokenApiClient $client): Op
     return $authenticator;
 }
 
-test('bhv authoidc 007 oidc discovery 404 raises NotFoundException', function (): void {
+test('bhv authoidc 007 discovery404 raises not found exception', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(404, 'not found', []));
     $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
@@ -417,7 +417,7 @@ test('bhv authoidc 007 oidc discovery 404 raises NotFoundException', function ()
         });
 });
 
-test('bhv authoidc 006 oidc discovery transport failure propagates NetworkException', function (): void {
+test('bhv authoidc 006 discovery transport failure propagates network exception', function (): void {
     /* Discovery is an HTTP call like any other: a transport failure from
      * the ApiClient must reach the caller unchanged, not rewrapped. */
     $failure = new \PetstoreClient\Errors\NetworkException('connection refused', new \RuntimeException('refused'));
@@ -431,7 +431,7 @@ test('bhv authoidc 006 oidc discovery transport failure propagates NetworkExcept
         });
 });
 
-test('bhv authoidc 016 oidc malformed discovery document raises SerializationException', function (): void {
+test('bhv authoidc 016 malformed discovery document raises serialization exception', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, '{not json', []));
     $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
@@ -493,7 +493,7 @@ test('bhv authoidc 008 does not send the transport default headers to the discov
     expect($client->capturedRequests[0]['noDefaultHeaders'])->toBeTrue();
 });
 
-test('bhv authoidc 025 oidc throws when discovery omits authorization_endpoint', function (): void {
+test('bhv authoidc 025 throws when discovery missing authorization endpoint', function (): void {
     $client = new MockTokenApiClient();
     // Discovery document missing authorization_endpoint must fail loudly.
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
@@ -514,7 +514,7 @@ test('bhv authoidc 025 oidc throws when discovery omits authorization_endpoint',
         ->toThrow(\PetstoreClient\Errors\SerializationException::class, "OIDC discovery document is missing 'authorization_endpoint'");
 });
 
-test('bhv authoidc 026 oidc throws when discovery omits token_endpoint', function (): void {
+test('bhv authoidc 026 throws when discovery missing token endpoint', function (): void {
     $client = new MockTokenApiClient();
     // Discovery document missing token_endpoint must fail loudly.
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
@@ -556,7 +556,7 @@ test('bhv authoidc 019 redacts secret', function (): void {
     expect($printR)->toContain('***');
 });
 
-test('bhv authoidc 030 a discovery document served with max-age=0 is fetched again on every use', function (): void {
+test('bhv authoidc 030 a discovery document served with max age of zero is fetched again on every use', function (): void {
     $client = new MockTokenApiClient();
     $discovery = (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
@@ -581,7 +581,7 @@ test('bhv authoidc 030 a discovery document served with max-age=0 is fetched aga
     expect($client->capturedRequests)->toHaveCount(2);
 });
 
-test('bhv authoidc 020 oidc rediscovery after expiry keeps the exchanged session', function (): void {
+test('bhv authoidc 020 rediscovery after max age expiry keeps the exchanged session', function (): void {
     $client = new MockTokenApiClient();
     $discovery = (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
@@ -651,7 +651,7 @@ test('bhv authoidc 009 failed rediscovery keeps the old delegate', function (): 
     expect($client->capturedRequests)->toHaveCount(4);
 });
 
-test('bhv authoidc 015 invalidating the token keeps the session and the refresh token', function (): void {
+test('bhv authoidc 015 invalidate access token keeps the session and the refresh token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), []));
     $client->enqueueResponse(new ApiHttpResponse(200, '{"access_token":"at1","refresh_token":"rt","expires_in":3600}', []));
@@ -707,7 +707,7 @@ test('bhv authoidc 021 rediscovery keeps the pkce verifier of the authorization 
         ->toBe($query['code_challenge']);
 });
 
-test('bhv authoidc 012 scheme wrapper discovers from its spec url and sends the openid scope', function (): void {
+test('bhv authoidc 012 generated scheme wrapper discovers from its spec url and sends the open id scope', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, oidcDiscoveryFor('auth'), []));
 
@@ -725,7 +725,7 @@ test('bhv authoidc 012 scheme wrapper discovers from its spec url and sends the 
     expect($url)->toContain('scope=openid');
 });
 
-test('bhv authoidc 003 oidc keeps discovery cached while its Cache-Control max-age holds', function (): void {
+test('bhv authoidc 003 caches the discovery document for the Cache Control max age', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
@@ -748,7 +748,7 @@ test('bhv authoidc 003 oidc keeps discovery cached while its Cache-Control max-a
     expect($client->capturedRequests)->toHaveCount(1);
 });
 
-test('bhv authoidc 001 oidc clamps a max-age beyond one year to one year', function (string $maxAge): void {
+test('bhv authoidc 001 a max age beyond one year is clamped to one year', function (string $maxAge): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
@@ -773,7 +773,7 @@ test('bhv authoidc 001 oidc clamps a max-age beyond one year to one year', funct
     expect($expiry)->toBeGreaterThan(time() + 31536000 - 120);
 })->with(['9999999999', '99999999999999999999999999', '31536001']);
 
-test('bhv authoidc 023 oidc debug output keeps the non secret fields and masks the secret', function (): void {
+test('bhv authoidc 023 the redacted repr shows the non secret fields', function (): void {
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
         'https://auth.example.com/.well-known/openid-configuration',
@@ -792,7 +792,7 @@ test('bhv authoidc 023 oidc debug output keeps the non secret fields and masks t
     expect($printR)->toContain('[redirectUri] => https://app.example.com/callback');
 });
 
-test('bhv auth 011 a discovery response without a usable max-age is cached for the default lifetime', function (array $headers): void {
+test('bhv auth 011 a discovery response without a usable max age is cached for the default lifetime', function (array $headers): void {
     $client = new MockTokenApiClient();
     $discovery = (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
@@ -821,7 +821,7 @@ test('bhv auth 011 a discovery response without a usable max-age is cached for t
     'an unparseable max-age' => [['Cache-Control' => 'max-age=soon']],
 ]);
 
-test('bhv auth 029 after the cached discovery document expires, later calls use the endpoints of the fresh one', function (): void {
+test('bhv auth 029 after the cached discovery document expires later calls use the newly fetched endpoints', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
@@ -851,7 +851,7 @@ test('bhv auth 029 after the cached discovery document expires, later calls use 
     expect($client->capturedRequests)->toHaveCount(2);
 });
 
-test('bhv misc 070 a discovery document that is not a json object keeps no cause and hides its body', function (): void {
+test('bhv misc 070 a discovery document that is not a JSON object raises a serialization error without the body', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, '"leaked-body"', ['Content-Type' => 'application/json']));
     $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
@@ -870,7 +870,7 @@ test('bhv misc 070 a discovery document that is not a json object keeps no cause
     expect($caught->getMessage())->not->toContain('leaked-body');
 });
 
-test('bhv misc 078 the authorization url carries an s256 challenge and a nonce', function (): void {
+test('bhv misc 078 an Open ID Connect authorization URL carries an S256 PKCE challenge and a nonce', function (): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();
     $authenticator = new OpenIdConnectAuthenticator(
         'https://api.example.com',
@@ -893,7 +893,7 @@ test('bhv misc 078 the authorization url carries an s256 challenge and a nonce',
     expect(preg_match('/^[A-Za-z0-9_-]{43}$/', $nonce))->toBe(1);
 });
 
-test('bhv misc 199 discovery runs again when the cached document has a zero max age', function (): void {
+test('bhv misc 199 OIDC discovery runs again when the cached document expires or its max age is zero', function (): void {
     $client = new MockTokenApiClient();
     $discovery = (string) json_encode([
         'authorization_endpoint' => 'https://auth.example.com/authorize',
@@ -940,7 +940,7 @@ test('bhv misc 200 a discovery document whose issuer names another server is rej
         ->toThrow(\PetstoreClient\Errors\SerializationException::class, 'does not match');
 });
 
-test('bhv misc 201 a failed discovery request reports its path without the query string', function (): void {
+test('bhv misc 201 a failed OIDC discovery request reports its request path without the query string', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(503, 'down', ['Content-Type' => 'text/plain']));
 
@@ -961,7 +961,7 @@ test('bhv misc 201 a failed discovery request reports its path without the query
         expect($e->getRequestPath())->toBe('/.well-known/openid-configuration');
     }
 });
-test('bhv misc 076 a call after a dropped code exchange reuses the discovered configuration', function (): void {
+test('bhv misc 076 a call made during a code exchange reuses the discovered configuration', function (): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();
     $client->enqueueFailure(new \PetstoreClient\Errors\NetworkException('connection dropped', new \RuntimeException('dropped')));
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode(['access_token' => 'tok', 'expires_in' => 3600]), ['Content-Type' => 'application/json']));
@@ -1068,7 +1068,7 @@ test('bhv authoidc 034 each authorization url carries a fresh nonce', function (
     expect($second['nonce'] ?? null)->not->toBe($nonce);
 });
 
-test('bhv authoidc 035 an id_token with valid claims is accepted', function (): void {
+test('bhv authoidc 035 an id token with the right nonce issuer audience and a future expiry is accepted', function (): void {
     $authenticator = oidcAuthenticatorReturning(
         fn (string $nonce): string => oidcIdToken(oidcClaims($nonce, ['aud' => ['other', 'my-client-id']]))
     );
@@ -1078,7 +1078,7 @@ test('bhv authoidc 035 an id_token with valid claims is accepted', function (): 
     expect($authenticator->getAuthHeaders()['Authorization'] ?? null)->toBe('Bearer oidc-tok');
 });
 
-test('bhv authoidc 036 an id_token with another nonce is rejected', function (): void {
+test('bhv authoidc 036 an id token with a different nonce from the authorization URL is rejected', function (): void {
     $authenticator = oidcAuthenticatorReturning(
         fn (string $nonce): string => oidcIdToken(oidcClaims($nonce, ['nonce' => 'replayed']))
     );
@@ -1089,7 +1089,7 @@ test('bhv authoidc 036 an id_token with another nonce is rejected', function ():
     );
 });
 
-test('bhv authoidc 037 an id_token from another issuer is rejected', function (): void {
+test('bhv authoidc 037 an id token with a different issuer from the discovered issuer is rejected', function (): void {
     $authenticator = oidcAuthenticatorReturning(
         fn (string $nonce): string => oidcIdToken(oidcClaims($nonce, ['iss' => 'https://evil.example.com']))
     );
@@ -1100,7 +1100,7 @@ test('bhv authoidc 037 an id_token from another issuer is rejected', function ()
     );
 });
 
-test('bhv authoidc 038 an id_token for another audience is rejected', function (): void {
+test('bhv authoidc 038 an id token whose audience lacks the client id is rejected with the OAuth2 token error', function (): void {
     $authenticator = oidcAuthenticatorReturning(
         fn (string $nonce): string => oidcIdToken(oidcClaims($nonce, ['aud' => 'other-client']))
     );
@@ -1111,7 +1111,7 @@ test('bhv authoidc 038 an id_token for another audience is rejected', function (
     );
 });
 
-test('bhv authoidc 039 an expired id_token is rejected', function (): void {
+test('bhv authoidc 039 an id token expired beyond the clock skew is rejected with the OAuth2 token error', function (): void {
     $authenticator = oidcAuthenticatorReturning(
         fn (string $nonce): string => oidcIdToken(oidcClaims($nonce, ['exp' => time() - 120]))
     );
@@ -1122,7 +1122,7 @@ test('bhv authoidc 039 an expired id_token is rejected', function (): void {
     );
 });
 
-test('bhv authoidc 040 a malformed id_token is rejected', function (): void {
+test('bhv authoidc 040 an id token that is not a decodable JWT is rejected with the OAuth2 token error', function (): void {
     $authenticator = oidcAuthenticatorReturning(fn (string $nonce): string => 'not-a-jwt');
 
     expect(fn () => $authenticator->exchangeCode('oidc-code'))->toThrow(
@@ -1131,7 +1131,7 @@ test('bhv authoidc 040 a malformed id_token is rejected', function (): void {
     );
 });
 
-test('bhv authoidc 041 a rejected id_token leaves no session', function (): void {
+test('bhv authoidc 041 a rejected id token leaves no session behind', function (): void {
     $authenticator = oidcAuthenticatorReturning(
         fn (string $nonce): string => oidcIdToken(oidcClaims($nonce, ['nonce' => 'replayed']))
     );
@@ -1141,7 +1141,7 @@ test('bhv authoidc 041 a rejected id_token leaves no session', function (): void
     expect(fn () => $authenticator->getAuthHeaders())->toThrow(\LogicException::class);
 });
 
-test('bhv authscheme 008 the sso auth scheme authenticator treats an empty environment variable as unset and names it', function (): void {
+test('bhv authscheme 008 an empty environment variable for the Sso Auth scheme counts as unset', function (): void {
     $variables = [
         'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID' => '',
         'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET' => 'secret',

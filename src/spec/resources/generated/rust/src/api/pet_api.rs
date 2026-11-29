@@ -306,26 +306,27 @@ impl PetApi {
         pet: Pet,
         options: Option<&AddPetOptions>,
     ) -> Result<ApiResult<Pet>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.add_pet_invoke(pet, options, "application/json")
+        self.add_pet_invoke(pet, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the add_pet operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the add_pet operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn add_pet_invoke(
         &self,
         pet: Pet,
         options: Option<&AddPetOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -406,26 +407,28 @@ impl PetApi {
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
     ) -> Result<ApiResult<Vec<Photo>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * multipart/form-data, is the default
          * and this operation declares no alternative to select. */
-        self.add_pet_photos_invoke(pet_id, options, "multipart/form-data")
+        self.add_pet_photos_invoke(pet_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the add_pet_photos operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the add_pet_photos operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn add_pet_photos_invoke(
         &self,
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<Photo>>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("multipart/form-data");
+
         let mut path = "/pet/{petId}/photos".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -555,27 +558,28 @@ impl PetApi {
         pet_treatment: PetTreatment,
         options: Option<&AddPetTreatmentOptions>,
     ) -> Result<ApiResult<PetTreatment>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.add_pet_treatment_invoke(pet_id, pet_treatment, options, "application/json")
+        self.add_pet_treatment_invoke(pet_id, pet_treatment, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the add_pet_treatment operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the add_pet_treatment operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn add_pet_treatment_invoke(
         &self,
         pet_id: i64,
         pet_treatment: PetTreatment,
         options: Option<&AddPetTreatmentOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetTreatment>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -672,26 +676,28 @@ impl PetApi {
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> Result<ApiResult<ApiResponse>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * multipart/mixed, is the default
          * and this operation declares no alternative to select. */
-        self.attach_pet_files_invoke(pet_id, options, "multipart/mixed")
+        self.attach_pet_files_invoke(pet_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the attach_pet_files operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the attach_pet_files operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn attach_pet_files_invoke(
         &self,
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("multipart/mixed");
+
         let mut path = "/pet/{petId}/attachments".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -804,26 +810,27 @@ impl PetApi {
         pet_id: i64,
         options: Option<&DeletePetOptions>,
     ) -> Result<ApiResult<()>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.delete_pet_invoke(pet_id, options, "application/json")
+        self.delete_pet_invoke(pet_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the delete_pet operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the delete_pet operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn delete_pet_invoke(
         &self,
         pet_id: i64,
         options: Option<&DeletePetOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -970,27 +977,29 @@ impl PetApi {
         document_id: i64,
         options: Option<&DownloadPetDocumentOptions>,
     ) -> Result<ApiResult<ByteStream>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.download_pet_document_invoke(pet_id, document_id, options, "application/json")
+        self.download_pet_document_invoke(pet_id, document_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the download_pet_document operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the download_pet_document operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn download_pet_document_invoke(
         &self,
         pet_id: i64,
         document_id: i64,
         options: Option<&DownloadPetDocumentOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/documents/{documentId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -1098,26 +1107,28 @@ impl PetApi {
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> Result<ApiResult<Vec<Pet>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.find_pets_born_on_invoke(born_on, options, "application/json")
+        self.find_pets_born_on_invoke(born_on, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the find_pets_born_on operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the find_pets_born_on operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn find_pets_born_on_invoke(
         &self,
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/born-on/{bornOn}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "bornOn",
@@ -1219,25 +1230,27 @@ impl PetApi {
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> Result<ApiResult<Vec<Pet>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.find_pets_by_status_invoke(options, "application/json")
+        self.find_pets_by_status_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the find_pets_by_status operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the find_pets_by_status operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn find_pets_by_status_invoke(
         &self,
         options: Option<&FindPetsByStatusOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/findByStatus".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -1414,27 +1427,29 @@ impl PetApi {
         server: Option<&dyn GetExternalPetInfoServer>,
         options: Option<&GetExternalPetInfoOptions>,
     ) -> Result<ApiResult<Pet>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_external_pet_info_invoke(pet_id, server, options, "application/json")
+        self.get_external_pet_info_invoke(pet_id, server, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_external_pet_info operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_external_pet_info operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_external_pet_info_invoke(
         &self,
         pet_id: i64,
         server: Option<&dyn GetExternalPetInfoServer>,
         options: Option<&GetExternalPetInfoOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/external".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -1528,27 +1543,29 @@ impl PetApi {
         server: Option<&dyn GetMultiServerPetInfoServer>,
         options: Option<&GetMultiServerPetInfoOptions>,
     ) -> Result<ApiResult<Pet>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_multi_server_pet_info_invoke(pet_id, server, options, "application/json")
+        self.get_multi_server_pet_info_invoke(pet_id, server, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_multi_server_pet_info operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_multi_server_pet_info operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_multi_server_pet_info_invoke(
         &self,
         pet_id: i64,
         server: Option<&dyn GetMultiServerPetInfoServer>,
         options: Option<&GetMultiServerPetInfoOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/multi".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -1642,26 +1659,28 @@ impl PetApi {
         pet_id: i64,
         options: Option<&GetPetAvatarOptions>,
     ) -> Result<ApiResult<ByteStream>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_avatar_invoke(pet_id, options, "application/json")
+        self.get_pet_avatar_invoke(pet_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_pet_avatar operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_pet_avatar operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_pet_avatar_invoke(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -1754,26 +1773,28 @@ impl PetApi {
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> Result<ApiResult<Vec<u8>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_avatar_thumbnail_invoke(pet_id, options, "application/json")
+        self.get_pet_avatar_thumbnail_invoke(pet_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_pet_avatar_thumbnail operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_pet_avatar_thumbnail operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_pet_avatar_thumbnail_invoke(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Vec<u8>>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/avatar/thumbnail".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -1879,27 +1900,29 @@ impl PetApi {
         server: Option<&dyn GetPetByIdServer>,
         options: Option<&GetPetByIdOptions>,
     ) -> Result<ApiResult<Pet>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_by_id_invoke(pet_id, server, options, "application/json")
+        self.get_pet_by_id_invoke(pet_id, server, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_pet_by_id operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_pet_by_id operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_pet_by_id_invoke(
         &self,
         pet_id: i64,
         server: Option<&dyn GetPetByIdServer>,
         options: Option<&GetPetByIdOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -1988,26 +2011,27 @@ impl PetApi {
         name: String,
         options: Option<&GetPetByNameOptions>,
     ) -> Result<ApiResult<Pet>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_by_name_invoke(name, options, "application/json")
+        self.get_pet_by_name_invoke(name, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_pet_by_name operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_pet_by_name operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_pet_by_name_invoke(
         &self,
         name: String,
         options: Option<&GetPetByNameOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if name.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -2192,25 +2216,27 @@ impl PetApi {
         &self,
         options: Option<&GetPetByNoteOptions>,
     ) -> Result<ApiResult<Pet>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_by_note_invoke(options, "application/json")
+        self.get_pet_by_note_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_pet_by_note operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_pet_by_note operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_pet_by_note_invoke(
         &self,
         options: Option<&GetPetByNoteOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/byNote".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
@@ -2370,26 +2396,28 @@ impl PetApi {
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
     ) -> Result<ApiResult<PetPassport>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_passport_invoke(pet_id, options, "application/json")
+        self.get_pet_passport_invoke(pet_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_pet_passport operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_pet_passport operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_pet_passport_invoke(
         &self,
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetPassport>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/passport".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -2481,27 +2509,29 @@ impl PetApi {
         photo_id: i64,
         options: Option<&GetPetPhotoOptions>,
     ) -> Result<ApiResult<ByteStream>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_photo_invoke(pet_id, photo_id, options, "application/json")
+        self.get_pet_photo_invoke(pet_id, photo_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_pet_photo operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_pet_photo operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_pet_photo_invoke(
         &self,
         pet_id: i64,
         photo_id: i64,
         options: Option<&GetPetPhotoOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/photos/{photoId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -2621,27 +2651,29 @@ impl PetApi {
         as_of: chrono::NaiveDate,
         options: Option<&GetPetSummaryOptions>,
     ) -> Result<ApiResult<String>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_summary_invoke(pet_id, as_of, options, "application/json")
+        self.get_pet_summary_invoke(pet_id, as_of, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_pet_summary operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_pet_summary operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_pet_summary_invoke(
         &self,
         pet_id: i64,
         as_of: chrono::NaiveDate,
         options: Option<&GetPetSummaryOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<String>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/summary/{asOf}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -2840,27 +2872,28 @@ impl PetApi {
         tag_name: String,
         options: Option<&GetPetTagOptions>,
     ) -> Result<ApiResult<Pet>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_pet_tag_invoke(pet_id, tag_name, options, "application/json")
+        self.get_pet_tag_invoke(pet_id, tag_name, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_pet_tag operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_pet_tag operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_pet_tag_invoke(
         &self,
         pet_id: i64,
         tag_name: String,
         options: Option<&GetPetTagOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if tag_name.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -3230,27 +3263,29 @@ impl PetApi {
         server: Option<&dyn GetStagingPetInfoServer>,
         options: Option<&GetStagingPetInfoOptions>,
     ) -> Result<ApiResult<Pet>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_staging_pet_info_invoke(pet_id, server, options, "application/json")
+        self.get_staging_pet_info_invoke(pet_id, server, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_staging_pet_info operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_staging_pet_info operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_staging_pet_info_invoke(
         &self,
         pet_id: i64,
         server: Option<&dyn GetStagingPetInfoServer>,
         options: Option<&GetStagingPetInfoOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/staging".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -3337,25 +3372,26 @@ impl PetApi {
         &self,
         options: Option<&ListPetArchiveOptions>,
     ) -> Result<ApiResult<PetArchivePage>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_archive_invoke(options, "application/json")
+        self.list_pet_archive_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pet_archive operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pet_archive operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pet_archive_invoke(
         &self,
         options: Option<&ListPetArchiveOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetArchivePage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -3462,25 +3498,26 @@ impl PetApi {
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> Result<ApiResult<PetCatalogPage>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_catalog_invoke(options, "application/json")
+        self.list_pet_catalog_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pet_catalog operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pet_catalog operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pet_catalog_invoke(
         &self,
         options: Option<&ListPetCatalogOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetCatalogPage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -3653,25 +3690,26 @@ impl PetApi {
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> Result<ApiResult<PetEventPage>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_events_invoke(options, "application/json")
+        self.list_pet_events_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pet_events operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pet_events operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pet_events_invoke(
         &self,
         options: Option<&ListPetEventsOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetEventPage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -3815,26 +3853,27 @@ impl PetApi {
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> Result<ApiResult<Vec<Pet>>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_feed_invoke(options, "application/json", None)
+        self.list_pet_feed_invoke(options, None, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pet_feed operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pet_feed operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pet_feed_invoke(
         &self,
         options: Option<&ListPetFeedOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
         page_url: Option<&str>,
     ) -> Result<ApiResult<Vec<Pet>>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -3938,13 +3977,9 @@ impl PetApi {
                 let api = api.clone();
                 let page_options = base_options.clone();
                 Box::pin(async move {
-                    api.list_pet_feed_invoke(
-                        page_options.as_ref(),
-                        "application/json",
-                        page_url.as_deref(),
-                    )
-                    .await
-                    .map_err(crate::Error::from)
+                    api.list_pet_feed_invoke(page_options.as_ref(), None, page_url.as_deref())
+                        .await
+                        .map_err(crate::Error::from)
                 })
             },
             |page: &Vec<Pet>| page.items_of(),
@@ -3981,25 +4016,26 @@ impl PetApi {
         &self,
         options: Option<&ListPetMatchesOptions>,
     ) -> Result<ApiResult<PetMatchPage>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_matches_invoke(options, "application/json")
+        self.list_pet_matches_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pet_matches operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pet_matches operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pet_matches_invoke(
         &self,
         options: Option<&ListPetMatchesOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetMatchPage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -4105,26 +4141,27 @@ impl PetApi {
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> Result<ApiResult<PetNextUrlPage>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_next_url_invoke(options, "application/json", None)
+        self.list_pet_next_url_invoke(options, None, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pet_next_url operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pet_next_url operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pet_next_url_invoke(
         &self,
         options: Option<&ListPetNextUrlOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
         page_url: Option<&str>,
     ) -> Result<ApiResult<PetNextUrlPage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -4229,13 +4266,9 @@ impl PetApi {
                 let api = api.clone();
                 let page_options = base_options.clone();
                 Box::pin(async move {
-                    api.list_pet_next_url_invoke(
-                        page_options.as_ref(),
-                        "application/json",
-                        page_url.as_deref(),
-                    )
-                    .await
-                    .map_err(crate::Error::from)
+                    api.list_pet_next_url_invoke(page_options.as_ref(), None, page_url.as_deref())
+                        .await
+                        .map_err(crate::Error::from)
                 })
             },
             |page: &PetNextUrlPage| page.items.items_of(),
@@ -4273,25 +4306,26 @@ impl PetApi {
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> Result<ApiResult<PetNotePage>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_notes_invoke(options, "application/json")
+        self.list_pet_notes_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pet_notes operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pet_notes operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pet_notes_invoke(
         &self,
         options: Option<&ListPetNotesOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetNotePage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -4434,25 +4468,26 @@ impl PetApi {
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> Result<ApiResult<PetOffsetPage>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_offsets_invoke(options, "application/json")
+        self.list_pet_offsets_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pet_offsets operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pet_offsets operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pet_offsets_invoke(
         &self,
         options: Option<&ListPetOffsetsOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetOffsetPage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -4631,25 +4666,26 @@ impl PetApi {
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> Result<ApiResult<PetPageNumberPage>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pet_page_numbers_invoke(options, "application/json")
+        self.list_pet_page_numbers_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pet_page_numbers operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pet_page_numbers operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pet_page_numbers_invoke(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetPageNumberPage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -4828,25 +4864,26 @@ impl PetApi {
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> Result<ApiResult<PetAfterPage>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.list_pets_after_invoke(options, "application/json")
+        self.list_pets_after_invoke(options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the list_pets_after operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the list_pets_after operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn list_pets_after_invoke(
         &self,
         options: Option<&ListPetsAfterOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<PetAfterPage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -5025,46 +5062,44 @@ impl PetApi {
 
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * image/jpeg, is the default
          * when the caller passes no `request_content_type`. */
-        self.set_pet_avatar_invoke(
-            pet_id,
-            body,
-            options,
-            request_content_type.unwrap_or("image/jpeg"),
-        )
-        .await
-        .map_err(crate::Error::from)
+        self.set_pet_avatar_invoke(pet_id, body, options, request_content_type)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the set_pet_avatar operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the set_pet_avatar operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn set_pet_avatar_invoke(
         &self,
         pet_id: i64,
         body: BodySource,
         options: Option<&SetPetAvatarOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         /* Reject an unrecognised request content-type client-side so a typo
          * never rides the wire as an undeclared Content-Type (matching
-         * java/elixir and the other SDKs). The default entry point always
-         * passes a declared type, so only an explicit bad selector trips this. */
-        const DECLARED_CONSUMES: &[&str] = &["image/jpeg", "image/png", "application/json"];
-        if !DECLARED_CONSUMES.contains(&request_content_type) {
-            return Err(Box::new(
+         * java/elixir and the other SDKs). Only an explicit selection is
+         * checked; without one the default below is sent. */
+        if let Some(request_content_type) = request_content_type {
+            const DECLARED_CONSUMES: &[&str] = &["image/jpeg", "image/png", "application/json"];
+            if !DECLARED_CONSUMES.contains(&request_content_type) {
+                return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
                     "Unsupported request content-type '{}' for set_pet_avatar; declared types are [{}]",
                     request_content_type,
                     DECLARED_CONSUMES.join(", ")
                 )),
             ));
+            }
         }
+        let request_content_type = request_content_type.unwrap_or("image/jpeg");
 
         let mut path = "/pet/{petId}/avatar".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -5156,32 +5191,34 @@ impl PetApi {
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Option<&SetPetAvatarThumbnailOptions>,
     ) -> Result<ApiResult<()>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
         self.set_pet_avatar_thumbnail_invoke(
             pet_id,
             set_pet_avatar_thumbnail_request,
             options,
-            "application/json",
+            None,
         )
         .await
         .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the set_pet_avatar_thumbnail operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the set_pet_avatar_thumbnail operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn set_pet_avatar_thumbnail_invoke(
         &self,
         pet_id: i64,
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Option<&SetPetAvatarThumbnailOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}/avatar/thumbnail".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -5274,26 +5311,29 @@ impl PetApi {
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
     ) -> Result<ApiResult<ApiResponse>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/x-www-form-urlencoded, is the default
          * and this operation declares no alternative to select. */
-        self.set_pet_preferences_invoke(pet_id, options, "application/x-www-form-urlencoded")
+        self.set_pet_preferences_invoke(pet_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the set_pet_preferences operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the set_pet_preferences operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn set_pet_preferences_invoke(
         &self,
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type =
+            request_content_type.unwrap_or("application/x-www-form-urlencoded");
+
         let mut path = "/pet/{petId}/preferences".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -5446,27 +5486,29 @@ impl PetApi {
         pet: Pet,
         options: Option<&UpdatePetOptions>,
     ) -> Result<ApiResult<Pet>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.update_pet_invoke(pet_id, pet, options, "application/json")
+        self.update_pet_invoke(pet_id, pet, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the update_pet operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the update_pet operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn update_pet_invoke(
         &self,
         pet_id: i64,
         pet: Pet,
         options: Option<&UpdatePetOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
         let mut path = "/pet/{petId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -5557,26 +5599,28 @@ impl PetApi {
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
     ) -> Result<ApiResult<ApiResponse>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * multipart/form-data, is the default
          * and this operation declares no alternative to select. */
-        self.upload_pet_certificate_invoke(pet_id, options, "multipart/form-data")
+        self.upload_pet_certificate_invoke(pet_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the upload_pet_certificate operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the upload_pet_certificate operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn upload_pet_certificate_invoke(
         &self,
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("multipart/form-data");
+
         let mut path = "/pet/{petId}/certificate".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
@@ -5695,44 +5739,43 @@ impl PetApi {
 
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * multipart/form-data, is the default
          * when the caller passes no `request_content_type`. */
-        self.upload_pet_document_invoke(
-            pet_id,
-            options,
-            request_content_type.unwrap_or("multipart/form-data"),
-        )
-        .await
-        .map_err(crate::Error::from)
+        self.upload_pet_document_invoke(pet_id, options, request_content_type)
+            .await
+            .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the upload_pet_document operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the upload_pet_document operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn upload_pet_document_invoke(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         /* Reject an unrecognised request content-type client-side so a typo
          * never rides the wire as an undeclared Content-Type (matching
-         * java/elixir and the other SDKs). The default entry point always
-         * passes a declared type, so only an explicit bad selector trips this. */
-        const DECLARED_CONSUMES: &[&str] = &["multipart/form-data", "application/octet-stream"];
-        if !DECLARED_CONSUMES.contains(&request_content_type) {
-            return Err(Box::new(
+         * java/elixir and the other SDKs). Only an explicit selection is
+         * checked; without one the default below is sent. */
+        if let Some(request_content_type) = request_content_type {
+            const DECLARED_CONSUMES: &[&str] = &["multipart/form-data", "application/octet-stream"];
+            if !DECLARED_CONSUMES.contains(&request_content_type) {
+                return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
                     "Unsupported request content-type '{}' for upload_pet_document; declared types are [{}]",
                     request_content_type,
                     DECLARED_CONSUMES.join(", ")
                 )),
             ));
+            }
         }
+        let request_content_type = request_content_type.unwrap_or("multipart/form-data");
 
         let mut path = "/pet/{petId}/documents".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -5862,6 +5905,170 @@ impl PetApi {
         };
 
         self.base.invoke_api_for_result::<ApiResponse>(params).await
+    }
+
+    /// Upload a scan of the pet's paperwork
+    /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+    /// * `request_content_type`: the request Content-Type to send, one of
+    ///   `image/*`; `None` sends the first declared one. Only the header changes:
+    ///   the caller supplies a body the server accepts for the chosen type.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    pub async fn upload_pet_scan(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ByteStream, crate::Error> {
+        let result = self
+            .upload_pet_scan_with_http_info(pet_id, body, options, request_content_type)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiError
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiError::new(
+                status_code,
+                "Expected a response body for upload_pet_scan but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the upload_pet_scan operation and returns the full API result.
+    pub async fn upload_pet_scan_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ByteStream>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/octet-stream, is the default
+         * when the caller passes no `request_content_type`. */
+        self.upload_pet_scan_invoke(pet_id, body, options, request_content_type)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the upload_pet_scan operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn upload_pet_scan_invoke(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ByteStream>, Box<dyn std::error::Error + Send + Sync>> {
+        /* Reject an unrecognised request content-type client-side so a typo
+         * never rides the wire as an undeclared Content-Type (matching
+         * java/elixir and the other SDKs). Only an explicit selection is
+         * checked; without one the default below is sent. */
+        if let Some(request_content_type) = request_content_type {
+            const DECLARED_CONSUMES: &[&str] = &["image/*"];
+            /* D216: a concrete type inside a declared media range is accepted; a
+             * range itself is never sent as a Content-Type. */
+            let chosen = request_content_type
+                .split(';')
+                .next()
+                .unwrap_or("")
+                .trim()
+                .to_lowercase();
+            let chosen_concrete = chosen.matches('/').count() == 1
+                && !chosen.starts_with('/')
+                && !chosen.ends_with('/')
+                && !chosen.contains('*')
+                && !chosen.contains(' ');
+            let in_declared_range =
+                chosen_concrete && ["image/"].iter().any(|prefix| chosen.starts_with(prefix));
+            if request_content_type.contains('*')
+                || (!DECLARED_CONSUMES.contains(&request_content_type) && !in_declared_range)
+            {
+                return Err(Box::new(
+                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                    "Unsupported request content-type '{}' for upload_pet_scan; declared types are [{}]",
+                    request_content_type,
+                    DECLARED_CONSUMES.join(", ")
+                )),
+            ));
+            }
+        }
+        let request_content_type = request_content_type.unwrap_or("application/octet-stream");
+
+        let mut path = "/pet/{petId}/scan".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* Binary (`type: string, format: binary`) request body. The parameter is
+         * a `BodySource`: a body of bytes, a file or a stream that is sent as it
+         * is read and must reach the wire UNCHANGED — JSON-serializing it would
+         * emit a byte array like `[255,216,...]` and base64 would re-encode it,
+         * either of which corrupts the payload. It goes straight to invoke_api
+         * with the declared Content-Type
+         * (application/octet-stream) preserved. */
+        let request_source: Option<BodySource> = Some(body);
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.upload_pet_scan",
+            method: "PUT",
+            path: &path,
+            operation_id: "uploadPetScan",
+            url_template: "/pet/{petId}/scan",
+            query_params,
+            header_params,
+            body: request_body,
+            source: request_source,
+            multipart,
+            accepts: vec!["*/*"],
+            content_type: request_content_type,
+            return_type: "ByteStream",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        /* A binary response is returned as a stream, not read yet; the call
+         * returns once the response headers have arrived. */
+        self.base.invoke_api_for_stream(params).await
     }
 }
 
@@ -6274,6 +6481,22 @@ pub trait PetApiTrait {
 
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    fn upload_pet_scan(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
+    fn upload_pet_scan_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
 }
 
 impl PetApiTrait for PetApi {
@@ -6889,5 +7112,26 @@ impl PetApiTrait for PetApi {
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
         PetApi::upload_pet_document_with_http_info(self, pet_id, options, request_content_type)
+    }
+    fn upload_pet_scan(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ByteStream, crate::Error>> {
+        PetApi::upload_pet_scan(self, pet_id, body, options, request_content_type)
+    }
+
+    fn upload_pet_scan_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetScanOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>> {
+        PetApi::upload_pet_scan_with_http_info(self, pet_id, body, options, request_content_type)
     }
 }

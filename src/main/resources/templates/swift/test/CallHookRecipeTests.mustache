@@ -162,7 +162,7 @@ import Testing
         #expect(span.kind == .client)
     }
 
-    @Test func testBhvTelemetry002A2xxSetsTheRequestAttributesAndTheStatusAndLeavesTheSpanStatusUnset() async throws {
+    @Test func testBhvTelemetry002A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset() async throws {
         let rig = Rig()
 
         try await call(rig.hook())
@@ -176,7 +176,7 @@ import Testing
         #expect(span.status == .unset)
     }
 
-    @Test func testBhvTelemetry003A4xxOr5xxSetsErrorTypeToTheStatusCodeAndMarksTheSpanAsAnError() async throws {
+    @Test func testBhvTelemetry003A4xxOr5xxResponseSetsTheErrorTypeToTheStatusCodeAndMarksTheSpanAsAnError() async throws {
         for status in [404, 503] {
             let rig = Rig()
 
@@ -194,7 +194,7 @@ import Testing
         }
     }
 
-    @Test func testBhvTelemetry004ErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOtherByTheError() throws {
+    @Test func testBhvTelemetry004TheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched() throws {
         struct Unknown: Error {}
         let cases: [(any Error, String)] = [
             (NetworkTimeoutError(statusCode: 0, message: "slow"), "timeout"),
@@ -216,7 +216,7 @@ import Testing
         }
     }
 
-    @Test func testBhvTelemetry005ACallWithNoResponseSetsNoStatusCode() async throws {
+    @Test func testBhvTelemetry005ACallWithNoResponseSetsNoStatusCodeOnTheSpan() async throws {
         let rig = Rig()
 
         await #expect(throws: NetworkError.self) {
@@ -228,7 +228,7 @@ import Testing
         #expect(span.attributes["error.type"] == .string("network_error"))
     }
 
-    @Test func testBhvTelemetry006TheSpanIsAChildOfTheCallersSpanAndTheTraceparentSentNamesTheClientSpan() async throws {
+    @Test func testBhvTelemetry006TheSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentNamesItAsParent() async throws {
         let rig = Rig()
         let parent = rig.parentSpan()
         let caller = parent.span.context
@@ -247,7 +247,7 @@ import Testing
         #expect(sent["traceparent"] == "00-\(span.traceId.hexString)-\(span.spanId.hexString)-01")
     }
 
-    @Test func testBhvTelemetry007ACallTheTransportRetriesRecordsOneSpanAndOneCount() async throws {
+    @Test func testBhvTelemetry007ACallRetriedByTheTransportRecordsOneSpanAndOneCount() async throws {
         let rig = Rig()
         let transport = Transport(sendsPerRequest: 3)
 
@@ -258,7 +258,7 @@ import Testing
         #expect(rig.collected.requests.count == 1)
     }
 
-    @Test func testBhvTelemetry008TheRequestCountIsRecordedOncePerCallWithTheAttributesOfTheSpan() async throws {
+    @Test func testBhvTelemetry008TheRequestCountIsIncrementedOncePerCallWithTheSameAttributesAsTheSpan() async throws {
         let rig = Rig()
 
         try await call(rig.hook())
@@ -267,7 +267,7 @@ import Testing
         #expect(rig.collected.requests == [span.attributes])
     }
 
-    @Test func testBhvTelemetry009TheDurationIsRecordedOncePerCallInSecondsWithTheAttributesOfTheSpan() async throws {
+    @Test func testBhvTelemetry009TheDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes() async throws {
         let rig = Rig()
 
         try await call(rig.hook(), transport: Transport(delay: 120_000_000))
@@ -280,7 +280,7 @@ import Testing
         #expect(timing.1 == span.attributes)
     }
 
-    @Test func testBhvTelemetry010TheInstrumentationScopeIsNamedAfterThePackageAndCarriesTheSdkVersion() async throws {
+    @Test func testBhvTelemetry010TheInstrumentationScopeIsNamedAfterThePublishedPackageAndCarriesTheSDKVersion() async throws {
         let rig = Rig()
 
         try await call(rig.hook())
@@ -290,7 +290,7 @@ import Testing
         #expect(span.instrumentationScope.version == "{{packageVersion}}")
     }
 
-    @Test func testBhvTelemetry011AProviderAndAPropagatorHandedToTheHookAreUsedInsteadOfTheGlobalOnes() async throws {
+    @Test func testBhvTelemetry011AProviderHandedToTheAdapterIsUsedInsteadOfTheGlobalOne() async throws {
         let rig = Rig()
         let transport = Transport()
 
@@ -301,7 +301,7 @@ import Testing
         #expect(transport.sent.first?["traceparent"] == nil)
     }
 
-    @Test func testBhvTelemetry012WithNoProviderConfiguredTheHookDoesNothingAndTheCallIsUnchanged() async throws {
+    @Test func testBhvTelemetry012WithNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged() async throws {
         let plain = Transport()
         let hooked = Transport()
 

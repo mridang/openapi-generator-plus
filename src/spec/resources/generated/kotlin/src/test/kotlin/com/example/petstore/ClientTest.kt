@@ -64,8 +64,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle030 the default authenticator supplies the base URL")
-    fun bhvLifecycle030TheDefaultAuthenticatorSuppliesTheBaseUrl() {
+    @DisplayName("bhvLifecycle030 the base URL comes from the default authenticator then the first scheme credential")
+    fun bhvLifecycle030TheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential() {
         var host: String? = null
         val engine =
             MockEngine { request ->
@@ -84,7 +84,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle015 F857: the scheme constructor takes one optional credential per scheme, named after it")
+    @DisplayName("bhvLifecycle015 takes one optional keyword credential per security scheme named after it")
     fun schemeConstructorTakesOneOptionalCredentialPerScheme() {
         val client =
             Client(
@@ -112,7 +112,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle016 F857: a client given only a host sends no authentication header")
+    @DisplayName("bhvLifecycle016 with token fails when no token provider or environment variable gives one")
     fun clientWithNoCredentialSendsNoAuthenticationHeader() {
         var authorization: String? = "unset"
         val engine =
@@ -132,7 +132,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle006 Bearer rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)")
+    @DisplayName("bhvLifecycle006 the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230")
     fun bearerRejectsCrlfAndNonAscii() {
         assertThrows(IllegalArgumentException::class.java) {
             BearerAuthenticator("/api/v3", "tok\r\nInjected: yes")
@@ -143,7 +143,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle005 bearer-no-empty-token-guard: Bearer rejects empty/blank token")
+    @DisplayName("bhvLifecycle005 bearer rejects empty token")
     fun bearerRejectsEmptyOrBlankToken() {
         // An empty or whitespace-only token would emit a credential-less
         // "Authorization: Bearer " header (fail-open); reject it up front.
@@ -159,7 +159,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle004 ApiKey header rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)")
+    @DisplayName("bhvLifecycle004 the API key authenticator in header mode rejects CR LF and non ASCII characters")
     fun apiKeyHeaderRejectsCrlfAndNonAscii() {
         // ApiKeyAuthenticator's HEADER location must reject any value
         // outside printable ASCII + TAB to prevent both header injection
@@ -177,7 +177,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle003 ApiKey query location accepts non-ASCII characters")
+    @DisplayName("bhvLifecycle003 api key query accepts non ascii")
     fun apiKeyQueryAcceptsNonAscii() {
         // The QUERY location is URL-encoded downstream, so it must accept a
         // non-ASCII key value verbatim and surface it through getQueryParams.
@@ -188,8 +188,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin012 missing CA cert surfaces IllegalArgumentException, not raw JDK exception")
-    fun bhvLangkotlin012MissingCaCertThrowsIllegalArgumentException() {
+    @DisplayName("bhvLangkotlin012 a CA certificate path that does not exist raises an illegal argument error at build time")
+    fun bhvLangkotlin012ACACertificatePathThatDoesNotExistRaisesAnIllegalArgumentErrorAtBuildTime() {
         // A custom CA cert path that does not exist is a configuration mistake,
         // not an API failure. Construction must fail fast with
         // IllegalArgumentException rather than a raw FileNotFoundException.
@@ -207,8 +207,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin013 missing CA cert is rejected even when verifySsl is false")
-    fun bhvLangkotlin013MissingCaCertIsRejectedWhenVerifySslIsFalse() {
+    @DisplayName("bhvLangkotlin013 a missing CA certificate file is rejected even when certificate verification is disabled")
+    fun bhvLangkotlin013AMissingCACertificateFileIsRejectedEvenWhenCertificateVerificationIsDisabled() {
         val transport =
             TransportOptions
                 .builder()
@@ -224,8 +224,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin014 garbage CA cert surfaces IllegalArgumentException, not raw JDK exception")
-    fun bhvLangkotlin014InvalidCaCertThrowsIllegalArgumentException(
+    @DisplayName("bhvLangkotlin014 a CA certificate file that holds no valid certificate raises an illegal argument error")
+    fun bhvLangkotlin014ACACertificateFileThatHoldsNoValidCertificateRaisesAnIllegalArgumentError(
         @TempDir tempDir: Path,
     ) {
         // A readable file whose contents are not a valid PEM certificate must
@@ -248,7 +248,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle008 F824: a closed client rejects further requests")
+    @DisplayName("bhvLifecycle008 closed client rejects further requests")
     fun closedClientRejectsRequests() {
         val client = Client(authenticator)
         client.close()
@@ -261,10 +261,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvStreaming021 closing the client cancels the open streams, the next read of each raises the closed-client error, and new calls are refused",
-    )
-    fun bhvStreaming021ClosingTheClientCancelsTheOpenStreamsAndRefusesNewCalls() {
+    @DisplayName("bhvStreaming021 closing the client cancels open streams and the next read raises the closed client error")
+    fun bhvStreaming021ClosingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedClientError() {
         DefaultApiClientUnitTest.RawServer.serve(DefaultApiClientUnitTest.oneChunkThenHold).use { server ->
             val client = Client(BearerAuthenticator(server.url(""), "test-token"))
             runBlocking {
@@ -290,7 +288,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle009 F824: closing the client never closes a caller-supplied transport")
+    @DisplayName("bhvLifecycle009 closing a client never closes a transport the caller supplied")
     fun closingTheClientKeepsASuppliedTransportOpen() {
         val custom = HttpClient(MockEngine { respond("{}") }) { followRedirects = false }
         val client = Client(authenticator, TransportOptions.builder().httpClient(custom).build())
@@ -302,11 +300,12 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle043 after the client is closed a new request fails and never reaches the network")
-    fun bhvLifecycle043RequestAfterCloseIsRefused() = bhvLifecycle035ARequestAfterCloseFailsAndNeverReachesTheTransport()
+    @DisplayName("bhvLifecycle043 after close a new request fails with a closed client error and never reaches the network")
+    fun bhvLifecycle043AfterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork() =
+        bhvLifecycle035ARequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport()
 
     @Test
-    @DisplayName("bhvLifecycle038 close is on the ApiClient contract: a custom transport without close can be closed")
+    @DisplayName("bhvLifecycle038 a caller transport with no close operation is valid and closing repeatedly succeeds")
     fun customTransportWithoutCloseCanBeClosedTwice() {
         val transport =
             object : ApiClient {
@@ -354,7 +353,7 @@ class ClientTest {
 
     @Test
     @DisplayName("bhvLifecycle032 a token passed to the client is preferred to the one in the environment")
-    fun bhvLifecycle032ATokenPassedToTheClientIsPreferredToTheEnvironment() {
+    fun bhvLifecycle032ATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment() {
         var authorization: String? = null
         val engine =
             MockEngine { request ->
@@ -377,8 +376,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle035 a request issued after close fails with the one closed-client error and never reaches the transport")
-    fun bhvLifecycle035ARequestAfterCloseFailsAndNeverReachesTheTransport() {
+    @DisplayName("bhvLifecycle035 a request after close fails with the closed client error and never reaches the transport")
+    fun bhvLifecycle035ARequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport() {
         var reached = 0
         val engine =
             MockEngine { _ ->
@@ -411,7 +410,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle002 ApiKey header rejects a DEL or NUL character and accepts a tab")
+    @DisplayName("bhvLifecycle002 api key header rejects crlf and non ascii")
     fun apiKeyHeaderRejectsDelAndNulAndAcceptsATab() {
         assertThrows(IllegalArgumentException::class.java) {
             ApiKeyAuthenticator("/api/v3", "X-Api-Key", "a\u007Fb", ApiKeyLocation.HEADER)
@@ -423,7 +422,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle007 close leaves a supplied transport usable for a request of its own")
+    @DisplayName("bhvLifecycle007 close on a client with a supplied transport leaves that transport usable")
     fun closeLeavesASuppliedTransportUsable() {
         val custom = HttpClient(MockEngine { respond("{}") }) { followRedirects = false }
         val client = Client(authenticator, TransportOptions.builder().httpClient(custom).build())
@@ -444,7 +443,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle013 withToken fails when no token is passed and the environment variable is unset")
+    @DisplayName("bhvLifecycle013 fails when the client is built with no token and no variable")
     fun withTokenFailsWithoutATokenOrVariable() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
@@ -454,7 +453,17 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle014 withToken reads the token from the environment when none is passed")
+    @DisplayName("bhvLifecycle026 a client built with no credential at all is refused")
+    fun bhvLifecycle026AClientBuiltWithNoCredentialAtAllIsRefused() {
+        val ex =
+            assertThrows(IllegalArgumentException::class.java) {
+                withEnvironment(emptyMap()) { Client.withToken("https://api.example.com") }
+            }
+        assertTrue(ex.message!!.contains("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"), ex.message)
+    }
+
+    @Test
+    @DisplayName("bhvLifecycle014 reads the token from the environment when none is passed")
     fun withTokenReadsTheTokenFromTheEnvironment() {
         var authorization: String? = null
         val engine =
@@ -478,8 +487,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvMisc187 withToken takes a token not passed explicitly from the environment")
-    fun bhvMisc187WithTokenTakesTheTokenFromTheEnvironment() {
+    @DisplayName("bhvMisc187 a client built without a host or token takes each from the environment when not passed")
+    fun bhvMisc187AClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed() {
         var authorization: String? = null
         val engine =
             MockEngine { request ->
@@ -502,7 +511,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle017 withAuthenticator takes a token provider and asks it on every request")
+    @DisplayName("bhvLifecycle017 with Token takes a token provider instead of a token")
     fun providerIsAskedForATokenOnEveryRequest() {
         var calls = 0
         val seen = mutableListOf<String?>()
@@ -533,15 +542,15 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin015 the build declares a stable Automatic-Module-Name")
-    fun bhvLangkotlin015BuildDeclaresAStableModuleName() {
+    @DisplayName("bhvLangkotlin015 the built artifact declares a stable module name for consumers to depend on")
+    fun bhvLangkotlin015TheBuiltArtifactDeclaresAStableModuleNameForConsumersToDependOn() {
         val build = java.io.File("build.gradle.kts").readText()
         assertTrue(build.contains("\"Automatic-Module-Name\" to \"com.example.petstore\""))
     }
 
     @Test
-    @DisplayName("bhvConfig025 an empty token environment value counts as unset, so withToken fails naming the variable")
-    fun bhvConfig025AnEmptyTokenVariableCountsAsUnset() {
+    @DisplayName("bhvConfig025 an empty base URL or token environment value counts as unset and fails naming it")
+    fun bhvConfig025AnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
                 withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "")) {
@@ -552,8 +561,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle039 an empty token is refused at construction and a valid token builds a client")
-    fun bhvLifecycle039AnEmptyTokenIsRefusedAndAValidTokenBuilds() {
+    @DisplayName("bhvLifecycle039 a client with no host or an empty token is refused at construction")
+    fun bhvLifecycle039AClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() {
         assertThrows(IllegalArgumentException::class.java) {
             Client.withToken("https://api.example.com", "")
         }
@@ -563,8 +572,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle040 leaving the use block closes the client, which then refuses requests")
-    fun bhvLifecycle040LeavingTheUseBlockClosesTheClient() {
+    @DisplayName("bhvLifecycle040 leaving the languages scoped disposal construct closes the client and its transport")
+    fun bhvLifecycle040LeavingTheLanguagesScopedDisposalConstructClosesTheClientAndItsTransport() {
         val client = Client.withToken("https://api.example.com", "tok")
         client.use { }
         val ex =
@@ -575,8 +584,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvAuth025 a credential that fetches tokens sends its token request through the client's transport")
-    fun bhvAuth025ACredentialFetchesTokensThroughTheClientTransport() {
+    @DisplayName("bhvAuth025 a credential that sends HTTP requests uses the clients transport")
+    fun bhvAuth025ACredentialThatSendsHTTPRequestsUsesTheClientsTransport() {
         val requested = mutableListOf<String>()
         val engine =
             MockEngine { request ->
@@ -601,8 +610,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvMisc071 a client-level credential that needs the HTTP transport receives the client's own transport")
-    fun bhvMisc071ACredentialThatNeedsHttpReceivesTheClientsOwnTransport() {
+    @DisplayName("bhvMisc071 a client level credential that needs the HTTP transport receives the clients own transport")
+    fun bhvMisc071AClientLevelCredentialThatNeedsTheHTTPTransportReceivesTheClientsOwnTransport() {
         val probe = TransportProbeAuthenticator()
 
         Client(probe, TransportOptions.builder().build())
@@ -612,7 +621,7 @@ class ClientTest {
 
     @Test
     @DisplayName("bhvMisc073 the client provides a generated wrapper class for every security scheme the spec declares")
-    fun bhvMisc073TheClientHasAWrapperClassForEveryDeclaredScheme() {
+    fun bhvMisc073TheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
         assertNotNull(com.example.petstore.auth.PetStoreBasicAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.AdminBasicAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.ArchiveDigestAuthenticator::class.java)
@@ -631,7 +640,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLifecycle001 API groups are accessible")
+    @DisplayName("bhvLifecycle001 api groups are accessible")
     fun apiGroupsAreAccessible() {
         val client = Client(authenticator)
 
@@ -641,7 +650,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvMocking001 every group has an interface the class implements")
+    @DisplayName("bhvMocking001 every API group has an interface listing its operations and the with http info variants")
     fun everyGroupHasAnInterfaceTheClassImplements() {
         assertTrue(com.example.petstore.api.PetApiInterface::class.java.isAssignableFrom(com.example.petstore.api.PetApi::class.java))
         val petListed =
@@ -720,6 +729,8 @@ class ClientTest {
         assertTrue("uploadPetCertificateWithHttpInfo" in petListed)
         assertTrue("uploadPetDocument" in petListed)
         assertTrue("uploadPetDocumentWithHttpInfo" in petListed)
+        assertTrue("uploadPetScan" in petListed)
+        assertTrue("uploadPetScanWithHttpInfo" in petListed)
         assertTrue(
             com.example.petstore.api.ProblemsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.ProblemsApi::class.java),
         )
@@ -816,7 +827,7 @@ class ClientTest {
             .toSortedSet()
 
     @Test
-    @DisplayName("bhvMocking002 the group interface lists exactly the public operations of the class")
+    @DisplayName("bhvMocking002 the group interface lists exactly the public operations of the group class")
     fun groupInterfaceListsExactlyThePublicOperationsOfTheClass() {
         assertEquals(
             publicMethodNames(com.example.petstore.api.PetApi::class.java.declaredMethods),
@@ -833,7 +844,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvMocking007 the client interface exposes every group typed as its interface and close")
+    @DisplayName("bhvMocking007 the top level client interface exposes every group as its group interface plus close")
     fun clientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose() {
         val client = Client(authenticator)
         val viaInterface: ClientInterface = client
@@ -860,7 +871,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvMocking008 a client built from fakes never connects and closes without error")
+    @DisplayName("bhvMocking008 a fake client built from fake groups never opens a connection and closing it does not fail")
     fun clientBuiltFromFakesNeverConnectsAndClosesWithoutError() {
         var closed = 0
         val fake =
@@ -895,7 +906,7 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvHooks010 a hook set on the client still fires when the caller supplied the transport")
+    @DisplayName("bhvHooks010 a hook set on the configuration still fires when the caller supplied the transport")
     fun aHookFiresWithASuppliedTransport() {
         val custom =
             HttpClient(
@@ -925,8 +936,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin016 the factories hand the hook to every API group")
-    fun bhvLangkotlin016TheFactoriesHandOverTheHook() {
+    @DisplayName("bhvLangkotlin016 the factory helpers pass the configured call hook on to the client they build")
+    fun bhvLangkotlin016TheFactoryHelpersPassTheConfiguredCallHookOnToTheClientTheyBuild() {
         val starts = mutableListOf<CallInfo>()
         val hook =
             CallHook { info, _ ->
@@ -947,16 +958,16 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvMisc204 constructing a client without a required host or token fails at once with a missing-credential error")
-    fun bhvMisc204ClientWithoutHostOrTokenFailsAtOnce() {
+    @DisplayName("bhvMisc204 a client built without a required host or token fails at once with a missing credential error")
+    fun bhvMisc204AClientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError() {
         assertThrows(IllegalArgumentException::class.java) {
             withEnvironment(emptyMap()) { Client.withToken("https://api.example.com") }
         }
     }
 
     @Test
-    @DisplayName("bhvMisc205 the missing-credential error names the environment variable that should have supplied the token")
-    fun bhvMisc205MissingCredentialErrorNamesTheVariable() {
+    @DisplayName("bhvMisc205 when a credential is found nowhere the error names the variable that should supply it")
+    fun bhvMisc205WhenACredentialIsFoundNowhereTheErrorNamesTheVariableThatShouldSupplyIt() {
         val ex =
             assertThrows(IllegalArgumentException::class.java) {
                 withEnvironment(emptyMap()) { Client.withToken("https://api.example.com") }
@@ -965,8 +976,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvMisc206 a client built with only a default authenticator is constructed and takes its host from it")
-    fun bhvMisc206ClientWithOnlyAnAuthenticatorTakesItsHost() {
+    @DisplayName("bhvMisc206 a client built with only a default authenticator takes its host from that authenticator")
+    fun bhvMisc206AClientBuiltWithOnlyADefaultAuthenticatorTakesItsHostFromThatAuthenticator() {
         var host = ""
         val engine =
             MockEngine { request ->
@@ -980,8 +991,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvMisc207 a token not passed to the constructor is read from its environment variable")
-    fun bhvMisc207TokenNotPassedIsReadFromItsEnvironmentVariable() {
+    @DisplayName("bhvMisc207 a credential not passed to the constructor is read from the matching environment variable")
+    fun bhvMisc207ACredentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable() {
         var authorization: String? = null
         val engine =
             MockEngine { request ->
@@ -1001,8 +1012,8 @@ class ClientTest {
     }
 
     @Test
-    @DisplayName("bhvMisc208 an empty environment variable for the token counts as unset")
-    fun bhvMisc208EmptyTokenVariableCountsAsUnset() {
+    @DisplayName("bhvMisc208 an environment variable set to an empty value is treated as unset by the implicit authenticator")
+    fun bhvMisc208AnEnvironmentVariableSetToAnEmptyValueIsTreatedAsUnsetByTheImplicitAuthenticator() {
         assertThrows(IllegalArgumentException::class.java) {
             withEnvironment(mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "")) { Client.withToken("https://api.example.com") }
         }

@@ -7,10 +7,10 @@
 
 from __future__ import annotations
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, SerializationInfo, model_serializer
 from pydantic import StrictInt, StrictStr
 from petstore_client._types import ApiModel, hash_model
-from typing import Optional
+from typing import Any, Callable, Dict, Optional
 from decimal import Decimal
 from enum import Enum
 
@@ -49,6 +49,20 @@ class Defaults(ApiModel):
     scale: Optional[LaxFloat] = Field(default=0.25, alias="scale")
     weight: Optional[LaxFloat] = Field(default=2, alias="weight")
     ceiling: Optional[StrictInt] = Field(default=9000000000, alias="ceiling")
+
+    @model_serializer(mode="wrap")
+    def _write_required_nullable(
+        self, handler: Callable[[Any], Dict[str, Any]], info: SerializationInfo
+    ) -> Dict[str, Any]:
+        """Write a null as null where the schema needs it.
+
+        The serializer drops every None value, but a required property that
+        is nullable, and an optional nullable property with a schema default
+        (D222), must stay on the wire as an explicit null.
+        """
+        data = handler(self)
+        data.setdefault("label" if info.by_alias else "label", None)
+        return data
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

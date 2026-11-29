@@ -19,14 +19,14 @@ import org.junit.jupiter.api.Test
 
 class TransportOptionsTest {
     @Test
-    @DisplayName("bhvMisc026 a configuration mistake is an argument error and not an API error")
-    fun bhvMisc026ConfigurationMistakeIsAnArgumentErrorNotAnApiError() {
+    @DisplayName("bhvMisc026 configuration mistakes and wrong call order produce errors that are not API errors")
+    fun bhvMisc026ConfigurationMistakesAndWrongCallOrderProduceErrorsThatAreNotAPIErrors() {
         assertThrowsExactly(IllegalArgumentException::class.java) { TransportOptions.builder().timeout(-1L).build() }
     }
 
     @Test
-    @DisplayName("bhvErrors098 a missing CA certificate names the path and wraps the not-found cause")
-    fun bhvErrors098MissingCaCertificateNamesThePathAndWrapsTheCause() {
+    @DisplayName("bhvErrors098 a CA certificate path that does not exist fails construction naming the certificate")
+    fun bhvErrors098ACACertificatePathThatDoesNotExistFailsConstructionNamingTheCertificate() {
         val path = "/nonexistent/ca-certificate.pem"
         val ex = assertThrows(IllegalArgumentException::class.java) { loadCaCertTrustManager(path) }
 
@@ -38,14 +38,14 @@ class TransportOptionsTest {
     @DisplayName("defaults")
     inner class Defaults {
         @Test
-        @DisplayName("bhvOptions043 verifySsl defaults to true")
+        @DisplayName("bhvOptions043 verify Ssl defaults to true")
         fun verifySslDefaultsToTrue() {
             val opts = TransportOptions.builder().build()
             assertTrue(opts.verifySsl)
         }
 
         @Test
-        @DisplayName("bhvOptions018 caCertPath defaults to null")
+        @DisplayName("bhvOptions018 ca Cert Path defaults to null")
         fun caCertPathDefaultsToNull() {
             val opts = TransportOptions.builder().build()
             assertNull(opts.caCertPath)
@@ -66,7 +66,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvMisc056 clearing the proxy with null removes a proxy set earlier and an empty string is rejected")
+        @DisplayName("bhvMisc056 clearing the proxy with no value removes a proxy set earlier and an empty string is refused")
         fun clearingTheProxyWithNullRemovesAnEarlierProxy() {
             val opts =
                 TransportOptions
@@ -86,14 +86,14 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions038 timeout defaults to 60000L (60 seconds)")
+        @DisplayName("bhvOptions038 the timeout defaults to 60 seconds")
         fun timeoutDefaultsToTenSeconds() {
             val opts = TransportOptions.builder().build()
             assertEquals(60000L, opts.timeout)
         }
 
         @Test
-        @DisplayName("bhvOptions027 maxRetries set by the builder is kept and 0 disables retries")
+        @DisplayName("bhvOptions027 max Retries is set by the builder and by the constructor 0 disabling retries")
         fun maxRetriesSetByBuilderIsKept() {
             assertEquals(
                 0,
@@ -114,27 +114,27 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions026 maxRetries defaults to 2")
+        @DisplayName("bhvOptions026 max Retries defaults to 2")
         fun maxRetriesDefaultsToTwo() {
             assertEquals(2, TransportOptions.builder().build().maxRetries)
         }
 
         @Test
-        @DisplayName("bhvOptions020 followRedirects defaults to true")
+        @DisplayName("bhvOptions020 follow Redirects defaults to true")
         fun followRedirectsDefaultsToTrue() {
             val opts = TransportOptions.builder().build()
             assertTrue(opts.followRedirects)
         }
 
         @Test
-        @DisplayName("bhvOptions025 maxRedirects defaults to null")
+        @DisplayName("bhvOptions025 max Redirects defaults to null")
         fun maxRedirectsDefaultsToNull() {
             val opts = TransportOptions.builder().build()
             assertNull(opts.maxRedirects)
         }
 
         @Test
-        @DisplayName("bhvOptions041 userAgent defaults to non-empty string")
+        @DisplayName("bhvOptions041 user Agent defaults to non empty string")
         fun userAgentDefaultsToNonEmpty() {
             val opts = TransportOptions.builder().build()
             assertNotNull(opts.userAgent)
@@ -142,21 +142,21 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions042 userAgent defaults to the published artifact name, version and language")
+        @DisplayName("bhvOptions042 user Agent defaults to the published artifact name version and language")
         fun userAgentDefaultsToTheArtifactName() {
             val opts = TransportOptions.builder().build()
             assertEquals("petstore-client/1.0.0 (kotlin)", opts.userAgent)
         }
 
         @Test
-        @DisplayName("bhvOptions019 defaultHeaders defaults to empty map")
+        @DisplayName("bhvOptions019 default Headers defaults to empty map")
         fun defaultHeadersDefaultsToEmpty() {
             val opts = TransportOptions.builder().build()
             assertTrue(opts.defaultHeaders.isEmpty())
         }
 
         @Test
-        @DisplayName("bhvOptions022 injectRequestId defaults to false")
+        @DisplayName("bhvOptions022 inject Request Id defaults to false")
         fun injectRequestIdDefaultsToFalse() {
             val opts = TransportOptions.builder().build()
             assertFalse(opts.injectRequestId)
@@ -167,7 +167,7 @@ class TransportOptionsTest {
     @DisplayName("redirect defaults")
     inner class RedirectDefaults {
         @Test
-        @DisplayName("bhvOptions021 followRedirects defaults to true with null maxRedirects")
+        @DisplayName("bhvOptions021 follow Redirects defaults to true with null max Redirects")
         fun followRedirectsDefaultsToTrueWithNullMaxRedirects() {
             val opts =
                 TransportOptions
@@ -216,7 +216,7 @@ class TransportOptionsTest {
     @DisplayName("proxy validation")
     inner class ProxyValidation {
         @Test
-        @DisplayName("bhvOptions024 invalid proxy URL throws exception")
+        @DisplayName("bhvOptions024 invalid proxy URL throws error")
         fun invalidProxyUrlThrowsException() {
             val ex =
                 assertThrowsExactly(IllegalArgumentException::class.java) {
@@ -227,14 +227,14 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions013 an invalid proxy URL is accepted by the setter and rejected by build")
+        @DisplayName("bhvOptions013 an invalid proxy URL is rejected at build not in the setter")
         fun invalidProxyUrlIsRejectedAtBuildNotInSetter() {
             val builder = TransportOptions.builder().proxy("proxy:3128")
             assertThrowsExactly(IllegalArgumentException::class.java) { builder.build() }
         }
 
         @Test
-        @DisplayName("bhvOptions014 an upper-case non-http proxy scheme is still rejected")
+        @DisplayName("bhvOptions014 an upper case proxy scheme is accepted")
         fun upperCaseNonHttpProxySchemeIsRejected() {
             val ex =
                 assertThrowsExactly(IllegalArgumentException::class.java) {
@@ -256,7 +256,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions008 a proxy URL error never carries the user-info")
+        @DisplayName("bhvOptions008 a proxy URL error never carries the user info")
         fun proxyUrlErrorMasksTheUserInfo() {
             val cases =
                 mapOf(
@@ -276,7 +276,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions033 a non-positive timeout is rejected with the canonical message")
+        @DisplayName("bhvOptions033 rejects a non positive timeout with the canonical message")
         fun nonPositiveTimeoutIsRejected() {
             for (invalid in listOf(-1L, 0L)) {
                 val ex =
@@ -305,7 +305,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions045 a negative maxRedirects is rejected and zero is accepted")
+        @DisplayName("bhvOptions045 a negative max Redirects is rejected at configuration")
         fun negativeMaxRedirectsIsRejected() {
             val ex =
                 assertThrowsExactly(IllegalArgumentException::class.java) {
@@ -323,7 +323,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions007 a negative maxRetries is rejected and zero turns retries off")
+        @DisplayName("bhvOptions007 a negative max Retries is rejected")
         fun negativeMaxRetriesIsRejected() {
             val ex =
                 assertThrowsExactly(IllegalArgumentException::class.java) {
@@ -361,7 +361,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions009 a proxy URL with user-info, an IPv6 literal or a path is accepted")
+        @DisplayName("bhvOptions009 a proxy URL with an IPv6 literal host is accepted and kept verbatim")
         fun proxyUrlWithHostIsAccepted() {
             for (proxy in listOf("http://user:pw@proxy:3128", "http://user@proxy", "http://[::1]:3128", "http://proxy:3128/path?q=1")) {
                 assertEquals(
@@ -376,14 +376,14 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions030 null proxy URL is accepted")
+        @DisplayName("bhvOptions030 null proxy url is accepted")
         fun nullProxyUrlIsAccepted() {
             val opts = TransportOptions.builder().proxy(null).build()
             assertNull(opts.proxy)
         }
 
         @Test
-        @DisplayName("bhvOptions051 a proxy URL with a scheme other than http or https is rejected with its message")
+        @DisplayName("bhvOptions051 a proxy URL with a scheme other than http or https is rejected")
         fun nonHttpProxySchemeIsRejected() {
             for (proxy in listOf("ftp://proxy:21", "socks5://proxy:1080")) {
                 val ex =
@@ -395,7 +395,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions044 the README names the builder proxy setter in its SOCKS section")
+        @DisplayName("bhvOptions044 README names the builder setter that rejects a SOCKS proxy")
         fun readmeNamesTheBuilderProxySetter() {
             val readme = java.io.File("README.md").readText()
             assertTrue(
@@ -405,7 +405,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions031 an empty or scheme-less proxy URL is rejected with its message")
+        @DisplayName("bhvOptions031 a proxy URL is rejected with the canonical message")
         fun schemelessProxyUrlIsRejected() {
             for (proxy in listOf("", "proxy:3128", "not a valid url ^%$")) {
                 val ex =
@@ -421,7 +421,7 @@ class TransportOptionsTest {
     @DisplayName("builder chaining")
     inner class BuilderChaining {
         @Test
-        @DisplayName("bhvOptions015 builder methods return the same builder instance")
+        @DisplayName("bhvOptions015 builder methods return same instance")
         fun builderMethodsReturnSameInstance() {
             val builder = TransportOptions.builder()
 
@@ -443,7 +443,7 @@ class TransportOptionsTest {
     @DisplayName("multiple default headers")
     inner class MultipleDefaultHeaders {
         @Test
-        @DisplayName("bhvOptions012 accumulates headers from defaultHeader calls")
+        @DisplayName("bhvOptions012 accumulates headers from default Header calls")
         fun accumulatesHeadersFromDefaultHeaderCalls() {
             val opts =
                 TransportOptions
@@ -457,7 +457,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions028 merges headers from defaultHeaders call")
+        @DisplayName("bhvOptions028 merges headers from default Headers call")
         fun mergesHeadersFromDefaultHeadersCall() {
             val opts =
                 TransportOptions
@@ -508,7 +508,7 @@ class TransportOptionsTest {
     @DisplayName("TimeoutConfigTests")
     inner class TimeoutConfigTests {
         @Test
-        @DisplayName("bhvOptions039 timeout defaults to 60000L (60 seconds)")
+        @DisplayName("bhvOptions039 the timeout defaults to 60000 ms which is 60 seconds")
         fun timeoutDefaultsToTenSeconds() {
             // Default timeout is 60 seconds (60000ms) for parity across SDKs.
             val opts = TransportOptions.builder().build()
@@ -523,7 +523,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions040 timeout field is named exactly 'timeout'")
+        @DisplayName("bhvOptions040 timeout field is named exactly timeout")
         fun timeoutFieldIsNamedTimeout() {
             // Verify via the property that the field is named 'timeout'.
             val opts = TransportOptions.builder().timeout(1000L).build()
@@ -532,7 +532,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions037 explicitly setting timeout to null disables timeout")
+        @DisplayName("bhvOptions037 timeout can be explicitly disabled")
         fun timeoutCanBeNulledOut() {
             val opts = TransportOptions.builder().timeout(null).build()
             assertNull(opts.timeout)
@@ -543,7 +543,7 @@ class TransportOptionsTest {
     @DisplayName("ProxyConfigTests")
     inner class ProxyConfigTests {
         @Test
-        @DisplayName("bhvOptions035 setting proxy URL is preserved on read-back")
+        @DisplayName("bhvOptions035 setting proxy URL is preserved on read back")
         fun proxyUrlIsPreservedOnReadBack() {
             val opts =
                 TransportOptions
@@ -567,7 +567,7 @@ class TransportOptionsTest {
     @DisplayName("custom httpClient")
     inner class CustomHttpClient {
         @Test
-        @DisplayName("bhvOptions058 httpClient defaults to null and is kept when set")
+        @DisplayName("bhvOptions058 an injected HTTP client is none unless supplied and a supplied one is kept as the same instance")
         fun httpClientIsKept() {
             assertNull(TransportOptions.builder().build().httpClient)
             val custom = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
@@ -586,7 +586,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvRedirects045 a supplied httpClient that follows redirects is refused, because the SDK manages redirects itself")
+        @DisplayName("bhvRedirects045 a transport that follows redirects on its own is refused since the SDK manages redirects")
         fun httpClientThatFollowsRedirectsIsRefused() {
             val custom = HttpClient(MockEngine { respondOk() })
             try {
@@ -599,12 +599,13 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvLifecycle041 supplying an HTTP client with SDK proxy, TLS or redirect settings is rejected with a conflict")
-        fun bhvLifecycle041SuppliedClientWithSdkSettingsConflicts() = httpClientConflictsWithSdkTransportSettings()
+        @DisplayName("bhvLifecycle041 supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")
+        fun bhvLifecycle041SupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() =
+            httpClientConflictsWithSdkTransportSettings()
 
         @Test
-        @DisplayName("bhvMisc034 a caller HTTP client combined with a caller transport is refused when the client is built")
-        fun bhvMisc034CallerHttpClientWithCallerTransportIsRefusedAtBuild() {
+        @DisplayName("bhvMisc034 supplying both a caller HTTP client and a caller transport is refused at construction")
+        fun bhvMisc034SupplyingBothACallerHTTPClientAndACallerTransportIsRefusedAtConstruction() {
             val custom = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
             try {
                 assertThrows(IllegalArgumentException::class.java) {
@@ -620,8 +621,8 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvMisc042 a custom httpClient with verifySsl disabled is refused when the options are built, naming the setting")
-        fun bhvMisc042CustomHttpClientWithVerificationDisabledIsRefusedNamingTheSetting() {
+        @DisplayName("bhvMisc042 a custom HTTP connection with TLS verification disabled is refused when options are built")
+        fun bhvMisc042ACustomHTTPConnectionWithTLSVerificationDisabledIsRefusedWhenOptionsAreBuilt() {
             val custom = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
             try {
                 val ex =
@@ -639,7 +640,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvLifecycle024 a supplied httpClient conflicts with the SDK proxy, caCertPath and verifySsl=false settings")
+        @DisplayName("bhvLifecycle024 a supplied HTTP client conflicts with sdk proxy and tls settings")
         fun httpClientConflictsWithSdkTransportSettings() {
             val custom = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
             try {
@@ -700,7 +701,7 @@ class TransportOptionsTest {
     @DisplayName("transport options contract behaviours")
     inner class TransportOptionsContractBehaviours {
         @Test
-        @DisplayName("bhvOptions059 a caller-supplied HTTP client is kept as the same instance on the built options")
+        @DisplayName("bhvOptions059 a caller supplied transport hook is unset unless given and a supplied one is kept unchanged")
         fun suppliedHttpClientIsKeptAsTheSameInstance() {
             assertNull(TransportOptions.builder().build().httpClient)
             val client = HttpClient(MockEngine { respondOk() }) { followRedirects = false }
@@ -715,7 +716,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions060 the static builder entry point carries the same defaults as the direct build")
+        @DisplayName("bhvOptions060 the transport options builder entry point carries the values set on it and the same defaults")
         fun builderEntryPointCarriesTheDefaults() {
             val built = TransportOptions.builder().build()
             assertTrue(built.verifySsl)
@@ -724,7 +725,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions061 a user agent set on the transport options is kept as given, and none leaves it unset")
+        @DisplayName("bhvOptions061 a user agent set on transport options is kept as given and none sends no User Agent header")
         fun userAgentIsKeptAsGivenOrUnset() {
             assertEquals(
                 "MyApp/2.0",
@@ -744,7 +745,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions063 a built transport options object cannot have its fields changed")
+        @DisplayName("bhvOptions063 a built per call options object cannot have its fields changed")
         fun builtOptionsHaveOnlyFinalFields() {
             val fields =
                 TransportOptions::class.java.declaredFields.filter {
@@ -775,7 +776,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions065 the printable form of transport options never shows a proxy password")
+        @DisplayName("bhvOptions065 the printable transport options never show a proxy password or caller supplied hook values")
         fun printableFormHidesProxyPassword() {
             val text =
                 TransportOptions
@@ -787,7 +788,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions066 the printable form shows a proxy URL with no credentials exactly as configured")
+        @DisplayName("bhvOptions066 the printable transport options show a proxy URL with no credentials exactly as configured")
         fun printableFormShowsPlainProxyUrl() {
             val text =
                 TransportOptions
@@ -799,7 +800,7 @@ class TransportOptionsTest {
         }
 
         @Test
-        @DisplayName("bhvOptions067 building transport options with a valid proxy URL keeps it, and with no proxy it is unset")
+        @DisplayName("bhvOptions067 transport options built with a valid proxy URL keep it and with no proxy it is unset")
         fun validProxyIsKeptAndNoProxyIsUnset() {
             assertEquals(
                 "http://proxy.example.com:3128",
@@ -814,13 +815,13 @@ class TransportOptionsTest {
     }
 
     @Test
-    @DisplayName("bhvMisc134 a zero timeout is refused when the options are built, with an argument error")
-    fun bhvMisc134ZeroTimeoutIsRefusedAtBuild() {
+    @DisplayName("bhvMisc134 a zero timeout is refused when the configuration is built with an argument error")
+    fun bhvMisc134AZeroTimeoutIsRefusedWhenTheConfigurationIsBuiltWithAnArgumentError() {
         assertThrowsExactly(IllegalArgumentException::class.java) { TransportOptions.builder().timeout(0L).build() }
     }
 
     @Test
-    fun bhvOptions068SocksProxySchemeFailsAtConstructionWithTheDocumentedMessage() =
+    fun bhvOptions068ASOCKSProxySchemeFailsAtConstructionWithTheDocumentedErrorMessage() =
         runBlocking<Unit> {
             val ex =
                 assertThrowsExactly(IllegalArgumentException::class.java) {
@@ -830,8 +831,8 @@ class TransportOptionsTest {
         }
 
     @Test
-    @DisplayName("bhvOptions069 maxResponseBytes is off by default, round-trips and refuses a non-positive value")
-    fun bhvOptions069MaxResponseBytesIsOffByDefaultRoundTripsAndRefusesANonPositiveValue() {
+    @DisplayName("bhvOptions069 the maximum response size is off by default and refuses zero or a negative value")
+    fun bhvOptions069TheMaximumResponseSizeIsOffByDefaultAndRefusesZeroOrANegativeValue() {
         assertNull(TransportOptions.builder().build().maxResponseBytes)
         assertEquals(
             1024L,
@@ -861,8 +862,8 @@ class TransportOptionsTest {
     }
 
     @Test
-    @DisplayName("bhvTransport802 a content decoder name that is not an HTTP token or is identity is refused")
-    fun bhvTransport802AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused() {
+    @DisplayName("bhvTransport802 a decoder registered under a non token name or under identity is refused naming the name")
+    fun bhvTransport802ADecoderRegisteredUnderANonTokenNameOrUnderIdentityIsRefusedNamingTheName() {
         for (name in listOf("", "x reverse", "x,reverse", "identity", "Identity")) {
             val ex =
                 assertThrowsExactly(IllegalArgumentException::class.java) {
@@ -876,8 +877,8 @@ class TransportOptionsTest {
     }
 
     @Test
-    @DisplayName("bhvMisc186 combining a ready-made connection with a CA bundle setting is rejected when the options are built")
-    fun bhvMisc186ReadyMadeConnectionWithCaBundleIsRejectedAtBuild() {
+    @DisplayName("bhvMisc186 a non connection HTTP connection value or one with a CA bundle is refused when built")
+    fun bhvMisc186ANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
         assertThrows(IllegalArgumentException::class.java) {
             TransportOptions
                 .builder()

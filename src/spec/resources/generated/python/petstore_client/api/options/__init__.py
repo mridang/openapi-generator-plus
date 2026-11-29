@@ -56,6 +56,7 @@ from .upload_pet_certificate_options import (
 from .upload_pet_document_options import (
     UploadPetDocumentOptions as UploadPetDocumentOptions,
 )
+from .upload_pet_scan_options import UploadPetScanOptions as UploadPetScanOptions
 from .get_fallback_options import GetFallbackOptions as GetFallbackOptions
 from .get_member_options import GetMemberOptions as GetMemberOptions
 from .get_project_options import GetProjectOptions as GetProjectOptions

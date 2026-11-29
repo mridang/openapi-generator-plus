@@ -42,14 +42,16 @@ class TestBasicAuthenticator:
                 host="https://api.example.com", username="ali:ce", password="s3cret"
             )
 
-    def test_bhv_authbasic_018_password_may_contain_a_colon(self) -> None:
+    def test_bhv_authbasic_018_a_basic_password_may_contain_a_colon(self) -> None:
         auth = BasicAuthenticator(
             host="https://api.example.com", username="alice", password="p:ss"
         )
 
         assert auth.get_auth_headers() == {"Authorization": "Basic YWxpY2U6cDpzcw=="}
 
-    def test_bhv_authbasic_005_password_is_not_leaked_in_repr(self) -> None:
+    def test_bhv_authbasic_005_password_is_not_leaked_in_default_to_string(
+        self,
+    ) -> None:
         # The default repr/str must never expose the secret.
         auth = BasicAuthenticator(
             host="https://api.example.com", username="alice", password="s3cret"
@@ -85,11 +87,13 @@ class TestBearerAuthenticator:
         with pytest.raises(ValueError):
             BearerAuthenticator(host="https://api.example.com", token="")
 
-    def test_bhv_authbearer_027_rejects_whitespace_only_token(self) -> None:
+    def test_bhv_authbearer_027_a_bearer_authenticator_rejects_a_whitespace_only_token(
+        self,
+    ) -> None:
         with pytest.raises(ValueError):
             BearerAuthenticator(host="https://api.example.com", token="   ")
 
-    def test_bhv_auth_036_username_containing_a_colon_is_rejected_with_an_error(
+    def test_bhv_auth_036_a_basic_authenticator_rejects_a_username_containing_a_colon_with_an_error(
         self,
     ) -> None:
         with pytest.raises(ValueError, match="must not contain ':'"):
@@ -104,7 +108,9 @@ class TestBearerAuthenticator:
 
 
 class TestApiKeyAuthenticatorRedaction:
-    def test_bhv_authapikey_026_api_key_is_not_leaked_in_repr(self) -> None:
+    def test_bhv_authapikey_026_an_api_key_authenticator_does_not_leak_its_key_in_its_default_debug_output(
+        self,
+    ) -> None:
         auth = ApiKeyAuthenticator(
             host="https://api.example.com",
             key_param_name="X-API-Key",
@@ -116,7 +122,7 @@ class TestApiKeyAuthenticatorRedaction:
 
 
 class TestBasicNonAsciiCredentials:
-    def test_bhv_authbasic_004_non_ascii_credentials_are_utf8_encoded(self) -> None:
+    def test_bhv_authbasic_004_non_ascii_credentials_are_encoded_as_utf8(self) -> None:
         auth = BasicAuthenticator(
             host="https://api.example.com",
             username="ünïcødé",
@@ -129,7 +135,7 @@ class TestBasicNonAsciiCredentials:
 
 
 class TestBasicRedactedRepr:
-    def test_bhv_authbasic_010_repr_lists_the_non_secret_fields_and_masks_the_password(
+    def test_bhv_authbasic_010_the_redacted_repr_shows_host_and_username_and_masks_the_password(
         self,
     ) -> None:
         auth = BasicAuthenticator(
@@ -141,7 +147,9 @@ class TestBasicRedactedRepr:
             "username='alice', password='***')"
         )
 
-    def test_bhv_authbasic_020_password_is_masked_in_debug_output(self) -> None:
+    def test_bhv_authbasic_020_a_basic_authenticator_masks_the_password_in_its_debug_output(
+        self,
+    ) -> None:
         auth = BasicAuthenticator(
             host="https://api.example.com", username="alice", password="s3cret"
         )
@@ -152,7 +160,7 @@ class TestBasicRedactedRepr:
 
 
 class TestBasicSchemeWrappers:
-    def test_bhv_authbasic_001_reads_credentials_from_the_environment_when_none_passed(
+    def test_bhv_authbasic_001_basic_credentials_are_read_from_the_environment_when_none_are_passed(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         import importlib
@@ -207,7 +215,7 @@ class TestBasicSchemeWrappers:
             ("pet_store_basic_authenticator", "PetStoreBasicAuthenticator"),
         ],
     )
-    def test_bhv_authbasic_002_wrapper_sends_basic_credentials_and_still_validates(
+    def test_bhv_authbasic_002_generated_scheme_wrapper_emits_a_basic_header_and_masks_the_password(
         self, module: str, name: str
     ) -> None:
         import importlib
@@ -223,7 +231,7 @@ class TestBasicSchemeWrappers:
 
 
 class TestBasicBehaviours:
-    def test_bhv_auth_018_a_password_never_appears_in_a_refusal_or_in_the_printable_form(
+    def test_bhv_auth_018_a_secret_passed_to_an_authenticator_never_appears_in_a_stack_trace_error_message_or_dump(
         self,
     ) -> None:
         with pytest.raises(ValueError) as excinfo:
@@ -237,7 +245,9 @@ class TestBasicBehaviours:
         assert "s3cr3t" not in str(excinfo.value)
         assert "s3cr3t" not in repr(auth)
 
-    def test_bhv_errors_081_a_refused_username_is_named_as_the_fault(self) -> None:
+    def test_bhv_errors_081_a_credential_refused_at_construction_names_whether_the_username_or_password_is_wrong(
+        self,
+    ) -> None:
         with pytest.raises(ValueError, match="username"):
             BasicAuthenticator(
                 host="https://api.example.com", username="alice\r\n", password="s3cret"
@@ -280,7 +290,7 @@ def _rfc_answer(algorithm: str, response: str) -> str:
 
 
 class TestDigestAuthenticator:
-    def test_bhv_authdigest_700_the_md5_answer_to_the_rfc_7616_example_has_the_rfc_response_and_the_fields_in_order(
+    def test_bhv_authdigest_700_the_md5_answer_to_the_rfc_7616_example_challenge_has_the_expected_response_and_field_order(
         self,
     ) -> None:
         auth = _mufasa()
@@ -305,7 +315,7 @@ class TestDigestAuthenticator:
             ),
         ],
     )
-    def test_bhv_authdigest_701_the_sha_256_answer_has_the_rfc_response_and_the_sess_variants_hash_the_nonce_and_cnonce(
+    def test_bhv_authdigest_701_the_sha_256_digest_answer_to_the_rfc_7616_example_challenge_has_the_expected_response(
         self, algorithm: str, response: str
     ) -> None:
         auth = _mufasa()
@@ -329,7 +339,7 @@ class TestDigestAuthenticator:
             'uri="/dir/index.html", response="7b2cc3b30e75b4777ea31027084363fd"'
         )
 
-    def test_bhv_authdigest_705_a_challenge_with_only_auth_int_or_an_unknown_algorithm_is_not_answered(
+    def test_bhv_authdigest_705_a_challenge_offering_only_qop_auth_int_or_an_unknown_algorithm_is_not_answered(
         self,
     ) -> None:
         auth = _mufasa()

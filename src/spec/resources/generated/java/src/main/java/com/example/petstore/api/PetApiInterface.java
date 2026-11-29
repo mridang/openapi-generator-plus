@@ -48,6 +48,7 @@ import com.example.petstore.api.options.SetPetPreferencesOptions;
 import com.example.petstore.api.options.UpdatePetOptions;
 import com.example.petstore.api.options.UploadPetCertificateOptions;
 import com.example.petstore.api.options.UploadPetDocumentOptions;
+import com.example.petstore.api.options.UploadPetScanOptions;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.models.ApiResponse;
 import com.example.petstore.models.Pet;
@@ -2163,4 +2164,108 @@ public interface PetApiInterface {
    */
   ApiResult<ApiResponse> uploadPetDocumentWithHttpInfo(
       Long petId, UploadPetDocumentOptions options);
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ByteStream uploadPetScan(Long petId, BodySource body) {
+    return uploadPetScan(petId, body, null);
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ApiResult<ByteStream> uploadPetScanWithHttpInfo(Long petId, BodySource body) {
+    return uploadPetScanWithHttpInfo(petId, body, null);
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork Accepts the scan in any image format and returns the
+   * processed scan in whatever format the server chooses.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ByteStream uploadPetScan(Long petId, BodySource body, @Nullable UploadPetScanOptions options);
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Overload that selects the request content-type among the types this operation declares
+   * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
+   * Passing {@code null} defaults to the first declared type, matching the overload without a
+   * selector.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param requestContentType the request content-type to send, or {@code null} for the default
+   * @return {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ByteStream uploadPetScan(
+      Long petId,
+      BodySource body,
+      @Nullable UploadPetScanOptions options,
+      @Nullable String requestContentType);
+
+  /**
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Overload that selects the request content-type among the types this operation declares
+   * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
+   * Passing {@code null} defaults to the first declared type.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param requestContentType the request content-type to send, or {@code null} for the default
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<ByteStream> uploadPetScanWithHttpInfo(
+      Long petId,
+      BodySource body,
+      @Nullable UploadPetScanOptions options,
+      @Nullable String requestContentType);
+
+  /**
+   * Upload a scan of the pet's paperwork Accepts the scan in any image format and returns the
+   * processed scan in whatever format the server chooses.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code ByteStream}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<ByteStream> uploadPetScanWithHttpInfo(
+      Long petId, BodySource body, @Nullable UploadPetScanOptions options);
 }

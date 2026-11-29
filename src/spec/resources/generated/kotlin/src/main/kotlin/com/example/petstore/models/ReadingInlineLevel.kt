@@ -150,6 +150,7 @@ class ReadingInlineLevel(
             // is an Encoder member, so no extra import is needed.
             val merged = linkedMapOf<String, kotlinx.serialization.json.JsonElement>()
             var bare: kotlinx.serialization.json.JsonElement? = null
+            var sawObject = false
             for (instance in value.matchedInstances) {
                 var element: kotlinx.serialization.json.JsonElement? = null
                 if (element == null) {
@@ -177,6 +178,7 @@ class ReadingInlineLevel(
                 val obj = element as? kotlinx.serialization.json.JsonObject
                 if (obj != null) {
                     merged.putAll(obj)
+                    sawObject = true
                 } else if (element != null && bare == null) {
                     bare = element
                 }
@@ -187,7 +189,8 @@ class ReadingInlineLevel(
                 jsonEncoder.encodeJsonElement(bare)
                 return
             }
-            if (merged.isEmpty()) {
+            // An object variant with no fields (an empty map) is still written, as {}.
+            if (!sawObject) {
                 throw kotlinx.serialization.SerializationException(
                     "Unsupported ReadingInlineLevel variant: " +
                         "${value.matchedInstances.first()!!::class.simpleName}",

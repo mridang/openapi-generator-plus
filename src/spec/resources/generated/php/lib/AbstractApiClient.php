@@ -447,7 +447,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
              * transport is touched. */
             if ($timeoutMs !== null && $this->remainingTimeout() === 0.0) {
                 throw new NetworkTimeoutException(
-                    "API Request timed out: the $timeoutMs ms timeout was spent before the request was sent"
+                    'The call timed out before it was sent'
                 );
             }
             $response = $execute($method, $url, $mergedHeaders, $body);

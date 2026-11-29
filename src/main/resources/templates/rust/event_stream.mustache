@@ -217,7 +217,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_sse_001_an_sse_stream_yields_the_id_event_data_and_retry_fields_of_each_event_with_message_as_the_default() {
+    fn test_bhv_sse_001_an_sse_stream_yields_the_id_event_data_and_retry_of_each_event_with_message_as_default() {
         let events = parse("id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n");
         assert_eq!(2, events.len());
         assert_eq!(
@@ -242,7 +242,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_sse_003_an_sse_stream_drops_a_byte_order_mark_accepts_every_line_end_and_removes_one_space_after_the_colon() {
+    fn test_bhv_sse_003_an_sse_stream_drops_a_leading_byte_order_mark_and_accepts_cr_lf_and_crlf_line_ends() {
         for end in ["\n", "\r", "\r\n"] {
             let events = parse(&format!("\u{feff}data: a{end}data:  b{end}{end}"));
             assert_eq!(1, events.len(), "line end {:?}", end);

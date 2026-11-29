@@ -9,7 +9,7 @@ use {{invokerPackage}}\TransportOptions;
 
 // -- TLS verification disabled --
 
-test('bhv transport 018 makes https request with verify ssl false', function (): void {
+test('bhv transport 018 an HTTPS request with certificate verification off is made', function (): void {
     $chasmUrl = getenv('CHASM_HTTPS_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -25,7 +25,7 @@ test('bhv transport 018 makes https request with verify ssl false', function ():
     expect($json['method'])->toBe('GET');
 });
 
-test('bhv transport 062 with verify ssl false a certificate that does not name the address is accepted', function (): void {
+test('bhv transport 062 with TLS verification disabled a certificate that fails validation is accepted', function (): void {
     /* Reach the fixture server by its IP address, which its certificate does not name, so a host name
      * check would fail if it ran. */
     $parts = parse_url(getenv('CHASM_HTTPS_URL') ?: '');
@@ -75,7 +75,7 @@ test('bhv transport 066 a CA bundle file trusts every certificate it contains', 
     }
 });
 
-test('bhv misc 033 a pinned root accepts a server that also sends the intermediate linking its leaf to the root', function (): void {
+test('bhv misc 033 a pinned CA file holding only a root accepts a server that also sends the intermediate', function (): void {
     /* The CA file holds only the root; the fixture server presents its leaf and the intermediate. */
     $chasmUrl = getenv('CHASM_HTTPS_URL') ?: '';
     $caCertPath = getenv('CA_CERT_PATH') ?: '';
@@ -92,7 +92,7 @@ test('bhv misc 033 a pinned root accepts a server that also sends the intermedia
     expect($response->statusCode)->toBe(200);
 });
 
-test('bhv transport 017 makes https request with custom ca cert', function (): void {
+test('bhv transport 017 makes HTTPS request with custom CA cert', function (): void {
     $chasmUrl = getenv('CHASM_HTTPS_URL') ?: '';
     $caCertPath = getenv('CA_CERT_PATH') ?: null;
 
@@ -112,7 +112,7 @@ test('bhv transport 017 makes https request with custom ca cert', function (): v
 
 // -- HTTP proxy --
 
-test('bhv transport 015 makes http request through proxy', function (): void {
+test('bhv transport 015 makes HTTP request through proxy', function (): void {
     $chasmUrl = getenv('CHASM_INTERNAL_HTTP_URL') ?: '';
     $proxyUrl = getenv('PROXY_URL') ?: null;
 
@@ -159,7 +159,7 @@ test('bhv transport 021 proxy with credentials injects basic authorization', fun
 // preserves it (GREEN here); the same test is added to all 12 SDKs to lock the
 // behaviour (red in java, which drops proxy userinfo). The proxy-auth header
 // the credentials would produce is the RFC 7617 base64 of "user:pass".
-test('bhv transport 020 AK: proxy url with userinfo carries credentials', function (): void {
+test('bhv transport 020 a proxy URL with user and password in its userinfo carries proxy credentials', function (): void {
     $transport = TransportOptions::builder()
         ->proxy('http://user:pass@127.0.0.1:3128')
         ->build();
@@ -177,7 +177,7 @@ test('bhv transport 020 AK: proxy url with userinfo carries credentials', functi
     expect($expected)->toBe('Basic dXNlcjpwYXNz');
 });
 
-test('bhv transport 076 percent-escapes in the proxy userinfo decode to the credentials and a literal plus stays a plus', function (): void {
+test('bhv transport 076 percent escapes in a proxy URLs user information are decoded before the credentials are sent', function (): void {
     $transport = TransportOptions::builder()
         ->proxy('http://us%40er:p%2Bss+x@127.0.0.1:3128')
         ->build();
@@ -188,6 +188,32 @@ test('bhv transport 076 percent-escapes in the proxy userinfo decode to the cred
     $pass = rawurldecode((string) ($parts['pass'] ?? ''));
     expect($user)->toBe('us@er');
     expect($pass)->toBe('p+ss+x');
+});
+
+test('bhv misc 128 a cross-origin redirect keeps the proxy credential on every request through the shared transport', function (): void {
+    $proxy = RawServer::serve(<<<'PHP'
+        if ($hit === 1) {
+            reply($socket, 302, 'Location: http://other.example.invalid:81/next', 'Content-Length: 0');
+            return;
+        }
+        reply($socket, 200, 'Content-Length: 2');
+        @fwrite($socket, 'ok');
+        PHP);
+    $transport = TransportOptions::builder()
+        ->proxy(str_replace('http://', 'http://user:pass@', $proxy->url('')))
+        ->followRedirects(true)
+        ->maxRetries(0)
+        ->build();
+
+    $response = (new DefaultApiClient($transport))->sendRequest('GET', 'http://origin.example.invalid/start', [], null);
+
+    expect($response->statusCode)->toBe(200);
+    $credentials = array_map(static function (string $head): string {
+        preg_match('/^proxy-authorization:\s*(.+)$/mi', $head, $match);
+
+        return trim($match[1] ?? '');
+    }, $proxy->heads());
+    expect($credentials)->toBe(['Basic dXNlcjpwYXNz', 'Basic dXNlcjpwYXNz']);
 });
 
 // -- HTTP proxy with TLS --
@@ -217,7 +243,7 @@ test('bhv transport 009 ignores ambient proxy environment variables when no prox
     expect($response->statusCode)->toBe(200);
 });
 
-test('bhv transport 016 makes https request through proxy with verify ssl false', function (): void {
+test('bhv transport 016 an HTTPS request through a proxy with certificate verification off is made', function (): void {
     $chasmUrl = getenv('CHASM_INTERNAL_HTTPS_URL') ?: '';
     $proxyUrl = getenv('PROXY_URL') ?: null;
 
@@ -272,7 +298,7 @@ test('bhv transport 024 times out on slow endpoint', function (): void {
 
 // -- User-Agent header --
 
-test('bhv transport 012 injects custom user agent header', function (): void {
+test('bhv transport 012 injects custom User Agent header', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -288,7 +314,7 @@ test('bhv transport 012 injects custom user agent header', function (): void {
     expect($json['headers']['user-agent'])->toBe('MyApp/1.0');
 });
 
-test('bhv transport 003 caller headers in any casing win over injected user agent and request id', function (): void {
+test('bhv transport 003 a caller header in any letter case suppresses the injected User Agent and X Request ID', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -309,7 +335,7 @@ test('bhv transport 003 caller headers in any casing win over injected user agen
 
 // -- X-Request-ID injection --
 
-test('bhv transport 013 integration injects request id header', function (): void {
+test('bhv transport 013 injects request id header', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -327,7 +353,7 @@ test('bhv transport 013 integration injects request id header', function (): voi
     expect($json['headers']['x-request-id'])->toMatch('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/');
 });
 
-test('bhv transport 007 integration generates unique request ids', function (): void {
+test('bhv transport 007 generates unique request ids', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -351,7 +377,7 @@ test('bhv transport 007 integration generates unique request ids', function (): 
 
 // -- Default headers --
 
-test('bhv transport 010 integration includes transport default headers', function (): void {
+test('bhv transport 010 includes transport default headers', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -367,7 +393,7 @@ test('bhv transport 010 integration includes transport default headers', functio
     expect($json['headers']['x-custom'])->toBe('custom-value');
 });
 
-test('bhv transport 022 repeated response headers are joined in the order they arrive', function (): void {
+test('bhv transport 022 repeated response headers are joined in order', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $response = (new DefaultApiClient())->sendRequest('GET', $chasmUrl . '/test/response-headers', [], null);
@@ -431,7 +457,7 @@ test('bhv redirects 008 returns redirect when disabled', function (): void {
     expect($response->statusCode)->toBe(302);
 });
 
-test('bhv misc 223 a see other redirect drops the request body of the follow up request', function (): void {
+test('bhv misc 223 a redirect that turns the follow up into a GET drops the body and its length', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
     $transport = TransportOptions::builder()->followRedirects(true)->maxRedirects(5)->build();
     $response = (new DefaultApiClient($transport))->sendRequest('POST', $chasmUrl . '/test/redirect/303', ['Content-Type' => 'application/json'], 'hello-body');
@@ -440,7 +466,7 @@ test('bhv misc 223 a see other redirect drops the request body of the follow up 
     expect($json['body'])->toBe('');
 });
 
-test('bhv redirects 005 redirect 303 switches to get and drops body', function (): void {
+test('bhv redirects 005 redirect 303 switches to GET and drops body', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -487,7 +513,7 @@ test('bhv retries 012 multipart body replayed on 307 redirect', function (): voi
 
 // -- Max redirects --
 
-test('bhv redirects 006 respects max redirects limit', function (): void {
+test('bhv redirects 006 respects max Redirects limit', function (): void {
     $transport = TransportOptions::builder()
         ->followRedirects(true)
         ->maxRedirects(5)
@@ -507,7 +533,7 @@ test('bhv redirects 006 respects max redirects limit', function (): void {
  * the same client and its reused connection, which is how a PHP client is
  * shared (a worker serving many requests keeps one client).
  */
-test('bhv transport 800 one client shared by 50 calls returns each call its own response', function (): void {
+test('bhv transport 800 one client shared by 50 concurrent calls returns each call the response to its own request', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
     $client = new DefaultApiClient(TransportOptions::builder()->build());
 
@@ -545,7 +571,7 @@ test('bhv transport 800 one client shared by 50 calls returns each call its own 
  * redirect state would break. Mirrors the Go SDK's
  * TestWaveE_ConcurrentRedirectCountIsPerRequest.
  */
-test('bhv redirects 003 redirect count and limit are scoped per request not shared per client', function (): void {
+test('bhv redirects 003 concurrent requests do not share their redirect budget', function (): void {
     // Router script for `php -S`: 302 -> /chain/{n-1} until /chain/0 -> 200.
     $router = <<<'PHP'
         <?php
@@ -712,7 +738,7 @@ test('bhv serializationwire 026 multipart field name with crlf rejected on strin
 
 // -- HTTP compression --
 
-test('bhv transport 005 a gzip response body is decompressed', function (): void {
+test('bhv transport 005 decompresses gzip response', function (): void {
     $client = new DefaultApiClient();
     $response = $client->sendRequest(
         'GET',
@@ -725,7 +751,7 @@ test('bhv transport 005 a gzip response body is decompressed', function (): void
     expect($response->body)->toContain('userId');
 });
 
-test('bhv transport 004 a brotli response body is decompressed', function (): void {
+test('bhv transport 004 a br response is decoded with the SDK codec where available or a registered br decoder', function (): void {
     if (!function_exists('brotli_uncompress')) {
         test()->markTestSkipped('ext-brotli not available');
     }
@@ -796,7 +822,7 @@ test('bhv lifecycle 018 close releases underlying client', function (): void {
         ->toThrow(\LogicException::class, 'closed');
 });
 
-test('bhv transport 001 proxy auth squid end to end', function (): void {
+test('bhv transport 001 proxy URL with embedded basic auth credentials routes through proxy', function (): void {
     // The Squid fixture's second port answers 407 unless the request carries
     // Basic proxy credentials, so a success through it proves the credentials
     // embedded in the proxy URL reached the proxy.
@@ -811,7 +837,7 @@ test('bhv transport 001 proxy auth squid end to end', function (): void {
     expect($response->body)->toContain('"method"');
 });
 
-test('bhv transport 063 proxy that requires credentials answers 407 when none are sent', function (): void {
+test('bhv transport 063 a proxy that requires credentials answers 407 when none are sent', function (): void {
     $client = new DefaultApiClient(
         TransportOptions::builder()->proxy((string) getenv('PROXY_AUTH_URL'))->build()
     );
@@ -822,7 +848,7 @@ test('bhv transport 063 proxy that requires credentials answers 407 when none ar
 
 // -- TLS verification enabled --
 
-test('bhv transport 059 an authenticating proxy refuses a request without credentials', function (): void {
+test('bhv transport 059 authenticating proxy refuses a request without credentials', function (): void {
     $client = new DefaultApiClient(
         TransportOptions::builder()->proxy((string) getenv('PROXY_AUTH_URL'))->build()
     );
@@ -831,7 +857,7 @@ test('bhv transport 059 an authenticating proxy refuses a request without creden
     expect($response->statusCode)->toBe(407);
 });
 
-test('bhv transport 025 verify ssl true rejects a server certificate the system trust store does not know', function (): void {
+test('bhv transport 025 with certificate verification on an address the certificate does not name is rejected', function (): void {
     $chasmUrl = getenv('CHASM_HTTPS_URL') ?: '';
 
     $transport = TransportOptions::builder()
@@ -849,7 +875,7 @@ test('bhv transport 025 verify ssl true rejects a server certificate the system 
         });
 });
 
-test('bhv langphp 064 a configured ca cert is the only trust anchor so an unrelated ca rejects the server', function (): void {
+test('bhv langphp 064 a configured CA certificate is the only trust anchor so an unrelated CA rejects the server', function (): void {
     $chasmUrl = getenv('CHASM_HTTPS_URL') ?: '';
 
     $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
@@ -882,7 +908,7 @@ test('bhv langphp 064 a configured ca cert is the only trust anchor so an unrela
     }
 });
 
-test('bhv transport 023 the default transport rejects a certificate from an untrusted ca', function (): void {
+test('bhv transport 023 the default transport rejects a certificate from an untrusted CA', function (): void {
     $chasmUrl = getenv('CHASM_HTTPS_URL') ?: '';
     $client = new DefaultApiClient(TransportOptions::builder()->build());
 
@@ -890,7 +916,7 @@ test('bhv transport 023 the default transport rejects a certificate from an untr
         ->toThrow(\{{invokerPackage}}\Errors\NetworkException::class);
 });
 
-test('bhv misc 050 per call headers override the options object and an unset header falls through to it', function (): void {
+test('bhv misc 050 per call options override the options object and unset ones fall through to its value', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
     $client = new DefaultApiClient(TransportOptions::builder()->defaultHeader('Accept', 'text/plain')->maxRetries(0)->build());
 
@@ -905,19 +931,19 @@ test('bhv misc 050 per call headers override the options object and an unset hea
     expect($fallThroughJson['headers']['accept'] ?? null)->toBe('text/plain');
 });
 
-test('bhv misc 226 a 302 is followed to its target and the final 200 is returned', function (): void {
+test('bhv misc 226 with redirects followed a 302 is followed to its target and the final 200 is returned', function (): void {
     $chasmUrl = (string) getenv('CHASM_HTTP_URL');
     $client = new DefaultApiClient(TransportOptions::builder()->followRedirects(true)->maxRedirects(5)->build());
     $response = $client->sendRequest('GET', $chasmUrl . '/test/redirect/302', [], null);
     expect($response->statusCode)->toBe(200);
 });
 
-test('bhv misc 240 a multipart file part is echoed back with its content', function (): void {
+test('bhv misc 240 a multipart form upload sends its file part with the file content in the request', function (): void {
     $chasmUrl = (string) getenv('CHASM_HTTP_URL');
     $response = (new DefaultApiClient())->sendRequest('POST', $chasmUrl . '/test/echo', [], ['file' => 'file content']);
     expect($response->body)->toContain('file content');
 });
-test('bhv transport 093 a configured ca cert is the only trust anchor so an unrelated ca rejects the server', function (): void {
+test('bhv transport 093 a server certificate signed by another CA than the configured one is rejected as a network error', function (): void {
     $chasmUrl = getenv('CHASM_HTTPS_URL') ?: '';
 
     $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
@@ -950,7 +976,7 @@ test('bhv transport 093 a configured ca cert is the only trust anchor so an unre
     }
 });
 
-test('bhv misc 268 a trusted ca certificate is rejected when the hostname does not match', function (): void {
+test('bhv misc 268 a server certificate from a trusted CA is still rejected when the hostname does not match', function (): void {
     /* Reach the fixture by its IP address, which its certificate does not name. */
     $parts = parse_url(getenv('CHASM_HTTPS_URL') ?: '');
     assert(is_array($parts));
@@ -966,7 +992,7 @@ test('bhv misc 268 a trusted ca certificate is rejected when the hostname does n
         ->toThrow(\{{invokerPackage}}\Errors\NetworkException::class);
 });
 
-test('bhv misc 269 a self signed endpoint is reached only with verification disabled', function (): void {
+test('bhv misc 269 a self signed endpoint is reached when certificate verification is off and rejected when on', function (): void {
     $chasmUrl = getenv('CHASM_HTTPS_URL') ?: '';
 
     $off = new DefaultApiClient(TransportOptions::builder()->verifySsl(false)->build());
@@ -978,7 +1004,7 @@ test('bhv misc 269 a self signed endpoint is reached only with verification disa
         ->toThrow(\{{invokerPackage}}\Errors\NetworkException::class);
 });
 
-test('bhv misc 271 a client without a proxy connects directly even when a proxy environment variable is set', function (): void {
+test('bhv misc 271 with no proxy configured the client connects directly even when a proxy variable is set', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
     $names = ['http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY', 'all_proxy', 'ALL_PROXY'];
     $saved = [];
@@ -1003,7 +1029,7 @@ test('bhv misc 271 a client without a proxy connects directly even when a proxy 
     expect($response->statusCode)->toBe(200);
 });
 
-test('bhv misc 272 an authenticating proxy accepts the credentials embedded in the proxy url end to end', function (): void {
+test('bhv misc 272 credentials in the proxy URL are accepted by an authenticating proxy end to end', function (): void {
     // The Squid fixture's second port answers 407 unless the request carries
     // Basic proxy credentials, so a success through it proves the credentials
     // embedded in the proxy URL reached the proxy.

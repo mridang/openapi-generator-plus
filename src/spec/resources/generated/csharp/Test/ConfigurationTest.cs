@@ -14,20 +14,20 @@ namespace Test;
 public class ConfigurationTest
 {
     [Fact]
-    public void BhvMisc276TheDefaultConfigurationAndTheDefaultBuilderUseTheSpecBaseUrl()
+    public void BhvMisc276TheDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification()
     {
         Assert.Equal("/api/v3", Configuration.DefaultConfiguration().BaseUrl);
         Assert.Equal("/api/v3", Configuration.Builder().Build().BaseUrl);
     }
 
     [Fact]
-    public void BhvMisc277EachCallToTheDefaultConfigurationReturnsADistinctObject()
+    public void BhvMisc277EachCallToTheDefaultConfigurationReturnsADistinctConfigurationObject()
     {
         Assert.NotSame(Configuration.DefaultConfiguration(), Configuration.DefaultConfiguration());
     }
 
     [Fact]
-    public void BhvMisc279ChangingACopyOfTheDefaultHeadersDoesNotChangeTheConfiguration()
+    public void BhvMisc279ChangingTheHeadersReturnedFromAConfigurationDoesNotChangeTheHeadersItHolds()
     {
         var config = Configuration.Builder().DefaultHeader("X-Trace", "abc").Build();
 
@@ -39,7 +39,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig018DefaultConstructorUsesSpecBaseUrl()
+    public void BhvConfig018ADefaultConstructedOrBuiltConfigurationUsesTheBaseURLFromTheSpec()
     {
         var config = new Configuration();
 
@@ -48,7 +48,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig005TheBuilderProducesTheDefaultValuesWhenNothingIsSet()
+    public void BhvConfig005BuilderProducesCorrectDefaults()
     {
         var config = Configuration.Builder().Build();
 
@@ -57,7 +57,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc136TheDebugTextShowsTheBaseUrlAndNonSensitiveHeaders()
+    public void BhvMisc136TheConfigurationsDebugTextShowsTheBaseURLAndTheNonSensitiveDefaultHeaders()
     {
         var config = Configuration
             .Builder()
@@ -89,7 +89,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvLangcsharp067TheStringFormDoesNotPrintTheCallHook()
+    public void BhvLangcsharp067TheStringFormOfAConfigurationDoesNotPrintTheCallHook()
     {
         var config = Configuration.Builder().CallHook(new NoopHook()).Build();
 
@@ -144,7 +144,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig002TheBuilderAccumulatesHeadersAcrossCalls()
+    public void BhvConfig002BuilderAccumulatesHeaders()
     {
         var config = Configuration
             .Builder()
@@ -207,7 +207,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig026BuilderReturnsTheBaseUrlThatWasSet()
+    public void BhvConfig026AConfigurationBuiltThroughTheBuilderReturnsTheBaseURLSetOnTheBuilder()
     {
         var config = Configuration.Builder().BaseUrl("https://builder.example.com").Build();
 
@@ -215,7 +215,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig020BuilderChainSetsBaseUrlAndDefaultHeadersInOneConfiguration()
+    public void BhvConfig020AConfigurationBuilderChainSetsTheBaseURLAndDefaultHeadersInOneConfiguration()
     {
         var config = Configuration
             .Builder()
@@ -273,7 +273,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig021ServerUrlTemplateResolvesItsVariablesToTheirDefaults()
+    public void BhvConfig021AServerURLTemplateResolvesItsVariablesToTheirDefaults()
     {
         var server = new ServerConfiguration(
             "https://{env}.example.com/api/{version}",
@@ -322,7 +322,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig001BuilderBaseUrlOverridesServer()
+    public void BhvConfig001BaseUrlOverridesServer()
     {
         var server = new ServerConfiguration(
             "https://api.example.com",
@@ -340,7 +340,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig019DefaultConfigurationUsesSpecBaseUrl()
+    public void BhvConfig019TheDefaultConfigurationFactoryReturnsTheSpecBaseURL()
     {
         var config = Configuration.DefaultConfiguration();
 
@@ -362,7 +362,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig023EachDefaultConfigurationCallReturnsAFreshInstance()
+    public void BhvConfig023RepeatedCallsToTheDefaultConfigurationFactoryReturnTheSameBaseURL()
     {
         var first = Configuration.DefaultConfiguration();
         var second = Configuration.DefaultConfiguration();
@@ -373,7 +373,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig024ConfigurationHasNoSettableProcessWideDefault()
+    public void BhvConfig024NoProcessWideDefaultConfigurationExistsSoEachLookupReturnsAFreshConfiguration()
     {
         var settable = typeof(Configuration)
             .GetProperties(
@@ -385,7 +385,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig022MutatingTheReturnedDefaultHeadersLeavesTheConfigurationUnchanged()
+    public void BhvConfig022MutatingTheReturnedDefaultHeadersDoesNotChangeTheConfiguration()
     {
         var config = Configuration.Builder().DefaultHeader("X-Test", "value").Build();
         var headers = config.DefaultHeaders;
@@ -398,7 +398,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig017ABuiltConfigurationCannotBeChanged()
+    public void BhvConfig017ConfigurationIsImmutable()
     {
         var config = Configuration.Builder().DefaultHeader("X-Key", "value").Build();
 
@@ -407,7 +407,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvConfig003EveryBuilderSetterReturnsTheSameBuilder()
+    public void BhvConfig003BuilderIsFluent()
     {
         var builder = Configuration.Builder();
 
@@ -427,7 +427,7 @@ public class ConfigurationTest
     }
 
     [Fact]
-    public void BhvMisc180TheInspectFormShowsTheValueOfANonSensitiveDefaultHeader()
+    public void BhvMisc180TheInspectFormShowsTheValuesOfDefaultHeadersWhoseNamesAreNotSensitive()
     {
         var config = new Configuration(
             "https://api.example.com",

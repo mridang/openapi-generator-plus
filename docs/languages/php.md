@@ -17,7 +17,7 @@ The floor is written once, in `composer.json`, and PHPStan is configured with `p
 
 | OpenAPI | PHP type | Notes |
 |---|---|---|
-| `string`, `format: date` | `\DateTime` | mutable |
+| `string`, `format: date` | `\DateTime` | mutable; read and written as the calendar day `YYYY-MM-DD` (midnight UTC when decoded) |
 | `string`, `format: date-time` | `\DateTime` | mutable; parsed as RFC 3339 |
 | `string`, `format: time` | `\DateTimeImmutable` | PHP has no time-of-day type, so the value carries a date part |
 | `string`, `format: duration` | `\DateInterval` | the SDK returns a `PreciseDuration` subclass that keeps nanoseconds, which a plain `\DateInterval` truncates to microseconds; the wire form is a protobuf-JSON duration string such as `3600s` |
@@ -103,6 +103,7 @@ Only `invokerPackage` and `packageVersion` are declared as options in the genera
 - **Lifecycle.** `$client->close()` is graceful and idempotent: a request already sent finishes, every later request fails with a `\LogicException` whose message is `client closed`, and only a transport the SDK created is released, never a PSR-18 or `ApiClient` you supplied. `close()` cancels no request in flight; cancel one with its `CancellationToken`.
 - **Raw responses.** Every operation has a `...WithHttpInfo` variant returning an `ApiResult` with public `statusCode`, `data`, `rawBody` and `headers`. An operation whose success response declares headers also gets a `final` `<Operation>ResponseHeaders` class next to its Options class in `Api\Options`, whose `from($result->headers)` reads each declared header in its declared type (D168).
 - **Response decoders.** `TransportOptions::builder()->contentDecoder(name, decoder)` registers a decoder (`callable(string): string`, the encoded body bytes in, the decoded bytes out) for a `Content-Encoding` name. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding goes through the decoder, which replaces a built-in codec of the same name; a streamed call advertises only the built-in codecs. A name that is not an HTTP token, or is `identity`, is refused (D205).
+- **Media ranges (D216).** An operation may declare its request or response body under a media range such as `image/*` or `*/*`. A range is never sent as the Content-Type: the `$requestContentType` argument takes a concrete type inside the range (`image/webp` for `image/*`), `application/octet-stream` is sent when you choose none and the first declared type is a range, and a type outside the declared types and ranges, or a range itself, is refused before the request with `Unsupported request content-type '<type>' for <operation>; declared types are [...]`. The Accept header is the declared list, and a binary body goes out and comes back as raw bytes.
 - **Response size.** `TransportOptions::builder()->maxResponseBytes(n)` (off by default) caps a buffered response body: a body that passes it, raw or decompressed, fails with `ResponseTooLargeException`, a direct subclass of `ApiException` that carries the status, the headers and `limit` and is never retried (D138). Streamed responses are not capped, and neither is an injected PSR-18 client. gzip, deflate, br and zstd are decoded in small slices and stop at the limit.
 - **Custom transport.** Wrap any PSR-18 client in `Psr18ApiClient`, or use `Client::withHttpClient(...)`. The SDK keeps its own redirect loop, so disable redirects on your client. `TransportOptions` settings for proxy, TLS and timeout do not apply to an injected client, and setting a proxy, CA bundle or `verifySsl(false)` together with one is rejected with `InvalidArgumentException`.
 - **Request id.** `injectRequestId(true)` adds an `X-Request-ID` header to every request.
@@ -173,8 +174,13 @@ try {
 }
 ```
 
+## Testing
+
+The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from Faker (`fakerphp/faker` ^1.24), a test-only dependency. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
+
 ## Known limits
 
+- `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - The generated README states that the Symfony serializer takes `int64` values through `float`, so values above 2^53 may lose precision on 64-bit PHP. See Under review.
 - A bare `number` (and `format: float` or `double`) is a `float`, so `0.1 + 0.2` is not exact. `format: decimal` is an exact `BigDecimal`, also inside a `oneOf` or `anyOf` variant decoded from a response (#188); a decimal in a non-discriminated `oneOf` or an `anyOf` held in a model field is still read from its `float`.
 - `date` and `date-time` are mutable `\DateTime` objects, which can be changed in place even inside a `readonly` model.

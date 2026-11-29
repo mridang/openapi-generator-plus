@@ -149,11 +149,7 @@ pub struct Defaults {
         skip_serializing_if = "Option::is_none"
     )]
     pub mode: Option<DefaultsModeEnum>,
-    #[serde(
-        rename = "label",
-        default = "default_label",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "label", default = "default_label")]
     pub label: Option<String>,
     #[serde(
         rename = "greeting",

@@ -29,7 +29,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth019AuthorizationUrlListsItsParametersInOneFixedOrder()
+    public void BhvAuth019TheAuthorizationURLAndTokenRequestBodiesKeepOneFixedParameterOrderAndEncoding()
     {
         var auth = CreateAuthenticator();
 
@@ -41,7 +41,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact]
-    public void BhvLangcsharp061AccessTokenFieldIsVolatile()
+    public void BhvLangcsharp061TheAccessTokenFieldCanBeReadSafelyAcrossThreads()
     {
         FieldInfo field = typeof(OAuth2ImplicitAuthenticator).GetField(
             "_accessToken",
@@ -64,7 +64,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact]
-    public void BhvLangcsharp062AuthorizationUrlKeepsConfiguredEndpointVerbatim()
+    public void BhvLangcsharp062TheConfiguredAuthorizationEndpointIsKeptVerbatimInTheImplicitAuthorizationUrl()
     {
         var auth = new OAuth2ImplicitAuthenticator(
             "https://api.example.com",
@@ -113,7 +113,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthoauthtwoimplicit009OmitsEmptyStateFromAuthorizationUrl()
+    public void BhvAuthoauthtwoimplicit009OmitsAnEmptyStateFromTheAuthorizationUrl()
     {
         var auth = CreateAuthenticator();
 
@@ -145,7 +145,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuth052AnAuthenticatorHoldingNoTokenRefusesAuthHeadersSyncAndAsync()
+    public async Task BhvAuth052AnOAuthAuthenticatorWithNoTokenRefusesToProduceHeaders()
     {
         var auth = CreateAuthenticator();
 
@@ -191,7 +191,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthoauthtwoimplicit011ReprShowsTheNonSecretFieldsAndWhetherATokenIsSet()
+    public void BhvAuthoauthtwoimplicit011TheRedactedReprShowsTheNonSecretFields()
     {
         var auth = CreateAuthenticator();
         string prefix =
@@ -205,7 +205,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthoauthtwoimplicit001AuthorizationUrlPercentEncodesEverythingButTheUnreservedSet()
+    public void BhvAuthoauthtwoimplicit001TheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde()
     {
         var auth = new OAuth2ImplicitAuthenticator(
             "https://api.example.com",
@@ -226,7 +226,7 @@ public class OAuth2ImplicitAuthenticatorTest
     [InlineData("tok\n")]
     [InlineData("tok\0")]
     [InlineData("t\u00f6k\u00e9n")]
-    public void BhvAuthoauthtwoimplicit014SetAccessTokenRejectsAControlOrNonAsciiCharacter(
+    public void BhvAuthoauthtwoimplicit014RejectsANonASCIIAccessTokenWithTheRFC7230Message(
         string token
     )
     {
@@ -240,7 +240,7 @@ public class OAuth2ImplicitAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthoauthtwoimplicit016SetAccessTokenAcceptsAHorizontalTab()
+    public void BhvAuthoauthtwoimplicit016AnImplicitAccessTokenMayContainATab()
     {
         var auth = CreateAuthenticator();
 

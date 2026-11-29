@@ -37,7 +37,7 @@ describe {{moduleName}}::TraceContextUtil do
   parallelize_me!
 
   describe '.inject_trace_context' do
-    it 'bhv_tracing_007 is a no-op without tracer' do
+    it 'bhv_tracing_007 no op without tracer' do
       headers = {}
       {{moduleName}}::TraceContextUtil.inject_trace_context(headers)
       _(headers).must_be_empty
@@ -61,19 +61,19 @@ describe {{moduleName}}::TraceContextUtil do
       _(headers).wont_include('tracestate')
     end
 
-    it 'bhv_tracing_010 the Authorization header is preserved on the traced request' do
+    it 'bhv_tracing_010 preserves Authorization header' do
       headers = { 'Authorization' => 'Bearer token123' }
       {{moduleName}}::TraceContextUtil.inject_trace_context(headers)
       _(headers['Authorization']).must_equal('Bearer token123')
     end
 
-    it 'bhv_tracing_011 the Content-Type header is preserved on the traced request' do
+    it 'bhv_tracing_011 preserves Content Type header' do
       headers = { 'Content-Type' => 'application/json' }
       {{moduleName}}::TraceContextUtil.inject_trace_context(headers)
       _(headers['Content-Type']).must_equal('application/json')
     end
 
-    it 'bhv_tracing_012 the X-Request-ID header is preserved on the traced request' do
+    it 'bhv_tracing_012 preserves X Request ID header' do
       headers = { 'X-Request-ID' => 'req-12345' }
       {{moduleName}}::TraceContextUtil.inject_trace_context(headers)
       _(headers['X-Request-ID']).must_equal('req-12345')
@@ -149,7 +149,7 @@ end
 # Swaps the process-wide propagator, so it runs serially, outside the
 # parallel block above, and restores the default afterwards.
 describe {{moduleName}}::TraceContextUtil, 'caller-registered propagator' do
-  it 'bhv_misc_002 injects with the propagator the caller registers and keeps the headers already present' do
+  it 'bhv_misc_002 a trace propagator the caller registers injects trace context and keeps existing headers' do
     propagator = Object.new
     def propagator.inject(carrier)
       carrier['x-caller-propagator'] = 'registered'

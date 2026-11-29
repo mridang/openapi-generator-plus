@@ -41,8 +41,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvMisc077 a generated PKCE verifier is 43 characters from the unreserved set and differs on every call")
-    fun bhvMisc077GeneratedPkceVerifierIs43UnreservedCharactersAndDiffersPerCall() {
+    @DisplayName("bhvMisc077 a generated PKCE verifier is 43 unreserved characters and differs on every call")
+    fun bhvMisc077AGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEveryCall() {
         val first = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier()
         val second = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier()
 
@@ -83,7 +83,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         Regex("code_verifier=([^&]+)").find(body.orEmpty())?.groupValues?.get(1)
 
     @Test
-    fun bhvAuth008PkceChallengeIsTheS256OfTheVerifier() {
+    fun bhvAuth008ThePKCES256ChallengeMatchesTheRFC7636AppendixBValue() {
         // RFC 7636 appendix B test vector.
         assertEquals(
             "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
@@ -92,7 +92,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode023AuthorizationUrlCarriesAPkceS256ChallengeAndNoNonce() {
+    fun bhvAuthoauthtwoauthcode023TheAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves() {
         val url = createAuthenticator().buildAuthorizationUrl("st")
 
         assertTrue(url.contains("&code_challenge_method=S256"), url)
@@ -101,7 +101,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode008ExchangeSendsTheVerifierOfTheAuthorizationUrl() {
+    fun bhvAuthoauthtwoauthcode008CodeExchangeProvesTheChallengeOfTheAuthorizationUrl() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
         val auth = createAuthenticator()
@@ -117,7 +117,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode009EveryAuthorizationUrlGetsANewVerifierAndTheLastOneIsExchanged() {
+    fun bhvAuthoauthtwoauthcode009EveryAuthorizationURLStartsANewVerifier() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
         val auth = createAuthenticator()
@@ -135,7 +135,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode001ExchangeWithoutAnAuthorizationUrlSendsNoVerifierAndAUsedVerifierIsNotSentAgain() {
+    fun bhvAuthoauthtwoauthcode001ACodeExchangeWithoutABuiltAuthorizationUrlSendsNoCodeVerifier() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -154,7 +154,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode016InvalidateAccessTokenKeepsTheRefreshTokenForTheNextCall() {
+    fun bhvAuthoauthtwoauthcode016InvalidateAccessTokenDropsTheAccessTokenAndKeepsTheRefreshToken() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -180,7 +180,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode018EmptyStateIsOmittedFromTheAuthorizationUrl() {
+    fun bhvAuthoauthtwoauthcode018OmitsAnEmptyStateFromTheAuthorizationUrl() {
         val auth = createAuthenticator()
 
         val url = auth.buildAuthorizationUrl("")
@@ -292,7 +292,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode026RefreshCarriesClientCredentials() {
+    fun bhvAuthoauthtwoauthcode026TheRefreshGrantCarriesTheClientCredentials() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -311,7 +311,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode002RejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePost() {
+    fun bhvAuthoauthtwoauthcode002ARejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"error":"invalid_grant"}""", statusCode = 400)
@@ -417,7 +417,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode025RedactedReprShowsExactlyTheNonSecretFields() {
+    fun bhvAuthoauthtwoauthcode025TheRedactedReprShowsTheNonSecretFields() {
         assertEquals(
             "OAuth2AuthorizationCodeAuthenticator(host=https://api.example.com, clientId=my-client-id, " +
                 "clientSecret=***, authorizationUrl=https://auth.example.com/authorize, " +
@@ -428,8 +428,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoauthtwoauthcode017 keeps ~ literal and percent-encodes * ! ' ( ) in the code exchange body")
-    fun bhvAuthoauthtwoauthcode017ExchangeBodyKeepsTildeAndEncodesSubDelimiters() {
+    @DisplayName("bhvAuthoauthtwoauthcode017 the code exchange body keeps tilde literal and percent encodes reserved punctuation")
+    fun bhvAuthoauthtwoauthcode017TheCodeExchangeBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
         val auth = OAuth2AuthorizationCodeAuthenticator(
@@ -449,7 +449,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode004AuthorizationUrlKeepsUnreservedCharactersLiteralAndEncodesTheRest() {
+    fun bhvAuthoauthtwoauthcode004TheAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTildeLiteral() {
         val auth = OAuth2AuthorizationCodeAuthenticator(
             host = "https://api.example.com",
             clientId = "id-._~*!'()",
@@ -468,7 +468,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode024RoutesTheCodeExchangeToTheTokenUrlAndTheRefreshToTheRefreshUrl() {
+    fun bhvAuthoauthtwoauthcode024TheCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -493,7 +493,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwoauthcode020GeneratedSchemeWrapperUsesItsSpecUrlsAndScopes() {
+    fun bhvAuthoauthtwoauthcode020SchemeWrapperSendsTheSpecScopesAndUrls() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -513,8 +513,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthscheme015 an empty environment variable for the authorization code scheme credential is treated as unset and fails naming the variable")
-    fun bhvAuthscheme015EmptyAuthorizationCodeSchemeVariableIsUnsetAndNamed() {
+    @DisplayName("bhvAuthscheme015 an empty authorization code environment variable counts as unset and fails naming it")
+    fun bhvAuthscheme015AnEmptyAuthorizationCodeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
         val saved = CredentialEnvironment.lookup
         CredentialEnvironment.lookup = { name ->
             when (name) {
@@ -535,31 +535,31 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth048 the authorization-code flow routes the code exchange and refresh to the declared token and refresh URLs")
-    fun bhvAuth048RoutesTheExchangeAndRefreshToTheDeclaredUrls() =
-        bhvAuthoauthtwoauthcode024RoutesTheCodeExchangeToTheTokenUrlAndTheRefreshToTheRefreshUrl()
+    @DisplayName("bhvAuth048 the authorization code flow builds the exact authorize URL with the declared scopes")
+    fun bhvAuth048TheAuthorizationCodeFlowBuildsTheExactAuthorizeURLWithTheDeclaredScopes() =
+        bhvAuthoauthtwoauthcode024TheCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
 
     @Test
-    @DisplayName("bhvAuth052 an OAuth authenticator holding no token refuses to produce auth headers, synchronously and asynchronously")
-    fun bhvAuth052NoTokenRefusesAuthHeaders() =
+    @DisplayName("bhvAuth052 an OAuth authenticator with no token refuses to produce headers")
+    fun bhvAuth052AnOAuthAuthenticatorWithNoTokenRefusesToProduceHeaders() =
         bhvAuthoauthtwoauthcode003AuthHeadersBeforeExchangeReturnsRecoverableError()
 
     @Test
     @DisplayName("bhvAuth053 exchanging a code discards any refresh token previously held")
-    fun bhvAuth053ExchangeDiscardsThePreviousRefreshToken() =
+    fun bhvAuth053ExchangingACodeDiscardsAnyRefreshTokenPreviouslyHeld() =
         bhvAuthoauthtwoauthcode022SecondExchangeWithoutRefreshTokenDropsTheOldRefreshToken()
 
     @Test
-    @DisplayName("bhvAuth014 the authorization URL encodes the spaces between scopes as percent 20, never as a plus sign")
-    fun bhvAuth014ScopeSpacesAreEncodedAsPercent20() {
+    @DisplayName("bhvAuth014 the authorization URL encodes spaces between scopes as 20 never as a plus sign")
+    fun bhvAuth014TheAuthorizationURLEncodesSpacesBetweenScopesAs20NeverAsAPlusSign() {
         val url = createAuthenticator().buildAuthorizationUrl()
         assertTrue(url.contains("scope=read%20write"), url)
         assertFalse(url.contains("+"), url)
     }
 
     @Test
-    @DisplayName("bhvMisc058 the authorization endpoint and redirect URI reach the authorization URL exactly as configured")
-    fun bhvMisc058AuthorizationEndpointAndRedirectReachTheUrlAsConfigured() {
+    @DisplayName("bhvMisc058 the configured authorization endpoint and redirect URI reach the URL exactly as configured")
+    fun bhvMisc058TheConfiguredAuthorizationEndpointAndRedirectURIReachTheURLExactlyAsConfigured() {
         val url = createAuthenticator().buildAuthorizationUrl()
         assertTrue(url.startsWith("https://auth.example.com/authorize?"), url)
         assertTrue(url.contains("response_type=code"), url)
@@ -568,15 +568,15 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvMisc062 the authorization URL carries the scopes the security scheme declares")
-    fun bhvMisc062AuthorizationUrlCarriesTheDeclaredScopes() {
+    @DisplayName("bhvMisc062 the authorization URL from a per scheme wrapper carries that schemes declared scopes")
+    fun bhvMisc062TheAuthorizationURLFromAPerSchemeWrapperCarriesThatSchemesDeclaredScopes() {
         val url = createAuthenticator().buildAuthorizationUrl()
         assertTrue(url.contains("scope=read%20write"), url)
     }
 
     @Test
-    @DisplayName("bhvAuth020 the PKCE verifier is sent with the first code exchange and never with a refresh")
-    fun bhvAuth020TheVerifierIsNeverSentWithARefresh() {
+    @DisplayName("bhvAuth020 a PKCE code verifier is sent only with the first code exchange never with a refresh")
+    fun bhvAuth020APKCECodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -590,8 +590,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth028 a failed first code exchange records no session and the client still reports it unexchanged")
-    fun bhvAuth028AFailedFirstExchangeRecordsNoSession() {
+    @DisplayName("bhvAuth028 when the first code exchange fails no session is recorded")
+    fun bhvAuth028WhenTheFirstCodeExchangeFailsNoSessionIsRecorded() {
         val client = FakeApiClient()
         client.enqueue("""{"error":"invalid_grant"}""", statusCode = 400)
         val auth = createAuthenticator()
@@ -628,8 +628,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvMisc028 a transport failure during the code exchange reaches the caller unchanged")
-    fun bhvMisc028TransportFailureDuringTheCodeExchangeIsRethrownUnchanged() {
+    @DisplayName("bhvMisc028 a transport failure during the code exchange reaches the caller as the same error")
+    fun bhvMisc028ATransportFailureDuringTheCodeExchangeReachesTheCallerAsTheSameError() {
         val cause = java.io.IOException("connection reset")
         val auth = createAuthenticator()
         auth.setApiClient(

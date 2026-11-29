@@ -26,7 +26,7 @@
 // serde impl and exercised here as a smoke test to lock the wire format
 // the codegen relies on.
 #[test]
-fn test_bhv_serializationobject_105_proto_duration_format_basic() {
+fn test_bhv_serializationobject_105_negative_duration_carries_the_sign() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -48,7 +48,7 @@ fn test_bhv_serializationobject_105_proto_duration_format_basic() {
 }
 
 #[test]
-fn test_bhv_serializationobject_113_proto_duration_parse_basic() {
+fn test_bhv_serializationobject_113_parses_negative_durations() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -72,7 +72,7 @@ fn test_bhv_serializationobject_113_proto_duration_parse_basic() {
 }
 
 #[test]
-fn test_bhv_serializationobject_073_proto_duration_round_trip() {
+fn test_bhv_serializationobject_073_duration_round_trips_through_a_model_body() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -93,7 +93,8 @@ fn test_bhv_serializationobject_073_proto_duration_round_trip() {
 }
 
 #[test]
-fn test_bhv_serializationobject_080_proto_duration_rejects_malformed_and_accepts_the_full_range() {
+fn test_bhv_serializationobject_080_a_malformed_duration_or_one_that_overflows_raises_the_sdk_serialization_exception(
+) {
     use petstore::proto_duration;
 
     assert!(proto_duration::parse("PT1H").is_err());
@@ -109,7 +110,7 @@ fn test_bhv_serializationobject_080_proto_duration_rejects_malformed_and_accepts
 }
 
 #[test]
-fn test_bhv_serializationobject_089_proto_duration_rejects_overflow() {
+fn test_bhv_serializationobject_089_incomplete_json_object_raises_serialization_error() {
     use petstore::proto_duration;
 
     // google.protobuf.Duration is bounded at +-315,576,000,000 seconds.
@@ -123,7 +124,7 @@ fn test_bhv_serializationobject_089_proto_duration_rejects_overflow() {
 }
 
 #[test]
-fn test_bhv_serializationobject_223_the_protobuf_duration_bound_is_accepted_and_one_past_it_rejected(
+fn test_bhv_serializationobject_223_a_protobuf_duration_at_the_plus_or_minus_bound_is_accepted_and_one_past_it_is_rejected(
 ) {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
@@ -151,7 +152,8 @@ fn test_bhv_serializationobject_223_the_protobuf_duration_bound_is_accepted_and_
 }
 
 #[test]
-fn test_bhv_serialization_047_proto_duration_format_does_not_overflow() {
+fn test_bhv_serialization_047_a_duration_too_large_for_a_64_bit_nanosecond_count_round_trips_and_an_out_of_range_one_is_refused(
+) {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -169,7 +171,7 @@ fn test_bhv_serialization_047_proto_duration_format_does_not_overflow() {
 }
 
 #[test]
-fn test_bhv_serializationobject_212_a_sub_tenth_milli_or_negative_duration_is_written_without_scientific_notation(
+fn test_bhv_serializationobject_212_a_sub_0_0001_second_or_negative_duration_is_written_without_scientific_notation(
 ) {
     // Regression: a sub-0.0001s magnitude must render as a plain decimal
     // fraction (fixed-point, padded to a 3/6/9-digit grouping), NEVER in
@@ -201,7 +203,7 @@ fn test_bhv_serializationobject_212_a_sub_tenth_milli_or_negative_duration_is_wr
 }
 
 #[test]
-fn test_bhv_serializationobject_145_proto_duration_serde_round_trip() {
+fn test_bhv_serializationobject_145_round_trip_duration_yields_equivalent_value() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
     use serde::{Deserialize, Serialize};
@@ -234,7 +236,8 @@ fn test_bhv_serializationobject_145_proto_duration_serde_round_trip() {
 }
 
 #[test]
-fn test_bhv_serializationobject_171_decimal_type_number_serializes_as_unquoted_number() {
+fn test_bhv_serializationobject_171_a_big_decimal_number_field_serializes_as_an_unquoted_json_number(
+) {
     // Wave B parity: a `type: number` property with NO `format` (a bare JSON
     // number, e.g. Pet.weightKg) must serialize as an UNQUOTED JSON number
     // (1.5), never as a quoted string ("1.5"). Some SDKs model such fields as
@@ -266,7 +269,8 @@ fn test_bhv_serializationobject_171_decimal_type_number_serializes_as_unquoted_n
 }
 
 #[test]
-fn test_bhv_serializationobject_064_naive_time_serde_round_trip() {
+fn test_bhv_serializationobject_064_deserialize_time_as_date_time_immutable_preserves_time_portion()
+{
     use chrono::NaiveTime;
     use serde::{Deserialize, Serialize};
 
@@ -292,7 +296,7 @@ fn test_bhv_serializationobject_064_naive_time_serde_round_trip() {
 // readOnly and writeOnly carry no wire effect: a readOnly id is decoded from a
 // response and a writeOnly password is written on a request and kept on decode.
 #[test]
-fn test_bhv_serializationobject_017_read_only_and_write_only_fields_round_trip() {
+fn test_bhv_serializationobject_017_a_write_only_property_is_decoded() {
     use petstore::models::Account;
 
     let decoded: Account = serde_json::from_str(r#"{"id":7,"username":"u"}"#).unwrap();
@@ -310,7 +314,8 @@ fn test_bhv_serializationobject_017_read_only_and_write_only_fields_round_trip()
 // F1112: byte arrays compare by content, not identity: a bare array, a list of
 // arrays and a map of arrays, each built fresh for the two sides.
 #[test]
-fn test_bhv_serializationobject_075_byte_array_fields_compare_by_content() {
+fn test_bhv_serializationobject_075_equality_compares_byte_arrays_by_content_as_bare_values_lists_and_maps(
+) {
     use petstore::models::BinaryVault;
 
     fn vault() -> BinaryVault {
@@ -343,7 +348,8 @@ fn test_bhv_serializationobject_075_byte_array_fields_compare_by_content() {
 }
 
 #[test]
-fn test_bhv_equality_001_models_compare_by_value() {
+fn test_bhv_equality_001_models_built_from_the_same_values_are_equal_and_a_nested_change_makes_them_unequal(
+) {
     use petstore::models::BinaryVault;
 
     fn vault() -> BinaryVault {
@@ -378,7 +384,8 @@ fn test_bhv_equality_001_models_compare_by_value() {
 }
 
 #[test]
-fn test_bhv_equality_002_equality_reaches_nested_models_lists_and_maps() {
+fn test_bhv_equality_002_models_decoded_from_the_same_json_are_equal_and_a_nested_change_makes_them_unequal(
+) {
     use petstore::models::{Pet, Roster};
 
     let pet = r#"{"name":"Rex","photoUrls":["a"],"category":{"id":1,"name":"Dogs"},"tags":[{"id":2,"name":"calm"}]}"#;
@@ -403,7 +410,8 @@ fn test_bhv_equality_002_equality_reaches_nested_models_lists_and_maps() {
 // F867: a `format: password` property is shown as `***` in the Debug output,
 // and the wire form still carries the value.
 #[test]
-fn test_bhv_serializationobject_007_password_property_is_masked_in_debug_output() {
+fn test_bhv_serializationobject_007_a_password_format_property_is_masked_in_to_string_and_kept_on_the_wire(
+) {
     use petstore::models::Account;
 
     let secret = ["tr", "0ub4", "dor-", "9"].concat();
@@ -438,7 +446,7 @@ fn test_bhv_serializationobject_005_a_differing_byte_inside_a_map_value_makes_th
 }
 
 #[test]
-fn test_bhv_serializationobject_018_write_only_property_is_serialized() {
+fn test_bhv_serializationobject_018_a_write_only_property_is_serialized() {
     use petstore::models::Account;
 
     let secret = ["s", "3cret"].concat();
@@ -465,7 +473,7 @@ fn test_bhv_serializationobject_026_array_of_byte_field_round_trips_through_base
 }
 
 #[test]
-fn test_bhv_serializationobject_184_iso8601_duration_string_is_rejected() {
+fn test_bhv_serializationobject_184_iso8601_duration_string_rejected() {
     use petstore::proto_duration;
     use serde::Deserialize;
 
@@ -485,7 +493,7 @@ fn test_bhv_serializationobject_184_iso8601_duration_string_is_rejected() {
 }
 
 #[test]
-fn test_bhv_serializationobject_185_padded_standard_base64_is_accepted() {
+fn test_bhv_serializationobject_185_canonical_padded_base64_is_accepted_on_deserialize() {
     use petstore::models::BinaryVault;
 
     let vault: BinaryVault =
@@ -494,7 +502,7 @@ fn test_bhv_serializationobject_185_padded_standard_base64_is_accepted() {
 }
 
 #[test]
-fn test_bhv_serializationobject_054_proto_duration_parses_fractional_seconds() {
+fn test_bhv_serializationobject_054_deserialize_duration_parses_fractional_protobuf_seconds() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -509,7 +517,8 @@ fn test_bhv_serializationobject_054_proto_duration_parses_fractional_seconds() {
 }
 
 #[test]
-fn test_bhv_serializationobject_057_double_literal_overflowing_to_infinity_is_refused() {
+fn test_bhv_serializationobject_057_deserialize_raises_on_a_double_literal_that_overflows_to_infinity(
+) {
     use petstore::models::Pet;
 
     let body = r#"{"name":"Rex","photoUrls":[],"weightKg":1e400}"#;
@@ -531,7 +540,7 @@ fn test_bhv_serializationobject_070_deserializes_json_to_typed_model() {
 }
 
 #[test]
-fn test_bhv_serializationobject_071_double_field_deserializes_from_integral_json_value() {
+fn test_bhv_serializationobject_071_double_field_deserializes_from_an_integral_json_value() {
     use petstore::models::Pet;
 
     let pet: Pet = serde_json::from_str(r#"{"name":"Rex","photoUrls":[],"weightKg":2}"#)
@@ -553,8 +562,7 @@ fn test_bhv_serializationobject_074_edge_cases_slug_accepts_a_value_matching_its
 }
 
 #[test]
-fn test_bhv_serializationobject_079_format_byte_scalar_and_array_fields_round_trip_through_base64()
-{
+fn test_bhv_serializationobject_079_byte_scalar_and_array_fields_round_trip_through_base64() {
     use petstore::models::BinaryVault;
 
     let mut vault = BinaryVault::new();
@@ -592,7 +600,7 @@ fn test_bhv_serializationobject_083_from_json_throws_when_a_required_field_is_ab
 }
 
 #[test]
-fn test_bhv_serializationobject_086_null_on_a_required_non_nullable_field_throws() {
+fn test_bhv_serializationobject_086_a_null_on_a_required_non_nullable_field_throws() {
     use petstore::models::Pet;
 
     let result = serde_json::from_str::<Pet>(r#"{"name":null,"photoUrls":[]}"#);
@@ -600,7 +608,8 @@ fn test_bhv_serializationobject_086_null_on_a_required_non_nullable_field_throws
 }
 
 #[test]
-fn test_bhv_serializationobject_090_equal_content_is_equal_though_every_array_is_distinct() {
+fn test_bhv_serializationobject_090_instances_holding_equal_content_are_equal_though_every_array_is_distinct(
+) {
     use petstore::models::Pet;
 
     fn pet(urls: &[&str]) -> Pet {
@@ -617,7 +626,8 @@ fn test_bhv_serializationobject_090_equal_content_is_equal_though_every_array_is
 }
 
 #[test]
-fn test_bhv_serializationobject_094_invalid_base64_in_a_byte_field_is_rejected() {
+fn test_bhv_serializationobject_094_invalid_base64_in_a_byte_field_throws_serialization_exception()
+{
     use petstore::models::BinaryVault;
 
     let result = serde_json::from_str::<BinaryVault>(r#"{"seal":"!!not base64!!"}"#);
@@ -628,7 +638,7 @@ fn test_bhv_serializationobject_094_invalid_base64_in_a_byte_field_is_rejected()
 }
 
 #[test]
-fn test_bhv_serializationobject_106_negative_fractional_duration_keeps_the_sign() {
+fn test_bhv_serializationobject_106_negative_fractional_duration() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -638,7 +648,8 @@ fn test_bhv_serializationobject_106_negative_fractional_duration_keeps_the_sign(
 }
 
 #[test]
-fn test_bhv_serializationobject_109_non_lowercase_string_enum_keeps_wire_casing_on_round_trip() {
+fn test_bhv_serializationobject_109_a_non_lowercase_string_enum_round_trips_with_its_wire_casing_preserved(
+) {
     use petstore::models::{Availability, StockItem};
 
     let body = r#"{"priority":1,"availability":"Sold"}"#;
@@ -649,7 +660,7 @@ fn test_bhv_serializationobject_109_non_lowercase_string_enum_keeps_wire_casing_
 }
 
 #[test]
-fn test_bhv_serializationobject_112_proto_duration_parse_whole_seconds() {
+fn test_bhv_serializationobject_112_parse_protobuf_duration_parses_whole_seconds() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -660,7 +671,7 @@ fn test_bhv_serializationobject_112_proto_duration_parse_whole_seconds() {
 }
 
 #[test]
-fn test_bhv_serializationobject_115_content_encoded_property_round_trips_as_bytes() {
+fn test_bhv_serializationobject_115_a_content_encoding_base64_field_round_trips_as_bytes() {
     use petstore::models::PetPassport;
 
     let passport = PetPassport {
@@ -674,7 +685,7 @@ fn test_bhv_serializationobject_115_content_encoded_property_round_trips_as_byte
 }
 
 #[test]
-fn test_bhv_serializationobject_116_positive_offset_is_preserved_in_serialized_string() {
+fn test_bhv_serializationobject_116_positive_offset_preserved_in_serialized_string() {
     use petstore::date_time::DateTime;
 
     let value = DateTime::new(
@@ -687,7 +698,8 @@ fn test_bhv_serializationobject_116_positive_offset_is_preserved_in_serialized_s
 }
 
 #[test]
-fn test_bhv_serializationobject_117_keyword_named_properties_keep_their_wire_keys() {
+fn test_bhv_serializationobject_117_properties_named_after_keywords_and_literals_keep_their_wire_keys(
+) {
     use petstore::models::EdgeCases;
 
     let decoded: EdgeCases = serde_json::from_str(
@@ -713,7 +725,7 @@ fn test_bhv_serializationobject_119_referenced_enum_field_rejects_an_unknown_wir
 }
 
 #[test]
-fn test_bhv_serializationobject_127_any_of_throws_when_no_variant_matches() {
+fn test_bhv_serializationobject_127_resolve_any_of_throws_when_no_variant_matches() {
     use petstore::models::PetTreatment;
 
     assert!(
@@ -735,7 +747,8 @@ fn test_bhv_serializationobject_144_round_trip_datetime_yields_equivalent_instan
 }
 
 #[test]
-fn test_bhv_serializationobject_146_serialize_emits_the_protobuf_duration_inside_an_object() {
+fn test_bhv_serializationobject_146_serialize_emits_the_protobuf_json_duration_string_inside_a_hash(
+) {
     use chrono::TimeDelta as Duration;
     use petstore::models::EdgeCases;
 
@@ -748,7 +761,8 @@ fn test_bhv_serializationobject_146_serialize_emits_the_protobuf_duration_inside
 }
 
 #[test]
-fn test_bhv_serializationobject_150_serialized_datetime_ends_with_numeric_offset_never_z() {
+fn test_bhv_serializationobject_150_serialized_datetime_string_ends_with_a_numeric_offset_never_z()
+{
     use petstore::date_time::DateTime;
 
     let value =
@@ -759,7 +773,7 @@ fn test_bhv_serializationobject_150_serialized_datetime_ends_with_numeric_offset
 }
 
 #[test]
-fn test_bhv_serializationobject_151_serializes_a_date_time_in_the_canonical_form() {
+fn test_bhv_serializationobject_151_serializes_a_date_time_in_the_canonical_date_time_form() {
     use petstore::date_time::DateTime;
 
     let value = DateTime::new(
@@ -782,7 +796,7 @@ fn test_bhv_serializationobject_152_serializes_a_model_to_valid_json() {
 }
 
 #[test]
-fn test_bhv_serializationobject_161_separator_wire_values_decode_to_distinct_constants_and_re_encode(
+fn test_bhv_serializationobject_161_the_four_separator_wire_values_decode_to_distinct_constants_and_re_encode(
 ) {
     use petstore::models::Separator;
 
@@ -816,7 +830,7 @@ fn test_bhv_serializationobject_173_uri_reference_field_still_accepts_a_relative
 }
 
 #[test]
-fn test_bhv_serializationobject_174_utc_datetime_serializes_with_date_time_and_offset() {
+fn test_bhv_serializationobject_174_utc_datetime_serializes_containing_date_time_and_offset() {
     use chrono::TimeZone;
     use petstore::date_time::DateTime;
 
@@ -831,7 +845,8 @@ fn test_bhv_serializationobject_174_utc_datetime_serializes_with_date_time_and_o
 }
 
 #[test]
-fn test_bhv_serializationobject_177_weight_kg_survives_a_round_trip_as_a_number() {
+fn test_bhv_serializationobject_177_a_kilogram_weight_survives_a_serialize_and_deserialize_round_trip_as_a_number(
+) {
     use petstore::models::Pet;
 
     let mut pet = Pet::new("doggie".to_string(), std::collections::HashSet::new());
@@ -933,8 +948,8 @@ fn test_bhv_serializationobject_209_a_model_copy_replaces_the_given_fields_and_l
 }
 
 #[test]
-fn test_bhv_serializationobject_218_a_required_nullable_property_with_a_value_is_written_as_given()
-{
+fn test_bhv_serializationobject_218_a_required_nullable_property_that_has_a_value_is_written_as_given(
+) {
     use petstore::models::RequiredNullable;
 
     let body = serde_json::to_string(&RequiredNullable::new(Some("kept".to_string())))
@@ -943,7 +958,8 @@ fn test_bhv_serializationobject_218_a_required_nullable_property_with_a_value_is
 }
 
 #[test]
-fn test_bhv_serializationobject_221_an_array_of_base64_strings_decodes_each_element_to_raw_bytes() {
+fn test_bhv_serializationobject_221_deserializing_an_array_of_base64_strings_decodes_each_element_to_raw_bytes(
+) {
     use petstore::models::BinaryVault;
 
     let vault: BinaryVault =
@@ -952,7 +968,7 @@ fn test_bhv_serializationobject_221_an_array_of_base64_strings_decodes_each_elem
 }
 
 #[test]
-fn test_bhv_serializationobject_222_an_array_of_byte_values_encodes_each_element_to_base64_on_the_wire(
+fn test_bhv_serializationobject_222_an_array_of_byte_values_encodes_each_element_to_base64_in_the_wire_array(
 ) {
     use petstore::models::BinaryVault;
 
@@ -967,7 +983,8 @@ fn test_bhv_serializationobject_222_an_array_of_byte_values_encodes_each_element
 }
 
 #[test]
-fn test_bhv_serialization_002_an_enum_member_held_by_a_model_is_written_as_its_exact_wire_string() {
+fn test_bhv_serialization_002_an_enum_member_held_by_a_model_is_written_as_its_exact_declared_wire_string(
+) {
     use petstore::models::*;
     let model = EdgeCases {
         phase: Some(EdgeCasesPhaseEnum::OUTOFSTOCK),
@@ -986,7 +1003,8 @@ fn test_bhv_serialization_002_an_enum_member_held_by_a_model_is_written_as_its_e
 }
 
 #[test]
-fn test_bhv_serialization_003_a_wire_value_decodes_to_the_member_carrying_exactly_that_value() {
+fn test_bhv_serialization_003_a_wire_value_an_enum_declares_decodes_to_the_member_carrying_exactly_that_value(
+) {
     use petstore::models::*;
     let model: EdgeCases = serde_json::from_str(r#"{"phase":"on-hold"}"#).expect("decodes");
     assert_eq!(model.phase, Some(EdgeCasesPhaseEnum::OnHold));
@@ -995,7 +1013,7 @@ fn test_bhv_serialization_003_a_wire_value_decodes_to_the_member_carrying_exactl
 }
 
 #[test]
-fn test_bhv_serialization_004_a_generated_enum_lists_its_members_maps_each_to_its_value_and_refuses_others(
+fn test_bhv_serialization_004_a_generated_enum_lists_its_members_maps_each_to_its_wire_value_and_refuses_other_values(
 ) {
     use petstore::models::*;
     assert_eq!(
@@ -1013,7 +1031,7 @@ fn test_bhv_serialization_004_a_generated_enum_lists_its_members_maps_each_to_it
 }
 
 #[test]
-fn test_bhv_serialization_025_typed_leaves_nested_in_arrays_maps_and_models_decode_to_their_own_types(
+fn test_bhv_serialization_025_typed_leaves_nested_in_arrays_maps_and_models_decode_to_their_own_typed_values(
 ) {
     use petstore::models::*;
     use std::collections::HashMap;
@@ -1024,7 +1042,8 @@ fn test_bhv_serialization_025_typed_leaves_nested_in_arrays_maps_and_models_deco
 }
 
 #[test]
-fn test_bhv_serialization_020_a_field_left_unset_is_written_with_its_schema_default() {
+fn test_bhv_serialization_020_a_field_the_caller_leaves_unset_is_written_with_its_schema_default_value(
+) {
     use petstore::models::*;
     let value = serde_json::to_value(Defaults::new()).expect("serializes");
     assert_eq!(value["retries"], serde_json::json!(3));
@@ -1032,7 +1051,8 @@ fn test_bhv_serialization_020_a_field_left_unset_is_written_with_its_schema_defa
 }
 
 #[test]
-fn test_bhv_serialization_030_a_datetime_field_accepts_only_a_string() {
+fn test_bhv_serialization_030_a_date_time_field_accepts_only_a_string_so_a_number_boolean_or_array_there_is_refused(
+) {
     use petstore::date_time::DateTime;
     assert!(
         serde_json::from_str::<DateTime>("5").is_err(),
@@ -1050,7 +1070,8 @@ fn test_bhv_serialization_030_a_datetime_field_accepts_only_a_string() {
 }
 
 #[test]
-fn test_bhv_serialization_038_a_datetime_finer_than_a_millisecond_is_truncated_never_rounded() {
+fn test_bhv_serialization_038_a_time_with_digits_finer_than_a_millisecond_is_truncated_to_milliseconds_never_rounded_up(
+) {
     use petstore::date_time::DateTime;
     let stamp: DateTime = "2024-01-02T03:04:05.123999Z".parse().expect("parses");
     let wire = serde_json::to_string(&stamp).expect("serializes");
@@ -1063,7 +1084,7 @@ fn test_bhv_serialization_038_a_datetime_finer_than_a_millisecond_is_truncated_n
 }
 
 #[test]
-fn test_bhv_serialization_046_a_duration_fraction_uses_the_shortest_group_of_three_six_or_nine_digits(
+fn test_bhv_serialization_046_a_durations_fractional_seconds_use_the_shortest_group_of_three_six_or_nine_digits(
 ) {
     use chrono::Duration;
     use petstore::proto_duration;
@@ -1082,7 +1103,8 @@ fn test_bhv_serialization_046_a_duration_fraction_uses_the_shortest_group_of_thr
 }
 
 #[test]
-fn test_bhv_misc_256_a_duration_fraction_is_never_trimmed_below_three_digits() {
+fn test_bhv_misc_256_a_duration_fraction_is_never_trimmed_below_three_digits_so_1_5_seconds_is_1_500s(
+) {
     use chrono::Duration;
     use petstore::proto_duration;
     assert_eq!(
@@ -1097,7 +1119,8 @@ fn test_bhv_misc_256_a_duration_fraction_is_never_trimmed_below_three_digits() {
 
 // D104: readOnly and writeOnly have no wire effect, a readOnly id is written like any field.
 #[test]
-fn test_bhv_misc_242_read_only_and_write_only_properties_have_no_wire_effect() {
+fn test_bhv_misc_242_a_read_only_or_write_only_property_has_no_wire_effect_and_is_read_and_written_like_others(
+) {
     use petstore::models::Account;
 
     let mut outgoing = Account::new("u".to_string());
@@ -1109,8 +1132,8 @@ fn test_bhv_misc_242_read_only_and_write_only_properties_have_no_wire_effect() {
 }
 
 #[test]
-fn test_bhv_serialization_050_a_property_whose_name_starts_with_a_digit_keeps_its_exact_wire_name()
-{
+fn test_bhv_serialization_050_a_property_whose_name_begins_with_a_digit_reads_and_writes_under_its_exact_wire_name(
+) {
     use petstore::models::*;
     let model: EdgeCases = serde_json::from_str(r#"{"2fa":true}"#).expect("decodes");
     assert_eq!(model.n2fa, Some(true));
@@ -1119,7 +1142,8 @@ fn test_bhv_serialization_050_a_property_whose_name_starts_with_a_digit_keeps_it
 }
 
 #[test]
-fn test_bhv_serialization_052_undeclared_keys_are_kept_as_additional_properties_in_list_elements() {
+fn test_bhv_serialization_052_undeclared_keys_are_kept_as_additional_properties_on_every_nested_model_read_from_the_wire(
+) {
     use petstore::models::*;
     let items: Vec<Metadata> = serde_json::from_str(r#"[{"extra":"kept"}]"#).expect("decodes");
     assert_eq!(
@@ -1132,7 +1156,8 @@ fn test_bhv_serialization_052_undeclared_keys_are_kept_as_additional_properties_
 }
 
 #[test]
-fn test_bhv_serialization_053_undeclared_keys_held_by_a_nested_model_are_written_back() {
+fn test_bhv_serialization_053_undeclared_keys_held_by_a_nested_model_are_written_back_under_that_model_when_serialized(
+) {
     use petstore::models::*;
     let model: Metadata = serde_json::from_str(r#"{"extra":"kept"}"#).expect("decodes");
     let wire = serde_json::to_value(&model).expect("serializes");
@@ -1140,7 +1165,8 @@ fn test_bhv_serialization_053_undeclared_keys_held_by_a_nested_model_are_written
 }
 
 #[test]
-fn test_bhv_serialization_054_a_free_form_value_keeps_its_json_type() {
+fn test_bhv_serialization_054_a_free_form_value_keeps_its_json_type_so_a_string_stays_a_string_and_a_null_stays_null(
+) {
     use petstore::models::*;
     let text: EdgeCases = serde_json::from_str(r#"{"freeFormAny":"text"}"#).expect("decodes");
     assert_eq!(
@@ -1157,7 +1183,8 @@ fn test_bhv_serialization_054_a_free_form_value_keeps_its_json_type() {
 }
 
 #[test]
-fn test_bhv_serialization_011_model_keys_are_written_in_declaration_order_not_sorted() {
+fn test_bhv_serialization_011_query_parameters_and_model_keys_are_written_in_the_order_given_by_the_caller_or_schema(
+) {
     use petstore::models::*;
     let model = EdgeCases {
         phase: Some(EdgeCasesPhaseEnum::OUTOFSTOCK),
@@ -1179,14 +1206,16 @@ fn test_bhv_serialization_011_model_keys_are_written_in_declaration_order_not_so
 }
 
 #[test]
-fn test_bhv_serialization_062_a_base64_string_for_a_byte_value_decodes_to_its_raw_bytes() {
+fn test_bhv_serialization_062_a_base64_string_for_a_byte_typed_value_decodes_to_the_raw_bytes_it_encodes(
+) {
     use petstore::models::*;
     let vault: BinaryVault = serde_json::from_str(r#"{"seal":"AQI="}"#).expect("decodes");
     assert_eq!(vault.seal, Some(vec![1, 2]));
 }
 
 #[test]
-fn test_bhv_serialization_063_raw_bytes_are_written_as_padded_standard_base64() {
+fn test_bhv_serialization_063_raw_bytes_are_written_as_padded_standard_base64_text_as_a_property_or_a_top_level_value(
+) {
     use petstore::models::*;
     let vault = BinaryVault {
         seal: Some(vec![0xfb, 0xff]),
@@ -1201,8 +1230,8 @@ fn test_bhv_serialization_063_raw_bytes_are_written_as_padded_standard_base64() 
 }
 
 #[test]
-fn test_bhv_serialization_064_a_collection_of_unique_values_is_written_as_an_array_of_its_members()
-{
+fn test_bhv_serialization_064_a_collection_of_unique_values_is_written_as_a_json_array_of_its_members(
+) {
     use petstore::models::*;
     let urls: std::collections::HashSet<String> =
         ["b".to_string(), "a".to_string()].into_iter().collect();
@@ -1216,7 +1245,8 @@ fn test_bhv_serialization_064_a_collection_of_unique_values_is_written_as_an_arr
 }
 
 #[test]
-fn test_bhv_serialization_066_null_is_kept_only_where_the_property_is_declared_nullable() {
+fn test_bhv_serialization_066_a_null_is_kept_only_where_a_property_is_declared_nullable_and_a_value_decodes_as_given(
+) {
     use petstore::models::*;
     let present: RequiredNullable = serde_json::from_str(r#"{"note":"kept"}"#).expect("decodes");
     assert_eq!(present.note.as_deref(), Some("kept"));
@@ -1225,7 +1255,7 @@ fn test_bhv_serialization_066_null_is_kept_only_where_the_property_is_declared_n
 }
 
 #[test]
-fn test_bhv_serialization_021_models_with_equal_content_compare_equal_and_differing_content_does_not(
+fn test_bhv_serialization_021_values_with_equal_content_compare_and_hash_equal_and_values_with_different_content_are_distinct(
 ) {
     use petstore::models::*;
     let first = Category {
@@ -1245,7 +1275,8 @@ fn test_bhv_serialization_021_models_with_equal_content_compare_equal_and_differ
 }
 
 #[test]
-fn test_bhv_serialization_039_rfc3339_spellings_of_one_instant_decode_to_the_same_instant() {
+fn test_bhv_serialization_039_a_date_time_is_read_from_any_rfc_3339_spelling_to_the_same_instant_whatever_its_offset(
+) {
     use petstore::date_time::DateTime;
     let zulu: DateTime = serde_json::from_str(r#""2024-05-06T07:08:09Z""#).expect("a Z designator");
     let offset: DateTime =
@@ -1261,8 +1292,8 @@ fn test_bhv_serialization_039_rfc3339_spellings_of_one_instant_decode_to_the_sam
 }
 
 #[test]
-fn test_bhv_serialization_051_a_strict_model_refuses_an_unknown_key_through_the_single_entry_point()
-{
+fn test_bhv_serialization_051_a_strict_model_exposes_no_separate_public_method_for_its_unknown_key_check(
+) {
     use petstore::models::*;
     assert!(serde_json::from_str::<StrictTag>(r#"{"id":1,"extra":2}"#).is_err());
     let known: StrictTag =
@@ -1275,15 +1306,16 @@ fn native_values(json: &str) -> Result<petstore::models::NativeValues, serde_jso
 }
 
 #[test]
-fn test_bhv_serializationobject_403_a_duration_field_is_the_native_chrono_time_delta() {
+fn test_bhv_serializationobject_403_a_duration_field_is_the_languages_native_duration_type_or_the_documented_fallback(
+) {
     let values = native_values(r#"{"wait":"3600s"}"#).expect("decode");
     let wait: Option<chrono::TimeDelta> = values.wait;
     assert_eq!(wait, Some(chrono::TimeDelta::hours(1)));
 }
 
 #[test]
-fn test_bhv_serializationobject_404_a_duration_keeps_every_nanosecond_and_writes_the_shortest_form()
-{
+fn test_bhv_serializationobject_404_a_duration_finer_than_the_native_type_keeps_every_digit_it_can_hold_and_truncates_the_rest(
+) {
     let values = native_values(r#"{"wait":"-1.123456789s"}"#).expect("decode");
     assert_eq!(
         values.wait,
@@ -1296,7 +1328,8 @@ fn test_bhv_serializationobject_404_a_duration_keeps_every_nanosecond_and_writes
 }
 
 #[test]
-fn test_bhv_serializationobject_405_an_ipv4_field_is_the_native_address_and_round_trips() {
+fn test_bhv_serializationobject_405_an_ipv4_field_decodes_a_dotted_decimal_address_and_writes_it_back_the_same_way(
+) {
     let values = native_values(r#"{"address4":"192.0.2.1"}"#).expect("decode");
     let address: Option<std::net::Ipv4Addr> = values.address4;
     assert_eq!(address, Some(std::net::Ipv4Addr::new(192, 0, 2, 1)));
@@ -1307,7 +1340,8 @@ fn test_bhv_serializationobject_405_an_ipv4_field_is_the_native_address_and_roun
 }
 
 #[test]
-fn test_bhv_serializationobject_406_an_ipv6_field_is_written_in_the_canonical_form() {
+fn test_bhv_serializationobject_406_an_ipv6_field_accepts_any_rfc_4291_text_and_writes_the_rfc_5952_form(
+) {
     for (given, expected) in [
         ("2001:0DB8:0:0:0:0:0:1", "2001:db8::1"),
         ("2001:db8::1", "2001:db8::1"),
@@ -1325,7 +1359,8 @@ fn test_bhv_serializationobject_406_an_ipv6_field_is_written_in_the_canonical_fo
 }
 
 #[test]
-fn test_bhv_serializationobject_407_a_malformed_address_fails_to_decode() {
+fn test_bhv_serializationobject_407_an_ipv4_or_ipv6_value_with_a_leading_zero_prefix_zone_brackets_or_spaces_fails_decoding(
+) {
     for (field, text) in [
         ("address4", "01.2.3.4"),
         ("address4", "192.0.2.1/24"),
@@ -1344,7 +1379,8 @@ fn test_bhv_serializationobject_407_a_malformed_address_fails_to_decode() {
 }
 
 #[test]
-fn test_bhv_serializationobject_408_every_absolute_uri_round_trips_byte_for_byte() {
+fn test_bhv_serializationobject_408_every_absolute_uri_of_the_shared_corpus_round_trips_byte_for_byte_through_a_uri_field(
+) {
     for text in [
         "https://example.com",
         "HTTP://EXAMPLE.com:80/a%2fb?x=1&x=2#frag",
@@ -1367,14 +1403,16 @@ fn test_bhv_serializationobject_408_every_absolute_uri_round_trips_byte_for_byte
 }
 
 #[test]
-fn test_bhv_serializationobject_409_a_hostname_and_an_email_are_kept_as_given() {
+fn test_bhv_serializationobject_409_a_hostname_or_email_value_is_kept_as_given_and_never_rejected()
+{
     let json = r#"{"host":"not a host!","contact":"x@"}"#;
     let values = native_values(json).expect("decode");
     assert_eq!(serde_json::to_string(&values).expect("encode"), json);
 }
 
 #[test]
-fn test_bhv_serializationobject_410_a_decimal_number_keeps_every_digit_in_plain_notation() {
+fn test_bhv_serializationobject_410_a_number_field_keeps_all_25_digits_from_decode_to_encode_as_a_bare_json_number(
+) {
     let json = r#"{"amount":12.345678901234567890123}"#;
     let values = native_values(json).expect("decode");
     assert_eq!(
@@ -1385,7 +1423,7 @@ fn test_bhv_serializationobject_410_a_decimal_number_keeps_every_digit_in_plain_
 }
 
 #[test]
-fn test_bhv_serializationobject_411_a_string_decimal_is_written_as_a_json_string_and_rejects_a_number(
+fn test_bhv_serializationobject_411_a_decimal_string_field_decodes_a_quoted_number_and_rejects_a_bare_json_number(
 ) {
     let json = r#"{"ledger":"12.50"}"#;
     let values = native_values(json).expect("decode");
@@ -1395,14 +1433,16 @@ fn test_bhv_serializationobject_411_a_string_decimal_is_written_as_a_json_string
 }
 
 #[test]
-fn test_bhv_serializationobject_412_a_number_the_decimal_cannot_hold_fails_and_is_never_rounded() {
+fn test_bhv_serializationobject_412_a_number_the_native_decimal_cannot_hold_fails_with_the_serialization_error_never_rounded(
+) {
     let digits = "1234567890123456789012345678901234567890";
     assert!(native_values(&[r#"{"amount":"#, digits, "}"].concat()).is_err());
     assert!(native_values(r#"{"amount":0.12345678901234567890123456789012}"#).is_err());
 }
 
 #[test]
-fn test_bhv_serializationobject_413_a_decimal_field_is_the_exact_rust_decimal_type() {
+fn test_bhv_serializationobject_413_a_decimal_field_is_the_languages_exact_decimal_type_and_never_a_binary_float(
+) {
     let values = native_values(r#"{"amount":0.1,"ledger":"0.2"}"#).expect("decode");
     let amount: Option<rust_decimal::Decimal> = values.amount;
     let ledger: Option<rust_decimal::Decimal> = values.ledger;
@@ -1423,7 +1463,8 @@ fn test_bhv_serializationobject_413_a_decimal_field_is_the_exact_rust_decimal_ty
 }
 
 #[test]
-fn test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with() {
+fn test_bhv_misc_088_a_decimal_decoded_from_text_keeps_the_number_of_decimal_places_it_was_written_with(
+) {
     let json = r#"{"amount":12.50,"ledger":"12.50"}"#;
     let values = native_values(json).expect("decode");
     assert_eq!(values.amount, Some(rust_decimal::Decimal::new(125, 1)));
@@ -1431,7 +1472,8 @@ fn test_bhv_misc_088_a_decimal_keeps_the_decimal_places_it_was_written_with() {
 }
 
 #[test]
-fn test_bhv_serialization_037_a_decimal_number_is_written_with_every_significant_digit() {
+fn test_bhv_serialization_037_a_decimal_number_is_written_with_every_significant_digit_and_is_not_rounded(
+) {
     let json = r#"{"amount":0.1000000000000000055511151231}"#;
     let values = native_values(json).expect("decode");
     assert_eq!(
@@ -1444,7 +1486,8 @@ fn test_bhv_serialization_037_a_decimal_number_is_written_with_every_significant
 }
 
 #[test]
-fn test_bhv_serialization_114_numeric_values_in_a_list_keep_every_digit_when_serialized() {
+fn test_bhv_serialization_114_numeric_values_keep_every_digit_when_serialized_including_long_decimals_and_64_bit_integers(
+) {
     let json = r#"{"amounts":[12.345678901234567890123,0.1]}"#;
     let values = native_values(json).expect("decode");
     assert_eq!(
@@ -1467,7 +1510,8 @@ fn enum_model_source(name: &str) -> String {
 }
 
 #[test]
-fn test_bhv_enums_001_an_array_names_a_string_member() {
+fn test_bhv_enums_001_a_string_enum_member_named_by_an_array_of_names_exposes_that_name_and_keeps_its_wire_value(
+) {
     use petstore::models::{Subscription, Tier};
 
     assert_eq!(Tier::Small.to_string(), "s");
@@ -1478,7 +1522,8 @@ fn test_bhv_enums_001_an_array_names_a_string_member() {
 }
 
 #[test]
-fn test_bhv_enums_002_an_array_names_an_integer_member() {
+fn test_bhv_enums_002_an_integer_enum_member_named_by_an_array_of_names_exposes_that_name_and_keeps_its_number(
+) {
     use petstore::models::{Rank, Subscription};
 
     assert_eq!(Rank::LOW as i64, 1);
@@ -1492,7 +1537,7 @@ fn test_bhv_enums_002_an_array_names_an_integer_member() {
 }
 
 #[test]
-fn test_bhv_enums_003_an_object_names_the_listed_members() {
+fn test_bhv_enums_003_an_enum_keyed_by_wire_value_names_the_listed_members_and_derives_the_rest() {
     use petstore::models::{Stage, Subscription};
 
     let paused: Subscription =
@@ -1504,14 +1549,16 @@ fn test_bhv_enums_003_an_object_names_the_listed_members() {
 }
 
 #[test]
-fn test_bhv_enums_004_a_supplied_name_is_cleaned_and_cased() {
+fn test_bhv_enums_004_a_supplied_enum_name_that_is_not_a_legal_identifier_is_cleaned_like_a_derived_name(
+) {
     use petstore::models::Stage;
 
     assert_eq!(Stage::OnHold.to_string(), "paused");
 }
 
 #[test]
-fn test_bhv_enums_005_colliding_names_stay_distinct() {
+fn test_bhv_enums_005_two_members_whose_names_collide_after_casing_keep_distinct_names_and_their_own_wire_values(
+) {
     use petstore::models::{Stage, Subscription};
 
     assert_eq!(Stage::Active.to_string(), "active");
@@ -1521,7 +1568,7 @@ fn test_bhv_enums_005_colliding_names_stay_distinct() {
 }
 
 #[test]
-fn test_bhv_enums_006_an_inline_enum_takes_its_own_names() {
+fn test_bhv_enums_006_an_inline_property_enum_takes_its_member_names_from_its_own_keys() {
     use petstore::models::SubscriptionIntervalEnum;
 
     assert_eq!(SubscriptionIntervalEnum::MONTHLY.to_string(), "month");
@@ -1529,7 +1576,8 @@ fn test_bhv_enums_006_an_inline_enum_takes_its_own_names() {
 }
 
 #[test]
-fn test_bhv_enums_007_a_default_starts_at_the_supplied_member() {
+fn test_bhv_enums_007_a_default_on_a_referenced_enum_property_starts_at_the_member_with_the_supplied_name(
+) {
     use petstore::models::{Rank, Subscription, Tier};
 
     assert_eq!(Subscription::new(Rank::LOW).tier, Some(Tier::Medium));
@@ -1538,7 +1586,8 @@ fn test_bhv_enums_007_a_default_starts_at_the_supplied_member() {
 }
 
 #[test]
-fn test_bhv_enums_013_a_referenced_enum_default_starts_at_that_member_when_absent() {
+fn test_bhv_enums_013_a_referenced_enum_property_with_a_default_starts_at_that_member_when_it_is_absent(
+) {
     use petstore::models::{Defaults, Swatch};
 
     assert_eq!(Defaults::new().swatch, Some(Swatch::Green));
@@ -1547,7 +1596,8 @@ fn test_bhv_enums_013_a_referenced_enum_default_starts_at_that_member_when_absen
 }
 
 #[test]
-fn test_bhv_enums_008_only_the_wire_value_is_on_the_wire() {
+fn test_bhv_enums_008_encoding_writes_the_wire_value_and_decoding_rejects_a_name_with_a_serialization_error(
+) {
     use petstore::models::{Rank, Subscription, Tier};
 
     let item = Subscription::new(Rank::LOW).with_tier(Tier::Medium);
@@ -1560,7 +1610,8 @@ fn test_bhv_enums_008_only_the_wire_value_is_on_the_wire() {
 }
 
 #[test]
-fn test_bhv_enums_009_a_description_is_the_comment_above_the_member() {
+fn test_bhv_enums_009_a_member_with_a_description_carries_it_as_a_one_line_doc_comment_directly_above_it(
+) {
     let source = enum_model_source("tier");
     assert!(
         source.contains("    /// The smallest tier.\n    #[default]"),
@@ -1573,19 +1624,21 @@ fn test_bhv_enums_009_a_description_is_the_comment_above_the_member() {
 }
 
 #[test]
-fn test_bhv_enums_010_a_member_without_a_description_keeps_its_comment() {
+fn test_bhv_enums_010_a_member_without_a_description_keeps_the_comment_it_has_today() {
     assert!(enum_model_source("rank").contains("    /// Represents the value 2.\n    MEDIUM = 2,"));
 }
 
 #[test]
-fn test_bhv_enums_011_a_hostile_description_stays_a_comment() {
+fn test_bhv_enums_011_a_description_with_comment_terminators_or_interpolation_sigils_still_compiles(
+) {
     assert!(enum_model_source("tier").contains(
         "    /// The largest tier. Ends with */ and #{x} and $x.\n    #[serde(rename = \"l\")]"
     ));
 }
 
 #[test]
-fn test_bhv_misc_087_a_decimal_in_a_body_is_written_as_a_bare_json_number() {
+fn test_bhv_misc_087_a_decimal_field_in_a_loosely_built_request_body_is_written_as_a_bare_json_number(
+) {
     let amount = rust_decimal::Decimal::from_str_exact("12.5").expect("exact");
     let values = petstore::models::NativeValues::new().with_amount(amount);
     assert_eq!(
@@ -1595,7 +1648,8 @@ fn test_bhv_misc_087_a_decimal_in_a_body_is_written_as_a_bare_json_number() {
 }
 
 #[test]
-fn test_bhv_misc_089_a_date_time_is_canonical_inside_a_list() {
+fn test_bhv_misc_089_a_date_time_is_written_in_canonical_form_in_a_field_and_inside_optional_list_set_and_map(
+) {
     use petstore::date_time::DateTime;
 
     let at =
@@ -1607,7 +1661,7 @@ fn test_bhv_misc_089_a_date_time_is_canonical_inside_a_list() {
 }
 
 #[test]
-fn test_bhv_misc_090_a_record_duration_writes_its_fraction_in_the_wire_form() {
+fn test_bhv_misc_090_a_duration_field_of_a_record_writes_its_fractional_seconds_in_the_wire_form() {
     use chrono::TimeDelta as Duration;
     use petstore::models::EdgeCases;
 
@@ -1620,7 +1674,8 @@ fn test_bhv_misc_090_a_record_duration_writes_its_fraction_in_the_wire_form() {
 }
 
 #[test]
-fn test_bhv_misc_092_properties_are_matched_only_by_their_wire_name() {
+fn test_bhv_misc_092_properties_are_read_and_matched_only_by_their_wire_name_never_by_the_sdks_attribute_name(
+) {
     use petstore::models::EdgeCases;
 
     let edge: EdgeCases = serde_json::from_str(r#"{"retry_after":"5s"}"#).expect("decode");
@@ -1628,7 +1683,8 @@ fn test_bhv_misc_092_properties_are_matched_only_by_their_wire_name() {
 }
 
 #[test]
-fn test_bhv_misc_093_additional_properties_with_numeric_names_are_object_members() {
+fn test_bhv_misc_093_additional_properties_with_numeric_names_are_written_as_members_beside_the_named_fields(
+) {
     use petstore::json_value::JsonValue;
     use petstore::models::Freeform;
 
@@ -1642,7 +1698,8 @@ fn test_bhv_misc_093_additional_properties_with_numeric_names_are_object_members
 }
 
 #[test]
-fn test_bhv_misc_094_a_free_form_json_object_is_written_with_its_members_unchanged() {
+fn test_bhv_misc_094_a_free_form_json_object_is_written_with_its_members_and_their_values_unchanged(
+) {
     use petstore::json_value::JsonValue;
 
     let value =
@@ -1661,7 +1718,8 @@ use petstore::models::{
 };
 
 #[test]
-fn test_bhv_misc_102_a_binary_field_keeps_the_bytes_it_was_given_through_copying() {
+fn test_bhv_misc_102_a_binary_field_keeps_exactly_the_bytes_it_was_given_through_construction_and_copying(
+) {
     let vault = BinaryVault {
         seal: Some(vec![0x00, 0xff, 0x10, 0x42]),
         ..Default::default()
@@ -1670,7 +1728,7 @@ fn test_bhv_misc_102_a_binary_field_keeps_the_bytes_it_was_given_through_copying
 }
 
 #[test]
-fn test_bhv_misc_103_rejecting_undeclared_keys_on_one_strict_model_leaves_other_models_accepting_them(
+fn test_bhv_misc_103_a_strict_model_rejects_undeclared_keys_while_other_models_accept_and_ignore_them(
 ) {
     assert!(serde_json::from_str::<StrictTag>(r#"{"rogue":"x"}"#).is_err());
     assert!(serde_json::from_str::<Metadata>(r#"{"rogue":"x"}"#).is_ok());
@@ -1689,7 +1747,8 @@ fn test_bhv_misc_105_copying_a_model_never_validates_the_values_it_is_given() {
 }
 
 #[test]
-fn test_bhv_misc_106_a_null_array_element_keeps_its_position() {
+fn test_bhv_misc_106_a_null_element_in_an_array_body_is_kept_in_its_position_when_the_body_is_serialized(
+) {
     assert_eq!(
         serde_json::to_string(&vec![Some(1), None, Some(2)]).expect("serializes"),
         "[1,null,2]"
@@ -1697,19 +1756,21 @@ fn test_bhv_misc_106_a_null_array_element_keeps_its_position() {
 }
 
 #[test]
-fn test_bhv_misc_108_a_model_built_with_an_integer_enum_member_keeps_its_wire_value() {
+fn test_bhv_misc_108_a_model_built_with_a_valid_integer_enum_member_keeps_that_members_wire_value()
+{
     assert_eq!(serde_json::to_string(&Rank::LOW).expect("serializes"), "1");
 }
 
 #[test]
-fn test_bhv_misc_110_a_list_of_dates_with_a_non_date_element_is_refused() {
+fn test_bhv_misc_110_a_list_of_dates_is_refused_with_a_type_error_when_any_element_is_not_a_calendar_date(
+) {
     assert!(
         serde_json::from_str::<Vec<chrono::NaiveDate>>(r#"["2024-01-01","not-a-date"]"#).is_err()
     );
 }
 
 #[test]
-fn test_bhv_misc_113_the_string_form_shows_the_contents_of_list_map_and_bytes() {
+fn test_bhv_misc_113_a_models_string_form_shows_the_contents_of_its_list_map_and_byte_fields() {
     let vault = BinaryVault {
         seal: Some(vec![1, 2, 3]),
         shards: Some(vec![vec![4, 5]]),
@@ -1721,7 +1782,7 @@ fn test_bhv_misc_113_the_string_form_shows_the_contents_of_list_map_and_bytes() 
 }
 
 #[test]
-fn test_bhv_misc_111_a_set_is_written_in_sorted_order() {
+fn test_bhv_misc_111_a_collection_of_unique_strings_or_numbers_is_written_in_sorted_order() {
     use petstore::models::*;
     let urls: std::collections::HashSet<String> = ["\u{1F600}", "\u{FFFD}", "z"]
         .iter()
@@ -1738,7 +1799,7 @@ fn test_bhv_misc_111_a_set_is_written_in_sorted_order() {
 }
 
 #[test]
-fn test_bhv_misc_215_an_input_object_with_no_fields_is_filled_with_every_declared_default() {
+fn test_bhv_misc_215_an_input_object_with_no_fields_is_filled_with_every_declared_default_value() {
     let restored: Defaults = serde_json::from_str("{}").expect("decodes");
     assert_eq!(restored.retries, Some(3));
     assert_eq!(restored.label.as_deref(), Some("untitled"));
@@ -1746,7 +1807,7 @@ fn test_bhv_misc_215_an_input_object_with_no_fields_is_filled_with_every_declare
 }
 
 #[test]
-fn test_bhv_misc_115_a_bare_string_is_a_quoted_json_string() {
+fn test_bhv_misc_115_serializing_a_bare_string_value_yields_a_quoted_json_string() {
     assert_eq!(
         serde_json::to_string("hello").expect("serializes"),
         r#""hello""#
@@ -1754,7 +1815,8 @@ fn test_bhv_misc_115_a_bare_string_is_a_quoted_json_string() {
 }
 
 #[test]
-fn test_bhv_serialization_131_an_integer_with_no_format_is_64_bit() {
+fn test_bhv_serialization_131_an_integer_with_no_format_is_64_bit_so_a_value_above_2_31_decodes_exactly_into_its_field(
+) {
     let ledger: Ledger =
         serde_json::from_str(r#"{"entryId":3000000000,"entryIds":[4000000000]}"#).expect("decodes");
     assert_eq!(ledger.entry_id, 3_000_000_000);
@@ -1762,7 +1824,8 @@ fn test_bhv_serialization_131_an_integer_with_no_format_is_64_bit() {
 }
 
 #[test]
-fn test_bhv_misc_085_a_uuid_not_in_canonical_form_is_refused_when_decoded() {
+fn test_bhv_misc_085_a_uuid_not_in_canonical_form_is_refused_with_a_type_error_when_built_or_as_a_parameter(
+) {
     for text in [
         "{550e8400-e29b-41d4-a716-446655440000}",
         "urn:uuid:550e8400-e29b-41d4-a716-446655440000",
@@ -1784,14 +1847,14 @@ fn test_bhv_misc_085_a_uuid_not_in_canonical_form_is_refused_when_decoded() {
 }
 
 #[test]
-fn test_bhv_misc_116_an_int32_value_accepts_its_range_and_refuses_overflow_and_fractions() {
+fn test_bhv_misc_116_an_int32_field_accepts_exactly_its_range_and_refuses_overflow_and_fractions() {
     assert!(serde_json::from_str::<Counters>(r#"{"a":2147483647}"#).is_ok());
     assert!(serde_json::from_str::<Counters>(r#"{"a":2147483648}"#).is_err());
     assert!(serde_json::from_str::<Counters>(r#"{"a":1.5}"#).is_err());
 }
 
 #[test]
-fn test_bhv_misc_117_an_absent_value_writes_the_json_null_literal() {
+fn test_bhv_misc_117_serializing_an_absent_value_writes_the_json_literal_null() {
     assert_eq!(
         serde_json::to_string(&None::<String>).expect("serializes"),
         "null"
@@ -1799,14 +1862,16 @@ fn test_bhv_misc_117_an_absent_value_writes_the_json_null_literal() {
 }
 
 #[test]
-fn test_bhv_misc_118_the_exact_case_value_is_the_one_decoded() {
+fn test_bhv_misc_118_when_a_payload_has_a_property_and_a_differently_cased_duplicate_the_exact_case_is_decoded(
+) {
     let category: Category =
         serde_json::from_str(r#"{"NAME":"Other","name":"Exact"}"#).expect("decodes");
     assert_eq!(category.name.as_deref(), Some("Exact"));
 }
 
 #[test]
-fn test_bhv_misc_121_an_object_with_no_declared_schema_is_written_as_a_json_object() {
+fn test_bhv_misc_121_an_object_with_no_declared_schema_is_written_as_a_json_object_of_its_properties(
+) {
     let value = JsonValue::new(serde_json::json!({"a": 1, "b": "x"}));
     let parsed: serde_json::Value =
         serde_json::from_str(&serde_json::to_string(&value).expect("serializes"))
@@ -1815,7 +1880,8 @@ fn test_bhv_misc_121_an_object_with_no_declared_schema_is_written_as_a_json_obje
 }
 
 #[test]
-fn test_bhv_misc_122_a_string_default_is_applied_as_the_exact_literal() {
+fn test_bhv_misc_122_a_schema_string_default_is_applied_as_the_exact_literal_quotes_and_template_text_included(
+) {
     let filled: Defaults = serde_json::from_str("{}").expect("decodes");
     assert_eq!(
         filled.greeting.as_deref(),
@@ -1824,7 +1890,8 @@ fn test_bhv_misc_122_a_string_default_is_applied_as_the_exact_literal() {
 }
 
 #[test]
-fn test_bhv_misc_104_an_email_format_string_is_a_plain_string_not_validated() {
+fn test_bhv_misc_104_a_string_field_declared_with_the_email_format_decodes_to_a_plain_string_without_validation(
+) {
     #[derive(serde::Deserialize)]
     struct Contact {
         email: String,
@@ -1834,13 +1901,15 @@ fn test_bhv_misc_104_an_email_format_string_is_a_plain_string_not_validated() {
 }
 
 #[test]
-fn test_bhv_misc_109_a_nested_object_is_validated_with_the_outer_rules_at_decode() {
+fn test_bhv_misc_109_decoding_an_object_validates_its_nested_objects_with_the_same_rules_as_the_outer_object(
+) {
     use petstore::models::EdgeCases;
     assert!(serde_json::from_str::<EdgeCases>(r#"{"lastError":{"code":"three"}}"#).is_err());
 }
 
 #[test]
-fn test_bhv_misc_112_a_repeated_element_of_a_unique_array_keeps_one_copy() {
+fn test_bhv_misc_112_decoding_an_array_that_must_be_unique_drops_repeated_elements_keeping_one_copy_of_each(
+) {
     #[derive(serde::Deserialize)]
     struct UniqueTags {
         values: std::collections::HashSet<String>,
@@ -1851,7 +1920,8 @@ fn test_bhv_misc_112_a_repeated_element_of_a_unique_array_keeps_one_copy() {
 }
 
 #[test]
-fn test_bhv_misc_137_a_generated_enum_lists_its_values_and_reports_membership() {
+fn test_bhv_misc_137_a_generated_enum_lists_its_declared_values_and_reports_whether_a_value_is_one_of_them(
+) {
     use petstore::models::Separator;
     let values: Vec<String> = Separator::all_values()
         .iter()
@@ -1869,7 +1939,7 @@ fn test_bhv_misc_138_converting_an_enum_member_to_text_yields_its_wire_value() {
 }
 
 #[test]
-fn test_bhv_misc_139_a_collection_given_to_a_model_is_copied_so_later_source_changes_do_not_reach_it(
+fn test_bhv_misc_139_a_collection_passed_into_a_model_is_copied_so_later_source_changes_do_not_reach_it(
 ) {
     use petstore::models::BinaryVault;
     let mut source: Vec<Vec<u8>> = vec![vec![4, 5]];
@@ -1879,7 +1949,7 @@ fn test_bhv_misc_139_a_collection_given_to_a_model_is_copied_so_later_source_cha
 }
 
 #[test]
-fn test_bhv_misc_140_building_a_model_without_a_required_property_fails_naming_it() {
+fn test_bhv_misc_140_building_a_model_without_a_required_property_fails_with_an_error_naming_it() {
     use petstore::models::Employee;
     let err = serde_json::from_str::<Employee>("{}")
         .expect_err("a missing required property must be refused");
@@ -1887,7 +1957,8 @@ fn test_bhv_misc_140_building_a_model_without_a_required_property_fails_naming_i
 }
 
 #[test]
-fn test_bhv_misc_141_a_model_built_without_a_defaulted_property_holds_the_default() {
+fn test_bhv_misc_141_a_model_built_without_a_value_for_a_property_with_a_schema_default_holds_that_default(
+) {
     use petstore::models::{Defaults, DefaultsModeEnum};
     let model: Defaults = serde_json::from_str("{}").expect("decodes");
     assert_eq!(model.retries, Some(3));
@@ -1895,7 +1966,8 @@ fn test_bhv_misc_141_a_model_built_without_a_defaulted_property_holds_the_defaul
 }
 
 #[test]
-fn test_bhv_misc_142_additional_properties_are_returned_unchanged_by_key() {
+fn test_bhv_misc_142_values_stored_in_additional_properties_are_returned_unchanged_when_read_back_by_key(
+) {
     use petstore::models::Metadata;
     let meta: Metadata = serde_json::from_str(r#"{"note":"x","owner":"ann"}"#).expect("decodes");
     assert_eq!(
@@ -1912,7 +1984,8 @@ fn test_bhv_misc_142_additional_properties_are_returned_unchanged_by_key() {
 }
 
 #[test]
-fn test_bhv_misc_143_a_model_built_with_additional_properties_copies_them_and_compares_equal() {
+fn test_bhv_misc_143_a_model_with_an_additional_properties_map_keeps_those_entries_and_its_copy_compares_equal(
+) {
     use petstore::models::Metadata;
     let entries = std::collections::HashMap::from([("customField".to_string(), "a".to_string())]);
     let original = Metadata::new().with_additional_properties(entries);
@@ -1927,20 +2000,21 @@ fn test_bhv_misc_143_a_model_built_with_additional_properties_copies_them_and_co
 }
 
 #[test]
-fn test_bhv_misc_144_validating_a_model_refuses_a_string_for_a_numeric_field() {
+fn test_bhv_misc_144_validating_a_model_refuses_a_string_given_for_a_numeric_field() {
     use petstore::models::Defaults;
     assert!(serde_json::from_str::<Defaults>(r#"{"retries":"3"}"#).is_err());
 }
 
 #[test]
-fn test_bhv_misc_146_a_copy_with_no_changes_compares_equal_to_the_original() {
+fn test_bhv_misc_146_copying_a_model_with_no_changes_yields_a_new_instance_that_compares_equal_to_the_original(
+) {
     use petstore::models::Department;
     let original = Department::new("Ops".to_string());
     assert_eq!(original.clone(), original);
 }
 
 #[test]
-fn test_bhv_misc_148_a_copy_serializes_to_the_wire_form_with_its_changes_applied() {
+fn test_bhv_misc_148_a_copy_of_a_model_serializes_to_the_same_wire_form_with_its_changes_applied() {
     use petstore::models::{Department, Employee};
     let original =
         Department::new("Ops".to_string()).with_lead(Box::new(Employee::new("Ann".to_string())));
@@ -1954,7 +2028,8 @@ fn test_bhv_misc_148_a_copy_serializes_to_the_wire_form_with_its_changes_applied
 }
 
 #[test]
-fn test_bhv_misc_150_models_whose_fields_are_equal_compare_equal_and_differing_ones_unequal() {
+fn test_bhv_misc_150_models_with_equal_field_values_compare_equal_and_models_whose_fields_differ_do_not(
+) {
     use petstore::models::Employee;
     assert_eq!(
         Employee::new("Ann".to_string()),
@@ -1967,7 +2042,8 @@ fn test_bhv_misc_150_models_whose_fields_are_equal_compare_equal_and_differing_o
 }
 
 #[test]
-fn test_bhv_misc_151_a_model_holding_a_map_compares_by_its_entries() {
+fn test_bhv_misc_151_a_model_holding_a_map_compares_equal_to_another_when_the_maps_hold_the_same_entries(
+) {
     use petstore::models::Metadata;
     let with = |second: &str| {
         Metadata::new().with_additional_properties(std::collections::HashMap::from([
@@ -1979,7 +2055,7 @@ fn test_bhv_misc_151_a_model_holding_a_map_compares_by_its_entries() {
     assert_ne!(with("2"), with("3"));
 }
 #[test]
-fn test_bhv_misc_252_an_enum_wire_value_with_separators_round_trips_unchanged() {
+fn test_bhv_misc_252_an_enum_wire_value_containing_separators_round_trips_unchanged() {
     let value: petstore::models::Separator =
         serde_json::from_str("\"@@\"").expect("the wire value must decode");
     assert_eq!(
@@ -1989,7 +2065,8 @@ fn test_bhv_misc_252_an_enum_wire_value_with_separators_round_trips_unchanged() 
 }
 
 #[test]
-fn test_bhv_misc_288_a_snake_case_key_at_the_top_level_is_captured_as_an_undeclared_extra() {
+fn test_bhv_misc_288_a_snake_case_input_key_at_the_top_level_of_an_object_is_captured_as_an_undeclared_extra(
+) {
     let model: petstore::models::Freeform =
         serde_json::from_str(r#"{"label":"x","snake_case_key":1}"#).expect("the model must decode");
     assert_eq!(
@@ -2002,7 +2079,8 @@ fn test_bhv_misc_288_a_snake_case_key_at_the_top_level_is_captured_as_an_undecla
 }
 
 #[test]
-fn test_bhv_misc_289_a_snake_case_key_inside_a_list_element_is_captured_as_an_undeclared_extra() {
+fn test_bhv_misc_289_a_snake_case_input_key_inside_a_list_element_is_captured_as_an_undeclared_extra(
+) {
     let items: Vec<petstore::models::Freeform> =
         serde_json::from_str(r#"[{"label":"x","snake_case_key":1}]"#)
             .expect("the list must decode");
@@ -2013,7 +2091,8 @@ fn test_bhv_misc_289_a_snake_case_key_inside_a_list_element_is_captured_as_an_un
 }
 
 #[test]
-fn test_bhv_serialization_067_extra_properties_are_written_beside_the_declared_fields() {
+fn test_bhv_serialization_067_extra_properties_set_on_a_model_are_written_as_top_level_keys_beside_its_declared_fields(
+) {
     use petstore::models::*;
     let metadata: Metadata =
         serde_json::from_str(r#"{"createdAt":"2024-01-01T00:00:00Z","region":"eu"}"#)
@@ -2029,7 +2108,8 @@ fn test_bhv_serialization_067_extra_properties_are_written_beside_the_declared_f
 }
 
 #[test]
-fn test_bhv_serialization_069_a_value_outside_a_schema_bound_is_kept_at_construction() {
+fn test_bhv_serialization_069_schema_constraints_such_as_maximum_pattern_and_length_are_not_enforced(
+) {
     use petstore::models::*;
     use std::collections::HashSet;
     let nickname = "a-nickname-far-too-long".to_string();
@@ -2040,14 +2120,16 @@ fn test_bhv_serialization_069_a_value_outside_a_schema_bound_is_kept_at_construc
 }
 
 #[test]
-fn test_bhv_serialization_070_a_json_null_for_an_optional_field_decodes_to_none() {
+fn test_bhv_serialization_070_a_json_null_is_accepted_where_a_field_is_optional_or_nullable_and_decodes_to_null(
+) {
     use petstore::models::*;
     let category: Category = serde_json::from_str(r#"{"id":null,"name":"dogs"}"#).expect("decodes");
     assert_eq!(category.id, None);
 }
 
 #[test]
-fn test_bhv_serialization_072_several_undeclared_keys_of_any_shape_are_skipped() {
+fn test_bhv_serialization_072_keys_the_model_does_not_declare_are_skipped_without_error_at_any_depth_and_in_any_number(
+) {
     use petstore::models::*;
     let json_str = r#"{"id":1,"name":"dogs","a":1,"b":"x","c":{"d":[1,2]},"e":null}"#;
 
@@ -2058,7 +2140,8 @@ fn test_bhv_serialization_072_several_undeclared_keys_of_any_shape_are_skipped()
 }
 
 #[test]
-fn test_bhv_serialization_073_a_null_required_field_fails_decoding() {
+fn test_bhv_serialization_073_a_required_field_that_is_missing_or_null_fails_decoding_with_an_error_naming_that_field(
+) {
     use petstore::models::*;
     let result = serde_json::from_str::<Department>(r#"{"name":null}"#);
     assert!(
@@ -2068,14 +2151,14 @@ fn test_bhv_serialization_073_a_null_required_field_fails_decoding() {
 }
 
 #[test]
-fn test_bhv_serialization_075_an_enum_value_decodes_from_its_wire_string_to_its_member() {
+fn test_bhv_serialization_075_an_enum_value_decodes_from_its_wire_casing_to_the_matching_member() {
     use petstore::models::*;
     let status: OrderStatusEnum = serde_json::from_str("\"placed\"").expect("decodes");
     assert_eq!(status, OrderStatusEnum::Placed);
 }
 
 #[test]
-fn test_bhv_serialization_077_a_duration_round_trips_for_zero_negative_sub_second_multi_day_and_extreme(
+fn test_bhv_serialization_077_a_duration_written_to_its_wire_string_and_decoded_back_is_the_same_at_every_extreme(
 ) {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
@@ -2097,7 +2180,8 @@ fn test_bhv_serialization_077_a_duration_round_trips_for_zero_negative_sub_secon
 }
 
 #[test]
-fn test_bhv_serialization_080_a_protobuf_duration_spans_the_full_range_and_rejects_one_past() {
+fn test_bhv_serialization_080_protobuf_duration_strings_are_accepted_across_the_full_range_and_one_past_the_bound_is_refused(
+) {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
     assert_eq!(
@@ -2108,14 +2192,16 @@ fn test_bhv_serialization_080_a_protobuf_duration_spans_the_full_range_and_rejec
 }
 
 #[test]
-fn test_bhv_serialization_081_a_value_of_the_wrong_json_type_is_rejected_not_coerced() {
+fn test_bhv_serialization_081_a_value_whose_json_type_does_not_match_the_schema_raises_an_error_and_is_never_coerced(
+) {
     use petstore::models::*;
     assert!(serde_json::from_str::<Category>(r#"{"id":1,"name":123}"#).is_err());
     assert!(serde_json::from_str::<Category>(r#"{"id":"1","name":"dogs"}"#).is_err());
 }
 
 #[test]
-fn test_bhv_serialization_084_protobuf_fractions_parse_to_their_exact_value_with_padding() {
+fn test_bhv_serialization_084_the_fractional_seconds_of_a_protobuf_duration_string_parse_to_their_exact_nanosecond_value(
+) {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
     assert_eq!(
@@ -2133,7 +2219,8 @@ fn test_bhv_serialization_084_protobuf_fractions_parse_to_their_exact_value_with
 }
 
 #[test]
-fn test_bhv_serialization_085_a_date_time_field_decodes_from_its_iso_string() {
+fn test_bhv_serialization_085_a_date_time_field_in_a_model_decodes_from_its_iso_8601_string_into_a_date_time_value(
+) {
     use petstore::models::*;
     let metadata: Metadata =
         serde_json::from_str(r#"{"createdAt":"2024-01-01T00:00:00Z"}"#).expect("decodes");
@@ -2144,7 +2231,8 @@ fn test_bhv_serialization_085_a_date_time_field_decodes_from_its_iso_string() {
 }
 
 #[test]
-fn test_bhv_serialization_086_a_duration_is_written_as_protobuf_seconds_with_days_folded_in() {
+fn test_bhv_serialization_086_a_duration_is_written_as_a_protobuf_seconds_string_with_a_fraction_only_when_non_zero(
+) {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
     assert_eq!(
@@ -2155,7 +2243,8 @@ fn test_bhv_serialization_086_a_duration_is_written_as_protobuf_seconds_with_day
 }
 
 #[test]
-fn test_bhv_serialization_087_a_tiny_duration_is_fixed_point_never_scientific() {
+fn test_bhv_serialization_087_a_very_small_or_precise_duration_is_written_as_fixed_point_digits_never_scientific_notation(
+) {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
     let out = proto_duration::format(&Duration::microseconds(1));
@@ -2167,7 +2256,8 @@ fn test_bhv_serialization_087_a_tiny_duration_is_fixed_point_never_scientific() 
 }
 
 #[test]
-fn test_bhv_serialization_088_bytes_are_written_as_base64_including_each_list_element() {
+fn test_bhv_serialization_088_byte_values_are_written_as_base64_strings_including_each_element_of_a_list_of_bytes(
+) {
     use petstore::models::*;
     let vault: BinaryVault =
         serde_json::from_str(r#"{"seal":"aGk=","shards":["aGk="]}"#).expect("decodes");
@@ -2179,7 +2269,7 @@ fn test_bhv_serialization_088_bytes_are_written_as_base64_including_each_list_el
 }
 
 #[test]
-fn test_bhv_misc_235_a_duration_with_fractional_seconds_keeps_its_fraction_when_serialized() {
+fn test_bhv_misc_235_a_duration_field_with_fractional_seconds_keeps_its_fraction_when_serialized() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
     assert_eq!(
@@ -2189,7 +2279,8 @@ fn test_bhv_misc_235_a_duration_with_fractional_seconds_keeps_its_fraction_when_
 }
 
 #[test]
-fn test_bhv_misc_246_a_negative_whole_second_duration_string_parses_to_a_negative_duration() {
+fn test_bhv_misc_246_a_negative_whole_second_protobuf_duration_string_parses_to_a_negative_duration(
+) {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
     assert_eq!(
@@ -2214,21 +2305,23 @@ fn test_bhv_misc_251_a_duration_string_with_a_day_designator_is_rejected() {
 // -- wire decoding and encoding of models and values (chunk 14) --
 
 #[test]
-fn test_bhv_serialization_089_a_base64_wire_string_decodes_into_bytes() {
+fn test_bhv_serialization_089_a_base64_string_on_the_wire_decodes_into_a_byte_value() {
     use petstore::models::BinaryVault;
     let vault: BinaryVault = serde_json::from_str(r#"{"seal":"aGk="}"#).expect("valid base64");
     assert_eq!(vault.seal, Some(b"hi".to_vec()));
 }
 
 #[test]
-fn test_bhv_serialization_090_malformed_base64_is_rejected_not_repaired() {
+fn test_bhv_serialization_090_base64_byte_values_decode_only_as_strict_rfc_4648_text_including_inside_arrays_and_maps(
+) {
     use petstore::models::BinaryVault;
     assert!(serde_json::from_str::<BinaryVault>(r#"{"seal":"aGk"}"#).is_err());
     assert!(serde_json::from_str::<BinaryVault>(r#"{"shards":["aGk"]}"#).is_err());
 }
 
 #[test]
-fn test_bhv_serialization_091_bytes_with_the_high_bit_set_survive_a_round_trip() {
+fn test_bhv_serialization_091_byte_values_including_bytes_with_the_high_bit_set_survive_an_encode_and_decode_round_trip(
+) {
     use petstore::models::BinaryVault;
     let data = vec![0xff_u8, 0x80, 0x00];
     let text = serde_json::to_string(&BinaryVault::new().with_seal(data.clone())).unwrap();
@@ -2237,7 +2330,8 @@ fn test_bhv_serialization_091_bytes_with_the_high_bit_set_survive_a_round_trip()
 }
 
 #[test]
-fn test_bhv_serialization_092_a_time_of_day_round_trips_through_its_string_form() {
+fn test_bhv_serialization_092_a_time_of_day_round_trips_through_its_string_form_back_to_the_same_time(
+) {
     let original = chrono::NaiveTime::from_hms_opt(23, 59, 59).unwrap();
     let text = serde_json::to_string(&original).unwrap();
     assert_eq!(text, "\"23:59:59\"");
@@ -2246,7 +2340,8 @@ fn test_bhv_serialization_092_a_time_of_day_round_trips_through_its_string_form(
 }
 
 #[test]
-fn test_bhv_serialization_094_strings_in_model_fields_are_written_verbatim() {
+fn test_bhv_serialization_094_strings_in_models_additional_properties_and_sets_are_written_without_html_escaping(
+) {
     use petstore::models::Category;
     let text = serde_json::to_string(&Category::new().with_name("<a>&/b".to_string())).unwrap();
     assert!(text.contains(r#""name":"<a>&/b""#), "got: {}", text);
@@ -2258,21 +2353,23 @@ fn test_bhv_serialization_094_strings_in_model_fields_are_written_verbatim() {
 }
 
 #[test]
-fn test_bhv_serialization_095_an_explicit_null_on_the_wire_replaces_the_default() {
+fn test_bhv_serialization_095_a_value_present_on_the_wire_even_an_explicit_null_replaces_the_schema_default(
+) {
     use petstore::models::Defaults;
     let decoded: Defaults = serde_json::from_str(r#"{"label":null}"#).unwrap();
     assert!(decoded.label.is_none());
 }
 
 #[test]
-fn test_bhv_serialization_096_an_absent_field_decodes_to_its_declared_default() {
+fn test_bhv_serialization_096_an_absent_field_decodes_to_its_declared_schema_default() {
     use petstore::models::Defaults;
     let decoded: Defaults = serde_json::from_str("{}").unwrap();
     assert_eq!(decoded.retries, Some(3));
 }
 
 #[test]
-fn test_bhv_serialization_098_an_unset_optional_field_is_omitted_at_depth() {
+fn test_bhv_serialization_098_an_unset_optional_field_is_left_out_of_the_serialized_output_at_any_depth(
+) {
     use petstore::models::{Category, Pet};
     let pet = Pet::new("Fido".to_string(), std::collections::HashSet::new())
         .with_category(Category::new().with_name("Dogs".to_string()));
@@ -2282,8 +2379,8 @@ fn test_bhv_serialization_098_an_unset_optional_field_is_omitted_at_depth() {
 }
 
 #[test]
-fn test_bhv_serialization_099_a_strict_model_rejects_an_undeclared_key_and_a_plain_model_drops_it()
-{
+fn test_bhv_serialization_099_a_strict_model_rejects_an_undeclared_key_with_an_error_where_a_plain_model_discards_it(
+) {
     use petstore::models::{Category, StrictTag};
     let json = r#"{"id":1,"name":"x","unexpected":true}"#;
     assert!(serde_json::from_str::<StrictTag>(json).is_err());
@@ -2291,7 +2388,8 @@ fn test_bhv_serialization_099_a_strict_model_rejects_an_undeclared_key_and_a_pla
 }
 
 #[test]
-fn test_bhv_serialization_100_every_declared_field_of_a_valid_payload_decodes() {
+fn test_bhv_serialization_100_a_valid_payload_with_several_declared_fields_decodes_every_field_through_the_typed_decoder(
+) {
     use petstore::models::Pet;
     let pet: Pet = serde_json::from_str(
         r#"{"id":1,"name":"Fido","photoUrls":["x"],"category":{"id":2,"name":"Dogs"}}"#,
@@ -2303,7 +2401,8 @@ fn test_bhv_serialization_100_every_declared_field_of_a_valid_payload_decodes() 
 }
 
 #[test]
-fn test_bhv_serialization_101_an_integer_enum_decodes_from_a_json_number_to_its_member() {
+fn test_bhv_serialization_101_an_integer_backed_enum_is_written_as_a_json_number_and_decodes_back_to_its_member(
+) {
     use petstore::models::Priority;
     let decoded: Priority = serde_json::from_str("2").unwrap();
     assert_eq!(decoded, Priority::Number2);
@@ -2311,14 +2410,16 @@ fn test_bhv_serialization_101_an_integer_enum_decodes_from_a_json_number_to_its_
 }
 
 #[test]
-fn test_bhv_serialization_103_a_malformed_document_error_describes_it() {
+fn test_bhv_serialization_103_a_body_that_is_not_well_formed_json_is_rejected_with_an_error_describing_the_document(
+) {
     use petstore::models::Category;
     let err = serde_json::from_str::<Category>(r#"{"a":"#).unwrap_err();
     assert!(!err.to_string().is_empty());
 }
 
 #[test]
-fn test_bhv_serialization_104_an_upper_case_uuid_decodes_and_comes_back_lowercase() {
+fn test_bhv_serialization_104_a_uuid_is_written_in_lowercase_canonical_form_and_an_uppercase_one_is_read_as_lowercase(
+) {
     use petstore::models::Order;
     let order: Order =
         serde_json::from_str(r#"{"trackingId":"3F2504E0-4F89-11D3-9A0C-0305E82C3301"}"#).unwrap();
@@ -2329,13 +2430,15 @@ fn test_bhv_serialization_104_an_upper_case_uuid_decodes_and_comes_back_lowercas
 }
 
 #[test]
-fn test_bhv_serialization_105_an_enum_value_with_the_wrong_case_raises() {
+fn test_bhv_serialization_105_an_enum_value_outside_the_declared_members_including_a_wrong_case_match_raises_an_error(
+) {
     use petstore::models::OrderStatusEnum;
     assert!(serde_json::from_str::<OrderStatusEnum>("\"PLACED\"").is_err());
 }
 
 #[test]
-fn test_bhv_serialization_113_a_string_passes_through_without_normalising_its_form() {
+fn test_bhv_serialization_113_a_string_value_passes_through_unchanged_without_normalising_its_form()
+{
     use petstore::models::Category;
     let name = "e\u{301}".to_string();
     let text = serde_json::to_string(&Category::new().with_name(name.clone())).unwrap();
@@ -2344,7 +2447,7 @@ fn test_bhv_serialization_113_a_string_passes_through_without_normalising_its_fo
 }
 
 #[test]
-fn test_bhv_serialization_116_a_property_named_as_a_keyword_keeps_its_wire_key() {
+fn test_bhv_serialization_116_a_property_named_after_a_language_keyword_keeps_its_exact_wire_key() {
     use petstore::models::EdgeCases;
     let model: EdgeCases = serde_json::from_str(r#"{"class":"x"}"#).unwrap();
     assert_eq!(model.class, Some("x".to_string()));
@@ -2353,7 +2456,8 @@ fn test_bhv_serialization_116_a_property_named_as_a_keyword_keeps_its_wire_key()
 }
 
 #[test]
-fn test_bhv_serialization_117_a_protobuf_duration_string_decodes_to_a_standalone_duration() {
+fn test_bhv_serialization_117_a_protobuf_duration_string_decodes_into_a_duration_value_as_a_property_or_standalone(
+) {
     use petstore::proto_duration;
     assert_eq!(
         proto_duration::parse("3600s").unwrap(),
@@ -2362,7 +2466,8 @@ fn test_bhv_serialization_117_a_protobuf_duration_string_decodes_to_a_standalone
 }
 
 #[test]
-fn test_bhv_serialization_129_a_nanosecond_precision_duration_has_a_nine_digit_fraction() {
+fn test_bhv_serialization_129_a_nanosecond_precision_duration_is_written_with_a_nine_digit_fraction(
+) {
     use petstore::proto_duration;
     assert_eq!(
         proto_duration::format(&chrono::TimeDelta::nanoseconds(1)),
@@ -2371,7 +2476,8 @@ fn test_bhv_serialization_129_a_nanosecond_precision_duration_has_a_nine_digit_f
 }
 
 #[test]
-fn test_bhv_serialization_112_a_password_is_masked_in_the_debug_form_and_not_on_the_wire() {
+fn test_bhv_serialization_112_a_password_property_is_masked_in_the_string_and_debug_forms_of_a_model(
+) {
     use petstore::models::Account;
     let account = Account::new("u".to_string()).with_password("p-secret-value".to_string());
     assert!(!format!("{:?}", account).contains("p-secret-value"));
@@ -2384,7 +2490,7 @@ fn test_bhv_serialization_112_a_password_is_masked_in_the_debug_form_and_not_on_
 }
 
 #[test]
-fn test_bhv_misc_243_an_absent_optional_array_field_decodes_to_none_not_an_empty_list() {
+fn test_bhv_misc_243_an_absent_optional_array_field_decodes_to_null_not_to_an_empty_list() {
     use petstore::models::NativeValues;
     let values: NativeValues = serde_json::from_str("{}").expect("an empty object decodes");
     assert!(values.addresses.is_none());
@@ -2393,4 +2499,898 @@ fn test_bhv_misc_243_an_absent_optional_array_field_decodes_to_none_not_an_empty
 #[test]
 fn test_bhv_misc_247_a_uuid_string_with_the_wrong_segment_lengths_is_rejected() {
     assert!(serde_json::from_str::<uuid::Uuid>(r#""1234-5678-1234-5678-1234567890""#).is_err());
+}
+
+#[test]
+fn test_bhv_serialization_851_a_nullable_property_with_a_default_that_is_null_is_written_as_null() {
+    use petstore::models::Defaults;
+
+    let decoded: Defaults = serde_json::from_str(r#"{"label":null}"#).expect("failed to decode");
+    let json = serde_json::to_string(&decoded).expect("failed to encode");
+    let wire: serde_json::Value = serde_json::from_str(&json).expect("failed to parse");
+    assert!(
+        wire.get("label").is_some_and(serde_json::Value::is_null),
+        "{json}"
+    );
+    let again: Defaults = serde_json::from_str(&json).expect("failed to decode again");
+    assert_eq!(again.label, None);
+}
+
+// D220: every model, filled with random schema-valid values from a seeded faker
+// (the fake crate), encodes to JSON and decodes back to a value equal to the
+// first decode. The schemas come from the generator as one base64 JSON document.
+const ROUND_TRIP_SEED: u64 = 20_261_129;
+const ROUND_TRIP_CASES: usize = 5;
+const ROUND_TRIP_SCHEMAS: &[&str] = &[
+    "eyJBY2NvdW50Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7",
+    "InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6",
+    "ZmFsc2V9LHsibmFtZSI6InVzZXJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQi",
+    "OnRydWV9LHsibmFtZSI6InBhc3N3b3JkIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJwYXNz",
+    "d29yZCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkFsbG93YW5jZSI6eyJ0Ijoib2JqZWN0IiwicHJv",
+    "cHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWluTGVuIjoyLCJtYXhM",
+    "ZW4iOjV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNvdW50Iiwic2NoZW1hIjp7InQiOiJp",
+    "bnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MSwibWF4IjoxMH0sInJlcXVpcmVkIjpmYWxzZX0seyJu",
+    "YW1lIjoicmF0aW8iLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MSwi",
+    "bWF4IjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzdGVwIiwic2NoZW1hIjp7InQiOiJp",
+    "bnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDAsIm11bHQiOjV9LCJyZXF1aXJl",
+    "ZCI6ZmFsc2V9LHsibmFtZSI6ImNvZGVzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7",
+    "InQiOiJzdHIifSwibWluSXRlbXMiOjEsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7",
+    "Im5hbWUiOiJsaW1pdHMiLCJzY2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0IjoiaW50Iiwi",
+    "Zm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwibWluUHJvcHMiOjEsIm1heFByb3Bz",
+    "IjoyfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0aWVyIiwic2NoZW1hIjp7InQiOiJyZWYi",
+    "LCJuYW1lIjoiQWxsb3dhbmNlVGllciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBhcnRz",
+    "Iiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiQWxsb3dh",
+    "bmNlVGllciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9XX0s",
+    "IkFsbG93YW5jZVRpZXIiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGV2ZWwiLCJz",
+    "Y2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJl",
+    "cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWF4TGVu",
+    "IjozfSwicmVxdWlyZWQiOmZhbHNlfV19LCJBcGlSZXNwb25zZSI6eyJ0Ijoib2JqZWN0IiwicHJv",
+    "cHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1p",
+    "biI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InR5cGUiLCJzY2hl",
+    "bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hl",
+    "bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkF1ZGl0Ijp7InQiOiJvYmplY3Qi",
+    "LCJwcm9wcyI6W3sibmFtZSI6InRhZ3MiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsi",
+    "dCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi",
+    "bmFtZSI6InNjb3JlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwi",
+    "bWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBheWxvYWQiLCJzY2hlbWEi",
+    "OnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkF2YWlsYWJpbGl0eSI6eyJ0IjoiZW51",
+    "bSIsInZhbHVlcyI6WyJBdmFpbGFibGUiLCJTb2xkIiwib24taG9sZCIsIm8nY2xvY2siLCJhXFxi",
+    "IiwiJGVxIiwiI3t4fSJdfSwiQmluYXJ5VmF1bHQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+    "YW1lIjoic2VhbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6",
+    "ZmFsc2V9LHsibmFtZSI6InNoYXJkcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0",
+    "Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJl",
+    "ZCI6ZmFsc2V9LHsibmFtZSI6ImxhYmVscyIsInNjaGVtYSI6eyJ0IjoibWFwIiwidmFsdWVzIjp7",
+    "InQiOiJzdHIiLCJmbXQiOiJieXRlIn0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sInJlcXVp",
+    "cmVkIjpmYWxzZX1dfSwiQmxvYnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGFi",
+    "ZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwiZXh0cmEiOnsidCI6",
+    "InN0ciIsImZtdCI6ImJ5dGUifX0sIkNhciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
+    "OiJ2ZWhpY2xlVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJjYXIiXX0sInJl",
+    "cXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwbGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVp",
+    "cmVkIjp0cnVlfSx7Im5hbWUiOiJkb29yQ291bnQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6",
+    "ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjp0cnVlfV19LCJDYXRlZ29y",
+    "eSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50",
+    "IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7",
+    "Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJD",
+    "aXJjbGUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoic2hhcGVUeXBlIiwic2NoZW1h",
+    "Ijp7InQiOiJlbnVtIiwidmFsdWVzIjpbIkNpcmNsZSJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFt",
+    "ZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+    "OiJyYWRpdXMiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4",
+    "Ijo0MDAwfSwicmVxdWlyZWQiOnRydWV9XX0sIkNvbG9yIjp7InQiOiJlbnVtIiwidmFsdWVzIjpb",
+    "InJlZCIsImdyZWVuIiwiYmx1ZSJdfSwiQ291bnRlcnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpb",
+    "eyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwi",
+    "ZXh0cmEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH19LCJE",
+    "ZWZhdWx0cyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJyZXRyaWVzIiwic2NoZW1h",
+    "Ijp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJl",
+    "ZCI6ZmFsc2V9LHsibmFtZSI6Im1vZGUiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsi",
+    "bG93IiwibWVkaXVtIiwiaGlnaCJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsYWJlbCIs",
+    "InNjaGVtYSI6eyJ0Ijoic3RyIiwibnVsbGFibGUiOnRydWV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi",
+    "bmFtZSI6ImdyZWV0aW5nIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7",
+    "Im5hbWUiOiJzd2F0Y2giLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJTd2F0Y2gifSwicmVx",
+    "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyYXRpbyIsInNjaGVtYSI6eyJ0IjoibnVtIiwibWluIjow",
+    "LCJtYXgiOjQwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNjYWxlIiwic2NoZW1hIjp7",
+    "InQiOiJudW0iLCJmbXQiOiJmbG9hdCIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZh",
+    "bHNlfSx7Im5hbWUiOiJ3ZWlnaHQiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIs",
+    "Im1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjZWlsaW5nIiwi",
+    "c2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJy",
+    "ZXF1aXJlZCI6ZmFsc2V9XX0sIkRlcGFydG1lbnQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+    "YW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUi",
+    "OiJsZWFkIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRW1wbG95ZWUifSwicmVxdWlyZWQi",
+    "OmZhbHNlfV19LCJEcnlGb29kIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImZvb2RU",
+    "eXBlIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbImRyeSJdfSwicmVxdWlyZWQiOnRy",
+    "dWV9LHsibmFtZSI6IndlaWdodEtnIiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUi",
+    "LCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwcmljZVBlcktn",
+    "Iiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkZWNpbWFsIiwibWluIjowLCJtYXgiOjQwMDB9",
+    "LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkVkZ2VDYXNlcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7",
+    "Im5hbWUiOiJmcmVlRm9ybUFueSIsInNjaGVtYSI6eyJ0IjoiYW55In0sInJlcXVpcmVkIjpmYWxz",
+    "ZX0seyJuYW1lIjoiZmF2b3JpdGVDb2xvciIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkNv",
+    "bG9yIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicGVybWlzc2lvbnNOb3RlIiwic2NoZW1h",
+    "Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhbmQiLCJzY2hlbWEiOnsi",
+    "dCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvciIsInNjaGVtYSI6eyJ0Ijoi",
+    "Ym9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5vdCIsInNjaGVtYSI6eyJ0IjoiYm9v",
+    "bCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNsYXNzIiwic2NoZW1hIjp7InQiOiJzdHIi",
+    "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyZXR1cm4iLCJzY2hlbWEiOnsidCI6InN0ciJ9",
+    "LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InJldHJ5QWZ0ZXIiLCJzY2hlbWEiOnsidCI6InN0",
+    "ciIsImZtdCI6ImR1cmF0aW9uIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZXhwaXJlc0F0",
+    "Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNl",
+    "fSx7Im5hbWUiOiIyZmEiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7",
+    "Im5hbWUiOiJzZXBhcmF0b3IiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJTZXBhcmF0b3Ii",
+    "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJudWxsIiwic2NoZW1hIjp7InQiOiJzdHIifSwi",
+    "cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0cnVlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJl",
+    "cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZmFsc2UiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVx",
+    "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsYXN0RXJyb3IiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5h",
+    "bWUiOiJFcnJvciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im91dGNvbWUiLCJzY2hlbWEi",
+    "OnsidCI6InJlZiIsIm5hbWUiOiJNb2RlbFJlc3VsdCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt",
+    "ZSI6ImN1dG9mZiIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidGltZSJ9LCJyZXF1aXJlZCI6",
+    "ZmFsc2V9LHsibmFtZSI6InBoYXNlIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbIklu",
+    "LVN0b2NrIiwib24taG9sZCIsIk9VVF9PRl9TVE9DSyJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h",
+    "bWUiOiJzbHVnIiwic2NoZW1hIjp7InQiOiJzdHIiLCJjaG9pY2VzIjpbIjEvYWJjIl19LCJyZXF1",
+    "aXJlZCI6ZmFsc2V9XX0sIkVtcGxveWVlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6",
+    "Im5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiZGVw",
+    "YXJ0bWVudCIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkRlcGFydG1lbnQifSwicmVxdWly",
+    "ZWQiOmZhbHNlfV19LCJFcnJvciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb2Rl",
+    "Iiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9",
+    "LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9",
+    "LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkZyZWVmb3JtIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3si",
+    "bmFtZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV0sImV4",
+    "dHJhIjp7InQiOiJhbnkifX0sIkxlZGdlciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
+    "OiJlbnRyeUlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4",
+    "IjoxMDAwMDB9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiZW50cnlJZHMiLCJzY2hlbWEiOnsi",
+    "dCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgi",
+    "OjEwMDAwMH0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX1dfSwi",
+    "TGV0dGVyIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImtpbmQiLCJzY2hlbWEiOnsi",
+    "dCI6ImVudW0iLCJ2YWx1ZXMiOlsibGV0dGVyIl19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoi",
+    "cGFnZXMiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEw",
+    "MDAwMH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTWVkaWNhdGlvbiI6eyJ0Ijoib2JqZWN0IiwicHJv",
+    "cHMiOlt7Im5hbWUiOiJkcnVnTmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0",
+    "cnVlfSx7Im5hbWUiOiJkb3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFs",
+    "c2V9LHsibmFtZSI6Im5vdGVzIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNl",
+    "fV19LCJNZW1iZXJOb3RGb3VuZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb2Rl",
+    "Iiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9",
+    "LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImRldGFpbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0s",
+    "InJlcXVpcmVkIjpmYWxzZX1dfSwiTWVtbyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
+    "OiJtZW1vSWQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoi",
+    "dGV4dCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTWV0YWRhdGEi",
+    "OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY3JlYXRlZEF0Iiwic2NoZW1hIjp7InQi",
+    "OiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNlfV0sImV4dHJhIjp7InQi",
+    "OiJzdHIifX0sIk1vZGVsUmVzdWx0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Im9r",
+    "Iiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTW9tZW50cyI6eyJ0",
+    "Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0s",
+    "InJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1lIn19",
+    "LCJOYXRpdmVWYWx1ZXMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiYWRkcmVzczQi",
+    "LCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImlwdjQifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h",
+    "bWUiOiJhZGRyZXNzNiIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiaXB2NiJ9LCJyZXF1aXJl",
+    "ZCI6ZmFsc2V9LHsibmFtZSI6ImFkZHJlc3NlcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVt",
+    "cyI6eyJ0Ijoic3RyIiwiZm10IjoiaXB2NiJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJy",
+    "ZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImhvbWVwYWdlIiwic2NoZW1hIjp7InQiOiJzdHIiLCJm",
+    "bXQiOiJ1cmkifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhbW91bnQiLCJzY2hlbWEiOnsi",
+    "dCI6Im51bSIsImZtdCI6ImRlY2ltYWwiLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpm",
+    "YWxzZX0seyJuYW1lIjoiYW1vdW50cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0",
+    "IjoibnVtIiwiZm10IjoiZGVjaW1hbCIsIm1pbiI6MCwibWF4Ijo0MDAwfSwibWluSXRlbXMiOjAs",
+    "Im1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsZWRnZXIiLCJzY2hlbWEi",
+    "OnsidCI6InN0ciIsImZtdCI6ImRlY2ltYWwifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ3",
+    "YWl0Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkdXJhdGlvbiJ9LCJyZXF1aXJlZCI6ZmFs",
+    "c2V9LHsibmFtZSI6InNpbmNlIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlIn0sInJl",
+    "cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaG9zdCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10Ijoi",
+    "aG9zdG5hbWUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjb250YWN0Iiwic2NoZW1hIjp7",
+    "InQiOiJzdHIiLCJmbXQiOiJlbWFpbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIk9yZGVyIjp7InQi",
+    "OiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQi",
+    "OiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6",
+    "InBldElkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4Ijox",
+    "MDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InF1YW50aXR5Iiwic2NoZW1hIjp7InQi",
+    "OiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MSwibWF4IjoxMDB9LCJyZXF1aXJlZCI6ZmFsc2V9",
+    "LHsibmFtZSI6InRyYWNraW5nSWQiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6InV1aWQifSwi",
+    "cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzaGlwRGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwi",
+    "Zm10IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic3RhdHVzIiwic2No",
+    "ZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInBsYWNlZCIsImFwcHJvdmVkIiwiZGVsaXZlcmVk",
+    "Il19LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNvbXBsZXRlIiwic2NoZW1hIjp7InQiOiJi",
+    "b29sIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGFja2V0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6",
+    "W3sibmFtZSI6ImtpbmQiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsicGFja2V0Il19",
+    "LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoid2VpZ2h0S2ciLCJzY2hlbWEiOnsidCI6Im51bSIs",
+    "ImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfV19LCJQ",
+    "YXJjZWwiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiTGV0dGVy",
+    "In0seyJ0IjoicmVmIiwibmFtZSI6IlBhY2tldCJ9XX0sIlBldCI6eyJ0Ijoib2JqZWN0IiwicHJv",
+    "cHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4i",
+    "OjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuYW1lIiwic2NoZW1h",
+    "Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImNhdGVnb3J5Iiwic2NoZW1h",
+    "Ijp7InQiOiJyZWYiLCJuYW1lIjoiQ2F0ZWdvcnkifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+    "OiJwaG90b1VybHMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJt",
+    "aW5JdGVtcyI6MCwibWF4SXRlbXMiOjMsInVuaXF1ZSI6dHJ1ZX0sInJlcXVpcmVkIjp0cnVlfSx7",
+    "Im5hbWUiOiJ0YWdzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJu",
+    "YW1lIjoiVGFnIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0s",
+    "eyJuYW1lIjoic3RhdHVzIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbImF2YWlsYWJs",
+    "ZSIsInBlbmRpbmciLCJzb2xkIl19LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImxvY2F0aW9u",
+    "Iiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJhbnkifSwibWluSXRlbXMiOjAs",
+    "Im1heEl0ZW1zIjowfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJob21lcGFnZVVybCIsInNj",
+    "aGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidXJpIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi",
+    "dGh1bWJuYWlsUmVmIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1cmktcmVmZXJlbmNlIn0s",
+    "InJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibGlua1RlbXBsYXRlIiwic2NoZW1hIjp7InQiOiJz",
+    "dHIiLCJmbXQiOiJ1cmktdGVtcGxhdGUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvd25l",
+    "ckVtYWlsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJlbWFpbCJ9LCJyZXF1aXJlZCI6ZmFs",
+    "c2V9LHsibmFtZSI6IndlaWdodEtnIiwic2NoZW1hIjp7InQiOiJudW0iLCJtaW4iOjAsIm1heCI6",
+    "NDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmlja25hbWUiLCJzY2hlbWEiOnsidCI6",
+    "InN0ciIsIm1pbkxlbiI6MiwibWF4TGVuIjo4fSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRBZnRl",
+    "clBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZGF0YSIsInNjaGVtYSI6eyJ0",
+    "IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJtaW5JdGVtcyI6MCwi",
+    "bWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imhhc19tb3JlIiwic2NoZW1h",
+    "Ijp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibGFzdF9pZCIsInNjaGVt",
+    "YSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0QXJjaGl2ZVBhZ2UiOnsidCI6",
+    "Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaXRlbXMiLCJzY2hlbWEiOnsidCI6ImFycmF5Iiwi",
+    "aXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjoz",
+    "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuZXh0X2N1cnNvciIsInNjaGVtYSI6eyJ0Ijoi",
+    "c3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0Q2F0YWxvZ1BhZ2UiOnsidCI6Im9iamVjdCIs",
+    "InByb3BzIjpbeyJuYW1lIjoiaXRlbXMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsi",
+    "dCI6InJlZiIsIm5hbWUiOiJQZXQifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWly",
+    "ZWQiOmZhbHNlfSx7Im5hbWUiOiJuZXh0X2N1cnNvciIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJl",
+    "cXVpcmVkIjpmYWxzZX1dfSwiUGV0Q3JpdGVyaWEiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+    "YW1lIjoiYnJlZWQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt",
+    "ZSI6Im1pbl9hZ2UiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJt",
+    "YXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0RXZlbnRQYWdlIjp7InQiOiJvYmpl",
+    "Y3QiLCJwcm9wcyI6W3sibmFtZSI6ImV2ZW50cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVt",
+    "cyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxz",
+    "ZX0seyJuYW1lIjoidXB0byIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1d",
+    "fSwiUGV0Rm9vZCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InJlZiIsIm5hbWUiOiJE",
+    "cnlGb29kIn0seyJ0IjoicmVmIiwibmFtZSI6IldldEZvb2QifV19LCJQZXRNYXRjaFBhZ2UiOnsi",
+    "dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoicGV0cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXki",
+    "LCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMi",
+    "OjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im93bmVycyIsInNjaGVtYSI6eyJ0IjoiYXJy",
+    "YXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVp",
+    "cmVkIjpmYWxzZX0seyJuYW1lIjoibmV4dF9jdXJzb3IiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJy",
+    "ZXF1aXJlZCI6ZmFsc2V9XX0sIlBldE5leHRVcmxQYWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6",
+    "W3sibmFtZSI6Iml0ZW1zIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYi",
+    "LCJuYW1lIjoiUGV0In0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxz",
+    "ZX0seyJuYW1lIjoibmV4dF91cmwiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6InVyaSJ9LCJy",
+    "ZXF1aXJlZCI6ZmFsc2V9XX0sIlBldE5vdGVQYWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3si",
+    "bmFtZSI6InJvd3MiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJt",
+    "aW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImZvbGxv",
+    "d2luZyIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0T2Zmc2V0",
+    "UGFnZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpdGVtcyIsInNjaGVtYSI6eyJ0",
+    "IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJtaW5JdGVtcyI6MCwi",
+    "bWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imhhc19tb3JlIiwic2NoZW1h",
+    "Ijp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0UGFnZU51bWJlclBhZ2UiOnsi",
+    "dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaXRlbXMiLCJzY2hlbWEiOnsidCI6ImFycmF5",
+    "IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQifSwibWluSXRlbXMiOjAsIm1heEl0ZW1z",
+    "IjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJoYXNfbW9yZSIsInNjaGVtYSI6eyJ0Ijoi",
+    "Ym9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldFBhc3Nwb3J0Ijp7InQiOiJvYmplY3QiLCJw",
+    "cm9wcyI6W3sibmFtZSI6InBldCIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJy",
+    "ZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InRodW1ibmFpbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwi",
+    "Zm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNjYW5zIiwic2NoZW1hIjp7",
+    "InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIiLCJmbXQiOiJieXRlIn0sIm1pbkl0ZW1zIjow",
+    "LCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaXNzdWVkQXQiLCJzY2hl",
+    "bWEiOnsidCI6InN0ciIsImZtdCI6ImRhdGUtdGltZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt",
+    "ZSI6ImJpb21ldHJpY0NoaXAiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImJ5dGUifSwicmVx",
+    "dWlyZWQiOmZhbHNlfV19LCJQZXRUcmVhdG1lbnQiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7",
+    "InQiOiJyZWYiLCJuYW1lIjoiTWVkaWNhdGlvbiJ9LHsidCI6InJlZiIsIm5hbWUiOiJTdXJnZXJ5",
+    "In1dfSwiUGV0V2l0aE93bmVyIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwi",
+    "c2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJy",
+    "ZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1",
+    "aXJlZCI6dHJ1ZX0seyJuYW1lIjoiY2F0ZWdvcnkiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUi",
+    "OiJDYXRlZ29yeSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBob3RvVXJscyIsInNjaGVt",
+    "YSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVt",
+    "cyI6MywidW5pcXVlIjp0cnVlfSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InRhZ3MiLCJzY2hl",
+    "bWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJUYWcifSwibWluSXRl",
+    "bXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzdGF0dXMiLCJz",
+    "Y2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiYXZhaWxhYmxlIiwicGVuZGluZyIsInNvbGQi",
+    "XX0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibG9jYXRpb24iLCJzY2hlbWEiOnsidCI6ImFy",
+    "cmF5IiwiaXRlbXMiOnsidCI6ImFueSJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjB9LCJyZXF1",
+    "aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImhvbWVwYWdlVXJsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJm",
+    "bXQiOiJ1cmkifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0aHVtYm5haWxSZWYiLCJzY2hl",
+    "bWEiOnsidCI6InN0ciIsImZtdCI6InVyaS1yZWZlcmVuY2UifSwicmVxdWlyZWQiOmZhbHNlfSx7",
+    "Im5hbWUiOiJsaW5rVGVtcGxhdGUiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6InVyaS10ZW1w",
+    "bGF0ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im93bmVyRW1haWwiLCJzY2hlbWEiOnsi",
+    "dCI6InN0ciIsImZtdCI6ImVtYWlsIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoid2VpZ2h0",
+    "S2ciLCJzY2hlbWEiOnsidCI6Im51bSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZh",
+    "bHNlfSx7Im5hbWUiOiJuaWNrbmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWluTGVuIjoyLCJt",
+    "YXhMZW4iOjh9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im93bmVyTmFtZSIsInNjaGVtYSI6",
+    "eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfV19LCJQaG90byI6eyJ0Ijoib2JqZWN0IiwicHJv",
+    "cHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4i",
+    "OjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjYXB0aW9uIiwic2No",
+    "ZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJpc1ByaW1hcnkiLCJz",
+    "Y2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ1cmwiLCJzY2hl",
+    "bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBob3RvTWV0YWRhdGEiOnsidCI6",
+    "Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY2FwdGlvbiIsInNjaGVtYSI6eyJ0Ijoic3RyIn0s",
+    "InJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaXNQcmltYXJ5Iiwic2NoZW1hIjp7InQiOiJib29s",
+    "In0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidGFrZW5BdCIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+    "IiwiZm10IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibG9jYXRpb24i",
+    "LCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJQaG90b01ldGFkYXRhTG9jYXRpb24ifSwicmVx",
+    "dWlyZWQiOmZhbHNlfV19LCJQaG90b01ldGFkYXRhTG9jYXRpb24iOnsidCI6Im9iamVjdCIsInBy",
+    "b3BzIjpbeyJuYW1lIjoibGF0Iiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUiLCJt",
+    "aW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibG5nIiwic2NoZW1h",
+    "Ijp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUiLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVk",
+    "IjpmYWxzZX1dfSwiUHJpb3JpdHkiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsxLDIsM119LCJQcm9q",
+    "ZWN0Tm90Rm91bmQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVt",
+    "YSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWly",
+    "ZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWly",
+    "ZWQiOmZhbHNlfV19LCJSYW5rIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbMSwyLDNdfSwiUmVhZGlu",
+    "ZyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJsZXZlbCIsInNjaGVtYSI6eyJ0Ijoi",
+    "cmVmIiwibmFtZSI6IlJlYWRpbmdMZXZlbCJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoic2hh",
+    "cGUiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJSZWFkaW5nU2hhcGUifSwicmVxdWlyZWQi",
+    "OmZhbHNlfSx7Im5hbWUiOiJpbmxpbmVMZXZlbCIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6",
+    "IlJlYWRpbmdJbmxpbmVMZXZlbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5vdGhpbmci",
+    "LCJzY2hlbWEiOnsidCI6Im51bGwifSwicmVxdWlyZWQiOmZhbHNlfV19LCJSZWFkaW5nSW5saW5l",
+    "TGV2ZWwiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJzdHIifSx7InQiOiJpbnQiLCJm",
+    "bXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9XX0sIlJlYWRpbmdMZXZlbCI6eyJ0Ijoi",
+    "dW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InN0ciJ9LHsidCI6ImludCIsImZtdCI6ImludDY0Iiwi",
+    "bWluIjowLCJtYXgiOjEwMDAwMH1dfSwiUmVhZGluZ1NoYXBlIjp7InQiOiJ1bmlvbiIsInZhcmlh",
+    "bnRzIjpbeyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJ",
+    "dGVtcyI6M30seyJ0IjoibWFwIiwidmFsdWVzIjp7InQiOiJzdHIifSwibWluUHJvcHMiOjAsIm1h",
+    "eFByb3BzIjoyfV19LCJSZWplY3RlZFJlcXVlc3QiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+    "YW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1h",
+    "eCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7",
+    "InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJSZXF1aXJlZE51bGxhYmxlIjp7InQiOiJv",
+    "YmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Im5vdGUiLCJzY2hlbWEiOnsidCI6InN0ciIsIm51bGxh",
+    "YmxlIjp0cnVlfSwicmVxdWlyZWQiOnRydWV9XX0sIlJlc2VydmF0aW9uIjp7InQiOiJvYmplY3Qi",
+    "LCJwcm9wcyI6W3sibmFtZSI6InJlc2VydmF0aW9uSWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZt",
+    "dCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUi",
+    "OiJxdWFudGl0eSIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1h",
+    "eCI6MTAwMDAwfSwicmVxdWlyZWQiOnRydWV9XX0sIlJlc2VydmF0aW9uUmVjZWlwdCI6eyJ0Ijoi",
+    "b2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJyZWNlaXB0Q29kZSIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+    "In0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJleHBpcmVzQXQiLCJzY2hlbWEiOnsidCI6InN0",
+    "ciIsImZtdCI6ImRhdGUtdGltZSJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiUmVzZXJ2ZVN0b2NrUmVz",
+    "cG9uc2UiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiUmVzZXJ2",
+    "YXRpb24ifSx7InQiOiJyZWYiLCJuYW1lIjoiUmVzZXJ2YXRpb25SZWNlaXB0In1dfSwiUm9zdGVy",
+    "Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJz",
+    "dHIifSwicmVxdWlyZWQiOmZhbHNlfV0sImV4dHJhIjp7InQiOiJyZWYiLCJuYW1lIjoiQ2F0ZWdv",
+    "cnkifX0sIlNlbnNvcnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoic2l0ZSIsInNj",
+    "aGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0IjoiaW50Iiwi",
+    "Zm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfX0sIlNlcGFyYXRvciI6eyJ0IjoiZW51",
+    "bSIsInZhbHVlcyI6WyIgIiwiQEAiLCJhLWIiLCJhX2IiXX0sIlNldFBldEF2YXRhclJlcXVlc3Qi",
+    "OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZGF0YSIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+    "IiwiZm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoibWltZVR5cGUiLCJzY2hl",
+    "bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiU2V0UGV0QXZhdGFyVGh1bWJuYWls",
+    "UmVxdWVzdCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InN0ciIsImZtdCI6ImJ5dGUi",
+    "fSx7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIiLCJmbXQiOiJieXRlIn0sIm1pbkl0ZW1z",
+    "IjowLCJtYXhJdGVtcyI6M31dfSwiU2hhcGUiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQi",
+    "OiJyZWYiLCJuYW1lIjoiQ2lyY2xlIn0seyJ0IjoicmVmIiwibmFtZSI6IlNxdWFyZSJ9XX0sIlNo",
+    "aXBtZW50Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImtpbmQiLCJzY2hlbWEiOnsi",
+    "dCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiY3VzdG9tc0NvZGUiLCJzY2hlbWEi",
+    "OnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBvc3Rjb2RlIiwic2NoZW1h",
+    "Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJTcGFyc2UiOnsidCI6Im9iamVjdCIs",
+    "InByb3BzIjpbeyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6",
+    "ZmFsc2V9XSwiZXh0cmEiOnsidCI6InN0ciIsIm51bGxhYmxlIjp0cnVlfX0sIlNxdWFyZSI6eyJ0",
+    "Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJzaGFwZVR5cGUiLCJzY2hlbWEiOnsidCI6ImVu",
+    "dW0iLCJ2YWx1ZXMiOlsiU3F1YXJlIl19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoibGFiZWwi",
+    "LCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNpZGUiLCJz",
+    "Y2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVx",
+    "dWlyZWQiOnRydWV9XX0sIlN0YWdlIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInBhdXNlZCIsImFj",
+    "dGl2ZSIsImxpdmUiXX0sIlN0YXRlQ29uZmxpY3QiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+    "YW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1h",
+    "eCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7",
+    "InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJTdG9ja0l0ZW0iOnsidCI6Im9iamVjdCIs",
+    "InByb3BzIjpbeyJuYW1lIjoicHJpb3JpdHkiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJQ",
+    "cmlvcml0eSJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiYXZhaWxhYmlsaXR5Iiwic2NoZW1h",
+    "Ijp7InQiOiJyZWYiLCJuYW1lIjoiQXZhaWxhYmlsaXR5In0sInJlcXVpcmVkIjpmYWxzZX0seyJu",
+    "YW1lIjoibWF0cml4Iiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJhcnJheSIs",
+    "Iml0ZW1zIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJt",
+    "aW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1",
+    "aXJlZCI6ZmFsc2V9XX0sIlN0cmljdFRhZyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
+    "OiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAw",
+    "MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIi",
+    "fSwicmVxdWlyZWQiOmZhbHNlfV19LCJTdWJzY3JpcHRpb24iOnsidCI6Im9iamVjdCIsInByb3Bz",
+    "IjpbeyJuYW1lIjoidGllciIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlRpZXIifSwicmVx",
+    "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyYW5rIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoi",
+    "UmFuayJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoic3RhZ2UiLCJzY2hlbWEiOnsidCI6InJl",
+    "ZiIsIm5hbWUiOiJTdGFnZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImludGVydmFsIiwi",
+    "c2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbIm1vbnRoIiwieWVhciJdfSwicmVxdWlyZWQi",
+    "OmZhbHNlfV19LCJTdXJnZXJ5Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InByb2Nl",
+    "ZHVyZU5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoi",
+    "ZHVyYXRpb25NaW51dGVzIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6",
+    "MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5vdGVzIiwic2NoZW1h",
+    "Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJTd2F0Y2giOnsidCI6ImVudW0iLCJ2",
+    "YWx1ZXMiOlsicmVkIiwiZ3JlZW4iLCJibHVlIl19LCJUYWciOnsidCI6Im9iamVjdCIsInByb3Bz",
+    "IjpbeyJuYW1lIjoiaWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjow",
+    "LCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFtZSIsInNjaGVtYSI6",
+    "eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiVGllciI6eyJ0IjoiZW51bSIsInZhbHVl",
+    "cyI6WyJzIiwibSIsImwiXX0sIlRyZWF0bWVudFJlY29yZCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50",
+    "cyI6W3sidCI6InJlZiIsIm5hbWUiOiJTdXJnZXJ5In0seyJ0IjoicmVmIiwibmFtZSI6Ik1lZGlj",
+    "YXRpb24ifV19LCJUcmVlTm9kZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJ2YWx1",
+    "ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJjaGlsZCIs",
+    "InNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlRyZWVOb2RlIn0sInJlcXVpcmVkIjpmYWxzZX1d",
+    "fSwiVHJ1Y2siOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoidmVoaWNsZVR5cGUiLCJz",
+    "Y2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsidHJ1Y2siXX0sInJlcXVpcmVkIjp0cnVlfSx7",
+    "Im5hbWUiOiJwbGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5h",
+    "bWUiOiJwYXlsb2FkS2ciLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjow",
+    "LCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiVW5leHBlY3RlZEZhaWx1cmUiOnsi",
+    "dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0IjoiaW50Iiwi",
+    "Zm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h",
+    "bWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJV",
+    "cHN0cmVhbUZhaWx1cmUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNj",
+    "aGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVx",
+    "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVx",
+    "dWlyZWQiOmZhbHNlfV19LCJWZWhpY2xlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0Ijoi",
+    "cmVmIiwibmFtZSI6IkNhciJ9LHsidCI6InJlZiIsIm5hbWUiOiJUcnVjayJ9XX0sIldldEZvb2Qi",
+    "OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZm9vZFR5cGUiLCJzY2hlbWEiOnsidCI6",
+    "ImVudW0iLCJ2YWx1ZXMiOlsid2V0Il19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoidm9sdW1l",
+    "TWwiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAw",
+    "MH0sInJlcXVpcmVkIjp0cnVlfV19fQ==",
+];
+
+type RoundTripCheck = fn(&str) -> Result<bool, serde_json::Error>;
+
+#[test]
+fn test_bhv_serialization_850_every_model_round_trips_random_schema_valid_values_through_json() {
+    use base64::Engine as _;
+    use rand::SeedableRng as _;
+
+    let document = base64::engine::general_purpose::STANDARD
+        .decode(ROUND_TRIP_SCHEMAS.concat())
+        .expect("failed to decode the round-trip schemas");
+    let schemas: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_slice(&document).expect("failed to parse the round-trip schemas");
+    let models: Vec<(&str, RoundTripCheck)> = vec![
+        ("Account", round_trip_matches::<petstore::models::Account>),
+        (
+            "Allowance",
+            round_trip_matches::<petstore::models::Allowance>,
+        ),
+        (
+            "AllowanceTier",
+            round_trip_matches::<petstore::models::AllowanceTier>,
+        ),
+        (
+            "ApiResponse",
+            round_trip_matches::<petstore::models::ApiResponse>,
+        ),
+        ("Audit", round_trip_matches::<petstore::models::Audit>),
+        (
+            "Availability",
+            round_trip_matches::<petstore::models::Availability>,
+        ),
+        (
+            "BinaryVault",
+            round_trip_matches::<petstore::models::BinaryVault>,
+        ),
+        ("Blobs", round_trip_matches::<petstore::models::Blobs>),
+        ("Car", round_trip_matches::<petstore::models::Car>),
+        ("Category", round_trip_matches::<petstore::models::Category>),
+        ("Circle", round_trip_matches::<petstore::models::Circle>),
+        ("Color", round_trip_matches::<petstore::models::Color>),
+        ("Counters", round_trip_matches::<petstore::models::Counters>),
+        ("Defaults", round_trip_matches::<petstore::models::Defaults>),
+        (
+            "Department",
+            round_trip_matches::<petstore::models::Department>,
+        ),
+        ("DryFood", round_trip_matches::<petstore::models::DryFood>),
+        (
+            "EdgeCases",
+            round_trip_matches::<petstore::models::EdgeCases>,
+        ),
+        ("Employee", round_trip_matches::<petstore::models::Employee>),
+        ("Error", round_trip_matches::<petstore::models::Error>),
+        ("Freeform", round_trip_matches::<petstore::models::Freeform>),
+        ("Ledger", round_trip_matches::<petstore::models::Ledger>),
+        ("Letter", round_trip_matches::<petstore::models::Letter>),
+        (
+            "Medication",
+            round_trip_matches::<petstore::models::Medication>,
+        ),
+        (
+            "MemberNotFound",
+            round_trip_matches::<petstore::models::MemberNotFound>,
+        ),
+        ("Memo", round_trip_matches::<petstore::models::Memo>),
+        ("Metadata", round_trip_matches::<petstore::models::Metadata>),
+        (
+            "ModelResult",
+            round_trip_matches::<petstore::models::ModelResult>,
+        ),
+        ("Moments", round_trip_matches::<petstore::models::Moments>),
+        (
+            "NativeValues",
+            round_trip_matches::<petstore::models::NativeValues>,
+        ),
+        ("Order", round_trip_matches::<petstore::models::Order>),
+        ("Packet", round_trip_matches::<petstore::models::Packet>),
+        ("Parcel", round_trip_matches::<petstore::models::Parcel>),
+        ("Pet", round_trip_matches::<petstore::models::Pet>),
+        (
+            "PetAfterPage",
+            round_trip_matches::<petstore::models::PetAfterPage>,
+        ),
+        (
+            "PetArchivePage",
+            round_trip_matches::<petstore::models::PetArchivePage>,
+        ),
+        (
+            "PetCatalogPage",
+            round_trip_matches::<petstore::models::PetCatalogPage>,
+        ),
+        (
+            "PetCriteria",
+            round_trip_matches::<petstore::models::PetCriteria>,
+        ),
+        (
+            "PetEventPage",
+            round_trip_matches::<petstore::models::PetEventPage>,
+        ),
+        ("PetFood", round_trip_matches::<petstore::models::PetFood>),
+        (
+            "PetMatchPage",
+            round_trip_matches::<petstore::models::PetMatchPage>,
+        ),
+        (
+            "PetNextUrlPage",
+            round_trip_matches::<petstore::models::PetNextUrlPage>,
+        ),
+        (
+            "PetNotePage",
+            round_trip_matches::<petstore::models::PetNotePage>,
+        ),
+        (
+            "PetOffsetPage",
+            round_trip_matches::<petstore::models::PetOffsetPage>,
+        ),
+        (
+            "PetPageNumberPage",
+            round_trip_matches::<petstore::models::PetPageNumberPage>,
+        ),
+        (
+            "PetPassport",
+            round_trip_matches::<petstore::models::PetPassport>,
+        ),
+        (
+            "PetTreatment",
+            round_trip_matches::<petstore::models::PetTreatment>,
+        ),
+        (
+            "PetWithOwner",
+            round_trip_matches::<petstore::models::PetWithOwner>,
+        ),
+        ("Photo", round_trip_matches::<petstore::models::Photo>),
+        (
+            "PhotoMetadata",
+            round_trip_matches::<petstore::models::PhotoMetadata>,
+        ),
+        (
+            "PhotoMetadataLocation",
+            round_trip_matches::<petstore::models::PhotoMetadataLocation>,
+        ),
+        ("Priority", round_trip_matches::<petstore::models::Priority>),
+        (
+            "ProjectNotFound",
+            round_trip_matches::<petstore::models::ProjectNotFound>,
+        ),
+        ("Rank", round_trip_matches::<petstore::models::Rank>),
+        ("Reading", round_trip_matches::<petstore::models::Reading>),
+        (
+            "ReadingInlineLevel",
+            round_trip_matches::<petstore::models::ReadingInlineLevel>,
+        ),
+        (
+            "ReadingLevel",
+            round_trip_matches::<petstore::models::ReadingLevel>,
+        ),
+        (
+            "ReadingShape",
+            round_trip_matches::<petstore::models::ReadingShape>,
+        ),
+        (
+            "RejectedRequest",
+            round_trip_matches::<petstore::models::RejectedRequest>,
+        ),
+        (
+            "RequiredNullable",
+            round_trip_matches::<petstore::models::RequiredNullable>,
+        ),
+        (
+            "Reservation",
+            round_trip_matches::<petstore::models::Reservation>,
+        ),
+        (
+            "ReservationReceipt",
+            round_trip_matches::<petstore::models::ReservationReceipt>,
+        ),
+        (
+            "ReserveStockResponse",
+            round_trip_matches::<petstore::models::ReserveStockResponse>,
+        ),
+        ("Roster", round_trip_matches::<petstore::models::Roster>),
+        ("Sensors", round_trip_matches::<petstore::models::Sensors>),
+        (
+            "Separator",
+            round_trip_matches::<petstore::models::Separator>,
+        ),
+        (
+            "SetPetAvatarRequest",
+            round_trip_matches::<petstore::models::SetPetAvatarRequest>,
+        ),
+        (
+            "SetPetAvatarThumbnailRequest",
+            round_trip_matches::<petstore::models::SetPetAvatarThumbnailRequest>,
+        ),
+        ("Shape", round_trip_matches::<petstore::models::Shape>),
+        ("Shipment", round_trip_matches::<petstore::models::Shipment>),
+        ("Sparse", round_trip_matches::<petstore::models::Sparse>),
+        ("Square", round_trip_matches::<petstore::models::Square>),
+        ("Stage", round_trip_matches::<petstore::models::Stage>),
+        (
+            "StateConflict",
+            round_trip_matches::<petstore::models::StateConflict>,
+        ),
+        (
+            "StockItem",
+            round_trip_matches::<petstore::models::StockItem>,
+        ),
+        (
+            "StrictTag",
+            round_trip_matches::<petstore::models::StrictTag>,
+        ),
+        (
+            "Subscription",
+            round_trip_matches::<petstore::models::Subscription>,
+        ),
+        ("Surgery", round_trip_matches::<petstore::models::Surgery>),
+        ("Swatch", round_trip_matches::<petstore::models::Swatch>),
+        ("Tag", round_trip_matches::<petstore::models::Tag>),
+        ("Tier", round_trip_matches::<petstore::models::Tier>),
+        (
+            "TreatmentRecord",
+            round_trip_matches::<petstore::models::TreatmentRecord>,
+        ),
+        ("TreeNode", round_trip_matches::<petstore::models::TreeNode>),
+        ("Truck", round_trip_matches::<petstore::models::Truck>),
+        (
+            "UnexpectedFailure",
+            round_trip_matches::<petstore::models::UnexpectedFailure>,
+        ),
+        (
+            "UpstreamFailure",
+            round_trip_matches::<petstore::models::UpstreamFailure>,
+        ),
+        ("Vehicle", round_trip_matches::<petstore::models::Vehicle>),
+        ("WetFood", round_trip_matches::<petstore::models::WetFood>),
+    ];
+    for (name, check) in models {
+        let mut faker = RoundTripFaker {
+            rng: rand::rngs::StdRng::seed_from_u64(ROUND_TRIP_SEED),
+            schemas: &schemas,
+        };
+        for _ in 0..ROUND_TRIP_CASES {
+            let reference = serde_json::json!({ "t": "ref", "name": name });
+            let json = serde_json::to_string(&faker.fake(&reference, 0))
+                .expect("failed to encode the random value");
+            let equal = check(&json).unwrap_or_else(|error| panic!("{name} {json}: {error}"));
+            assert!(equal, "{name} {json}: the decoded values are not equal");
+        }
+    }
+}
+
+/// Decodes a model, encodes it and decodes it again, and compares the two decodes.
+fn round_trip_matches<T>(json: &str) -> Result<bool, serde_json::Error>
+where
+    T: serde::de::DeserializeOwned + serde::Serialize + PartialEq,
+{
+    let first: T = serde_json::from_str(json)?;
+    let second: T = serde_json::from_str(&serde_json::to_string(&first)?)?;
+    Ok(first == second)
+}
+
+/// Draws a JSON value for a round-trip schema from the faker.
+struct RoundTripFaker<'a> {
+    rng: rand::rngs::StdRng,
+    schemas: &'a serde_json::Map<String, serde_json::Value>,
+}
+
+impl RoundTripFaker<'_> {
+    fn fake(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        use serde_json::Value;
+
+        if schema["nullable"].as_bool() == Some(true) && self.between(0, 3) == 0 {
+            return Value::Null;
+        }
+        match schema["t"].as_str().unwrap_or_default() {
+            "ref" => {
+                let name = schema["name"].as_str().unwrap_or_default();
+                let target = self.schemas.get(name).cloned().unwrap_or(Value::Null);
+                self.fake(&target, depth)
+            }
+            "null" => Value::Null,
+            "bool" => Value::Bool(self.boolean()),
+            "enum" => self.pick(&schema["values"]),
+            "int" => Value::from(self.fake_integer(schema)),
+            "num" => Value::from(self.fake_number(schema)),
+            "str" => Value::String(self.fake_string(schema)),
+            "array" => self.fake_array(schema, depth),
+            "map" => self.fake_map(schema, depth),
+            "union" => {
+                let variant = self.pick(&schema["variants"]);
+                self.fake(&variant, depth)
+            }
+            "object" => self.fake_object(schema, depth),
+            _ => Value::String(self.word()),
+        }
+    }
+
+    fn between(&mut self, low: i64, high: i64) -> i64 {
+        use fake::Fake as _;
+
+        (low..=high).fake_with_rng(&mut self.rng)
+    }
+
+    fn boolean(&mut self) -> bool {
+        use fake::Fake as _;
+
+        fake::Faker.fake_with_rng(&mut self.rng)
+    }
+
+    fn word(&mut self) -> String {
+        use fake::Fake as _;
+
+        fake::faker::lorem::en::Word().fake_with_rng(&mut self.rng)
+    }
+
+    fn number(schema: &serde_json::Value, key: &str) -> i64 {
+        schema[key].as_i64().unwrap_or_default()
+    }
+
+    fn pick(&mut self, values: &serde_json::Value) -> serde_json::Value {
+        let values = values.as_array().cloned().unwrap_or_default();
+        let index = self.between(0, values.len() as i64 - 1);
+        values[index as usize].clone()
+    }
+
+    fn fake_integer(&mut self, schema: &serde_json::Value) -> i64 {
+        let low = Self::number(schema, "min");
+        let high = Self::number(schema, "max");
+        if schema.get("mult").is_some() {
+            let step = Self::number(schema, "mult");
+            let first = (low as f64 / step as f64).ceil() as i64;
+            let last = (high as f64 / step as f64).floor() as i64;
+            return self.between(first, last) * step;
+        }
+        self.between(low, high)
+    }
+
+    fn fake_number(&mut self, schema: &serde_json::Value) -> f64 {
+        let low = Self::number(schema, "min");
+        let high = Self::number(schema, "max");
+        let mut quarters = self.between(low, high);
+        if quarters % 4 == 0 {
+            if quarters < high {
+                quarters += 1;
+            } else if quarters > low {
+                quarters -= 1;
+            }
+        }
+        quarters as f64 / 4.0
+    }
+
+    fn fake_string(&mut self, schema: &serde_json::Value) -> String {
+        if let Some(choices) = schema
+            .get("choices")
+            .filter(|choices| choices.as_array().is_some_and(|list| !list.is_empty()))
+        {
+            return self.pick(choices).as_str().unwrap_or_default().to_string();
+        }
+        let date = format!(
+            "{:04}-{:02}-{:02}",
+            self.between(2000, 2030),
+            self.between(1, 12),
+            self.between(1, 28)
+        );
+        let time = format!(
+            "{:02}:{:02}:{:02}",
+            self.between(0, 23),
+            self.between(0, 59),
+            self.between(0, 59)
+        );
+        let word = self.word();
+        match schema["fmt"].as_str().unwrap_or_default() {
+            "date" => date,
+            "date-time" => format!("{date}T{time}.{:03}Z", self.between(0, 999)),
+            "time" => time,
+            "duration" => format!("{}s", self.between(1, 86_400)),
+            "uuid" => {
+                let mut uuid = String::new();
+                for index in 0..32 {
+                    let digit = match index {
+                        12 => 4,
+                        16 => self.between(8, 11),
+                        _ => self.between(0, 15),
+                    };
+                    uuid.push_str(&format!("{digit:x}"));
+                    if [7, 11, 15, 19].contains(&index) {
+                        uuid.push('-');
+                    }
+                }
+                uuid
+            }
+            "uri" => format!("https://example.com/{word}"),
+            "uri-reference" => format!("/{word}"),
+            "uri-template" => format!("https://example.com/{word}") + "/{id}",
+            "email" => format!("{word}@example.com"),
+            "hostname" => format!("{word}.example.com"),
+            "ipv4" => format!(
+                "{}.{}.{}.{}",
+                self.between(1, 254),
+                self.between(0, 255),
+                self.between(0, 255),
+                self.between(1, 254)
+            ),
+            "ipv6" => format!("2001:db8::{:x}", self.between(1, 65_535)),
+            "byte" => {
+                use base64::Engine as _;
+
+                let length = self.between(1, 12);
+                let bytes: Vec<u8> = (0..length).map(|_| self.between(0, 255) as u8).collect();
+                base64::engine::general_purpose::STANDARD.encode(bytes)
+            }
+            "decimal" => format!("{}.{:02}", self.between(0, 99_999), self.between(0, 99)),
+            _ => {
+                let mut text = word;
+                while (text.len() as i64) < Self::number(schema, "minLen") {
+                    text.push('a');
+                }
+                if schema.get("maxLen").is_some()
+                    && text.len() as i64 > Self::number(schema, "maxLen")
+                {
+                    text.truncate(Self::number(schema, "maxLen") as usize);
+                }
+                text
+            }
+        }
+    }
+
+    fn fake_array(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        let low = Self::number(schema, "minItems");
+        let high = if depth >= 3 {
+            low
+        } else {
+            Self::number(schema, "maxItems")
+        };
+        let count = self.between(low, high);
+        let mut items = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut attempt = 0;
+        while (items.len() as i64) < count && attempt < count * 10 {
+            attempt += 1;
+            let item = self.fake(&schema["items"], depth + 1);
+            if schema["unique"].as_bool() != Some(true) || seen.insert(item.to_string()) {
+                items.push(item);
+            }
+        }
+        serde_json::Value::Array(items)
+    }
+
+    fn fake_map(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        let low = Self::number(schema, "minProps");
+        let high = if depth >= 3 {
+            low
+        } else {
+            Self::number(schema, "maxProps")
+        };
+        let count = self.between(low, high);
+        let mut entries = serde_json::Map::new();
+        let mut attempt = 0;
+        while (entries.len() as i64) < count && attempt < count * 10 {
+            attempt += 1;
+            let key = format!("s{}", self.between(100, 999));
+            let value = self.fake(&schema["values"], depth + 1);
+            entries.insert(key, value);
+        }
+        serde_json::Value::Object(entries)
+    }
+
+    fn fake_object(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        let mut result = serde_json::Map::new();
+        let mut names = std::collections::HashSet::new();
+        for prop in schema["props"].as_array().cloned().unwrap_or_default() {
+            let name = prop["name"].as_str().unwrap_or_default().to_string();
+            names.insert(name.clone());
+            if prop["required"].as_bool() == Some(true) || (depth < 3 && self.boolean()) {
+                let value = self.fake(&prop["schema"], depth + 1);
+                result.insert(name, value);
+            }
+        }
+        if let Some(extra) = schema.get("extra").filter(|_| depth < 3) {
+            for _ in 0..self.between(0, 2) {
+                let key = format!("s{}", self.between(100, 999));
+                if !names.contains(&key) {
+                    let value = self.fake(extra, depth + 1);
+                    result.insert(key, value);
+                }
+            }
+        }
+        serde_json::Value::Object(result)
+    }
 }

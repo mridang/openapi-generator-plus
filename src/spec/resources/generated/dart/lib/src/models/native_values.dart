@@ -134,7 +134,7 @@ class NativeValues {
       json['wait'] = formatProtobufDuration(wait!);
     }
     if (since != null) {
-      json['since'] = since;
+      json['since'] = since!.toIso8601String().substring(0, 10);
     }
     if (host != null) {
       json['host'] = host;

@@ -51,8 +51,8 @@ export class Parcel {
 
   /**
    * Value equality: two wrappers are equal when they hold equal variants.
-   * The held variant's own equals() decides, so a variant without one is
-   * equal only to itself.
+   * Variants compare by value (see __variantEquals): a model by its own
+   * equals(), an array or a plain object member by member.
    */
   equals(other: unknown): boolean {
     if (this === other) {
@@ -61,18 +61,58 @@ export class Parcel {
     if (!(other instanceof Parcel)) {
       return false;
     }
-    const left: unknown = this.actualInstance;
-    const right: unknown = other.actualInstance;
+    return Parcel.__variantEquals(this.actualInstance, other.actualInstance);
+  }
+
+  /**
+   * Whether two held variants are equal: a variant with its own equals()
+   * decides, arrays and plain objects compare member by member, dates by
+   * instant, and anything else only to itself.
+   */
+  private static __variantEquals(left: unknown, right: unknown): boolean {
     if (left === right) {
       return true;
     }
     if (
-      typeof left === "object" &&
-      left !== null &&
-      typeof (left as { equals?: unknown }).equals === "function"
+      typeof left !== "object" ||
+      left === null ||
+      typeof right !== "object" ||
+      right === null
     ) {
+      return false;
+    }
+    if (typeof (left as { equals?: unknown }).equals === "function") {
       return (left as { equals(o: unknown): boolean }).equals(right);
     }
-    return false;
+    if (left instanceof Date && right instanceof Date) {
+      return left.getTime() === right.getTime();
+    }
+    if (Array.isArray(left) || Array.isArray(right)) {
+      return (
+        Array.isArray(left) &&
+        Array.isArray(right) &&
+        left.length === right.length &&
+        left.every((item: unknown, index: number) =>
+          Parcel.__variantEquals(item, right[index]),
+        )
+      );
+    }
+    if (
+      Object.getPrototypeOf(left) !== Object.prototype ||
+      Object.getPrototypeOf(right) !== Object.prototype
+    ) {
+      return false;
+    }
+    const leftRecord = left as Record<string, unknown>;
+    const rightRecord = right as Record<string, unknown>;
+    const keys = Object.keys(leftRecord);
+    return (
+      keys.length === Object.keys(rightRecord).length &&
+      keys.every(
+        (key) =>
+          Object.prototype.hasOwnProperty.call(rightRecord, key) &&
+          Parcel.__variantEquals(leftRecord[key], rightRecord[key]),
+      )
+    );
   }
 }

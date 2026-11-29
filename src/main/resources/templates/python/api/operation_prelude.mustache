@@ -171,6 +171,7 @@
         # never rides the wire as an undeclared Content-Type (matching
         # java/elixir and the other SDKs), rather than being passed through.
         _declared_consumes = [{{#consumes}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/consumes}}]
+{{^vendorExtensions.op.hasMediaRangeConsumes}}
         if request_content_type is None:
             content_type = '{{vendorExtensions.op.effectiveConsumes}}'
         elif request_content_type in _declared_consumes:
@@ -180,4 +181,29 @@
                 f"Unsupported request content-type '{request_content_type}' for "
                 f"{{operationId}}; declared types are [{', '.join(_declared_consumes)}]"
             )
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{#vendorExtensions.op.hasMediaRangeConsumes}}
+        if request_content_type is None:
+            content_type = '{{vendorExtensions.op.effectiveConsumes}}'
+        else:
+            # D216: a concrete type inside a declared media range is accepted;
+            # a range itself is never sent as a Content-Type.
+            _chosen = request_content_type.split(';', 1)[0].strip().lower()
+            _concrete = (
+                _chosen.count('/') == 1
+                and not _chosen.startswith('/')
+                and not _chosen.endswith('/')
+                and '*' not in _chosen
+                and ' ' not in _chosen
+            )
+            _in_range = _concrete and any(_chosen.startswith(prefix) for prefix in [{{#vendorExtensions.op.mediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}])
+            if '*' in request_content_type or not (
+                request_content_type in _declared_consumes or _in_range
+            ):
+                raise ValueError(
+                    f"Unsupported request content-type '{request_content_type}' for "
+                    f"{{operationId}}; declared types are [{', '.join(_declared_consumes)}]"
+                )
+            content_type = request_content_type
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
 {{/vendorExtensions.hasMultipleConsumes}}

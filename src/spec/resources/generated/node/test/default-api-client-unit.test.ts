@@ -155,7 +155,7 @@ const reverse = (encoded: Uint8Array): Uint8Array =>
 const zstdAvailable = typeof zlib.zstdDecompress === "function";
 
 describe("DefaultApiClient unit", () => {
-  it("bhv transport 082 a client built with default configuration or only a timeout completes its request", async () => {
+  it("bhv transport 082 a client built with default configuration or only a timeout completes a request", async () => {
     const ok = http.createServer((_req, res) => {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end('{"ok":true}');
@@ -182,7 +182,7 @@ describe("DefaultApiClient unit", () => {
     }
   });
 
-  it("bhv transport 054 sends GET request and returns response", async () => {
+  it("bhv transport 054 sends get request and returns response", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "GET",
@@ -195,7 +195,7 @@ describe("DefaultApiClient unit", () => {
     expect(body.method).toBe("GET");
   });
 
-  it("bhv serializationwire 052 sends POST with JSON body", async () => {
+  it("bhv serializationwire 052 sends post with json body", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "POST",
@@ -209,7 +209,7 @@ describe("DefaultApiClient unit", () => {
     expect(body.body).toContain("key");
   });
 
-  it("bhv transport 051 response headers are returned with the response", async () => {
+  it("bhv transport 051 returns response headers", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "GET",
@@ -220,7 +220,7 @@ describe("DefaultApiClient unit", () => {
     expect(response.headers["x-test-header"]).toBe("test-value");
   });
 
-  it("bhv transport 050 returns non-2xx status code", async () => {
+  it("bhv transport 050 returns non 2xx status code", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "GET",
@@ -232,7 +232,7 @@ describe("DefaultApiClient unit", () => {
     expect(response.body).toBe("not found");
   });
 
-  it("bhv transport 055 a PUT request is sent with the PUT method", async () => {
+  it("bhv transport 055 sends put request", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "PUT",
@@ -245,7 +245,7 @@ describe("DefaultApiClient unit", () => {
     expect(body.method).toBe("PUT");
   });
 
-  it("bhv transport 053 a DELETE request is sent with the DELETE method", async () => {
+  it("bhv transport 053 sends delete request", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "DELETE",
@@ -258,7 +258,7 @@ describe("DefaultApiClient unit", () => {
     expect(body.method).toBe("DELETE");
   });
 
-  it("bhv serializationwire 051 returns JSON body for vendor JSON content type", async () => {
+  it("bhv serializationwire 051 returns json body for vendor json content type", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "GET",
@@ -271,7 +271,7 @@ describe("DefaultApiClient unit", () => {
     expect(body.format).toBe("vendor");
   });
 
-  it("bhv transport 044 joins multi-value response headers", async () => {
+  it("bhv transport 044 joins multi value response headers", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "GET",
@@ -283,7 +283,7 @@ describe("DefaultApiClient unit", () => {
     expect(response.headers["x-custom-value"]).toBe("val1, val2");
   });
 
-  it("bhv transport 041 injects custom User-Agent header", async () => {
+  it("bhv transport 041 injects custom user agent", async () => {
     const transport = TransportOptions.builder().userAgent("MyApp/1.0").build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -297,7 +297,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["user-agent"]).toBe("MyApp/1.0");
   });
 
-  it("bhv misc 299 a header the caller sets on a request is sent with the caller value, overriding the transport default", async () => {
+  it("bhv misc 299 a header set by the caller is sent with its own value overriding the transport default", async () => {
     const transport = TransportOptions.builder().userAgent("MyApp/1.0").build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -311,7 +311,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["user-agent"]).toBe("Caller/2.0");
   });
 
-  it("bhv transport 052 keeps a caller-supplied empty User-Agent instead of replacing it", async () => {
+  it("bhv transport 052 sends an empty User Agent header when the option is the empty string", async () => {
     const transport = TransportOptions.builder().userAgent("MyApp/1.0").build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -325,7 +325,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["user-agent"]).toBe("");
   });
 
-  it("bhv transport 026 keeps lower-case caller User-Agent and X-Request-ID headers without injecting its own", async () => {
+  it("bhv transport 026 a callers lower case accept encoding suppresses the SDKs own", async () => {
     const transport = TransportOptions.builder()
       .userAgent("Sdk/1.0")
       .injectRequestId(true)
@@ -344,7 +344,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["x-request-id"]).toBe("abc");
   });
 
-  it("bhv transport 042 injects default User-Agent when not explicitly set", async () => {
+  it("bhv transport 042 injects default user agent when not explicitly set", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "GET",
@@ -357,7 +357,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["user-agent"]).toBeTruthy();
   });
 
-  it("bhv serializationwire 029 advertises the codecs it can decode in Accept-Encoding by default", async () => {
+  it("bhv serializationwire 029 advertises the codecs it can decode in Accept Encoding by default", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "GET",
@@ -371,7 +371,7 @@ describe("DefaultApiClient unit", () => {
     );
   });
 
-  it("bhv transport 045 keeps a caller-supplied Accept-Encoding", async () => {
+  it("bhv transport 045 keeps a caller supplied Accept Encoding", async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest(
       "GET",
@@ -383,7 +383,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["accept-encoding"]).toBe("identity");
   });
 
-  it("bhv transport 801 a registered decoder is advertised and decodes its encoding", async () => {
+  it("bhv transport 801 a registered decoder is advertised in Accept Encoding after the built in codecs and decodes it", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().contentDecoder("X-Reverse", reverse).build(),
     );
@@ -457,7 +457,7 @@ describe("DefaultApiClient unit", () => {
     },
   );
 
-  it("bhv transport 043 injects X-Request-ID when enabled", async () => {
+  it("bhv transport 043 injects request id", async () => {
     const transport = TransportOptions.builder().injectRequestId(true).build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -475,7 +475,7 @@ describe("DefaultApiClient unit", () => {
     );
   });
 
-  it("bhv transport 013 injects a request id header when injectRequestId is set", async () => {
+  it("bhv transport 013 injects request id header", async () => {
     const transport = TransportOptions.builder().injectRequestId(true).build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -489,7 +489,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["x-request-id"]).toEqual(expect.any(String));
   });
 
-  it("bhv transport 036 does not inject X-Request-ID when disabled", async () => {
+  it("bhv transport 036 does not inject request id when disabled", async () => {
     const transport = TransportOptions.builder().injectRequestId(false).build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -503,7 +503,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["x-request-id"]).toBeUndefined();
   });
 
-  it("bhv options 006 does not override caller-provided X-Request-ID", async () => {
+  it("bhv options 006 does not override caller request id", async () => {
     const transport = TransportOptions.builder().injectRequestId(true).build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -517,7 +517,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["x-request-id"]).toBe("caller-provided-id");
   });
 
-  it("bhv transport 038 generates unique X-Request-ID per request", async () => {
+  it("bhv transport 038 generates unique request ids", async () => {
     const transport = TransportOptions.builder().injectRequestId(true).build();
     const client = new DefaultApiClient(transport);
     const response1 = await client.sendRequest(
@@ -537,7 +537,7 @@ describe("DefaultApiClient unit", () => {
     expect(id1).not.toBe(id2);
   });
 
-  it("bhv transport 007 generates unique request ids across three calls", async () => {
+  it("bhv transport 007 generates unique request ids", async () => {
     const transport = TransportOptions.builder().injectRequestId(true).build();
     const client = new DefaultApiClient(transport);
     const ids: string[] = [];
@@ -553,7 +553,7 @@ describe("DefaultApiClient unit", () => {
     expect(new Set(ids).size).toBe(3);
   });
 
-  it("bhv transport 039 includes transport-level default headers", async () => {
+  it("bhv transport 039 includes transport default headers", async () => {
     const transport = TransportOptions.builder()
       .defaultHeader("X-Custom", "custom-value")
       .build();
@@ -587,7 +587,7 @@ describe("DefaultApiClient unit", () => {
     expect(body["x-second"]).toBe("two");
   });
 
-  it("bhv options 005 caller headers override transport default headers", async () => {
+  it("bhv options 005 caller headers override defaults", async () => {
     const transport = TransportOptions.builder()
       .defaultHeader("Accept", "text/plain")
       .build();
@@ -615,7 +615,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
     ).toThrow(missing);
   });
 
-  it("bhv errors 098 a missing CA certificate names the certificate and wraps the not-found cause", () => {
+  it("bhv errors 098 a CA certificate path that does not exist fails construction naming the certificate", () => {
     const missing = path.join(os.tmpdir(), "no-such-ca-errors-098.pem");
     let caught: unknown;
     try {
@@ -629,7 +629,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
     expect(((caught as Error).cause as { code?: string }).code).toBe("ENOENT");
   });
 
-  it("bhv errors 041 throws TypeError at construction for a non-existent caCertPath", () => {
+  it("bhv errors 041 non existent ca Cert Path throws Argument Error at construction", () => {
     // ca-cert-fail-fast: an explicitly configured CA certificate path that
     // cannot be read or parsed must fail fast at construction with a
     // TypeError rather than silently falling back to the system trust store
@@ -651,7 +651,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
     expect(((caught as Error).cause as Error).message).toMatch(/ENOENT/);
   });
 
-  it("bhv transport 048 throws TypeError for a nonexistent caCertPath even when verifySsl is false", () => {
+  it("bhv transport 048 nonexistent ca cert path fails even when verify ssl is false", () => {
     const transport = TransportOptions.builder()
       .caCertPath("/nonexistent/ca.pem")
       .verifySsl(false)
@@ -662,7 +662,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
     );
   });
 
-  it("bhv transport 077 reads a directory as a failed read, not as a certificate", () => {
+  it("bhv transport 077 an unreadable directory or empty CA certificate path fails at build naming the file", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ca-cert-"));
     try {
       const transport = TransportOptions.builder().caCertPath(dir).build();
@@ -675,7 +675,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
     }
   });
 
-  it("bhv langnode 062 an empty caCertPath file is a failed parse", () => {
+  it("bhv langnode 062 an empty CA certificate path file fails to parse", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ca-cert-"));
     const empty = path.join(dir, "empty.pem");
     fs.writeFileSync(empty, "");
@@ -689,7 +689,7 @@ describe("DefaultApiClient CA certificate fail-fast", () => {
     }
   });
 
-  it("bhv errors 039 throws TypeError at construction for a caCertPath that is not a PEM certificate", () => {
+  it("bhv errors 039 garbage PEM ca Cert Path throws Argument Error at construction", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ca-cert-"));
     const garbage = path.join(dir, "garbage.pem");
     fs.writeFileSync(garbage, "this is not a certificate");
@@ -710,7 +710,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
   // produces no response headers, so the thrown ApiError must carry
   // responseHeaders === null (the documented "no headers" sentinel), not an
   // empty {} that would be indistinguishable from a real header-less response.
-  it("bhv langnode 063 connection failure throws NetworkError with null responseHeaders", async () => {
+  it("bhv langnode 063 a connection failure has null response headers", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
@@ -740,7 +740,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     ).toBe("https://api.example.com:8443/v1/items");
   });
 
-  it("bhv errors 078 a network failure message and its cause never show the query string", async () => {
+  it("bhv errors 078 a transport failure message never shows the query string of the request URL", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
@@ -787,7 +787,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect(caught!.requestPath).toBe("/items/7");
   });
 
-  it("bhv transport 070 a per-call timeout bounds the request deadline, not the transport timeout", async () => {
+  it("bhv transport 070 a per call timeout is passed to the transport and never exceeded by the request deadline", async () => {
     const slow = http.createServer(() => {
       /* never respond */
     });
@@ -817,7 +817,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect(Date.now() - started).toBeLessThan(5000);
   });
 
-  it("bhv transport 071 one configured timeout bounds the wait for the response headers", async () => {
+  it("bhv transport 071 a single configured timeout applies to every timed phase of a request and the overall deadline", async () => {
     const slow = http.createServer(() => {
       /* never respond */
     });
@@ -846,7 +846,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect(Date.now() - started).toBeLessThan(5000);
   });
 
-  it("bhv transport 072 an unrelated connection failure is not raised as the timeout error", async () => {
+  it("bhv transport 072 a deadline that expires during connection or body send raises the timeout error not a connection error", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().timeout(5000).maxRetries(0).build(),
     );
@@ -862,7 +862,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect(caught).not.toBeInstanceOf(NetworkTimeoutError);
   });
 
-  it("bhv transport 031 an undici phase timeout throws NetworkTimeoutError", async () => {
+  it("bhv transport 031 connect deadline raises network timeout exception", async () => {
     /* The client sets one deadline of its own, `AbortSignal.timeout`, which
      * rejects with a DOMException named TimeoutError. undici times the
      * connect, headers and body phases separately and reports each as a
@@ -896,7 +896,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     global.fetch = originalFetch;
   });
 
-  it("bhv transport 028 a per-call timeout replaces the transport timeout", async () => {
+  it("bhv transport 028 a per call timeout replaces the transport timeout", async () => {
     const slow = http.createServer(() => {
       /* never respond */
     });
@@ -924,7 +924,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect((caught as Error).constructor).toBe(NetworkTimeoutError);
   });
 
-  it("bhv transport 094 a per-call timeout bounds the whole call including a trickling body", async () => {
+  it("bhv transport 094 a per call timeout bounds the whole call including the body and a trickling body fails in budget", async () => {
     const timers = new Set<ReturnType<typeof setInterval>>();
     const sockets = new Set<net.Socket>();
     const trickle = net.createServer((socket) => {
@@ -988,7 +988,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect(elapsed).toBeLessThan(3000);
   });
 
-  it("bhv transport 058 a request that exceeds the timeout throws NetworkTimeoutError", async () => {
+  it("bhv transport 058 timeout raises Network Timeout Error", async () => {
     const slow = http.createServer(() => {
       /* never respond */
     });
@@ -1017,7 +1017,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect((caught as NetworkTimeoutError).statusCode).toBe(0);
   });
 
-  it("bhv langnode 064 using a closed client throws the invalid-state Error", async () => {
+  it("bhv langnode 064 a client used after close throws an invalid state error", async () => {
     // A wrong call order is a programming error, not an SDK error.
     const client = new DefaultApiClient();
     await client.close();
@@ -1031,7 +1031,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect(caught).not.toBeInstanceOf(OpenAPIError);
   });
 
-  it("bhv errors 040 a malformed request URL throws TypeError, not NetworkError", async () => {
+  it("bhv errors 040 malformed request URL raises Argument Error", async () => {
     const client = new DefaultApiClient();
     let caught: unknown;
     try {
@@ -1047,7 +1047,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect(caught).not.toBeInstanceOf(OpenAPIError);
   });
 
-  it("bhv headers 031 a header value with CR/LF throws TypeError, not NetworkError", async () => {
+  it("bhv headers 031 a request header value with a carriage return or line feed is refused before sending", async () => {
     const client = new DefaultApiClient();
     let caught: unknown;
     try {
@@ -1068,7 +1068,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     expect(caught).not.toBeInstanceOf(OpenAPIError);
   });
 
-  it("bhv transport 030 a corrupt gzip body throws ApiError with the real status, not NetworkError", async () => {
+  it("bhv transport 030 a gzip content encoding over a plaintext body surfaces an API error", async () => {
     // The body arrives with its status and headers but the fetch layer
     // cannot decompress it: a response that could not be used.
     const client = new DefaultApiClient();
@@ -1089,19 +1089,19 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
 });
 
 describe("DefaultApiClient.decodeBody charset handling", () => {
-  it("bhv serializationwire 032 decodes ISO-8859-1 when declared via Content-Type charset", () => {
+  it("bhv serializationwire 032 decodes iso 8859 1 body to utf 8 when charset declared", () => {
     const buf = Buffer.from([0xe9]);
     expect(
       DefaultApiClient.decodeBody(buf, "text/plain; charset=ISO-8859-1"),
     ).toBe("é");
   });
 
-  it("bhv serializationwire 034 defaults to UTF-8 when no charset is declared", () => {
+  it("bhv serializationwire 034 defaults to UTF 8 when no charset is declared", () => {
     const buf = Buffer.from([0xc3, 0xa9]);
     expect(DefaultApiClient.decodeBody(buf, "text/plain")).toBe("é");
   });
 
-  it("bhv serializationwire 035 falls back to UTF-8 when an unknown charset is declared", () => {
+  it("bhv serializationwire 035 falls back to utf8 when charset is unknown", () => {
     const buf = Buffer.from([0xc3, 0xa9]);
     expect(() =>
       DefaultApiClient.decodeBody(
@@ -1117,14 +1117,14 @@ describe("DefaultApiClient.decodeBody charset handling", () => {
     ).toBe("é");
   });
 
-  it("bhv serialization 055 handles quoted charset values", () => {
+  it("bhv serialization 055 the charset in a response content type is honoured matched by parameter name only", () => {
     const buf = Buffer.from([0xe9]);
     expect(
       DefaultApiClient.decodeBody(buf, 'text/plain; charset="ISO-8859-1"'),
     ).toBe("é");
   });
 
-  it("bhv serializationwire 033 decodes a windows-1252 body, mapping 0x80 to the euro sign", () => {
+  it("bhv serializationwire 033 decodes response body using declared charset", () => {
     expect(
       DefaultApiClient.decodeBody(
         Buffer.from([0x80]),
@@ -1133,7 +1133,7 @@ describe("DefaultApiClient.decodeBody charset handling", () => {
     ).toBe("€");
   });
 
-  it("bhv serializationwire 031 decodes a BOM-less utf-16 body as big-endian (RFC 2781)", () => {
+  it("bhv serializationwire 031 decodes bom less utf 16 body as big endian", () => {
     // "Log" encoded UTF-16 big-endian, no BOM: 00 4c 00 6f 00 67.
     // Node's TextDecoder maps the bare 'utf-16' label to little-endian,
     // which would mis-decode these bytes. An HTTP client resolving the
@@ -1147,7 +1147,7 @@ describe("DefaultApiClient.decodeBody charset handling", () => {
     expect(new TextDecoder("utf-16le").decode(buf)).not.toBe("Log");
   });
 
-  it("bhv serializationwire 054 decodes a little-endian BOM utf-16 body as little-endian", () => {
+  it("bhv serializationwire 054 decodes a little endian BOM utf 16 body as little endian", () => {
     // FF FE then "AB" little-endian: a bare utf-16 label must honour the BOM.
     const buf = Buffer.from([0xff, 0xfe, 0x41, 0x00, 0x42, 0x00]);
     expect(DefaultApiClient.decodeBody(buf, "text/plain; charset=utf-16")).toBe(
@@ -1155,7 +1155,7 @@ describe("DefaultApiClient.decodeBody charset handling", () => {
     );
   });
 
-  it("bhv serializationwire 030 decodes a big-endian BOM utf-16 body as big-endian", () => {
+  it("bhv serializationwire 030 decodes a big endian BOM utf 16 body as big endian", () => {
     const buf = Buffer.from([0xfe, 0xff, 0x00, 0x41, 0x00, 0x42]);
     expect(DefaultApiClient.decodeBody(buf, "text/plain; charset=utf-16")).toBe(
       "AB",
@@ -1164,7 +1164,7 @@ describe("DefaultApiClient.decodeBody charset handling", () => {
 });
 
 describe("DefaultApiClient.buildContentDisposition multipart filename safety", () => {
-  it("bhv serialization 057 a multipart field name containing a NUL byte or a line break is refused", () => {
+  it("bhv serialization 057 a multipart field or file name with a NUL byte or line break is refused before sending", () => {
     expect(() =>
       DefaultApiClient.buildContentDisposition("fi\r\nle", "file.txt"),
     ).toThrow(TypeError);
@@ -1176,7 +1176,7 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
     ).toThrow(TypeError);
   });
 
-  it("bhv serialization 056 quotes and backslashes in multipart field and file names are escaped", () => {
+  it("bhv serialization 056 quotes and backslashes in multipart names are escaped so the part header stays well formed", () => {
     const header = DefaultApiClient.buildContentDisposition(
       'a"b\\c',
       'x"y.txt',
@@ -1185,13 +1185,13 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
     expect(header).toContain('filename="x\\"y.txt"');
   });
 
-  it("bhv serializationwire 043 throws on filename containing CR/LF (header-injection attempt)", () => {
+  it("bhv serializationwire 043 multipart filename crlf rejected", () => {
     expect(() =>
       DefaultApiClient.buildContentDisposition("file", "a\r\nX-Injected: yes"),
     ).toThrow(TypeError);
   });
 
-  it("bhv serializationwire 050 throws on filename containing NUL", () => {
+  it("bhv serializationwire 050 rejects multipart filename containing NUL", () => {
     expect(() =>
       DefaultApiClient.buildContentDisposition(
         "file",
@@ -1200,12 +1200,12 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
     ).toThrow(TypeError);
   });
 
-  it("bhv serializationwire 042 backslash-escapes quotes and backslashes in filename", () => {
+  it("bhv serializationwire 042 multipart filename backslash escapes quotes", () => {
     const header = DefaultApiClient.buildContentDisposition("file", 'a"b.txt');
     expect(header).toContain('filename="a\\"b.txt"');
   });
 
-  it("bhv serializationwire 028 a non-BMP character in a multipart filename becomes one underscore", () => {
+  it("bhv serializationwire 028 a non BMP character in a multipart filename becomes one underscore", () => {
     const header = DefaultApiClient.buildContentDisposition(
       "file",
       "\u{1F600}.png",
@@ -1214,13 +1214,13 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
     expect(header).toContain("filename*=UTF-8''%F0%9F%98%80.png");
   });
 
-  it("bhv serializationwire 044 emits RFC 5987 filename* for non-ASCII filenames alongside ASCII fallback", () => {
+  it("bhv serializationwire 044 multipart filename non ascii emits rfc 5987", () => {
     const header = DefaultApiClient.buildContentDisposition("file", "日本.pdf");
     expect(header).toContain("filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf");
     expect(header).toMatch(/filename="[^"]*\.pdf"/);
   });
 
-  it("bhv serializationwire 041 omits filename* when filename is pure ASCII", () => {
+  it("bhv serializationwire 041 multipart filename ascii only omits filename star", () => {
     const header = DefaultApiClient.buildContentDisposition(
       "file",
       "hello.txt",
@@ -1229,7 +1229,7 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
     expect(header).toContain('filename="hello.txt"');
   });
 
-  it("bhv misc 099 builds the filename directive for every listed filename", () => {
+  it("bhv misc 099 every multipart filename becomes one canonical content disposition", () => {
     for (const [filename, expected] of [
       [
         "résumé*(1).pdf",
@@ -1250,24 +1250,24 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
 // derived from the filename extension, falling back to
 // application/octet-stream when the extension is unknown.
 describe("DefaultApiClient.mimeTypeForFilename (canonical behavior #4)", () => {
-  it("bhv serializationwire 047 maps .png to image/png", () => {
+  it("bhv serializationwire 047 multipart png file gets image png content type", () => {
     expect(DefaultApiClient.mimeTypeForFilename("avatar.png")).toBe(
       "image/png",
     );
   });
 
-  it("bhv langnode 065 maps .jpg/.jpeg to image/jpeg", () => {
+  it("bhv langnode 065 dot jpg and dot jpeg extensions map to image jpeg", () => {
     expect(DefaultApiClient.mimeTypeForFilename("a.jpg")).toBe("image/jpeg");
     expect(DefaultApiClient.mimeTypeForFilename("a.jpeg")).toBe("image/jpeg");
   });
 
-  it("bhv serializationwire 040 falls back to application/octet-stream for an unknown extension", () => {
+  it("bhv serializationwire 040 multipart file without extension defaults to octet stream", () => {
     expect(DefaultApiClient.mimeTypeForFilename("blob.xyzzy")).toBe(
       "application/octet-stream",
     );
   });
 
-  it("bhv langnode 066 falls back to application/octet-stream when there is no extension", () => {
+  it("bhv langnode 066 a file with no extension falls back to application octet stream", () => {
     expect(DefaultApiClient.mimeTypeForFilename("noext")).toBe(
       "application/octet-stream",
     );
@@ -1306,7 +1306,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     });
   }
 
-  it("bhv serializationwire 037 file part Content-Type is derived from the filename extension", async () => {
+  it("bhv serializationwire 037 multipart file part content type follows the filename extension", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1325,7 +1325,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv serializationwire 048 primitive parts are plain text in the stringify form and only an object is a JSON part", async () => {
+  it("bhv serializationwire 048 multipart primitive parts are plain text and only models are json", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1361,7 +1361,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv misc 100 a declared multipart content type keeps its subtype with the SDK boundary", async () => {
+  it("bhv misc 100 a multipart request keeps its declared subtype with a boundary or falls back to form data", async () => {
     for (const [declared, expectedPrefix] of [
       ["multipart/mixed", "multipart/mixed; boundary="],
       ["multipart/related", "multipart/related; boundary="],
@@ -1396,7 +1396,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv langnode 067 case 4: unknown file extension falls back to application/octet-stream", async () => {
+  it("bhv langnode 067 an unknown file extension falls back to application octet stream", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1413,7 +1413,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv serializationwire 049 raw-bytes part with no extension reuses the field name as filename and falls back to application/octet-stream", async () => {
+  it("bhv serializationwire 049 multipart raw bytes part reuses field name as filename with octet stream", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1433,7 +1433,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv serializationwire 061 a multipart filename with an embedded quote is backslash-escaped", async () => {
+  it("bhv serializationwire 061 a multipart filename with an embedded quote is backslash escaped", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1450,7 +1450,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv serialization 058 a multipart part with no filename is sent as application/octet-stream", async () => {
+  it("bhv serialization 058 a multipart part with no filename is sent as application octet stream", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1467,7 +1467,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv serialization 059 a raw binary part is sent as a file part that carries exactly its bytes", async () => {
+  it("bhv serialization 059 a byte stream or raw binary value sent as a multipart part is a file part with exactly its bytes", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1481,7 +1481,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv serialization 060 a model sent as a multipart part declares the application/json media type", async () => {
+  it("bhv serialization 060 a model sent as a multipart part declares the application json media type", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1499,7 +1499,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv serializationwire 045 a model part is written with wire property names and the date-time format", async () => {
+  it("bhv serializationwire 045 multipart model part uses wire property names and date time format", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1521,7 +1521,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
-  it("bhv serializationwire 046 non-ASCII field name is preserved as UTF-8 in the part header", async () => {
+  it("bhv serializationwire 046 multipart non ascii field name preserved as utf8", async () => {
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
@@ -1539,32 +1539,32 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
 });
 
 describe("DefaultApiClient.mimeTypeForFilename per-part MIME sniffing", () => {
-  it("bhv serializationwire 039 maps .png to image/png", () => {
+  it("bhv serializationwire 039 multipart file with png extension sets image png content type", () => {
     expect(DefaultApiClient.mimeTypeForFilename("photo.png")).toBe("image/png");
   });
 
-  it("bhv serializationwire 038 maps .pdf to application/pdf", () => {
+  it("bhv serializationwire 038 multipart file with pdf extension sets application pdf content type", () => {
     expect(DefaultApiClient.mimeTypeForFilename("doc.pdf")).toBe(
       "application/pdf",
     );
   });
 
-  it("bhv langnode 068 maps .jpg and .jpeg to image/jpeg", () => {
+  it("bhv langnode 068 dot jpg and dot jpeg extensions map to image jpeg in a multipart form", () => {
     expect(DefaultApiClient.mimeTypeForFilename("a.jpg")).toBe("image/jpeg");
     expect(DefaultApiClient.mimeTypeForFilename("a.jpeg")).toBe("image/jpeg");
   });
 
-  it("bhv serializationwire 036 is case-insensitive on the extension", () => {
+  it("bhv serializationwire 036 is case insensitive on the extension", () => {
     expect(DefaultApiClient.mimeTypeForFilename("PHOTO.PNG")).toBe("image/png");
   });
 
-  it("bhv serializationwire 056 falls back to application/octet-stream when extension is unknown", () => {
+  it("bhv serializationwire 056 an unknown file extension falls back to application octet stream", () => {
     expect(DefaultApiClient.mimeTypeForFilename("blob.unknownext")).toBe(
       "application/octet-stream",
     );
   });
 
-  it("bhv langnode 069 falls back to application/octet-stream when filename has no extension", () => {
+  it("bhv langnode 069 a multipart filename with no extension falls back to application octet stream", () => {
     expect(DefaultApiClient.mimeTypeForFilename("noext")).toBe(
       "application/octet-stream",
     );
@@ -1577,7 +1577,7 @@ describe("DefaultApiClient.mimeTypeForFilename per-part MIME sniffing", () => {
  * as SENSITIVE_HEADER_NAMES so callers can audit it.
  */
 describe("SENSITIVE_HEADER_NAMES allowlist", () => {
-  it("bhv transport 057 includes the classic credential carriers", () => {
+  it("bhv transport 057 sensitive header names includes static triple", () => {
     expect(SENSITIVE_HEADER_NAMES.has("authorization")).toBe(true);
     expect(SENSITIVE_HEADER_NAMES.has("cookie")).toBe(true);
     expect(SENSITIVE_HEADER_NAMES.has("proxy-authorization")).toBe(true);
@@ -1590,12 +1590,12 @@ describe("SENSITIVE_HEADER_NAMES allowlist", () => {
    * scheme this spec declares must be present; query/cookie apiKeys are NOT
    * header credentials and must be absent.
    */
-  it("bhv transport 056 includes the spec-declared apiKey-in-header names", () => {
+  it("bhv transport 056 sensitive header names includes api key header names", () => {
     expect(SENSITIVE_HEADER_NAMES.has("x-api-key")).toBe(true);
     expect(SENSITIVE_HEADER_NAMES.has("x-internal-key")).toBe(true);
   });
 
-  it("bhv langnode 070 lists the spec-declared apiKey-in-header names in its comment with no dangling separator", () => {
+  it("bhv langnode 070 the api Key in header names listed in the comment have no dangling separator", () => {
     const own = fs.readFileSync(
       path.join(process.cwd(), "test", "default-api-client-unit.test.ts"),
       "utf8",
@@ -1605,7 +1605,7 @@ describe("SENSITIVE_HEADER_NAMES allowlist", () => {
     expect(listed?.[1]).toBe(["X-API-Key", "X-Internal-Key"].join(", "));
   });
 
-  it("bhv langnode 071 does NOT include hardcoded SaaS-provider key names absent from the spec", () => {
+  it("bhv langnode 071 hardcoded provider key names absent from the spec are not listed", () => {
     // These were in the old static list but are not declared by any
     // apiKey-in-header scheme in this spec, so they must no longer be stripped.
     expect(SENSITIVE_HEADER_NAMES.has("x-functions-key")).toBe(false);
@@ -1615,13 +1615,13 @@ describe("SENSITIVE_HEADER_NAMES allowlist", () => {
     expect(SENSITIVE_HEADER_NAMES.has("fastly-key")).toBe(false);
   });
 
-  it("bhv langnode 072 entries are lowercase so case-insensitive matching works on Set.has", () => {
+  it("bhv langnode 072 header names in the credential set are lowercase", () => {
     for (const name of SENSITIVE_HEADER_NAMES) {
       expect(name).toBe(name.toLowerCase());
     }
   });
 
-  it("bhv langnode 073 does not include non-credential headers", () => {
+  it("bhv langnode 073 non credential headers are not in the credential set", () => {
     expect(SENSITIVE_HEADER_NAMES.has("content-type")).toBe(false);
     expect(SENSITIVE_HEADER_NAMES.has("accept")).toBe(false);
     expect(SENSITIVE_HEADER_NAMES.has("user-agent")).toBe(false);
@@ -1668,7 +1668,7 @@ describe("cross-origin redirect strips API-key headers", () => {
     await new Promise<void>((resolve) => dstServer.close(() => resolve()));
   });
 
-  it("bhv redirects 012 cross-origin redirect strips Authorization and Cookie", async () => {
+  it("bhv redirects 012 cross origin redirect strips sensitive headers", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().followRedirects(true).build(),
     );
@@ -1687,7 +1687,7 @@ describe("cross-origin redirect strips API-key headers", () => {
     expect(lastReceivedHeaders["accept"]).toBe("application/json");
   });
 
-  it("bhv redirects 044 a cross-origin redirect keeps the proxy credential and removes the caller authorization headers", async () => {
+  it("bhv redirects 044 on a cross origin redirect the SDK keeps its own proxy credential and drops authorization headers", async () => {
     const seen: Array<string | undefined> = [];
     const proxy = http.createServer((_req, res) => {
       res.writeHead(405);
@@ -1733,7 +1733,7 @@ describe("cross-origin redirect strips API-key headers", () => {
     }
   });
 
-  it("bhv redirects 052 a cross-origin redirect removes Authorization, Cookie, Proxy-Authorization and a secret-named header", async () => {
+  it("bhv redirects 052 a redirect to a different origin removes Authorization Cookie and secret headers", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder()
         .followRedirects(true)
@@ -1758,7 +1758,7 @@ describe("cross-origin redirect strips API-key headers", () => {
     expect(lastReceivedHeaders["accept"]).toBe("application/json");
   });
 
-  it("bhv redirects 011 strips Authorization, the spec-declared apiKey headers, and Cookie on cross-origin 302", async () => {
+  it("bhv redirects 011 api key header stripped on cross origin redirect", async () => {
     const transport = TransportOptions.builder().followRedirects(true).build();
     const client = new DefaultApiClient(transport);
     await client.sendRequest(
@@ -1787,7 +1787,7 @@ describe("cross-origin redirect strips API-key headers", () => {
     expect(lastReceivedHeaders["accept"]).toBe("application/json");
   });
 
-  it("bhv redirects 025 strips a default header and an authenticator header the fixed list does not know on cross-origin 302", async () => {
+  it("bhv redirects 025 strips default headers and credential named headers on a cross origin redirect", async () => {
     const transport = TransportOptions.builder()
       .followRedirects(true)
       .defaultHeaders({ "X-Tenant-Token": "tenant-secret" })
@@ -1805,7 +1805,7 @@ describe("cross-origin redirect strips API-key headers", () => {
     expect(lastReceivedHeaders["x-correlation-id"]).toBe("corr-1");
   });
 
-  it("bhv redirects 024 same-origin redirect keeps Authorization and Cookie", async () => {
+  it("bhv redirects 024 same origin redirect keeps sensitive headers", async () => {
     let landed: Record<string, string | string[] | undefined> = {};
     const same = http.createServer((req, res) => {
       if (req.url === "/start") {
@@ -1836,7 +1836,7 @@ describe("cross-origin redirect strips API-key headers", () => {
     }
   });
 
-  it("bhv redirects 013 keeps Authorization and Cookie on a same-origin redirect", async () => {
+  it("bhv redirects 013 keeps Authorization and Cookie on a same origin redirect", async () => {
     let landed: Record<string, string | string[] | undefined> = {};
     const same = http.createServer((req, res) => {
       if (req.url === "/start") {
@@ -1884,7 +1884,7 @@ describe("redirect targets and credentials", () => {
     global.fetch = originalFetch;
   });
 
-  it("bhv redirects 031 a 3xx without a Location header is returned unchanged instead of failing", async () => {
+  it("bhv redirects 031 a 3xx response without a Location header is returned unchanged instead of failing", async () => {
     const seen: number[] = [];
     global.fetch = (async (): Promise<Response> => {
       seen.push(1);
@@ -1905,7 +1905,7 @@ describe("redirect targets and credentials", () => {
     expect(seen).toHaveLength(1);
   });
 
-  it("bhv redirects 033 a redirect to a different port drops the Authorization header", async () => {
+  it("bhv redirects 033 a redirect to a different port is a different origin and drops the credentials", async () => {
     const seen: Headers[] = [];
     global.fetch = (async (
       _input: string | URL | Request,
@@ -1947,7 +1947,7 @@ describe("redirect origin comparison", () => {
       }
     ).sameOrigin(a, b);
 
-  it("bhv langnode 077 every listed pair of URLs is the same origin", () => {
+  it("bhv langnode 077 two URLs with the same origin are recognised as the same origin", () => {
     for (const [a, b] of [
       ["https://api.example.com/a", "https://api.example.com:443/b"],
       ["https://api.example.com:443/a", "https://api.example.com/b"],
@@ -1958,7 +1958,7 @@ describe("redirect origin comparison", () => {
     }
   });
 
-  it("bhv langnode 078 every listed pair of URLs is different origins", () => {
+  it("bhv langnode 078 two URLs with different origins are recognised as different origins", () => {
     for (const [a, b] of [
       ["https://api.example.com/a", "https://api.example.com:8443/b"],
       ["https://api.example.com/a", "http://api.example.com/b"],
@@ -1978,7 +1978,7 @@ describe("redirect origin comparison", () => {
     ).toBe(true);
   });
 
-  it("bhv redirects 034 origin comparison separates a different scheme, host or port", () => {
+  it("bhv redirects 034 origin comparison separates a different scheme host or port", () => {
     expect(
       sameOrigin("https://api.example.com/a", "http://api.example.com/b"),
     ).toBe(false);
@@ -2028,7 +2028,7 @@ describe("SendRequestOptions.noRedirect", () => {
     await new Promise<void>((resolve) => srv.close(() => resolve()));
   });
 
-  it("bhv misc 125 follows 307 by default", async () => {
+  it("bhv misc 125 a 307 redirect that stays on one scheme or upgrades to HTTPS is not refused", async () => {
     const transport = TransportOptions.builder().followRedirects(true).build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -2041,7 +2041,7 @@ describe("SendRequestOptions.noRedirect", () => {
     expect(response.body).toContain("final");
   });
 
-  it("bhv redirects 022 returns the 308 verbatim when noRedirect is true", async () => {
+  it("bhv redirects 022 a 308 is returned verbatim when redirects are turned off for the call", async () => {
     const transport = TransportOptions.builder().followRedirects(true).build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -2055,7 +2055,7 @@ describe("SendRequestOptions.noRedirect", () => {
     expect(response.headers["location"]).toBe("/final");
   });
 
-  it("bhv redirects 008 a redirect is returned, not followed, when redirects are disabled", async () => {
+  it("bhv redirects 008 returns redirect when disabled", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().followRedirects(false).build(),
     );
@@ -2069,7 +2069,7 @@ describe("SendRequestOptions.noRedirect", () => {
     expect(response.headers["location"]).toBe("/final");
   });
 
-  it("bhv redirects 015 a per-call noRedirect returns the 307 and does not follow it", async () => {
+  it("bhv redirects 015 no redirect returns307 response", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().followRedirects(true).build(),
     );
@@ -2083,7 +2083,7 @@ describe("SendRequestOptions.noRedirect", () => {
     expect(response.statusCode).toBe(307);
   });
 
-  it("bhv redirects 021 surfaces the 307 untouched when noRedirect=true", async () => {
+  it("bhv redirects 021 a 307 is returned verbatim when redirects are turned off for the call", async () => {
     const transport = TransportOptions.builder().followRedirects(true).build();
     const client = new DefaultApiClient(transport);
     const response = await client.sendRequest(
@@ -2164,7 +2164,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     expect(bodies).toEqual(['{"x":1}', '{"x":1}']);
   });
 
-  it("bhv retries 048 the default client retries a 503 and returns the later success", async () => {
+  it("bhv retries 048 the default client retries a 503 over a real connection and returns the later success", async () => {
     let calls = 0;
     global.fetch = (async () => {
       calls++;
@@ -2216,7 +2216,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     expect(call).toBe(1);
   });
 
-  it("bhv redirects 019 refuses with the canonical message and masks query values in it", async () => {
+  it("bhv redirects 019 redirect refusal messages never carry a query parameter credential", async () => {
     global.fetch = (async (): Promise<Response> =>
       new Response(null, {
         status: 307,
@@ -2242,7 +2242,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     expect((error as ApiError).responseHeaders).toHaveProperty("location");
   });
 
-  it("bhv retries 016 allows HTTPS -> HTTPS replay (no downgrade)", async () => {
+  it("bhv retries 016 a body is replayed across an https to https redirect because no security is downgraded", async () => {
     let call = 0;
     global.fetch = (async (): Promise<Response> => {
       call++;
@@ -2270,7 +2270,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     expect(call).toBe(2);
   });
 
-  it("bhv misc 165 allows HTTP -> HTTP replay (no TLS to begin with, no downgrade)", async () => {
+  it("bhv misc 165 a request body is replayed across a redirect that keeps the same plain text scheme", async () => {
     let call = 0;
     global.fetch = (async (): Promise<Response> => {
       call++;
@@ -2298,7 +2298,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     expect(call).toBe(2);
   });
 
-  it("bhv redirects 038 a 307 or 308 redirect keeps the method and sends the original body with its Content-Type", async () => {
+  it("bhv redirects 038 a 307 or 308 redirect keeps the method and resends the original body with its Content Type", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
     global.fetch = (async (
       input: string | URL | Request,
@@ -2336,7 +2336,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     ).toBe("application/json");
   });
 
-  it("bhv redirects 039 a request with no body keeps its method when a redirect goes from HTTPS to plain HTTP", async () => {
+  it("bhv redirects 039 a bodyless request is followed across a redirect from https to http since no body is sent", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
     global.fetch = (async (
       input: string | URL | Request,
@@ -2370,7 +2370,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     expect(calls[1]!.init.method).toBe("DELETE");
   });
 
-  it("bhv redirects 041 a POST turned into a GET on 302 sends no Content-Length or Content-Type header", async () => {
+  it("bhv redirects 041 a 301 302 or 303 that turns a POST into a GET sends no Content Length or Content Type", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
     global.fetch = (async (
       input: string | URL | Request,
@@ -2408,7 +2408,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     expect(names).not.toContain("content-type");
   });
 
-  it("bhv redirects 042 a 307 redirect of a bodyless POST keeps the request a POST and sends Content-Length zero", async () => {
+  it("bhv redirects 042 a 307 redirect of a bodyless POST stays a POST and sends Content Length zero", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
     global.fetch = (async (
       input: string | URL | Request,
@@ -2472,7 +2472,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     expect(calls[1]!.url).toBe("https://example.invalid/a/other?x=1");
   });
 
-  it("bhv redirects 040 allows HTTPS -> HTTP when the redirect status forces an empty body (303)", async () => {
+  it("bhv redirects 040 a 303 from https to http is followed while a 301 or 302 that carries a body is refused", async () => {
     let call = 0;
     global.fetch = (async (): Promise<Response> => {
       call++;
@@ -2542,7 +2542,7 @@ describe("redirect method rewriting (RFC 9110 section 15.4)", () => {
     global.fetch = originalFetch;
   });
 
-  test("bhv langnode 079 every redirect status follows with the stated method and keeps or drops the body", async () => {
+  test("bhv langnode 079 a redirect status follows with the stated method and keeps or drops the body", async () => {
     for (const [status, method, expectedMethod, bodyKept] of [
       [301, "POST", "GET", false],
       [302, "POST", "GET", false],
@@ -2594,12 +2594,12 @@ describe("redirect method rewriting (RFC 9110 section 15.4)", () => {
     }
   });
 
-  it("bhv redirects 029 rewrites a PUT to GET only on a 303 and keeps it on a 307", async () => {
+  it("bhv redirects 029 a redirect rewrites the method only as RFC 9110 section 15 4 allows", async () => {
     expect(await followedMethod(307, "PUT")).toBe("PUT");
     expect(await followedMethod(303, "PUT")).toBe("GET");
   });
 
-  it("bhv redirects 048 a 301 or 302 turns a POST into a GET, and PUT, PATCH, DELETE, HEAD and GET keep their method", async () => {
+  it("bhv redirects 048 a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs", async () => {
     for (const status of [301, 302]) {
       expect(await followedMethod(status, "POST")).toBe("GET");
     }
@@ -2608,7 +2608,7 @@ describe("redirect method rewriting (RFC 9110 section 15.4)", () => {
     }
   });
 
-  it("bhv redirects 050 the follow-up method of 301, 302, 303, 307 and 308 matches the RFC 9110 table", async () => {
+  it("bhv redirects 050 for redirects 301 302 303 307 and 308 the follow up method and body match RFC 9110", async () => {
     expect(await followedMethod(301, "POST")).toBe("GET");
     expect(await followedMethod(302, "POST")).toBe("GET");
     expect(await followedMethod(303, "POST")).toBe("GET");
@@ -2619,12 +2619,12 @@ describe("redirect method rewriting (RFC 9110 section 15.4)", () => {
     expect(await followedMethod(303, "HEAD")).toBe("HEAD");
   });
 
-  it("bhv redirects 051 a 303 turns a follow-up request into a GET, except that a HEAD request stays HEAD", async () => {
+  it("bhv redirects 051 a 303 turns a follow up request into a GET except that a HEAD request stays HEAD", async () => {
     expect(await followedMethod(303, "DELETE")).toBe("GET");
     expect(await followedMethod(303, "HEAD")).toBe("HEAD");
   });
 
-  it("bhv redirects 053 Authorization is removed when the scheme changes between https and http on the same host, either way", async () => {
+  it("bhv redirects 053 authorization is kept on same origin redirects and removed when the scheme changes", async () => {
     const pairs: Array<[string, string]> = [
       ["https://secure.example/start", "http://secure.example/next"],
       ["http://secure.example/start", "https://secure.example/next"],
@@ -2663,14 +2663,14 @@ describe("redirect method rewriting (RFC 9110 section 15.4)", () => {
     }
   });
 
-  it("bhv redirects 036 a 303 turns every method except HEAD into GET", async () => {
+  it("bhv redirects 036 a 303 redirect turns every method except HEAD into GET", async () => {
     for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
       expect(await followedMethod(303, method)).toBe("GET");
     }
     expect(await followedMethod(303, "HEAD")).toBe("HEAD");
   });
 
-  it("bhv retries 017 refuses to replay a PUT body across an https to http 302 downgrade", async () => {
+  it("bhv retries 017 https to http downgrade refuses body replay on 307", async () => {
     global.fetch = (async (): Promise<Response> =>
       new Response(null, {
         status: 302,
@@ -2688,7 +2688,7 @@ describe("redirect method rewriting (RFC 9110 section 15.4)", () => {
 });
 
 describe("text/plain bodies are never decoded", () => {
-  it("bhv operations 161 a text/plain response is returned as the raw text even when it looks like base64", () => {
+  it("bhv operations 161 a text plain response is returned as raw text and never decoded even if it looks like base64", () => {
     expect(
       DefaultApiClient.decodeBody(Buffer.from("aGVsbG8="), "text/plain"),
     ).toBe("aGVsbG8=");
@@ -2705,7 +2705,7 @@ describe("redirect to non-HTTP(S) scheme is refused", () => {
     global.fetch = originalFetch;
   });
 
-  it("bhv redirects 055 a Location with an ftp scheme is refused with an error", async () => {
+  it("bhv redirects 055 a redirect to a scheme other than http or https is refused with an error", async () => {
     global.fetch = (async (): Promise<Response> =>
       new Response(null, {
         status: 302,
@@ -2719,7 +2719,7 @@ describe("redirect to non-HTTP(S) scheme is refused", () => {
     ).rejects.toThrow(ApiError);
   });
 
-  it("bhv redirects 020 throws an ApiError when Location uses a file:/javascript: scheme", async () => {
+  it("bhv redirects 020 a redirect to a non http or https scheme raises an API exception", async () => {
     global.fetch = (async (): Promise<Response> => {
       return new Response(null, {
         status: 302,
@@ -2767,7 +2767,7 @@ describe("redirect responses release their body", () => {
     return new Response(body, { status: 302, headers: { Location: location } });
   }
 
-  it("bhv redirects 017 cancels the body of each redirect it follows", async () => {
+  it("bhv redirects 017 psr18 follows redirect when not suppressed", async () => {
     const cancelled: string[] = [];
     let call = 0;
     global.fetch = (async (): Promise<Response> => {
@@ -2801,7 +2801,7 @@ describe("redirect responses release their body", () => {
     expect(cancelled).toEqual(["first", "second"]);
   });
 
-  it("bhv transport 064 the intermediate response of a refused HTTPS to HTTP redirect is released", async () => {
+  it("bhv transport 064 the intermediate response of a refused redirect is released", async () => {
     const cancelled: string[] = [];
     global.fetch = (async (): Promise<Response> => {
       const body = new ReadableStream<Uint8Array>({
@@ -2833,7 +2833,7 @@ describe("redirect responses release their body", () => {
     expect(cancelled).toEqual(["downgrade"]);
   });
 
-  it("bhv redirects 014 cancels the body of a redirect it refuses to follow", async () => {
+  it("bhv redirects 014 no redirect false follows redirects as before", async () => {
     const cancelled: string[] = [];
     global.fetch = (async (): Promise<Response> =>
       redirectWithTrackedBody(
@@ -2852,7 +2852,7 @@ describe("redirect responses release their body", () => {
     expect(cancelled).toEqual(["refused"]);
   });
 
-  it("bhv redirects 018 cancels every body, the last one included, when the redirect budget is exhausted", async () => {
+  it("bhv redirects 018 raises Api Error when the redirect budget is exhausted", async () => {
     const cancelled: string[] = [];
     let call = 0;
     global.fetch = (async (): Promise<Response> => {
@@ -2885,7 +2885,7 @@ describe("redirect exhaustion throws", () => {
     global.fetch = originalFetch;
   });
 
-  it("bhv redirects 046 a chain within the limit is followed to its target and one past it raises too-many-redirects", async () => {
+  it("bhv redirects 046 a redirect chain past the configured limit raises a too many redirects error with the 3xx status", async () => {
     let n = 0;
     global.fetch = (async (): Promise<Response> => {
       n++;
@@ -2918,7 +2918,7 @@ describe("redirect exhaustion throws", () => {
     );
   });
 
-  it("bhv redirects 047 a refused redirect and a followed redirect in parallel requests do not change each other", async () => {
+  it("bhv redirects 047 a redirect refusal in one request does not change the outcome of concurrent requests", async () => {
     global.fetch = (async (
       input: string | URL | Request,
     ): Promise<Response> => {
@@ -2953,7 +2953,7 @@ describe("redirect exhaustion throws", () => {
     });
   });
 
-  it("bhv redirects 054 a redirect chain that runs past the timeout budget fails, and the budget is shared across hops", async () => {
+  it("bhv redirects 054 a redirect chain past the timeout budget fails with a timeout error shared across all hops", async () => {
     const chain = (redirects: number): typeof fetch => {
       let n = 0;
       return (async (
@@ -3006,7 +3006,7 @@ describe("redirect exhaustion throws", () => {
     expect((error as Error).constructor).toBe(NetworkTimeoutError);
   });
 
-  it("bhv redirects 026 throws an ApiError once maxRedirects is exceeded", async () => {
+  it("bhv redirects 026 throws Api Exception when max Redirects is exceeded", async () => {
     let n = 0;
     global.fetch = (async (): Promise<Response> => {
       n++;
@@ -3033,7 +3033,7 @@ describe("redirect exhaustion throws", () => {
     expect((error as ApiError).responseHeaders).toHaveProperty("location");
   });
 
-  it("bhv redirects 023 returns the last 3xx when the budget is used up and it has no Location", async () => {
+  it("bhv redirects 023 returns the last 3xx without a Location when the redirect budget is used up", async () => {
     let n = 0;
     global.fetch = (async (): Promise<Response> => {
       n++;
@@ -3067,7 +3067,7 @@ describe("redirect exhaustion throws", () => {
  * silently succeeding.
  */
 describe("use-after-close", () => {
-  it("bhv lifecycle 023 throws the invalid-state Error when sendRequest is called after close()", async () => {
+  it("bhv lifecycle 023 calling send after close throws the invalid state error", async () => {
     const client = new DefaultApiClient();
     await client.close();
     const error = await client
@@ -3124,7 +3124,7 @@ describe("graceful close", () => {
     });
   }
 
-  it("bhv lifecycle 043 a request after close fails with the closed-client error and never reaches the network", async () => {
+  it("bhv lifecycle 043 after close a new request fails with a closed client error and never reaches the network", async () => {
     let fetched = 0;
     const originalFetch = global.fetch;
     global.fetch = (async (): Promise<Response> => {
@@ -3145,7 +3145,7 @@ describe("graceful close", () => {
     }
   });
 
-  it("bhv lifecycle 044 a request in flight when the client closes still completes after its retry", async () => {
+  it("bhv lifecycle 044 a request in flight when the client is closed retries included still completes", async () => {
     let calls = 0;
     const originalFetch = global.fetch;
     global.fetch = (async (): Promise<Response> => {
@@ -3177,7 +3177,7 @@ describe("graceful close", () => {
     }
   });
 
-  it("bhv lifecycle 021 lets a request that is already running finish", async () => {
+  it("bhv lifecycle 021 closing the client lets a running request finish", async () => {
     const slow = await slowServer();
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
@@ -3197,7 +3197,7 @@ describe("graceful close", () => {
     }
   });
 
-  it("bhv lifecycle 037 releases the transport the SDK created only when the last running request completes", async () => {
+  it("bhv lifecycle 037 closing during in flight requests releases resources only after the last one finishes", async () => {
     const slow = await slowServer();
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).maxRedirects(2).build(),
@@ -3221,7 +3221,7 @@ describe("graceful close", () => {
     }
   });
 
-  it("bhv lifecycle 022 releases the transport at once when no request is running, and a second close() is a no-op", async () => {
+  it("bhv lifecycle 022 closing releases the transport at once when idle and a second close is a no op", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRedirects(2).build(),
     );
@@ -3235,7 +3235,7 @@ describe("graceful close", () => {
     await expect(client.close()).resolves.toBeUndefined();
   });
 
-  it("bhv lifecycle 019 a request issued while the last one is finishing fails with the closed-client error", async () => {
+  it("bhv lifecycle 019 close lets an in flight request finish and refuses a new one", async () => {
     const slow = await slowServer();
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
@@ -3256,7 +3256,7 @@ describe("graceful close", () => {
     }
   });
 
-  it("bhv langnode 074 cancels a running request through its own signal, never through close()", async () => {
+  it("bhv langnode 074 a running request is cancelled through its own signal only", async () => {
     const slow = await slowServer();
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
@@ -3278,7 +3278,7 @@ describe("graceful close", () => {
     }
   });
 
-  it("bhv lifecycle 020 never closes a fetch the caller supplied, however many times it closes", async () => {
+  it("bhv lifecycle 020 close never closes a caller supplied http client", async () => {
     let called = 0;
     const customFetch = (async (): Promise<Response> => {
       called++;
@@ -3330,7 +3330,7 @@ describe("request header and byte body handling", () => {
     expect(accepts).toEqual(["Accept"]);
   });
 
-  it("bhv redirects 016 leaves the default headers off a request that asks for noDefaultHeaders", async () => {
+  it("bhv redirects 016 no Default Headers leaves the transport default headers off a request", async () => {
     let seen: Record<string, string> = {};
     global.fetch = (async (
       _url: unknown,
@@ -3351,7 +3351,7 @@ describe("request header and byte body handling", () => {
     );
   });
 
-  it("bhv redirects 056 a request that opts out of default headers sends none, and the next normal request sends them again", async () => {
+  it("bhv redirects 056 a request opting out of default headers sends none and the next request sends them again", async () => {
     const seen: Array<Record<string, string>> = [];
     global.fetch = (async (
       _url: unknown,
@@ -3377,7 +3377,7 @@ describe("request header and byte body handling", () => {
     expect(seen[1]!["Authorization"]).toBe("Bearer api-only");
   });
 
-  it("bhv misc 202 a text body sent without a declared content type goes out as bare JSON", async () => {
+  it("bhv misc 202 a text body sent with no declared content type goes out as JSON with no parameters", async () => {
     let seenHeaders: Record<string, string> = {};
     global.fetch = (async (
       _url: unknown,
@@ -3405,7 +3405,7 @@ describe("body-read error is wrapped in NetworkError", () => {
     global.fetch = originalFetch;
   });
 
-  it("bhv transport 032 wraps an arrayBuffer() rejection in NetworkError with the cause kept", async () => {
+  it("bhv transport 032 connection refused raises Network Error", async () => {
     global.fetch = (async (): Promise<Response> => {
       // A Response whose body read rejects, simulating a mid-stream reset.
       const resp = new Response("", { status: 200 });
@@ -3450,7 +3450,7 @@ describe("body-read error is wrapped in NetworkError", () => {
       await new Promise<void>((resolve) => broken.close(() => resolve()));
     });
 
-    it("bhv errors 038 a body truncated after the headers throws NetworkError with status 0", async () => {
+    it("bhv errors 038 a body truncated after the headers throws Network Error with status 0", async () => {
       const client = new DefaultApiClient();
       const error = await client
         .sendRequest("GET", `${brokenUrl}/truncated`, {}, null)
@@ -3461,7 +3461,7 @@ describe("body-read error is wrapped in NetworkError", () => {
       expect((error as NetworkError).cause).toBeDefined();
     });
 
-    it("bhv transport 029 a body that stalls after the headers throws NetworkTimeoutError with status 0", async () => {
+    it("bhv transport 029 a response body that stalls after the headers throws Network Timeout Exception", async () => {
       const client = new DefaultApiClient(
         TransportOptions.builder().timeout(300).build(),
       );
@@ -3496,7 +3496,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     global.fetch = originalFetch;
   });
 
-  it("bhv transport 034 throws ApiError when Content-Encoding: gzip body is not valid gzip", async () => {
+  it("bhv transport 034 decompresses a valid gzip encoded response body", async () => {
     // gzip magic prefix + garbage tail: declares gzip, looks like gzip, but
     // is not a valid gzip stream.
     const lyingBody = Buffer.concat([
@@ -3522,7 +3522,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     expect((error as ApiError).statusCode).toBe(200);
   });
 
-  it("bhv transport 088 decodes a genuinely gzip-encoded body that the fetch layer left compressed", async () => {
+  it("bhv transport 088 a response body that is validly gzip encoded is decoded before it is returned", async () => {
     // ensureDecoded is exercised directly: a valid gzip stream still on the
     // wire is decompressed rather than passed through as base64. It is async
     // because the shared base decodes via the Web-standard DecompressionStream
@@ -3532,7 +3532,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     expect(out.toString("utf-8")).toBe('{"userId":1}');
   });
 
-  it("bhv langnode 075 leaves an already-decoded body untouched (no double-decode)", async () => {
+  it("bhv langnode 075 an already decoded body is left untouched by decoding", async () => {
     // When the fetch layer has already decoded the body the gzip magic is gone,
     // so ensureDecoded must pass the plaintext through unchanged.
     const decoded = Buffer.from('{"userId":1}', "utf-8");
@@ -3540,7 +3540,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     expect(out.toString("utf-8")).toBe('{"userId":1}');
   });
 
-  it("bhv transport 073 throws ApiError directly from ensureDecoded on invalid gzip bytes", async () => {
+  it("bhv transport 073 a response claiming a compression encoding with a corrupt stream raises the API error", async () => {
     const lyingBody = Buffer.concat([
       Buffer.from([0x1f, 0x8b]),
       Buffer.from("garbage", "utf-8"),
@@ -3550,7 +3550,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     ).rejects.toThrow(ApiError);
   });
 
-  it("bhvMisc285 a response with a content encoding the SDK cannot decode is refused with the exact unsupported-encoding message", async () => {
+  it("bhvMisc285 a response with an encoding the SDK cannot decode is refused with the unsupported message", async () => {
     await expect(
       DefaultApiClient.ensureDecoded(
         Buffer.from("payload", "utf-8"),
@@ -3563,7 +3563,30 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     });
   });
 
-  it("bhv transport 035 decompresses a zlib-wrapped deflate response", async () => {
+  it("bhv errors 042 surfaces ApiError for an unsupported Content-Encoding", async () => {
+    const srv = http.createServer((_req, res) => {
+      res.writeHead(200, {
+        "Content-Type": "application/json",
+        "Content-Encoding": "made-up-codec",
+      });
+      res.end("payload");
+    });
+    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
+    try {
+      const port = (srv.address() as { port: number }).port;
+      const client = new DefaultApiClient();
+      const error = await client
+        .sendRequest("GET", `http://127.0.0.1:${port}/enc`, {}, null)
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).not.toBeInstanceOf(NetworkError);
+      expect((error as ApiError).statusCode).toBe(200);
+    } finally {
+      await new Promise<void>((resolve) => srv.close(() => resolve()));
+    }
+  });
+
+  it("bhv transport 035 decompresses a zlib wrapped deflate response", async () => {
     const body = zlib.deflateSync(Buffer.from('{"userId":1}', "utf-8"));
     const srv = http.createServer((_req, res) => {
       res.writeHead(200, {
@@ -3588,7 +3611,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     }
   });
 
-  it("bhv transport 027 a decoded body drops the Content-Encoding and Content-Length headers", async () => {
+  it("bhv transport 027 a decoded body drops the Content Encoding and Content Length headers", async () => {
     const body = zlib.gzipSync(Buffer.from('{"userId":1}', "utf-8"));
     const srv = http.createServer((_req, res) => {
       res.writeHead(200, {
@@ -3646,7 +3669,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     }
   });
 
-  it("bhv transport 037 passes an empty body declared gzip through as empty, not an error", async () => {
+  it("bhv transport 037 empty gzip body passes through as empty", async () => {
     // A zero-byte body still declared `Content-Encoding: gzip` has nothing to
     // inflate and no gzip magic: ensureDecoded must return it unchanged rather
     // than rejecting on the absent gzip stream.
@@ -3654,7 +3677,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
     expect(out.length).toBe(0);
   });
 
-  it("bhv transport 033 passes a body declared Content-Encoding: identity through unchanged", async () => {
+  it("bhv transport 033 a content encoding of identity passes the body through undecoded", async () => {
     global.fetch = (async (): Promise<Response> => {
       return new Response('{"userId":1}', {
         status: 200,
@@ -3683,7 +3706,7 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
 });
 
 describe("injected fetch (TransportOptions.fetch)", () => {
-  it("bhv transport 081 a caller-supplied fetch receives the request URL and caller headers unchanged", async () => {
+  it("bhv transport 081 a caller supplied HTTP client is the one every request is sent through unchanged", async () => {
     const seen: Array<{ url: string; headers: Record<string, string> }> = [];
     const customFetch = (async (
       input: string | URL | Request,
@@ -3716,7 +3739,7 @@ describe("injected fetch (TransportOptions.fetch)", () => {
     }
   });
 
-  it("bhv transport 040 sends the request through the supplied fetch with the SDK defaults on top", async () => {
+  it("bhv transport 040 injected http client receives the request with sdk defaults applied", async () => {
     const calls: Array<{ url: string; init: Record<string, unknown> }> = [];
     const customFetch = (async (
       input: string | URL | Request,
@@ -3761,7 +3784,7 @@ describe("injected fetch (TransportOptions.fetch)", () => {
     await client.close();
   });
 
-  it("bhv lifecycle 038 a caller-supplied fetch with no close operation is valid, and closing repeatedly succeeds while requests are sent", async () => {
+  it("bhv lifecycle 038 a caller transport with no close operation is valid and closing repeatedly succeeds", async () => {
     let called = 0;
     const customFetch = (async (): Promise<Response> => {
       called++;
@@ -3821,7 +3844,7 @@ describe("injected fetch (TransportOptions.fetch)", () => {
 });
 
 describe("SendRequestOptions.signal", () => {
-  it("bhv transport 068 a call whose signal has already fired raises the cancellation and sends no request", async () => {
+  it("bhv transport 068 a call whose cancellation has already happened raises the cancellation error and sends nothing", async () => {
     let called = 0;
     const customFetch = (async (): Promise<Response> => {
       called++;
@@ -3844,7 +3867,7 @@ describe("SendRequestOptions.signal", () => {
     }
   });
 
-  it("bhv transport 069 the cancellation signal reaches the transport request and aborting the call aborts it", async () => {
+  it("bhv transport 069 cancellation and context values given to a call reach the transport and cancelling cancels it", async () => {
     let transportSignal: AbortSignal | undefined;
     let started!: () => void;
     const ready = new Promise<void>((resolve) => {
@@ -3878,7 +3901,7 @@ describe("SendRequestOptions.signal", () => {
     await client.close();
   });
 
-  it("bhv transport 060 cancelling an in-flight call aborts the request without reporting a timeout", async () => {
+  it("bhv transport 060 cancelling an in flight call aborts the request without reporting a timeout", async () => {
     const customFetch = ((
       _input: string | URL | Request,
       init?: RequestInit,
@@ -3934,7 +3957,7 @@ describe("the client keeps no ambient state between requests", () => {
     savedEnvironment.clear();
   });
 
-  it("bhv retries 015 a Set-Cookie response header is not replayed on the next request", async () => {
+  it("bhv retries 015 does not replay a Set Cookie response header on the next request", async () => {
     const seen: Array<Record<string, string>> = [];
     global.fetch = (async (
       _url: unknown,
@@ -3956,7 +3979,7 @@ describe("the client keeps no ambient state between requests", () => {
     ).not.toContain("cookie");
   });
 
-  it("bhv transport 046 ambient proxy variables are ignored; only TransportOptions.proxy is a proxy source", async () => {
+  it("bhv transport 046 leaves proxy auth header null when no proxy configured", async () => {
     for (const name of proxyVariables) {
       savedEnvironment.set(name, process.env[name]);
       process.env[name] = "http://127.0.0.1:9";
@@ -4005,7 +4028,7 @@ describe("the client keeps no ambient state between requests", () => {
 });
 
 describe("proxy URL credentials route through the proxy", () => {
-  it("bhv transport 076 percent-escapes in proxy credentials are decoded and a literal plus stays a plus", async () => {
+  it("bhv transport 076 percent escapes in a proxy URLs user information are decoded before the credentials are sent", async () => {
     const seen: Array<string | undefined> = [];
     const proxy = http.createServer((_req, res) => {
       res.writeHead(405);
@@ -4048,7 +4071,7 @@ describe("proxy URL credentials route through the proxy", () => {
     }
   });
 
-  it("bhv transport 001 a proxy URL with embedded basic-auth credentials routes through proxy", async () => {
+  it("bhv transport 001 proxy URL with embedded basic auth credentials routes through proxy", async () => {
     const userinfo = ["user", "pass"].join(":");
     const seen: Array<string | undefined> = [];
     /* undici's ProxyAgent tunnels every request with CONNECT, even to an http target, so the proxy answers CONNECT and pipes the tunnel to the local server. */
@@ -4139,7 +4162,7 @@ describe("caller-supplied upload handles are left untouched", () => {
     global.fetch = originalFetch;
   });
 
-  it("bhv transport 061 a caller-supplied Blob sent as a multipart part or as the whole body is still readable afterwards", async () => {
+  it("bhv transport 061 a caller supplied stream is left open after the request body is sent", async () => {
     global.fetch = (async () =>
       new Response("{}", { status: 200 })) as unknown as typeof fetch;
     const client = new DefaultApiClient();
@@ -4163,7 +4186,7 @@ describe("caller-supplied upload handles are left untouched", () => {
     expect(await whole.text()).toBe("body-bytes");
   });
 
-  it("bhv misc 036 a Blob is still readable after a failed call", async () => {
+  it("bhv misc 036 a callers body part stays readable after the request it was sent with fails", async () => {
     global.fetch = (async () => {
       throw new TypeError("fetch failed");
     }) as unknown as typeof fetch;
@@ -4234,7 +4257,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     options?: Parameters<DefaultApiClient["sendRequest"]>[4],
   ) => client.sendRequest("GET", "http://api.example/items", {}, null, options);
 
-  it("bhv retries 024 retries twice by default and then returns the last response", async () => {
+  it("bhv retries 024 stops after max retries and returns the last response", async () => {
     const response = await send(clientPlaying([reply(503)]));
 
     expect(response.statusCode).toBe(503);
@@ -4242,7 +4265,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(TransportOptions.builder().build().maxRetries).toBe(2);
   });
 
-  it("bhv misc 296 a failed request is retried twice by default, so three requests reach the wire", async () => {
+  it("bhv misc 296 by default a failed request is retried twice with backoff so three requests reach the wire", async () => {
     await send(clientPlaying([new TypeError("fetch failed")])).catch(
       () => undefined,
     );
@@ -4250,7 +4273,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(3);
   });
 
-  it("bhv retries 021 retries exactly the retryable statuses and returns the success that follows", async () => {
+  it("bhv retries 021 retries exactly the retryable statuses", async () => {
     for (const status of [408, 409, 429, 500, 502, 503, 504, 599]) {
       calls = [];
       const response = await send(clientPlaying([reply(status), reply(200)]));
@@ -4270,7 +4293,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     }
   });
 
-  it("bhv retries 003 a multipart body is not retried after a 503", async () => {
+  it("bhv retries 003 a multipart body is not retried", async () => {
     const response = await clientPlaying([reply(503), reply(200)]).sendRequest(
       "POST",
       "http://api.example/items",
@@ -4281,14 +4304,14 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("bhv retries 019 every call gets its own retry count and budget", async () => {
+  it("bhv retries 019 psr18 timeout budget starts afresh for every call", async () => {
     const client = clientPlaying([reply(503)]);
     await send(client);
     await send(client);
     expect(calls).toHaveLength(6);
   });
 
-  it("bhv retries 044 with request ids supplied, every retry is sent with an identifier that differs from the attempts before it", async () => {
+  it("bhv retries 044 when request ids are supplied each retry is sent with an identifier that differs from earlier ones", async () => {
     calls = [];
     const client = clientPlaying(
       [reply(503), reply(503), reply(200)],
@@ -4302,7 +4325,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(new Set(ids).size).toBe(3);
   });
 
-  it("bhv retries 018 maxRetries 0 sends the request once", async () => {
+  it("bhv retries 018 max Retries 0 sends the request once", async () => {
     const response = await send(
       clientPlaying([reply(503)], (builder) => builder.maxRetries(0)),
     );
@@ -4311,14 +4334,14 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("bhv retries 014 a per-call maxRetries of 0 disables the retries the transport allows", async () => {
+  it("bhv retries 014 a per call max Retries of 0 disables the retries the transport allows", async () => {
     const response = await send(clientPlaying([reply(503)]), { maxRetries: 0 });
 
     expect(response.statusCode).toBe(503);
     expect(calls).toHaveLength(1);
   });
 
-  it("bhv retries 004 a per-call maxRetries replaces the transport count in both directions", async () => {
+  it("bhv retries 004 a per call max retries replaces the transport setting for that call only", async () => {
     await send(
       clientPlaying([reply(503)], (builder) => builder.maxRetries(0)),
       { maxRetries: 3 },
@@ -4333,7 +4356,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(2);
   });
 
-  it("bhv langnode 076 a per-call timeout of null lifts the transport deadline for the backoff wait", async () => {
+  it("bhv langnode 076 a per call timeout of null lifts the transport deadline during the backoff wait", async () => {
     const response = await send(
       clientPlaying(
         [reply(503, { "Retry-After": "5" }), reply(200)],
@@ -4346,7 +4369,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(2);
   });
 
-  it("bhv retries 049 maxRetries(n) caps the attempts at n + 1", async () => {
+  it("bhv retries 049 the max retries setting allows that many retries after the first attempt then the last failure", async () => {
     await send(
       clientPlaying([reply(500)], (builder) =>
         builder.maxRetries(4).timeout(null),
@@ -4356,7 +4379,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(5);
   });
 
-  it("bhv retries 027 backs off from 0.5 s doubling to 8 s with up to 25% jitter taken off", async () => {
+  it("bhv retries 027 backoff doubles from half a second to eight seconds with quarter jitter", async () => {
     await send(
       clientPlaying([reply(500)], (builder) =>
         builder.maxRetries(6).timeout(null),
@@ -4372,7 +4395,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(Math.max(...delays)).toBeLessThanOrEqual(8000);
   });
 
-  it("bhv retries 041 starts the backoff at 0.5 s, doubles it up to 8 s and takes up to 25% off", async () => {
+  it("bhv retries 041 the retry backoff starts at half a second doubles up to eight seconds and has up to 25 percent jitter", async () => {
     jest.spyOn(Math, "random").mockReturnValue(0);
     await send(
       clientPlaying([reply(500)], (builder) =>
@@ -4391,7 +4414,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(delays).toEqual([375, 750, 1500, 3000, 6000, 6000]);
   });
 
-  it("bhv retries 030 the jitter takes at most a quarter off the first delay", async () => {
+  it("bhv retries 030 the retry backoff jitter takes at most a quarter off the delay", async () => {
     jest.spyOn(Math, "random").mockReturnValue(1);
     await send(clientPlaying([reply(503), reply(200)]));
     expect(delays).toEqual([375]);
@@ -4421,13 +4444,13 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     ]);
   });
 
-  it("bhv retries 026 waits for a Retry-After given in seconds", async () => {
+  it("bhv retries 026 waits for a Retry After given in seconds", async () => {
     await send(clientPlaying([reply(429, { "Retry-After": "3" }), reply(200)]));
 
     expect(delays).toEqual([3000]);
   });
 
-  it("bhv retries 022 waits for a Retry-After given as an HTTP date", async () => {
+  it("bhv retries 022 retry After as an HTTP date is honoured", async () => {
     const at = new Date(Date.now() + 30_000).toUTCString();
 
     await send(
@@ -4442,7 +4465,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(delays[0]!).toBeLessThanOrEqual(30_000);
   });
 
-  it("bhv retries 050 a Retry-After given as an HTTP date waits the time left until that date, then retries", async () => {
+  it("bhv retries 050 a Retry After header given as an HTTP date is honoured as the time left until that date", async () => {
     const at = new Date(Date.now() + 10_000).toUTCString();
 
     await send(
@@ -4457,7 +4480,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(delays[0]!).toBeLessThanOrEqual(10_000);
   });
 
-  it("bhv retries 023 caps a Retry-After at 60 s", async () => {
+  it("bhv retries 023 retry After is capped at 60 seconds", async () => {
     await send(
       clientPlaying(
         [reply(503, { "Retry-After": "3600" }), reply(200)],
@@ -4468,7 +4491,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(delays).toEqual([60_000]);
   });
 
-  it("bhv retries 029 falls back to the backoff when Retry-After is not understood", async () => {
+  it("bhv retries 029 falls back to the backoff when Retry After is not understood", async () => {
     await send(
       clientPlaying([reply(503, { "Retry-After": "soon" }), reply(200)]),
     );
@@ -4478,7 +4501,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(delays[0]!).toBeLessThanOrEqual(500);
   });
 
-  it("bhv retries 047 every attempt and wait stays within the caller timeout, and a wait that would overrun it is not taken", async () => {
+  it("bhv retries 047 all attempts and their waits stay within the callers timeout and an overrunning wait is skipped", async () => {
     const response = await send(
       clientPlaying(
         [
@@ -4508,7 +4531,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(delays).toEqual([]);
   });
 
-  it("bhv retries 025 never extends the end-to-end timeout: a wait longer than what is left ends the retries", async () => {
+  it("bhv retries 025 the retries never extend the end to end timeout", async () => {
     const response = await send(
       clientPlaying(
         [reply(503, { "Retry-After": "5" }), reply(200)],
@@ -4521,7 +4544,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(delays).toEqual([]);
   });
 
-  it("bhv retries 013 retries a network error that happened before any response", async () => {
+  it("bhv retries 013 a network error before a response is retried", async () => {
     const response = await send(
       clientPlaying([new TypeError("fetch failed"), reply(200)]),
     );
@@ -4530,7 +4553,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(2);
   });
 
-  it("bhv retries 033 reports the last network error once the retries are spent", async () => {
+  it("bhv retries 033 the last network error is reported once the retries are spent", async () => {
     const error = await send(
       clientPlaying([new TypeError("fetch failed")]),
     ).catch((e: unknown) => e);
@@ -4539,7 +4562,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(3);
   });
 
-  it("bhv errors 043 does not retry a failure while reading the body of a response that arrived", async () => {
+  it("bhv errors 043 wraps a body read failure in Network Exception", async () => {
     const broken = new Response("", { status: 200 });
     Object.defineProperty(broken, "arrayBuffer", {
       value: () => Promise.reject(new TypeError("terminated")),
@@ -4554,7 +4577,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("bhv retries 042 does not retry a timeout", async () => {
+  it("bhv retries 042 a timeout is not retried", async () => {
     const timeout = Object.assign(new Error("timed out"), {
       name: "TimeoutError",
     });
@@ -4565,7 +4588,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("bhv retries 039 builds every retry as a fresh request with the authentication headers asked for again", async () => {
+  it("bhv retries 039 every retry is a fresh request that carries the same authentication headers again", async () => {
     let issued = 0;
     const client = clientPlaying([reply(503), reply(200)], (builder) =>
       builder.injectRequestId(true),
@@ -4589,7 +4612,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     );
   });
 
-  it("bhv langnode 080 maxRetries of a negative, fractional or NaN value is rejected", () => {
+  it("bhv langnode 080 a max Retries value of the wrong type is rejected", () => {
     for (const value of [-1, 1.5, Number.NaN]) {
       expect(() => TransportOptions.builder().maxRetries(value)).toThrow(
         TypeError,
@@ -4599,7 +4622,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
 });
 
 describe("automatic retries and cancellation", () => {
-  it("bhv retries 028 a caller signal that fires while waiting to retry stops the call with its own reason", async () => {
+  it("bhv retries 028 cancelling the caller during the wait stops the retrying", async () => {
     const controller = new AbortController();
     let calls = 0;
     const scripted = (async () => {
@@ -4670,7 +4693,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
     };
   }
 
-  it("bhv misc 031 a proxy URL without user information sends no proxy credential", async () => {
+  it("bhv misc 031 a proxy credential is sent to the proxy exactly when the proxy URL has user information", async () => {
     const seen: Array<string | undefined> = [];
     const proxy = await recordingProxy(seen);
     const client = new DefaultApiClient(
@@ -4691,7 +4714,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
     }
   });
 
-  it("bhv misc 032 the raw response exposes status, body and headers under public names", async () => {
+  it("bhv misc 032 the raw HTTP response exposes its status code body and headers under public names", async () => {
     const local = await localServer((_req, res) => {
       res.writeHead(201, { "Content-Type": "text/plain", "X-Raw": "yes" });
       res.end("raw-body");
@@ -4712,7 +4735,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
     }
   });
 
-  it("bhv misc 037 an undecoded body keeps its Content-Length header", async () => {
+  it("bhv misc 037 a response body that is not decoded keeps its Content Length header", async () => {
     const local = await localServer((_req, res) => {
       res.writeHead(200, {
         "Content-Type": "text/plain",
@@ -4734,7 +4757,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
     }
   });
 
-  it("bhv misc 038 with no CA certificate configured, a server certificate outside the platform store is refused", async () => {
+  it("bhv misc 038 with no CA certificate configured certificates are verified against the platform store", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
@@ -4748,7 +4771,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
     ).rejects.toThrow();
   });
 
-  it("bhv misc 039 a well-formed compressed stream of an empty body is returned as its content, not treated as corrupt", async () => {
+  it("bhv misc 039 a well formed gzip or deflate stream of empty or zero content is returned as that content", async () => {
     for (const [encoding, content] of [
       ["gzip", ""],
       ["gzip", "0"],
@@ -4782,7 +4805,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
     }
   });
 
-  it("bhv misc 041 a request with a non-standard method is sent with its body intact", async () => {
+  it("bhv misc 041 a request with an HTTP method outside the standard set is sent with its body intact", async () => {
     let method = "";
     let received = "";
     const local = await localServer((req, res) => {
@@ -4810,7 +4833,7 @@ describe("DefaultApiClient misc transport behaviours", () => {
     }
   });
 
-  it("bhv misc 042 a custom fetch with verification disabled is refused at build, naming the setting", () => {
+  it("bhv misc 042 a custom HTTP connection with TLS verification disabled is refused when options are built", () => {
     const customFetch = (async () =>
       new Response("")) as unknown as typeof fetch;
     expect(() =>
@@ -4846,7 +4869,7 @@ describe("DefaultApiClient multipart parts and bodies (misc behaviours)", () => 
     });
   }
 
-  it("bhv misc 096 a text part carries only its Content-Disposition", async () => {
+  it("bhv misc 096 a multipart part has no Content Transfer Encoding and a text part only its disposition", async () => {
     const { url, getBody, close } = await captureMultipartBody();
     try {
       await new DefaultApiClient().sendRequest(
@@ -4865,7 +4888,7 @@ describe("DefaultApiClient multipart parts and bodies (misc behaviours)", () => 
     }
   });
 
-  it("bhv misc 097 each array element is its own part in the order given", async () => {
+  it("bhv misc 097 each element of a multipart array field is sent as its own part in order", async () => {
     const { url, getBody, close } = await captureMultipartBody();
     try {
       await new DefaultApiClient().sendRequest(
@@ -4885,7 +4908,7 @@ describe("DefaultApiClient multipart parts and bodies (misc behaviours)", () => 
     }
   });
 
-  it("bhv misc 098 a caller-supplied stream used as a multipart part is read into the body and never closed", async () => {
+  it("bhv misc 098 a caller stream used as a multipart part is read into the body and never closed by the SDK", async () => {
     const { url, getBody, close } = await captureMultipartBody();
     try {
       const stream = new Blob(["hello"], { type: "text/plain" });
@@ -4902,7 +4925,7 @@ describe("DefaultApiClient multipart parts and bodies (misc behaviours)", () => 
     }
   });
 
-  it("bhv misc 101 a multipart source that cannot be read fails the call instead of sending an empty payload", async () => {
+  it("bhv misc 101 a body or multipart file that can no longer be read fails the call not sending empty", async () => {
     const realFetch = global.fetch;
     let sent = false;
     global.fetch = (async () => {
@@ -4929,7 +4952,7 @@ describe("DefaultApiClient multipart parts and bodies (misc behaviours)", () => 
     }
   });
 
-  it("bhv misc 095 bytes invalid in the declared charset decode to U+FFFD replacement characters", () => {
+  it("bhv misc 095 a response body with bytes invalid in its charset decodes each bad byte to U FFFD", () => {
     expect(
       DefaultApiClient.decodeBody(
         Buffer.from([0x61, 0xff, 0x62, 0xfe]),
@@ -4990,7 +5013,7 @@ describe("automatic retries misc behaviours", () => {
     options?: Parameters<DefaultApiClient["sendRequest"]>[4],
   ) => client.sendRequest("GET", "http://api.example/items", {}, null, options);
 
-  it("bhv misc 162 an idempotent request whose connection drops before any response is sent again once", async () => {
+  it("bhv misc 162 after a dropped connection an idempotent request is sent again exactly once", async () => {
     const response = await send(
       playing([new TypeError("fetch failed"), reply(200)]),
     );
@@ -5019,20 +5042,20 @@ describe("automatic retries misc behaviours", () => {
     expect(calls).toHaveLength(2);
   });
 
-  it("bhv misc 167 a retryable status is attempted up to the retry limit and then returned as the last response", async () => {
+  it("bhv misc 167 a request still receiving a retryable status is attempted up to the limit then fails", async () => {
     const response = await send(playing([reply(503)]));
     expect(response.statusCode).toBe(503);
     expect(calls).toHaveLength(3);
   });
 
-  it("bhv misc 168 with no retry setting a failing request is sent three times, pausing 0.5 s and then 1 s between attempts", async () => {
+  it("bhv misc 168 with no retry setting a failing request is sent three times with pauses between", async () => {
     jest.spyOn(Math, "random").mockReturnValue(0);
     await send(playing([reply(503)]));
     expect(calls).toHaveLength(3);
     expect(delays).toEqual([500, 1000]);
   });
 
-  it("bhv misc 169 the pause between retries starts at 0.5 s, doubles on each attempt and never exceeds 8 s", async () => {
+  it("bhv misc 169 the retry pause starts at half a second doubles each attempt and caps at eight seconds", async () => {
     await send(
       playing([reply(500)], (builder) => builder.maxRetries(6).timeout(null)),
     );
@@ -5044,7 +5067,7 @@ describe("automatic retries misc behaviours", () => {
     });
   });
 
-  it("bhv misc 171 a per-call maximum retry count larger than the transport limit applies to that call and allows more attempts", async () => {
+  it("bhv misc 171 a per call retry count above the transport limit applies to that call and allows more", async () => {
     await send(
       playing([reply(503)], (builder) => builder.maxRetries(1)),
       { maxRetries: 4 },
@@ -5058,7 +5081,7 @@ describe("automatic retries misc behaviours", () => {
   ): string | undefined =>
     Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1];
 
-  it("bhv misc 173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused", async () => {
+  it("bhv misc 173 a body is replayed across a 307 or 308 from HTTPS to HTTP only when it is empty", async () => {
     const emptyClient = playing(
       [reply(307, { Location: "http://api.example/plain" }), reply(200)],
       (builder) => builder.followRedirects(true),
@@ -5089,7 +5112,7 @@ describe("automatic retries misc behaviours", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("bhv misc 177 a default Content-Type header given in any letter case is not sent when the request has no body", async () => {
+  it("bhv misc 177 a default Content Type header in any letter case is not sent when the request has no body", async () => {
     const client = playing([reply(200)], (builder) =>
       builder.defaultHeader("content-type", "application/json"),
     );
@@ -5097,7 +5120,7 @@ describe("automatic retries misc behaviours", () => {
     expect(headerValue(calls[0]!.headers, "content-type")).toBeUndefined();
   });
 
-  it("bhv misc 178 a declared multipart content type other than form-data reaches the transport with its subtype kept", async () => {
+  it("bhv misc 178 a declared multipart content type other than form data reaches the transport unchanged", async () => {
     const client = playing([reply(200)]);
     await client.sendRequest(
       "POST",
@@ -5112,7 +5135,7 @@ describe("automatic retries misc behaviours", () => {
     ).toBe(true);
   });
 
-  it("bhv misc 179 a form-urlencoded body sends the application/x-www-form-urlencoded Content-Type", async () => {
+  it("bhv misc 179 an operation with a form urlencoded body sends the form urlencoded Content Type", async () => {
     const client = playing([reply(200)]);
     await client.sendRequest(
       "POST",
@@ -5125,7 +5148,7 @@ describe("automatic retries misc behaviours", () => {
     );
   });
 
-  it("bhv misc 181 content placed in a header is sent exactly as serialised, with no percent-encoding applied", async () => {
+  it("bhv misc 181 content placed in a header is sent exactly as serialised with no percent encoding applied", async () => {
     const client = playing([reply(200)]);
     await client.sendRequest(
       "GET",
@@ -5136,7 +5159,7 @@ describe("automatic retries misc behaviours", () => {
     expect(headerValue(calls[0]!.headers, "x-raw")).toBe("a%20b c/d");
   });
 
-  it("bhv misc 182 a cross-origin redirect removes the authorization header whatever its letter case", async () => {
+  it("bhv misc 182 removing a header matches its name in any letter case so every spelling of it is removed", async () => {
     for (const name of ["Authorization", "authorization", "AUTHORIZATION"]) {
       calls = [];
       const client = playing(
@@ -5154,7 +5177,7 @@ describe("automatic retries misc behaviours", () => {
     }
   });
 
-  it("bhv misc 227 a network error raised before any response is received is retried, so a dropped connection sends a second request", async () => {
+  it("bhv misc 227 a network error before any response is retried so a dropped connection sends again", async () => {
     const response = await send(
       playing([new TypeError("other side closed"), reply(200)]),
     );
@@ -5162,14 +5185,14 @@ describe("automatic retries misc behaviours", () => {
     expect(calls).toHaveLength(2);
   });
 
-  it("bhv misc 228 a Retry-After header that cannot be parsed is ignored and the retry uses the normal backoff delay", async () => {
+  it("bhv misc 228 an unparseable Retry After header is ignored and the retry uses the normal backoff delay", async () => {
     jest.spyOn(Math, "random").mockReturnValue(0);
     await send(playing([reply(503, { "Retry-After": "soon" }), reply(200)]));
     expect(calls).toHaveLength(2);
     expect(delays).toEqual([500]);
   });
 
-  it("bhv misc 229 a per-call max retries value overrides the client setting, so a call can retry even when the client was built with no retries", async () => {
+  it("bhv misc 229 a per call max retries value overrides the client setting for that call", async () => {
     const response = await send(
       playing([reply(503), reply(503), reply(503), reply(200)], (builder) =>
         builder.maxRetries(0),
@@ -5182,7 +5205,7 @@ describe("automatic retries misc behaviours", () => {
 });
 
 describe("DefaultApiClient lifecycle misc behaviours", () => {
-  it("bhv misc 175 credential header names are recognised regardless of letter case", () => {
+  it("bhv misc 175 credential bearing header names are recognised in any letter case others are not", () => {
     const names = Array.from(SENSITIVE_HEADER_NAMES, (name) =>
       name.toLowerCase(),
     );
@@ -5203,7 +5226,7 @@ describe("DefaultApiClient lifecycle misc behaviours", () => {
 });
 
 describe("DefaultApiClient misc cause and redirects", () => {
-  it("bhv misc 282 a network failure raised after the connection drops keeps the underlying transport error as its cause", async () => {
+  it("bhv misc 282 a network failure after the connection drops keeps the transport error as its cause", async () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
@@ -5218,7 +5241,7 @@ describe("DefaultApiClient misc cause and redirects", () => {
     expect(caught!.cause).toBeDefined();
   });
 
-  it("bhv redirects 049 a 307 or 308 response repeats the request with the same method and body", async () => {
+  it("bhv redirects 049 a 307 or 308 repeats the request with the same method and body and redirects are followed", async () => {
     const seen: Array<{ method: string; body: string }> = [];
     const srv = http.createServer((req, res) => {
       let body = "";
@@ -5328,7 +5351,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     }
   });
 
-  it("bhv transport 085 a timeout still raises the network timeout error when a signal is supplied but never fires", async () => {
+  it("bhv transport 085 a timeout still raises the network timeout error when an unused cancellation token is supplied", async () => {
     const hung = await hungServer();
     const client = new DefaultApiClient(
       TransportOptions.builder().timeout(100).maxRetries(0).build(),
@@ -5348,7 +5371,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     expect((caught as Error).constructor).toBe(NetworkTimeoutError);
   });
 
-  it("bhv transport 087 a connection that cannot be established raises the SDK network error", async () => {
+  it("bhv transport 087 a connection that cannot be established raises the SDKs network error", async () => {
     const client = new DefaultApiClient();
     let caught: unknown;
     try {
@@ -5361,7 +5384,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     expect(caught).toBeInstanceOf(NetworkError);
   });
 
-  it("bhv transport 089 a response whose Content-Encoding does not match its body raises the SDK API error", async () => {
+  it("bhv transport 089 a response whose Content Encoding does not match its body raises the API error not a crash", async () => {
     const originalFetch = global.fetch;
     const lyingBody = Buffer.concat([
       Buffer.from([0x1f, 0x8b]),
@@ -5414,7 +5437,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     }
   });
 
-  it("bhv transport 091 the SDK leaves a caller-supplied upload open after sending the request", async () => {
+  it("bhv transport 091 the SDK leaves a caller supplied file or upload stream open after sending the request", async () => {
     const originalFetch = global.fetch;
     global.fetch = (async (): Promise<Response> =>
       new Response("{}", { status: 200 })) as unknown as typeof fetch;
@@ -5432,7 +5455,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     }
   });
 
-  it("bhv transport 092 a caller-supplied HTTP client receives the SDK request", async () => {
+  it("bhv transport 092 a caller supplied HTTP client or connection pool receives the SDKs request", async () => {
     let hits = 0;
     const countingFetch = (async (): Promise<Response> => {
       hits++;
@@ -5449,7 +5472,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     }
   });
 
-  it("bhv serialization 119 a response body is decoded by its declared charset, falling back to UTF-8 and reading BOM-less UTF-16 as big-endian", () => {
+  it("bhv serialization 119 a response body decodes with its declared charset falling back to UTF 8", () => {
     expect(
       DefaultApiClient.decodeBody(
         Buffer.from([0xe9]),
@@ -5473,7 +5496,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     ).toBe("A");
   });
 
-  it("bhv serialization 120 a file part takes its Content-Type from its extension and uses application/octet-stream otherwise", () => {
+  it("bhv serialization 120 a multipart file part takes its content type from its extension or octet stream if unknown", () => {
     expect(DefaultApiClient.mimeTypeForFilename("picture.png")).toBe(
       "image/png",
     );
@@ -5485,7 +5508,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     );
   });
 
-  it("bhv serialization 123 multipart field names and filenames containing CR, LF or NUL are rejected and a double quote is backslash-escaped", () => {
+  it("bhv serialization 123 a multipart name with a carriage return line feed or NUL is refused and a quote is escaped", () => {
     for (const unsafe of ["a\r\nb", "a\x00b"]) {
       expect(() =>
         DefaultApiClient.buildContentDisposition(unsafe, "file.txt"),
@@ -5499,7 +5522,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     ).toContain('name="a\\"b"; filename="c\\"d.txt"');
   });
 
-  it("bhv serialization 124 a non-ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 form", async () => {
+  it("bhv serialization 124 a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form", async () => {
     const { url, getBody, close } = await captureRawMultipart();
     try {
       const file = Object.assign(new Blob(["x"]), { name: "naïve.txt" });
@@ -5512,7 +5535,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     }
   });
 
-  it("bhv serialization 126 a non-ASCII multipart field name is preserved as UTF-8 in the part header", async () => {
+  it("bhv serialization 126 a non ASCII multipart field name is preserved as UTF 8 in the part header", async () => {
     const { url, getBody, close } = await captureRawMultipart();
     try {
       await new DefaultApiClient().sendRequest(
@@ -5555,7 +5578,7 @@ describe("DefaultApiClient redirect and body misc behaviours", () => {
     global.fetch = realFetch;
   });
 
-  it("bhv misc 223 a POST turned into a GET by a 302 drops its body and Content-Length", async () => {
+  it("bhv misc 223 a redirect that turns the follow up into a GET drops the body and its length", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
     global.fetch = (async (
       input: string | URL | Request,
@@ -5629,7 +5652,7 @@ describe("DefaultApiClient redirect and body misc behaviours", () => {
     expect(second).not.toContain("x-tenant-token");
   });
 
-  it("bhv misc 225 a 3xx response without a Location header is returned to the caller as the final response", async () => {
+  it("bhv misc 225 a 3xx response with no Location header is returned to the caller as the final response", async () => {
     const seen: number[] = [];
     global.fetch = (async (): Promise<Response> => {
       seen.push(1);
@@ -5650,7 +5673,7 @@ describe("DefaultApiClient redirect and body misc behaviours", () => {
     expect(seen).toHaveLength(1);
   });
 
-  it("bhv misc 226 with redirect following enabled a 302 is followed to its target and the final 200 is returned", async () => {
+  it("bhv misc 226 with redirects followed a 302 is followed to its target and the final 200 is returned", async () => {
     const seen: string[] = [];
     global.fetch = (async (
       input: string | URL | Request,
@@ -5686,7 +5709,7 @@ describe("DefaultApiClient redirect and body misc behaviours", () => {
     expect(response.body).toContain("ok");
   });
 
-  it("bhv misc 237 an ISO-8859-1 error response body decodes to UTF-8 text", async () => {
+  it("bhv misc 237 an ISO 8859 1 error response body decodes to UTF 8 text in the error", async () => {
     global.fetch = (async (): Promise<Response> =>
       new Response(new Uint8Array([0xe9]), {
         status: 400,
@@ -5709,7 +5732,7 @@ describe("DefaultApiClient redirect and body misc behaviours", () => {
 });
 
 describe("DefaultApiClient multipart upload misc behaviours", () => {
-  it("bhv misc 240 a multipart form upload sends its file part with the file content echoed back in the request", async () => {
+  it("bhv misc 240 a multipart form upload sends its file part with the file content in the request", async () => {
     let received = Buffer.alloc(0);
     const srv = http.createServer((req, res) => {
       const chunks: Buffer[] = [];
@@ -5753,7 +5776,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     global.fetch = realFetch;
   });
 
-  it("bhv misc 262 cancelling a pending request surfaces the abort to the caller without wrapping it", async () => {
+  it("bhv misc 262 cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped", async () => {
     global.fetch = (async (
       _input: unknown,
       init?: RequestInit,
@@ -5779,7 +5802,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     expect(error).not.toBeInstanceOf(NetworkError);
   });
 
-  it("bhv misc 263 a per-call timeout longer than the client timeout lets a slow response complete", async () => {
+  it("bhv misc 263 a per call timeout longer than the client timeout lets a slow response complete", async () => {
     global.fetch = (async (): Promise<Response> => {
       await new Promise((resolve) => setTimeout(resolve, 150));
       return okJson();
@@ -5797,7 +5820,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     expect(response.statusCode).toBe(200);
   });
 
-  it("bhv misc 265 a redirect to a non-HTTP scheme surfaces as an API error carrying the redirect status, not a network error", async () => {
+  it("bhv misc 265 a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status", async () => {
     global.fetch = (async (): Promise<Response> =>
       new Response(null, {
         status: 302,
@@ -5814,7 +5837,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     expect((error as ApiError).statusCode).toBe(302);
   });
 
-  it("bhv misc 266 default headers supplied by the caller replace the SDK user agent and request id regardless of header name case", async () => {
+  it("bhv misc 266 default headers the caller supplies replace the SDK user agent and request id on the wire", async () => {
     const seen: Record<string, string>[] = [];
     global.fetch = (async (
       _input: unknown,
@@ -5837,7 +5860,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     expect(pick(seen[0]!, "x-request-id")).toEqual(["caller-id"]);
   });
 
-  it("bhv misc 267 a default header set on the transport is sent on the wire with each request", async () => {
+  it("bhv misc 267 a caller supplied HTTP clients own default headers are sent on the wire with each request", async () => {
     const seen: Record<string, string>[] = [];
     const injected = (async (
       _input: unknown,
@@ -5856,7 +5879,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     expect(pick(seen[0]!, "x-client-default")).toEqual(["client-value"]);
   });
 
-  it("bhv misc 271 with no proxy configured the client connects directly even when a proxy environment variable is set", async () => {
+  it("bhv misc 271 with no proxy configured the client connects directly even when a proxy variable is set", async () => {
     const srv = http.createServer((_req, res) => {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end('{"direct":true}');
@@ -5885,7 +5908,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     }
   });
 
-  it("bhv misc 272 credentials embedded in the proxy URL are accepted by an authenticating proxy end to end", async () => {
+  it("bhv misc 272 credentials in the proxy URL are accepted by an authenticating proxy end to end", async () => {
     /* undici tunnels every http:// origin through CONNECT: the proxy checks the
      * credential on the tunnel and serves the origin request inside it. */
     const seen: Array<string | undefined> = [];
@@ -5933,7 +5956,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     }
   });
 
-  it("bhv misc 273 the request-id header carries a UUID v4 when enabled and is omitted when disabled", async () => {
+  it("bhv misc 273 the request id header carries a UUID v4 when enabled and is omitted when disabled", async () => {
     const seen: Record<string, string>[] = [];
     global.fetch = (async (
       _input: unknown,
@@ -5954,7 +5977,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     expect(pick(seen[1]!, "x-request-id")).toEqual([]);
   });
 
-  it("bhv misc 274 a non-2xx response is returned to the caller with its status code intact", async () => {
+  it("bhv misc 274 a non 2xx response is returned to the caller with its status code intact", async () => {
     global.fetch = (async (): Promise<Response> =>
       new Response('{"missing":true}', {
         status: 404,
@@ -5966,7 +5989,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
     expect(response.statusCode).toBe(404);
   });
 
-  it("bhv misc 275 the request is sent with the intended HTTP method and the response is returned to the caller", async () => {
+  it("bhv misc 275 the request is sent with the intended HTTP method and its response is returned", async () => {
     const methods: string[] = [];
     global.fetch = (async (
       _input: unknown,
@@ -5985,7 +6008,7 @@ describe("DefaultApiClient transport misc behaviours", () => {
 });
 
 describe("DefaultApiClient CA certificate misc behaviours", () => {
-  it("bhv misc 270 a missing CA certificate file is rejected even when certificate verification is disabled, naming the certificate", () => {
+  it("bhv misc 270 a missing CA certificate file is rejected even when verification is off naming the file", () => {
     const missing = path.join(os.tmpdir(), "no-such-ca-misc-270.pem");
     expect(
       () =>
@@ -6236,7 +6259,7 @@ describe("DefaultApiClient streaming", () => {
     expect((await reader.read()).done).toBe(true);
   });
 
-  it("bhv streaming 010 the call timeout bounds only the wait for the response headers, not the body", async () => {
+  it("bhv streaming 010 the call timeout bounds only the wait for the response headers not the body", async () => {
     const server = await serve(async (_self, socket) => {
       rawHead(socket, 200, "Transfer-Encoding: chunked");
       rawChunk(socket, "ab");
@@ -6261,7 +6284,7 @@ describe("DefaultApiClient streaming", () => {
     );
   });
 
-  it("bhv streaming 011 the idle timeout raises a network timeout error when the server stalls in the middle of the body", async () => {
+  it("bhv streaming 011 the idle timeout raises a network timeout error when the server stalls mid body", async () => {
     const server = await serve(async (self, socket) => {
       rawHead(socket, 200, "Transfer-Encoding: chunked");
       rawChunk(socket, "ab");
@@ -6312,7 +6335,7 @@ describe("DefaultApiClient streaming", () => {
     expect(server.hits).toBe(1);
   });
 
-  it("bhv streaming 013 a body shorter than its Content-Length raises a network error and is never a silent short success", async () => {
+  it("bhv streaming 013 a body shorter than its Content Length raises a network error never a silent short success", async () => {
     const server = await serve((_self, socket) => {
       rawHead(socket, 200, "Content-Length: 10");
       socket.end("abcd");
@@ -6464,7 +6487,7 @@ describe("DefaultApiClient streaming", () => {
     expect(late).not.toBeInstanceOf(NetworkTimeoutError);
   });
 
-  it("bhv streaming 800 cancelling the client-level cancellation token while a streamed body is open aborts the next read, never as a timeout", async () => {
+  it("bhv streaming 800 cancelling the client cancellation token mid stream aborts the next read with the cancellation error", async () => {
     const stalled = await serve(async (self, socket) => {
       rawHead(socket, 200, "Transfer-Encoding: chunked");
       rawChunk(socket, "ab");
@@ -6492,7 +6515,7 @@ describe("DefaultApiClient streaming", () => {
     expect(failure).not.toBeInstanceOf(NetworkTimeoutError);
   });
 
-  it("bhv streaming 022 the string form of a stream hides credentials, the query and the data", async () => {
+  it("bhv streaming 022 the string form of a stream hides credentials the query and the data", async () => {
     const server = await serve((_self, socket) => {
       rawHead(
         socket,
@@ -6529,7 +6552,7 @@ describe("DefaultApiClient streaming", () => {
     expect(String(stream)).toBe("ByteStream{statusCode=200, bytesDelivered=7}");
   });
 
-  it("bhv streaming 029 the read-all helper of a byte stream returns every byte in order and leaves the stream closed", async () => {
+  it("bhv streaming 029 the read all helper of a byte stream returns every byte in order and closes the stream", async () => {
     const payload = Buffer.alloc(100_000);
     for (let i = 0; i < payload.length; i++) {
       payload[i] = (i * 31) & 0xff;
@@ -6549,7 +6572,7 @@ describe("DefaultApiClient streaming", () => {
     await expect(stream.close()).resolves.toBeUndefined();
   });
 
-  it("bhv streaming 031 closing a live endless stream returns promptly and does not wait for the server to finish", async () => {
+  it("bhv streaming 031 closing a live endless stream returns promptly without waiting for the server to finish", async () => {
     const server = await serve(async (self, socket) => {
       rawHead(socket, 200, "Transfer-Encoding: chunked");
       rawChunk(socket, "tick");
@@ -6566,7 +6589,7 @@ describe("DefaultApiClient streaming", () => {
     expect(Date.now() - started).toBeLessThan(2000);
   });
 
-  it("bhv streaming 032 a reset or truncation after the headers raises a StreamError, and a StreamError is a network error", async () => {
+  it("bhv streaming 032 a reset or truncation after the headers raises a stream error which is a network error", async () => {
     const reset = await serve(async (_self, socket) => {
       rawHead(socket, 200, "Transfer-Encoding: chunked");
       rawChunk(socket, "ab");
@@ -6631,7 +6654,7 @@ describe("DefaultApiClient streaming", () => {
       "Transfer-Encoding: chunked",
     );
 
-  it("bhv streaming 006 a gzip encoded stream is decoded incrementally so the first item arrives before the body ends", async () => {
+  it("bhv streaming 006 a gzip encoded stream is decoded incrementally so the first item arrives early", async () => {
     const gzip = zlib.createGzip();
     const parts: Buffer[] = [];
     gzip.on("data", (chunk: Buffer) => parts.push(chunk));
@@ -6675,7 +6698,7 @@ describe("DefaultApiClient streaming", () => {
     expect((await items.next()).done).toBe(true);
   });
 
-  it("bhv streaming 007 a corrupt compressed stream raises an API error with the status and the decoder error and is not retried", async () => {
+  it("bhv streaming 007 a corrupt compressed stream raises an API error with the real status and is not retried", async () => {
     const server = await serve((_self, socket) => {
       rawHead(socket, 200, "Content-Encoding: gzip", "Content-Length: 8");
       socket.end("notgzip!");
@@ -6698,7 +6721,7 @@ describe("DefaultApiClient streaming", () => {
     expect(server.hits).toBe(1);
   });
 
-  it("bhv sse 007 an SSE stream reconnects after the connection drops and sends the last event id in Last-Event-ID", async () => {
+  it("bhv sse 007 an SSE stream reconnects after the connection drops and sends the last event id", async () => {
     const server = await serve((_self, socket, hit) => {
       if (hit >= 3) {
         rawHead(socket, 204);
@@ -6763,7 +6786,7 @@ describe("DefaultApiClient streaming", () => {
     expect(server.heads[1]!.toLowerCase()).toContain("last-event-id: 1");
   });
 
-  it("bhv sse 018 an SSE comment line such as a heartbeat is skipped and counts as activity for the idle timeout", async () => {
+  it("bhv sse 018 an SSE comment line such as a heartbeat is skipped but counts as idle timeout activity", async () => {
     const server = await serve(async (_self, socket) => {
       eventsHead(socket);
       for (let beat = 0; beat < 8; beat++) {
@@ -6999,7 +7022,7 @@ describe("DefaultApiClient uploads", () => {
     expect(upload.bytes.equals(data)).toBe(true);
   });
 
-  it("bhv streaming 024 a streamed upload with a known length sends Content-Length", async () => {
+  it("bhv streaming 024 a streamed upload with a known length sends Content Length", async () => {
     const data = patterned(100_000);
     const file = path.join(
       os.tmpdir(),
@@ -7084,7 +7107,7 @@ describe("DefaultApiClient uploads", () => {
     expect(made.returns).toBeGreaterThanOrEqual(1);
   });
 
-  it("bhv streaming 026 a replayable upload is rewound and retried after a 503 and a single use upload is not retried and surfaces the original error", async () => {
+  it("bhv streaming 026 a replayable upload is rewound and retried after a 503 and a single use upload is not", async () => {
     const data = patterned(20_000);
     const seen: Array<Promise<Upload>> = [];
     const server = await serve(async (_self, socket, hit, head) => {
@@ -7192,7 +7215,7 @@ describe("DefaultApiClient maxResponseBytes", () => {
     };
   }
 
-  it("bhv transport 095 a body larger than maxResponseBytes fails with ResponseTooLargeError and no limit reads it", async () => {
+  it("bhv transport 095 with a response size limit a larger buffered body fails with the too large error", async () => {
     const target = await serving(Buffer.alloc(4096, 0x61), {});
     const limited = new DefaultApiClient(
       TransportOptions.builder().maxResponseBytes(1024).maxRetries(0).build(),
@@ -7222,7 +7245,7 @@ describe("DefaultApiClient maxResponseBytes", () => {
     }
   });
 
-  it("bhv transport 096 a small gzip body that inflates past maxResponseBytes fails with ResponseTooLargeError", async () => {
+  it("bhv transport 096 with a response size limit a small compressed body that inflates past it fails the same way", async () => {
     const compressed = zlib.gzipSync(Buffer.alloc(100000, 0));
     expect(compressed.length).toBeLessThan(1024);
     const target = await serving(compressed, { "Content-Encoding": "gzip" });

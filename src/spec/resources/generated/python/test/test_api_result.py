@@ -5,7 +5,7 @@ from petstore_client.api_result import ApiResult
 
 
 class TestApiResult:
-    def test_bhv_results_003_carries_data_status_code_headers_and_raw_body(
+    def test_bhv_results_003_exposes_status_code_data_raw_body_and_headers(
         self,
     ) -> None:
         result = ApiResult(
@@ -20,7 +20,7 @@ class TestApiResult:
         assert result.raw_body == '{"id": 1}'
         assert result.headers == {"Content-Type": "application/json"}
 
-    def test_bhv_results_007_data_raw_body_and_headers_are_returned_exactly_as_supplied(
+    def test_bhv_results_007_a_result_returns_the_payload_raw_body_and_response_headers_together_exactly_as_supplied(
         self,
     ) -> None:
         result = ApiResult(
@@ -48,7 +48,7 @@ class TestApiResult:
 
         assert result.raw_body == '{"id": 2}'
 
-    def test_bhv_results_001_data_may_be_none_for_empty_response(self) -> None:
+    def test_bhv_results_001_allows_nil_data_for_empty_responses(self) -> None:
         # A 204 No Content carries no deserialized payload, but raw_body is
         # always populated (an empty string when the server sent no body).
         result: ApiResult[None] = ApiResult(
@@ -60,7 +60,7 @@ class TestApiResult:
         assert result.raw_body == ""
         assert result.headers == {}
 
-    def test_bhv_results_002_headers_are_a_read_only_copy(self) -> None:
+    def test_bhv_results_002_exposes_headers(self) -> None:
         source = {"Content-Type": "application/json"}
         result: ApiResult[None] = ApiResult(
             status_code=200, data=None, raw_body="", headers=source
@@ -83,7 +83,7 @@ class TestApiResult:
 
 
 class TestApiResultHeadersAreACopy:
-    def test_bhv_results_006_the_headers_are_a_read_only_copy_taken_when_the_result_is_built(
+    def test_bhv_results_006_the_headers_of_an_api_result_are_a_read_only_copy_taken_when_the_result_is_built(
         self,
     ) -> None:
         source = {"Content-Type": "application/json"}

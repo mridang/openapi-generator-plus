@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:faker/faker.dart' as fake;
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 import 'package:petstore_client/src/object_serializer.dart';
@@ -16,7 +17,7 @@ import 'package:petstore_client/src/object_serializer.dart';
 void main() {
   group('ObjectSerializer', () {
     test(
-      'bhv misc 094 a free-form JSON object is written with its members and values unchanged',
+      'bhv misc 094 a free form JSON object is written with its members and their values unchanged',
       () {
         final data = {
           'b': [1, 'x'],
@@ -27,7 +28,7 @@ void main() {
     );
 
     test(
-      'bhv misc 102 a binary field keeps exactly the bytes it was given through copying',
+      'bhv misc 102 a binary field keeps exactly the bytes it was given through construction and copying',
       () {
         final bytes = Uint8List.fromList([0, 255, 16]);
         final copy = BinaryVault(seal: bytes).copyWith();
@@ -36,7 +37,7 @@ void main() {
     );
 
     test(
-      'bhv misc 103 rejecting undeclared keys on one strict model leaves a plain model accepting them',
+      'bhv misc 103 a strict model rejects undeclared keys while other models accept and ignore them',
       () {
         expect(
           () => deserialize<StrictTag>('{"rogue":"x"}', StrictTag.fromJson),
@@ -60,14 +61,14 @@ void main() {
     );
 
     test(
-      'bhv misc 106 a null element in an array body keeps its position when serialized',
+      'bhv misc 106 a null element in an array body is kept in its position when the body is serialized',
       () {
         expect(serialize([1, null, 2]), equals('[1,null,2]'));
       },
     );
 
     test(
-      'bhv misc 108 a model built with an integer enum member keeps that member wire value',
+      'bhv misc 108 a model built with a valid integer enum member keeps that members wire value',
       () {
         expect(
           jsonDecode(serialize(const Subscription(rank: Rank.low))),
@@ -77,7 +78,7 @@ void main() {
     );
 
     test(
-      'bhv misc 109 a nested object is validated with the outer rules at decode',
+      'bhv misc 109 decoding an object validates its nested objects with the same rules as the outer object',
       () {
         expect(
           () => deserialize<EdgeCases>(
@@ -89,18 +90,21 @@ void main() {
       },
     );
 
-    test('bhv misc 110 a list of dates with a non-date element is refused', () {
-      expect(
-        () => deserializeArray<DateTime>(
-          jsonDecode('["2024-01-01T00:00:00Z","not-a-date"]'),
-          (e) => parseDateTime(e as String),
-        ),
-        throwsA(isA<SerializationException>()),
-      );
-    });
+    test(
+      'bhv misc 110 a list of dates is refused with a type error when any element is not a calendar date',
+      () {
+        expect(
+          () => deserializeArray<DateTime>(
+            jsonDecode('["2024-01-01T00:00:00Z","not-a-date"]'),
+            (e) => parseDateTime(e as String),
+          ),
+          throwsA(isA<SerializationException>()),
+        );
+      },
+    );
 
     test(
-      'bhv misc 047 serializing a union holding a value that is not one of its variants fails naming the union',
+      'bhv misc 047 serializing a union holding a value outside its variants fails with an error naming it',
       () {
         const wrapped = PetFood('kibble');
         expect(
@@ -117,7 +121,7 @@ void main() {
     );
 
     test(
-      'bhv misc 214 an unserializable query content value raises a serialization error',
+      'bhv misc 214 an unserializable query content value raises a serialization error before any request',
       () {
         expect(
           () => serialize(
@@ -142,7 +146,7 @@ void main() {
     );
 
     test(
-      'bhv misc 112 a repeated element of a unique array keeps one copy of each',
+      'bhv misc 112 decoding an array that must be unique drops repeated elements keeping one copy of each',
       () {
         final decoded = Pet.fromJson({
           'name': 'n',
@@ -153,7 +157,7 @@ void main() {
     );
 
     test(
-      'bhv misc 111 a set of unique strings is written in code point order',
+      'bhv misc 111 a collection of unique strings or numbers is written in sorted order',
       () {
         final wire = wireList<String>(
           {'pear', 'Apple', 'apple'},
@@ -164,7 +168,7 @@ void main() {
     );
 
     test(
-      'bhv misc 113 a string form shows the contents of list, map and byte fields',
+      'bhv misc 113 a models string form shows the contents of its list map and byte fields',
       () {
         final text = BinaryVault(
           seal: Uint8List.fromList([1, 2, 3]),
@@ -188,21 +192,21 @@ void main() {
     );
 
     test(
-      'bhv misc 115 a bare string value serializes as a quoted JSON string',
+      'bhv misc 115 serializing a bare string value yields a quoted JSON string',
       () {
         expect(serialize('hello'), equals('"hello"'));
       },
     );
 
     test(
-      'bhv misc 117 an absent value serializes as the JSON null literal',
+      'bhv misc 117 serializing an absent value writes the JSON literal null',
       () {
         expect(serialize(null), equals('null'));
       },
     );
 
     test(
-      'bhv misc 118 when a payload carries a name and a differently cased duplicate, the exact-case value is decoded',
+      'bhv misc 118 when a payload has a property and a differently cased duplicate the exact case is decoded',
       () {
         final decoded = deserialize<Category>(
           '{"NAME":"Other","name":"Exact"}',
@@ -213,7 +217,7 @@ void main() {
     );
 
     test(
-      'bhv misc 119 two object keys that differ only by an escape sequence are one key and the last value wins',
+      'bhv misc 119 object keys that differ only by an escape sequence are one key and the last value wins',
       () {
         final decoded = deserialize<Category>(
           r'{"name":"First","name":"Last"}',
@@ -234,7 +238,7 @@ void main() {
     );
 
     test(
-      'bhv misc 122 a string default from the schema is applied as the exact literal',
+      'bhv misc 122 a schema string default is applied as the exact literal quotes and template text included',
       () {
         final filled = Defaults.fromJson({});
         expect(
@@ -245,7 +249,7 @@ void main() {
     );
 
     test(
-      'bhv misc 089 a date-time in a container is written in canonical form',
+      'bhv misc 089 a date time is written in canonical form in a field and inside optional list set and map',
       () {
         final at = DateTime.utc(2026, 1, 2, 3, 4, 5);
         expect(
@@ -256,7 +260,7 @@ void main() {
     );
 
     test(
-      'bhv misc 090 a duration field writes its fractional seconds in the wire form',
+      'bhv misc 090 a duration field of a record writes its fractional seconds in the wire form',
       () {
         final model = EdgeCases(
           retryAfter: const Duration(seconds: 3600, microseconds: 1),
@@ -265,16 +269,19 @@ void main() {
       },
     );
 
-    test('bhv misc 092 a property is matched only by its wire name', () {
-      final decoded = deserialize<EdgeCases>(
-        '{"retry_after":"3600s"}',
-        EdgeCases.fromJson,
-      );
-      expect(decoded?.retryAfter, isNull);
-    });
+    test(
+      'bhv misc 092 properties are read and matched only by their wire name never by the SDKs attribute name',
+      () {
+        final decoded = deserialize<EdgeCases>(
+          '{"retry_after":"3600s"}',
+          EdgeCases.fromJson,
+        );
+        expect(decoded?.retryAfter, isNull);
+      },
+    );
 
     test(
-      'bhv misc 093 numeric additional property names are written as object members',
+      'bhv misc 093 additional properties with numeric names are written as members beside the named fields',
       () {
         final metadata = deserialize<Metadata>(
           '{"404":"missing","7":"seven"}',
@@ -306,7 +313,7 @@ void main() {
     );
 
     test(
-      'bhv misc 230 a model with no extra properties writes exactly its declared keys',
+      'bhv misc 230 a model with no extra properties writes exactly its declared keys with no nested data key',
       () {
         final order = Order.fromJson({'id': 1, 'quantity': 2});
         expect(
@@ -317,7 +324,7 @@ void main() {
     );
 
     test(
-      'bhv misc 234 a model with additional properties keeps them through serialize and deserialize',
+      'bhv misc 234 a nested model or list of models keeps its additional properties through serialization',
       () {
         final freeform = deserialize<Freeform>(
           '{"label":"x","rogue":{"inner":"x"}}',
@@ -334,7 +341,7 @@ void main() {
     );
 
     test(
-      'bhv misc 235 a duration with fractional seconds keeps its fraction when serialized',
+      'bhv misc 235 a duration field with fractional seconds keeps its fraction when serialized',
       () {
         expect(
           formatProtobufDuration(const Duration(milliseconds: 1500)),
@@ -344,7 +351,7 @@ void main() {
     );
 
     test(
-      'bhv misc 243 an absent optional array field decodes to null, not to an empty list',
+      'bhv misc 243 an absent optional array field decodes to null not to an empty list',
       () {
         final pet = deserialize<Pet>(
           '{"name":"x","photoUrls":[]}',
@@ -355,7 +362,7 @@ void main() {
     );
 
     test(
-      'bhv misc 244 a body with a leading byte-order mark decodes into the model',
+      'bhv misc 244 a body with a leading byte order mark decodes into the model',
       () {
         final order = deserialize<Order>(
           '﻿{"trackingId":"3F2504E0-4F89-11D3-9A0C-0305E82C3301"}',
@@ -376,7 +383,7 @@ void main() {
     );
 
     test(
-      'bhv misc 246 a negative whole-second protobuf duration string parses to a negative duration',
+      'bhv misc 246 a negative whole second protobuf duration string parses to a negative duration',
       () {
         expect(
           parseProtobufDuration('-90s'),
@@ -406,7 +413,7 @@ void main() {
     );
 
     test(
-      'bhv misc 249 a free-form object field keeps its object and integer entries through a JSON round trip',
+      'bhv misc 249 a free form object field keeps its object and integer entries through a JSON round trip',
       () {
         final json = serialize({
           'props': {'count': 3, 'tag': 'x'},
@@ -431,7 +438,7 @@ void main() {
     );
 
     test(
-      'bhv misc 252 an enum wire value containing separators round-trips unchanged',
+      'bhv misc 252 an enum wire value containing separators round trips unchanged',
       () {
         expect(parseJson(serialize('a,b;c d/e:f')), equals('a,b;c d/e:f'));
       },
@@ -469,7 +476,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 125 a required nullable property keeps an explicit null and always writes the key',
+      'bhv serializationobject 125 required nullable property keeps an explicit null and writes the key',
       () {
         final decoded = deserialize<RequiredNullable>(
           '{"note":null}',
@@ -500,7 +507,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 126 a required nullable property rejects an absent key',
+      'bhv serializationobject 126 required nullable property rejects a missing key',
       () {
         expect(
           () => deserialize<RequiredNullable>('{}', RequiredNullable.fromJson),
@@ -510,7 +517,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 032 a nickname outside its pattern is not enforced and round-trips unchanged',
+      'bhv serializationobject 032 constraint keywords are not enforced so the constrained fields decode as given',
       () {
         final pet = deserialize<Pet>(
           '{"name":"x","photoUrls":[],"nickname":"ZZZZZZZZZZ"}',
@@ -523,7 +530,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 057 a double beyond the range of a double is refused, not decoded as infinity',
+      'bhv serializationobject 057 deserialize raises on a double literal that overflows to Infinity',
       () {
         for (final literal in ['1e400', '-1e400']) {
           expect(
@@ -538,7 +545,7 @@ void main() {
       },
     );
 
-    test('bhv langdart 064 a finite double still decodes', () {
+    test('bhv langdart 064 a finite double decodes', () {
       final pet = deserialize<Pet>(
         '{"name":"a","photoUrls":[],"weightKg":1.5e300}',
         Pet.fromJson,
@@ -548,7 +555,7 @@ void main() {
     });
 
     test(
-      'bhv serializationobject 209 copyWith replaces only the given fields and leaves the original unchanged',
+      'bhv serializationobject 209 a model copy replaces the given fields and leaves the original unchanged',
       () {
         const original = Pet(name: 'Fido', photoUrls: {'a'}, id: 7);
 
@@ -562,7 +569,7 @@ void main() {
     );
 
     test(
-      'bhv misc 146 copyWith without arguments is equal to the original',
+      'bhv misc 146 copying a model with no changes yields a new instance that compares equal to the original',
       () {
         const original = Pet(name: 'Fido', photoUrls: {'a'}, id: 7);
 
@@ -571,7 +578,7 @@ void main() {
     );
 
     test(
-      'bhv models 016 copyWith sets a nullable field to null only when null is passed',
+      'bhv models 016 a copy clears an optional field only when null is passed explicitly else keeps it',
       () {
         const original = Pet(name: 'Fido', photoUrls: {'a'}, id: 7);
 
@@ -581,17 +588,14 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 049 copyWith on a required nullable field keeps it required in the type',
-      () {
-        const original = RequiredNullable(note: 'hi');
+    test('bhv serializationobject 049 decodes an explicit null to nil', () {
+      const original = RequiredNullable(note: 'hi');
 
-        expect(original.copyWith(note: null).note, isNull);
-        expect(original.copyWith().note, equals('hi'));
-      },
-    );
+      expect(original.copyWith(note: null).note, isNull);
+      expect(original.copyWith().note, equals('hi'));
+    });
 
-    test('bhv langdart 065 deserializeRaw JSON to map', () {
+    test('bhv langdart 065 a raw JSON string decodes into a map', () {
       final input = '{"name":"Fido","age":3}';
 
       final result = deserializeRaw(input) as Map<String, dynamic>;
@@ -603,15 +607,12 @@ void main() {
       expect(result, isNull);
     });
 
-    test(
-      'bhv serializationobject 066 invalid JSON is refused when deserializing raw',
-      () {
-        expect(
-          () => deserializeRaw('not json'),
-          throwsA(isA<SerializationException>()),
-        );
-      },
-    );
+    test('bhv serializationobject 066 deserialize Raw invalid JSON', () {
+      expect(
+        () => deserializeRaw('not json'),
+        throwsA(isA<SerializationException>()),
+      );
+    });
 
     // -- Gap P2 (canonical): BOM-prefixed JSON deserializes cleanly --
     //
@@ -620,7 +621,7 @@ void main() {
     // strips it transparently (parity with Java Jackson / C# System.Text.Json)
     // so a BOM-prefixed body still deserializes into the model. GREEN here.
     test(
-      'bhv serializationobject 060 deserialize strips a leading UTF-8 BOM before parsing into a model',
+      'bhv serializationobject 060 deserialize strips a leading UTF 8 BOM before parsing into a model',
       () {
         const bomJson = '﻿{"id":1,"name":"Dogs"}';
         final category = deserialize<Category>(bomJson, Category.fromJson);
@@ -656,7 +657,7 @@ void main() {
     // must be PRESERVED as null, not replaced by the default (JSON-Schema
     // contract; parity with go/rust/python).
     test(
-      'bhv serializationobject 025 deserialize applies defaults only for absent keys',
+      'bhv serializationobject 025 applies defaults only for absent fields preserving explicit null',
       () {
         final fromEmpty = deserialize<Defaults>('{}', Defaults.fromJson);
         expect(fromEmpty, isNotNull);
@@ -683,7 +684,7 @@ void main() {
     // sibling default `on-hold`. Construction, decode of an absent key and
     // encode all see it; an explicit JSON null is still a provided value.
     test(
-      'bhv serializationobject 001 a sibling default next to a reference initialises, decodes and encodes',
+      'bhv serializationobject 001 a reference property with a sibling default starts at that default',
       () {
         const built = StockItem(priority: Priority.number1);
         expect(built.availability, equals(Availability.onHold));
@@ -713,7 +714,7 @@ void main() {
     // (a pattern, a bound, an empty required string) build fine; the unknown
     // enum string fails loudly, and only when it is decoded.
     test(
-      'bhv serializationobject 029 constructors do not validate and decode rejects an unknown enum',
+      'bhv serializationobject 029 building a model never validates the values it is given',
       () {
         expect(
           () => const StockItem(priority: Priority.number1),
@@ -738,7 +739,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 066 deserialize reports a JSON nesting depth over the limit',
+      'bhv langdart 066 a JSON nesting depth over the limit is refused during deserialization',
       () {
         final deep = '[' * 1001 + ']' * 1001;
         expect(
@@ -755,7 +756,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 004 deserialize prefixes a parse failure with Failed to deserialize JSON',
+      'bhv serializationobject 004 a deserialize failure carries the canonical message with the parser detail',
       () {
         expect(
           () => deserialize<Category>('{', Category.fromJson),
@@ -776,7 +777,7 @@ void main() {
     // a nested literal must decode the `child` into a real TreeNode instance
     // (not a raw map), and the leaf node's absent `child` must read as null.
     test(
-      'bhv serializationobject 068 deserialize decodes a self-referential TreeNode nesting',
+      'bhv serializationobject 068 deserializes a self referential model preserving nesting',
       () {
         const json = '{"value":"root","child":{"value":"leaf"}}';
         final top = deserialize<TreeNode>(json, TreeNode.fromJson);
@@ -795,78 +796,66 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 036 an integer in a path is written as its digits',
-      () {
-        expect(toPathValue(42), equals('42'));
-      },
-    );
+    test('bhv serializationobject 036 converts integer to string', () {
+      expect(toPathValue(42), equals('42'));
+    });
 
-    test('bhv serializationobject 166 toPathValue bool', () {
+    test('bhv serializationobject 166 to Path Value bool', () {
       expect(toPathValue(true), equals('true'));
       expect(toPathValue(false), equals('false'));
     });
 
-    test(
-      'bhv serializationobject 131 toPathValue null returns empty string',
-      () {
-        expect(toPathValue(null), equals(''));
-      },
-    );
+    test('bhv serializationobject 131 returns empty string for nil', () {
+      expect(toPathValue(null), equals(''));
+    });
 
-    test('bhv serializationobject 167 toQueryValue string', () {
+    test('bhv serializationobject 167 to Query Value string', () {
       expect(toQueryValue('hello', ''), equals('hello'));
     });
 
-    test('bhv serializationobject 168 toQueryValue string slice CSV', () {
+    test('bhv serializationobject 168 to Query Value string slice CSV', () {
       expect(toQueryValue(['a', 'b', 'c'], 'csv'), equals('a,b,c'));
     });
 
-    test('bhv serializationobject 169 toQueryValue string slice SSV', () {
+    test('bhv serializationobject 169 to Query Value string slice SSV', () {
       expect(toQueryValue(['a', 'b', 'c'], 'ssv'), equals('a b c'));
     });
 
-    test('bhv serializationobject 101 toQueryValue string slice TSV', () {
+    test('bhv serializationobject 101 joins array with tab for tsv', () {
       expect(toQueryValue(['a', 'b', 'c'], 'tsv'), equals('a\tb\tc'));
     });
 
-    test('bhv serializationobject 099 toQueryValue string slice pipes', () {
+    test('bhv serializationobject 099 joins array with pipe for pipes', () {
       expect(toQueryValue(['a', 'b', 'c'], 'pipes'), equals('a|b|c'));
     });
 
-    test('bhv serializationobject 135 toQueryValue string slice multi', () {
+    test('bhv serializationobject 135 returns list as is for multi', () {
       expect(toQueryValue(['a', 'b', 'c'], 'multi'), equals(['a', 'b', 'c']));
     });
 
-    test(
-      'bhv serializationobject 097 toQueryValue joins with comma when the format is not recognised',
-      () {
-        expect(toQueryValue(['a', 'b', 'c'], ''), equals('a,b,c'));
-      },
-    );
+    test('bhv serializationobject 097 joins array with comma by default', () {
+      expect(toQueryValue(['a', 'b', 'c'], ''), equals('a,b,c'));
+    });
+
+    test('bhv serializationobject 037 converts integer to string', () {
+      expect(toQueryValue(42, ''), equals('42'));
+    });
 
     test(
-      'bhv serializationobject 037 an integer in a query is written as its digits',
-      () {
-        expect(toQueryValue(42, ''), equals('42'));
-      },
-    );
-
-    test(
-      'bhv serializationobject 028 the boolean true is written as the text true',
+      'bhv serializationobject 028 boolean true is written as the text true',
       () {
         expect(toQueryValue(true, ''), equals('true'));
       },
     );
 
     test(
-      'bhv serializationobject 027 the boolean false is written as the text false',
+      'bhv serializationobject 027 boolean false is written as the text false',
       () {
         expect(toQueryValue(false, ''), equals('false'));
       },
     );
 
-    test('bhv serializationobject 137 toQueryValue null', () {
+    test('bhv serializationobject 137 returns nil for nil', () {
       expect(toQueryValue(null, ''), isNull);
     });
 
@@ -878,39 +867,27 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 210 toHeaderValue string slice joins with commas',
+      'bhv serializationobject 210 a header value for a list of strings is joined with commas',
       () {
         expect(toHeaderValue(['a', 'b', 'c']), equals('a,b,c'));
       },
     );
 
-    test(
-      'bhv serializationobject 038 an integer in a header is written as its digits',
-      () {
-        expect(toHeaderValue(42), equals('42'));
-      },
-    );
+    test('bhv serializationobject 038 converts integer to string', () {
+      expect(toHeaderValue(42), equals('42'));
+    });
 
-    test(
-      'bhv serializationobject 034 false in a header is written as the text false',
-      () {
-        expect(toHeaderValue(false), equals('false'));
-      },
-    );
+    test('bhv serializationobject 034 converts false to the text false', () {
+      expect(toHeaderValue(false), equals('false'));
+    });
 
-    test(
-      'bhv serializationobject 043 true in a header is written as the text true',
-      () {
-        expect(toHeaderValue(true), equals('true'));
-      },
-    );
+    test('bhv serializationobject 043 converts true to the text true', () {
+      expect(toHeaderValue(true), equals('true'));
+    });
 
-    test(
-      'bhv serializationobject 132 toHeaderValue null returns empty string',
-      () {
-        expect(toHeaderValue(null), equals(''));
-      },
-    );
+    test('bhv serializationobject 132 returns empty string for nil', () {
+      expect(toHeaderValue(null), equals(''));
+    });
 
     test(
       'bhv serializationobject 140 returns the string for a string value',
@@ -926,26 +903,20 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 165 toFormValue null', () {
+    test('bhv serializationobject 165 to Form Value null', () {
       expect(toFormValue(null), equals(''));
     });
 
-    test(
-      'bhv serializationobject 042 true in a form is written as the text true',
-      () {
-        expect(toFormValue(true), equals('true'));
-      },
-    );
+    test('bhv serializationobject 042 converts true to the text true', () {
+      expect(toFormValue(true), equals('true'));
+    });
+
+    test('bhv serializationobject 035 converts false to the text false', () {
+      expect(toFormValue(false), equals('false'));
+    });
 
     test(
-      'bhv serializationobject 035 false in a form is written as the text false',
-      () {
-        expect(toFormValue(false), equals('false'));
-      },
-    );
-
-    test(
-      'bhv misc 233 a cookie parameter carrying a JSON model is fully percent-encoded, including its colons and dots',
+      'bhv misc 233 a cookie parameter carrying a JSON model is fully percent encoded colons and dots included',
       () {
         expect(
           encodeContentCookie('{"a":1.5}'),
@@ -965,7 +936,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 104 encodeContentCookie keeps only the unreserved set literal, and a duration parameter is written in the protobuf form',
+      'bhv serializationparam 104 a content cookie keeps only unreserved characters literal and encodes the dot too',
       () {
         expect(
           encodeContentCookie('{"k":"a b~*\u00e9"}'),
@@ -979,7 +950,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 224 a content cookie value is the serializer JSON percent encoded keeping only the unreserved set literal',
+      'bhv serializationobject 224 a content cookie value is JSON percent encoded keeping only unreserved characters literal',
       () {
         final wire = serialize(<String, String>{'k': 'a b~*é'});
         expect(
@@ -996,58 +967,40 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 033 false in a cookie is written as the text false',
-      () {
-        expect(toCookieValue(false), equals('false'));
-      },
-    );
+    test('bhv serializationobject 033 converts false to the text false', () {
+      expect(toCookieValue(false), equals('false'));
+    });
 
-    test(
-      'bhv serializationobject 041 true in a cookie is written as the text true',
-      () {
-        expect(toCookieValue(true), equals('true'));
-      },
-    );
+    test('bhv serializationobject 041 converts true to the text true', () {
+      expect(toCookieValue(true), equals('true'));
+    });
 
-    test(
-      'bhv serializationobject 133 toCookieValue null returns empty string',
-      () {
-        expect(toCookieValue(null), equals(''));
-      },
-    );
+    test('bhv serializationobject 133 returns empty string for nil', () {
+      expect(toCookieValue(null), equals(''));
+    });
 
-    test(
-      'bhv serializationobject 040 an integer in a cookie is written as its digits',
-      () {
-        expect(toCookieValue(42), equals('42'));
-      },
-    );
+    test('bhv serializationobject 040 converts integer to string', () {
+      expect(toCookieValue(42), equals('42'));
+    });
 
     test('bhv serializationobject 159 stringify string', () {
       expect(stringify('hello'), equals('hello'));
     });
 
-    test(
-      'bhv serializationobject 039 an integer is stringified as its digits',
-      () {
-        expect(stringify(42), equals('42'));
-      },
-    );
+    test('bhv serializationobject 039 converts integer to string', () {
+      expect(stringify(42), equals('42'));
+    });
 
     test(
-      'bhv serializationobject 211 stringify int64 gives its decimal digits',
+      'bhv serializationobject 211 an int64 is stringified to its decimal digits',
       () {
         expect(stringify(9999999999), equals('9999999999'));
       },
     );
 
-    test(
-      'bhv serializationobject 078 a double is written as its string form',
-      () {
-        expect(stringify(3.14), equals('3.14'));
-      },
-    );
+    test('bhv serializationobject 078 float returns string representation', () {
+      expect(stringify(3.14), equals('3.14'));
+    });
 
     test(
       'bhv serializationobject 156 stringify bytes is padded standard base64',
@@ -1057,13 +1010,13 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 014 a readOnly property is decoded', () {
+    test('bhv serializationobject 014 a read Only property is decoded', () {
       final decoded = Account.fromJson({'id': 7, 'username': 'u'});
       expect(decoded.id, equals(7));
     });
 
     test(
-      'bhv misc 242 a readOnly and a writeOnly property have no wire effect',
+      'bhv misc 242 a read Only or write Only property has no wire effect and is read and written like others',
       () {
         final encoded = serialize(
           const Account(id: 7, username: 'u', password: 'p'),
@@ -1075,12 +1028,12 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 018 a writeOnly property is serialized', () {
+    test('bhv serializationobject 018 a write Only property is serialized', () {
       final encoded = serialize(const Account(username: 'u', password: 'p'));
       expect(jsonDecode(encoded), equals({'username': 'u', 'password': 'p'}));
     });
 
-    test('bhv serializationobject 017 a writeOnly property is decoded', () {
+    test('bhv serializationobject 017 a write Only property is decoded', () {
       final decoded = Account.fromJson({
         'id': 7,
         'username': 'u',
@@ -1090,7 +1043,7 @@ void main() {
     });
 
     test(
-      'bhv serializationobject 007 a format: password property is masked in toString and kept on the wire',
+      'bhv serializationobject 007 a password format property is masked in to String and kept on the wire',
       () {
         final secret = ['s', 'e', 'c', 'r', 'e', 't'].join();
         final account = Account(username: 'u', password: secret);
@@ -1105,13 +1058,10 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 155 a boolean is stringified as true or false',
-      () {
-        expect(stringify(true), equals('true'));
-        expect(stringify(false), equals('false'));
-      },
-    );
+    test('bhv serializationobject 155 stringify bool', () {
+      expect(stringify(true), equals('true'));
+      expect(stringify(false), equals('false'));
+    });
 
     test(
       'bhv serializationobject 157 stringify date time returns iso 8601 string',
@@ -1122,14 +1072,14 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 110 stringify null returns empty string', () {
+    test('bhv serializationobject 110 null returns empty string', () {
       expect(stringify(null), equals(''));
     });
 
     // DateTimeOffsetPreservationTests
 
     test(
-      'bhv serializationobject 174 UTC datetime serializes containing date-time and offset',
+      'bhv serializationobject 174 UTC datetime serializes containing date time and offset',
       () {
         final dt = DateTime.utc(2024, 1, 1, 12, 30, 45);
         final result = stringify(dt);
@@ -1138,7 +1088,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 116 positive timezone offset is preserved',
+      'bhv serializationobject 116 positive offset preserved in serialized string',
       () {
         // Use a fixed UTC equivalent: 12:30:45+05:30 = 07:00:45 UTC
         final utcDt = DateTime.utc(2024, 1, 1, 7, 0, 45);
@@ -1148,7 +1098,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 107 negative timezone offset does not lose the offset',
+      'bhv serializationobject 107 negative offset preserved in serialized string',
       () {
         final utcDt = DateTime.utc(
           2024,
@@ -1172,7 +1122,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 046 date-time serialization preserves sub-second precision',
+      'bhv serializationobject 046 date time serialization preserves sub second precision',
       () {
         // Canonical cross-SDK regression: the decode path (DateTime.parse)
         // accepts fractional seconds, so the encode path must emit them too.
@@ -1198,7 +1148,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 134 date formatted as string contains date component',
+      'bhv serializationobject 134 returns ISO 8601 date string for Date',
       () {
         final dt = DateTime.utc(2024, 1, 1, 0, 0, 0);
         final result = stringify(dt);
@@ -1207,7 +1157,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 150 serialized datetime ends with a numeric offset, never Z',
+      'bhv serializationobject 150 serialized datetime string ends with a numeric offset never Z',
       () {
         final dt = DateTime.utc(2024, 1, 1, 12, 30, 45);
         final result = stringify(dt);
@@ -1221,7 +1171,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 068 microsecond component is truncated to a fixed 3-digit fraction',
+      'bhv langdart 068 a microsecond component is cut to a fixed three digit fraction',
       () {
         final dt = DateTime.utc(2020, 1, 2, 3, 4, 5, 123, 456);
         expect(stringify(dt), equals('2020-01-02T03:04:05.123+00:00'));
@@ -1229,7 +1179,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 045 a date-time model field keeps its sub-second fraction on the wire',
+      'bhv serializationobject 045 date time serialization preserves sub second precision',
       () {
         final metadata = Metadata(
           createdAt: DateTime.utc(2024, 1, 2, 3, 4, 5, 678),
@@ -1242,7 +1192,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 144 round-trip: serialize then deserialize yields equivalent instant',
+      'bhv serializationobject 144 round trip datetime yields equivalent instant',
       () {
         final dt = DateTime.utc(2024, 1, 1, 12, 30, 45);
         final result = stringify(dt);
@@ -1273,7 +1223,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 160 tab character is properly escaped in JSON',
+      'bhv serializationobject 160 tab character escaped properly in json',
       () {
         final result = serialize({'key': 'a\tb'});
         expect(result, contains(r'\t'));
@@ -1283,7 +1233,7 @@ void main() {
     // Fixture models: wire names, typed defaults and typed values
 
     test(
-      'bhv serializationobject 117 keyword-named EdgeCases properties keep their wire keys through a round trip',
+      'bhv serializationobject 117 properties named after keywords and literals keep their wire keys',
       () {
         final wire = <String, Object?>{
           'and': true,
@@ -1323,7 +1273,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 111 Defaults numeric defaults are exact typed values when the keys are absent',
+      'bhv serializationobject 111 numeric schema defaults are exact typed values',
       () {
         final defaults = deserialize<Defaults>('{}', Defaults.fromJson)!;
         expect(defaults.ratio, equals(1.5));
@@ -1345,7 +1295,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 196 an explicit value replaces a numeric default',
+      'bhv serializationobject 196 an explicit value on the wire replaces the declared default',
       () {
         final defaults = deserialize<Defaults>(
           '{"ratio":2.5,"scale":0.5,"weight":3,"ceiling":7}',
@@ -1359,7 +1309,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 115 a contentEncoding byte property decodes from and encodes to padded base64',
+      'bhv serializationobject 115 a content Encoding base64 field round trips as bytes',
       () {
         final passport = deserialize<PetPassport>(
           '{"biometricChip":"aGk="}',
@@ -1377,7 +1327,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 016 a uuid property is written lowercase, decoded from uppercase and refuses a malformed value',
+      'bhv serializationobject 016 a uuid property is written lowercase and decoded from uppercase',
       () {
         final order = deserialize<Order>(
           '{"trackingId":"3F2504E0-4F89-11D3-9A0C-0305E82C3301"}',
@@ -1401,7 +1351,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 104 EdgeCases lastError and outcome (schemas named like built-in types) round trip',
+      'bhv serializationobject 104 models named Error and Result nest and round trip',
       () {
         final wire = <String, Object?>{
           'lastError': {'code': 1, 'message': 'm'},
@@ -1419,7 +1369,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 024 an inline enum keeps its mixed-case wire values and refuses an unknown one',
+      'bhv serializationobject 024 an unknown inline enum value is rejected',
       () {
         for (final wire in ['In-Stock', 'on-hold', 'OUT_OF_STOCK']) {
           final decoded = deserialize<EdgeCases>(
@@ -1443,7 +1393,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 022 an inline enum (EdgeCases.phase) round-trips every member through its wire value',
+      'bhv serializationobject 022 an inline enum round trips its non identifier wire values',
       () {
         for (final member in EdgeCasesPhaseEnum.values) {
           final decoded = deserialize<EdgeCases>(
@@ -1460,7 +1410,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 013 a protobuf duration decodes to a Duration and encodes back',
+      'bhv serializationobject 013 a protobuf JSON duration decodes encodes back and keeps its sign',
       () {
         final decoded = deserialize<EdgeCases>(
           '{"retryAfter":"3600s"}',
@@ -1475,7 +1425,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 076 Availability members with quotes, backslashes and dollar signs round trip',
+      'bhv serializationobject 076 every Availability member hostile ones included round trips its wire value',
       () {
         for (final wire in ["o'clock", r'a\b', r'$eq', '#{x}']) {
           expect(Availability.fromJson(wire).toJson(), equals(wire));
@@ -1484,7 +1434,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 124 request JSON writes slash, angle brackets, ampersand, non-ASCII, U+2028, U+2029 and DEL literally',
+      'bhv serializationobject 124 request JSON writes U 2028 U 2029 and DEL literally and escapes only quote and backslash',
       () {
         final out = serialize({'k': 'a\u2028b\u2029c\u007fd/<>&\u00e9'});
         expect(out, equals('{"k":"a\u2028b\u2029c\u007fd/<>&\u00e9"}'));
@@ -1492,7 +1442,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 186 request JSON escapes only the quote, the backslash and controls',
+      'bhv serializationobject 186 request JSON escapes only the quote the backslash and controls',
       () {
         expect(serialize({'k': 'q"b\\n\n'}), equals(r'{"k":"q\"b\\n\n"}'));
       },
@@ -1513,7 +1463,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 114 a format time property passes through as the string it was given',
+      'bhv serializationobject 114 passes through plain string unchanged',
       () {
         for (final wire in ['10:30:00', '10:30:00.123']) {
           final decoded = deserialize<EdgeCases>(
@@ -1530,7 +1480,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 012 a prefixItems tuple degrades to an open list that round trips',
+      'bhv serializationobject 012 a tuple of prefix items keeps its mixed items in order',
       () {
         final pet = deserialize<Pet>(
           '{"name":"n","photoUrls":[],"location":[1.5,2.5,"label"]}',
@@ -1543,7 +1493,7 @@ void main() {
     );
 
     test(
-      'bhv models 700 a type array of scalars decodes each type into its union and writes it back',
+      'bhv models 700 an OAS 3 1 type array of scalar types decodes each type and writes the value back unchanged',
       () {
         final text = deserialize<Reading>(
           '{"level":"high","inlineLevel":3}',
@@ -1565,7 +1515,7 @@ void main() {
     );
 
     test(
-      'bhv models 701 a type array of array and object decodes both shapes and writes them back',
+      'bhv models 701 an OAS 3 1 type array of array and object decodes both kinds and writes each back unchanged',
       () {
         final list = deserialize<Reading>(
           '{"level":1,"shape":["a","b"]}',
@@ -1589,7 +1539,7 @@ void main() {
     );
 
     test(
-      'bhv unions 700 a missing or unlisted discriminator value decodes as the defaultMapping variant',
+      'bhv unions 700 a discriminated union decodes a missing or unmapped discriminator as the default variant',
       () {
         final unlisted = deserialize<Parcel>(
           '{"kind":"postcard","pages":2}',
@@ -1611,7 +1561,7 @@ void main() {
     );
 
     test(
-      'bhv models 705 the properties of then and else are optional properties and the condition is not enforced',
+      'bhv models 705 the then and else properties are optional and write back and the if condition is not enforced',
       () {
         final shipment = deserialize<Shipment>(
           '{"kind":"domestic","customsCode":"C2","postcode":"2000"}',
@@ -1628,7 +1578,7 @@ void main() {
     );
 
     test(
-      'bhv models 703 the validation-only JSON Schema keywords are not enforced',
+      'bhv models 703 validation only JSON Schema 2020 12 keywords are not enforced so the value decodes as given',
       () {
         final audit = deserialize<Audit>(
           '{"tags":["a","b"],"score":-5,"payload":"not json"}',
@@ -1644,7 +1594,7 @@ void main() {
       },
     );
 
-    test('bhv models 702 a property of type null accepts null', () {
+    test('bhv models 702 a property of the OAS 3 1 null type accepts null', () {
       final reading = deserialize<Reading>(
         '{"level":1,"nothing":null}',
         Reading.fromJson,
@@ -1653,7 +1603,7 @@ void main() {
     });
 
     test(
-      'bhv serializationobject 006 a JSON object with a duplicate key resolves to the last value',
+      'bhv serializationobject 006 a duplicate object key resolves to the last value',
       () {
         expect(deserializeRaw('{"a":1,"a":2}'), equals({'a': 2}));
         expect(
@@ -1671,7 +1621,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 161 the four Separator wire values decode to distinct constants and re-encode',
+      'bhv serializationobject 161 the four Separator wire values decode to distinct constants and re encode',
       () {
         final wires = [' ', '@@', 'a-b', 'a_b'];
         final constants = wires.map(Separator.fromJson).toSet();
@@ -1688,7 +1638,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 010 a nickname longer than its declared maximum is accepted and round-trips',
+      'bhv serializationobject 010 a nickname longer than its declared maximum still decodes and round trips',
       () {
         final nickname = List.filled(10, 'Z').join();
         final decoded = deserialize<Pet>(
@@ -1704,7 +1654,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 074 a slug matching the declared pattern is accepted',
+      'bhv serializationobject 074 edge Cases slug accepts a value matching its pattern',
       () {
         final decoded = deserialize<EdgeCases>(
           '{"slug":"12/ab"}',
@@ -1742,7 +1692,7 @@ void main() {
           ),
     };
     test(
-      'bhv serializationobject 077 every wire-shape failure throws exactly SerializationException, a root exception',
+      'bhv serializationobject 077 every wire shape failure is a Serialization Error',
       () {
         wireShapeFailures.forEach((failure, decode) {
           expect(
@@ -1766,17 +1716,14 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 047 a model declaring unevaluatedProperties false decodes its declared keys',
-      () {
-        final tag = deserialize('{"id":1,"name":"x"}', StrictTag.fromJson);
-        expect(tag!.id, equals(1));
-        expect(tag.name, equals('x'));
-      },
-    );
+    test('bhv serializationobject 047 declared keys decode', () {
+      final tag = deserialize('{"id":1,"name":"x"}', StrictTag.fromJson);
+      expect(tag!.id, equals(1));
+      expect(tag.name, equals('x'));
+    });
 
     test(
-      'bhv serializationobject 058 a model without unevaluatedProperties false ignores an undeclared key',
+      'bhv serializationobject 058 deserialize rejects an undeclared key on a model that forbids unevaluated properties',
       () {
         final category = deserialize(
           '{"id":1,"name":"x","unexpected":true}',
@@ -1787,7 +1734,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 118 a scalar where a nested model is expected raises SerializationException',
+      'bhv serializationobject 118 raises Serialization Error for a scalar where a nested model is expected',
       () {
         expect(
           () => deserialize<Pet>(
@@ -1800,7 +1747,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 121 a null element in an array of models raises SerializationException',
+      'bhv serializationobject 121 rejects a null element in an array of models',
       () {
         expect(
           () => deserialize<Pet>(
@@ -1813,7 +1760,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 122 a null element of a map of int32 raises SerializationException',
+      'bhv serializationobject 122 a null element of a map of int32 or of a nested int32 array is rejected',
       () {
         expect(
           () => deserializeMap<int>(<String, Object?>{'a': null}, readInt32),
@@ -1823,7 +1770,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 069 a null element of a nested array of int32 raises SerializationException',
+      'bhv langdart 069 a null element of a nested int32 array raises a serialization error',
       () {
         expect(
           () => deserializeArray<List<int>>(<Object?>[
@@ -1835,7 +1782,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 123 a null value in a map of models raises SerializationException',
+      'bhv serializationobject 123 rejects a null value in a map of models',
       () {
         expect(
           () => deserializeMap<Tag>(<String, Object?>{
@@ -1847,7 +1794,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 227 a model externalDocs description is documented verbatim without HTML entities',
+      'bhv serializationobject 227 a model external Docs description is documented verbatim without HTML entities',
       () {
         final source = File('lib/src/models/account.dart').readAsStringSync();
         expect(source, contains('Account <docs> & "notes" it\'s here'));
@@ -1855,7 +1802,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 229 deserializeMap returns a model instance for each value',
+      'bhv serializationobject 229 deserializing a map of models returns a model instance for each value',
       () {
         final decoded = deserializeMap<Category>(<String, Object?>{
           'dogs': {'id': 1, 'name': 'Dogs'},
@@ -1894,15 +1841,12 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 138 deserialize returns null for empty input',
-      () {
-        expect(deserialize<Category>('', Category.fromJson), isNull);
-      },
-    );
+    test('bhv serializationobject 138 returns nil for nil input', () {
+      expect(deserialize<Category>('', Category.fromJson), isNull);
+    });
 
     test(
-      'bhv serializationobject 139 a string value is returned as the same string',
+      'bhv serializationobject 139 returns the string for a string value',
       () {
         expect(toQueryValue('hello', 'csv'), equals('hello'));
       },
@@ -1924,7 +1868,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 149 a serialized datetime string contains an offset',
+      'bhv serializationobject 149 serialized datetime string contains offset',
       () {
         expect(
           stringify(DateTime(2024, 1, 1, 12, 30, 45)),
@@ -1934,7 +1878,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 151 a DateTime serializes in the canonical date-time form',
+      'bhv serializationobject 151 serializes a Date Time in the canonical date time form',
       () {
         expect(
           stringify(DateTime.utc(2024, 1, 1, 12, 30, 45, 678)),
@@ -1945,13 +1889,13 @@ void main() {
       },
     );
 
-    test('bhv serializationobject 152 a model serializes to valid JSON', () {
+    test('bhv serializationobject 152 serializes a model to valid JSON', () {
       final decoded = jsonDecode(serialize(Category(id: 1, name: 'x')));
       expect(decoded, isA<Map<String, dynamic>>());
     });
 
     test(
-      'bhv serializationobject 154 a strict model rejects an undeclared key through deserialize',
+      'bhv serializationobject 154 strict model rejects an undeclared key through deserialize',
       () {
         expect(
           () => deserialize<StrictTag>(
@@ -1976,7 +1920,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 172 an unknown enum value raises SerializationException',
+      'bhv serializationobject 172 unknown enum value raises Serialization Error',
       () {
         expect(
           () => deserialize<StockItem>(
@@ -1989,7 +1933,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 177 weightKg survives a serialize then deserialize round trip as a number',
+      'bhv serializationobject 177 a kilogram weight survives a serialize and deserialize round trip as a number',
       () {
         const pet = Pet(
           name: 'Fido',
@@ -2002,7 +1946,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 178 a wet subtype serialize auto-emits the discriminator',
+      'bhv serializationobject 178 wet subtype serialize auto emits discriminator',
       () {
         final parsed =
             jsonDecode(serialize(WetFood(volumeMl: 120)))
@@ -2012,7 +1956,7 @@ void main() {
     );
 
     test(
-      'bhv misc 256 a duration fraction is never trimmed below three digits',
+      'bhv misc 256 a duration fraction is never trimmed below three digits so 1 5 seconds is 1 500s',
       () {
         expect(
           formatProtobufDuration(const Duration(milliseconds: 1500)),
@@ -2022,7 +1966,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 179 a whole-second datetime keeps a fixed three-digit fraction',
+      'bhv serializationobject 179 whole second datetime serializes with a fixed three digit fraction',
       () {
         expect(
           stringify(DateTime.utc(2020, 5, 6, 7, 8, 9)),
@@ -2032,7 +1976,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 180 a wrong primitive type throws SerializationException',
+      'bhv serializationobject 180 wrong primitive type throws Serialization Exception',
       () {
         expect(
           () => deserialize<Category>(
@@ -2045,7 +1989,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 170 truncated JSON throws SerializationException not raw parse error',
+      'bhv serializationobject 170 truncated JSON raises Serialization Error',
       () {
         expect(
           () => deserializeRaw('{'),
@@ -2055,7 +1999,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 089 incomplete JSON object throws SerializationException',
+      'bhv serializationobject 089 incomplete JSON object raises Serialization Error',
       () {
         expect(
           () => deserializeRaw('{"name":'),
@@ -2065,7 +2009,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 162 thrown SerializationException has a cause referencing original error',
+      'bhv serializationobject 162 thrown Serialization Error has a cause referencing original error',
       () {
         try {
           deserializeRaw('{');
@@ -2079,7 +2023,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 088 serialize includes fields set to default values',
+      'bhv serializationobject 088 includes fields explicitly set to default values',
       () {
         final category = Category(id: 0, name: '');
         final json = serialize(category);
@@ -2102,7 +2046,7 @@ void main() {
     // Gap K — discriminator auto-emitted on subtype serialise.
 
     test(
-      'bhv serializationobject 072 subtype serialise auto-emits discriminator value',
+      'bhv serializationobject 072 dry subtype serialize auto emits discriminator',
       () {
         final dry = DryFood(weightKg: 2.5);
         final json = serialize(dry);
@@ -2113,7 +2057,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 055 subtype round-trip via parent discriminator routes back to subtype',
+      'bhv serializationobject 055 deserialize parent routes to subtype by discriminator',
       () {
         final dry = DryFood(weightKg: 1.25);
         final json = serialize(dry);
@@ -2130,7 +2074,7 @@ void main() {
     // container. With no discriminator value the switch lands on the
     // `default:` branch (disc == null) and throws.
     test(
-      'bhv serializationobject 085 fromJson throws when the discriminator property is missing',
+      'bhv serializationobject 085 from Json throws when the discriminator property is missing',
       () {
         final input = <String, dynamic>{'weightKg': 5.0};
         expect(
@@ -2146,7 +2090,7 @@ void main() {
     // keys from the toJson() map entirely (no `"id": null` slots). Required
     // fields and explicit defaults must still appear.
     test(
-      'bhv serializationobject 015 a uniqueItems array of strings keeps the Set insertion order',
+      'bhv serializationobject 015 a unique items array of strings is written in sorted order as sets are',
       () {
         final pet = Pet(name: 'n', photoUrls: <String>{'c', 'a', 'b'});
         for (var run = 0; run < 2; run++) {
@@ -2156,7 +2100,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 202 a null field is omitted on serialize while non-null fields are kept',
+      'bhv serializationobject 202 a null field is omitted on serialize while non null fields are kept',
       () {
         final item = StockItem(priority: Priority.number2, availability: null);
         expect(
@@ -2167,7 +2111,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 023 toJson omits optional fields left null',
+      'bhv serializationobject 023 an optional nullable field still drops its null',
       () {
         final pet = Pet(name: 'Fido', photoUrls: <String>{'http://x/y.jpg'});
         final json = pet.toJson();
@@ -2200,7 +2144,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 070 toJson includes optional fields when explicitly set',
+      'bhv langdart 070 optional fields are written when they are set explicitly',
       () {
         final pet = Pet(
           id: 7,
@@ -2218,7 +2162,7 @@ void main() {
     // on the wire, exactly like a byte scalar or array. A plain assignment
     // would hand jsonEncode a Uint8List, which it writes as an int array.
     test(
-      'bhv serialization 088 serialize writes format:byte map values as base64 strings',
+      'bhv serialization 088 byte values are written as base64 strings including each element of a list of bytes',
       () {
         final vault = BinaryVault(
           labels: <String, Uint8List>{
@@ -2237,7 +2181,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 026 format:byte map values round-trip through the wire form',
+      'bhv serializationobject 026 array of byte field round trips through base64',
       () {
         final vault = BinaryVault(
           seal: Uint8List.fromList(<int>[9, 8]),
@@ -2264,7 +2208,7 @@ void main() {
     // of a list and each value of a map. Equal content in distinct arrays is
     // equal and hashes alike.
     test(
-      'bhv serializationobject 075 equality compares byte arrays by content (bare, list and map)',
+      'bhv serializationobject 075 equality compares byte arrays by content as bare values lists and maps',
       () {
         final base = BinaryVault(
           seal: Uint8List.fromList(<int>[1, 2]),
@@ -2344,7 +2288,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 005 a differing byte inside a map value makes them unequal',
+      'bhv serializationobject 005 a differing byte inside a map VALUE makes them unequal',
       () {
         final a = BinaryVault(
           labels: <String, Uint8List>{
@@ -2410,7 +2354,7 @@ void main() {
     // keys (no exception thrown). This protects clients against new server
     // fields added after the SDK was generated.
     test(
-      'bhv serialization 068 building a model in code does not validate it, keeping the values as given',
+      'bhv serialization 068 building a model in code does not validate it so wrong types are kept as given',
       () {
         final pet = Pet(
           name: '',
@@ -2424,7 +2368,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 069 schema constraints such as pattern and length are not enforced, so out-of-bound values are accepted',
+      'bhv serialization 069 schema constraints such as maximum pattern and length are not enforced',
       () {
         final pet = deserialize<Pet>(
           '{"name":"x","photoUrls":[],"nickname":"ZZZZZZZZZZ"}',
@@ -2436,7 +2380,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 070 a JSON null is accepted where a field is optional and decodes to null',
+      'bhv serialization 070 a JSON null is accepted where a field is optional or nullable and decodes to null',
       () {
         final pet = deserialize<Pet>(
           '{"name":"x","photoUrls":[],"nickname":null}',
@@ -2448,7 +2392,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 072 keys the model does not declare are skipped without error, scalar or nested',
+      'bhv serialization 072 keys the model does not declare are skipped without error at any depth and in any number',
       () {
         final pet = Pet.fromJson(<String, dynamic>{
           'id': 1,
@@ -2463,7 +2407,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 073 a required field that is missing fails decoding with an error naming that field',
+      'bhv serialization 073 a required field that is missing or null fails decoding with an error naming that field',
       () {
         expect(
           () => deserialize<Pet>('{"photoUrls":[]}', Pet.fromJson),
@@ -2473,7 +2417,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 082 fromJson silently ignores unknown extra fields',
+      'bhv serializationobject 082 from Json silently ignores unknown extra fields',
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2500,7 +2444,7 @@ void main() {
     // than silently building a partial object. Pet requires both `name` and
     // `photoUrls`.
     test(
-      'bhv serializationobject 083 fromJson throws when a required field is absent',
+      'bhv serializationobject 083 from Json throws when a required field is absent',
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2515,7 +2459,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 084 fromJson throws when a required field is explicitly null',
+      'bhv serializationobject 084 from Json throws when a required field is explicitly null',
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2530,7 +2474,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 063 fromJson throws when a required array field is absent',
+      'bhv serializationobject 063 deserialize throws when a required field is missing',
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2545,7 +2489,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 062 fromJson throws when a required array field is explicitly null',
+      'bhv serializationobject 062 deserialize throws when a required container field is explicitly null',
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2560,7 +2504,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 061 fromJson succeeds when all required fields are present',
+      'bhv serializationobject 061 deserialize succeeds when all required fields are present',
       () {
         final input = <String, dynamic>{
           'id': 1,
@@ -2581,7 +2525,7 @@ void main() {
     // same `.map((k, v) => MapEntry(k, Foo.fromJson(v as Map<String, dynamic>)))`
     // shape that model.mustache emits for non-primitive map item types.
     test(
-      'bhv serializationobject 145 Map<String, Model> round-trips through toJson per entry',
+      'bhv serializationobject 145 round trip duration yields equivalent value',
       () {
         final tags = <String, Tag>{
           'a': const Tag(id: 10, name: 'alpha'),
@@ -2602,35 +2546,26 @@ void main() {
     // than a raw `String`, so the public API is typed and construction
     // validates the wire shape. These tests cover the stringify/serialize
     // path the generated `model.toJson()` calls into.
-    test(
-      'bhv serializationobject 175 UUID returns its canonical string representation',
-      () {
-        final u = UuidValue.fromString('12345678-1234-1234-1234-1234567890ab');
-        expect(stringify(u), equals('12345678-1234-1234-1234-1234567890ab'));
-      },
-    );
+    test('bhv serializationobject 175 UUID returns string representation', () {
+      final u = UuidValue.fromString('12345678-1234-1234-1234-1234567890ab');
+      expect(stringify(u), equals('12345678-1234-1234-1234-1234567890ab'));
+    });
 
-    test(
-      'bhv serializationobject 048 UuidValue.fromString rejects malformed input',
-      () {
-        // Constructor-side validation is the whole reason we wrap.
-        expect(
-          () => UuidValue.fromString('not-a-uuid'),
-          throwsA(isA<ArgumentError>()),
-        );
-      },
-    );
+    test('bhv serializationobject 048 decode rejects a malformed uuid', () {
+      // Constructor-side validation is the whole reason we wrap.
+      expect(
+        () => UuidValue.fromString('not-a-uuid'),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
 
-    test(
-      'bhv serializationobject 176 UuidValue round-trips through jsonEncode/decode via toString',
-      () {
-        final u = UuidValue.fromString('abcdef01-2345-6789-abcd-ef0123456789');
-        final encoded = jsonEncode({'id': u.toString()});
-        final decoded = jsonDecode(encoded) as Map<String, dynamic>;
-        final restored = UuidValue.fromString(decoded['id'] as String);
-        expect(restored, equals(u));
-      },
-    );
+    test('bhv serializationobject 176 UUID round trip preserves identity', () {
+      final u = UuidValue.fromString('abcdef01-2345-6789-abcd-ef0123456789');
+      final encoded = jsonEncode({'id': u.toString()});
+      final decoded = jsonDecode(encoded) as Map<String, dynamic>;
+      final restored = UuidValue.fromString(decoded['id'] as String);
+      expect(restored, equals(u));
+    });
 
     // -- ProtobufDurationTests (4.8) --
     //
@@ -2641,7 +2576,7 @@ void main() {
     // suffixed with `s`, e.g. `5400s`) and `Duration` in memory.
 
     test(
-      'bhv serializationobject 112 parseProtobufDuration parses whole seconds',
+      'bhv serializationobject 112 parse Protobuf Duration parses whole seconds',
       () {
         expect(
           parseProtobufDuration('5400s'),
@@ -2651,7 +2586,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 080 parseProtobufDuration parses a large second count',
+      'bhv serialization 080 protobuf duration strings are accepted across the full range and one past the bound is refused',
       () {
         expect(
           parseProtobufDuration('93784s'),
@@ -2665,7 +2600,7 @@ void main() {
     });
 
     test(
-      'bhv serializationobject 054 parseProtobufDuration handles fractional seconds at micro resolution',
+      'bhv serializationobject 054 deserialize duration parses fractional protobuf seconds',
       () {
         expect(
           parseProtobufDuration('0.5s'),
@@ -2679,7 +2614,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 071 parseProtobufDuration truncates sub-microsecond digits',
+      'bhv langdart 071 a protobuf duration truncates digits finer than a microsecond toward zero',
       () {
         // Nanosecond resolution on the wire, microsecond resolution in
         // memory — digits below 1µs are truncated.
@@ -2688,7 +2623,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 223 a protobuf duration at the bound of plus or minus 315576000000 seconds is accepted and one past it is rejected',
+      'bhv serializationobject 223 a protobuf duration at the plus or minus bound is accepted and one past it is rejected',
       () {
         expect(
           parseProtobufDuration('315576000000s'),
@@ -2712,18 +2647,15 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 113 a negative protobuf duration parses into a negative value',
-      () {
-        expect(
-          parseProtobufDuration('-3600s'),
-          equals(const Duration(hours: -1)),
-        );
-      },
-    );
+    test('bhv serializationobject 113 parses negative durations', () {
+      expect(
+        parseProtobufDuration('-3600s'),
+        equals(const Duration(hours: -1)),
+      );
+    });
 
     test(
-      'bhv serializationobject 080 parseProtobufDuration rejects malformed input',
+      'bhv serializationobject 080 a malformed duration or one that overflows raises the SDK serialization exception',
       () {
         expect(
           () => parseProtobufDuration('not-a-duration'),
@@ -2746,29 +2678,26 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 184 an ISO-8601 duration string is rejected',
-      () {
-        expect(
-          () => parseProtobufDuration('PT1H'),
-          throwsA(isA<SerializationException>()),
-        );
-        expect(
-          () => parseProtobufDuration('P1Y'),
-          throwsA(isA<SerializationException>()),
-        );
-      },
-    );
+    test('bhv serializationobject 184 iso8601 duration string rejected', () {
+      expect(
+        () => parseProtobufDuration('PT1H'),
+        throwsA(isA<SerializationException>()),
+      );
+      expect(
+        () => parseProtobufDuration('P1Y'),
+        throwsA(isA<SerializationException>()),
+      );
+    });
 
     test(
-      'bhv serializationobject 158 formatProtobufDuration emits canonical zero',
+      'bhv serializationobject 158 stringify emits canonical protobuf duration for a Duration',
       () {
         expect(formatProtobufDuration(Duration.zero), equals('0s'));
       },
     );
 
     test(
-      'bhv serializationobject 081 formatProtobufDuration emits whole seconds',
+      'bhv serializationobject 081 format Protobuf Duration emits whole seconds',
       () {
         expect(
           formatProtobufDuration(const Duration(hours: 1, minutes: 30)),
@@ -2783,32 +2712,26 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 106 formatProtobufDuration emits fractional seconds in 3/6/9 digit groups',
-      () {
-        expect(
-          formatProtobufDuration(const Duration(milliseconds: 500)),
-          equals('0.500s'),
-        );
-        expect(
-          formatProtobufDuration(const Duration(seconds: 1, microseconds: 1)),
-          equals('1.000001s'),
-        );
-      },
-    );
+    test('bhv serializationobject 106 negative fractional duration', () {
+      expect(
+        formatProtobufDuration(const Duration(milliseconds: 500)),
+        equals('0.500s'),
+      );
+      expect(
+        formatProtobufDuration(const Duration(seconds: 1, microseconds: 1)),
+        equals('1.000001s'),
+      );
+    });
+
+    test('bhv serializationobject 105 negative duration carries the sign', () {
+      expect(
+        formatProtobufDuration(const Duration(hours: -1)),
+        equals('-3600s'),
+      );
+    });
 
     test(
-      'bhv serializationobject 105 formatProtobufDuration emits negative durations with leading sign',
-      () {
-        expect(
-          formatProtobufDuration(const Duration(hours: -1)),
-          equals('-3600s'),
-        );
-      },
-    );
-
-    test(
-      'bhv serializationobject 073 Duration round-trips through format then parse',
+      'bhv serializationobject 073 duration round trips through a model body',
       () {
         const original = Duration(days: 3, hours: 4, minutes: 5, seconds: 6);
         final wire = formatProtobufDuration(original);
@@ -2817,7 +2740,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 146 stringify Duration emits protobuf duration form, not Dart default',
+      'bhv serializationobject 146 serialize emits the protobuf JSON duration string inside a hash',
       () {
         // Dart's Duration.toString() would print "1:30:00.000000" — we
         // explicitly want the protobuf-JSON wire form on every transport-
@@ -2834,21 +2757,21 @@ void main() {
     // so callers opting into validation get a useful failure mode.
 
     test(
-      'bhv langdart 072 a partial-time string in HHMMSS form is accepted',
+      'bhv langdart 072 a partial time string in HH MM SS form is accepted',
       () {
         expect(validatePartialTime('14:30:00'), equals('14:30:00'));
       },
     );
 
     test(
-      'bhv serializationobject 163 validatePartialTime accepts fractional seconds',
+      'bhv serializationobject 163 time body property uses the partial time form and round trips',
       () {
         expect(validatePartialTime('14:30:00.123'), equals('14:30:00.123'));
       },
     );
 
     test(
-      'bhv serializationobject 102 validatePartialTime rejects malformed input',
+      'bhv serializationobject 102 malformed date time throws Serialization Exception',
       () {
         // A bad argument to a public helper is an ArgumentError, never a raw
         // FormatException.
@@ -2859,7 +2782,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 205 an extra key survives a full deserialize then serialize round-trip',
+      'bhv serializationobject 205 an extra key survives a full deserialize then serialize round trip',
       () {
         final meta = deserialize<Metadata>(
           '{"region":"emea"}',
@@ -2871,7 +2794,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 073 fromJson then toJson does not leak unknown fields back to wire',
+      'bhv langdart 073 unknown fields read from JSON are not written back on serialization',
       () {
         final input = <String, dynamic>{
           'id': 9,
@@ -2897,7 +2820,7 @@ void main() {
     // matching member. StockItem.priority is the model-field carrier, so this
     // exercises the same toJson()/fromJson() the generated model calls into.
     test(
-      'bhv serializationobject 093 integer-backed Priority enum serializes as a JSON number',
+      'bhv serializationobject 093 integer backed enum serializes as a JSON number not a string',
       () {
         expect(Priority.number2.toJson(), equals(2));
         expect(Priority.number2.toJson(), isA<int>());
@@ -2915,7 +2838,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 092 integer-backed Priority enum deserializes from a JSON number',
+      'bhv serializationobject 092 integer backed enum deserializes from a JSON number to the member',
       () {
         expect(Priority.fromJson(2), equals(Priority.number2));
 
@@ -2925,7 +2848,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 193 an unknown integer enum value is rejected on deserialize',
+      'bhv serializationobject 193 an unknown integer enum value is rejected on decode',
       () {
         expect(
           () => deserialize<StockItem>('{"priority":99}', StockItem.fromJson),
@@ -2944,7 +2867,7 @@ void main() {
     // SDKs hit). It also asserts the value survives serialize -> deserialize as
     // a number.
     test(
-      'bhv serializationobject 171 type:number weightKg serializes as an unquoted JSON number',
+      'bhv serializationobject 171 a Big Decimal number field serializes as an unquoted JSON number',
       () {
         final pet = Pet(
           name: 'Fido',
@@ -2976,7 +2899,7 @@ void main() {
     // wire casing must round-trip verbatim, deserializing "Available" must
     // yield the right member, and an unknown value must be rejected.
     test(
-      'bhv serializationobject 109 non-lowercase Availability enum preserves wire casing on serialize',
+      'bhv serializationobject 109 a non lowercase string enum round trips with its wire casing preserved',
       () {
         expect(Availability.available.toJson(), equals('Available'));
         expect(Availability.sold.toJson(), equals('Sold'));
@@ -2985,7 +2908,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 069 non-lowercase Availability enum deserializes the wire value',
+      'bhv serializationobject 069 deserializes an inline model enum with a known value',
       () {
         expect(
           Availability.fromJson('Available'),
@@ -3036,7 +2959,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 059 non-lowercase Availability enum rejects an unknown wire value',
+      'bhv serializationobject 059 deserialize rejects an unknown availability wire value',
       () {
         expect(
           () => Availability.fromJson('available'),
@@ -3056,7 +2979,7 @@ void main() {
     // array-of-byte field (scans). Both must base64-encode on toJson and
     // base64-decode back to the original bytes on fromJson.
     test(
-      'bhv serializationobject 108 a nested array-of-array deep-round-trips to typed int leaves',
+      'bhv serializationobject 108 nested array of array deep round trips to typed int leaves',
       () {
         final item = deserialize<StockItem>(
           '{"priority":1,"matrix":[[1,2],[3]]}',
@@ -3081,7 +3004,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 079 format:byte scalar and array fields round-trip through base64',
+      'bhv serializationobject 079 byte scalar and array fields round trip through base64',
       () {
         final thumb = Uint8List.fromList(<int>[0xDE, 0xAD, 0xBE, 0xEF]);
         final scanA = Uint8List.fromList(<int>[1, 2, 3]);
@@ -3125,7 +3048,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 222 serializing an array of byte values encodes each element to base64 in the wire array',
+      'bhv serializationobject 222 an array of byte values encodes each element to base64 in the wire array',
       () {
         final vault = BinaryVault(
           shards: <Uint8List>[
@@ -3144,7 +3067,7 @@ void main() {
     // ({"lat":5}, not 5.0) without crashing. Dart's `5 as double` throws, so
     // the generated fromJson coerces via `(json[..] as num?)?.toDouble()`.
     test(
-      'bhv serializationobject 071 double-typed field deserializes from an integral JSON value',
+      'bhv serializationobject 071 double field deserializes from an integral JSON value',
       () {
         final loc = PhotoMetadataLocation.fromJson(<String, dynamic>{
           'lat': 5,
@@ -3170,7 +3093,7 @@ void main() {
     // Availability enum, so an unknown value must surface as an ArgumentError
     // out of StockItem.fromJson.
     test(
-      'bhv serializationobject 119 model field typed as a referenced enum rejects an unknown wire value',
+      'bhv serializationobject 119 referenced enum field rejects an unknown wire value',
       () {
         expect(
           () => StockItem.fromJson(<String, dynamic>{
@@ -3189,7 +3112,7 @@ void main() {
     // duration must round-trip. The bulk of the duration matrix is covered
     // above; this nails the no-scientific-notation guard explicitly.
     test(
-      'bhv serializationobject 212 sub-0.0001s and negative durations format without scientific notation',
+      'bhv serializationobject 212 a sub 0 0001 second or negative duration is written without scientific notation',
       () {
         final tiny = formatProtobufDuration(const Duration(microseconds: 50));
         expect(tiny, equals('0.000050s'));
@@ -3217,7 +3140,7 @@ void main() {
     // returns the first matching variant, and throws a SerializationException
     // (never returns null) when no variant matches.
     test(
-      'bhv serializationobject 128 resolveOneOf returns first matching variant',
+      'bhv serializationobject 128 resolve One Of returns first matching variant',
       () {
         final result = resolveOneOf<String>(
           <String, dynamic>{'k': 'v'},
@@ -3231,7 +3154,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 129 resolveOneOf throws SerializationException when no variant matches',
+      'bhv serializationobject 129 resolve One Of throws when no variant matches',
       () {
         expect(
           () => resolveOneOf<String>(
@@ -3247,7 +3170,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 127 resolveAnyOf throws SerializationException when no variant matches',
+      'bhv serializationobject 127 resolve Any Of throws when no variant matches',
       () {
         expect(
           () => resolveAnyOf<String>(
@@ -3263,18 +3186,15 @@ void main() {
 
     // serialize(null) must emit the literal "null" (regression guard for the
     // null-body fix), NOT throw or emit an empty string.
-    test(
-      'bhv serializationobject 087 serialize(null) returns the literal "null"',
-      () {
-        expect(serialize(null), equals('null'));
-      },
-    );
+    test('bhv serializationobject 087 handles nil', () {
+      expect(serialize(null), equals('null'));
+    });
 
     // A non-finite double (NaN, ±Infinity) must reject on ENCODE rather than be
     // silently emitted (RFC 8259 §6 has no such token). jsonEncode throws a
     // JsonUnsupportedObjectError, which serialize wraps as SerializationException.
     test(
-      'bhv serializationobject 153 serializing a non-finite double throws SerializationException',
+      'bhv serializationobject 153 serializing a non finite double throws Serialization Exception',
       () {
         expect(
           () => serialize(double.nan),
@@ -3294,14 +3214,14 @@ void main() {
     // A bare JSON null body decoded to a model type returns null (rather than
     // throwing "Expected JSON object, got Null").
     test(
-      'bhv serializationobject 067 a literal null body deserializes to null',
+      'bhv serializationobject 067 deserializes a literal null body to nil',
       () {
         expect(deserialize<Category>('null', Category.fromJson), isNull);
       },
     );
 
     // An empty body decoded to a model type returns null.
-    test('bhv serializationobject 136 an empty body deserializes to null', () {
+    test('bhv serializationobject 136 returns nil for empty input', () {
       expect(deserialize<Category>('', Category.fromJson), isNull);
     });
 
@@ -3309,7 +3229,7 @@ void main() {
     // base64 string is rejected: base64Decode throws a FormatException rather
     // than silently truncating, surfaced as the SDK's SerializationException.
     test(
-      'bhv serializationobject 094 invalid base64 in a byte field throws SerializationException',
+      'bhv serializationobject 094 invalid base64 in a byte field throws Serialization Exception',
       () {
         expect(
           () => deserialize<PetPassport>(
@@ -3322,7 +3242,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 011 every non RFC 3339 date-time is rejected',
+      'bhv serializationobject 011 a date time that is not RFC 3339 is rejected',
       () {
         for (final text in [
           '2024-01-01T10:00:00',
@@ -3345,7 +3265,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 003 a date-time without an offset is rejected',
+      'bhv serializationobject 003 a date time without an offset is rejected',
       () {
         expect(
           () => parseDateTime('2024-01-01T10:00:00'),
@@ -3355,7 +3275,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 074 an RFC 3339 date-time with any fraction and offset is accepted',
+      'bhv langdart 074 an RFC 3339 date time with any fraction and offset is accepted',
       () {
         expect(
           parseDateTime('2024-01-01T10:00:00Z'),
@@ -3369,7 +3289,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 207 every non-standard base64 value is rejected',
+      'bhv serializationobject 207 a non standard base64 value is rejected on decode',
       () {
         for (final text in [
           'dGVzdA',
@@ -3391,7 +3311,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 185 a padded standard base64 value is accepted',
+      'bhv serializationobject 185 canonical padded base64 is accepted on deserialize',
       () {
         final decoded = deserialize<PetPassport>(
           '{"thumbnail":"dGVzdA=="}',
@@ -3402,7 +3322,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 021 every absolute URI is accepted verbatim',
+      'bhv serializationobject 021 an absolute URI is accepted verbatim',
       () {
         for (final uri in [
           'urn:isbn:0451450523',
@@ -3416,7 +3336,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 008 a format: uri model field rejects a relative reference',
+      'bhv serializationobject 008 a URI format model field rejects a relative reference',
       () {
         expect(
           () => deserialize<Pet>(
@@ -3429,7 +3349,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 173 a format: uri-reference model field still accepts a relative reference',
+      'bhv serializationobject 173 uri reference field still accepts a relative reference',
       () {
         final decoded = deserialize<Pet>(
           '{"name":"x","photoUrls":[],"thumbnailRef":"/assets/thumb.png",'
@@ -3441,7 +3361,7 @@ void main() {
       },
     );
 
-    test('bhv langdart 075 every non-absolute URI is rejected', () {
+    test('bhv langdart 075 a URI that is not absolute is refused', () {
       for (final uri in ['/relative', 'not a uri', '']) {
         expect(
           () => parseUri(uri),
@@ -3453,7 +3373,7 @@ void main() {
 
     // parseJson parses a payload within the 1000-deep cap and rejects one past it.
     test(
-      'bhv serializationobject 051 deep JSON within the cap parses but past it is rejected',
+      'bhv serializationobject 051 deep JSON within the depth cap decodes but past it is rejected',
       () {
         final within = '[' * 600 + ']' * 600;
         expect(parseJson(within), isNotNull);
@@ -3463,7 +3383,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 056 an explicit null is kept over the schema default',
+      'bhv serializationobject 056 deserialize preserves an explicit null over the default',
       () {
         final decoded = deserialize<Defaults>(
           '{"label":null}',
@@ -3474,7 +3394,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 064 a time value keeps its time portion as written',
+      'bhv serializationobject 064 deserialize time as Date Time Immutable preserves time portion',
       () {
         final decoded = deserialize<EdgeCases>(
           '{"cutoff":"23:59:59.999"}',
@@ -3484,35 +3404,29 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 065 a uuid string decodes to a UuidValue with the same text',
-      () {
-        final order = deserialize<Order>(
-          '{"trackingId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301"}',
-          Order.fromJson,
-        )!;
-        expect(order.trackingId, isA<UuidValue>());
-        expect(
-          order.trackingId.toString(),
-          equals('3f2504e0-4f89-11d3-9a0c-0305e82c3301'),
-        );
-      },
-    );
+    test('bhv serializationobject 065 deserialize uuid from string', () {
+      final order = deserialize<Order>(
+        '{"trackingId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301"}',
+        Order.fromJson,
+      )!;
+      expect(order.trackingId, isA<UuidValue>());
+      expect(
+        order.trackingId.toString(),
+        equals('3f2504e0-4f89-11d3-9a0c-0305e82c3301'),
+      );
+    });
+
+    test('bhv serializationobject 070 deserializes JSON to typed model', () {
+      final pet = deserialize<Pet>(
+        '{"name":"Fido","photoUrls":["u"]}',
+        Pet.fromJson,
+      );
+      expect(pet, isA<Pet>());
+      expect(pet!.name, equals('Fido'));
+    });
 
     test(
-      'bhv serializationobject 070 a JSON object deserializes to the typed model',
-      () {
-        final pet = deserialize<Pet>(
-          '{"name":"Fido","photoUrls":["u"]}',
-          Pet.fromJson,
-        );
-        expect(pet, isA<Pet>());
-        expect(pet!.name, equals('Fido'));
-      },
-    );
-
-    test(
-      'bhv serializationobject 086 a null on a required non-nullable field throws SerializationException',
+      'bhv serializationobject 086 a null on a required non nullable field throws',
       () {
         expect(
           () =>
@@ -3523,14 +3437,14 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 091 an integer returns its string representation',
+      'bhv serializationobject 091 integer returns string representation',
       () {
         expect(stringify(42), equals('42'));
       },
     );
 
     test(
-      'bhv serializationobject 095 a JSON array where an object is expected throws SerializationException',
+      'bhv serializationobject 095 invalid json structure throws Serialization Exception',
       () {
         expect(
           () => deserialize<Pet>('[1,2]', Pet.fromJson),
@@ -3539,23 +3453,20 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationobject 096 an array joins with a comma in a header value',
-      () {
-        expect(toHeaderValue([1, 2, 3]), equals('1,2,3'));
-      },
-    );
+    test('bhv serializationobject 096 joins array with comma', () {
+      expect(toHeaderValue([1, 2, 3]), equals('1,2,3'));
+    });
 
-    test('bhv serializationobject 098 an array joins with a comma for csv', () {
+    test('bhv serializationobject 098 joins array with comma for csv', () {
       expect(toQueryValue(['a', 'b'], 'csv'), equals('a,b'));
     });
 
-    test('bhv serializationobject 100 an array joins with a space for ssv', () {
+    test('bhv serializationobject 100 joins array with space for ssv', () {
       expect(toQueryValue(['a', 'b'], 'ssv'), equals('a b'));
     });
 
     test(
-      'bhv serializationobject 103 a malformed uuid string raises SerializationException on decode',
+      'bhv serializationobject 103 malformed UUID string raises Serialization Exception on decode',
       () {
         expect(
           () => deserialize<Order>('{"trackingId":"12345"}', Order.fromJson),
@@ -3566,17 +3477,20 @@ void main() {
   });
 
   group('integer fields', () {
-    test('bhv serialization 131 an integer with no format is 64-bit', () {
-      final ledger = deserialize<Ledger>(
-        '{"entryId":3000000000,"entryIds":[4000000000]}',
-        Ledger.fromJson,
-      );
-      expect(ledger!.entryId, 3000000000);
-      expect(ledger.entryIds, [4000000000]);
-    });
+    test(
+      'bhv serialization 131 an integer with no format is 64 bit so a value above 2 31 decodes exactly into its field',
+      () {
+        final ledger = deserialize<Ledger>(
+          '{"entryId":3000000000,"entryIds":[4000000000]}',
+          Ledger.fromJson,
+        );
+        expect(ledger!.entryId, 3000000000);
+        expect(ledger.entryIds, [4000000000]);
+      },
+    );
 
     test(
-      'bhv serializationobject 030 an int32 field outside its range is rejected when decoded',
+      'bhv serializationobject 030 builds a model with an out of range integer and rejects it when decoded',
       () {
         expect(
           () => deserialize<ApiResponse>(
@@ -3589,7 +3503,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 120 a fractional number is rejected for an integer field',
+      'bhv serializationobject 120 rejects a fractional number for an int32 field',
       () {
         expect(
           () => deserialize<ApiResponse>('{"code":1.5}', ApiResponse.fromJson),
@@ -3599,7 +3513,7 @@ void main() {
     );
 
     test(
-      'bhv serializationobject 191 an int64 above 2^53 keeps every digit',
+      'bhv serializationobject 191 an int64 above 2 53 keeps every digit when decoded',
       () {
         final order = deserialize<Order>(
           '{"id":9007199254740993}',
@@ -3637,7 +3551,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 011 query parameters and model keys are written in the order the schema gives them',
+      'bhv serialization 011 query parameters and model keys are written in the order given by the caller or schema',
       () {
         final json = serialize(const Category(id: 1, name: 'dog'));
 
@@ -3650,7 +3564,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 009 a value that cannot be serialized raises the serialization error with no partial output',
+      'bhv serialization 009 a value that cannot be serialized raises the serialization error before any output is produced',
       () {
         expect(
           () => serialize({'ok': 1, 'bad': Object()}),
@@ -3660,7 +3574,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 022 a top-level JSON scalar decodes to a value of that scalar type',
+      'bhv serialization 022 a top level body that is a JSON scalar decodes to a value of that scalars own type',
       () {
         expect(deserializeRaw('42'), equals(42));
         expect(deserializeRaw('"text"'), equals('text'));
@@ -3669,7 +3583,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 023 a payload that is not well-formed JSON, or has content after the document, is refused',
+      'bhv serialization 023 a payload that is not well formed JSON including trailing content fails with a serialization error',
       () {
         expect(
           () => deserializeRaw('{"a":1} trailing'),
@@ -3683,7 +3597,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 024 brackets inside JSON strings do not count toward the nesting limit, and deeper nesting is refused',
+      'bhv serialization 024 brackets inside JSON strings never count toward the nesting depth limit',
       () {
         final brackets = '"${List.filled(2000, '[').join()}"';
         expect(deserializeRaw('{"s":$brackets}'), isA<Map<String, dynamic>>());
@@ -3698,7 +3612,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 025 typed leaves nested inside arrays and models decode to their own typed values',
+      'bhv serialization 025 typed leaves nested in arrays maps and models decode to their own typed values',
       () {
         final pet = Pet.fromJson(
           jsonDecode(
@@ -3713,7 +3627,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 026 a JSON object decodes to a map of its keys and typed values, and an empty object to an empty map',
+      'bhv serialization 026 a JSON object decodes to a map of its typed values and an empty object to an empty map',
       () {
         expect(deserializeRaw('{"a":1,"b":"x"}'), equals({'a': 1, 'b': 'x'}));
         expect(deserializeRaw('{}'), isEmpty);
@@ -3722,7 +3636,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 027 an empty JSON array decodes to an empty collection, distinct from an absent value',
+      'bhv serialization 027 an empty JSON array decodes to an empty collection distinct from an absent value',
       () {
         final present = Pet.fromJson({
           'name': 'Fido',
@@ -3738,7 +3652,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 028 a JSON value of the wrong kind for a model or a list is refused with the serialization error',
+      'bhv serialization 028 a JSON value of the wrong kind for a model list or map is refused with a serialization error',
       () {
         expect(
           () => deserialize<Category>('[1]', Category.fromJson),
@@ -3752,7 +3666,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 029 a quoted number or other wrong-kind value for an integer field is refused',
+      'bhv serialization 029 a JSON value of the wrong kind for a scalar or enum such as a quoted number is refused',
       () {
         expect(
           () => Category.fromJson({'id': '7'}),
@@ -3761,19 +3675,22 @@ void main() {
       },
     );
 
-    test('bhv serialization 030 a date-time field accepts only a string', () {
-      expect(
-        () => Order.fromJson({'shipDate': 5}),
-        throwsA(isA<SerializationException>()),
-      );
-      expect(
-        () => Order.fromJson({'shipDate': true}),
-        throwsA(isA<SerializationException>()),
-      );
-    });
+    test(
+      'bhv serialization 030 a date time field accepts only a string so a number boolean or array there is refused',
+      () {
+        expect(
+          () => Order.fromJson({'shipDate': 5}),
+          throwsA(isA<SerializationException>()),
+        );
+        expect(
+          () => Order.fromJson({'shipDate': true}),
+          throwsA(isA<SerializationException>()),
+        );
+      },
+    );
 
     test(
-      'bhv serialization 031 a whole number at the largest 32-bit and 64-bit values decodes exactly',
+      'bhv serialization 031 a whole number within an integer range including the largest 32 and 64 bit values decodes exactly',
       () {
         expect(Category.fromJson({'id': 2147483647}).id, equals(2147483647));
         expect(
@@ -3784,7 +3701,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 032 an integer field refuses a number written with a fraction or an exponent',
+      'bhv serialization 032 an integer field refuses any number written with a fraction or an exponent even when whole',
       () {
         expect(
           () => Category.fromJson({'id': 1.0}),
@@ -3795,7 +3712,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 033 each leaf of an integer collection must be a plain integer in range and any other leaf is refused',
+      'bhv serialization 033 each leaf of an integer map or nested integer array must be a plain integer in range',
       () {
         expect(readInt32(7), equals(7));
         expect(() => readInt32('7'), throwsA(isA<SerializationException>()));
@@ -3807,7 +3724,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 034 a floating-point field decodes any finite JSON number to its exact value',
+      'bhv serialization 034 a floating point field decodes any finite JSON number to its exact numeric value',
       () {
         expect(readDouble(0.1), equals(0.1));
         expect(readDouble(3), equals(3.0));
@@ -3816,7 +3733,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 035 the NaN and Infinity literals are refused when a payload is decoded',
+      'bhv serialization 035 the non standard Na N and Infinity literals are refused when a payload is decoded',
       () {
         expect(
           () => deserializeRaw('NaN'),
@@ -3834,14 +3751,14 @@ void main() {
     );
 
     test(
-      'bhv serialization 036 a whole-number floating-point value is written with a decimal point',
+      'bhv serialization 036 a whole number floating point value is written with a decimal point so one is written 1 0',
       () {
         expect(serialize(1.0), equals('1.0'));
       },
     );
 
     test(
-      'bhv serialization 038 a date-time with digits finer than a millisecond is truncated, never rounded up',
+      'bhv serialization 038 a time with digits finer than a millisecond is truncated to milliseconds never rounded up',
       () {
         final json = serialize(DateTime.utc(2024, 1, 1, 0, 0, 0, 999, 999));
 
@@ -3851,7 +3768,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 039 a date-time is read from any RFC 3339 spelling to the same instant',
+      'bhv serialization 039 a date time is read from any RFC 3339 spelling to the same instant whatever its offset',
       () {
         expect(
           parseDateTime('2024-01-01T05:30:00+05:30').toUtc(),
@@ -3869,7 +3786,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 045 a malformed date-time string is refused with the serialization error',
+      'bhv serialization 045 a malformed time or duration string is refused with a serialization error not decoded wrongly',
       () {
         expect(
           () => parseDateTime('2024-13-99T99:99:99Z'),
@@ -3879,7 +3796,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 049 a URI-format value must be absolute, and a relative or empty string is refused',
+      'bhv serialization 049 a URI format value must be absolute and a relative empty or non URI string is refused',
       () {
         expect(
           parseUri('https://example.com/a'),
@@ -3894,7 +3811,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 054 a value in a free-form field keeps its JSON type',
+      'bhv serialization 054 a free form value keeps its JSON type so a string stays a string and a null stays null',
       () {
         final decoded =
             deserializeRaw('{"s":"text","n":null}') as Map<String, dynamic>;
@@ -3906,21 +3823,21 @@ void main() {
     );
 
     test(
-      'bhv serialization 061 slash, angle brackets, ampersand and non-ASCII text are written literally',
+      'bhv serialization 061 slash angle brackets ampersand and non ASCII text are written literally in serialized output',
       () {
         expect(serialize('a/b<c>&é'), equals('"a/b<c>&é"'));
       },
     );
 
     test(
-      'bhv serialization 062 a base64 string decodes to the raw bytes it encodes',
+      'bhv serialization 062 a base64 string for a byte typed value decodes to the raw bytes it encodes',
       () {
         expect(decodeBase64('aGk='), equals(Uint8List.fromList([104, 105])));
       },
     );
 
     test(
-      'bhv serialization 063 raw bytes are written as padded standard base64 text',
+      'bhv serialization 063 raw bytes are written as padded standard base64 text as a property or a top level value',
       () {
         expect(serialize(Uint8List.fromList([104, 105])), equals('"aGk="'));
       },
@@ -3934,14 +3851,14 @@ void main() {
     );
 
     test(
-      'bhv serialization 065 a null inside an array of plain values is kept as null in its own position',
+      'bhv serialization 065 a null inside an array or map of plain or timestamp values is kept in its own position',
       () {
         expect(deserializeRaw('[1,null,3]'), equals([1, null, 3]));
       },
     );
 
     test(
-      'bhv serialization 066 a null is kept only where the property is declared nullable',
+      'bhv serialization 066 a null is kept only where a property is declared nullable and a value decodes as given',
       () {
         expect(
           () => Pet.fromJson({'name': null, 'photoUrls': <String>[]}),
@@ -3977,7 +3894,7 @@ void main() {
     );
 
     test(
-      'bhv models 020 models with the same field values compare equal and hash alike',
+      'bhv models 020 models with the same field values compare equal and hash alike so a set stores them once',
       () {
         const first = Category(id: 1, name: 'a');
         final second = Category(id: 1, name: 'a');
@@ -3989,7 +3906,7 @@ void main() {
     );
 
     test(
-      'bhv models 021 each member of an integer-backed enum carries its declared number as its value',
+      'bhv models 021 each member of an integer backed enum carries its declared number as its value',
       () {
         expect(Priority.number1.value, equals(1));
         expect(Priority.number2.value, equals(2));
@@ -3998,7 +3915,7 @@ void main() {
     );
 
     test(
-      'bhv misc 137 a generated enum lists its declared values and refuses any other',
+      'bhv misc 137 a generated enum lists its declared values and reports whether a value is one of them',
       () {
         expect(
           Separator.values.map((e) => e.value).toList(),
@@ -4017,7 +3934,7 @@ void main() {
     );
 
     test(
-      'bhv misc 140 deserializing a model without a required property fails with an error that names it',
+      'bhv misc 140 building a model without a required property fails with an error naming it',
       () {
         expect(
           () => Account.fromJson({'id': 7}),
@@ -4033,7 +3950,7 @@ void main() {
     );
 
     test(
-      'bhv misc 141 a model built without a defaulted property holds the default',
+      'bhv misc 141 a model built without a value for a property with a schema default holds that default',
       () {
         const model = Defaults();
 
@@ -4046,7 +3963,7 @@ void main() {
     );
 
     test(
-      'bhv misc 142 additional properties are returned unchanged by key and the map holds exactly the stored entries',
+      'bhv misc 142 values stored in additional properties are returned unchanged when read back by key',
       () {
         final meta = Metadata.fromJson(<String, dynamic>{
           'note': 'x',
@@ -4062,7 +3979,7 @@ void main() {
     );
 
     test(
-      'bhv misc 143 a copy keeps the additional properties and compares equal to the original',
+      'bhv misc 143 a model with an additional properties map keeps those entries and its copy compares equal',
       () {
         final original = Metadata.fromJson(<String, dynamic>{
           'customField': 'a',
@@ -4084,15 +4001,18 @@ void main() {
       },
     );
 
-    test('bhv misc 147 a nested model is shared, not cloned, by a copy', () {
-      const error = ModelError(code: 1);
-      const original = EdgeCases(lastError: error);
+    test(
+      'bhv misc 147 a copy of a model holds the same nested object as the original rather than a duplicate',
+      () {
+        const error = ModelError(code: 1);
+        const original = EdgeCases(lastError: error);
 
-      expect(original.copyWith(cutoff: 'later').lastError, same(error));
-    });
+        expect(original.copyWith(cutoff: 'later').lastError, same(error));
+      },
+    );
 
     test(
-      'bhv misc 148 the copy serializes like the original with the change applied',
+      'bhv misc 148 a copy of a model serializes to the same wire form with its changes applied',
       () {
         final copy = const Category(id: 1, name: 'Dogs').copyWith(name: 'Cats');
 
@@ -4100,14 +4020,17 @@ void main() {
       },
     );
 
-    test('bhv misc 150 a model is equal to itself', () {
-      const category = Category(id: 1, name: 'Dogs');
+    test(
+      'bhv misc 150 models with equal field values compare equal and models whose fields differ do not',
+      () {
+        const category = Category(id: 1, name: 'Dogs');
 
-      expect(category, equals(category));
-    });
+        expect(category, equals(category));
+      },
+    );
 
     test(
-      'bhv misc 151 a model holding a map compares equal when the maps hold the same entries and unequal when any entry differs',
+      'bhv misc 151 a model holding a map compares equal to another when the maps hold the same entries',
       () {
         final first = Metadata.fromJson(<String, dynamic>{'a': '1', 'b': '2'});
         final same = Metadata.fromJson(<String, dynamic>{'a': '1', 'b': '2'});
@@ -4146,7 +4069,7 @@ void main() {
     );
 
     test(
-      'bhv models 013 a newly built model starts with an empty additional properties collection, never null',
+      'bhv models 013 a newly built models additional properties start as an empty collection never null',
       () {
         final model = Metadata.fromJson(<String, dynamic>{});
 
@@ -4166,7 +4089,7 @@ void main() {
     );
 
     test(
-      'bhv models 018 models whose decimal fields hold numerically equal values compare equal',
+      'bhv models 018 models whose decimal fields are numerically equal compare equal whatever their trailing zeros',
       () {
         const first = Defaults(ratio: 1.0);
         const second = Defaults(ratio: 1.00);
@@ -4185,7 +4108,7 @@ void main() {
     );
 
     test(
-      'bhv models 023 undeclared keys named like the SDK method names are kept as additional properties',
+      'bhv models 023 undeclared keys named like the SDKs own methods are kept as additional properties',
       () {
         final model = Metadata.fromJson(<String, dynamic>{
           'toJson': 'a',
@@ -4201,14 +4124,14 @@ void main() {
     );
 
     test(
-      'bhv serialization 012 keys of maps are written in ascending order so equal data always produces identical output',
+      'bhv serialization 012 keys of maps and additional properties are written in ascending order so output is stable',
       () {
         expect(serialize({'b': 1, 'a': 2}), equals('{"a":2,"b":1}'));
       },
     );
 
     test(
-      'bhv serialization 019 an unset optional property is left out of the serialized output',
+      'bhv serialization 019 an unset optional property or a null map entry is left out of the serialized output',
       () {
         expect(
           serialize(const Category(name: 'dog')),
@@ -4218,7 +4141,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 021 values with equal content compare equal and hash alike, and differing content does not',
+      'bhv serialization 021 values with equal content compare and hash equal and values with different content are distinct',
       () {
         const first = Category(id: 1, name: 'a');
         const second = Category(id: 1, name: 'a');
@@ -4231,7 +4154,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 040 a form value writes each date-time, number, integer and boolean in its canonical wire text',
+      'bhv serialization 040 a form encoded body writes date times durations numbers and booleans in canonical text',
       () {
         expect(toFormValue(true), equals('true'));
         expect(toFormValue(3), equals('3'));
@@ -4244,21 +4167,21 @@ void main() {
     );
 
     test(
-      'bhv serialization 041 a time string in hours, minutes and seconds form is accepted',
+      'bhv serialization 041 a time string in hours minutes and seconds form parses into a time value with those fields',
       () {
         expect(() => validatePartialTime('10:20:30'), returnsNormally);
       },
     );
 
     test(
-      'bhv serialization 043 a time of day is written as hours, minutes and seconds and never as a full date-time',
+      'bhv serialization 043 a time of day is written as hours minutes and seconds and never as a full date time',
       () {
         expect(validatePartialTime('10:20:30'), isNot(contains('T')));
       },
     );
 
     test(
-      'bhv serialization 046 a duration fraction is written in the shortest group of three, six or nine digits',
+      'bhv serialization 046 a durations fractional seconds use the shortest group of three six or nine digits',
       () {
         expect(
           formatProtobufDuration(const Duration(milliseconds: 1500)),
@@ -4272,7 +4195,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 047 a very large duration is formatted without overflow and an out-of-range duration string is refused',
+      'bhv serialization 047 a duration too large for a 64 bit nanosecond count round trips and an out of range one is refused',
       () {
         expect(
           () => formatProtobufDuration(const Duration(days: 365 * 200)),
@@ -4286,7 +4209,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 048 a duration written on its own is written as its protobuf seconds string',
+      'bhv serialization 048 a duration written outside a model is written as its protobuf JSON seconds string',
       () {
         expect(
           formatProtobufDuration(const Duration(seconds: 2)),
@@ -4296,7 +4219,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 052 undeclared keys are kept as additional properties on a model read from the wire',
+      'bhv serialization 052 undeclared keys are kept as additional properties on every nested model read from the wire',
       () {
         final model = Metadata.fromJson(<String, dynamic>{
           'undeclared': 'kept',
@@ -4308,7 +4231,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 053 undeclared keys held by a model are written back as keys of that model',
+      'bhv serialization 053 undeclared keys held by a nested model are written back under that model when serialized',
       () {
         final json = Metadata.fromJson(<String, dynamic>{
           'undeclared': 'kept',
@@ -4346,7 +4269,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 004 a generated enum refuses any value outside its declared members',
+      'bhv serialization 004 a generated enum lists its members maps each to its wire value and refuses other values',
       () {
         expect(
           () => Defaults.fromJson({'swatch': 'purple'}),
@@ -4360,7 +4283,7 @@ void main() {
           deserialize<NativeValues>(json, NativeValues.fromJson)!;
 
       test(
-        'bhv serializationobject 403 a duration field is the native Duration',
+        'bhv serializationobject 403 a duration field is the languages native duration type or the documented fallback',
         () {
           final Duration? wait = decode('{"wait":"3600s"}').wait;
 
@@ -4369,7 +4292,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 404 a duration keeps every microsecond and truncates the rest toward zero',
+        'bhv serializationobject 404 a duration finer than the native type keeps every digit it can hold and truncates the rest',
         () {
           expect(
             decode('{"wait":"1.123456789s"}').wait,
@@ -4383,7 +4306,7 @@ void main() {
       );
 
       test(
-        'bhv misc 088 a decimal decoded from text keeps the decimal places it was written with',
+        'bhv misc 088 a decimal decoded from text keeps the number of decimal places it was written with',
         () {
           const json = '{"amount":12.50,"ledger":"12.50"}';
           final values = decode(json);
@@ -4394,7 +4317,7 @@ void main() {
       );
 
       test(
-        'bhv misc 087 a decimal in a loosely built body is written as a bare json number',
+        'bhv misc 087 a decimal field in a loosely built request body is written as a bare JSON number',
         () {
           expect(
             serialize({'amount': Decimal.parse('12.5')}),
@@ -4404,7 +4327,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 405 an ipv4 field is the address text and is kept unchanged',
+        'bhv serializationobject 405 an ipv4 field decodes a dotted decimal address and writes it back the same way',
         () {
           expect(
             serialize(decode('{"address4":"192.0.2.1"}')),
@@ -4414,7 +4337,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 406 an ipv6 field keeps the address text unchanged',
+        'bhv serializationobject 406 an ipv6 field accepts any RFC 4291 text and writes the RFC 5952 form',
         () {
           for (final text in ['2001:0DB8:0:0:0:0:0:1', '2001:db8::1', '::1']) {
             expect(
@@ -4426,7 +4349,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 407 a malformed ipv4 or ipv6 address fails the decode',
+        'bhv serializationobject 407 an ipv4 or ipv6 value with a leading zero prefix zone brackets or spaces fails decoding',
         () {
           for (final entry in <List<Object>>[
             ['address4', '01.2.3.4'],
@@ -4456,7 +4379,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 408 every absolute URI of the corpus round-trips byte for byte',
+        'bhv serializationobject 408 every absolute URI of the shared corpus round trips byte for byte through a uri field',
         () {
           for (final text in [
             'https://example.com',
@@ -4476,7 +4399,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 409 a hostname and an email are kept as given',
+        'bhv serializationobject 409 a hostname or email value is kept as given and never rejected',
         () {
           const json = '{"host":"not a host!","contact":"x@"}';
 
@@ -4485,7 +4408,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 410 a number keeps every digit and is written in plain notation',
+        'bhv serializationobject 410 a number field keeps all 25 digits from decode to encode as a bare JSON number',
         () {
           const json = '{"amount":12.345678901234567890123}';
           final values = decode(json);
@@ -4499,7 +4422,7 @@ void main() {
       );
 
       test(
-        'bhv serialization 037 a decimal number is written with every significant digit',
+        'bhv serialization 037 a decimal number is written with every significant digit and is not rounded',
         () {
           const json = '{"amount":0.1000000000000000055511151231}';
           final values = decode(json);
@@ -4513,7 +4436,7 @@ void main() {
       );
 
       test(
-        'bhv serialization 114 numeric values in a list keep every digit when serialized',
+        'bhv serialization 114 numeric values keep every digit when serialized including long decimals and 64 bit integers',
         () {
           const json = '{"amounts":[12.345678901234567890123,0.1]}';
           final values = decode(json);
@@ -4527,7 +4450,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 411 a string decimal is written as a JSON string and rejects a bare number',
+        'bhv serializationobject 411 a decimal string field decodes a quoted number and rejects a bare JSON number',
         () {
           final values = decode('{"ledger":"12.50"}');
 
@@ -4541,7 +4464,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 412 a forty digit number is exact and never rounded',
+        'bhv serializationobject 412 a number the native decimal cannot hold fails with the serialization error never rounded',
         () {
           const digits = '1234567890123456789012345678901234567890';
           final values = decode('{"amount":$digits}');
@@ -4552,7 +4475,7 @@ void main() {
       );
 
       test(
-        'bhv serializationobject 413 a decimal field of either shape is the exact Decimal and never a double',
+        'bhv serializationobject 413 a decimal field is the languages exact decimal type and never a binary float',
         () {
           final values = decode('{"amount":0.1,"ledger":"0.2"}');
 
@@ -4596,7 +4519,7 @@ void main() {
         File('lib/src/models/$name.dart').readAsStringSync();
 
     test(
-      'bhv enums 001 a string member named by an array exposes the given name and its wire value',
+      'bhv enums 001 a string enum member named by an array of names exposes that name and keeps its wire value',
       () {
         expect([
           Tier.small.value,
@@ -4612,7 +4535,7 @@ void main() {
     );
 
     test(
-      'bhv enums 002 an integer member named by an array exposes the given name and its number',
+      'bhv enums 002 an integer enum member named by an array of names exposes that name and keeps its number',
       () {
         expect([
           Rank.low.value,
@@ -4629,7 +4552,7 @@ void main() {
     );
 
     test(
-      'bhv enums 003 an object keyed by wire value names the members it lists',
+      'bhv enums 003 an enum keyed by wire value names the listed members and derives the rest',
       () {
         expect(
           deserialize<Subscription>(
@@ -4649,14 +4572,14 @@ void main() {
     );
 
     test(
-      'bhv enums 004 a supplied name that is not a legal identifier is cleaned and cased',
+      'bhv enums 004 a supplied enum name that is not a legal identifier is cleaned like a derived name',
       () {
         expect(Stage.onHold.value, equals('paused'));
       },
     );
 
     test(
-      'bhv enums 005 two supplied names that collide after casing keep distinct names and wires',
+      'bhv enums 005 two members whose names collide after casing keep distinct names and their own wire values',
       () {
         expect(Stage.active.value, equals('active'));
         expect(Stage.active2.value, equals('live'));
@@ -4679,7 +4602,7 @@ void main() {
     );
 
     test(
-      'bhv enums 007 a default on a referenced enum property starts at the supplied member',
+      'bhv enums 007 a default on a referenced enum property starts at the member with the supplied name',
       () {
         expect(const Subscription(rank: Rank.low).tier, equals(Tier.medium));
         expect(
@@ -4690,7 +4613,7 @@ void main() {
     );
 
     test(
-      'bhv enums 013 a referenced enum property whose enum component declares a default starts at that member when it is absent',
+      'bhv enums 013 a referenced enum property with a default starts at that member when it is absent',
       () {
         expect(const Defaults().swatch, equals(Swatch.green));
         expect(
@@ -4701,7 +4624,7 @@ void main() {
     );
 
     test(
-      'bhv enums 008 encoding writes the wire value and decoding rejects a supplied name',
+      'bhv enums 008 encoding writes the wire value and decoding rejects a name with a serialization error',
       () {
         expect(
           const Subscription(
@@ -4727,7 +4650,7 @@ void main() {
     );
 
     test(
-      'bhv enums 012 an unknown enum value fails the decode and the error names the enum and the value',
+      'bhv enums 012 an enum value the spec does not list fails decoding and the message names it',
       () {
         expect(
           () => deserialize<Subscription>(
@@ -4747,7 +4670,7 @@ void main() {
     );
 
     test(
-      'bhv enums 009 a description is the one-line comment directly above the member',
+      'bhv enums 009 a member with a description carries it as a one line doc comment directly above it',
       () {
         expect(source('tier'), contains('  /// The smallest tier.\n  small('));
         expect(source('tier'), contains('  /// The medium tier.\n  medium('));
@@ -4765,7 +4688,7 @@ void main() {
     );
 
     test(
-      'bhv enums 011 a description with terminators and sigils still yields a comment',
+      'bhv enums 011 a description with comment terminators or interpolation sigils still compiles',
       () {
         expect(
           source('tier'),
@@ -4778,7 +4701,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 090 malformed base64 is rejected, not repaired, including inside arrays and maps',
+      'bhv serialization 090 base64 byte values decode only as strict RFC 4648 text including inside arrays and maps',
       () {
         expect(
           () => decodeBase64('aGk'),
@@ -4802,7 +4725,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 091 byte values with the high bit set survive an encode and decode round trip',
+      'bhv serialization 091 byte values including bytes with the high bit set survive an encode and decode round trip',
       () {
         final data = Uint8List.fromList([0xff, 0x80, 0x00]);
         expect(decodeBase64(stringify(data)), equals(data));
@@ -4810,14 +4733,14 @@ void main() {
     );
 
     test(
-      'bhv serialization 092 a time of day round-trips through its string form and back to the same time',
+      'bhv serialization 092 a time of day round trips through its string form back to the same time',
       () {
         expect(validatePartialTime('23:59:59'), equals('23:59:59'));
       },
     );
 
     test(
-      'bhv serialization 093 a date-time is written as ISO-8601 with a numeric UTC offset and keeps sub-seconds',
+      'bhv serialization 093 a date time is written as ISO 8601 with a numeric UTC offset never Z',
       () {
         final moment = DateTime.utc(2024, 1, 2, 3, 4, 5, 5);
         final out = stringify(moment);
@@ -4827,7 +4750,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 094 strings in model fields are written verbatim with HTML, ampersands and slashes',
+      'bhv serialization 094 strings in models additional properties and sets are written without HTML escaping',
       () {
         final text = serialize(Freeform(label: '<a>&/b'));
         expect(jsonDecode(text), containsPair('label', '<a>&/b'));
@@ -4836,7 +4759,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 095 an explicit null on the wire replaces the schema default when decoding',
+      'bhv serialization 095 a value present on the wire even an explicit null replaces the schema default',
       () {
         expect(
           deserialize<Defaults>('{"retries":null}', Defaults.fromJson)?.retries,
@@ -4856,7 +4779,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 097 an enum field with a schema default is written with that default value',
+      'bhv serialization 097 an enum field with a schema default is written with that default when serialized',
       () {
         expect(
           jsonDecode(serialize(const Defaults())),
@@ -4876,7 +4799,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 099 a strict model rejects an undeclared key with an error',
+      'bhv serialization 099 a strict model rejects an undeclared key with an error where a plain model discards it',
       () {
         expect(
           () => deserialize<StrictTag>(
@@ -4889,7 +4812,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 100 a valid payload with several declared fields decodes every field',
+      'bhv serialization 100 a valid payload with several declared fields decodes every field through the typed decoder',
       () {
         final order = deserialize<Order>(
           '{"id":1,"petId":2,"quantity":3,"status":"approved"}',
@@ -4903,7 +4826,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 101 an integer-backed enum is written as a JSON number and decodes back to its member',
+      'bhv serialization 101 an integer backed enum is written as a JSON number and decodes back to its member',
       () {
         expect(serialize(Priority.number2), equals('2'));
         expect(Priority.fromJson(2), equals(Priority.number2));
@@ -4911,7 +4834,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 102 a Zulu timestamp decodes to the same instant as its offset form',
+      'bhv serialization 102 a date time keeps a non UTC offset on the wire and a Z timestamp decodes to the same instant',
       () {
         final metadata = deserialize<Metadata>(
           '{"createdAt":"2024-01-01T00:00:00Z"}',
@@ -4923,7 +4846,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 103 a malformed JSON body is rejected with an error message describing it',
+      'bhv serialization 103 a body that is not well formed JSON is rejected with an error describing the document',
       () {
         expect(
           () => parseJson('{"a":'),
@@ -4939,7 +4862,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 104 an uppercase UUID is written in lowercase canonical form',
+      'bhv serialization 104 a UUID is written in lowercase canonical form and an uppercase one is read as lowercase',
       () {
         final order = deserialize<Order>(
           '{"trackingId":"0F8FAD5B-D9CB-469F-A165-70867728950E"}',
@@ -4953,7 +4876,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 105 an enum value with the wrong case raises a serialization error',
+      'bhv serialization 105 an enum value outside the declared members including a wrong case match raises an error',
       () {
         expect(
           () => deserialize<Order>('{"status":"PLACED"}', Order.fromJson),
@@ -4963,7 +4886,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 112 a password is masked in the string form and written verbatim on the wire',
+      'bhv serialization 112 a password property is masked in the string and debug forms of a model',
       () {
         const account = Account(username: 'u', password: 'p-secret-value');
         expect(account.toString(), isNot(contains('p-secret-value')));
@@ -4979,7 +4902,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 115 an integral JSON number decoded into a floating-point field becomes a float',
+      'bhv serialization 115 an integral JSON number decoded into a floating point field becomes a float',
       () {
         final food = deserialize<DryFood>(
           '{"foodType":"dry","weightKg":5}',
@@ -4991,7 +4914,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 116 a property named as a language keyword keeps its exact wire key',
+      'bhv serialization 116 a property named after a language keyword keeps its exact wire key',
       () {
         expect(
           deserialize<EdgeCases>('{"class":"x"}', EdgeCases.fromJson)?.class_,
@@ -5001,7 +4924,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 117 a protobuf duration string decodes to a duration both standalone and as a property',
+      'bhv serialization 117 a protobuf duration string decodes into a duration value as a property or standalone',
       () {
         expect(
           parseProtobufDuration('3600s'),
@@ -5017,7 +4940,7 @@ void main() {
       },
     );
     test(
-      'bhv misc 287 A wire key literally named additional_properties is kept as an undeclared extra',
+      'bhv misc 287 a wire key named additional properties is kept as an extra rather than clashing with them',
       () {
         final metadata = deserialize<Metadata>(
           '{"additional_properties":"bar","region":"eu"}',
@@ -5033,7 +4956,7 @@ void main() {
     );
 
     test(
-      'bhv misc 288 A snake_case key at the top level of an object is captured as an undeclared extra',
+      'bhv misc 288 a snake case input key at the top level of an object is captured as an undeclared extra',
       () {
         final freeform = deserialize<Freeform>(
           '{"label":"x","snake_case_key":1}',
@@ -5045,7 +4968,7 @@ void main() {
     );
 
     test(
-      'bhv misc 289 A snake_case key inside a list element is captured as an undeclared extra',
+      'bhv misc 289 a snake case input key inside a list element is captured as an undeclared extra',
       () {
         final items =
             (jsonDecode('[{"label":"x","snake_case_key":1}]') as List<dynamic>)
@@ -5057,7 +4980,7 @@ void main() {
     );
 
     test(
-      'bhv misc 290 An undeclared key whose value is a dictionary survives a full serialize and deserialize round trip',
+      'bhv misc 290 an undeclared key whose value is a dictionary survives a serialize and deserialize round trip',
       () {
         final freeform = deserialize<Freeform>(
           '{"label":"x","nested":{"a":1}}',
@@ -5089,7 +5012,7 @@ void main() {
       },
     );
     test(
-      'bhv serialization 067 extra properties are written as top-level keys beside the declared fields',
+      'bhv serialization 067 extra properties set on a model are written as top level keys beside its declared fields',
       () {
         final metadata = deserialize<Metadata>(
           '{"createdAt":"2024-01-01T00:00:00Z","region":"eu"}',
@@ -5104,7 +5027,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 071 JSON nested deeper than the allowed depth is refused before parsing',
+      'bhv serialization 071 JSON nested deeper than the allowed depth is refused before parsing begins',
       () {
         final deep = '[' * 1001 + ']' * 1001;
 
@@ -5140,7 +5063,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 075 an enum value decodes from its wire string to the matching member',
+      'bhv serialization 075 an enum value decodes from its wire casing to the matching member',
       () {
         final order = deserialize<Order>(
           '{"id":10,"status":"placed"}',
@@ -5152,7 +5075,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 077 a duration written to its wire string and decoded back is unchanged',
+      'bhv serialization 077 a duration written to its wire string and decoded back is the same at every extreme',
       () {
         final values = <Duration>[
           Duration.zero,
@@ -5172,7 +5095,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 079 copying a model with named changes changes only those fields',
+      'bhv serialization 079 copying a model with named changes returns a new instance with only those fields changed',
       () {
         final original = Order();
 
@@ -5185,7 +5108,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 081 a value of the wrong JSON type is rejected and never coerced',
+      'bhv serialization 081 a value whose JSON type does not match the schema raises an error and is never coerced',
       () {
         expect(
           () => deserialize<Metadata>('{"createdAt":123}', Metadata.fromJson),
@@ -5195,7 +5118,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 083 a serialization error is the library error type and carries a non-empty message',
+      'bhv serialization 083 a serialization error can be caught as the librarys error type with a non empty message',
       () {
         expect(
           () => deserialize<Metadata>('{', Metadata.fromJson),
@@ -5211,7 +5134,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 084 protobuf duration fractions parse to their exact value, including short padded ones',
+      'bhv serialization 084 the fractional seconds of a protobuf duration string parse to their exact nanosecond value',
       () {
         expect(
           parseProtobufDuration('1.5s'),
@@ -5229,7 +5152,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 085 a date-time field decodes from its ISO-8601 string into a date-time value',
+      'bhv serialization 085 a date time field in a model decodes from its ISO 8601 string into a date time value',
       () {
         final metadata = deserialize<Metadata>(
           '{"createdAt":"2024-01-01T00:00:00Z"}',
@@ -5242,7 +5165,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 086 a duration is written as protobuf seconds with days folded in',
+      'bhv serialization 086 a duration is written as a protobuf seconds string with a fraction only when non zero',
       () {
         expect(
           formatProtobufDuration(const Duration(days: 1, seconds: 5)),
@@ -5256,7 +5179,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 087 a very small duration is written as fixed-point decimal digits, never scientific',
+      'bhv serialization 087 a very small or precise duration is written as fixed point digits never scientific notation',
       () {
         final out = formatProtobufDuration(const Duration(microseconds: 1));
 
@@ -5266,7 +5189,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 089 a base64 wire string decodes into a byte value',
+      'bhv serialization 089 a base64 string on the wire decodes into a byte value',
       () {
         final request = SetPetAvatarThumbnailRequest.fromJson('aGk=');
 
@@ -5277,4 +5200,873 @@ void main() {
       },
     );
   });
+
+  /* D220: every model, filled with random schema-valid values from a seeded
+   * faker (package:faker), encodes to JSON and decodes back to a value equal
+   * to the first decode. The schemas come from the generator as one base64
+   * JSON document. */
+  group('round trip of every model', () {
+    test(
+      'bhv serialization 851 a nullable property with a default that is null is written as null and reads back as null',
+      () {
+        final decoded = Defaults.fromJson(
+          jsonDecode('{"label":null}') as Map<String, dynamic>,
+        );
+        final json = serialize(decoded);
+        final wire = jsonDecode(json) as Map<String, dynamic>;
+        expect(wire.containsKey('label'), isTrue, reason: json);
+        expect(wire['label'], isNull);
+        expect(Defaults.fromJson(wire).label, isNull);
+      },
+    );
+
+    test(
+      'bhv serialization 850 every model round-trips random schema-valid values through JSON',
+      () {
+        final schemas =
+            jsonDecode(utf8.decode(base64Decode(_roundTripSchemas.join())))
+                as Map<String, Object?>;
+        final models = <String, Object? Function(Object?)>{
+          'Account': (Object? value) =>
+              Function.apply(Account.fromJson, <Object?>[value]),
+          'Allowance': (Object? value) =>
+              Function.apply(Allowance.fromJson, <Object?>[value]),
+          'AllowanceTier': (Object? value) =>
+              Function.apply(AllowanceTier.fromJson, <Object?>[value]),
+          'ApiResponse': (Object? value) =>
+              Function.apply(ApiResponse.fromJson, <Object?>[value]),
+          'Audit': (Object? value) =>
+              Function.apply(Audit.fromJson, <Object?>[value]),
+          'Availability': (Object? value) =>
+              Function.apply(Availability.fromJson, <Object?>[value]),
+          'BinaryVault': (Object? value) =>
+              Function.apply(BinaryVault.fromJson, <Object?>[value]),
+          'Blobs': (Object? value) =>
+              Function.apply(Blobs.fromJson, <Object?>[value]),
+          'Car': (Object? value) =>
+              Function.apply(Car.fromJson, <Object?>[value]),
+          'Category': (Object? value) =>
+              Function.apply(Category.fromJson, <Object?>[value]),
+          'Circle': (Object? value) =>
+              Function.apply(Circle.fromJson, <Object?>[value]),
+          'Color': (Object? value) =>
+              Function.apply(Color.fromJson, <Object?>[value]),
+          'Counters': (Object? value) =>
+              Function.apply(Counters.fromJson, <Object?>[value]),
+          'Defaults': (Object? value) =>
+              Function.apply(Defaults.fromJson, <Object?>[value]),
+          'Department': (Object? value) =>
+              Function.apply(Department.fromJson, <Object?>[value]),
+          'DryFood': (Object? value) =>
+              Function.apply(DryFood.fromJson, <Object?>[value]),
+          'EdgeCases': (Object? value) =>
+              Function.apply(EdgeCases.fromJson, <Object?>[value]),
+          'Employee': (Object? value) =>
+              Function.apply(Employee.fromJson, <Object?>[value]),
+          'Freeform': (Object? value) =>
+              Function.apply(Freeform.fromJson, <Object?>[value]),
+          'Ledger': (Object? value) =>
+              Function.apply(Ledger.fromJson, <Object?>[value]),
+          'Letter': (Object? value) =>
+              Function.apply(Letter.fromJson, <Object?>[value]),
+          'Medication': (Object? value) =>
+              Function.apply(Medication.fromJson, <Object?>[value]),
+          'MemberNotFound': (Object? value) =>
+              Function.apply(MemberNotFound.fromJson, <Object?>[value]),
+          'Memo': (Object? value) =>
+              Function.apply(Memo.fromJson, <Object?>[value]),
+          'Metadata': (Object? value) =>
+              Function.apply(Metadata.fromJson, <Object?>[value]),
+          'ModelError': (Object? value) =>
+              Function.apply(ModelError.fromJson, <Object?>[value]),
+          'Moments': (Object? value) =>
+              Function.apply(Moments.fromJson, <Object?>[value]),
+          'NativeValues': (Object? value) =>
+              Function.apply(NativeValues.fromJson, <Object?>[value]),
+          'Order': (Object? value) =>
+              Function.apply(Order.fromJson, <Object?>[value]),
+          'Packet': (Object? value) =>
+              Function.apply(Packet.fromJson, <Object?>[value]),
+          'Parcel': (Object? value) =>
+              Function.apply(Parcel.fromJson, <Object?>[value]),
+          'Pet': (Object? value) =>
+              Function.apply(Pet.fromJson, <Object?>[value]),
+          'PetAfterPage': (Object? value) =>
+              Function.apply(PetAfterPage.fromJson, <Object?>[value]),
+          'PetArchivePage': (Object? value) =>
+              Function.apply(PetArchivePage.fromJson, <Object?>[value]),
+          'PetCatalogPage': (Object? value) =>
+              Function.apply(PetCatalogPage.fromJson, <Object?>[value]),
+          'PetCriteria': (Object? value) =>
+              Function.apply(PetCriteria.fromJson, <Object?>[value]),
+          'PetEventPage': (Object? value) =>
+              Function.apply(PetEventPage.fromJson, <Object?>[value]),
+          'PetFood': (Object? value) =>
+              Function.apply(PetFood.fromJson, <Object?>[value]),
+          'PetMatchPage': (Object? value) =>
+              Function.apply(PetMatchPage.fromJson, <Object?>[value]),
+          'PetNextUrlPage': (Object? value) =>
+              Function.apply(PetNextUrlPage.fromJson, <Object?>[value]),
+          'PetNotePage': (Object? value) =>
+              Function.apply(PetNotePage.fromJson, <Object?>[value]),
+          'PetOffsetPage': (Object? value) =>
+              Function.apply(PetOffsetPage.fromJson, <Object?>[value]),
+          'PetPageNumberPage': (Object? value) =>
+              Function.apply(PetPageNumberPage.fromJson, <Object?>[value]),
+          'PetPassport': (Object? value) =>
+              Function.apply(PetPassport.fromJson, <Object?>[value]),
+          'PetTreatment': (Object? value) =>
+              Function.apply(PetTreatment.fromJson, <Object?>[value]),
+          'PetWithOwner': (Object? value) =>
+              Function.apply(PetWithOwner.fromJson, <Object?>[value]),
+          'Photo': (Object? value) =>
+              Function.apply(Photo.fromJson, <Object?>[value]),
+          'PhotoMetadata': (Object? value) =>
+              Function.apply(PhotoMetadata.fromJson, <Object?>[value]),
+          'PhotoMetadataLocation': (Object? value) =>
+              Function.apply(PhotoMetadataLocation.fromJson, <Object?>[value]),
+          'Priority': (Object? value) =>
+              Function.apply(Priority.fromJson, <Object?>[value]),
+          'ProjectNotFound': (Object? value) =>
+              Function.apply(ProjectNotFound.fromJson, <Object?>[value]),
+          'Rank': (Object? value) =>
+              Function.apply(Rank.fromJson, <Object?>[value]),
+          'Reading': (Object? value) =>
+              Function.apply(Reading.fromJson, <Object?>[value]),
+          'ReadingInlineLevel': (Object? value) =>
+              Function.apply(ReadingInlineLevel.fromJson, <Object?>[value]),
+          'ReadingLevel': (Object? value) =>
+              Function.apply(ReadingLevel.fromJson, <Object?>[value]),
+          'ReadingShape': (Object? value) =>
+              Function.apply(ReadingShape.fromJson, <Object?>[value]),
+          'RejectedRequest': (Object? value) =>
+              Function.apply(RejectedRequest.fromJson, <Object?>[value]),
+          'RequiredNullable': (Object? value) =>
+              Function.apply(RequiredNullable.fromJson, <Object?>[value]),
+          'Reservation': (Object? value) =>
+              Function.apply(Reservation.fromJson, <Object?>[value]),
+          'ReservationReceipt': (Object? value) =>
+              Function.apply(ReservationReceipt.fromJson, <Object?>[value]),
+          'ReserveStockResponse': (Object? value) =>
+              Function.apply(ReserveStockResponse.fromJson, <Object?>[value]),
+          'Result': (Object? value) =>
+              Function.apply(Result.fromJson, <Object?>[value]),
+          'Roster': (Object? value) =>
+              Function.apply(Roster.fromJson, <Object?>[value]),
+          'Sensors': (Object? value) =>
+              Function.apply(Sensors.fromJson, <Object?>[value]),
+          'Separator': (Object? value) =>
+              Function.apply(Separator.fromJson, <Object?>[value]),
+          'SetPetAvatarRequest': (Object? value) =>
+              Function.apply(SetPetAvatarRequest.fromJson, <Object?>[value]),
+          'SetPetAvatarThumbnailRequest': (Object? value) => Function.apply(
+            SetPetAvatarThumbnailRequest.fromJson,
+            <Object?>[value],
+          ),
+          'Shape': (Object? value) =>
+              Function.apply(Shape.fromJson, <Object?>[value]),
+          'Shipment': (Object? value) =>
+              Function.apply(Shipment.fromJson, <Object?>[value]),
+          'Sparse': (Object? value) =>
+              Function.apply(Sparse.fromJson, <Object?>[value]),
+          'Square': (Object? value) =>
+              Function.apply(Square.fromJson, <Object?>[value]),
+          'Stage': (Object? value) =>
+              Function.apply(Stage.fromJson, <Object?>[value]),
+          'StateConflict': (Object? value) =>
+              Function.apply(StateConflict.fromJson, <Object?>[value]),
+          'StockItem': (Object? value) =>
+              Function.apply(StockItem.fromJson, <Object?>[value]),
+          'StrictTag': (Object? value) =>
+              Function.apply(StrictTag.fromJson, <Object?>[value]),
+          'Subscription': (Object? value) =>
+              Function.apply(Subscription.fromJson, <Object?>[value]),
+          'Surgery': (Object? value) =>
+              Function.apply(Surgery.fromJson, <Object?>[value]),
+          'Swatch': (Object? value) =>
+              Function.apply(Swatch.fromJson, <Object?>[value]),
+          'Tag': (Object? value) =>
+              Function.apply(Tag.fromJson, <Object?>[value]),
+          'Tier': (Object? value) =>
+              Function.apply(Tier.fromJson, <Object?>[value]),
+          'TreatmentRecord': (Object? value) =>
+              Function.apply(TreatmentRecord.fromJson, <Object?>[value]),
+          'TreeNode': (Object? value) =>
+              Function.apply(TreeNode.fromJson, <Object?>[value]),
+          'Truck': (Object? value) =>
+              Function.apply(Truck.fromJson, <Object?>[value]),
+          'UnexpectedFailure': (Object? value) =>
+              Function.apply(UnexpectedFailure.fromJson, <Object?>[value]),
+          'UpstreamFailure': (Object? value) =>
+              Function.apply(UpstreamFailure.fromJson, <Object?>[value]),
+          'Vehicle': (Object? value) =>
+              Function.apply(Vehicle.fromJson, <Object?>[value]),
+          'WetFood': (Object? value) =>
+              Function.apply(WetFood.fromJson, <Object?>[value]),
+        };
+        for (final entry in models.entries) {
+          final faker = fake.Faker.withGenerator(
+            fake.RandomGenerator(seed: _roundTripSeed),
+          );
+          for (var i = 0; i < _roundTripCases; i++) {
+            final json = jsonEncode(
+              _roundTripFake(faker, schemas, <String, Object?>{
+                't': 'ref',
+                'name': entry.key,
+              }, 0),
+            );
+            final first = entry.value(jsonDecode(json));
+            final second = entry.value(jsonDecode(serialize(first)));
+            expect(second, equals(first), reason: '${entry.key} $json');
+          }
+        }
+      },
+    );
+  });
+}
+
+const _roundTripSeed = 20261129;
+const _roundTripCases = 5;
+const _roundTripSchemas = <String>[
+  'eyJBY2NvdW50Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7',
+  'InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6',
+  'ZmFsc2V9LHsibmFtZSI6InVzZXJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQi',
+  'OnRydWV9LHsibmFtZSI6InBhc3N3b3JkIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJwYXNz',
+  'd29yZCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkFsbG93YW5jZSI6eyJ0Ijoib2JqZWN0IiwicHJv',
+  'cHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWluTGVuIjoyLCJtYXhM',
+  'ZW4iOjV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNvdW50Iiwic2NoZW1hIjp7InQiOiJp',
+  'bnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MSwibWF4IjoxMH0sInJlcXVpcmVkIjpmYWxzZX0seyJu',
+  'YW1lIjoicmF0aW8iLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MSwi',
+  'bWF4IjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzdGVwIiwic2NoZW1hIjp7InQiOiJp',
+  'bnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDAsIm11bHQiOjV9LCJyZXF1aXJl',
+  'ZCI6ZmFsc2V9LHsibmFtZSI6ImNvZGVzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7',
+  'InQiOiJzdHIifSwibWluSXRlbXMiOjEsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7',
+  'Im5hbWUiOiJsaW1pdHMiLCJzY2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0IjoiaW50Iiwi',
+  'Zm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwibWluUHJvcHMiOjEsIm1heFByb3Bz',
+  'IjoyfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0aWVyIiwic2NoZW1hIjp7InQiOiJyZWYi',
+  'LCJuYW1lIjoiQWxsb3dhbmNlVGllciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBhcnRz',
+  'Iiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiQWxsb3dh',
+  'bmNlVGllciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9XX0s',
+  'IkFsbG93YW5jZVRpZXIiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGV2ZWwiLCJz',
+  'Y2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJl',
+  'cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWF4TGVu',
+  'IjozfSwicmVxdWlyZWQiOmZhbHNlfV19LCJBcGlSZXNwb25zZSI6eyJ0Ijoib2JqZWN0IiwicHJv',
+  'cHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1p',
+  'biI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InR5cGUiLCJzY2hl',
+  'bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hl',
+  'bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkF1ZGl0Ijp7InQiOiJvYmplY3Qi',
+  'LCJwcm9wcyI6W3sibmFtZSI6InRhZ3MiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsi',
+  'dCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi',
+  'bmFtZSI6InNjb3JlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwi',
+  'bWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBheWxvYWQiLCJzY2hlbWEi',
+  'OnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkF2YWlsYWJpbGl0eSI6eyJ0IjoiZW51',
+  'bSIsInZhbHVlcyI6WyJBdmFpbGFibGUiLCJTb2xkIiwib24taG9sZCIsIm8nY2xvY2siLCJhXFxi',
+  'IiwiJGVxIiwiI3t4fSJdfSwiQmluYXJ5VmF1bHQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu',
+  'YW1lIjoic2VhbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6',
+  'ZmFsc2V9LHsibmFtZSI6InNoYXJkcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0',
+  'Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJl',
+  'ZCI6ZmFsc2V9LHsibmFtZSI6ImxhYmVscyIsInNjaGVtYSI6eyJ0IjoibWFwIiwidmFsdWVzIjp7',
+  'InQiOiJzdHIiLCJmbXQiOiJieXRlIn0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sInJlcXVp',
+  'cmVkIjpmYWxzZX1dfSwiQmxvYnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGFi',
+  'ZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwiZXh0cmEiOnsidCI6',
+  'InN0ciIsImZtdCI6ImJ5dGUifX0sIkNhciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi',
+  'OiJ2ZWhpY2xlVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJjYXIiXX0sInJl',
+  'cXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwbGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVp',
+  'cmVkIjp0cnVlfSx7Im5hbWUiOiJkb29yQ291bnQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6',
+  'ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjp0cnVlfV19LCJDYXRlZ29y',
+  'eSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50',
+  'IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7',
+  'Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJD',
+  'aXJjbGUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoic2hhcGVUeXBlIiwic2NoZW1h',
+  'Ijp7InQiOiJlbnVtIiwidmFsdWVzIjpbIkNpcmNsZSJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFt',
+  'ZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi',
+  'OiJyYWRpdXMiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4',
+  'Ijo0MDAwfSwicmVxdWlyZWQiOnRydWV9XX0sIkNvbG9yIjp7InQiOiJlbnVtIiwidmFsdWVzIjpb',
+  'InJlZCIsImdyZWVuIiwiYmx1ZSJdfSwiQ291bnRlcnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpb',
+  'eyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwi',
+  'ZXh0cmEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH19LCJE',
+  'ZWZhdWx0cyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJyZXRyaWVzIiwic2NoZW1h',
+  'Ijp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJl',
+  'ZCI6ZmFsc2V9LHsibmFtZSI6Im1vZGUiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsi',
+  'bG93IiwibWVkaXVtIiwiaGlnaCJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsYWJlbCIs',
+  'InNjaGVtYSI6eyJ0Ijoic3RyIiwibnVsbGFibGUiOnRydWV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi',
+  'bmFtZSI6ImdyZWV0aW5nIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7',
+  'Im5hbWUiOiJzd2F0Y2giLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJTd2F0Y2gifSwicmVx',
+  'dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyYXRpbyIsInNjaGVtYSI6eyJ0IjoibnVtIiwibWluIjow',
+  'LCJtYXgiOjQwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNjYWxlIiwic2NoZW1hIjp7',
+  'InQiOiJudW0iLCJmbXQiOiJmbG9hdCIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZh',
+  'bHNlfSx7Im5hbWUiOiJ3ZWlnaHQiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIs',
+  'Im1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjZWlsaW5nIiwi',
+  'c2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJy',
+  'ZXF1aXJlZCI6ZmFsc2V9XX0sIkRlcGFydG1lbnQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu',
+  'YW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUi',
+  'OiJsZWFkIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRW1wbG95ZWUifSwicmVxdWlyZWQi',
+  'OmZhbHNlfV19LCJEcnlGb29kIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImZvb2RU',
+  'eXBlIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbImRyeSJdfSwicmVxdWlyZWQiOnRy',
+  'dWV9LHsibmFtZSI6IndlaWdodEtnIiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUi',
+  'LCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwcmljZVBlcktn',
+  'Iiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkZWNpbWFsIiwibWluIjowLCJtYXgiOjQwMDB9',
+  'LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkVkZ2VDYXNlcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7',
+  'Im5hbWUiOiJmcmVlRm9ybUFueSIsInNjaGVtYSI6eyJ0IjoiYW55In0sInJlcXVpcmVkIjpmYWxz',
+  'ZX0seyJuYW1lIjoiZmF2b3JpdGVDb2xvciIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkNv',
+  'bG9yIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicGVybWlzc2lvbnNOb3RlIiwic2NoZW1h',
+  'Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhbmQiLCJzY2hlbWEiOnsi',
+  'dCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvciIsInNjaGVtYSI6eyJ0Ijoi',
+  'Ym9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5vdCIsInNjaGVtYSI6eyJ0IjoiYm9v',
+  'bCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNsYXNzIiwic2NoZW1hIjp7InQiOiJzdHIi',
+  'fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyZXR1cm4iLCJzY2hlbWEiOnsidCI6InN0ciJ9',
+  'LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InJldHJ5QWZ0ZXIiLCJzY2hlbWEiOnsidCI6InN0',
+  'ciIsImZtdCI6ImR1cmF0aW9uIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZXhwaXJlc0F0',
+  'Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNl',
+  'fSx7Im5hbWUiOiIyZmEiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7',
+  'Im5hbWUiOiJzZXBhcmF0b3IiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJTZXBhcmF0b3Ii',
+  'fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJudWxsIiwic2NoZW1hIjp7InQiOiJzdHIifSwi',
+  'cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0cnVlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJl',
+  'cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZmFsc2UiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVx',
+  'dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsYXN0RXJyb3IiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5h',
+  'bWUiOiJNb2RlbEVycm9yIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoib3V0Y29tZSIsInNj',
+  'aGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlJlc3VsdCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt',
+  'ZSI6ImN1dG9mZiIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidGltZSJ9LCJyZXF1aXJlZCI6',
+  'ZmFsc2V9LHsibmFtZSI6InBoYXNlIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbIklu',
+  'LVN0b2NrIiwib24taG9sZCIsIk9VVF9PRl9TVE9DSyJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h',
+  'bWUiOiJzbHVnIiwic2NoZW1hIjp7InQiOiJzdHIiLCJjaG9pY2VzIjpbIjEvYWJjIl19LCJyZXF1',
+  'aXJlZCI6ZmFsc2V9XX0sIkVtcGxveWVlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6',
+  'Im5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiZGVw',
+  'YXJ0bWVudCIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkRlcGFydG1lbnQifSwicmVxdWly',
+  'ZWQiOmZhbHNlfV19LCJGcmVlZm9ybSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJs',
+  'YWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0',
+  'IjoiYW55In19LCJMZWRnZXIiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZW50cnlJ',
+  'ZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAw',
+  'fSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImVudHJ5SWRzIiwic2NoZW1hIjp7InQiOiJhcnJh',
+  'eSIsIml0ZW1zIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9',
+  'LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkxldHRlciI6',
+  'eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJraW5kIiwic2NoZW1hIjp7InQiOiJlbnVt',
+  'IiwidmFsdWVzIjpbImxldHRlciJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InBhZ2VzIiwi',
+  'c2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJy',
+  'ZXF1aXJlZCI6ZmFsc2V9XX0sIk1lZGljYXRpb24iOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu',
+  'YW1lIjoiZHJ1Z05hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJu',
+  'YW1lIjoiZG9zYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h',
+  'bWUiOiJub3RlcyIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTWVt',
+  'YmVyTm90Rm91bmQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVt',
+  'YSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWly',
+  'ZWQiOmZhbHNlfSx7Im5hbWUiOiJkZXRhaWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJl',
+  'ZCI6ZmFsc2V9XX0sIk1lbW8iOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibWVtb0lk',
+  'Iiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InRleHQiLCJz',
+  'Y2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIk1ldGFkYXRhIjp7InQiOiJv',
+  'YmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImNyZWF0ZWRBdCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwi',
+  'Zm10IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0Ijoic3RyIn19',
+  'LCJNb2RlbEVycm9yIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImNvZGUiLCJzY2hl',
+  'bWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVp',
+  'cmVkIjpmYWxzZX0seyJuYW1lIjoibWVzc2FnZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVp',
+  'cmVkIjpmYWxzZX1dfSwiTW9tZW50cyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJs',
+  'YWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0',
+  'Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1lIn19LCJOYXRpdmVWYWx1ZXMiOnsidCI6Im9iamVjdCIs',
+  'InByb3BzIjpbeyJuYW1lIjoiYWRkcmVzczQiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6Imlw',
+  'djQifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhZGRyZXNzNiIsInNjaGVtYSI6eyJ0Ijoi',
+  'c3RyIiwiZm10IjoiaXB2NiJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImFkZHJlc3NlcyIs',
+  'InNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIiwiZm10IjoiaXB2NiJ9LCJt',
+  'aW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImhvbWVw',
+  'YWdlIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1cmkifSwicmVxdWlyZWQiOmZhbHNlfSx7',
+  'Im5hbWUiOiJhbW91bnQiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRlY2ltYWwiLCJtaW4i',
+  'OjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiYW1vdW50cyIsInNjaGVt',
+  'YSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoibnVtIiwiZm10IjoiZGVjaW1hbCIsIm1pbiI6',
+  'MCwibWF4Ijo0MDAwfSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNl',
+  'fSx7Im5hbWUiOiJsZWRnZXIiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImRlY2ltYWwifSwi',
+  'cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ3YWl0Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQi',
+  'OiJkdXJhdGlvbiJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNpbmNlIiwic2NoZW1hIjp7',
+  'InQiOiJzdHIiLCJmbXQiOiJkYXRlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaG9zdCIs',
+  'InNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiaG9zdG5hbWUifSwicmVxdWlyZWQiOmZhbHNlfSx7',
+  'Im5hbWUiOiJjb250YWN0Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJlbWFpbCJ9LCJyZXF1',
+  'aXJlZCI6ZmFsc2V9XX0sIk9yZGVyIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Imlk',
+  'Iiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9',
+  'LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBldElkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJm',
+  'bXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt',
+  'ZSI6InF1YW50aXR5Iiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MSwi',
+  'bWF4IjoxMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InRyYWNraW5nSWQiLCJzY2hlbWEi',
+  'OnsidCI6InN0ciIsImZtdCI6InV1aWQifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzaGlw',
+  'RGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVkIjpm',
+  'YWxzZX0seyJuYW1lIjoic3RhdHVzIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInBs',
+  'YWNlZCIsImFwcHJvdmVkIiwiZGVsaXZlcmVkIl19LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6',
+  'ImNvbXBsZXRlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGFj',
+  'a2V0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImtpbmQiLCJzY2hlbWEiOnsidCI6',
+  'ImVudW0iLCJ2YWx1ZXMiOlsicGFja2V0Il19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoid2Vp',
+  'Z2h0S2ciLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4Ijo0',
+  'MDAwfSwicmVxdWlyZWQiOmZhbHNlfV19LCJQYXJjZWwiOnsidCI6InVuaW9uIiwidmFyaWFudHMi',
+  'Olt7InQiOiJyZWYiLCJuYW1lIjoiTGV0dGVyIn0seyJ0IjoicmVmIiwibmFtZSI6IlBhY2tldCJ9',
+  'XX0sIlBldCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0',
+  'IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZh',
+  'bHNlfSx7Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9',
+  'LHsibmFtZSI6ImNhdGVnb3J5Iiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiQ2F0ZWdvcnki',
+  'fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJwaG90b1VybHMiLCJzY2hlbWEiOnsidCI6ImFy',
+  'cmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjMsInVuaXF1',
+  'ZSI6dHJ1ZX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJ0YWdzIiwic2NoZW1hIjp7InQiOiJh',
+  'cnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiVGFnIn0sIm1pbkl0ZW1zIjowLCJtYXhJ',
+  'dGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic3RhdHVzIiwic2NoZW1hIjp7InQi',
+  'OiJlbnVtIiwidmFsdWVzIjpbImF2YWlsYWJsZSIsInBlbmRpbmciLCJzb2xkIl19LCJyZXF1aXJl',
+  'ZCI6ZmFsc2V9LHsibmFtZSI6ImxvY2F0aW9uIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1z',
+  'Ijp7InQiOiJhbnkifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjowfSwicmVxdWlyZWQiOmZhbHNl',
+  'fSx7Im5hbWUiOiJob21lcGFnZVVybCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidXJpIn0s',
+  'InJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidGh1bWJuYWlsUmVmIiwic2NoZW1hIjp7InQiOiJz',
+  'dHIiLCJmbXQiOiJ1cmktcmVmZXJlbmNlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibGlu',
+  'a1RlbXBsYXRlIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1cmktdGVtcGxhdGUifSwicmVx',
+  'dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvd25lckVtYWlsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJm',
+  'bXQiOiJlbWFpbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6IndlaWdodEtnIiwic2NoZW1h',
+  'Ijp7InQiOiJudW0iLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1l',
+  'Ijoibmlja25hbWUiLCJzY2hlbWEiOnsidCI6InN0ciIsIm1pbkxlbiI6MiwibWF4TGVuIjo4fSwi',
+  'cmVxdWlyZWQiOmZhbHNlfV19LCJQZXRBZnRlclBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpb',
+  'eyJuYW1lIjoiZGF0YSIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwi',
+  'bmFtZSI6IlBldCJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9',
+  'LHsibmFtZSI6Imhhc19tb3JlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxz',
+  'ZX0seyJuYW1lIjoibGFzdF9pZCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxz',
+  'ZX1dfSwiUGV0QXJjaGl2ZVBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaXRl',
+  'bXMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQi',
+  'fSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJu',
+  'ZXh0X2N1cnNvciIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0',
+  'Q2F0YWxvZ1BhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaXRlbXMiLCJzY2hl',
+  'bWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQifSwibWluSXRl',
+  'bXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuZXh0X2N1cnNv',
+  'ciIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0Q3JpdGVyaWEi',
+  'OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiYnJlZWQiLCJzY2hlbWEiOnsidCI6InN0',
+  'ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1pbl9hZ2UiLCJzY2hlbWEiOnsidCI6Imlu',
+  'dCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX1d',
+  'fSwiUGV0RXZlbnRQYWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImV2ZW50cyIs',
+  'InNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJt',
+  'YXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidXB0byIsInNjaGVtYSI6eyJ0',
+  'Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0Rm9vZCI6eyJ0IjoidW5pb24iLCJ2YXJp',
+  'YW50cyI6W3sidCI6InJlZiIsIm5hbWUiOiJEcnlGb29kIn0seyJ0IjoicmVmIiwibmFtZSI6Ildl',
+  'dEZvb2QifV19LCJQZXRNYXRjaFBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoi',
+  'cGV0cyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwibmFtZSI6IlBl',
+  'dCJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6',
+  'Im93bmVycyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIn0sIm1pbkl0',
+  'ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmV4dF9jdXJz',
+  'b3IiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldE5leHRVcmxQ',
+  'YWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Iml0ZW1zIiwic2NoZW1hIjp7InQi',
+  'OiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0In0sIm1pbkl0ZW1zIjowLCJt',
+  'YXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmV4dF91cmwiLCJzY2hlbWEi',
+  'OnsidCI6InN0ciIsImZtdCI6InVyaSJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldE5vdGVQYWdl',
+  'Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InJvd3MiLCJzY2hlbWEiOnsidCI6ImFy',
+  'cmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1',
+  'aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImZvbGxvd2luZyIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJl',
+  'cXVpcmVkIjpmYWxzZX1dfSwiUGV0T2Zmc2V0UGFnZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7',
+  'Im5hbWUiOiJpdGVtcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoicmVmIiwi',
+  'bmFtZSI6IlBldCJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9',
+  'LHsibmFtZSI6Imhhc19tb3JlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxz',
+  'ZX1dfSwiUGV0UGFnZU51bWJlclBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoi',
+  'aXRlbXMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQ',
+  'ZXQifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi',
+  'OiJoYXNfbW9yZSIsInNjaGVtYSI6eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBl',
+  'dFBhc3Nwb3J0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InBldCIsInNjaGVtYSI6',
+  'eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InRodW1i',
+  'bmFpbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9',
+  'LHsibmFtZSI6InNjYW5zIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIi',
+  'LCJmbXQiOiJieXRlIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxz',
+  'ZX0seyJuYW1lIjoiaXNzdWVkQXQiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImRhdGUtdGlt',
+  'ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImJpb21ldHJpY0NoaXAiLCJzY2hlbWEiOnsi',
+  'dCI6InN0ciIsImZtdCI6ImJ5dGUifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRUcmVhdG1lbnQi',
+  'OnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiTWVkaWNhdGlvbiJ9',
+  'LHsidCI6InJlZiIsIm5hbWUiOiJTdXJnZXJ5In1dfSwiUGV0V2l0aE93bmVyIjp7InQiOiJvYmpl',
+  'Y3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2',
+  'NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5hbWUi',
+  'LCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiY2F0ZWdvcnki',
+  'LCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJDYXRlZ29yeSJ9LCJyZXF1aXJlZCI6ZmFsc2V9',
+  'LHsibmFtZSI6InBob3RvVXJscyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoi',
+  'c3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6MywidW5pcXVlIjp0cnVlfSwicmVxdWlyZWQi',
+  'OnRydWV9LHsibmFtZSI6InRhZ3MiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6',
+  'InJlZiIsIm5hbWUiOiJUYWcifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQi',
+  'OmZhbHNlfSx7Im5hbWUiOiJzdGF0dXMiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsi',
+  'YXZhaWxhYmxlIiwicGVuZGluZyIsInNvbGQiXX0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi',
+  'bG9jYXRpb24iLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6ImFueSJ9LCJtaW5J',
+  'dGVtcyI6MCwibWF4SXRlbXMiOjB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImhvbWVwYWdl',
+  'VXJsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1cmkifSwicmVxdWlyZWQiOmZhbHNlfSx7',
+  'Im5hbWUiOiJ0aHVtYm5haWxSZWYiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6InVyaS1yZWZl',
+  'cmVuY2UifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsaW5rVGVtcGxhdGUiLCJzY2hlbWEi',
+  'OnsidCI6InN0ciIsImZtdCI6InVyaS10ZW1wbGF0ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt',
+  'ZSI6Im93bmVyRW1haWwiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImVtYWlsIn0sInJlcXVp',
+  'cmVkIjpmYWxzZX0seyJuYW1lIjoid2VpZ2h0S2ciLCJzY2hlbWEiOnsidCI6Im51bSIsIm1pbiI6',
+  'MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuaWNrbmFtZSIsInNjaGVt',
+  'YSI6eyJ0Ijoic3RyIiwibWluTGVuIjoyLCJtYXhMZW4iOjh9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi',
+  'bmFtZSI6Im93bmVyTmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfV19',
+  'LCJQaG90byI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0',
+  'IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZh',
+  'bHNlfSx7Im5hbWUiOiJjYXB0aW9uIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZh',
+  'bHNlfSx7Im5hbWUiOiJpc1ByaW1hcnkiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQi',
+  'OmZhbHNlfSx7Im5hbWUiOiJ1cmwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFs',
+  'c2V9XX0sIlBob3RvTWV0YWRhdGEiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY2Fw',
+  'dGlvbiIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaXNQ',
+  'cmltYXJ5Iiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi',
+  'dGFrZW5BdCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZGF0ZS10aW1lIn0sInJlcXVpcmVk',
+  'IjpmYWxzZX0seyJuYW1lIjoibG9jYXRpb24iLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJQ',
+  'aG90b01ldGFkYXRhTG9jYXRpb24ifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQaG90b01ldGFkYXRh',
+  'TG9jYXRpb24iOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGF0Iiwic2NoZW1hIjp7',
+  'InQiOiJudW0iLCJmbXQiOiJkb3VibGUiLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpm',
+  'YWxzZX0seyJuYW1lIjoibG5nIiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUiLCJt',
+  'aW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUHJpb3JpdHkiOnsidCI6ImVu',
+  'dW0iLCJ2YWx1ZXMiOlsxLDIsM119LCJQcm9qZWN0Tm90Rm91bmQiOnsidCI6Im9iamVjdCIsInBy',
+  'b3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJt',
+  'aW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwi',
+  'c2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJSYW5rIjp7InQiOiJlbnVt',
+  'IiwidmFsdWVzIjpbMSwyLDNdfSwiUmVhZGluZyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h',
+  'bWUiOiJsZXZlbCIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlJlYWRpbmdMZXZlbCJ9LCJy',
+  'ZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoic2hhcGUiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUi',
+  'OiJSZWFkaW5nU2hhcGUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJpbmxpbmVMZXZlbCIs',
+  'InNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlJlYWRpbmdJbmxpbmVMZXZlbCJ9LCJyZXF1aXJl',
+  'ZCI6ZmFsc2V9LHsibmFtZSI6Im5vdGhpbmciLCJzY2hlbWEiOnsidCI6Im51bGwifSwicmVxdWly',
+  'ZWQiOmZhbHNlfV19LCJSZWFkaW5nSW5saW5lTGV2ZWwiOnsidCI6InVuaW9uIiwidmFyaWFudHMi',
+  'Olt7InQiOiJzdHIifSx7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAw',
+  'MDB9XX0sIlJlYWRpbmdMZXZlbCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InN0ciJ9',
+  'LHsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH1dfSwiUmVhZGlu',
+  'Z1NoYXBlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0',
+  'Ijoic3RyIn0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30seyJ0IjoibWFwIiwidmFsdWVzIjp7',
+  'InQiOiJzdHIifSwibWluUHJvcHMiOjAsIm1heFByb3BzIjoyfV19LCJSZWplY3RlZFJlcXVlc3Qi',
+  'OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0IjoiaW50',
+  'IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7',
+  'Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19',
+  'LCJSZXF1aXJlZE51bGxhYmxlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Im5vdGUi',
+  'LCJzY2hlbWEiOnsidCI6InN0ciIsIm51bGxhYmxlIjp0cnVlfSwicmVxdWlyZWQiOnRydWV9XX0s',
+  'IlJlc2VydmF0aW9uIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InJlc2VydmF0aW9u',
+  'SWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgiOjEwMDAw',
+  'MH0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJxdWFudGl0eSIsInNjaGVtYSI6eyJ0IjoiaW50',
+  'IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOnRydWV9XX0s',
+  'IlJlc2VydmF0aW9uUmVjZWlwdCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJyZWNl',
+  'aXB0Q29kZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJl',
+  'eHBpcmVzQXQiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImRhdGUtdGltZSJ9LCJyZXF1aXJl',
+  'ZCI6dHJ1ZX1dfSwiUmVzZXJ2ZVN0b2NrUmVzcG9uc2UiOnsidCI6InVuaW9uIiwidmFyaWFudHMi',
+  'Olt7InQiOiJyZWYiLCJuYW1lIjoiUmVzZXJ2YXRpb24ifSx7InQiOiJyZWYiLCJuYW1lIjoiUmVz',
+  'ZXJ2YXRpb25SZWNlaXB0In1dfSwiUmVzdWx0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFt',
+  'ZSI6Im9rIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUm9zdGVy',
+  'Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJz',
+  'dHIifSwicmVxdWlyZWQiOmZhbHNlfV0sImV4dHJhIjp7InQiOiJyZWYiLCJuYW1lIjoiQ2F0ZWdv',
+  'cnkifX0sIlNlbnNvcnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoic2l0ZSIsInNj',
+  'aGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0IjoiaW50Iiwi',
+  'Zm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfX0sIlNlcGFyYXRvciI6eyJ0IjoiZW51',
+  'bSIsInZhbHVlcyI6WyIgIiwiQEAiLCJhLWIiLCJhX2IiXX0sIlNldFBldEF2YXRhclJlcXVlc3Qi',
+  'OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZGF0YSIsInNjaGVtYSI6eyJ0Ijoic3Ry',
+  'IiwiZm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoibWltZVR5cGUiLCJzY2hl',
+  'bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiU2V0UGV0QXZhdGFyVGh1bWJuYWls',
+  'UmVxdWVzdCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InN0ciIsImZtdCI6ImJ5dGUi',
+  'fSx7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJzdHIiLCJmbXQiOiJieXRlIn0sIm1pbkl0ZW1z',
+  'IjowLCJtYXhJdGVtcyI6M31dfSwiU2hhcGUiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQi',
+  'OiJyZWYiLCJuYW1lIjoiQ2lyY2xlIn0seyJ0IjoicmVmIiwibmFtZSI6IlNxdWFyZSJ9XX0sIlNo',
+  'aXBtZW50Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImtpbmQiLCJzY2hlbWEiOnsi',
+  'dCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiY3VzdG9tc0NvZGUiLCJzY2hlbWEi',
+  'OnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBvc3Rjb2RlIiwic2NoZW1h',
+  'Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJTcGFyc2UiOnsidCI6Im9iamVjdCIs',
+  'InByb3BzIjpbeyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6',
+  'ZmFsc2V9XSwiZXh0cmEiOnsidCI6InN0ciIsIm51bGxhYmxlIjp0cnVlfX0sIlNxdWFyZSI6eyJ0',
+  'Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJzaGFwZVR5cGUiLCJzY2hlbWEiOnsidCI6ImVu',
+  'dW0iLCJ2YWx1ZXMiOlsiU3F1YXJlIl19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoibGFiZWwi',
+  'LCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNpZGUiLCJz',
+  'Y2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVx',
+  'dWlyZWQiOnRydWV9XX0sIlN0YWdlIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInBhdXNlZCIsImFj',
+  'dGl2ZSIsImxpdmUiXX0sIlN0YXRlQ29uZmxpY3QiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu',
+  'YW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1h',
+  'eCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7',
+  'InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJTdG9ja0l0ZW0iOnsidCI6Im9iamVjdCIs',
+  'InByb3BzIjpbeyJuYW1lIjoicHJpb3JpdHkiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJQ',
+  'cmlvcml0eSJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiYXZhaWxhYmlsaXR5Iiwic2NoZW1h',
+  'Ijp7InQiOiJyZWYiLCJuYW1lIjoiQXZhaWxhYmlsaXR5In0sInJlcXVpcmVkIjpmYWxzZX0seyJu',
+  'YW1lIjoibWF0cml4Iiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJhcnJheSIs',
+  'Iml0ZW1zIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJt',
+  'aW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1',
+  'aXJlZCI6ZmFsc2V9XX0sIlN0cmljdFRhZyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi',
+  'OiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAw',
+  'MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIi',
+  'fSwicmVxdWlyZWQiOmZhbHNlfV19LCJTdWJzY3JpcHRpb24iOnsidCI6Im9iamVjdCIsInByb3Bz',
+  'IjpbeyJuYW1lIjoidGllciIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlRpZXIifSwicmVx',
+  'dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyYW5rIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoi',
+  'UmFuayJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoic3RhZ2UiLCJzY2hlbWEiOnsidCI6InJl',
+  'ZiIsIm5hbWUiOiJTdGFnZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImludGVydmFsIiwi',
+  'c2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbIm1vbnRoIiwieWVhciJdfSwicmVxdWlyZWQi',
+  'OmZhbHNlfV19LCJTdXJnZXJ5Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InByb2Nl',
+  'ZHVyZU5hbWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoi',
+  'ZHVyYXRpb25NaW51dGVzIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6',
+  'MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5vdGVzIiwic2NoZW1h',
+  'Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJTd2F0Y2giOnsidCI6ImVudW0iLCJ2',
+  'YWx1ZXMiOlsicmVkIiwiZ3JlZW4iLCJibHVlIl19LCJUYWciOnsidCI6Im9iamVjdCIsInByb3Bz',
+  'IjpbeyJuYW1lIjoiaWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjow',
+  'LCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFtZSIsInNjaGVtYSI6',
+  'eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiVGllciI6eyJ0IjoiZW51bSIsInZhbHVl',
+  'cyI6WyJzIiwibSIsImwiXX0sIlRyZWF0bWVudFJlY29yZCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50',
+  'cyI6W3sidCI6InJlZiIsIm5hbWUiOiJTdXJnZXJ5In0seyJ0IjoicmVmIiwibmFtZSI6Ik1lZGlj',
+  'YXRpb24ifV19LCJUcmVlTm9kZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJ2YWx1',
+  'ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJjaGlsZCIs',
+  'InNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IlRyZWVOb2RlIn0sInJlcXVpcmVkIjpmYWxzZX1d',
+  'fSwiVHJ1Y2siOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoidmVoaWNsZVR5cGUiLCJz',
+  'Y2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsidHJ1Y2siXX0sInJlcXVpcmVkIjp0cnVlfSx7',
+  'Im5hbWUiOiJwbGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5h',
+  'bWUiOiJwYXlsb2FkS2ciLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjow',
+  'LCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiVW5leHBlY3RlZEZhaWx1cmUiOnsi',
+  'dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0IjoiaW50Iiwi',
+  'Zm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h',
+  'bWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJV',
+  'cHN0cmVhbUZhaWx1cmUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNj',
+  'aGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVx',
+  'dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVx',
+  'dWlyZWQiOmZhbHNlfV19LCJWZWhpY2xlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0Ijoi',
+  'cmVmIiwibmFtZSI6IkNhciJ9LHsidCI6InJlZiIsIm5hbWUiOiJUcnVjayJ9XX0sIldldEZvb2Qi',
+  'OnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiZm9vZFR5cGUiLCJzY2hlbWEiOnsidCI6',
+  'ImVudW0iLCJ2YWx1ZXMiOlsid2V0Il19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoidm9sdW1l',
+  'TWwiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAw',
+  'MH0sInJlcXVpcmVkIjp0cnVlfV19fQ==',
+];
+
+/// Draws a JSON value for a round-trip schema from the faker.
+Object? _roundTripFake(
+  fake.Faker faker,
+  Map<String, Object?> schemas,
+  Map<String, Object?> schema,
+  int depth,
+) {
+  if (schema['nullable'] == true && _roundTripBetween(faker, 0, 3) == 0) {
+    return null;
+  }
+  switch (schema['t']) {
+    case 'ref':
+      return _roundTripFake(
+        faker,
+        schemas,
+        schemas[schema['name']]! as Map<String, Object?>,
+        depth,
+      );
+    case 'null':
+      return null;
+    case 'bool':
+      return faker.randomGenerator.boolean();
+    case 'enum':
+      return _roundTripPick(faker, schema['values']! as List<Object?>);
+    case 'int':
+      return _roundTripInteger(faker, schema);
+    case 'num':
+      return _roundTripNumber(faker, schema);
+    case 'str':
+      return _roundTripString(faker, schema);
+    case 'array':
+      return _roundTripArray(faker, schemas, schema, depth);
+    case 'map':
+      return _roundTripMap(faker, schemas, schema, depth);
+    case 'union':
+      return _roundTripFake(
+        faker,
+        schemas,
+        _roundTripPick(faker, schema['variants']! as List<Object?>)!
+            as Map<String, Object?>,
+        depth,
+      );
+    case 'object':
+      return _roundTripObject(faker, schemas, schema, depth);
+    default:
+      return faker.lorem.word();
+  }
+}
+
+int _roundTripBetween(fake.Faker faker, int low, int high) =>
+    faker.randomGenerator.integer(high + 1, min: low);
+
+int _roundTripNumberOf(Map<String, Object?> schema, String key) =>
+    schema[key]! as int;
+
+Object? _roundTripPick(fake.Faker faker, List<Object?> values) =>
+    values[_roundTripBetween(faker, 0, values.length - 1)];
+
+int _roundTripInteger(fake.Faker faker, Map<String, Object?> schema) {
+  final low = _roundTripNumberOf(schema, 'min');
+  final high = _roundTripNumberOf(schema, 'max');
+  if (schema.containsKey('mult')) {
+    final step = _roundTripNumberOf(schema, 'mult');
+    return _roundTripBetween(
+          faker,
+          (low / step).ceil(),
+          (high / step).floor(),
+        ) *
+        step;
+  }
+  return _roundTripBetween(faker, low, high);
+}
+
+double _roundTripNumber(fake.Faker faker, Map<String, Object?> schema) {
+  final low = _roundTripNumberOf(schema, 'min');
+  final high = _roundTripNumberOf(schema, 'max');
+  var quarters = _roundTripBetween(faker, low, high);
+  if (quarters % 4 == 0) {
+    quarters = quarters + 1 <= high
+        ? quarters + 1
+        : quarters - 1 >= low
+        ? quarters - 1
+        : quarters;
+  }
+  return quarters / 4;
+}
+
+String _roundTripPad(int value, int width) =>
+    value.toString().padLeft(width, '0');
+
+String _roundTripString(fake.Faker faker, Map<String, Object?> schema) {
+  final choices = schema['choices'] as List<Object?>?;
+  if (choices != null && choices.isNotEmpty) {
+    return _roundTripPick(faker, choices).toString();
+  }
+  final date =
+      '${_roundTripPad(_roundTripBetween(faker, 2000, 2030), 4)}-'
+      '${_roundTripPad(_roundTripBetween(faker, 1, 12), 2)}-'
+      '${_roundTripPad(_roundTripBetween(faker, 1, 28), 2)}';
+  final time =
+      '${_roundTripPad(_roundTripBetween(faker, 0, 23), 2)}:'
+      '${_roundTripPad(_roundTripBetween(faker, 0, 59), 2)}:'
+      '${_roundTripPad(_roundTripBetween(faker, 0, 59), 2)}';
+  final word = faker.lorem.word();
+  switch (schema['fmt']) {
+    case 'date':
+      return date;
+    case 'date-time':
+      return '${date}T$time.${_roundTripPad(_roundTripBetween(faker, 0, 999), 3)}Z';
+    case 'time':
+      return time;
+    case 'duration':
+      return '${_roundTripBetween(faker, 1, 86400)}s';
+    case 'uuid':
+      final uuid = StringBuffer();
+      for (var i = 0; i < 32; i++) {
+        final digit = i == 12
+            ? 4
+            : i == 16
+            ? _roundTripBetween(faker, 8, 11)
+            : _roundTripBetween(faker, 0, 15);
+        uuid.write(digit.toRadixString(16));
+        if (i == 7 || i == 11 || i == 15 || i == 19) {
+          uuid.write('-');
+        }
+      }
+      return uuid.toString();
+    case 'uri':
+      return 'https://example.com/$word';
+    case 'uri-reference':
+      return '/$word';
+    case 'uri-template':
+      return 'https://example.com/$word/{id}';
+    case 'email':
+      return '$word@example.com';
+    case 'hostname':
+      return '$word.example.com';
+    case 'ipv4':
+      return '${_roundTripBetween(faker, 1, 254)}.${_roundTripBetween(faker, 0, 255)}.'
+          '${_roundTripBetween(faker, 0, 255)}.${_roundTripBetween(faker, 1, 254)}';
+    case 'ipv6':
+      return '2001:db8::${_roundTripBetween(faker, 1, 65535).toRadixString(16)}';
+    case 'byte':
+      final length = _roundTripBetween(faker, 1, 12);
+      return base64Encode(
+        List<int>.generate(length, (_) => _roundTripBetween(faker, 0, 255)),
+      );
+    case 'decimal':
+      return '${_roundTripBetween(faker, 0, 99999)}.${_roundTripPad(_roundTripBetween(faker, 0, 99), 2)}';
+    default:
+      var text = word.padRight(
+        schema.containsKey('minLen') ? _roundTripNumberOf(schema, 'minLen') : 0,
+        'a',
+      );
+      if (schema.containsKey('maxLen') &&
+          text.length > _roundTripNumberOf(schema, 'maxLen')) {
+        text = text.substring(0, _roundTripNumberOf(schema, 'maxLen'));
+      }
+      return text;
+  }
+}
+
+List<Object?> _roundTripArray(
+  fake.Faker faker,
+  Map<String, Object?> schemas,
+  Map<String, Object?> schema,
+  int depth,
+) {
+  final low = _roundTripNumberOf(schema, 'minItems');
+  final count = _roundTripBetween(
+    faker,
+    low,
+    depth >= 3 ? low : _roundTripNumberOf(schema, 'maxItems'),
+  );
+  final items = <Object?>[];
+  final seen = <String>{};
+  for (
+    var attempt = 0;
+    items.length < count && attempt < count * 10;
+    attempt++
+  ) {
+    final item = _roundTripFake(
+      faker,
+      schemas,
+      schema['items']! as Map<String, Object?>,
+      depth + 1,
+    );
+    if (schema['unique'] != true || seen.add(jsonEncode(item))) {
+      items.add(item);
+    }
+  }
+  return items;
+}
+
+Map<String, Object?> _roundTripMap(
+  fake.Faker faker,
+  Map<String, Object?> schemas,
+  Map<String, Object?> schema,
+  int depth,
+) {
+  final low = _roundTripNumberOf(schema, 'minProps');
+  final count = _roundTripBetween(
+    faker,
+    low,
+    depth >= 3 ? low : _roundTripNumberOf(schema, 'maxProps'),
+  );
+  final entries = <String, Object?>{};
+  for (
+    var attempt = 0;
+    entries.length < count && attempt < count * 10;
+    attempt++
+  ) {
+    entries['s${_roundTripBetween(faker, 100, 999)}'] = _roundTripFake(
+      faker,
+      schemas,
+      schema['values']! as Map<String, Object?>,
+      depth + 1,
+    );
+  }
+  return entries;
+}
+
+Map<String, Object?> _roundTripObject(
+  fake.Faker faker,
+  Map<String, Object?> schemas,
+  Map<String, Object?> schema,
+  int depth,
+) {
+  final result = <String, Object?>{};
+  final names = <String>{};
+  for (final entry in schema['props']! as List<Object?>) {
+    final prop = entry! as Map<String, Object?>;
+    final name = prop['name']! as String;
+    names.add(name);
+    if (prop['required'] == true ||
+        (depth < 3 && faker.randomGenerator.boolean())) {
+      result[name] = _roundTripFake(
+        faker,
+        schemas,
+        prop['schema']! as Map<String, Object?>,
+        depth + 1,
+      );
+    }
+  }
+  if (schema.containsKey('extra') && depth < 3) {
+    final count = _roundTripBetween(faker, 0, 2);
+    for (var i = 0; i < count; i++) {
+      final key = 's${_roundTripBetween(faker, 100, 999)}';
+      if (!names.contains(key)) {
+        result[key] = _roundTripFake(
+          faker,
+          schemas,
+          schema['extra']! as Map<String, Object?>,
+          depth + 1,
+        );
+      }
+    }
+  }
+  return result;
 }

@@ -611,6 +611,18 @@ export interface PetApiInterface {
     requestContentType?: "multipart/form-data" | "application/octet-stream",
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
+  uploadPetScan(
+    petId: number,
+    body: BodySource,
+    requestContentType?: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream>;
+  uploadPetScanWithHttpInfo(
+    petId: number,
+    body: BodySource,
+    requestContentType?: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ByteStream>>;
 }
 
 /**
@@ -4525,6 +4537,132 @@ export class PetApi extends BaseApi implements PetApiInterface {
       undefined,
       "uploadPetDocument",
       "/pet/{petId}/documents",
+    );
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork
+   * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+   * @param petId  (required)
+   * @param body  (required)
+   * @param requestContentType optional request Content-Type; one of image/*. Defaults to the first declared type (application/octet-stream) when omitted.
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return ByteStream
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async uploadPetScan(
+    petId: number,
+    body: BodySource,
+    requestContentType?: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ByteStream> {
+    const uploadPetScanResult = await this.uploadPetScanWithHttpInfo(
+      petId,
+      body,
+      requestContentType,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiError, never a silently-cast `undefined`. */
+    if (uploadPetScanResult.data == null) {
+      throw new ApiError(
+        uploadPetScanResult.statusCode,
+        "Expected a response body for uploadPetScan but received none",
+        uploadPetScanResult.headers,
+        uploadPetScanResult.rawBody,
+        null,
+      );
+    }
+    return uploadPetScanResult.data as ByteStream;
+  }
+
+  /**
+   * Upload a scan of the pet's paperwork (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async uploadPetScanWithHttpInfo(
+    petId: number,
+    body: BodySource,
+    requestContentType?: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ByteStream>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.uploadPetScan",
+      );
+    }
+    if (body == null) {
+      throw new TypeError(
+        "Missing the required parameter 'body' when calling PetApi.uploadPetScan",
+      );
+    }
+    let path = `/pet/{petId}/scan`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "number",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    /* This operation declares more than one request content-type. The optional
+     * requestContentType selector lets the caller pick among the declared types; when
+     * omitted it defaults to the first declared type. The TypeScript signature
+     * already narrows requestContentType to the declared union, but a plain-JS or
+     * `as any` caller can bypass that compile-time check, so reject an
+     * unrecognised selector at runtime too — a typo must never ride the wire as
+     * an undeclared Content-Type (matching java/python and the other SDKs). */
+    const declaredContentTypes = ["image/*"];
+    /* D216: a concrete type inside a declared media range is accepted; a range
+     * itself is never sent as a Content-Type. */
+    const chosen = (requestContentType ?? "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
+    const chosenConcrete =
+      chosen.split("/").length === 2 &&
+      !chosen.startsWith("/") &&
+      !chosen.endsWith("/") &&
+      !chosen.includes("*") &&
+      !chosen.includes(" ");
+    const inDeclaredRange =
+      chosenConcrete && ["image/"].some((prefix) => chosen.startsWith(prefix));
+    if (
+      requestContentType != null &&
+      (requestContentType.includes("*") ||
+        (!declaredContentTypes.includes(requestContentType) &&
+          !inDeclaredRange))
+    ) {
+      throw new TypeError(
+        `Unsupported request content-type '${requestContentType}' for uploadPetScan; declared types are [${declaredContentTypes.join(", ")}]`,
+      );
+    }
+    return await this.invokeApiForStream(
+      "PUT",
+      path,
+      queryParams,
+      headerParams,
+      body,
+      ["*/*"],
+      requestContentType ?? "application/octet-stream",
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      true,
+      "uploadPetScan",
+      requestOptions,
+      undefined,
+      "uploadPetScan",
+      "/pet/{petId}/scan",
     );
   }
 }

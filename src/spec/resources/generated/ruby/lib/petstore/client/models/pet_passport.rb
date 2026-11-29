@@ -44,7 +44,8 @@ module Petstore::Client
 
       # Per-attribute OpenAPI `format` for properties whose wire form
       # differs from their Ruby surface (`byte` → base64-decoded binary
-      # String, `uuid` → RFC 4122 validated String). The `byte[]` /
+      # String, `uuid` → RFC 4122 validated String, `int32` → an Integer
+      # refused outside the 32-bit range on decode, D210). The `byte[]` /
       # `uuid[]` variants apply the same transform to every item of an
       # array-typed property, and the `byte{}` / `uuid{}` variants to every
       # value of a string-keyed map property. Consumed by
@@ -67,9 +68,10 @@ module Petstore::Client
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 
-      # Required properties whose schema also allows null. The key must be
-      # present, null is a legal value, and ::Petstore::Client::ObjectSerializer
-      # writes a nil value as an explicit null instead of omitting the key.
+      # Nullable properties whose nil ::Petstore::Client::ObjectSerializer writes
+      # as an explicit null instead of omitting the key: the required ones,
+      # whose key must be present, and the optional ones with a schema default
+      # (D222), whose nil was set by the caller.
       # @type var required_nullable: Hash[Symbol, bool]
       required_nullable = {}
       REQUIRED_NULLABLE = required_nullable.freeze

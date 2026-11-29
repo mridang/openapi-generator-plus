@@ -44,7 +44,7 @@ test('bhv authbasic 008 rejects username with colon at construction', function (
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv authbasic 020 masks the password in var_dump and print_r output', function (): void {
+test('bhv authbasic 020 a basic authenticator masks the password in its debug output', function (): void {
     /* php-authenticator-secret-leaks: __debugInfo() makes PHP's debug dumps
      * (var_dump / print_r / debug_zval_dump) and var_export-style traces use
      * the masked array, so the password never leaks through a stray dump or
@@ -78,7 +78,7 @@ test('bhv authbasic 006 redacts secret', function (): void {
     expect($printR)->toContain('***');
 });
 
-test('bhv langphp 048 secret constructor parameters are marked sensitive', function (): void {
+test('bhv langphp 048 a secret constructor parameter is marked sensitive and hidden from traces and dumps', function (): void {
     $expected = [
         BasicAuthenticator::class => ['password'],
         BearerAuthenticator::class => ['token'],
@@ -99,13 +99,13 @@ test('bhv langphp 048 secret constructor parameters are marked sensitive', funct
     }
 });
 
-test('bhv authbasic 004 non ascii credentials are encoded as utf 8 bytes', function (): void {
+test('bhv authbasic 004 non ascii credentials are encoded as utf8', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'ünïcødé', 'pässwörd');
 
     expect($auth->getAuthHeaders()['Authorization'])->toBe('Basic w7xuw69jw7hkw6k6cMOkc3N3w7ZyZA==');
 });
 
-test('bhv authbasic 010 debug output keeps the host and username and masks only the password', function (): void {
+test('bhv authbasic 010 the redacted repr shows host and username and masks the password', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'alice', 's3cret');
 
     $printR = print_r($auth, true);
@@ -115,7 +115,7 @@ test('bhv authbasic 010 debug output keeps the host and username and masks only 
     expect($printR)->toContain('[password] => ***');
 });
 
-test('bhv authbasic 002 every generated basic wrapper sends the basic header and masks the password', function (): void {
+test('bhv authbasic 002 generated scheme wrapper emits a basic header and masks the password', function (): void {
     $wrappers = 0;
     foreach (glob(__DIR__ . '/../lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = 'PetstoreClient\\Auth\\' . basename($file, '.php');
@@ -169,14 +169,14 @@ test('bhv authbasic 013 explicit credentials win over the environment', function
     });
 });
 
-test('bhv auth 024 an explicit user name is used with the password from the environment', function (): void {
+test('bhv auth 024 each credential field takes its passed value or else its own environment variable', function (): void {
     withBasicEnvironment('env-user', 'env-secret', function (): void {
         $auth = new PetStoreBasicAuthenticator('https://api.example.com', 'alice');
         expect($auth->getAuthHeaders()['Authorization'])->toBe('Basic ' . base64_encode('alice:env-secret'));
     });
 });
 
-test('bhv authbasic 003 a missing or empty basic credential fails when the authenticator is built', function (
+test('bhv authbasic 003 missing or empty credentials fail at construction', function (
     ?string $user,
     ?string $secret
 ): void {
@@ -191,14 +191,14 @@ test('bhv authbasic 003 a missing or empty basic credential fails when the authe
     'empty password' => ['alice', ''],
 ]);
 
-test('bhv authbasic 012 an empty variable counts as unset and fails naming the variable', function (): void {
+test('bhv authbasic 012 an empty variable counts as unset', function (): void {
     withBasicEnvironment('env-user', '', function (): void {
         expect(fn () => new PetStoreBasicAuthenticator('https://api.example.com', 'alice'))
             ->toThrow(\InvalidArgumentException::class, 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD');
     });
 });
 
-test('bhv langphp 050 the base class reads no environment variable', function (): void {
+test('bhv langphp 050 the base authenticator class reads no environment variable', function (): void {
     withBasicEnvironment('alice', 'env-secret', function (): void {
         $message = '';
         try {
@@ -279,7 +279,7 @@ test('bhv authbasic 018 a basic password may contain a colon', function (): void
     expect($auth->getAuthHeaders())->toBe(['Authorization' => 'Basic ' . base64_encode('alice:pa:ss:word')]);
 });
 
-test('bhv authbasic 019 generated basic scheme wrappers emit the same basic header as the base authenticator', function (): void {
+test('bhv authbasic 019 generated basic scheme wrappers emit the same Basic header as the base authenticator', function (): void {
     $expected = ['Authorization' => 'Basic ' . base64_encode('wrapper-user:wrapper-pass')];
     expect((new BasicAuthenticator('https://api.example.com', 'wrapper-user', 'wrapper-pass'))->getAuthHeaders())
         ->toBe($expected);
@@ -297,15 +297,15 @@ test('bhv authbasic 019 generated basic scheme wrappers emit the same basic head
     expect($wrappers)->toBeGreaterThan(0);
 });
 
-test('bhv authscheme 003 a basic scheme authenticator names its username variable when that variable is empty', function (): void {
+test('bhv authscheme 003 a scheme authenticator fails at construction naming its variable when it is empty', function (): void {
     assertBasicWrappersRefuseEmptyVariable('username', '', 'wrapper-pass');
 });
 
-test('bhv authscheme 004 a basic scheme authenticator names its password variable when that variable is empty', function (): void {
+test('bhv authscheme 004 an empty environment variable for the Admin Basic scheme counts as unset', function (): void {
     assertBasicWrappersRefuseEmptyVariable('password', 'wrapper-user', '');
 });
 
-test('bhv errors 081 a refused credential names whether the username or the password is at fault', function (): void {
+test('bhv errors 081 a credential refused at construction names whether the username or password is wrong', function (): void {
     expect(fn () => new BasicAuthenticator('https://api.example.com', "bad\nuser", 'secret'))
         ->toThrow(\InvalidArgumentException::class, 'username');
     expect(fn () => new BasicAuthenticator('https://api.example.com', 'user', "bad\npassword"))
@@ -341,12 +341,12 @@ function basicWrapperEnvVariables(string $class): array
     }, $constants);
 }
 
-test('bhv auth 036 a basic username containing a colon is refused at construction', function (): void {
+test('bhv auth 036 a Basic authenticator rejects a username containing a colon with an error', function (): void {
     expect(fn () => new BasicAuthenticator('https://api.example.com', 'ali:ce', 's3cret'))
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv misc 193 a basic and a bearer scheme send the same header as their base authenticators, and a basic scheme rejects invalid input the same way', function (): void {
+test('bhv misc 193 the Basic and Bearer scheme authenticators send the same header as their base authenticators', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'alice', 's3cret');
     expect($auth->getAuthHeaders())->toBe(['Authorization' => 'Basic ' . base64_encode('alice:s3cret')]);
     $bearer = new BearerAuthenticator('https://api.example.com', 'xyz');
@@ -356,7 +356,7 @@ test('bhv misc 193 a basic and a bearer scheme send the same header as their bas
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv serialization 112 masks the password in var_dump and print_r output', function (): void {
+test('bhv serialization 112 a password property is masked in the string and debug forms of a model', function (): void {
     /* php-authenticator-secret-leaks: __debugInfo() makes PHP's debug dumps
      * (var_dump / print_r / debug_zval_dump) and var_export-style traces use
      * the masked array, so the password never leaks through a stray dump or
@@ -411,7 +411,7 @@ function rfcDigestAnswer(string $algorithm, string $response): string
         . 'opaque="FQhe/qaU925kfnzjCev0ciny7QMkPqMAFRtzCUYo5tdS"';
 }
 
-test('bhv authdigest 700 the MD5 answer to the RFC 7616 example challenge has the RFC response and the header fields in the fixed order', function (): void {
+test('bhv authdigest 700 the MD5 answer to the RFC 7616 example challenge has the expected response and field order', function (): void {
     $auth = rfcDigestAuthenticator();
     expect($auth->authorization('GET', '/dir/index.html'))->toBeNull();
     expect($auth->acceptChallenge(rfcDigestChallenge('MD5')))->toBeTrue();
@@ -420,7 +420,7 @@ test('bhv authdigest 700 the MD5 answer to the RFC 7616 example challenge has th
     expect($auth->getAuthHeaders())->toBe([]);
 });
 
-test('bhv authdigest 701 the SHA-256 answer has the RFC response and the -sess variants hash the first value with the nonce and cnonce', function (string $algorithm, string $response): void {
+test('bhv authdigest 701 the SHA 256 digest answer to the RFC 7616 example challenge has the expected response', function (string $algorithm, string $response): void {
     $auth = rfcDigestAuthenticator();
     expect($auth->acceptChallenge(rfcDigestChallenge($algorithm)))->toBeTrue();
     expect($auth->authorization('GET', '/dir/index.html'))->toBe(rfcDigestAnswer($algorithm, $response));
@@ -430,7 +430,7 @@ test('bhv authdigest 701 the SHA-256 answer has the RFC response and the -sess v
     ['SHA-256-sess', '2fd51b3a77ad75bad6afad6003e818d767133c46d9e2749e7f5232ae1ea3efd7'],
 ]);
 
-test('bhv authdigest 704 a challenge without qop is answered in the RFC 2069 form, opaque only when sent and algorithm only when named', function (): void {
+test('bhv authdigest 704 a challenge without qop is answered in the RFC 2069 form', function (): void {
     $auth = rfcDigestAuthenticator();
     expect($auth->acceptChallenge(
         'Basic realm="other", digest realm="http-auth@example.org", nonce="7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v"'
@@ -441,7 +441,7 @@ test('bhv authdigest 704 a challenge without qop is answered in the RFC 2069 for
     );
 });
 
-test('bhv authdigest 705 a challenge that offers only qop=auth-int or an unknown algorithm is not answered', function (): void {
+test('bhv authdigest 705 a challenge offering only qop auth int or an unknown algorithm is not answered', function (): void {
     $auth = rfcDigestAuthenticator();
     expect($auth->acceptChallenge('Digest realm="r", nonce="n", qop="auth-int"'))->toBeFalse();
     expect($auth->acceptChallenge('Digest realm="r", nonce="n", algorithm=SHA-512-256'))->toBeFalse();

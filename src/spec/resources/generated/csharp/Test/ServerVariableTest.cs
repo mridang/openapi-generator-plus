@@ -17,7 +17,7 @@ public class ServerVariableTest
     private static readonly string[] ExpectedCopiedValues = ["api", "staging"];
 
     [Fact]
-    public void BhvServers017ExposesDefaultValueDescriptionAndEnum()
+    public void BhvServers017ExposesTheDefaultValueDescriptionAndEnumValues()
     {
         var variable = new ServerVariable("v3", "API version", ["v2", "v3"]);
 
@@ -27,7 +27,7 @@ public class ServerVariableTest
     }
 
     [Fact]
-    public void BhvServers015AServerDescriptionMayBeNull()
+    public void BhvServers015AllowsANullDescription()
     {
         var variable = new ServerVariable("api", null, ["api", "staging"]);
 
@@ -61,7 +61,7 @@ public class ServerVariableTest
     }
 
     [Fact]
-    public void BhvServers024EnumValuesCannotBeMutated()
+    public void BhvServers024AServerVariableFreezesItsEnumValuesSoTheyCannotBeMutated()
     {
         var variable = new ServerVariable("v3", null, ["v2", "v3"]);
 
@@ -70,7 +70,7 @@ public class ServerVariableTest
     }
 
     [Fact]
-    public void BhvServers027RecordEqualityComparesByValue()
+    public void BhvServers027TwoServerVariablesBuiltWithTheSameDefaultDescriptionAndAllowedValuesAreEqual()
     {
         var first = new ServerVariable("v3", "API version", ["v2", "v3"]);
         var second = new ServerVariable("v3", "API version", ["v2", "v3"]);
@@ -83,7 +83,7 @@ public class ServerVariableTest
     }
 
     [Fact]
-    public void BhvServers026CopiesTheCallersEnumListAtConstruction()
+    public void BhvServers026ChangingTheAllowedValuesAServerVariableWasBuiltFromDoesNotChangeThem()
     {
         var allowed = new List<string> { "api", "staging" };
         var variable = new ServerVariable("api", null, allowed);

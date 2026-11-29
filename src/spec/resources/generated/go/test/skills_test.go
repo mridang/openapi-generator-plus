@@ -14,7 +14,7 @@ import (
 	"testing"
 )
 
-func TestBhvLanggo096_Skills_UploadParametersAreDocumentedAsIoReader(t *testing.T) {
+func TestBhvLanggo096_Skills_SkillsUploadParametersAreDocumentedAsIoReader(t *testing.T) {
 	t.Parallel()
 	skills := readSourceFile(t, "../SKILLS.md")
 	if !strings.Contains(skills, "Multipart file parameters are typed as `io.Reader`;") {
@@ -25,7 +25,7 @@ func TestBhvLanggo096_Skills_UploadParametersAreDocumentedAsIoReader(t *testing.
 	}
 }
 
-func TestBhvLanggo097_Skills_ErrorHandlingExampleEndsWithTheBaseApiErrorArm(t *testing.T) {
+func TestBhvLanggo097_Skills_SkillsErrorHandlingExampleEndsWithTheBaseErrorArm(t *testing.T) {
 	t.Parallel()
 	skills := readSourceFile(t, "../SKILLS.md")
 	for _, want := range []string{
@@ -39,7 +39,7 @@ func TestBhvLanggo097_Skills_ErrorHandlingExampleEndsWithTheBaseApiErrorArm(t *t
 	}
 }
 
-func TestBhvSkills001_Skills_ErrorHandlingNamesTheRootAndTheSiblingsOfApiError(t *testing.T) {
+func TestBhvSkills001_Skills_TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError(t *testing.T) {
 	t.Parallel()
 	skills := readSourceFile(t, "../SKILLS.md")
 	for _, want := range []string{
@@ -56,7 +56,7 @@ func TestBhvSkills001_Skills_ErrorHandlingNamesTheRootAndTheSiblingsOfApiError(t
 	}
 }
 
-func TestBhvSkills002_Skills_ConfigurationDocumentsTheRetries(t *testing.T) {
+func TestBhvSkills002_Skills_TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection(t *testing.T) {
 	t.Parallel()
 	skills := readSourceFile(t, "../SKILLS.md")
 	for _, want := range []string{"### Retries", "`MaxRetries(0)` disables retries", "NewTransportOptionsBuilder().\n\t\tMaxRetries(0)", "`Retry-After`", "`InvalidateAccessToken`"} {

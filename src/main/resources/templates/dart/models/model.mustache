@@ -887,7 +887,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
     json['{{baseName}}'] = formatDateTimeOffset({{name}});
 {{/isDateTime}}
 {{#isDate}}
-    json['{{baseName}}'] = stringifyDate({{name}});
+    json['{{baseName}}'] = {{name}}.toIso8601String().substring(0, 10);
 {{/isDate}}
 {{#isUuid}}
     json['{{baseName}}'] = {{name}}.toString();
@@ -911,11 +911,11 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/isEnum}}
 {{/vendorExtensions.strictRequired}}
 {{^vendorExtensions.strictRequired}}
-{{#vendorExtensions.requiredNullable}}
+{{#vendorExtensions.writesNull}}
     if ({{name}} == null) {
       json['{{baseName}}'] = null;
     }
-{{/vendorExtensions.requiredNullable}}
+{{/vendorExtensions.writesNull}}
     if ({{name}} != null) {
 {{#isEnum}}
       json['{{baseName}}'] = {{name}}?.toJson();
@@ -990,7 +990,8 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
       json['{{baseName}}'] = formatDateTimeOffset({{name}}!);
 {{/isDateTime}}
 {{#isDate}}
-      json['{{baseName}}'] = {{name}};
+{{! RFC 3339 full-date: the first ten characters, YYYY-MM-DD. }}
+      json['{{baseName}}'] = {{name}}!.toIso8601String().substring(0, 10);
 {{/isDate}}
 {{#isUuid}}
       json['{{baseName}}'] = {{name}}?.toString();

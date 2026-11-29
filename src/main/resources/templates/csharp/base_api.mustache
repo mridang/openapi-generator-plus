@@ -890,7 +890,7 @@ public abstract class BaseApi
             long remaining = timeout.Value - callClock.ElapsedMilliseconds;
             if (remaining <= 0)
             {
-                throw new NetworkTimeoutException("Request timed out");
+                throw new NetworkTimeoutException("The call timed out before it was sent");
             }
             timeout = (int)remaining;
         }

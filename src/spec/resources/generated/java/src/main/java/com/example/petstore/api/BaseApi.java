@@ -855,7 +855,7 @@ public abstract class BaseApi {
       if (timeoutMillis != null
           && System.nanoTime() - callStartNanos >= timeoutMillis * 1_000_000L) {
         throw new com.example.petstore.errors.NetworkTimeoutException(
-            "The call timed out after " + timeoutMillis + " ms before it was sent",
+            "The call timed out before it was sent",
             new java.util.concurrent.TimeoutException("deadline already passed"),
             method.toUpperCase(java.util.Locale.ROOT),
             requestPathOf(url));

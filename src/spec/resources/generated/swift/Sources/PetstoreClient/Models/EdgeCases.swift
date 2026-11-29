@@ -42,7 +42,7 @@ public struct EdgeCases: Codable, Sendable, Equatable, Hashable {
   public let _false: Bool?
   public let lastError: ModelError?
   public let outcome: ModelResult?
-  public let cutoff: String?
+  public let cutoff: DateComponents?
   public let phase: EdgeCasesPhaseEnum?
   public let slug: String?
 
@@ -75,7 +75,7 @@ public struct EdgeCases: Codable, Sendable, Equatable, Hashable {
     and: Bool? = nil, or: Bool? = nil, not: Bool? = nil, _class: String? = nil,
     _return: String? = nil, retryAfter: Duration? = nil, expiresAt: Date? = nil, n2fa: Bool? = nil,
     separator: Separator? = nil, null: String? = nil, _true: Bool? = nil, _false: Bool? = nil,
-    lastError: ModelError? = nil, outcome: ModelResult? = nil, cutoff: String? = nil,
+    lastError: ModelError? = nil, outcome: ModelResult? = nil, cutoff: DateComponents? = nil,
     phase: EdgeCasesPhaseEnum? = nil, slug: String? = nil
   ) {
     self.freeFormAny = freeFormAny
@@ -109,8 +109,8 @@ public struct EdgeCases: Codable, Sendable, Equatable, Hashable {
     _class: String?? = .none, _return: String?? = .none, retryAfter: Duration?? = .none,
     expiresAt: Date?? = .none, n2fa: Bool?? = .none, separator: Separator?? = .none,
     null: String?? = .none, _true: Bool?? = .none, _false: Bool?? = .none,
-    lastError: ModelError?? = .none, outcome: ModelResult?? = .none, cutoff: String?? = .none,
-    phase: EdgeCasesPhaseEnum?? = .none, slug: String?? = .none
+    lastError: ModelError?? = .none, outcome: ModelResult?? = .none,
+    cutoff: DateComponents?? = .none, phase: EdgeCasesPhaseEnum?? = .none, slug: String?? = .none
   ) -> EdgeCases {
     return EdgeCases(
       freeFormAny: freeFormAny ?? self.freeFormAny,
@@ -156,7 +156,9 @@ public struct EdgeCases: Codable, Sendable, Equatable, Hashable {
     self._false = try container.decodeIfPresent(Bool.self, forKey: ._false)
     self.lastError = try container.decodeIfPresent(ModelError.self, forKey: .lastError)
     self.outcome = try container.decodeIfPresent(ModelResult.self, forKey: .outcome)
-    self.cutoff = try container.decodeIfPresent(String.self, forKey: .cutoff)
+    self.cutoff = try container.decodeIfPresent(String.self, forKey: .cutoff).map {
+      try ObjectSerializer.decodeTime($0)
+    }
     self.phase = try container.decodeIfPresent(EdgeCasesPhaseEnum.self, forKey: .phase)
     self.slug = try container.decodeIfPresent(String.self, forKey: .slug)
   }
@@ -165,7 +167,8 @@ public struct EdgeCases: Codable, Sendable, Equatable, Hashable {
   ///
   /// Uses `encodeIfPresent` for every optional property so that unset values
   /// are dropped from the wire payload rather than emitted as `null` — matching
-  /// the cross-language "discard nulls on serialise" expectation.
+  /// the cross-language "discard nulls on serialise" expectation. A nullable
+  /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encodeIfPresent(ObjectSerializer.ordered(freeFormAny), forKey: .freeFormAny)
@@ -187,7 +190,8 @@ public struct EdgeCases: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(_false), forKey: ._false)
     try container.encodeIfPresent(ObjectSerializer.ordered(lastError), forKey: .lastError)
     try container.encodeIfPresent(ObjectSerializer.ordered(outcome), forKey: .outcome)
-    try container.encodeIfPresent(ObjectSerializer.ordered(cutoff), forKey: .cutoff)
+    try container.encodeIfPresent(
+      try cutoff.map { try ObjectSerializer.encodeTime($0) }, forKey: .cutoff)
     try container.encodeIfPresent(ObjectSerializer.ordered(phase), forKey: .phase)
     try container.encodeIfPresent(ObjectSerializer.ordered(slug), forKey: .slug)
   }

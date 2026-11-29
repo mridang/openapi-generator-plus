@@ -6,6 +6,7 @@ Account.readonly id?: number | undefined
 Account.readonly password?: string | undefined
 Account.readonly username: string
 Account.static readonly __decimalFields: ReadonlySet<string>
+Account.static readonly __propertyNames: ReadonlySet<string>
 Account.static readonly __requiredNullableFields: ReadonlySet<string>
 Account.static readonly __stringDecimalFields: ReadonlySet<string>
 Account.static readonly __uuidFields: ReadonlySet<string>
@@ -26,6 +27,7 @@ Allowance.readonly ratio?: number | undefined
 Allowance.readonly step?: number | undefined
 Allowance.readonly tier?: AllowanceTier | undefined
 Allowance.static readonly __decimalFields: ReadonlySet<string>
+Allowance.static readonly __propertyNames: ReadonlySet<string>
 Allowance.static readonly __requiredNullableFields: ReadonlySet<string>
 Allowance.static readonly __stringDecimalFields: ReadonlySet<string>
 Allowance.static readonly __uuidFields: ReadonlySet<string>
@@ -37,6 +39,7 @@ AllowanceTier.protected static __deepEquals(a: unknown, b: unknown, decimal?: bo
 AllowanceTier.readonly level?: number | undefined
 AllowanceTier.readonly name?: string | undefined
 AllowanceTier.static readonly __decimalFields: ReadonlySet<string>
+AllowanceTier.static readonly __propertyNames: ReadonlySet<string>
 AllowanceTier.static readonly __requiredNullableFields: ReadonlySet<string>
 AllowanceTier.static readonly __stringDecimalFields: ReadonlySet<string>
 AllowanceTier.static readonly __uuidFields: ReadonlySet<string>
@@ -77,6 +80,7 @@ ApiResponse.readonly code?: number | undefined
 ApiResponse.readonly message?: string | undefined
 ApiResponse.readonly type?: string | undefined
 ApiResponse.static readonly __decimalFields: ReadonlySet<string>
+ApiResponse.static readonly __propertyNames: ReadonlySet<string>
 ApiResponse.static readonly __requiredNullableFields: ReadonlySet<string>
 ApiResponse.static readonly __stringDecimalFields: ReadonlySet<string>
 ApiResponse.static readonly __uuidFields: ReadonlySet<string>
@@ -103,6 +107,7 @@ AttachPetFilesRequest.protected static __deepEquals(a: unknown, b: unknown, deci
 AttachPetFilesRequest.readonly caption?: string | undefined
 AttachPetFilesRequest.readonly file: Buffer<ArrayBufferLike>
 AttachPetFilesRequest.static readonly __decimalFields: ReadonlySet<string>
+AttachPetFilesRequest.static readonly __propertyNames: ReadonlySet<string>
 AttachPetFilesRequest.static readonly __requiredNullableFields: ReadonlySet<string>
 AttachPetFilesRequest.static readonly __stringDecimalFields: ReadonlySet<string>
 AttachPetFilesRequest.static readonly __uuidFields: ReadonlySet<string>
@@ -115,6 +120,7 @@ Audit.readonly payload?: string | undefined
 Audit.readonly score?: number | undefined
 Audit.readonly tags?: string[] | undefined
 Audit.static readonly __decimalFields: ReadonlySet<string>
+Audit.static readonly __propertyNames: ReadonlySet<string>
 Audit.static readonly __requiredNullableFields: ReadonlySet<string>
 Audit.static readonly __stringDecimalFields: ReadonlySet<string>
 Audit.static readonly __uuidFields: ReadonlySet<string>
@@ -148,6 +154,7 @@ BinaryVault.readonly labels?: { [key: string]: Buffer<ArrayBufferLike>; } | unde
 BinaryVault.readonly seal?: Buffer<ArrayBufferLike> | undefined
 BinaryVault.readonly shards?: Buffer<ArrayBufferLike>[] | undefined
 BinaryVault.static readonly __decimalFields: ReadonlySet<string>
+BinaryVault.static readonly __propertyNames: ReadonlySet<string>
 BinaryVault.static readonly __requiredNullableFields: ReadonlySet<string>
 BinaryVault.static readonly __stringDecimalFields: ReadonlySet<string>
 BinaryVault.static readonly __uuidFields: ReadonlySet<string>
@@ -164,6 +171,7 @@ Blobs.static __holdAdditionalPropertiesKey(instance: object, value: unknown): vo
 Blobs.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 Blobs.static readonly __decimalFields: ReadonlySet<string>
 Blobs.static readonly __decodeAdditionalProperties: (raw: Record<string, unknown>) => Record<string, Buffer>
+Blobs.static readonly __propertyNames: ReadonlySet<string>
 Blobs.static readonly __requiredNullableFields: ReadonlySet<string>
 Blobs.static readonly __stringDecimalFields: ReadonlySet<string>
 Blobs.static readonly __uuidFields: ReadonlySet<string>
@@ -202,6 +210,7 @@ Car.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): bo
 Car.readonly doorCount: number
 Car.readonly vehicleType: string
 Car.static readonly __decimalFields: ReadonlySet<string>
+Car.static readonly __propertyNames: ReadonlySet<string>
 Car.static readonly __requiredNullableFields: ReadonlySet<string>
 Car.static readonly __stringDecimalFields: ReadonlySet<string>
 Car.static readonly __uuidFields: ReadonlySet<string>
@@ -213,6 +222,7 @@ Category.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean
 Category.readonly id?: number | undefined
 Category.readonly name?: string | undefined
 Category.static readonly __decimalFields: ReadonlySet<string>
+Category.static readonly __propertyNames: ReadonlySet<string>
 Category.static readonly __requiredNullableFields: ReadonlySet<string>
 Category.static readonly __stringDecimalFields: ReadonlySet<string>
 Category.static readonly __uuidFields: ReadonlySet<string>
@@ -226,6 +236,7 @@ Circle.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean):
 Circle.readonly radius: number
 Circle.readonly shapeType: string
 Circle.static readonly __decimalFields: ReadonlySet<string>
+Circle.static readonly __propertyNames: ReadonlySet<string>
 Circle.static readonly __requiredNullableFields: ReadonlySet<string>
 Circle.static readonly __stringDecimalFields: ReadonlySet<string>
 Circle.static readonly __uuidFields: ReadonlySet<string>
@@ -278,6 +289,7 @@ Counters.static __holdAdditionalPropertiesKey(instance: object, value: unknown):
 Counters.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 Counters.static readonly __decimalFields: ReadonlySet<string>
 Counters.static readonly __decodeAdditionalProperties: (raw: Record<string, unknown>) => Record<string, number>
+Counters.static readonly __propertyNames: ReadonlySet<string>
 Counters.static readonly __requiredNullableFields: ReadonlySet<string>
 Counters.static readonly __stringDecimalFields: ReadonlySet<string>
 Counters.static readonly __uuidFields: ReadonlySet<string>
@@ -311,7 +323,7 @@ Defaults.equals(other: unknown): boolean
 Defaults.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 Defaults.readonly ceiling?: number | undefined
 Defaults.readonly greeting?: string | undefined
-Defaults.readonly label?: string | undefined
+Defaults.readonly label?: string | null | undefined
 Defaults.readonly mode?: DefaultsModeEnum | undefined
 Defaults.readonly ratio?: Decimal | undefined [uses decimal.js:Decimal]
 Defaults.readonly retries?: number | undefined
@@ -319,6 +331,7 @@ Defaults.readonly scale?: number | undefined
 Defaults.readonly swatch?: Swatch | undefined
 Defaults.readonly weight?: number | undefined
 Defaults.static readonly __decimalFields: ReadonlySet<string>
+Defaults.static readonly __propertyNames: ReadonlySet<string>
 Defaults.static readonly __requiredNullableFields: ReadonlySet<string>
 Defaults.static readonly __stringDecimalFields: ReadonlySet<string>
 Defaults.static readonly __uuidFields: ReadonlySet<string>
@@ -331,6 +344,7 @@ Department.protected static __deepEquals(a: unknown, b: unknown, decimal?: boole
 Department.readonly lead?: Employee | undefined
 Department.readonly name: string
 Department.static readonly __decimalFields: ReadonlySet<string>
+Department.static readonly __propertyNames: ReadonlySet<string>
 Department.static readonly __requiredNullableFields: ReadonlySet<string>
 Department.static readonly __stringDecimalFields: ReadonlySet<string>
 Department.static readonly __uuidFields: ReadonlySet<string>
@@ -359,6 +373,7 @@ DryFood.readonly foodType: string
 DryFood.readonly pricePerKg?: Decimal | undefined [uses decimal.js:Decimal]
 DryFood.readonly weightKg: number
 DryFood.static readonly __decimalFields: ReadonlySet<string>
+DryFood.static readonly __propertyNames: ReadonlySet<string>
 DryFood.static readonly __requiredNullableFields: ReadonlySet<string>
 DryFood.static readonly __stringDecimalFields: ReadonlySet<string>
 DryFood.static readonly __uuidFields: ReadonlySet<string>
@@ -388,6 +403,7 @@ EdgeCases.readonly separator?: Separator | undefined
 EdgeCases.readonly slug?: string | undefined
 EdgeCases.readonly true?: boolean | undefined
 EdgeCases.static readonly __decimalFields: ReadonlySet<string>
+EdgeCases.static readonly __propertyNames: ReadonlySet<string>
 EdgeCases.static readonly __requiredNullableFields: ReadonlySet<string>
 EdgeCases.static readonly __stringDecimalFields: ReadonlySet<string>
 EdgeCases.static readonly __uuidFields: ReadonlySet<string>
@@ -400,6 +416,7 @@ Employee.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean
 Employee.readonly department?: Department | undefined
 Employee.readonly name: string
 Employee.static readonly __decimalFields: ReadonlySet<string>
+Employee.static readonly __propertyNames: ReadonlySet<string>
 Employee.static readonly __requiredNullableFields: ReadonlySet<string>
 Employee.static readonly __stringDecimalFields: ReadonlySet<string>
 Employee.static readonly __uuidFields: ReadonlySet<string>
@@ -421,6 +438,7 @@ Freeform.static __additionalPropertiesKeyOf(instance: object): { value: unknown;
 Freeform.static __holdAdditionalPropertiesKey(instance: object, value: unknown): void
 Freeform.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 Freeform.static readonly __decimalFields: ReadonlySet<string>
+Freeform.static readonly __propertyNames: ReadonlySet<string>
 Freeform.static readonly __requiredNullableFields: ReadonlySet<string>
 Freeform.static readonly __stringDecimalFields: ReadonlySet<string>
 Freeform.static readonly __uuidFields: ReadonlySet<string>
@@ -498,6 +516,7 @@ Ledger.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean):
 Ledger.readonly entryId: number
 Ledger.readonly entryIds?: number[] | undefined
 Ledger.static readonly __decimalFields: ReadonlySet<string>
+Ledger.static readonly __propertyNames: ReadonlySet<string>
 Ledger.static readonly __requiredNullableFields: ReadonlySet<string>
 Ledger.static readonly __stringDecimalFields: ReadonlySet<string>
 Ledger.static readonly __uuidFields: ReadonlySet<string>
@@ -510,6 +529,7 @@ Letter.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean):
 Letter.readonly kind: string
 Letter.readonly pages?: number | undefined
 Letter.static readonly __decimalFields: ReadonlySet<string>
+Letter.static readonly __propertyNames: ReadonlySet<string>
 Letter.static readonly __requiredNullableFields: ReadonlySet<string>
 Letter.static readonly __stringDecimalFields: ReadonlySet<string>
 Letter.static readonly __uuidFields: ReadonlySet<string>
@@ -541,6 +561,7 @@ Medication.readonly dosage?: string | undefined
 Medication.readonly drugName: string
 Medication.readonly notes?: string | undefined
 Medication.static readonly __decimalFields: ReadonlySet<string>
+Medication.static readonly __propertyNames: ReadonlySet<string>
 Medication.static readonly __requiredNullableFields: ReadonlySet<string>
 Medication.static readonly __stringDecimalFields: ReadonlySet<string>
 Medication.static readonly __uuidFields: ReadonlySet<string>
@@ -552,6 +573,7 @@ MemberNotFound.protected static __deepEquals(a: unknown, b: unknown, decimal?: b
 MemberNotFound.readonly code?: number | undefined
 MemberNotFound.readonly detail?: string | undefined
 MemberNotFound.static readonly __decimalFields: ReadonlySet<string>
+MemberNotFound.static readonly __propertyNames: ReadonlySet<string>
 MemberNotFound.static readonly __requiredNullableFields: ReadonlySet<string>
 MemberNotFound.static readonly __stringDecimalFields: ReadonlySet<string>
 MemberNotFound.static readonly __uuidFields: ReadonlySet<string>
@@ -565,6 +587,7 @@ Memo.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): b
 Memo.readonly memoId: string
 Memo.readonly text?: string | undefined
 Memo.static readonly __decimalFields: ReadonlySet<string>
+Memo.static readonly __propertyNames: ReadonlySet<string>
 Memo.static readonly __requiredNullableFields: ReadonlySet<string>
 Memo.static readonly __stringDecimalFields: ReadonlySet<string>
 Memo.static readonly __uuidFields: ReadonlySet<string>
@@ -581,6 +604,7 @@ Metadata.static __holdAdditionalPropertiesKey(instance: object, value: unknown):
 Metadata.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 Metadata.static readonly __decimalFields: ReadonlySet<string>
 Metadata.static readonly __decodeAdditionalProperties: (raw: Record<string, unknown>) => Record<string, string>
+Metadata.static readonly __propertyNames: ReadonlySet<string>
 Metadata.static readonly __requiredNullableFields: ReadonlySet<string>
 Metadata.static readonly __stringDecimalFields: ReadonlySet<string>
 Metadata.static readonly __uuidFields: ReadonlySet<string>
@@ -593,6 +617,7 @@ ModelError.protected static __deepEquals(a: unknown, b: unknown, decimal?: boole
 ModelError.readonly code?: number | undefined
 ModelError.readonly message?: string | undefined
 ModelError.static readonly __decimalFields: ReadonlySet<string>
+ModelError.static readonly __propertyNames: ReadonlySet<string>
 ModelError.static readonly __requiredNullableFields: ReadonlySet<string>
 ModelError.static readonly __stringDecimalFields: ReadonlySet<string>
 ModelError.static readonly __uuidFields: ReadonlySet<string>
@@ -603,6 +628,7 @@ ModelResult.equals(other: unknown): boolean
 ModelResult.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 ModelResult.readonly ok?: boolean | undefined
 ModelResult.static readonly __decimalFields: ReadonlySet<string>
+ModelResult.static readonly __propertyNames: ReadonlySet<string>
 ModelResult.static readonly __requiredNullableFields: ReadonlySet<string>
 ModelResult.static readonly __stringDecimalFields: ReadonlySet<string>
 ModelResult.static readonly __uuidFields: ReadonlySet<string>
@@ -619,6 +645,7 @@ Moments.static __holdAdditionalPropertiesKey(instance: object, value: unknown): 
 Moments.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 Moments.static readonly __decimalFields: ReadonlySet<string>
 Moments.static readonly __decodeAdditionalProperties: (raw: Record<string, unknown>) => Record<string, Date>
+Moments.static readonly __propertyNames: ReadonlySet<string>
 Moments.static readonly __requiredNullableFields: ReadonlySet<string>
 Moments.static readonly __stringDecimalFields: ReadonlySet<string>
 Moments.static readonly __uuidFields: ReadonlySet<string>
@@ -639,6 +666,7 @@ NativeValues.readonly ledger?: Decimal | undefined [uses decimal.js:Decimal]
 NativeValues.readonly since?: string | undefined
 NativeValues.readonly wait?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration]
 NativeValues.static readonly __decimalFields: ReadonlySet<string>
+NativeValues.static readonly __propertyNames: ReadonlySet<string>
 NativeValues.static readonly __requiredNullableFields: ReadonlySet<string>
 NativeValues.static readonly __stringDecimalFields: ReadonlySet<string>
 NativeValues.static readonly __uuidFields: ReadonlySet<string>
@@ -733,6 +761,7 @@ Order.readonly shipDate?: Date | undefined
 Order.readonly status?: OrderStatusEnum | undefined
 Order.readonly trackingId?: UUID | undefined
 Order.static readonly __decimalFields: ReadonlySet<string>
+Order.static readonly __propertyNames: ReadonlySet<string>
 Order.static readonly __requiredNullableFields: ReadonlySet<string>
 Order.static readonly __stringDecimalFields: ReadonlySet<string>
 Order.static readonly __uuidFields: ReadonlySet<string>
@@ -744,6 +773,7 @@ Packet.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean):
 Packet.readonly kind: string
 Packet.readonly weightKg?: number | undefined
 Packet.static readonly __decimalFields: ReadonlySet<string>
+Packet.static readonly __propertyNames: ReadonlySet<string>
 Packet.static readonly __requiredNullableFields: ReadonlySet<string>
 Packet.static readonly __stringDecimalFields: ReadonlySet<string>
 Packet.static readonly __uuidFields: ReadonlySet<string>
@@ -796,6 +826,7 @@ Pet.readonly tags?: Tag[] | undefined
 Pet.readonly thumbnailRef?: string | undefined
 Pet.readonly weightKg?: Decimal | undefined [uses decimal.js:Decimal]
 Pet.static readonly __decimalFields: ReadonlySet<string>
+Pet.static readonly __propertyNames: ReadonlySet<string>
 Pet.static readonly __requiredNullableFields: ReadonlySet<string>
 Pet.static readonly __stringDecimalFields: ReadonlySet<string>
 Pet.static readonly __uuidFields: ReadonlySet<string>
@@ -808,6 +839,7 @@ PetAfterPage.readonly data?: Pet[] | undefined
 PetAfterPage.readonly has_more?: boolean | undefined
 PetAfterPage.readonly last_id?: string | undefined
 PetAfterPage.static readonly __decimalFields: ReadonlySet<string>
+PetAfterPage.static readonly __propertyNames: ReadonlySet<string>
 PetAfterPage.static readonly __requiredNullableFields: ReadonlySet<string>
 PetAfterPage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetAfterPage.static readonly __uuidFields: ReadonlySet<string>
@@ -905,6 +937,8 @@ PetApi.uploadPetCertificate(petId: number, options: UploadPetCertificateOptions,
 PetApi.uploadPetCertificateWithHttpInfo(petId: number, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApi.uploadPetDocument(petId: number, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApi.uploadPetDocumentWithHttpInfo(petId: number, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.uploadPetScan(petId: number, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApi.uploadPetScanWithHttpInfo(petId: number, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.addPet(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
 PetApiInterface.addPetPhotos(petId: number, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<Array<Photo>>
 PetApiInterface.addPetPhotosWithHttpInfo(petId: number, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Photo>>>
@@ -985,6 +1019,8 @@ PetApiInterface.uploadPetCertificate(petId: number, options: UploadPetCertificat
 PetApiInterface.uploadPetCertificateWithHttpInfo(petId: number, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApiInterface.uploadPetDocument(petId: number, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApiInterface.uploadPetDocumentWithHttpInfo(petId: number, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.uploadPetScan(petId: number, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ByteStream>
+PetApiInterface.uploadPetScanWithHttpInfo(petId: number, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetArchivePage.__validate(): void
 PetArchivePage.constructor(data?: Partial<PetArchivePage>)
 PetArchivePage.equals(other: unknown): boolean
@@ -992,6 +1028,7 @@ PetArchivePage.protected static __deepEquals(a: unknown, b: unknown, decimal?: b
 PetArchivePage.readonly items?: Pet[] | undefined
 PetArchivePage.readonly next_cursor?: string | undefined
 PetArchivePage.static readonly __decimalFields: ReadonlySet<string>
+PetArchivePage.static readonly __propertyNames: ReadonlySet<string>
 PetArchivePage.static readonly __requiredNullableFields: ReadonlySet<string>
 PetArchivePage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetArchivePage.static readonly __uuidFields: ReadonlySet<string>
@@ -1003,6 +1040,7 @@ PetCatalogPage.protected static __deepEquals(a: unknown, b: unknown, decimal?: b
 PetCatalogPage.readonly items?: Pet[] | undefined
 PetCatalogPage.readonly next_cursor?: string | undefined
 PetCatalogPage.static readonly __decimalFields: ReadonlySet<string>
+PetCatalogPage.static readonly __propertyNames: ReadonlySet<string>
 PetCatalogPage.static readonly __requiredNullableFields: ReadonlySet<string>
 PetCatalogPage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetCatalogPage.static readonly __uuidFields: ReadonlySet<string>
@@ -1014,6 +1052,7 @@ PetCriteria.protected static __deepEquals(a: unknown, b: unknown, decimal?: bool
 PetCriteria.readonly breed?: string | undefined
 PetCriteria.readonly min_age?: number | undefined
 PetCriteria.static readonly __decimalFields: ReadonlySet<string>
+PetCriteria.static readonly __propertyNames: ReadonlySet<string>
 PetCriteria.static readonly __requiredNullableFields: ReadonlySet<string>
 PetCriteria.static readonly __stringDecimalFields: ReadonlySet<string>
 PetCriteria.static readonly __uuidFields: ReadonlySet<string>
@@ -1025,6 +1064,7 @@ PetEventPage.protected static __deepEquals(a: unknown, b: unknown, decimal?: boo
 PetEventPage.readonly events?: string[] | undefined
 PetEventPage.readonly upto?: string | undefined
 PetEventPage.static readonly __decimalFields: ReadonlySet<string>
+PetEventPage.static readonly __propertyNames: ReadonlySet<string>
 PetEventPage.static readonly __requiredNullableFields: ReadonlySet<string>
 PetEventPage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetEventPage.static readonly __uuidFields: ReadonlySet<string>
@@ -1047,6 +1087,7 @@ PetMatchPage.readonly next_cursor?: string | undefined
 PetMatchPage.readonly owners?: string[] | undefined
 PetMatchPage.readonly pets?: Pet[] | undefined
 PetMatchPage.static readonly __decimalFields: ReadonlySet<string>
+PetMatchPage.static readonly __propertyNames: ReadonlySet<string>
 PetMatchPage.static readonly __requiredNullableFields: ReadonlySet<string>
 PetMatchPage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetMatchPage.static readonly __uuidFields: ReadonlySet<string>
@@ -1058,6 +1099,7 @@ PetNextUrlPage.protected static __deepEquals(a: unknown, b: unknown, decimal?: b
 PetNextUrlPage.readonly items?: Pet[] | undefined
 PetNextUrlPage.readonly next_url?: URI | undefined
 PetNextUrlPage.static readonly __decimalFields: ReadonlySet<string>
+PetNextUrlPage.static readonly __propertyNames: ReadonlySet<string>
 PetNextUrlPage.static readonly __requiredNullableFields: ReadonlySet<string>
 PetNextUrlPage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetNextUrlPage.static readonly __uuidFields: ReadonlySet<string>
@@ -1069,6 +1111,7 @@ PetNotePage.protected static __deepEquals(a: unknown, b: unknown, decimal?: bool
 PetNotePage.readonly following?: string | undefined
 PetNotePage.readonly rows?: string[] | undefined
 PetNotePage.static readonly __decimalFields: ReadonlySet<string>
+PetNotePage.static readonly __propertyNames: ReadonlySet<string>
 PetNotePage.static readonly __requiredNullableFields: ReadonlySet<string>
 PetNotePage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetNotePage.static readonly __uuidFields: ReadonlySet<string>
@@ -1080,6 +1123,7 @@ PetOffsetPage.protected static __deepEquals(a: unknown, b: unknown, decimal?: bo
 PetOffsetPage.readonly has_more?: boolean | undefined
 PetOffsetPage.readonly items?: Pet[] | undefined
 PetOffsetPage.static readonly __decimalFields: ReadonlySet<string>
+PetOffsetPage.static readonly __propertyNames: ReadonlySet<string>
 PetOffsetPage.static readonly __requiredNullableFields: ReadonlySet<string>
 PetOffsetPage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetOffsetPage.static readonly __uuidFields: ReadonlySet<string>
@@ -1091,6 +1135,7 @@ PetPageNumberPage.protected static __deepEquals(a: unknown, b: unknown, decimal?
 PetPageNumberPage.readonly has_more?: boolean | undefined
 PetPageNumberPage.readonly items?: Pet[] | undefined
 PetPageNumberPage.static readonly __decimalFields: ReadonlySet<string>
+PetPageNumberPage.static readonly __propertyNames: ReadonlySet<string>
 PetPageNumberPage.static readonly __requiredNullableFields: ReadonlySet<string>
 PetPageNumberPage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetPageNumberPage.static readonly __uuidFields: ReadonlySet<string>
@@ -1105,6 +1150,7 @@ PetPassport.readonly pet?: Pet | undefined
 PetPassport.readonly scans?: Buffer<ArrayBufferLike>[] | undefined
 PetPassport.readonly thumbnail?: Buffer<ArrayBufferLike> | undefined
 PetPassport.static readonly __decimalFields: ReadonlySet<string>
+PetPassport.static readonly __propertyNames: ReadonlySet<string>
 PetPassport.static readonly __requiredNullableFields: ReadonlySet<string>
 PetPassport.static readonly __stringDecimalFields: ReadonlySet<string>
 PetPassport.static readonly __uuidFields: ReadonlySet<string>
@@ -1141,6 +1187,7 @@ PetWithOwner.readonly tags?: Tag[] | undefined
 PetWithOwner.readonly thumbnailRef?: string | undefined
 PetWithOwner.readonly weightKg?: Decimal | undefined [uses decimal.js:Decimal]
 PetWithOwner.static readonly __decimalFields: ReadonlySet<string>
+PetWithOwner.static readonly __propertyNames: ReadonlySet<string>
 PetWithOwner.static readonly __requiredNullableFields: ReadonlySet<string>
 PetWithOwner.static readonly __stringDecimalFields: ReadonlySet<string>
 PetWithOwner.static readonly __uuidFields: ReadonlySet<string>
@@ -1154,6 +1201,7 @@ Photo.readonly id?: number | undefined
 Photo.readonly isPrimary?: boolean | undefined
 Photo.readonly url?: string | undefined
 Photo.static readonly __decimalFields: ReadonlySet<string>
+Photo.static readonly __propertyNames: ReadonlySet<string>
 Photo.static readonly __requiredNullableFields: ReadonlySet<string>
 Photo.static readonly __stringDecimalFields: ReadonlySet<string>
 Photo.static readonly __uuidFields: ReadonlySet<string>
@@ -1167,6 +1215,7 @@ PhotoMetadata.readonly isPrimary?: boolean | undefined
 PhotoMetadata.readonly location?: PhotoMetadataLocation | undefined
 PhotoMetadata.readonly takenAt?: Date | undefined
 PhotoMetadata.static readonly __decimalFields: ReadonlySet<string>
+PhotoMetadata.static readonly __propertyNames: ReadonlySet<string>
 PhotoMetadata.static readonly __requiredNullableFields: ReadonlySet<string>
 PhotoMetadata.static readonly __stringDecimalFields: ReadonlySet<string>
 PhotoMetadata.static readonly __uuidFields: ReadonlySet<string>
@@ -1178,6 +1227,7 @@ PhotoMetadataLocation.protected static __deepEquals(a: unknown, b: unknown, deci
 PhotoMetadataLocation.readonly lat?: number | undefined
 PhotoMetadataLocation.readonly lng?: number | undefined
 PhotoMetadataLocation.static readonly __decimalFields: ReadonlySet<string>
+PhotoMetadataLocation.static readonly __propertyNames: ReadonlySet<string>
 PhotoMetadataLocation.static readonly __requiredNullableFields: ReadonlySet<string>
 PhotoMetadataLocation.static readonly __stringDecimalFields: ReadonlySet<string>
 PhotoMetadataLocation.static readonly __uuidFields: ReadonlySet<string>
@@ -1226,6 +1276,7 @@ ProjectNotFound.protected static __deepEquals(a: unknown, b: unknown, decimal?: 
 ProjectNotFound.readonly code?: number | undefined
 ProjectNotFound.readonly message?: string | undefined
 ProjectNotFound.static readonly __decimalFields: ReadonlySet<string>
+ProjectNotFound.static readonly __propertyNames: ReadonlySet<string>
 ProjectNotFound.static readonly __requiredNullableFields: ReadonlySet<string>
 ProjectNotFound.static readonly __stringDecimalFields: ReadonlySet<string>
 ProjectNotFound.static readonly __uuidFields: ReadonlySet<string>
@@ -1241,6 +1292,7 @@ Reading.readonly level: ReadingLevel
 Reading.readonly nothing?: unknown
 Reading.readonly shape?: ReadingShape | undefined
 Reading.static readonly __decimalFields: ReadonlySet<string>
+Reading.static readonly __propertyNames: ReadonlySet<string>
 Reading.static readonly __requiredNullableFields: ReadonlySet<string>
 Reading.static readonly __stringDecimalFields: ReadonlySet<string>
 Reading.static readonly __uuidFields: ReadonlySet<string>
@@ -1273,6 +1325,7 @@ RejectedRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: 
 RejectedRequest.readonly code?: number | undefined
 RejectedRequest.readonly message?: string | undefined
 RejectedRequest.static readonly __decimalFields: ReadonlySet<string>
+RejectedRequest.static readonly __propertyNames: ReadonlySet<string>
 RejectedRequest.static readonly __requiredNullableFields: ReadonlySet<string>
 RejectedRequest.static readonly __stringDecimalFields: ReadonlySet<string>
 RejectedRequest.static readonly __uuidFields: ReadonlySet<string>
@@ -1291,6 +1344,7 @@ RequiredNullable.equals(other: unknown): boolean
 RequiredNullable.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 RequiredNullable.readonly note: string | null
 RequiredNullable.static readonly __decimalFields: ReadonlySet<string>
+RequiredNullable.static readonly __propertyNames: ReadonlySet<string>
 RequiredNullable.static readonly __requiredNullableFields: ReadonlySet<string>
 RequiredNullable.static readonly __stringDecimalFields: ReadonlySet<string>
 RequiredNullable.static readonly __uuidFields: ReadonlySet<string>
@@ -1302,6 +1356,7 @@ Reservation.protected static __deepEquals(a: unknown, b: unknown, decimal?: bool
 Reservation.readonly quantity: number
 Reservation.readonly reservationId: number
 Reservation.static readonly __decimalFields: ReadonlySet<string>
+Reservation.static readonly __propertyNames: ReadonlySet<string>
 Reservation.static readonly __requiredNullableFields: ReadonlySet<string>
 Reservation.static readonly __stringDecimalFields: ReadonlySet<string>
 Reservation.static readonly __uuidFields: ReadonlySet<string>
@@ -1313,6 +1368,7 @@ ReservationReceipt.protected static __deepEquals(a: unknown, b: unknown, decimal
 ReservationReceipt.readonly expiresAt: Date
 ReservationReceipt.readonly receiptCode: string
 ReservationReceipt.static readonly __decimalFields: ReadonlySet<string>
+ReservationReceipt.static readonly __propertyNames: ReadonlySet<string>
 ReservationReceipt.static readonly __requiredNullableFields: ReadonlySet<string>
 ReservationReceipt.static readonly __stringDecimalFields: ReadonlySet<string>
 ReservationReceipt.static readonly __uuidFields: ReadonlySet<string>
@@ -1332,6 +1388,7 @@ Roster.static __holdAdditionalPropertiesKey(instance: object, value: unknown): v
 Roster.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 Roster.static readonly __decimalFields: ReadonlySet<string>
 Roster.static readonly __decodeAdditionalProperties: (raw: Record<string, unknown>) => Record<string, Category>
+Roster.static readonly __propertyNames: ReadonlySet<string>
 Roster.static readonly __requiredNullableFields: ReadonlySet<string>
 Roster.static readonly __stringDecimalFields: ReadonlySet<string>
 Roster.static readonly __uuidFields: ReadonlySet<string>
@@ -1360,6 +1417,7 @@ Sensors.static __holdAdditionalPropertiesKey(instance: object, value: unknown): 
 Sensors.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 Sensors.static readonly __decimalFields: ReadonlySet<string>
 Sensors.static readonly __decodeAdditionalProperties: (raw: Record<string, unknown>) => Record<string, number>
+Sensors.static readonly __propertyNames: ReadonlySet<string>
 Sensors.static readonly __requiredNullableFields: ReadonlySet<string>
 Sensors.static readonly __stringDecimalFields: ReadonlySet<string>
 Sensors.static readonly __uuidFields: ReadonlySet<string>
@@ -1408,6 +1466,7 @@ SetPetAvatarRequest.protected static __deepEquals(a: unknown, b: unknown, decima
 SetPetAvatarRequest.readonly data: Buffer<ArrayBufferLike>
 SetPetAvatarRequest.readonly mimeType: string
 SetPetAvatarRequest.static readonly __decimalFields: ReadonlySet<string>
+SetPetAvatarRequest.static readonly __propertyNames: ReadonlySet<string>
 SetPetAvatarRequest.static readonly __requiredNullableFields: ReadonlySet<string>
 SetPetAvatarRequest.static readonly __stringDecimalFields: ReadonlySet<string>
 SetPetAvatarRequest.static readonly __uuidFields: ReadonlySet<string>
@@ -1432,6 +1491,7 @@ Shape.readonly shapeType: string
 Shape.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
 Shape.static readonly DISCRIMINATOR_PROPERTY: "shapeType"
 Shape.static readonly __decimalFields: ReadonlySet<string>
+Shape.static readonly __propertyNames: ReadonlySet<string>
 Shape.static readonly __requiredNullableFields: ReadonlySet<string>
 Shape.static readonly __stringDecimalFields: ReadonlySet<string>
 Shape.static readonly __uuidFields: ReadonlySet<string>
@@ -1444,6 +1504,7 @@ Shipment.readonly customsCode?: string | undefined
 Shipment.readonly kind: string
 Shipment.readonly postcode?: string | undefined
 Shipment.static readonly __decimalFields: ReadonlySet<string>
+Shipment.static readonly __propertyNames: ReadonlySet<string>
 Shipment.static readonly __requiredNullableFields: ReadonlySet<string>
 Shipment.static readonly __stringDecimalFields: ReadonlySet<string>
 Shipment.static readonly __uuidFields: ReadonlySet<string>
@@ -1460,6 +1521,7 @@ Sparse.static __holdAdditionalPropertiesKey(instance: object, value: unknown): v
 Sparse.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 Sparse.static readonly __decimalFields: ReadonlySet<string>
 Sparse.static readonly __decodeAdditionalProperties: (raw: Record<string, unknown>) => Record<string, string | null>
+Sparse.static readonly __propertyNames: ReadonlySet<string>
 Sparse.static readonly __requiredNullableFields: ReadonlySet<string>
 Sparse.static readonly __stringDecimalFields: ReadonlySet<string>
 Sparse.static readonly __uuidFields: ReadonlySet<string>
@@ -1471,6 +1533,7 @@ Square.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean):
 Square.readonly shapeType: string
 Square.readonly side: number
 Square.static readonly __decimalFields: ReadonlySet<string>
+Square.static readonly __propertyNames: ReadonlySet<string>
 Square.static readonly __requiredNullableFields: ReadonlySet<string>
 Square.static readonly __stringDecimalFields: ReadonlySet<string>
 Square.static readonly __uuidFields: ReadonlySet<string>
@@ -1491,6 +1554,7 @@ StateConflict.protected static __deepEquals(a: unknown, b: unknown, decimal?: bo
 StateConflict.readonly code?: number | undefined
 StateConflict.readonly message?: string | undefined
 StateConflict.static readonly __decimalFields: ReadonlySet<string>
+StateConflict.static readonly __propertyNames: ReadonlySet<string>
 StateConflict.static readonly __requiredNullableFields: ReadonlySet<string>
 StateConflict.static readonly __stringDecimalFields: ReadonlySet<string>
 StateConflict.static readonly __uuidFields: ReadonlySet<string>
@@ -1505,6 +1569,7 @@ StockItem.readonly availability?: Availability | undefined
 StockItem.readonly matrix?: number[][] | undefined
 StockItem.readonly priority: Priority
 StockItem.static readonly __decimalFields: ReadonlySet<string>
+StockItem.static readonly __propertyNames: ReadonlySet<string>
 StockItem.static readonly __requiredNullableFields: ReadonlySet<string>
 StockItem.static readonly __stringDecimalFields: ReadonlySet<string>
 StockItem.static readonly __uuidFields: ReadonlySet<string>
@@ -1653,6 +1718,7 @@ StrictTag.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolea
 StrictTag.readonly id?: number | undefined
 StrictTag.readonly name?: string | undefined
 StrictTag.static readonly __decimalFields: ReadonlySet<string>
+StrictTag.static readonly __propertyNames: ReadonlySet<string>
 StrictTag.static readonly __requiredNullableFields: ReadonlySet<string>
 StrictTag.static readonly __strictDeclaredKeys: ReadonlySet<string>
 StrictTag.static readonly __stringDecimalFields: ReadonlySet<string>
@@ -1667,6 +1733,7 @@ Subscription.readonly rank: Rank
 Subscription.readonly stage?: Stage | undefined
 Subscription.readonly tier?: Tier | undefined
 Subscription.static readonly __decimalFields: ReadonlySet<string>
+Subscription.static readonly __propertyNames: ReadonlySet<string>
 Subscription.static readonly __requiredNullableFields: ReadonlySet<string>
 Subscription.static readonly __stringDecimalFields: ReadonlySet<string>
 Subscription.static readonly __uuidFields: ReadonlySet<string>
@@ -1679,6 +1746,7 @@ Surgery.readonly durationMinutes?: number | undefined
 Surgery.readonly notes?: string | undefined
 Surgery.readonly procedureName: string
 Surgery.static readonly __decimalFields: ReadonlySet<string>
+Surgery.static readonly __propertyNames: ReadonlySet<string>
 Surgery.static readonly __requiredNullableFields: ReadonlySet<string>
 Surgery.static readonly __stringDecimalFields: ReadonlySet<string>
 Surgery.static readonly __uuidFields: ReadonlySet<string>
@@ -1690,6 +1758,7 @@ Tag.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): bo
 Tag.readonly id?: number | undefined
 Tag.readonly name?: string | undefined
 Tag.static readonly __decimalFields: ReadonlySet<string>
+Tag.static readonly __propertyNames: ReadonlySet<string>
 Tag.static readonly __requiredNullableFields: ReadonlySet<string>
 Tag.static readonly __stringDecimalFields: ReadonlySet<string>
 Tag.static readonly __uuidFields: ReadonlySet<string>
@@ -1752,6 +1821,7 @@ TreeNode.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean
 TreeNode.readonly child?: TreeNode | undefined
 TreeNode.readonly value: string
 TreeNode.static readonly __decimalFields: ReadonlySet<string>
+TreeNode.static readonly __propertyNames: ReadonlySet<string>
 TreeNode.static readonly __requiredNullableFields: ReadonlySet<string>
 TreeNode.static readonly __stringDecimalFields: ReadonlySet<string>
 TreeNode.static readonly __uuidFields: ReadonlySet<string>
@@ -1763,6 +1833,7 @@ Truck.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): 
 Truck.readonly payloadKg?: number | undefined
 Truck.readonly vehicleType: string
 Truck.static readonly __decimalFields: ReadonlySet<string>
+Truck.static readonly __propertyNames: ReadonlySet<string>
 Truck.static readonly __requiredNullableFields: ReadonlySet<string>
 Truck.static readonly __stringDecimalFields: ReadonlySet<string>
 Truck.static readonly __uuidFields: ReadonlySet<string>
@@ -1775,6 +1846,7 @@ UnexpectedFailure.protected static __deepEquals(a: unknown, b: unknown, decimal?
 UnexpectedFailure.readonly code?: number | undefined
 UnexpectedFailure.readonly message?: string | undefined
 UnexpectedFailure.static readonly __decimalFields: ReadonlySet<string>
+UnexpectedFailure.static readonly __propertyNames: ReadonlySet<string>
 UnexpectedFailure.static readonly __requiredNullableFields: ReadonlySet<string>
 UnexpectedFailure.static readonly __stringDecimalFields: ReadonlySet<string>
 UnexpectedFailure.static readonly __uuidFields: ReadonlySet<string>
@@ -1798,6 +1870,7 @@ UpstreamFailure.protected static __deepEquals(a: unknown, b: unknown, decimal?: 
 UpstreamFailure.readonly code?: number | undefined
 UpstreamFailure.readonly message?: string | undefined
 UpstreamFailure.static readonly __decimalFields: ReadonlySet<string>
+UpstreamFailure.static readonly __propertyNames: ReadonlySet<string>
 UpstreamFailure.static readonly __requiredNullableFields: ReadonlySet<string>
 UpstreamFailure.static readonly __stringDecimalFields: ReadonlySet<string>
 UpstreamFailure.static readonly __uuidFields: ReadonlySet<string>
@@ -1814,6 +1887,7 @@ Vehicle.readonly vehicleType: string
 Vehicle.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
 Vehicle.static readonly DISCRIMINATOR_PROPERTY: "vehicleType"
 Vehicle.static readonly __decimalFields: ReadonlySet<string>
+Vehicle.static readonly __propertyNames: ReadonlySet<string>
 Vehicle.static readonly __requiredNullableFields: ReadonlySet<string>
 Vehicle.static readonly __stringDecimalFields: ReadonlySet<string>
 Vehicle.static readonly __uuidFields: ReadonlySet<string>
@@ -1826,6 +1900,7 @@ WetFood.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean)
 WetFood.readonly foodType: string
 WetFood.readonly volumeMl: number
 WetFood.static readonly __decimalFields: ReadonlySet<string>
+WetFood.static readonly __propertyNames: ReadonlySet<string>
 WetFood.static readonly __requiredNullableFields: ReadonlySet<string>
 WetFood.static readonly __stringDecimalFields: ReadonlySet<string>
 WetFood.static readonly __uuidFields: ReadonlySet<string>

@@ -188,12 +188,14 @@ public class Counters {
       return false;
     }
     return java.util.Objects.equals(this.label, other.label)
-        && java.util.Objects.equals(this.additionalProperties, other.additionalProperties);
+        && com.example.petstore.ObjectSerializer.structuralEquals(
+            this.additionalProperties, other.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(label, additionalProperties);
+    return java.util.Objects.hash(
+        label, com.example.petstore.ObjectSerializer.structuralHashCode(additionalProperties));
   }
 
   @Override

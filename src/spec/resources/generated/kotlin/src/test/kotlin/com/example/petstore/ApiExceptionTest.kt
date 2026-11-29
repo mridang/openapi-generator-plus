@@ -30,16 +30,16 @@ import org.junit.jupiter.api.Test
 
 class ApiExceptionTest {
     @Test
-    @DisplayName("bhvMisc015 a typed view of an error body that is valid JSON but not an object is a serialization error")
-    fun bhvMisc015TypedViewOfNonObjectErrorBodyIsASerializationError() {
+    @DisplayName("bhvMisc015 a typed error body that is valid JSON but not an object is refused with a serialization error")
+    fun bhvMisc015ATypedErrorBodyThatIsValidJSONButNotAnObjectIsRefusedWithASerializationError() {
         val ex = ApiException.fromResponse(400, emptyMap(), "[1,2]")
 
         assertThrows(SerializationException::class.java) { ex.getTypedErrorBody<com.example.petstore.models.Category>() }
     }
 
     @Test
-    @DisplayName("bhvMisc016 the rendered error body is capped and the text states how many bytes were omitted")
-    fun bhvMisc016RenderedErrorBodyIsCappedAndStatesTheBytesOmitted() {
+    @DisplayName("bhvMisc016 a rendered error body shows a fixed number of characters and states how many were omitted")
+    fun bhvMisc016ARenderedErrorBodyShowsAFixedNumberOfCharactersAndStatesHowManyWereOmitted() {
         val ex = ApiException(502, "bad gateway", emptyMap(), "a".repeat(3000))
 
         assertTrue(ex.toString().contains("more bytes"))
@@ -47,8 +47,8 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvMisc018 a token endpoint error with a non-JSON body exposes the status, no code and the raw text")
-    fun bhvMisc018NonJsonTokenErrorExposesStatusNoCodeAndRawText() {
+    @DisplayName("bhvMisc018 a token endpoint error with a non JSON body keeps its status and the raw body text")
+    fun bhvMisc018ATokenEndpointErrorWithANonJSONBodyKeepsItsStatusAndTheRawBodyText() {
         val ex =
             com.example.petstore.errors
                 .OAuth2ServerException(500, null, null, null, "upstream exploded")
@@ -59,16 +59,16 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvMisc020 the request line is shown only when both the request method and the request path are known")
-    fun bhvMisc020RequestLineNeedsBothTheMethodAndThePath() {
+    @DisplayName("bhvMisc020 the rendered error text shows the request line only when the method and path are known")
+    fun bhvMisc020TheRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPathAreKnown() {
         val ex = ApiException.fromResponse(500, emptyMap(), "x", null, "/items")
 
         assertFalse(ex.toString().contains("Request:"))
     }
 
     @Test
-    @DisplayName("bhvMisc022 a server error is an instance of the SDK root error type and wraps the API error as its cause")
-    fun bhvMisc022ServerErrorIsTheRootTypeAndWrapsItsApiError() {
+    @DisplayName("bhvMisc022 a server error is an SDK root error whose cause is the API error it wraps")
+    fun bhvMisc022AServerErrorIsAnSDKRootErrorWhoseCauseIsTheAPIErrorItWraps() {
         val api = ApiException.fromResponse(503, null, null)
         val server = ServerException(503, "down", cause = api)
 
@@ -77,15 +77,15 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvMisc023 an unmapped 5xx is the generic server error and another unmapped status the base error")
-    fun bhvMisc023UnmappedServerStatusIsGenericServerErrorAndOtherUnmappedIsBase() {
+    @DisplayName("bhvMisc023 a 5xx status with no specific class is a generic server error other statuses a generic error")
+    fun bhvMisc023A5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError() {
         assertEquals(ServerException::class.java, ApiException.fromResponse(520, null, null).javaClass)
         assertEquals(ApiException::class.java, ApiException.fromResponse(399, null, null).javaClass)
     }
 
     @Test
-    @DisplayName("bhvErrors085 the rendered body escapes control characters so a line break cannot forge a line")
-    fun bhvErrors085RenderedBodyEscapesControlCharacters() {
+    @DisplayName("bhvErrors085 a control character in an error body appears escaped in the rendered message")
+    fun bhvErrors085AControlCharacterInAnErrorBodyAppearsEscapedInTheRenderedMessage() {
         val ex = ApiException(statusCode = 500, message = "boom", responseHeaders = null, responseBody = "a\r\nb")
 
         assertFalse(ex.toString().contains("a\r\nb"))
@@ -93,8 +93,8 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors087 the rendered form masks the authentication challenge headers")
-    fun bhvErrors087RenderedFormMasksAuthenticationChallengeHeaders() {
+    @DisplayName("bhvErrors087 authorization cookie and challenge headers are masked in the rendered message")
+    fun bhvErrors087AuthorizationCookieAndChallengeHeadersAreMaskedInTheRenderedMessage() {
         val ex =
             ApiException(
                 statusCode = 401,
@@ -112,16 +112,16 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors089 an error with a null or empty message renders the default message text")
-    fun bhvErrors089NullOrEmptyMessageRendersTheDefaultText() {
+    @DisplayName("bhvErrors089 an error with no message whether null or empty renders a default message text")
+    fun bhvErrors089AnErrorWithNoMessageWhetherNullOrEmptyRendersADefaultMessageText() {
         val ex = ApiException(statusCode = 500, message = "", responseHeaders = null, responseBody = null)
 
         assertTrue(ex.toString().startsWith("Error message: the server returns an error"))
     }
 
     @Test
-    @DisplayName("bhvErrors090 a network error keeps its response headers and body as null")
-    fun bhvErrors090NetworkErrorKeepsNullResponseHeadersAndBody() {
+    @DisplayName("bhvErrors090 an error with no response data keeps its body and headers as null rather than empty values")
+    fun bhvErrors090AnErrorWithNoResponseDataKeepsItsBodyAndHeadersAsNullRatherThanEmptyValues() {
         val ex = NetworkException("connection refused", java.io.IOException("refused"))
 
         assertNull(ex.responseHeaders)
@@ -129,8 +129,8 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors093 an error built from a response keeps the raw body and the decoded error body")
-    fun bhvErrors093ErrorBuiltFromResponseExposesDecodedAndRawBody() {
+    @DisplayName("bhvErrors093 an error built from a response exposes the decoded error body alongside the raw body")
+    fun bhvErrors093AnErrorBuiltFromAResponseExposesTheDecodedErrorBodyAlongsideTheRawBody() {
         val raw = "{\"code\":\"E1\"}"
         val ex = ApiException.fromResponse(400, null, raw)
 
@@ -139,16 +139,16 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors094 every error type the SDK raises is the branded root")
-    fun bhvErrors094EveryRaisedErrorIsTheBrandedRoot() {
+    @DisplayName("bhvErrors094 every SDK error including serialization network and OAuth errors is the root error")
+    fun bhvErrors094EverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError() {
         assertInstanceOf(OpenAPIException::class.java, SerializationException("decode failed"))
         assertInstanceOf(OpenAPIException::class.java, NetworkException("connection refused", java.io.IOException("refused")))
         assertInstanceOf(OpenAPIException::class.java, ApiException.fromResponse(404, null, null))
     }
 
     @Test
-    @DisplayName("bhvErrors095 a typed error is matched by its status-class family")
-    fun bhvErrors095TypedErrorIsMatchedByItsStatusClass() {
+    @DisplayName("bhvErrors095 a typed error for a 4xx or 5xx status is found by its status class family check")
+    fun bhvErrors095ATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck() {
         val notFound = ApiException.fromResponse(404, null, null)
         assertInstanceOf(ClientException::class.java, notFound)
         assertFalse(notFound is ServerException)
@@ -159,7 +159,7 @@ class ApiExceptionTest {
 
     @Test
     @DisplayName("bhvErrors096 a status outside a class range is not classified into that class")
-    fun bhvErrors096StatusOutsideItsClassFallsBackToTheBase() {
+    fun bhvErrors096AStatusOutsideAClassRangeIsNotClassifiedIntoThatClass() {
         listOf(399, 600).forEach { status ->
             val ex = ApiException.fromResponse(status, null, null)
 
@@ -171,7 +171,7 @@ class ApiExceptionTest {
 
     @Test
     @DisplayName("bhvErrors097 an unrecognised 4xx status raises the generic client error")
-    fun bhvErrors097UnrecognisedClientStatusIsTheGenericClientError() {
+    fun bhvErrors097AnUnrecognised4xxStatusRaisesTheGenericClientError() {
         assertInstanceOf(ClientException::class.java, ApiException.fromResponse(499, null, null))
     }
 
@@ -210,7 +210,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors019IsAnExceptionWithStatusInItsStringForm() {
+    fun bhvErrors019IsAnExceptionSubclassWithStatusInItsStringForm() {
         // message stays the detail message the exception was constructed with;
         // the response context is rendered by the string conversion, one
         // labelled field per line.
@@ -235,7 +235,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors024RequestContextIsRenderedBetweenTheStatusAndTheHeaders() {
+    fun bhvErrors024RendersTheMessageStatusHeadersAndBody() {
         val ex =
             ApiException(
                 statusCode = 500,
@@ -259,7 +259,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors012NoRequestContextMeansNoRequestLine() {
+    fun bhvErrors012FromResponseWithoutARequestKeepsThePlainMessage() {
         val ex = ApiException(statusCode = 500, message = "boom", responseHeaders = null, responseBody = null)
 
         assertNull(ex.requestMethod)
@@ -268,7 +268,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors002EveryStatusExceptionCarriesTheRequestFromFromResponse() {
+    fun bhvErrors002EveryStatusExceptionCarriesTheRequestContext() {
         for (status in listOf(400, 401, 403, 404, 409, 418, 422, 429, 500, 503, 302)) {
             val ex = ApiException.fromResponse(status, emptyMap(), null, "DELETE", "/items/3")
 
@@ -278,7 +278,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors092NetworkExceptionsCarryTheRequestToo() {
+    fun bhvErrors092EveryRequestErrorIncludingNetworkAndTimeoutFailuresCarriesMethodAndPath() {
         val cause = java.io.IOException("connection refused")
         val network =
             com.example.petstore.errors
@@ -293,7 +293,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors018TypedExceptionsShareTheBrandedRoot() {
+    fun bhvErrors018ATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily() {
         // Unified hierarchy: BadRequest is-a Client is-a Api is-a OpenAPI.
         val ex =
             BadRequestException(
@@ -309,8 +309,8 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors061 a bad request error is a client error, an API error and an OpenAPI error")
-    fun bhvErrors061BadRequestIsAClientErrorAnApiErrorAndAnOpenApiError() {
+    @DisplayName("bhvErrors061 a bad request error is a client error an API error and an Open API error")
+    fun bhvErrors061ABadRequestErrorIsAClientErrorAnAPIErrorAndAnOpenAPIError() {
         val ex = BadRequestException(message = "bad request", responseHeaders = null, responseBody = null)
 
         assertInstanceOf(ClientException::class.java, ex)
@@ -319,14 +319,14 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors064 an empty error message renders the default text, like a missing one")
-    fun bhvErrors064AnEmptyErrorMessageRendersTheDefaultText() {
+    @DisplayName("bhvErrors064 an empty error message renders the default text like a missing one")
+    fun bhvErrors064AnEmptyErrorMessageRendersTheDefaultTextLikeAMissingOne() {
         assertEquals("Error message: the server returns an error", ApiException(message = "").toString())
     }
 
     @Test
-    @DisplayName("bhvErrors065 the error text cuts a long response body at 1 KiB and counts the bytes left out")
-    fun bhvErrors065TheErrorTextCutsALongBodyAtOneKibAndCountsTheBytesLeftOut() {
+    @DisplayName("bhvErrors065 the error text cuts a long response body at 1 Ki B and counts the bytes left out")
+    fun bhvErrors065TheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut() {
         val ex = ApiException(502, "bad gateway", emptyMap(), "a".repeat(3000))
 
         assertEquals(
@@ -383,7 +383,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors045OAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiException() {
+    fun bhvErrors045TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError() {
         // The token endpoint errors are SDK errors, but they are not HTTP ApiExceptions.
         val server =
             com.example.petstore.errors
@@ -399,7 +399,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors047InternalServerErrorIsAnApiErrorAndTheBrandedRoot() {
+    fun bhvErrors047ATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot() {
         val ex =
             com.example.petstore.errors
                 .InternalServerErrorException("boom")
@@ -411,7 +411,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors025SerializationExceptionShareTheBrandedRoot() {
+    fun bhvErrors025SerializationExceptionIsAOpenAPIException() {
         // SerializationException is-a OpenAPI, so callers can catch the whole
         // SDK error surface via the single branded root.
         val ex = SerializationException("decode failed")
@@ -510,7 +510,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors008FromResponsePopulatesTheErrorBodyWhenTheBodyStartsWithABom() {
+    fun bhvErrors008ABOMPrefixedErrorBodyIsParsed() {
         val ex = ApiException.fromResponse(404, emptyMap(), "\uFEFF{\"code\":1}")
 
         assertEquals(
@@ -521,7 +521,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors044EveryErrorTypeLivesInTheErrorsPackageUnderTheRoot() {
+    fun bhvErrors044EveryErrorLivesInTheErrorsPackageAndThePackageRootExportsIt() {
         val errors =
             listOf(
                 OpenAPIException::class.java,
@@ -562,7 +562,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors088RenderingOmitsTheStatusHeadersAndBodyThatAreAbsentOrEmpty() {
+    fun bhvErrors088TheRenderedMessageOmitsTheStatusHeaderAndBodySectionsThatAreAbsentOrEmpty() {
         assertEquals(
             "boom\nHTTP status code: 500",
             ApiException(500, "boom", emptyMap(), "").toString(),
@@ -578,7 +578,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors023RenderedFormMasksCredentialHeadersButKeepsThemOnTheException() {
+    fun bhvErrors023RenderedFormMasksCredentialHeaders() {
         val ex =
             ApiException(
                 401,
@@ -607,7 +607,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors086RenderedBodyIsCappedAtOneKibibyteAndKeepsTheFullBodyOnTheException() {
+    fun bhvErrors086AMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError() {
         val body = "x".repeat(1030)
 
         val ex = ApiException(500, "boom", emptyMap(), body)
@@ -624,7 +624,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors075RenderedBodyNeverCutsAMultiByteCharacterInHalf() {
+    fun bhvErrors075ARenderedErrorBodyCutAtItsSizeLimitNeverSplitsAMultiByteCharacter() {
         val body = "x".repeat(1023) + "\u00e9" + "tail"
 
         val rendered = ApiException(500, "boom", null, body).toString()
@@ -636,7 +636,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors001RenderedBodyEscapesControlCharactersSoNothingCanForgeALogLine() {
+    fun bhvErrors001EscapesControlCharactersInTheRenderedBody() {
         val ex = ApiException(500, "boom", null, "a\r\nHTTP status code: 200\u0001\u007f")
 
         assertEquals(
@@ -646,7 +646,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors009FromResponseRefusesADeeplyNestedErrorBodyButKeepsTheRawBody() {
+    fun bhvErrors009ADeeplyNestedErrorBodyIsRefused() {
         val nested = "[".repeat(5000) + "]".repeat(5000)
 
         val ex = ApiException.fromResponse(400, emptyMap(), nested)
@@ -657,7 +657,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors010FromResponseKeepsAScalarJsonBodyAsAPrimitive() {
+    fun bhvErrors010FromResponseKeepsAScalarJsonBodyAsTheErrorBody() {
         val ex = ApiException.fromResponse(400, emptyMap(), "\"quota exceeded\"")
 
         assertEquals(kotlinx.serialization.json.JsonPrimitive("quota exceeded"), ex.errorBody)
@@ -665,7 +665,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvErrors003StatusSpecificExceptionsKeepAnOptionalCause() {
+    fun bhvErrors003EveryStatusSpecificErrorAcceptsAnOptionalCause() {
         val cause = IllegalStateException("root")
         assertSame(cause, BadRequestException("bad", cause = cause).cause)
         assertSame(cause, NotFoundException("gone", cause = cause).cause)
@@ -741,7 +741,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors007 From response records the request method and the path it was given")
+    @DisplayName("bhvErrors007 from response records the request method and path without the query string")
     fun fromResponseRecordsTheMethodAndPath() {
         val ex = ApiException.fromResponse(404, emptyMap(), null, "GET", "/items/3")
 
@@ -751,7 +751,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors011 FromResponse names the request in the rendered message and in its fields")
+    @DisplayName("bhvErrors011 from Response names the request in the message and the fields")
     fun fromResponseNamesTheRequestInTheRenderedForm() {
         val ex = ApiException.fromResponse(404, emptyMap(), null, "PUT", "/items/3")
 
@@ -762,7 +762,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors017 GetTypedErrorBody throws SerializationException for malformed JSON")
+    @DisplayName("bhvErrors017 get Typed Error Body throws Serialization Exception for malformed JSON")
     fun getTypedErrorBodyThrowsForMalformedJson() {
         val ex = ApiException.fromResponse(400, emptyMap(), "{\"id\":")
 
@@ -772,7 +772,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors022 the rendered form omits empty headers and an empty body")
+    @DisplayName("bhvErrors022 omits empty headers and an empty body")
     fun renderedFormOmitsEmptyHeadersAndBody() {
         val ex =
             ApiException(
@@ -786,19 +786,19 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors028 GetTypedErrorBody returns null for an empty body")
+    @DisplayName("bhvErrors028 get typed error body returns null for empty body")
     fun getTypedErrorBodyIsNullForAnEmptyBody() {
         assertNull(ApiException.fromResponse(400, emptyMap(), "").getTypedErrorBody<com.example.petstore.models.Category>())
     }
 
     @Test
-    @DisplayName("bhvErrors016 GetTypedErrorBody returns null for an empty response body")
+    @DisplayName("bhvErrors016 get Typed Error Body returns null for an empty response body")
     fun errorBodyIsNullForAnEmptyResponseBody() {
         assertNull(ApiException.fromResponse(400, emptyMap(), "").errorBody)
     }
 
     @Test
-    @DisplayName("bhvErrors040 From response leaves the error body null when the body is not json")
+    @DisplayName("bhvErrors040 malformed request URL raises Argument Error")
     fun errorBodyIsNullForANonJsonBody() {
         val ex = ApiException.fromResponse(500, emptyMap(), "<html>oops</html>")
         assertNull(ex.errorBody)
@@ -806,21 +806,21 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors050 response headers render in the error text as compact JSON with sorted keys and unescaped slashes")
-    fun bhvErrors050ResponseHeadersRenderAsCompactJsonWithSortedKeysAndUnescapedSlashes() {
+    @DisplayName("bhvErrors050 response headers render in the error text as compact sorted JSON")
+    fun bhvErrors050ResponseHeadersRenderInTheErrorTextAsCompactSortedJSON() {
         val ex = ApiException(502, "bad", linkedMapOf("b" to "x/y", "a" to "1"), null)
         assertEquals("bad\nHTTP status code: 502\nResponse headers: {\"a\":\"1\",\"b\":\"x/y\"}", ex.toString())
     }
 
     @Test
     @DisplayName("bhvErrors051 an empty error message falls back to the generic error line")
-    fun bhvErrors051AnEmptyMessageFallsBackToTheGenericLine() {
+    fun bhvErrors051AnEmptyErrorMessageFallsBackToTheGenericErrorLine() {
         assertEquals("Error message: the server returns an error", ApiException("").toString())
     }
 
     @Test
-    @DisplayName("bhvErrors052 a typed client error is caught by a base API error catch and chains to the API error root")
-    fun bhvErrors052TypedClientErrorIsCaughtByTheBaseApiErrorCatch() {
+    @DisplayName("bhvErrors052 a typed client error is caught by a base API error handler and chains to the root")
+    fun bhvErrors052ATypedClientErrorIsCaughtByABaseAPIErrorHandlerAndChainsToTheRoot() {
         val ex: Exception = BadRequestException("bad request")
         assertInstanceOf(ClientException::class.java, ex)
         assertInstanceOf(ApiException::class.java, ex)
@@ -831,7 +831,7 @@ class ApiExceptionTest {
 
     @Test
     @DisplayName("bhvErrors053 each named error pins its own HTTP status code")
-    fun bhvErrors053EachNamedErrorPinsItsOwnStatusCode() {
+    fun bhvErrors053EachNamedErrorPinsItsOwnHTTPStatusCode() {
         assertEquals(400, BadRequestException().statusCode)
         assertEquals(401, UnauthorizedException().statusCode)
         assertEquals(403, ForbiddenException().statusCode)
@@ -844,7 +844,7 @@ class ApiExceptionTest {
 
     @Test
     @DisplayName("bhvErrors056 a status at or above 600 yields the base error and not a server error")
-    fun bhvErrors056AStatusAtOrAbove600IsTheBaseErrorAndNotAServerError() {
+    fun bhvErrors056AStatusAtOrAbove600YieldsTheBaseErrorAndNotAServerError() {
         val ex = ApiException.fromResponse(600, emptyMap(), null)
         assertEquals(ApiException::class.java, ex.javaClass)
     }
@@ -853,7 +853,7 @@ class ApiExceptionTest {
     @DisplayName("wire error behaviours")
     inner class WireErrorBehaviours {
         @Test
-        @DisplayName("bhvErrors072 an error body that starts with a byte order mark decodes the same as the body without it")
+        @DisplayName("bhvErrors072 a typed view of an error body with a byte order mark decodes the same as without it")
         fun bomPrefixedErrorBodyDecodesTheSame() {
             val objects = ObjectSerializer()
             val withBom = objects.deserialize<com.example.petstore.models.Pet>("﻿{\"name\":\"dog\",\"photoUrls\":[]}")
@@ -862,7 +862,7 @@ class ApiExceptionTest {
         }
 
         @Test
-        @DisplayName("bhvErrors073 an error body nested beyond common parser defaults is parsed and kept as structured data")
+        @DisplayName("bhvErrors073 an error body within the shared depth limit is parsed and kept as structured data")
         fun deeplyNestedErrorBodyIsKeptAsStructuredData() {
             val deep = "[".repeat(200) + "]".repeat(200)
             val parsed = ObjectSerializer().parseToJsonElement(deep)
@@ -870,7 +870,7 @@ class ApiExceptionTest {
         }
 
         @Test
-        @DisplayName("bhvErrors074 an error that never received an HTTP response renders its text as the message alone")
+        @DisplayName("bhvErrors074 an error with no HTTP response renders its text as the message alone")
         fun errorWithoutResponseRendersMessageAlone() {
             val ex = NetworkException("connection refused", java.io.IOException("refused"))
             assertEquals("connection refused", ex.message)
@@ -878,7 +878,7 @@ class ApiExceptionTest {
         }
 
         @Test
-        @DisplayName("bhvErrors076 an error the SDK did not raise is not classified as one of the SDK errors, even when wrapped")
+        @DisplayName("bhvErrors076 an error the SDK did not raise is not classified as one of its own even when wrapped")
         fun foreignErrorIsNotClassifiedAsSdkError() {
             val wrapped = RuntimeException("outer", IllegalStateException("inner"))
             assertFalse(wrapped is com.example.petstore.errors.OpenAPIException)
@@ -903,7 +903,7 @@ class ApiExceptionTest {
         }
 
         @Test
-        @DisplayName("bhvErrors080 a typed HTTP error is caught by a handler for the SDK root error type and keeps its status")
+        @DisplayName("bhvErrors080 a typed HTTP error is caught by a handler for the SDK root error and keeps its status code")
         fun typedHttpErrorIsCaughtByRootAndKeepsStatus() {
             val caught: com.example.petstore.errors.OpenAPIException =
                 try {
@@ -935,7 +935,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors202 an error exposes the x-request-id response header as its request id")
+    @DisplayName("bhvErrors202 an error exposes the x request id response header as its request id")
     fun anErrorExposesTheRequestIdHeaderAsItsRequestId() {
         assertEquals("abc", ApiException.fromResponse(500, mapOf("X-Request-ID" to "abc"), null).requestId)
         assertEquals("abc", ApiException.fromResponse(500, mapOf("x-request-id" to "abc"), null).requestId)
@@ -944,7 +944,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors203 the error factory of an operation is chosen by exact status, then range, then default")
+    @DisplayName("bhvErrors203 the error factory of an operation is chosen by exact status then range then default")
     fun theErrorFactoryOfAnOperationIsChosenByExactStatusThenRangeThenDefault() {
         fun factory(message: String) = ErrorFactory { _, _, status, headers, body -> ApiException(status, message, headers, body) }
         val factories = mapOf("404" to factory("exact"), "4XX" to factory("range"), "default" to factory("default"))
@@ -963,7 +963,7 @@ class ApiExceptionTest {
     }
 
     @Test
-    @DisplayName("bhvErrors204 a body that does not match its declared error schema leaves the status error with the raw body and a cause")
+    @DisplayName("bhvErrors204 a body that does not match its declared error schema keeps the raw body and a cause")
     fun aBodyThatDoesNotMatchItsDeclaredErrorSchemaLeavesTheStatusErrorWithTheRawBodyAndACause() {
         val ex =
             com.example.petstore.errors.UnexpectedFailureException
@@ -976,21 +976,21 @@ class ApiExceptionTest {
     }
 
     @Test
-    fun bhvMisc280TruncatedBodyStatesHowManyBytesWereLeftOut() =
+    fun bhvMisc280WhenARenderedMessageTruncatesAResponseBodyItStatesHowManyBytesWereLeftOut() =
         runBlocking<Unit> {
             val ex = ApiException.fromResponse(500, null, "a".repeat(5000))
             assertTrue(Regex("""\(\d+ more bytes\)""").containsMatchIn(ex.toString()), ex.toString())
         }
 
     @Test
-    fun bhvMisc281ResponseHeadersAreCopiedOntoTheError() =
+    fun bhvMisc281HeadersFromAReceivedResponseAreCopiedOntoTheErrorRaisedForThatResponse() =
         runBlocking<Unit> {
             val ex = ApiException.fromResponse(500, mapOf("X-Trace" to "abc"), "{}")
             assertEquals("abc", ex.responseHeaders!!["X-Trace"])
         }
 
     @Test
-    fun bhvMisc284TypedStatusRaisesItsTypedError() =
+    fun bhvMisc284ATypedErrorStatusSuchAs400404409422Or500RaisesThatTypedError() =
         runBlocking<Unit> {
             val expected =
                 listOf(

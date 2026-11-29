@@ -57,13 +57,13 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations102TestGetInventory() throws Exception {
+  void bhvOperations102GettingTheInventoryReturnsTheCountsByStatus() throws Exception {
     Map<String, Integer> result = api.getInventory();
     assertNotNull(result);
   }
 
   @Test
-  void bhvOperations117TestPlaceOrder() throws Exception {
+  void bhvOperations117PlacingAnOrderReturnsThePlacedOrder() throws Exception {
     Order order =
         Order.builder()
             .id(1L)
@@ -81,7 +81,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations103TestGetInventoryWithHttpInfo() throws Exception {
+  void bhvOperations103GetInventoryWithHttpInfo() throws Exception {
     ApiResult<Map<String, Integer>> result = api.getInventoryWithHttpInfo();
     assertNotNull(result);
     assertThat(result.statusCode()).isBetween(200, 299);
@@ -89,7 +89,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations119TestPlaceOrderWithHttpInfo() throws Exception {
+  void bhvOperations119PlaceOrderWithHttpInfo() throws Exception {
     Order order =
         Order.builder()
             .id(1L)
@@ -107,7 +107,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations104TestGetOrderById() throws Exception {
+  void bhvOperations104GettingAnOrderByIdReturnsThatOrder() throws Exception {
     Order result = api.getOrderById(1L);
     assertNotNull(result);
 
@@ -115,7 +115,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations105TestGetOrderByIdWithHttpInfo() throws Exception {
+  void bhvOperations105GetOrderByIdWithHttpInfo() throws Exception {
     ApiResult<Order> result = api.getOrderByIdWithHttpInfo(1L);
     assertNotNull(result);
     assertThat(result.statusCode()).isBetween(200, 299);
@@ -123,7 +123,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations099TestDeleteOrder() throws Exception {
+  void bhvOperations099DeletingAnOrderSendsTheDeleteRequest() throws Exception {
     api.deleteOrder(1L);
 
     assertThat(true).isTrue();
@@ -148,7 +148,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations106TestGetOrderNotFound() throws Exception {
+  void bhvOperations106GettingAnOrderThatIsNotFoundRaisesTheNotFoundError() throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(404, "application/json", "{\"message\":\"Order not found\"}");
 
@@ -161,7 +161,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations118TestPlaceOrderServerError() throws Exception {
+  void bhvOperations118PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError()
+      throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(500, "application/json", "{\"message\":\"Internal server error\"}");
 
@@ -183,7 +184,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations100TestDeleteOrderNotFound() throws Exception {
+  void bhvOperations100DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError() throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(404, "application/json", "{\"message\":\"Order not found\"}");
 
@@ -196,7 +197,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations101TestGetGroupedCategoriesDeserializesNestedContainer() throws Exception {
+  void bhvOperations101GetGroupedCategoriesDeserializesNestedLeavesToTypedModels()
+      throws Exception {
     // A nested generic container (array of map of model) must decode its
     // leaves into typed Category instances, not leave them as raw maps.
     StoreApi mockApi =
@@ -243,7 +245,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations098TestCreateAccountSendsAndReceivesReadOnlyAndWriteOnlyProperties()
+  void bhvOperations098CreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId()
       throws Exception {
     // readOnly/writeOnly have no wire effect: the writeOnly password is
     // sent, and the readOnly id in the response is decoded.
@@ -270,7 +272,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations107GetBySwatchWithoutOptionsSendsOnlyThePathValue() throws Exception {
+  void bhvOperations107GetBySwatchOmitsTheOptionalQueryParameterAndHeaderWhenTheyAreNotSet()
+      throws Exception {
     String[] capturedUrl = new String[1];
     Map<String, String> capturedHeaders = new java.util.HashMap<>();
     ApiClient recording =
@@ -290,7 +293,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations116TestGetTreeDeserializesTheRecursiveModel() throws Exception {
+  void bhvOperations116GetTreeDecodesTheSelfRecursiveModel() throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(
             200, "application/json", "{\"value\":\"root\",\"child\":{\"value\":\"leaf\"}}");
@@ -303,8 +306,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations108TestGetDepartmentDeserializesTheMutuallyReferencingModels()
-      throws Exception {
+  void bhvOperations108GetDepartmentDecodesTheMutuallyRecursiveModels() throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(
             200, "application/json", "{\"name\":\"ops\",\"lead\":{\"name\":\"ann\"}}");
@@ -327,7 +329,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations112TestGetStockItemDeserializesEnumsAndNestedArrays() throws Exception {
+  void bhvOperations112GetStockItemDecodesTheIntEnumAndTheNestedArrays() throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(
             200,
@@ -342,21 +344,21 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations109TestGetMatrixDeserializesNestedIntegerArrays() throws Exception {
+  void bhvOperations109GetMatrixDecodesAnArrayOfIntegerArrays() throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "[[1,2],[3]]");
 
     assertThat(mockApi.getMatrix()).isEqualTo(List.of(List.of(1, 2), List.of(3)));
   }
 
   @Test
-  void bhvOperations113TestGetSwatchDecodesTheEnumWireValue() throws Exception {
+  void bhvOperations113GetSwatchDecodesABareEnum() throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "\"green\"");
 
     assertThat(mockApi.getSwatch()).isEqualTo(Swatch.GREEN);
   }
 
   @Test
-  void bhvOperations114TestGetSwatchGroupsDecodesEnumLeavesInNestedContainers() throws Exception {
+  void bhvOperations114GetSwatchGroupsDecodesEnumLeavesIntoSwatch() throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(200, "application/json", "[{\"a\":\"red\"},{\"b\":\"blue\"}]");
 
@@ -367,8 +369,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations115TestGetTimestampGroupsDecodesDateTimeLeavesInNestedContainers()
-      throws Exception {
+  void bhvOperations115GetTimestampGroupsDecodesDateTimeLeavesIntoDate() throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(200, "application/json", "[{\"a\":\"2024-01-02T03:04:05Z\"}]");
 
@@ -379,7 +380,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations121TestSearchStoreSendsTheContentQueryTheHeaderTheSetAndTheTime()
+  void bhvOperations121SearchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON()
       throws Exception {
     String[] capturedUrl = new String[1];
     Map<String, String> capturedHeaders = new java.util.HashMap<>();
@@ -412,7 +413,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations097SearchStoreContentQueryIsTheObjectSerializerOutput() throws Exception {
+  void bhvOperations097ContentJsonQueryParamIsTheObjectSerializerOutput() throws Exception {
     String[] capturedUrl = new String[1];
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -449,7 +450,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations110TestGetOrderByIdPicksTheStatusSpecificErrorThroughTheTypedRoutes()
+  void bhvOperations110GetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute()
       throws Exception {
     Object[][] table = {
       {400, com.example.petstore.errors.BadRequestException.class},
@@ -475,8 +476,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations120TestReserveStockDecodesTheBodyAsTheSchemaOfTheStatusThatArrived()
-      throws Exception {
+  void bhvOperations120ReserveStockDecodesA201BodyAsTheNewReceipt() throws Exception {
     String both =
         "{\"reservationId\":1,\"quantity\":2,\"receiptCode\":\"rcpt-1\","
             + "\"expiresAt\":\"2030-01-01T00:00:00Z\"}";
@@ -497,7 +497,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvUnions036StatusCodeNotBodyShapeSelectsTheVariant() throws Exception {
+  void bhvUnions036TheResponseStatusSelectsWhichDeclaredVariantDecodesAResponseAndAMisfitIsRefused()
+      throws Exception {
     String receipt = "{\"receiptCode\":\"rcpt-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}";
 
     assertThatThrownBy(() -> newStoreApiForMock(200, "application/json", receipt).reserveStock())
@@ -508,7 +509,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations154ReserveStockRejectsABodyThatDoesNotMatchTheSchemaOfItsStatus()
+  void bhvOperations154AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode()
       throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(201, "application/json", "{\"reservationId\":1,\"quantity\":2}");
@@ -518,7 +519,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc048ASuccessStatusNoRowNamesDecodesAsTheUnionReturnType() throws Exception {
+  void bhvMisc048ASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType()
+      throws Exception {
     String both =
         "{\"reservationId\":1,\"quantity\":2,\"receiptCode\":\"rcpt-1\","
             + "\"expiresAt\":\"2030-01-01T00:00:00Z\"}";
@@ -545,7 +547,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations127MalformedSuccessBodyFailsLoudWithASerializationError() throws Exception {
+  void bhvOperations127AMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString()
+      throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "plain words, not json");
 
     assertThatThrownBy(() -> mockApi.getOrderById(1L))
@@ -553,7 +556,9 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations128UnserializableContentQueryRaisesAndSendsNoRequest() throws Exception {
+  void
+      bhvOperations128AContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing()
+          throws Exception {
     int[] requests = new int[1];
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -577,7 +582,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations129ReserveStockDecodesA200AsTheExistingReservation() throws Exception {
+  void bhvOperations129A200ResponseFromReserveStockDecodesAsTheExistingReservation()
+      throws Exception {
     com.example.petstore.models.ReserveStockResponse existing =
         newStoreApiForMock(200, "application/json", "{\"reservationId\":31,\"quantity\":4}")
             .reserveStock();
@@ -588,7 +594,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations136BareJsonNullBodyThrowsAnApiErrorNamingTheOperation() throws Exception {
+  void bhvOperations136ABareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOperation()
+      throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "null");
 
     assertThatThrownBy(() -> mockApi.getOrderById(1L))
@@ -597,7 +604,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations139NonZeroTimeQueryKeepsItsFractionalSeconds() throws Exception {
+  void bhvOperations139ATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero() throws Exception {
     String[] capturedUrl = new String[1];
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -616,7 +623,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc011AnOptionsObjectForAnOperationWithNoParametersAcceptsTheCallSettings() {
+  void bhvMisc011AnOptionsObjectForAnOperationWithNoParametersAcceptsTimeoutHeadersAndRetries() {
     var built =
         new com.example.petstore.api.options.GetDefaultsOptions()
             .timeout(5)
@@ -628,7 +635,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc012ANilRequiredArgumentIsNamedAndNothingIsSent() {
+  void bhvMisc012ACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent() {
     int[] sends = new int[1];
     ApiClient counting =
         (method, url, headers, body) -> {
@@ -644,20 +651,22 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc013AnOperationWithNoParametersReturnsItsResult() throws Exception {
+  void bhvMisc013AnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsItsResult()
+      throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "{\"available\":3}");
     assertThat(mockApi.getInventory()).containsEntry("available", 3).hasSize(1);
   }
 
   @Test
-  void bhvMisc014ANullSuccessBodyForAnOperationThatMustReturnOneIsAnApiError() throws Exception {
+  void bhvMisc014ASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError()
+      throws Exception {
     StoreApi mockApi = newStoreApiForMock(200, "application/json", "null");
     assertThatThrownBy(() -> mockApi.getOrderById(1L))
         .isInstanceOf(com.example.petstore.errors.ApiException.class);
   }
 
   @Test
-  void bhvMisc021ErrorRequestPathKeepsTheBasePathPrefixAndDropsTheQuery() {
+  void bhvMisc021TheRequestPathAnErrorReportsKeepsTheBaseURLPathPrefixAndDropsTheQuery() {
     ApiClient failing = (method, url, headers, body) -> new ApiHttpResponse(404, "", Map.of());
     StoreApi failingApi =
         new StoreApi(failing, Configuration.builder().baseUrl("http://localhost/v1").build());
@@ -671,7 +680,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc024ATransportFailureKeepsTheUnderlyingErrorAsItsCause() {
+  void bhvMisc024ATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause() {
     StoreApi unreachable =
         new StoreApi(
             new DefaultApiClient(
@@ -683,7 +692,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc025ATypedOperationCallFailsOnAClientErrorStatus() {
+  void bhvMisc025ATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus() {
     ApiClient notFound = (method, url, headers, body) -> new ApiHttpResponse(404, "{}", Map.of());
     StoreApi notFoundApi =
         new StoreApi(notFound, Configuration.builder().baseUrl("http://localhost").build());
@@ -692,7 +701,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc027ATransportFailureWithoutAResponseIsANetworkErrorWithItsCause() {
+  void bhvMisc027ATransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause() {
     StoreApi unreachable =
         new StoreApi(
             new DefaultApiClient(
@@ -706,7 +715,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc082GetBySwatchCarriesTheEnumWireValueInPathQueryAndHeader() throws Exception {
+  void bhvMisc082AnEnumValueGivenInAPathQueryOrHeaderParameterIsSentAsItsWireValue()
+      throws Exception {
     // A named enum ($ref) parameter must ride the wire as its value
     // ("red"), never as the language's enum constant name ("RED").
     String[] capturedUrl = new String[1];
@@ -730,7 +740,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc079Status201DecodesItsOwnReceiptSchema() throws Exception {
+  void bhvMisc079OperationsDeclaringDifferentBodyTypesPerSuccessStatusDecodeEachByItsOwnStatus()
+      throws Exception {
     com.example.petstore.models.ReserveStockResponse created =
         newStoreApiForMock(
                 201,
@@ -743,7 +754,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc080A200BodyIsRefusedWhenItOnlyFitsTheReceiptSchema() throws Exception {
+  void bhvMisc080AResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused()
+      throws Exception {
     StoreApi mockApi =
         newStoreApiForMock(
             200,
@@ -755,7 +767,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvMisc114ASuccessResponseIsDecodedForTheStatusActuallyReceived() throws Exception {
+  void bhvMisc114ASuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived()
+      throws Exception {
     String receipt = "{\"receiptCode\":\"R-1\",\"expiresAt\":\"2030-01-01T00:00:00Z\"}";
     com.example.petstore.models.ReserveStockResponse created =
         newStoreApiForMock(201, "application/json", receipt).reserveStock();
@@ -764,7 +777,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvServers031AnOperationUnderAPathItemWithItsOwnServersIsSentToTheChosenOne()
+  void bhvServers031AnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem()
       throws Exception {
     String[] capturedUrl = new String[1];
     ApiClient recording =
@@ -782,7 +795,8 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvOperations166PatchHeadOptionsAndTraceAreSentWithTheirOwnMethod() throws Exception {
+  void bhvOperations166APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod()
+      throws Exception {
     List<String> methods = new java.util.ArrayList<>();
     ApiClient recording =
         (method, url, headers, body) -> {
@@ -805,7 +819,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvHeaders501TheTypedResponseHeadersReadEachDeclaredHeaderInItsTypeWhateverTheCase() {
+  void bhvHeaders501TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
     GetMemoResponseHeaders headers =
         GetMemoResponseHeaders.from(Map.of("x-revision", "7", "X-LABELS", "a, b"));
 
@@ -815,7 +829,7 @@ class StoreApiTest {
   }
 
   @Test
-  void bhvHeaders502AResponseHeaderThatDoesNotParseAsItsTypeRaisesASerializationError() {
+  void bhvHeaders502AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError() {
     assertThatThrownBy(() -> GetMemoResponseHeaders.from(Map.of("x-revision", "seven")))
         .isExactlyInstanceOf(com.example.petstore.errors.SerializationException.class)
         .hasMessage("Response header 'X-Revision' is not a valid integer: 'seven'");

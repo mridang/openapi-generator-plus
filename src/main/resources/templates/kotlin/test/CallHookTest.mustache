@@ -17,7 +17,7 @@ class CallHookTest {
         }
 
     @Test
-    @DisplayName("bhvHooks020 chain starts the hooks in order and finishes their observers in reverse order, and a hook that returns nothing is skipped")
+    @DisplayName("bhvHooks020 chained hooks start in order finish their observers in reverse and skip a no op hook")
     fun chainOrdersStartAndFinish() {
         val log = mutableListOf<String>()
         val silent = CallHook { _, _ ->
@@ -34,8 +34,8 @@ class CallHookTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin010 a failing observer in a chain does not stop the others from finishing")
-    fun bhvLangkotlin010AFailingObserverDoesNotStopTheChain() {
+    @DisplayName("bhvLangkotlin010 a failing observer does not stop the other observers from being told the outcome")
+    fun bhvLangkotlin010AFailingObserverDoesNotStopTheOtherObserversFromBeingToldTheOutcome() {
         val log = mutableListOf<String>()
         val failing = CallHook { _, _ -> CallObserver { throw IllegalStateException("observer") } }
 
@@ -46,8 +46,8 @@ class CallHookTest {
     }
 
     @Test
-    @DisplayName("bhvLangkotlin011 every hook of a chain sees the edits of the hooks before it")
-    fun bhvLangkotlin011HooksSeeTheEditsBeforeThem() {
+    @DisplayName("bhvLangkotlin011 a hook sees the request as edited by the hooks that ran before it")
+    fun bhvLangkotlin011AHookSeesTheRequestAsEditedByTheHooksThatRanBeforeIt() {
         val first = CallHook { _, headers ->
             headers["X-Step"] = "one"
             null

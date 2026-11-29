@@ -8,6 +8,7 @@
 pytest >=7.0.0  # every module under test/
 pytest-asyncio >=0.21.0  # asyncio_mode = "auto"; the async transport tests
 pytest-cov >=4.0.0  # the --cov flags in [tool.pytest.ini_options] addopts
+faker >=30.0  # test/test_object_serializer.py (the D220 round trip)
 testcontainers >=4.0.0  # conftest.py starts the mock server and the proxy
 docker >=7.0.0  # conftest.py joins both containers to a Docker network
 opentelemetry-sdk >=1.20.0  # test/test_trace_context_util.py, test/test_base_api.py, test/test_opentelemetry_call_hook.py (spans and metrics)

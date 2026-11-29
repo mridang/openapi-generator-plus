@@ -53,7 +53,7 @@
 {{#isDeprecated}}
     @Deprecated("This operation is deprecated.")
 {{/isDeprecated}}
-    override fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType: String?{{/-first}}{{/-last}}{{/consumes}}): {{{vendorExtensions.op.pagination.kotlinPaginatorType}}} {
+    override fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}): {{{vendorExtensions.op.pagination.kotlinPaginatorType}}} {
 {{#vendorExtensions.op.pagination.isToken}}
 {{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}
@@ -63,7 +63,7 @@
         return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageCursor ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType{{/-first}}{{/-last}}{{/consumes}})
+                {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
@@ -79,7 +79,7 @@
         return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageCursor ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType{{/-first}}{{/-last}}{{/consumes}})
+                {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
@@ -96,7 +96,7 @@
         return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageOffset ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageOffset){{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType{{/-first}}{{/-last}}{{/consumes}})
+                {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageOffset){{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
 {{#vendorExtensions.op.pagination.hasHasMore}}
@@ -114,7 +114,7 @@
         return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageNumber ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageNumber){{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType{{/-first}}{{/-last}}{{/consumes}})
+                {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageNumber){{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
 {{#vendorExtensions.op.pagination.hasHasMore}}
@@ -126,7 +126,7 @@
 {{#vendorExtensions.op.pagination.isLink}}
         return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             baseUrl = config.baseUrl,
-            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{paramName}}, {{/vendorExtensions.op.signatureArgs}}pageUrl{{#consumes}}{{#-last}}{{^-first}}, requestContentType{{/-first}}{{/-last}}{{/consumes}}) },
+            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{paramName}}, {{/vendorExtensions.op.signatureArgs}}pageUrl{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}) },
 {{#vendorExtensions.op.pagination.itemsFromBody}}
             items = { page -> page },
 {{/vendorExtensions.op.pagination.itemsFromBody}}
@@ -139,7 +139,7 @@
 {{#vendorExtensions.op.pagination.isBody}}
         return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             baseUrl = config.baseUrl,
-            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{paramName}}, {{/vendorExtensions.op.signatureArgs}}pageUrl{{#consumes}}{{#-last}}{{^-first}}, requestContentType{{/-first}}{{/-last}}{{/consumes}}) },
+            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{paramName}}, {{/vendorExtensions.op.signatureArgs}}pageUrl{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}) },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{#vendorExtensions.op.pagination.nextUrlIsUri}}?.toString(){{/vendorExtensions.op.pagination.nextUrlIsUri}} },
             requestPath = "{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}",

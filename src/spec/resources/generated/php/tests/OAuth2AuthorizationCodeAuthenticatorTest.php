@@ -167,7 +167,7 @@ test('bhv authoauthtwoauthcode 015 includes refresh token on refresh', function 
     expect($headers['Authorization'])->toBe('Bearer access2');
 });
 
-test('bhv authoauthtwoauthcode 030 auth headers before the code exchange name the exchange call to make first', function (): void {
+test('bhv authoauthtwoauthcode 030 auth headers before the code exchange fail naming the exchange call to make first', function (): void {
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -183,7 +183,7 @@ test('bhv authoauthtwoauthcode 030 auth headers before the code exchange name th
         ->toThrow(\LogicException::class, 'Must call exchangeCode() before making API requests');
 });
 
-test('bhv authoauthtwoauthcode 032 the code exchange body uses a fixed parameter order', function (): void {
+test('bhv authoauthtwoauthcode 032 the authorization code exchange body uses a fixed parameter order', function (): void {
     $client = makeOAuth2AuthCodeMockClient();
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -254,7 +254,7 @@ test('bhv authoauthtwoauthcode 007 builds authorization url with state', functio
     expect($url)->toContain('state=csrf-state-123');
 });
 
-test('bhv authoauthtwoauthcode 018 empty state is omitted', function (): void {
+test('bhv authoauthtwoauthcode 018 omits an empty state from the authorization url', function (): void {
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -339,7 +339,7 @@ test('bhv authoauthtwoauthcode 019 redacts secret', function (): void {
     expect($printR)->toContain('***');
 });
 
-test('bhv authoauthtwoauthcode 024 auth code sends the code grant to the token url and the refresh grant to the refresh url', function (?string $refreshUrl, string $expectedRefreshTarget): void {
+test('bhv authoauthtwoauthcode 024 the code exchange goes to token Url and the refresh grant to refresh Url', function (?string $refreshUrl, string $expectedRefreshTarget): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access1',
@@ -375,7 +375,7 @@ test('bhv authoauthtwoauthcode 024 auth code sends the code grant to the token u
     'no refresh url' => [null, 'https://auth.example.com/token'],
 ]);
 
-test('bhv authoauthtwoauthcode 004 authorization url keeps only the unreserved characters literal', function (): void {
+test('bhv authoauthtwoauthcode 004 the authorization URL percent encodes reserved punctuation and keeps tilde literal', function (): void {
     /* R8-10: exactly '-._~' stay literal; '*', '!', the quote and the
      * parentheses are percent-encoded in the authorize URL. */
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
@@ -449,7 +449,7 @@ test('bhv authoauthtwoauthcode 001 a code exchange without a built authorization
     expect($client->capturedRequests[0]['body'] ?? '')->not->toContain('code_verifier');
 });
 
-test('bhv authoauthtwoauthcode 017 code exchange body keeps only the unreserved characters literal', function (): void {
+test('bhv authoauthtwoauthcode 017 the code exchange body keeps tilde literal and percent encodes reserved punctuation', function (): void {
     $client = makeOAuth2AuthCodeMockClient();
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -470,7 +470,7 @@ test('bhv authoauthtwoauthcode 017 code exchange body keeps only the unreserved 
     expect($body)->toContain('client_secret=sec-._~%2A%21%27%28%29');
 });
 
-test('bhv authoauthtwoauthcode 025 debug output keeps the non secret fields and masks the secret', function (): void {
+test('bhv authoauthtwoauthcode 025 the redacted repr shows the non secret fields', function (): void {
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -493,7 +493,7 @@ test('bhv authoauthtwoauthcode 025 debug output keeps the non secret fields and 
     expect($printR)->toContain('[redirectUri] => https://app.example.com/callback');
 });
 
-test('bhv authoauthtwoauthcode 026 auth code refresh carries the client credentials', function (): void {
+test('bhv authoauthtwoauthcode 026 the refresh grant carries the client credentials', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access1',
@@ -526,7 +526,7 @@ test('bhv authoauthtwoauthcode 026 auth code refresh carries the client credenti
     );
 });
 
-test('bhv authoauthtwoauthcode 002 auth code rejected refresh surfaces the server error after one refresh request', function (): void {
+test('bhv authoauthtwoauthcode 002 a rejected refresh surfaces OAuth2 Server Exception after one POST', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access1',
@@ -588,7 +588,7 @@ test('bhv authoauthtwoauthcode 021 second exchange code sends the new code', fun
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer token2']);
 });
 
-test('bhv authoauthtwoauthcode 022 second exchange without a refresh token drops the old refresh token', function (): void {
+test('bhv authoauthtwoauthcode 022 second exchange without refresh token drops the old refresh token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'token1',
@@ -653,7 +653,7 @@ test('bhv authoauthtwoauthcode 013 failed exchange keeps the previous session', 
     expect($client->capturedRequests)->toHaveCount(2);
 });
 
-test('bhv authoauthtwoauthcode 008 the code exchange proves the challenge of the authorization url', function (): void {
+test('bhv authoauthtwoauthcode 008 code exchange proves the challenge of the authorization url', function (): void {
     $client = makeOAuth2AuthCodeMockClient();
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -675,7 +675,7 @@ test('bhv authoauthtwoauthcode 008 the code exchange proves the challenge of the
     expect($params['code_challenge'])->toBe(rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='));
 });
 
-test('bhv authoauthtwoauthcode 009 every authorization url starts a new verifier', function (): void {
+test('bhv authoauthtwoauthcode 009 every authorization URL starts a new verifier', function (): void {
     $client = makeOAuth2AuthCodeMockClient();
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
@@ -703,7 +703,7 @@ test('bhv authoauthtwoauthcode 009 every authorization url starts a new verifier
     expect(rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='))->toBe($second);
 });
 
-test('bhv authoauthtwoauthcode 016 invalidate access token drops the access token and keeps the refresh token', function (): void {
+test('bhv authoauthtwoauthcode 016 invalidate Access Token drops the access token and keeps the refresh token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access1',
@@ -745,7 +745,7 @@ test('bhv authoauthtwoauthcode 020 scheme wrapper sends the spec scopes and urls
     expect($url)->toContain('scope=' . rawurlencode(implode(' ', ['pets:read', 'pets:write'])));
 });
 
-test('bhv authscheme 015 an empty environment variable for the authorization code scheme credential is treated as unset and fails naming the variable', function (): void {
+test('bhv authscheme 015 an empty authorization code environment variable counts as unset and fails naming it', function (): void {
     $wrappers = 0;
     foreach (glob(__DIR__ . '/../lib/Auth/OAuth/*.php') ?: [] as $file) {
         $class = 'PetstoreClient\\Auth\\OAuth\\' . basename($file, '.php');
@@ -811,7 +811,7 @@ function pkceChallengeOf(OAuth2AuthorizationCodeAuthenticator $authenticator): s
     return rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
 }
 
-test('bhv auth 008 the s256 challenge matches the rfc 7636 appendix b value', function (): void {
+test('bhv auth 008 the PKCE S256 challenge matches the RFC 7636 appendix B value', function (): void {
     $authenticator = makePkceAuthenticator('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk');
 
     $url = $authenticator->buildAuthorizationUrl('s');
@@ -821,14 +821,14 @@ test('bhv auth 008 the s256 challenge matches the rfc 7636 appendix b value', fu
         ->toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
 });
 
-test('bhv auth 014 the authorization url encodes spaces between scopes as percent 20 and never as a plus', function (): void {
+test('bhv auth 014 the authorization URL encodes spaces between scopes as 20 never as a plus sign', function (): void {
     $url = makePkceAuthenticator('v')->buildAuthorizationUrl('s');
 
     expect($url)->toContain('scope=read%20write');
     expect($url)->not->toContain('+');
 });
 
-test('bhv auth 019 the authorization url lists its parameters in one fixed order and encoding', function (): void {
+test('bhv auth 019 the authorization URL and token request bodies keep one fixed parameter order and encoding', function (): void {
     $authenticator = makePkceAuthenticator('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk');
 
     $url = $authenticator->buildAuthorizationUrl('s');
@@ -840,7 +840,7 @@ test('bhv auth 019 the authorization url lists its parameters in one fixed order
     );
 });
 
-test('bhv auth 020 the pkce verifier is sent with the first exchange and never with a refresh or a later exchange', function (): void {
+test('bhv auth 020 a PKCE code verifier is sent only with the first code exchange never with a refresh', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'access1',
@@ -868,7 +868,7 @@ test('bhv auth 020 the pkce verifier is sent with the first exchange and never w
     expect($client->capturedRequests[2]['body'] ?? '')->not->toContain('code_verifier');
 });
 
-test('bhv auth 048 the authorization code flow builds the exact authorize url and the code exchange sends the declared grant', function (): void {
+test('bhv auth 048 the authorization code flow builds the exact authorize URL with the declared scopes', function (): void {
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -920,7 +920,7 @@ test('bhv auth 053 exchanging a code discards any refresh token previously held'
     expect($authenticator->getTokenManager()->getRefreshToken())->toBeNull();
 });
 
-test('bhv misc 028 a transport failure during the code exchange reaches the caller unchanged', function (): void {
+test('bhv misc 028 a transport failure during the code exchange reaches the caller as the same error', function (): void {
     $cause = new \RuntimeException('connection reset');
     $client = new MockTokenApiClient();
     $client->enqueueFailure($cause);
@@ -941,7 +941,7 @@ test('bhv misc 028 a transport failure during the code exchange reaches the call
         });
 });
 
-test('bhv misc 058 the authorization endpoint and redirect uri reach the url exactly as configured', function (): void {
+test('bhv misc 058 the configured authorization endpoint and redirect URI reach the URL exactly as configured', function (): void {
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -958,7 +958,7 @@ test('bhv misc 058 the authorization endpoint and redirect uri reach the url exa
     expect($url)->toContain('redirect_uri=' . urlencode('https://App.Example.com/callback/'));
 });
 
-test('bhv misc 062 the authorization url carries the scopes the security scheme declares', function (): void {
+test('bhv misc 062 the authorization URL from a per scheme wrapper carries that schemes declared scopes', function (): void {
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -972,7 +972,7 @@ test('bhv misc 062 the authorization url carries the scopes the security scheme 
     expect($authenticator->buildAuthorizationUrl('csrf-state'))->toContain('scope=read%20write');
 });
 
-test('bhv misc 077 a generated pkce verifier is 43 unreserved characters and differs per call', function (): void {
+test('bhv misc 077 a generated PKCE verifier is 43 unreserved characters and differs on every call', function (): void {
     $first = new OAuth2AuthorizationCodeAuthenticator(
         'https://api.example.com',
         'my-client-id',

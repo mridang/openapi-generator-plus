@@ -31,7 +31,7 @@ from petstore_client.auth.oauth.oauth2_device_authorization_authenticator import
 
 
 class TestOAuth2TokenManager:
-    def test_bhv_authoauthtwotokenmgr_042_a_token_server_error_names_the_status_the_code_and_the_description(
+    def test_bhv_authoauthtwotokenmgr_042_a_token_server_error_names_the_status_and_any_error_code_and_description(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -57,7 +57,7 @@ class TestOAuth2TokenManager:
             "Token request failed with status 400: invalid_grant -- refresh token expired"
         )
 
-    def test_bhv_misc_185_stopping_twice_is_a_no_op_and_a_later_token_request_fails_with_a_fixed_message(
+    def test_bhv_misc_185_stopping_a_token_manager_twice_is_a_no_op_and_a_later_token_request_fails_with_a_typed_error(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -74,7 +74,7 @@ class TestOAuth2TokenManager:
         assert str(exc_info.value) == "The token manager has been stopped."
         mock_client.send_request.assert_not_called()
 
-    def test_bhv_authoauthtwotokenmgr_043_token_body_keeps_the_fixed_parameter_order(
+    def test_bhv_authoauthtwotokenmgr_043_the_token_request_body_is_serialised_with_its_parameters_in_one_fixed_key_order(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -103,7 +103,7 @@ class TestOAuth2TokenManager:
             "&scope=a+b&audience=x&resource=r"
         )
 
-    def test_bhv_authoauthtwotokenmgr_045_a_padded_decimal_expires_in_with_a_fraction_is_cached(
+    def test_bhv_authoauthtwotokenmgr_045_a_padded_decimal_expires_in_string_is_accepted_as_a_lifetime(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -121,7 +121,9 @@ class TestOAuth2TokenManager:
 
         assert mock_client.send_request.call_count == 1
 
-    def test_bhv_auth_056_a_padded_plain_decimal_expires_in_is_cached(self) -> None:
+    def test_bhv_auth_056_an_expires_in_value_is_honoured_only_as_a_decimal_number_otherwise_the_token_is_stale(
+        self,
+    ) -> None:
         manager = OAuth2TokenManager()
         mock_client = MagicMock()
         mock_client.send_request.return_value = ApiHttpResponse(
@@ -138,7 +140,7 @@ class TestOAuth2TokenManager:
         assert mock_client.send_request.call_count == 1
 
     @pytest.mark.parametrize("raw", ["0x1000", "1e4", "1_000_000", "3600d", "-5"])
-    def test_bhv_authoauthtwotokenmgr_046_a_string_expires_in_outside_the_decimal_grammar_leaves_the_token_stale(
+    def test_bhv_authoauthtwotokenmgr_046_an_expires_in_string_outside_the_plain_decimal_grammar_leaves_the_token_stale(
         self,
         raw: str,
     ) -> None:
@@ -194,9 +196,7 @@ class TestOAuth2TokenManager:
 
         assert token == "my_access_token"
 
-    def test_bhv_authoauthtwotokenmgr_028_the_refresh_token_from_the_token_response_is_stored(
-        self,
-    ) -> None:
+    def test_bhv_authoauthtwotokenmgr_028_stores_refresh_token(self) -> None:
         manager = OAuth2TokenManager()
         mock_client = MagicMock()
         mock_client.send_request.return_value = ApiHttpResponse(
@@ -354,7 +354,7 @@ class TestOAuth2TokenManager:
         assert type(exc_info.value) is RuntimeError
         assert not isinstance(exc_info.value, OpenAPIException)
 
-    def test_bhv_authoauthtwotokenmgr_027_single_flight_coalesces_concurrent_callers(
+    def test_bhv_authoauthtwotokenmgr_027_single_flight_refresh_coalesces_concurrent_callers(
         self,
     ) -> None:
         # 10 threads all see no cached token and race into get_access_token.
@@ -446,7 +446,7 @@ class TestOAuth2TokenManager:
         assert second == "long"
         assert mock_client.send_request.call_count == 1
 
-    def test_bhv_authoauthtwotokenmgr_007_a_sixty_second_token_is_cached_for_half_its_lifetime(
+    def test_bhv_authoauthtwotokenmgr_007_expires_in_applies_one_margin_capped_at_half_the_lifetime(
         self,
     ) -> None:
         # F910: one safety margin, capped at half the lifetime. A token with
@@ -482,7 +482,7 @@ class TestOAuth2TokenManager:
         assert (first, cached, second) == ("edge1", "edge1", "edge2")
         assert mock_client.send_request.call_count == 2
 
-    def test_bhv_authoauthtwotokenmgr_004_a_sixty_second_token_is_reused_and_not_refetched_on_every_call(
+    def test_bhv_authoauthtwotokenmgr_004_a_token_with_a_60_second_lifetime_is_reused_and_not_fetched_on_every_call(
         self,
     ) -> None:
         from unittest.mock import patch
@@ -508,7 +508,7 @@ class TestOAuth2TokenManager:
         assert (first, second, third) == ("short", "short", "short")
         assert mock_client.send_request.call_count == 1
 
-    def test_bhv_authoauthtwotokenmgr_012_an_expires_in_of_zero_is_stale_at_once(
+    def test_bhv_authoauthtwotokenmgr_012_expires_in_of_zero_is_stale_at_once(
         self,
     ) -> None:
         from unittest.mock import patch
@@ -696,7 +696,7 @@ class TestOAuth2TokenManager:
         except OAuth2TokenException:
             pass
 
-    def test_bhv_authoauthtwotokenmgr_001_token_response_not_json_throws_typed_error(
+    def test_bhv_authoauthtwotokenmgr_001_a_2xx_token_response_that_is_not_json_raises_oauth2_token_error(
         self,
     ) -> None:
         # A 2xx body that is not a JSON object cannot yield a token: it
@@ -740,7 +740,7 @@ class TestOAuth2TokenManager:
             ),
         ],
     )
-    def test_bhv_authoauthtwotokenmgr_040_token_error_messages_are_the_canonical_text(
+    def test_bhv_authoauthtwotokenmgr_040_unusable_token_response_has_the_canonical_message_and_no_cause(
         self, body: str, message: str
     ) -> None:
         manager = OAuth2TokenManager()
@@ -759,7 +759,7 @@ class TestOAuth2TokenManager:
             )
         assert str(exc_info.value) == message
 
-    def test_bhv_authoauthtwotokenmgr_041_a_non_json_token_body_is_not_echoed_into_the_error_message(
+    def test_bhv_authoauthtwotokenmgr_041_a_2xx_token_response_that_is_not_a_json_object_is_refused_and_its_body_is_not_echoed(
         self,
     ) -> None:
         # A form-encoded 2xx answer carries the token itself; the error must
@@ -781,7 +781,7 @@ class TestOAuth2TokenManager:
             )
         assert str(exc_info.value) == "Token response is not valid JSON"
 
-    def test_bhv_authoauthtwotokenmgr_038_a_token_type_other_than_bearer_is_refused_without_echoing_it(
+    def test_bhv_authoauthtwotokenmgr_038_token_type_other_than_bearer_is_refused_without_echoing_it(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -861,7 +861,9 @@ class TestOAuth2TokenManager:
             assert err.description == "refresh token expired"
             assert err.uri == "https://docs.example.com/errors/invalid_grant"
 
-    def test_bhv_authoauthtwotokenmgr_034_token_post_uses_no_redirect(self) -> None:
+    def test_bhv_authoauthtwotokenmgr_034_token_post_requests_no_redirect_from_transport(
+        self,
+    ) -> None:
         """3.2: the OAuth2 token POST must be issued with ``no_redirect=True``
         so the transport refuses to follow a 307/308 redirect that would
         otherwise silently replay the credential body against an attacker-
@@ -915,7 +917,7 @@ class TestOAuth2TokenManager:
             except OAuth2ServerException as err:
                 assert err.status_code == status
 
-    def test_bhv_authoauthtwotokenmgr_019_invalidate_triggers_single_refetch_under_concurrency(
+    def test_bhv_authoauthtwotokenmgr_019_invalidate_access_token_triggers_single_refetch_under_concurrency(
         self,
     ) -> None:
         # After invalidation, 10 threads must coalesce into exactly ONE
@@ -1002,7 +1004,7 @@ def _form(call: Any) -> dict[str, list[str]]:
 
 
 class TestRefreshGrant:
-    def test_bhv_authoauthtwotokenmgr_022_refresh_request_carries_the_cached_refresh_token_and_client_credentials(
+    def test_bhv_authoauthtwotokenmgr_022_refresh_grant_carries_the_refresh_token_and_the_client_credentials_only(
         self,
     ) -> None:
         manager, client = _manager_replying(
@@ -1023,7 +1025,7 @@ class TestRefreshGrant:
             "client_secret": ["sec"],
         }
 
-    def test_bhv_authoauthtwotokenmgr_016_a_rejected_refresh_falls_back_to_the_original_grant(
+    def test_bhv_authoauthtwotokenmgr_016_failed_refresh_falls_back_to_the_original_grant(
         self,
     ) -> None:
         manager, client = _manager_replying(
@@ -1045,7 +1047,7 @@ class TestRefreshGrant:
         assert _form(calls[1])["grant_type"] == ["refresh_token"]
         assert _form(calls[2]) == {key: [value] for key, value in _FIRST_GRANT.items()}
 
-    def test_bhv_authoauthtwotokenmgr_003_a_refresh_response_without_expires_in_clears_the_expiry(
+    def test_bhv_authoauthtwotokenmgr_003_a_refresh_response_without_expires_in_clears_the_stale_expiry(
         self,
     ) -> None:
         from unittest.mock import patch
@@ -1070,7 +1072,7 @@ class TestRefreshGrant:
         assert client.send_request.call_count == 2
         assert manager.exchanged is False
 
-    def test_bhv_authoauthtwotokenmgr_035_the_token_request_is_a_form_post_accepting_json(
+    def test_bhv_authoauthtwotokenmgr_035_token_request_is_a_form_post_accepting_json(
         self,
     ) -> None:
         manager, client = _manager_replying(
@@ -1103,7 +1105,7 @@ class TestRefreshGrant:
 
         assert client.send_request.call_count == 2
 
-    def test_bhv_authoauthtwotokenmgr_029_the_refresh_goes_to_the_refresh_url_with_the_extra_headers(
+    def test_bhv_authoauthtwotokenmgr_029_the_refresh_grant_goes_to_the_refresh_url(
         self,
     ) -> None:
         manager, client = _manager_replying(
@@ -1124,7 +1126,7 @@ class TestRefreshGrant:
         assert second[0][1] == _REFRESH_URL
         assert second[0][2]["Authorization"] == "Basic abc"
 
-    def test_bhv_auth_057_a_rejected_refresh_re_runs_the_grant_at_the_token_url(
+    def test_bhv_auth_057_a_rejected_unreachable_or_malformed_refresh_falls_back_to_the_original_grant(
         self,
     ) -> None:
         manager, client = _manager_replying(
@@ -1142,7 +1144,7 @@ class TestRefreshGrant:
         urls = [call[0][1] for call in client.send_request.call_args_list]
         assert urls == [_TOKEN_URL, _REFRESH_URL, _TOKEN_URL]
 
-    def test_bhv_authoauthtwotokenmgr_023_params_that_already_are_a_refresh_grant_are_posted_once(
+    def test_bhv_authoauthtwotokenmgr_023_refresh_grant_in_the_params_is_posted_exactly_once(
         self,
     ) -> None:
         manager, client = _manager_replying(
@@ -1170,7 +1172,7 @@ _REFRESH_URL = "https://auth.example.com/refresh"
 
 
 class TestRefreshFailures:
-    def test_bhv_auth_026_when_the_refresh_and_the_fallback_grant_both_fail_the_fallback_error_is_raised(
+    def test_bhv_auth_026_when_refresh_and_the_fallback_grant_both_fail_the_caller_gets_the_fallback_grants_error(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -1210,7 +1212,7 @@ class TestRefreshFailures:
         )
         assert mock_client.send_request.call_count == 3
 
-    def test_bhv_auth_027_a_cancelled_refresh_is_rethrown_without_running_the_fallback_grant(
+    def test_bhv_auth_027_a_cancelled_token_refresh_is_rethrown_and_the_original_grant_is_not_run_as_a_fallback(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -1236,7 +1238,7 @@ class TestRefreshFailures:
 
 
 class TestTokenRequestDetails:
-    def test_bhv_auth_010_the_token_request_never_carries_the_transport_default_headers(
+    def test_bhv_auth_010_the_token_endpoint_request_never_carries_the_transports_default_headers(
         self,
     ) -> None:
         class _Reply:
@@ -1275,7 +1277,7 @@ class TestTokenRequestDetails:
         assert "X-Default" not in pool.sent
         assert pool.sent["Accept"] == "application/json"
 
-    def test_bhv_auth_017_a_form_token_body_writes_a_space_as_plus_and_encodes_other_reserved_punctuation(
+    def test_bhv_auth_017_a_form_token_request_writes_a_space_as_plus_and_encodes_other_reserved_punctuation(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -1323,7 +1325,7 @@ class TestTokenRequestDetails:
             ({"error": "", "error_description": "expired"}, None, None, None),
         ],
     )
-    def test_bhv_errors_082_a_malformed_optional_field_is_dropped_and_a_valid_code_is_kept(
+    def test_bhv_errors_082_a_token_error_keeps_a_valid_error_code_when_its_optional_fields_are_malformed(
         self,
         body: dict[str, Any],
         code: str | None,
@@ -1348,7 +1350,7 @@ class TestTokenRequestDetails:
         assert exc_info.value.description == description
         assert exc_info.value.uri == uri
 
-    def test_bhv_misc_172_a_token_request_is_sent_once_when_the_server_answers_503(
+    def test_bhv_misc_172_a_token_endpoint_request_is_sent_once_and_not_retried_even_when_the_server_answers_503(
         self,
     ) -> None:
         class _Reply:
@@ -1390,7 +1392,7 @@ class TestTokenRequestDetails:
 
 
 class TestConcurrentTokenAccess:
-    def test_bhv_auth_030_setting_and_reading_the_token_from_several_threads_never_observes_an_unset_value(
+    def test_bhv_auth_030_token_state_set_and_read_from_several_threads_never_shows_a_value_that_was_not_set(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -1427,7 +1429,7 @@ class TestConcurrentTokenAccess:
 
 
 class TestExchange:
-    def test_bhv_authoauthtwotokenmgr_006_exchange_bypasses_a_cached_token_and_the_refresh_grant(
+    def test_bhv_authoauthtwotokenmgr_006_exchange_bypasses_the_cached_token_and_the_refresh_token(
         self,
     ) -> None:
         manager, client = _manager_replying(
@@ -1445,7 +1447,7 @@ class TestExchange:
         assert manager.refresh_token == "r2"
         assert manager.exchanged is True
 
-    def test_bhv_auth_053_exchange_without_a_refresh_token_drops_the_old_one(
+    def test_bhv_auth_053_exchanging_a_code_discards_any_refresh_token_previously_held(
         self,
     ) -> None:
         manager, _ = _manager_replying(
@@ -1458,7 +1460,7 @@ class TestExchange:
 
         assert manager.refresh_token is None
 
-    def test_bhv_authoauthtwotokenmgr_015_a_failed_exchange_restores_the_previous_session(
+    def test_bhv_authoauthtwotokenmgr_015_failed_exchange_restores_the_previous_session(
         self,
     ) -> None:
         manager, client = _manager_replying(
@@ -1475,7 +1477,7 @@ class TestExchange:
         assert manager.exchanged is True
         assert client.send_request.call_count == 2
 
-    def test_bhv_auth_028_a_failed_first_exchange_leaves_the_session_unexchanged(
+    def test_bhv_auth_028_when_the_first_code_exchange_fails_no_session_is_recorded(
         self,
     ) -> None:
         manager, _ = _manager_replying(_invalid_grant())
@@ -1487,7 +1489,7 @@ class TestExchange:
 
 
 class TestTokenWithoutExpiresIn:
-    def test_bhv_authoauthtwotokenmgr_039_a_token_without_expires_in_is_cached_indefinitely(
+    def test_bhv_authoauthtwotokenmgr_039_token_without_expires_in_is_cached_indefinitely(
         self,
     ) -> None:
         manager, client = _manager_replying(_token_reply(access_token="forever"))
@@ -1499,7 +1501,7 @@ class TestTokenWithoutExpiresIn:
         assert client.send_request.call_count == 1
 
     @pytest.mark.parametrize("lifetime", ["NaN", "Infinity", "-Infinity", "1e999"])
-    def test_bhv_misc_059_a_token_whose_lifetime_is_not_finite_is_not_cached(
+    def test_bhv_misc_059_a_token_whose_lifetime_is_not_a_finite_number_is_not_cached_so_the_next_call_fetches_one(
         self, lifetime: str
     ) -> None:
         manager, _ = _manager_replying(
@@ -1517,7 +1519,7 @@ class TestTokenWithoutExpiresIn:
     @pytest.mark.parametrize(
         "body", ['{"access_token": 42}', '{"access_token": ["x"]}']
     )
-    def test_bhv_misc_069_a_non_string_access_token_is_refused_naming_the_field(
+    def test_bhv_misc_069_a_token_response_with_an_empty_or_non_string_access_token_or_a_non_object_body_is_refused(
         self, body: str
     ) -> None:
         manager, _ = _manager_replying(
@@ -1532,7 +1534,7 @@ class TestTokenWithoutExpiresIn:
 
 class TestNonStringRefreshToken:
     @pytest.mark.parametrize("value", [12345, True, ["r"], {"a": 1}])
-    def test_bhv_authoauthtwotokenmgr_020_a_non_string_refresh_token_is_ignored(
+    def test_bhv_authoauthtwotokenmgr_020_non_string_refresh_token_is_ignored(
         self, value: object
     ) -> None:
         manager, _ = _manager_replying(
@@ -1542,7 +1544,7 @@ class TestNonStringRefreshToken:
         assert manager.get_access_token(_TOKEN_URL, _FIRST_GRANT) == "a1"
         assert manager.refresh_token is None
 
-    def test_bhv_authoauthtwotokenmgr_017_a_non_string_refresh_token_keeps_the_cached_one(
+    def test_bhv_authoauthtwotokenmgr_017_ignores_non_string_refresh_token(
         self,
     ) -> None:
         manager, _ = _manager_replying(
@@ -1557,7 +1559,7 @@ class TestNonStringRefreshToken:
 
 
 class TestTokenTransportFailure:
-    def test_bhv_authoauthtwotokenmgr_037_a_network_failure_reaches_the_caller_unchanged(
+    def test_bhv_authoauthtwotokenmgr_037_token_transport_failure_propagates_network_exception(
         self,
     ) -> None:
         from petstore_client.errors import NetworkException
@@ -1570,7 +1572,7 @@ class TestTokenTransportFailure:
 
         assert excinfo.value is failure
 
-    def test_bhv_auth_055_a_network_failure_on_the_fallback_grant_is_not_rewrapped(
+    def test_bhv_auth_055_a_network_failure_during_a_token_request_reaches_the_caller_unchanged(
         self,
     ) -> None:
         from petstore_client.errors import NetworkException
@@ -1646,7 +1648,7 @@ def _authorization(interval: int, expires_in: int = 600) -> DeviceAuthorization:
 
 
 class TestOAuth2DeviceAuthorizationAuthenticator:
-    def test_bhv_authoauthtwodevice_700_request_device_authorization_posts_the_client_id_and_scopes_and_returns_the_device_authorization(
+    def test_bhv_authoauthtwodevice_700_the_device_authorization_request_posts_the_client_id_and_space_separated_scopes(
         self,
     ) -> None:
         client = _replies(
@@ -1726,7 +1728,7 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert type(excinfo.value) is OAuth2ServerException
         assert excinfo.value.code == "invalid_client"
 
-    def test_bhv_authoauthtwodevice_702_poll_for_token_posts_the_device_code_grant_and_keeps_polling_while_pending(
+    def test_bhv_authoauthtwodevice_702_polling_posts_the_device_code_grant_and_keeps_polling_while_authorization_is_pending(
         self,
     ) -> None:
         client = _replies(_PENDING, _PENDING, _GRANTED)
@@ -1743,7 +1745,7 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         )
         assert auth.get_auth_headers() == {"Authorization": "Bearer device-token"}
 
-    def test_bhv_authoauthtwodevice_703_a_slow_down_answer_adds_five_seconds_to_the_interval(
+    def test_bhv_authoauthtwodevice_703_a_slow_down_answer_adds_five_seconds_to_the_polling_interval(
         self,
     ) -> None:
         auth = _device_authenticator(
@@ -1787,7 +1789,7 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         )
         assert client.send_request.call_count == 2
 
-    def test_bhv_authoauthtwodevice_705_the_authenticator_refuses_before_a_token_is_polled_and_sends_the_bearer_token_after(
+    def test_bhv_authoauthtwodevice_705_before_polling_completes_the_authenticator_refuses_and_afterwards_sends_the_token(
         self,
     ) -> None:
         auth = _device_authenticator(_replies(_GRANTED))
@@ -1805,7 +1807,7 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
         assert auth.get_auth_headers() == {"Authorization": "Bearer device-token"}
         assert "device-token" not in repr(auth)
 
-    def test_bhv_authoauthtwodevice_706_the_DeviceAuthDeviceAuthorizationAuthenticator_wrapper_passes_the_spec_urls_and_scopes(
+    def test_bhv_authoauthtwodevice_706_DeviceAuthDeviceAuthorizationAuthenticator_the_generated_device_scheme_wrapper_passes_the_spec_urls_and_scopes_in_declared_order(
         self,
     ) -> None:
         from petstore_client.auth.oauth.device_auth_device_authorization_authenticator import (

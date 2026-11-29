@@ -248,7 +248,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert err.message == "Token request failed with status 400: invalid_grant -- Code expired"
     end
 
-    test "bhv authoauthtwotokenmgr 028 the refresh token from the token response is stored" do
+    test "bhv authoauthtwotokenmgr 028 stores refresh token" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -328,7 +328,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert second == "tok2"
     end
 
-    test "bhv authoauthtwotokenmgr 026 set_access_token bypasses endpoint" do
+    test "bhv authoauthtwotokenmgr 026 set access token bypasses endpoint" do
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
       PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_access_token(manager, "manual-token")
 
@@ -342,7 +342,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert token == "manual-token"
     end
 
-    test "bhv misc 001 replacing the token while other callers read it is race-free and each read gets one complete token" do
+    test "bhv misc 001 replacing the access token while others read headers is race free and each read sees one token" do
       first = String.duplicate("a", 512)
       second = String.duplicate("b", 512)
       final = String.duplicate("c", 512)
@@ -381,7 +381,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
                final
     end
 
-    test "bhv authoauthtwotokenmgr 018 invalidate_access_token forces refetch" do
+    test "bhv authoauthtwotokenmgr 018 invalidate access token forces refetch" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -413,7 +413,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 2
     end
 
-    test "bhv authoauthtwotokenmgr 030 throws when no ApiClient injected" do
+    test "bhv authoauthtwotokenmgr 030 throws when no api client injected" do
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
 
       err =
@@ -429,7 +429,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       refute PetstoreClient.Errors.OpenAPIError.open_api_error?(err)
     end
 
-    test "bhv authoauthtwotokenmgr 027 ten concurrent get_access_token calls hit token endpoint exactly once" do
+    test "bhv authoauthtwotokenmgr 027 single flight refresh coalesces concurrent callers" do
       counting_client = CountingApiClient.new()
 
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
@@ -455,7 +455,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert CountingApiClient.call_count(counting_client) == 1
     end
 
-    test "bhv authoauthtwotokenmgr 013 expires_in short-lived token does not storm" do
+    test "bhv authoauthtwotokenmgr 013 expires in short lived token does not storm" do
       # Gap CM: short-lived token (expires_in < buffer) must produce exactly
       # ONE network call from a single get_access_token invocation.
       fake_client =
@@ -480,7 +480,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 1
     end
 
-    test "bhv authoauthtwotokenmgr 010 expires_in long-lived token applies full buffer" do
+    test "bhv authoauthtwotokenmgr 010 expires in long lived token applies full buffer" do
       # Gap CM: long-lived token gets full 30s buffer; second call uses cache.
       fake_client =
         FakeApiClient.new([
@@ -507,7 +507,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 1
     end
 
-    test "bhv authoauthtwotokenmgr 012 expires_in of 0 is stale at once and refetches" do
+    test "bhv authoauthtwotokenmgr 012 expires in of zero is stale at once" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -537,7 +537,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 2
     end
 
-    test "bhv authoauthtwotokenmgr 004 a token with a long enough expires_in is reused, not refetched on every call" do
+    test "bhv authoauthtwotokenmgr 004 a token with a 60 second lifetime is reused and not fetched on every call" do
       for expires_in <- [31, 60, 90, 120] do
         fake_client =
           FakeApiClient.new([
@@ -571,7 +571,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv authoauthtwotokenmgr 035 the token request carries a form-urlencoded Content-Type and a JSON Accept" do
+    test "bhv authoauthtwotokenmgr 035 token request is a form post accepting json" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -594,7 +594,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert headers["Accept"] == "application/json"
     end
 
-    test "bhv authoauthtwotokenmgr 001 a 2xx token response that is not JSON raises OAuth2TokenError" do
+    test "bhv authoauthtwotokenmgr 001 a 2xx token response that is not JSON raises OAuth2 Token Error" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{status_code: 200, body: "<html>not json</html>"}
@@ -615,7 +615,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert err.message == "Token response is not valid JSON"
     end
 
-    test "bhv authoauthtwotokenmgr 041 a non-JSON 2xx token body is not echoed into the error message" do
+    test "bhv authoauthtwotokenmgr 041 a 2xx token response that is not a JSON object is refused and its body is not echoed" do
       # A form-encoded 2xx answer carries the token itself; the parser's own message would quote it.
       token = "gho_" <> "SECRET123"
 
@@ -644,7 +644,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert Map.get(err, :cause) == nil
     end
 
-    test "bhv authoauthtwotokenmgr 007 expires_in applies one margin capped at half the lifetime" do
+    test "bhv authoauthtwotokenmgr 007 expires in applies one margin capped at half the lifetime" do
       for {expires_in, margin_ms} <- [{60, 30_000}, {3600, 60_000}] do
         fake_client =
           FakeApiClient.new([
@@ -670,7 +670,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv authoauthtwotokenmgr 017 a refresh_token that is not a string is ignored, whatever its type" do
+    test "bhv authoauthtwotokenmgr 017 ignores non string refresh token" do
       for bad <- [["list"], %{"key" => "value"}, true] do
         fake_client =
           FakeApiClient.new([
@@ -698,7 +698,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv authoauthtwotokenmgr 038 a token type other than bearer is refused without echoing it" do
+    test "bhv authoauthtwotokenmgr 038 token type other than bearer is refused without echoing it" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -723,7 +723,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       refute err.message =~ "unusual-type-marker"
     end
 
-    test "bhv misc 069 an access_token that is empty or not a string is refused with the missing-or-empty message" do
+    test "bhv misc 069 a token response with an empty or non string access token or a non object body is refused" do
       for body <- [~s({"access_token":""}), ~s({"access_token":5})] do
         fake_client =
           FakeApiClient.new([%PetstoreClient.ApiHttpResponse{status_code: 200, body: body}])
@@ -744,7 +744,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv authoauthtwotokenmgr 040 an unusable token response has its canonical message and no cause" do
+    test "bhv authoauthtwotokenmgr 040 unusable token response has the canonical message and no cause" do
       for {body, message} <- [
             {"not json", "Token response is not valid JSON"},
             {"[1, 2]", "Token response is not a JSON object"},
@@ -771,7 +771,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv authoauthtwotokenmgr 005 an oversized expires_in is clamped to one year" do
+    test "bhv authoauthtwotokenmgr 005 an expires in beyond one year is clamped to one year" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -799,7 +799,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert expiry > before + 31_536_000 * 1000 - 120_000
     end
 
-    test "bhv authoauthtwotokenmgr 024 refresh_token empty string preserves existing" do
+    test "bhv authoauthtwotokenmgr 024 refresh token empty string preserves existing" do
       # Gap A3 (RFC 6749 §6): an empty refresh_token in a refresh response
       # MUST NOT clobber the cached refresh_token.
       fake_client =
@@ -839,7 +839,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.refresh_token(manager) == "old_refresh"
     end
 
-    test "bhv auth 056 an expires_in that is not plain decimal digits marks the token stale and refetches" do
+    test "bhv auth 056 an expires in value is honoured only as a decimal number otherwise the token is stale" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -879,7 +879,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 2
     end
 
-    test "bhv auth 057 a refresh answered with a malformed body falls back to the original grant" do
+    test "bhv auth 057 a rejected unreachable or malformed refresh falls back to the original grant" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -924,7 +924,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert URI.decode_query(retry) == params
     end
 
-    test "bhv auth 058 a new token uses the refresh grant first when a refresh token is held" do
+    test "bhv auth 058 a request that needs a new token uses the refresh grant first when a refresh token is held" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -964,7 +964,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert URI.decode_query(refresh)["grant_type"] == "refresh_token"
     end
 
-    test "bhv authoauthtwotokenmgr 022 a refresh sends the refresh token with the client credentials, not the original grant" do
+    test "bhv authoauthtwotokenmgr 022 refresh grant carries the refresh token and the client credentials only" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1010,7 +1010,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
              }
     end
 
-    test "bhv authoauthtwotokenmgr 016 a failed refresh falls back to the original grant" do
+    test "bhv authoauthtwotokenmgr 016 failed refresh falls back to the original grant" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1056,7 +1056,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert URI.decode_query(retry) == params
     end
 
-    test "bhv auth 026 a refresh that fails again after the fallback grant raises the grant's error" do
+    test "bhv auth 026 when refresh and the fallback grant both fail the caller gets the fallback grants error" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1099,7 +1099,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert error.code == "invalid_client"
     end
 
-    test "bhv auth 013 cancelling a call stops the token request it started and reports the cancellation without waiting for the token endpoint" do
+    test "bhv auth 013 cancelling a call stops the token request it started" do
       {listen, token_url} = start_token_server([:hold])
       manager = token_manager_on_wire()
       token = PetstoreClient.CancellationToken.new()
@@ -1133,7 +1133,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       :gen_tcp.close(listen)
     end
 
-    test "bhv auth 027 a cancelled token refresh is raised to the caller and the original grant is not run as a fallback" do
+    test "bhv auth 027 a cancelled token refresh is rethrown and the original grant is not run as a fallback" do
       first =
         Jason.encode!(%{"access_token" => "tok1", "refresh_token" => "ref1", "expires_in" => 0})
 
@@ -1178,7 +1178,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       :gen_tcp.close(listen)
     end
 
-    test "bhv authoauthtwotokenmgr 029 a refresh goes to the refresh_url option" do
+    test "bhv authoauthtwotokenmgr 029 the refresh grant goes to the refresh Url" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1224,7 +1224,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.last_url(fake_client) == "https://auth.example.com/refresh"
     end
 
-    test "bhv authoauthtwotokenmgr 023 a refresh grant passed as params is sent exactly once" do
+    test "bhv authoauthtwotokenmgr 023 refresh grant in the params is posted exactly once" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1261,7 +1261,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 2
     end
 
-    test "bhv authoauthtwotokenmgr 043 the token request body is in the fixed order" do
+    test "bhv authoauthtwotokenmgr 043 the token request body is serialised with its parameters in one fixed key order" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1292,7 +1292,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
                "grant_type=client_credentials&client_id=cid&client_secret=sec&scope=a+b&alpha=x&zeta=z"
     end
 
-    test "bhv authoauthtwotokenmgr 006 exchange bypasses a cached token and the refresh path" do
+    test "bhv authoauthtwotokenmgr 006 exchange bypasses the cached token and the refresh token" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1329,7 +1329,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.exchanged?(manager)
     end
 
-    test "bhv authoauthtwotokenmgr 015 a failed exchange restores the previous session" do
+    test "bhv authoauthtwotokenmgr 015 failed exchange restores the previous session" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1371,7 +1371,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
              ) == "tok1"
     end
 
-    test "bhv authoauthtwotokenmgr 039 a token response without expires_in is cached indefinitely" do
+    test "bhv authoauthtwotokenmgr 039 token without expires in is cached indefinitely" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1401,7 +1401,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 1
     end
 
-    test "bhv authoauthtwotokenmgr 003 a refresh response without expires_in is cached without a lapsed expiry" do
+    test "bhv authoauthtwotokenmgr 003 a refresh response without expires in clears the stale expiry" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1448,7 +1448,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 2
     end
 
-    test "bhv authoauthtwotokenmgr 020 a non-string refresh_token is ignored" do
+    test "bhv authoauthtwotokenmgr 020 non string refresh token is ignored" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1474,7 +1474,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.refresh_token(manager) == nil
     end
 
-    test "bhv authoauthtwotokenmgr 009 expires_in as JSON string is accepted" do
+    test "bhv authoauthtwotokenmgr 009 expires in as json string is accepted" do
       # D1: RFC 6749 §5.1 — providers like Salesforce send expires_in as a
       # quoted string. The manager must accept it and cache the token; a
       # second call within the buffer window must serve from cache.
@@ -1503,7 +1503,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 1
     end
 
-    test "bhv authoauthtwotokenmgr 045 a padded decimal string expires_in is accepted as a lifetime so the token is cached" do
+    test "bhv authoauthtwotokenmgr 045 a padded decimal expires in string is accepted as a lifetime" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -1529,7 +1529,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 1
     end
 
-    test "bhv authoauthtwotokenmgr 046 a string expires_in outside the plain decimal grammar leaves the token stale" do
+    test "bhv authoauthtwotokenmgr 046 an expires in string outside the plain decimal grammar leaves the token stale" do
       for raw <- [
             "0x1000",
             "1e4",
@@ -1576,7 +1576,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv authoauthtwotokenmgr 008 expires_in as float is floored" do
+    test "bhv authoauthtwotokenmgr 008 expires in as float is floored" do
       # D1: some providers send expires_in as a JSON float (e.g. 3600.5).
       # The manager must floor it and cache the token.
       fake_client =
@@ -1604,7 +1604,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 1
     end
 
-    test "bhv authoauthtwotokenmgr 011 expires_in negative skips caching" do
+    test "bhv authoauthtwotokenmgr 011 expires in negative skips caching" do
       # D1: a negative expires_in (e.g. -1) must mark the token as
       # immediately stale so the very next call refetches.
       fake_client =
@@ -1659,7 +1659,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv errors 082 a token error keeps a valid error code when its description or uri is malformed" do
+    test "bhv errors 082 a token error keeps a valid error code when its optional fields are malformed" do
       malformed =
         Jason.encode!(%{
           "error" => "invalid_grant",
@@ -1690,7 +1690,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert error.uri == nil
     end
 
-    test "bhv langelixir 041 a non-string error value is not taken as a code" do
+    test "bhv langelixir 041 a non string error value in an OAuth error response is not taken as an error code" do
       body = Jason.encode!(%{"error" => 7, "error_description" => "x"})
 
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
@@ -1715,7 +1715,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert error.raw_body == body
     end
 
-    test "bhv authoauthtwotokenmgr 036 missing access_token in 2xx response raises typed OAuth2TokenError" do
+    test "bhv authoauthtwotokenmgr 036 token response missing access token throws typed error" do
       # A 2xx response whose body omits access_token must surface as the typed
       # OAuth2TokenError, not silently cache an empty token.
       fake_client =
@@ -1738,7 +1738,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv authoauthtwotokenmgr 034 token POST passes no_redirect flag to the ApiClient transport" do
+    test "bhv authoauthtwotokenmgr 034 token post requests no redirect from transport" do
       # Gap 3.2: the token POST must opt out of redirect following at the
       # transport layer. The manager passes no_redirect: true to clients that
       # export send_request/6; this fake captures the propagated options.
@@ -1764,7 +1764,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     # 307/308, rather than replay the credential-bearing POST. Like any non-2xx
     # answer, the refusal is an OAuth2ServerError carrying that status.
 
-    test "bhv authoauthtwotokenmgr 033 refuses every redirect status from the token endpoint with OAuth2ServerError" do
+    test "bhv authoauthtwotokenmgr 033 token endpoint redirect is rejected" do
       for status <- [301, 302, 303, 307, 308] do
         fake_client =
           FakeApiClient.new([
@@ -1794,7 +1794,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     # Token endpoint: a 2xx body that is not JSON is an OAuth2TokenError (never
     # a leaked Jason.DecodeError), and a transport failure propagates as the
     # NetworkError / NetworkTimeoutError it already is.
-    test "bhv authoauthtwotokenmgr 037 token endpoint failures are typed" do
+    test "bhv authoauthtwotokenmgr 037 token transport failure propagates network exception" do
       fetch = fn response ->
         {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
 
@@ -1843,7 +1843,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv authoauthtwotokenmgr 032 token endpoint error response parsed to typed OAuth2ServerError" do
+    test "bhv authoauthtwotokenmgr 032 token endpoint error response parsed to typed error" do
       # RFC 6749 §5.2: a 4xx response with a JSON error object must surface as a
       # typed OAuth2ServerError carrying code/description/uri.
       fake_client =
@@ -1877,7 +1877,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert error.uri == "https://docs.example.com/errors/invalid_grant"
     end
 
-    test "bhv authoauthtwotokenmgr 019 invalidate_access_token triggers a single refetch under concurrency" do
+    test "bhv authoauthtwotokenmgr 019 invalidate access token triggers single refetch under concurrency" do
       # After invalidation, 10 concurrent callers must coalesce into exactly
       # ONE additional token-endpoint call (single-flight), all observing the
       # refreshed token.
@@ -1914,7 +1914,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert NumberingCountingApiClient.call_count(counting_client) == 2
     end
 
-    test "bhv authoauthtwotokenmgr 002 token_type bearer in any case, or none, is accepted; anything else is refused" do
+    test "bhv authoauthtwotokenmgr 002 a bearer or absent token type is accepted" do
       fetch = fn token_type ->
         body = %{"access_token" => "tok", "expires_in" => 3600}
         body = if token_type == :none, do: body, else: Map.put(body, "token_type", token_type)
@@ -1945,7 +1945,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
-    test "bhv misc 185 stop/1 is idempotent and a stopped manager raises a typed error" do
+    test "bhv misc 185 stopping a token manager twice is a no op and a later token request fails with a typed error" do
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
 
       assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.stop(manager) == :ok
@@ -1963,7 +1963,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert err.message == "The token manager is stopped (the client was closed)"
     end
 
-    test "bhv auth 002 invalidating the access token before any exchange raises nothing and sends no request" do
+    test "bhv auth 002 invalidating the token before any exchange raises nothing and sends no request" do
       counting_client = CountingApiClient.new()
 
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
@@ -1973,7 +1973,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert CountingApiClient.call_count(counting_client) == 0
     end
 
-    test "bhv auth 010 the token request turns off the transport default headers" do
+    test "bhv auth 010 the token endpoint request never carries the transports default headers" do
       {:ok, opts_agent} = Agent.start_link(fn -> nil end)
       client = NoRedirectCapturingClient.new(opts_agent)
 
@@ -1990,7 +1990,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert Keyword.get(captured, :no_default_headers) == true
     end
 
-    test "bhv auth 017 the form body writes a space as a plus and percent-encodes reserved punctuation" do
+    test "bhv auth 017 a form token request writes a space as plus and encodes other reserved punctuation" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -2012,7 +2012,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
                "grant_type=client_credentials&client_secret=a+b%2A%21%27%28%29~"
     end
 
-    test "bhv auth 028 a failed first exchange records no session and the manager still reports it unexchanged" do
+    test "bhv auth 028 when the first code exchange fails no session is recorded" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -2036,7 +2036,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert PetstoreClient.Auth.OAuth.OAuth2TokenManager.refresh_token(manager) == nil
     end
 
-    test "bhv auth 030 concurrent sets and reads of the token never observe a value that was not set" do
+    test "bhv auth 030 token state set and read from several threads never shows a value that was not set" do
       {:ok, manager} = PetstoreClient.Auth.OAuth.OAuth2TokenManager.start_link()
       tokens = for i <- 1..50, do: "tok-#{i}"
 
@@ -2104,7 +2104,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       }
     end
 
-    test "bhv authoauthtwodevice 700 posts the client id and the scopes and returns the device authorization" do
+    test "bhv authoauthtwodevice 700 the device authorization request posts the client id and space separated scopes" do
       fake_client =
         FakeApiClient.new([
           json_response(200, %{
@@ -2183,7 +2183,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert error.code == "invalid_client"
     end
 
-    test "bhv authoauthtwodevice 702 polls the token url with the device code grant while authorization is pending" do
+    test "bhv authoauthtwodevice 702 polling posts the device code grant and keeps polling while authorization is pending" do
       fake_client =
         FakeApiClient.new([
           json_response(400, %{"error" => "authorization_pending"}),
@@ -2204,7 +2204,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert pauses.() == [5, 5, 5]
     end
 
-    test "bhv authoauthtwodevice 703 a slow_down answer adds five seconds to the interval" do
+    test "bhv authoauthtwodevice 703 a slow down answer adds five seconds to the polling interval" do
       fake_client =
         FakeApiClient.new([
           json_response(400, %{"error" => "slow_down"}),
@@ -2251,7 +2251,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.call_count(fake_client) == 2
     end
 
-    test "bhv authoauthtwodevice 705 refuses to authenticate before a token is polled and sends it after" do
+    test "bhv authoauthtwodevice 705 before polling completes the authenticator refuses and afterwards sends the token" do
       {auth, _pauses} =
         device_authenticator(
           FakeApiClient.new([
@@ -2272,7 +2272,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert inspect(auth) =~ ~s(client_id: "device_client")
     end
 
-    test "bhv authoauthtwodevice 706 the scheme wrapper passes its spec urls and scopes" do
+    test "bhv authoauthtwodevice 706 the generated device scheme wrapper passes the spec URLs and scopes in declared order" do
       auth =
         PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator.new(
           "https://api.example.com",

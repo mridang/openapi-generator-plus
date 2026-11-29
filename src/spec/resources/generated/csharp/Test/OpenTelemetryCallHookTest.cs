@@ -139,7 +139,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact]
-    public void BhvTelemetry002A2xxSetsTheRequestAttributesAndLeavesTheSpanStatusUnset()
+    public void BhvTelemetry002A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset()
     {
         using var hook = new OpenTelemetryCallHook();
 
@@ -158,7 +158,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     [Theory]
     [InlineData(404)]
     [InlineData(503)]
-    public void BhvTelemetry003A4xxOr5xxSetsTheErrorTypeToTheStatusCodeAsTextAndMarksTheSpanAsAnError(
+    public void BhvTelemetry003A4xxOr5xxResponseSetsTheErrorTypeToTheStatusCodeAndMarksTheSpanAsAnError(
         int status
     )
     {
@@ -190,7 +190,10 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     [InlineData("serialization_error", "serialization_error")]
     [InlineData("cancelled", "cancelled")]
     [InlineData("other", "_OTHER")]
-    public void BhvTelemetry004TheErrorTypeIsATokenPerKindOfFailure(string kind, string expected)
+    public void BhvTelemetry004TheErrorTypeIsTimeoutNetworkErrorSerializationErrorCancelledOrOTHERAsMatched(
+        string kind,
+        string expected
+    )
     {
         using var hook = new OpenTelemetryCallHook();
 
@@ -202,7 +205,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact]
-    public void BhvTelemetry005ACallWithNoResponseSetsNoStatusCodeAttribute()
+    public void BhvTelemetry005ACallWithNoResponseSetsNoStatusCodeOnTheSpan()
     {
         using var hook = new OpenTelemetryCallHook();
 
@@ -293,7 +296,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact]
-    public async Task BhvTelemetry006TheSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentSentNamesTheClientSpan()
+    public async Task BhvTelemetry006TheSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentNamesItAsParent()
     {
         using var hook = new OpenTelemetryCallHook();
         using Activity? outer = _parentSource.StartActivity("outer");
@@ -314,7 +317,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact]
-    public async Task BhvTelemetry007ACallTheTransportRetriesRecordsOneSpanAndOneCount()
+    public async Task BhvTelemetry007ACallRetriedByTheTransportRecordsOneSpanAndOneCount()
     {
         using var hook = new OpenTelemetryCallHook();
 
@@ -339,7 +342,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact]
-    public void BhvTelemetry009TheDurationHistogramRecordsOneValueInSecondsPerCallWithTheSameAttributesAsTheSpan()
+    public void BhvTelemetry009TheDurationHistogramRecordsOneValueInSecondsPerCallWithTheSpansAttributes()
     {
         using var hook = new OpenTelemetryCallHook();
 
@@ -352,7 +355,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact]
-    public void BhvTelemetry010TheInstrumentationScopeIsNamedAfterThePackageAndCarriesTheSdkVersion()
+    public void BhvTelemetry010TheInstrumentationScopeIsNamedAfterThePublishedPackageAndCarriesTheSDKVersion()
     {
         using var hook = new OpenTelemetryCallHook();
 
@@ -393,7 +396,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact]
-    public void BhvTelemetry011AMeterFactoryHandedToTheAdapterIsUsedToCreateTheMeter()
+    public void BhvTelemetry011AProviderHandedToTheAdapterIsUsedInsteadOfTheGlobalOne()
     {
         using var factory = new RecordingMeterFactory();
         using var hook = new OpenTelemetryCallHook(factory);
@@ -407,7 +410,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     }
 
     [Fact]
-    public async Task BhvTelemetry012WithNothingListeningTheAdapterDoesNothingAndTheCallIsUnchanged()
+    public async Task BhvTelemetry012WithNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged()
     {
         _activities.Dispose();
         _meters.Dispose();

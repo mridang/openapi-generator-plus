@@ -25,19 +25,19 @@ class HeaderSelectorTest {
     @DisplayName("isJsonMime")
     inner class IsJsonMimeTests {
         @Test
-        @DisplayName("bhvHeaders019 returns true for application/json")
+        @DisplayName("bhvHeaders019 returns true for application json")
         fun returnsTrueForApplicationJson() {
             assertTrue(selector.isJsonMime("application/json"))
         }
 
         @Test
-        @DisplayName("bhvHeaders020 returns true for application/json with charset")
+        @DisplayName("bhvHeaders020 returns true for application json with a charset")
         fun returnsTrueForApplicationJsonWithCharset() {
             assertTrue(selector.isJsonMime("application/json; charset=UTF-8"))
         }
 
         @Test
-        @DisplayName("bhvHeaders021 returns true for APPLICATION/JSON (case insensitive)")
+        @DisplayName("bhvHeaders021 returns true for APPLICATION JSON in any case")
         fun returnsTrueForUppercaseApplicationJson() {
             assertTrue(selector.isJsonMime("APPLICATION/JSON"))
         }
@@ -51,19 +51,19 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders016 returns false for text/html")
+        @DisplayName("bhvHeaders016 returns false for text html")
         fun returnsFalseForTextHtml() {
             assertFalse(selector.isJsonMime("text/html"))
         }
 
         @Test
-        @DisplayName("bhvHeaders013 returns false for application/xml")
+        @DisplayName("bhvHeaders013 returns false for application xml")
         fun returnsFalseForApplicationXml() {
             assertFalse(selector.isJsonMime("application/xml"))
         }
 
         @Test
-        @DisplayName("bhvHeaders015 returns false for null")
+        @DisplayName("bhvHeaders015 returns false for nil")
         fun returnsFalseForNull() {
             assertFalse(selector.isJsonMime(null))
         }
@@ -75,13 +75,13 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvLangkotlin028 returns false for text/plain")
-        fun bhvLangkotlin028ReturnsFalseForTextPlain() {
+        @DisplayName("bhvLangkotlin028 a text plain media type is not treated as JSON")
+        fun bhvLangkotlin028ATextPlainMediaTypeIsNotTreatedAsJSON() {
             assertFalse(selector.isJsonMime("text/plain"))
         }
 
         @Test
-        @DisplayName("bhvHeaders012 returns false for application/octet-stream")
+        @DisplayName("bhvHeaders012 returns false for application octet stream")
         fun returnsFalseForOctetStream() {
             assertFalse(selector.isJsonMime("application/octet-stream"))
         }
@@ -91,14 +91,14 @@ class HeaderSelectorTest {
     @DisplayName("selectAcceptHeader")
     inner class SelectAcceptHeaderTests {
         @Test
-        @DisplayName("bhvHeaders027 returns empty string for empty accept list")
+        @DisplayName("bhvHeaders027 returns empty string for empty accept array")
         fun returnsEmptyStringForEmptyAccepts() {
             assertEquals("", selector.selectAcceptHeader(arrayOf()))
         }
 
         @Test
         @DisplayName("bhvHeaders029 the Accept header is empty when every entry is blank")
-        fun bhvHeaders029AcceptIsEmptyWhenEveryEntryIsBlank() {
+        fun bhvHeaders029TheAcceptHeaderIsEmptyWhenEveryEntryIsBlank() {
             assertEquals("", selector.selectAcceptHeader(arrayOf("", "   ")))
         }
     }
@@ -107,7 +107,7 @@ class HeaderSelectorTest {
     @DisplayName("selectHeaders")
     inner class SelectHeadersTests {
         @Test
-        @DisplayName("bhvHeaders023 sets Accept header for single accept")
+        @DisplayName("bhvHeaders023 select Headers with single accept")
         fun setsAcceptHeaderForSingleAccept() {
             val headers =
                 selector.selectHeaders(
@@ -119,7 +119,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders011 joins media types in declaration order with comma-space")
+        @DisplayName("bhvHeaders011 joins media types in declaration order with a comma")
         fun joinsInDeclarationOrder() {
             val headers =
                 selector.selectHeaders(
@@ -131,7 +131,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders017 returns single accept as-is")
+        @DisplayName("bhvHeaders017 returns single accept as is")
         fun returnsSingleAcceptAsIs() {
             val headers =
                 selector.selectHeaders(
@@ -143,7 +143,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders003 does not reorder or JSON-prioritize")
+        @DisplayName("bhvHeaders003 does not reorder or prioritize JSON types")
         fun doesNotReorderOrPrioritizeJson() {
             val headers =
                 selector.selectHeaders(
@@ -155,7 +155,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders032 does not add quality weights")
+        @DisplayName("bhvHeaders032 the Accept header lists media types without quality weights")
         fun doesNotAddQualityWeights() {
             val headers =
                 selector.selectHeaders(
@@ -182,7 +182,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders008 drops whitespace-only entries before joining")
+        @DisplayName("bhvHeaders008 drops whitespace only entries")
         fun dropsWhitespaceOnlyEntries() {
             val headers =
                 selector.selectHeaders(
@@ -194,7 +194,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders010 drops empty entries and keeps the others in order")
+        @DisplayName("bhvHeaders010 filters out empty entries")
         fun dropsEmptyEntriesKeepingTheRest() {
             val headers =
                 selector.selectHeaders(
@@ -218,7 +218,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders006 returns null Accept when only blank entries")
+        @DisplayName("bhvHeaders006 does not set Accept header when all entries are blank")
         fun returnsNullAcceptWhenOnlyBlank() {
             val headers =
                 selector.selectHeaders(
@@ -254,7 +254,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders007 multipart omits Content-Type")
+        @DisplayName("bhvHeaders007 does not set Content Type header when multipart")
         fun multipartOmitsContentType() {
             val headers =
                 selector.selectHeaders(
@@ -266,7 +266,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders025 sets Content-Type when not multipart")
+        @DisplayName("bhvHeaders025 sets Content Type header when not multipart")
         fun setsContentTypeWhenNotMultipart() {
             val headers =
                 selector.selectHeaders(
@@ -278,7 +278,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders001 defaults Content-Type to application/json when empty")
+        @DisplayName("bhvHeaders001 defaults Content Type to application json when empty")
         fun defaultsContentTypeToJsonWhenEmpty() {
             val headers =
                 selector.selectHeaders(
@@ -290,7 +290,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders002 defaults Content-Type to application/json when null")
+        @DisplayName("bhvHeaders002 defaults Content Type to application json when nil")
         fun defaultsContentTypeToJsonWhenNull() {
             val headers =
                 selector.selectHeaders(
@@ -306,7 +306,7 @@ class HeaderSelectorTest {
     @DisplayName("declaration-order Accept join")
     inner class DeclarationOrderJoin {
         @Test
-        @DisplayName("bhvHeaders026 joins mixed types in declaration order without weights")
+        @DisplayName("bhvHeaders026 should join non JSON types in declaration order")
         fun joinsMixedTypesInDeclarationOrder() {
             val headers =
                 selector.selectHeaders(
@@ -321,7 +321,7 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders018 does not prioritize vendor JSON over non-JSON")
+        @DisplayName("bhvHeaders018 returns single non JSON accept as is")
         fun doesNotPrioritizeVendorJson() {
             val headers =
                 selector.selectHeaders(

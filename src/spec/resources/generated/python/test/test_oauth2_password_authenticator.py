@@ -50,7 +50,7 @@ def _create_authenticator_with_mock() -> tuple[OAuth2PasswordAuthenticator, Magi
 
 
 class TestOAuth2PasswordAuthenticator:
-    def test_bhv_authoauthtwopassword_021_password_grant_body_uses_a_fixed_parameter_order(
+    def test_bhv_authoauthtwopassword_021_the_password_grant_token_request_body_uses_a_fixed_parameter_order(
         self,
     ) -> None:
         auth, mock_client = _create_authenticator_with_mock()
@@ -280,7 +280,7 @@ class TestPasswordRefreshUrlRouting:
 
         return [call[0][1] for call in mock_client.send_request.call_args_list]
 
-    def test_bhv_authoauthtwopassword_022_scheme_wrapper_sends_the_first_grant_to_the_token_url_and_the_refresh_to_the_refresh_url(
+    def test_bhv_authoauthtwopassword_022_the_password_wrapper_sends_the_first_grant_to_the_token_url_and_refreshes_at_its_url(
         self,
     ) -> None:
         from petstore_client.auth.oauth.legacy_auth_password_authenticator import (
@@ -306,7 +306,7 @@ class TestPasswordRefreshUrlRouting:
             "https://auth.example.com/oauth/refresh",
         ]
 
-    def test_bhv_auth_051_the_password_grant_sends_the_declared_scopes_to_the_token_url(
+    def test_bhv_auth_051_the_password_grant_posts_to_the_token_url_and_refreshes_at_the_refresh_url(
         self,
     ) -> None:
         auth = OAuth2PasswordAuthenticator(
@@ -331,7 +331,7 @@ class TestPasswordRefreshUrlRouting:
         assert grant[0][1] == "https://auth.example.com/token"
         assert _form_of(grant)["scope"] == ["read write"]
 
-    def test_bhv_authoauthtwopassword_017_first_grant_goes_to_the_token_url_and_the_refresh_to_the_refresh_url(
+    def test_bhv_authoauthtwopassword_017_the_first_grant_goes_to_token_url_and_the_refresh_grant_to_refresh_url(
         self,
     ) -> None:
         assert self._urls_of_two_calls("https://auth.example.com/oauth/refresh") == [
@@ -339,7 +339,7 @@ class TestPasswordRefreshUrlRouting:
             "https://auth.example.com/oauth/refresh",
         ]
 
-    def test_bhv_auth_058_a_held_refresh_token_is_used_before_the_password_grant_is_repeated(
+    def test_bhv_auth_058_a_request_that_needs_a_new_token_uses_the_refresh_grant_first_when_a_refresh_token_is_held(
         self,
     ) -> None:
         auth = OAuth2PasswordAuthenticator(
@@ -366,7 +366,7 @@ class TestPasswordRefreshUrlRouting:
             "refresh_token"
         ]
 
-    def test_bhv_authoauthtwopassword_006_refresh_falls_back_to_the_token_url_without_a_refresh_url(
+    def test_bhv_authoauthtwopassword_006_the_password_refresh_grant_goes_to_the_refresh_url_and_falls_back_to_the_token_url(
         self,
     ) -> None:
         assert self._urls_of_two_calls(None) == [
@@ -402,7 +402,7 @@ def _refreshing_authenticator(
 
 
 class TestPasswordRefreshClientAuthentication:
-    def test_bhv_authoauthtwopassword_009_body_mode_refresh_carries_the_client_credentials(
+    def test_bhv_authoauthtwopassword_009_refresh_in_body_mode_carries_the_client_credentials(
         self,
     ) -> None:
         auth, mock_client = _refreshing_authenticator(
@@ -423,7 +423,7 @@ class TestPasswordRefreshClientAuthentication:
             "client_secret": ["my_client_secret"],
         }
 
-    def test_bhv_authoauthtwopassword_008_basic_mode_refresh_carries_the_basic_header_and_no_body_credentials(
+    def test_bhv_authoauthtwopassword_008_refresh_in_basic_mode_carries_the_basic_header_and_no_client_id(
         self,
     ) -> None:
         auth, mock_client = _refreshing_authenticator(
@@ -443,7 +443,7 @@ class TestPasswordRefreshClientAuthentication:
             "refresh_token": ["r1"],
         }
 
-    def test_bhv_authoauthtwopassword_010_a_rejected_refresh_re_runs_the_password_grant(
+    def test_bhv_authoauthtwopassword_010_rejected_refresh_re_runs_the_password_grant(
         self,
     ) -> None:
         auth, mock_client = _refreshing_authenticator(
@@ -468,7 +468,7 @@ class TestPasswordRefreshClientAuthentication:
 
 
 class TestPasswordWireEncoding:
-    def test_bhv_authoauthtwopassword_005_body_keeps_unreserved_marks_and_encodes_the_sub_delimiters(
+    def test_bhv_authoauthtwopassword_005_the_password_token_body_keeps_tilde_literal_and_percent_encodes_reserved_punctuation(
         self,
     ) -> None:
         auth = OAuth2PasswordAuthenticator(
@@ -493,7 +493,7 @@ class TestPasswordWireEncoding:
             "&client_id=id~%2A&client_secret=s%21%27%28%29&scope=read+a%2Ab"
         )
 
-    def test_bhv_authoauthtwopassword_001_basic_header_keeps_unreserved_marks_and_encodes_the_sub_delimiters(
+    def test_bhv_authoauthtwopassword_001_basic_auth_keeps_the_unreserved_tilde_literal_and_percent_encodes_reserved_punctuation(
         self,
     ) -> None:
         auth = OAuth2PasswordAuthenticator(
@@ -520,7 +520,7 @@ class TestPasswordWireEncoding:
 
 
 class TestLegacyAuthWrapper:
-    def test_bhv_authoauthtwopassword_012_routes_the_grants_to_the_spec_urls_and_requests_the_spec_scope(
+    def test_bhv_authoauthtwopassword_012_scheme_wrapper_sends_the_spec_scopes_and_urls(
         self,
     ) -> None:
         from petstore_client.auth.oauth.legacy_auth_password_authenticator import (
@@ -561,7 +561,7 @@ class TestPasswordRedactedRepr:
         body = mock_client.send_request.call_args[0][3]
         assert "scope=read+write" in body.split("&")
 
-    def test_bhv_authoauthtwopassword_018_repr_lists_the_non_secret_fields_and_masks_both_secrets(
+    def test_bhv_authoauthtwopassword_018_the_redacted_repr_shows_the_non_secret_fields(
         self,
     ) -> None:
         assert repr(_create_authenticator()) == (
@@ -574,7 +574,7 @@ class TestPasswordRedactedRepr:
 
 
 class TestInvalidateAccessToken:
-    def test_bhv_authoauthtwopassword_004_a_dropped_token_is_replaced_by_a_refresh_and_the_refresh_token_is_kept(
+    def test_bhv_authoauthtwopassword_004_invalidate_access_token_keeps_the_refresh_token_and_refreshes_with_it(
         self,
     ) -> None:
         auth = _create_authenticator()

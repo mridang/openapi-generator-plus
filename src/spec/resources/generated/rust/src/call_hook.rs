@@ -328,7 +328,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_hooks_020_chain_starts_in_order_and_finishes_in_reverse() {
+    fn test_bhv_hooks_020_chained_hooks_start_in_order_finish_their_observers_in_reverse_and_skip_a_no_op_hook(
+    ) {
         let events = Arc::new(Mutex::new(Vec::new()));
         let chained = chain(vec![hook("a", &events), hook("b", &events)]);
 
@@ -381,7 +382,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_langrust_084_headers_edited_by_one_hook_are_handed_on_to_the_next() {
+    fn test_bhv_langrust_084_headers_edited_by_one_hook_are_handed_on_to_the_next_hook() {
         struct Setter;
         impl CallHook for Setter {
             fn start(
@@ -413,7 +414,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_langrust_085_a_panic_in_one_finish_does_not_stop_the_others_from_finishing() {
+    fn test_bhv_langrust_085_a_panic_in_one_observers_finish_does_not_stop_the_other_observers_from_finishing(
+    ) {
         struct Panicking;
         impl CallObserver for Panicking {
             fn finish(self: Box<Self>, _outcome: &CallOutcome<'_>) {

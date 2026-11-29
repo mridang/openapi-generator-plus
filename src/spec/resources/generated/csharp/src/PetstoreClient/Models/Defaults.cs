@@ -80,6 +80,7 @@ public record Defaults
     [JsonPropertyName("mode")]
     public ModeEnum? Mode { get; init; } = ModeEnum.Medium;
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     [JsonPropertyName("label")]
     public string? Label { get; init; } = "untitled";
 

@@ -17,13 +17,13 @@ import Testing
     #expect(variable.defaultValue == "prod")
   }
 
-  @Test func testBhvServers017DefaultsToEmptyDescriptionAndEnumValues() {
+  @Test func testBhvServers017ExposesTheDefaultValueDescriptionAndEnumValues() {
     let variable = ServerVariable(defaultValue: "prod")
     #expect(variable.description == "")
     #expect(variable.enumValues.isEmpty)
   }
 
-  @Test func testBhvServers015StoresDescriptionAndEnumValues() {
+  @Test func testBhvServers015AllowsANullDescription() {
     let variable = ServerVariable(
       defaultValue: "prod",
       description: "The deployment environment",
@@ -61,7 +61,7 @@ import Testing
    * cleanly through ServerConfiguration; a default outside the constraint
    * is rejected. These lock the enum-validation contract at the variable
    * level. */
-  @Test func testBhvLangswift070EnumConstrainedDefaultResolves() throws {
+  @Test func testBhvLangswift070AServerVariableWithAnEnumDefaultResolvesToThatDefault() throws {
     let server = ServerConfiguration(
       urlTemplate: "https://{env}.api.example.com",
       variables: [
@@ -71,7 +71,7 @@ import Testing
     #expect(try server.url() == "https://prod.api.example.com")
   }
 
-  @Test func testBhvServers019EnumConstrainedDefaultOutsideAllowedIsRejected() throws {
+  @Test func testBhvServers019EnumDoesNotContainAValueOutsideTheAllowedSet() throws {
     let server = ServerConfiguration(
       urlTemplate: "https://{env}.api.example.com",
       variables: [
@@ -84,7 +84,10 @@ import Testing
   }
 
   /* A server URL with special characters in its default and enum values resolves to the raw characters. */
-  @Test func testBhvServers021SpecialCharactersResolveRaw() throws {
+  @Test
+  func testBhvServers021AServerURLWithSpecialCharactersInItsDefaultsAndEnumValuesResolvesThemRaw()
+    throws
+  {
     let server = ServerConfiguration(
       urlTemplate: "https://{tenant}.example.com/api",
       variables: [
@@ -96,7 +99,10 @@ import Testing
   }
 
   /* A variable value holding replacement patterns is substituted exactly as written. */
-  @Test func testBhvServers023ReplacementPatternsAreSubstitutedLiterally() throws {
+  @Test
+  func testBhvServers023AServerVariableValueContainingReplacementPatternsIsSubstitutedLiterally()
+    throws
+  {
     let server = ServerConfiguration(
       urlTemplate: "https://{env}.api.example.com",
       variables: ["env": ServerVariable(defaultValue: "api")]

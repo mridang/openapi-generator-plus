@@ -680,7 +680,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_005_an_sse_data_payload_is_decoded_and_a_payload_that_does_not_decode_raises_a_serialization_error_and_ends_the_stream(
+    async fn test_bhv_sse_005_an_sse_data_payload_that_does_not_decode_raises_a_serialization_error_and_ends_the_stream(
     ) {
         let (opener, _) = script(vec![Connection::Text(
             "data: 1\n\ndata: oops\n\ndata: 3\n\n",
@@ -715,7 +715,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_sse_008_an_sse_reconnect_waits_the_server_retry_value_else_the_reconnect_delay_doubling_to_a_cap(
+    fn test_bhv_sse_008_an_sse_reconnect_waits_the_server_retry_value_else_a_delay_that_doubles_up_to_a_cap(
     ) {
         let second = Duration::from_secs(1);
         assert_eq!(
@@ -790,7 +790,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_011_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_status_or_a_response_that_is_not_an_event_stream(
+    async fn test_bhv_sse_011_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_or_a_non_event_stream_response(
     ) {
         let (none, ids) = script(vec![Connection::NoContent]);
         assert_eq!(
@@ -827,7 +827,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_016_an_sse_request_with_a_body_is_not_reconnected_unless_the_caller_turns_reconnect_on(
+    async fn test_bhv_sse_016_an_sse_request_with_a_body_is_reconnected_only_when_reconnect_is_on_never_a_single_use_body(
     ) {
         let (off, ids) = script(vec![
             Connection::Text("data: a\n\n"),
@@ -895,7 +895,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_017_an_sse_event_with_an_id_and_no_data_is_not_dispatched_but_updates_the_last_event_id_and_a_reconnect_resumes_from_it(
+    async fn test_bhv_sse_017_an_sse_event_with_an_id_and_no_data_is_not_dispatched_but_updates_the_last_event_id(
     ) {
         let (opener, ids) = script(vec![
             Connection::Text("data: a\nid: 1\n\nid: 2\n\n"),
@@ -933,7 +933,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_sse_022_an_sse_event_named_error_raises_the_api_error_with_the_status_and_data_and_any_other_name_is_an_item(
+    async fn test_bhv_sse_022_an_sse_error_event_raises_the_api_error_with_the_status_and_data_and_is_not_reconnected(
     ) {
         let (opener, ids) = script(vec![
             Connection::Text(

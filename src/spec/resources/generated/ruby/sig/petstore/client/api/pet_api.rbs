@@ -149,6 +149,8 @@ module Petstore::Client
       def upload_pet_certificate_with_http_info: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def upload_pet_document: (Integer pet_id, Options::UploadPetDocumentOptions options, ?request_content_type: String?) -> Models::ApiResponse
       def upload_pet_document_with_http_info: (Integer pet_id, Options::UploadPetDocumentOptions options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def upload_pet_scan: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ByteStream
+      def upload_pet_scan_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
     end
     class PetApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
@@ -234,6 +236,8 @@ module Petstore::Client
       def upload_pet_certificate_with_http_info: (Integer pet_id, Options::UploadPetCertificateOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def upload_pet_document: (Integer pet_id, Options::UploadPetDocumentOptions options, ?request_content_type: String?) -> Models::ApiResponse
       def upload_pet_document_with_http_info: (Integer pet_id, Options::UploadPetDocumentOptions options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
+      def upload_pet_scan: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ByteStream
+      def upload_pet_scan_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::UploadPetScanOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[::Petstore::Client::ByteStream]
     end
   end
 end

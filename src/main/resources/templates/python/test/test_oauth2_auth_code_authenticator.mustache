@@ -32,7 +32,7 @@ def _create_authenticator() -> OAuth2AuthorizationCodeAuthenticator:
 
 class TestOAuth2AuthorizationCodeAuthenticator:
 
-    def test_bhv_misc_077_a_generated_pkce_challenge_is_43_characters_and_differs_per_call(self) -> None:
+    def test_bhv_misc_077_a_generated_pkce_verifier_is_43_unreserved_characters_and_differs_on_every_call(self) -> None:
         first = parse_qs(urlparse(_create_authenticator().build_authorization_url()).query)['code_challenge'][0]
         second = parse_qs(urlparse(_create_authenticator().build_authorization_url()).query)['code_challenge'][0]
         assert len(first) == 43
@@ -53,7 +53,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         assert params['scope'] == ['read write']
         assert params['response_type'] == ['code']
 
-    def test_bhv_auth_052_an_authenticator_holding_no_token_refuses_to_produce_headers(self) -> None:
+    def test_bhv_auth_052_an_oauth_authenticator_with_no_token_refuses_to_produce_headers(self) -> None:
         auth = _create_authenticator()
 
         with pytest.raises(RuntimeError):
@@ -74,13 +74,13 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         # The token POST must never have been issued for an empty code.
         mock_client.send_request.assert_not_called()
 
-    def test_bhv_auth_001_a_sync_header_call_before_the_exchange_raises_and_returns_no_headers(self) -> None:
+    def test_bhv_auth_001_a_synchronous_header_call_on_a_credential_that_needs_an_async_step_raises_an_error(self) -> None:
         auth = _create_authenticator()
 
         with pytest.raises(RuntimeError):
             auth.get_auth_headers()
 
-    def test_bhv_authoauthtwoauthcode_030_headers_before_the_exchange_name_the_canonical_call(self) -> None:
+    def test_bhv_authoauthtwoauthcode_030_auth_headers_before_the_code_exchange_fail_naming_the_exchange_call_to_make_first(self) -> None:
         auth = _create_authenticator()
         auth.set_api_client(MagicMock())
         with pytest.raises(
@@ -225,7 +225,7 @@ def _code_reply(**fields: object) -> ApiHttpResponse:
 
 
 class TestAuthorizationUrlEncoding:
-    def test_bhv_misc_058_the_endpoint_and_redirect_uri_reach_the_url_as_configured(self) -> None:
+    def test_bhv_misc_058_the_configured_authorization_endpoint_and_redirect_uri_reach_the_url_exactly_as_configured(self) -> None:
         auth = OAuth2AuthorizationCodeAuthenticator(
             host='https://api.example.com',
             client_id='my_client_id',
@@ -241,7 +241,7 @@ class TestAuthorizationUrlEncoding:
         assert url.startswith('https://Auth.Example.com:443/authorize?')
         assert '&redirect_uri=https%3A%2F%2FApp.Example.com%3A443%2FCallback&' in url
 
-    def test_bhv_auth_048_authorize_url_is_exact_and_the_code_exchange_goes_to_the_token_url(self) -> None:
+    def test_bhv_auth_048_the_authorization_code_flow_builds_the_exact_authorize_url_with_the_declared_scopes(self) -> None:
         url = _create_authenticator().build_authorization_url()
 
         assert _without_pkce(url) == (
@@ -251,7 +251,7 @@ class TestAuthorizationUrlEncoding:
             "&scope=read%20write"
         )
 
-    def test_bhv_auth_014_authorize_url_separates_scopes_with_percent_20(self) -> None:
+    def test_bhv_auth_014_the_authorization_url_encodes_spaces_between_scopes_as_20_never_as_a_plus_sign(self) -> None:
         url = _create_authenticator().build_authorization_url()
 
         assert _without_pkce(url) == (
@@ -261,7 +261,7 @@ class TestAuthorizationUrlEncoding:
             "&scope=read%20write"
         )
 
-    def test_bhv_authoauthtwoauthcode_004_authorize_url_keeps_unreserved_marks_and_encodes_the_sub_delimiters(
+    def test_bhv_authoauthtwoauthcode_004_the_authorization_url_percent_encodes_reserved_punctuation_and_keeps_tilde_literal(
         self,
     ) -> None:
         auth = OAuth2AuthorizationCodeAuthenticator(
@@ -283,7 +283,7 @@ class TestAuthorizationUrlEncoding:
             "&scope=a%2Ab%20c%21d&state=s%20t~%281%29"
         )
 
-    def test_bhv_auth_019_the_authorization_url_lists_its_parameters_in_one_fixed_order(self) -> None:
+    def test_bhv_auth_019_the_authorization_url_and_token_request_bodies_keep_one_fixed_parameter_order_and_encoding(self) -> None:
         url = _create_authenticator().build_authorization_url(state='xyz')
 
         assert _without_pkce(url) == (
@@ -293,12 +293,12 @@ class TestAuthorizationUrlEncoding:
             "&scope=read%20write&state=xyz"
         )
 
-    def test_bhv_authoauthtwoauthcode_018_an_empty_state_is_omitted_from_the_authorization_url(self) -> None:
+    def test_bhv_authoauthtwoauthcode_018_omits_an_empty_state_from_the_authorization_url(self) -> None:
         url = _create_authenticator().build_authorization_url(state='')
 
         assert 'state' not in parse_qs(urlparse(url).query)
 
-    def test_bhv_authoauthtwoauthcode_032_code_exchange_body_uses_a_fixed_parameter_order(self) -> None:
+    def test_bhv_authoauthtwoauthcode_032_the_authorization_code_exchange_body_uses_a_fixed_parameter_order(self) -> None:
         auth = OAuth2AuthorizationCodeAuthenticator(
             host="https://api.example.com",
             client_id="id",
@@ -321,7 +321,7 @@ class TestAuthorizationUrlEncoding:
             "&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback"
         )
 
-    def test_bhv_authoauthtwoauthcode_017_code_exchange_body_keeps_unreserved_marks_and_encodes_the_sub_delimiters(
+    def test_bhv_authoauthtwoauthcode_017_the_code_exchange_body_keeps_tilde_literal_and_percent_encodes_reserved_punctuation(
         self,
     ) -> None:
         auth = OAuth2AuthorizationCodeAuthenticator(
@@ -373,7 +373,7 @@ class TestAuthorizationCodeRefreshUrlRouting:
 
         return [call[0][1] for call in mock_client.send_request.call_args_list]
 
-    def test_bhv_authoauthtwoauthcode_024_code_goes_to_the_token_url_and_the_refresh_to_the_refresh_url(
+    def test_bhv_authoauthtwoauthcode_024_the_code_exchange_goes_to_token_url_and_the_refresh_grant_to_refresh_url(
         self,
     ) -> None:
         assert self._urls_of_exchange_then_refresh(
@@ -383,7 +383,7 @@ class TestAuthorizationCodeRefreshUrlRouting:
             "https://auth.example.com/oauth/refresh",
         ]
 
-    def test_bhv_authoauthtwopassword_020_refresh_falls_back_to_the_token_url_without_a_refresh_url(self) -> None:
+    def test_bhv_authoauthtwopassword_020_without_a_refresh_url_the_refresh_grant_also_goes_to_token_url(self) -> None:
         assert self._urls_of_exchange_then_refresh(None) == [
             "https://auth.example.com/token",
             "https://auth.example.com/token",
@@ -403,7 +403,7 @@ def _form_of(call: Any) -> dict[str, list[str]]:
 
 
 class TestAuthorizationCodeSession:
-    def test_bhv_misc_028_a_transport_failure_during_the_code_exchange_is_raised_unchanged(self) -> None:
+    def test_bhv_misc_028_a_transport_failure_during_the_code_exchange_reaches_the_caller_as_the_same_error(self) -> None:
         cause = OSError('connection reset')
         auth = _create_authenticator()
         mock_client = MagicMock()
@@ -415,7 +415,7 @@ class TestAuthorizationCodeSession:
 
         assert exc_info.value is cause
 
-    def test_bhv_authoauthtwoauthcode_026_the_refresh_carries_the_client_credentials(self) -> None:
+    def test_bhv_authoauthtwoauthcode_026_the_refresh_grant_carries_the_client_credentials(self) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.side_effect = [
@@ -434,7 +434,7 @@ class TestAuthorizationCodeSession:
             "client_secret": ["my_secret"],
         }
 
-    def test_bhv_authoauthtwoauthcode_002_a_rejected_refresh_surfaces_after_exactly_one_refresh_post(self) -> None:
+    def test_bhv_authoauthtwoauthcode_002_a_rejected_refresh_surfaces_oauth2_server_exception_after_one_post(self) -> None:
         from {{packageName}}.errors import OAuth2ServerException
 
         auth = _create_authenticator()
@@ -453,7 +453,7 @@ class TestAuthorizationCodeSession:
         assert excinfo.value.code == "invalid_grant"
         assert mock_client.send_request.call_count == 2
 
-    def test_bhv_authoauthtwoauthcode_021_a_second_exchange_sends_the_new_code(self) -> None:
+    def test_bhv_authoauthtwoauthcode_021_second_exchange_code_sends_the_new_code(self) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.side_effect = [
@@ -470,7 +470,7 @@ class TestAuthorizationCodeSession:
         assert second["code"] == ["b"]
         assert auth.get_auth_headers() == {"Authorization": "Bearer t2"}
 
-    def test_bhv_authoauthtwoauthcode_022_a_second_exchange_without_a_refresh_token_drops_the_old_one(self) -> None:
+    def test_bhv_authoauthtwoauthcode_022_second_exchange_without_refresh_token_drops_the_old_refresh_token(self) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.side_effect = [
@@ -487,7 +487,7 @@ class TestAuthorizationCodeSession:
         third = _form_of(mock_client.send_request.call_args_list[2])
         assert third["refresh_token"] == [""]
 
-    def test_bhv_authoauthtwoauthcode_013_a_failed_exchange_keeps_the_previous_session(self) -> None:
+    def test_bhv_authoauthtwoauthcode_013_failed_exchange_keeps_the_previous_session(self) -> None:
         from {{packageName}}.errors import OAuth2ServerException
 
         auth = _create_authenticator()
@@ -507,7 +507,7 @@ class TestAuthorizationCodeSession:
 
 
 class TestUserAuthWrapper:
-    def test_bhv_authoauthtwoauthcode_020_uses_the_spec_urls_and_scopes(self) -> None:
+    def test_bhv_authoauthtwoauthcode_020_scheme_wrapper_sends_the_spec_scopes_and_urls(self) -> None:
         from {{packageName}}.auth.oauth.user_auth_authorization_code_authenticator import (
             UserAuthAuthorizationCodeAuthenticator,
         )
@@ -535,7 +535,7 @@ class TestUserAuthWrapper:
         assert second[0][1] == "https://auth.example.com/oauth/refresh"
 
 
-    def test_bhv_misc_062_the_authorization_url_carries_the_declared_scopes(self) -> None:
+    def test_bhv_misc_062_the_authorization_url_from_a_per_scheme_wrapper_carries_that_schemes_declared_scopes(self) -> None:
         from {{packageName}}.auth.oauth.user_auth_authorization_code_authenticator import (
             UserAuthAuthorizationCodeAuthenticator,
         )
@@ -547,7 +547,7 @@ class TestUserAuthWrapper:
         assert "&scope=pets%3Aread%20pets%3Awrite" in _without_pkce(auth.build_authorization_url())
 
 class TestAuthorizationCodeRedactedRepr:
-    def test_bhv_authoauthtwoauthcode_025_repr_lists_the_non_secret_fields_and_masks_the_secret(self) -> None:
+    def test_bhv_authoauthtwoauthcode_025_the_redacted_repr_shows_the_non_secret_fields(self) -> None:
         assert repr(_create_authenticator()) == (
             "OAuth2AuthorizationCodeAuthenticator(host='https://api.example.com', "
             "client_id='my_client_id', client_secret='***', "
@@ -564,14 +564,14 @@ class TestPkce:
         digest = hashlib.sha256(verifier.encode('ascii')).digest()
         return base64.urlsafe_b64encode(digest).rstrip(b'=').decode('ascii')
 
-    def test_bhv_authoauthtwoauthcode_023_the_authorization_url_carries_an_s256_challenge(self) -> None:
+    def test_bhv_authoauthtwoauthcode_023_the_authorization_url_carries_a_pkce_s256_challenge_that_the_code_exchange_proves(self) -> None:
         params = parse_qs(urlparse(_create_authenticator().build_authorization_url()).query)
 
         assert params['code_challenge_method'] == ['S256']
         assert re.fullmatch(r'[A-Za-z0-9_-]{43}', params['code_challenge'][0])
         assert 'nonce' not in params
 
-    def test_bhv_authoauthtwoauthcode_008_the_code_exchange_proves_the_challenge_with_the_verifier(self) -> None:
+    def test_bhv_authoauthtwoauthcode_008_code_exchange_proves_the_challenge_of_the_authorization_url(self) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.return_value = _code_reply(
@@ -587,7 +587,7 @@ class TestPkce:
         assert re.fullmatch(r'[A-Za-z0-9_-]+', verifier)
         assert self._challenge_of(verifier) == params['code_challenge'][0]
 
-    def test_bhv_authoauthtwoauthcode_009_every_authorization_url_gets_a_new_verifier(self) -> None:
+    def test_bhv_authoauthtwoauthcode_009_every_authorization_url_starts_a_new_verifier(self) -> None:
         auth = _create_authenticator()
 
         first = parse_qs(urlparse(auth.build_authorization_url()).query)['code_challenge']
@@ -595,7 +595,7 @@ class TestPkce:
 
         assert first != second
 
-    def test_bhv_authoauthtwoauthcode_001_an_exchange_without_a_built_url_sends_no_verifier(self) -> None:
+    def test_bhv_authoauthtwoauthcode_001_a_code_exchange_without_a_built_authorization_url_sends_no_code_verifier(self) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.return_value = _code_reply(
@@ -607,7 +607,7 @@ class TestPkce:
 
         assert 'code_verifier' not in _form_of(mock_client.send_request.call_args)
 
-    def test_bhv_auth_020_the_verifier_is_spent_by_a_successful_exchange(self) -> None:
+    def test_bhv_auth_020_a_pkce_code_verifier_is_sent_only_with_the_first_code_exchange_never_with_a_refresh(self) -> None:
         auth = _create_authenticator()
         mock_client = MagicMock()
         mock_client.send_request.return_value = _code_reply(
@@ -624,7 +624,7 @@ class TestPkce:
 
 
 class TestInvalidateAccessToken:
-    def test_bhv_authoauthtwoauthcode_016_a_dropped_token_is_replaced_by_a_refresh_and_the_refresh_token_is_kept(
+    def test_bhv_authoauthtwoauthcode_016_invalidate_access_token_drops_the_access_token_and_keeps_the_refresh_token(
         self,
     ) -> None:
         auth = _create_authenticator()
@@ -646,7 +646,7 @@ class TestInvalidateAccessToken:
 
 
 class TestPkceAppendixB:
-    def test_bhv_auth_008_the_s256_challenge_matches_the_rfc_7636_appendix_b_value(self) -> None:
+    def test_bhv_auth_008_the_pkce_s256_challenge_matches_the_rfc_7636_appendix_b_value(self) -> None:
         authenticator = _create_authenticator()
 
         with patch('secrets.token_urlsafe', return_value='dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'):

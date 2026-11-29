@@ -34,6 +34,7 @@ data class Defaults(
      * The `label` property.
      */
     @SerialName("label")
+    @com.example.petstore.WritesNull
     val label: String? = "untitled",
     /**
      * The `greeting` property.

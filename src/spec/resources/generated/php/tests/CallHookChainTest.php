@@ -12,7 +12,7 @@ function chainTestInfo(): CallInfo
     return new CallInfo('listThings', 'GET', '/things', 'https://api.example.com/things', 'api.example.com');
 }
 
-test('bhv hooks 020 chain starts the hooks in order and finishes their observers in reverse order', function (): void {
+test('bhv hooks 020 chained hooks start in order finish their observers in reverse and skip a no op hook', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $first = new RecordingCallHook(name: 'a', log: $log);
@@ -27,7 +27,7 @@ test('bhv hooks 020 chain starts the hooks in order and finishes their observers
     expect($log->getArrayCopy())->toBe(['start:a', 'start:b', 'start:c', 'finish:c', 'finish:b', 'finish:a']);
 });
 
-test('bhv langphp 068 chain skips a hook that returns nothing and still finishes the others', function (): void {
+test('bhv langphp 068 a hook that returns no observer is skipped while the other hooks still finish', function (): void {
     /** @var \ArrayObject<int, string> $log */
     $log = new \ArrayObject();
     $first = new RecordingCallHook(name: 'a', log: $log);
@@ -41,7 +41,7 @@ test('bhv langphp 068 chain skips a hook that returns nothing and still finishes
     expect($log->getArrayCopy())->toBe(['start:a', 'start:silent', 'start:z', 'finish:z', 'finish:a']);
 });
 
-test('bhv langphp 069 chain returns no observer when no hook returns one', function (): void {
+test('bhv langphp 069 the chain returns no observer when no hook returns one', function (): void {
     $headers = [];
 
     $observer = CallHookChain::chain(new RecordingCallHook(observe: false))->start(chainTestInfo(), $headers);
@@ -49,7 +49,7 @@ test('bhv langphp 069 chain returns no observer when no hook returns one', funct
     expect($observer)->toBeNull();
 });
 
-test('bhv langphp 070 chain hands the headers one hook edited to the next hook', function (): void {
+test('bhv langphp 070 headers edited by one hook are handed on to the next hook', function (): void {
     $addOne = new RecordingCallHook(edit: static fn (array $headers): array => $headers + ['X-One' => '1']);
     $addTwo = new RecordingCallHook(edit: static fn (array $headers): array => $headers + ['X-Two' => '2']);
     $headers = ['X-Base' => 'b'];

@@ -69,12 +69,14 @@ ERROR_TREE = [
 
 
 class TestApiErrorShape:
-    def test_bhv_errors_047_name_is_api_exception(self) -> None:
+    def test_bhv_errors_047_a_typed_internal_server_error_is_an_api_error_a_server_error_and_the_branded_root(
+        self,
+    ) -> None:
         err = ApiException(status_code=500, message="boom")
 
         assert type(err).__name__ == "ApiException"
 
-    def test_bhv_errors_004_exposes_status_message_body_headers_error_body(
+    def test_bhv_errors_004_exposes_status_code_message_body_headers_error_body(
         self,
     ) -> None:
         err = ApiException(
@@ -92,7 +94,7 @@ class TestApiErrorShape:
         assert err.response_headers["content-type"] == "application/json"
         assert err.error_body is None
 
-    def test_bhv_errors_021_none_headers_and_body_mark_transport_no_response(
+    def test_bhv_errors_021_null_headers_and_body_mark_transport_no_response(
         self,
     ) -> None:
         # apierror-responsebody-headers-nullable-split: None is distinct from an
@@ -108,23 +110,29 @@ class TestApiErrorShape:
         assert err.response_headers is None
         assert err.response_body is None
 
-    def test_bhv_errors_019_is_an_exception_subclass(self) -> None:
+    def test_bhv_errors_019_is_an_exception_subclass_with_status_in_its_string_form(
+        self,
+    ) -> None:
         err = ApiException(status_code=500, message="boom")
 
         assert isinstance(err, Exception)
         assert str(err) != ""
 
-    def test_bhv_errors_089_none_message_renders_the_default_text(self) -> None:
+    def test_bhv_errors_089_an_error_with_no_message_whether_null_or_empty_renders_a_default_message_text(
+        self,
+    ) -> None:
         err = ApiException(status_code=0, message=None)
 
         assert str(err) == "Error message: the server returns an error"
 
-    def test_bhv_errors_064_empty_message_renders_the_default_text(self) -> None:
+    def test_bhv_errors_064_an_empty_error_message_renders_the_default_text_like_a_missing_one(
+        self,
+    ) -> None:
         err = ApiException(status_code=0, message="")
 
         assert str(err) == "Error message: the server returns an error"
 
-    def test_bhv_errors_051_empty_message_keeps_the_status_line_after_the_default_text(
+    def test_bhv_errors_051_an_empty_error_message_falls_back_to_the_generic_error_line(
         self,
     ) -> None:
         err = ApiException(status_code=502, message="")
@@ -134,7 +142,7 @@ class TestApiErrorShape:
             == "Error message: the server returns an error\nHTTP status code: 502"
         )
 
-    def test_bhv_errors_055_status_error_constructors_default_the_response_context_to_none(
+    def test_bhv_errors_055_status_error_constructors_default_the_response_context_to_null(
         self,
     ) -> None:
         err = BadRequestException(message="bad request")
@@ -145,7 +153,9 @@ class TestApiErrorShape:
 
 
 class TestExceptionHierarchy:
-    def test_bhv_errors_018_typed_error_inherits_through_to_branded_root(self) -> None:
+    def test_bhv_errors_018_a_typed_error_is_an_api_error_and_the_branded_root_of_the_sdk_error_family(
+        self,
+    ) -> None:
         # BadRequest -> ClientException -> ApiException -> OpenAPIException
         err = BadRequestException(message="bad request")
 
@@ -156,7 +166,7 @@ class TestExceptionHierarchy:
         assert issubclass(ClientException, ApiException)
         assert issubclass(ApiException, OpenAPIException)
 
-    def test_bhv_errors_052_a_typed_client_error_is_caught_by_a_base_api_error_catch(
+    def test_bhv_errors_052_a_typed_client_error_is_caught_by_a_base_api_error_handler_and_chains_to_the_root(
         self,
     ) -> None:
         with pytest.raises(ApiException) as exc_info:
@@ -165,7 +175,9 @@ class TestExceptionHierarchy:
         assert isinstance(exc_info.value, OpenAPIException)
         assert exc_info.value.status_code == 400
 
-    def test_bhv_errors_053_each_named_error_pins_its_own_status_code(self) -> None:
+    def test_bhv_errors_053_each_named_error_pins_its_own_http_status_code(
+        self,
+    ) -> None:
         pinned = [
             (BadRequestException, 400),
             (UnauthorizedException, 401),
@@ -179,7 +191,7 @@ class TestExceptionHierarchy:
         for error_type, status in pinned:
             assert error_type().status_code == status
 
-    def test_bhv_errors_095_a_typed_4xx_error_is_found_by_its_status_family(
+    def test_bhv_errors_095_a_typed_error_for_a_4xx_or_5xx_status_is_found_by_its_status_class_family_check(
         self,
     ) -> None:
         err = NotFoundException(message="gone")
@@ -187,7 +199,7 @@ class TestExceptionHierarchy:
         assert isinstance(err, ClientException)
         assert ClientException in type(err).__mro__
 
-    def test_bhv_errors_061_a_bad_request_error_is_a_client_error_an_api_error_and_an_openapi_error(
+    def test_bhv_errors_061_a_bad_request_error_is_a_client_error_an_api_error_and_an_open_api_error(
         self,
     ) -> None:
         err = BadRequestException(message="bad request")
@@ -196,7 +208,7 @@ class TestExceptionHierarchy:
         assert isinstance(err, ApiException)
         assert isinstance(err, OpenAPIException)
 
-    def test_bhv_errors_020_network_errors_inherit_through_to_api_exception(
+    def test_bhv_errors_020_network_exceptions_extend_api_exception_with_status_zero(
         self,
     ) -> None:
         # NetworkTimeoutException -> NetworkException -> ApiException
@@ -208,13 +220,13 @@ class TestExceptionHierarchy:
         assert err.status_code == 0
         assert NetworkException(message="refused").status_code == 0
 
-    def test_bhv_errors_084_defaults_status_code_to_0_when_no_http_response_was_received(
+    def test_bhv_errors_084_an_error_built_without_an_http_response_reports_a_status_code_of_zero_by_default(
         self,
     ) -> None:
         assert ApiException().status_code == 0
         assert ApiException(message="connection reset").status_code == 0
 
-    def test_bhv_errors_025_serialization_error_inherits_from_branded_root(
+    def test_bhv_errors_025_serialization_exception_is_a_open_apiexception(
         self,
     ) -> None:
         err = SerializationException("boom")
@@ -222,7 +234,7 @@ class TestExceptionHierarchy:
         assert isinstance(err, OpenAPIException)
         assert issubclass(SerializationException, OpenAPIException)
 
-    def test_bhv_errors_045_oauth2_errors_inherit_from_branded_root_not_api_exception(
+    def test_bhv_errors_045_the_oauth2_errors_are_rooted_at_the_branded_base_not_at_api_error(
         self,
     ) -> None:
         server = OAuth2ServerException(400, "invalid_grant", None, None, "{}")
@@ -271,19 +283,25 @@ class TestCause:
 
         assert err.__cause__ is cause
 
-    def test_bhv_errors_003_cause_defaults_to_none(self) -> None:
+    def test_bhv_errors_003_every_status_specific_error_accepts_an_optional_cause(
+        self,
+    ) -> None:
         assert NotFoundException(message="missing").__cause__ is None
 
 
 class TestErrorTreeExports:
-    def test_bhv_errors_044_every_error_lives_in_the_errors_package(self) -> None:
+    def test_bhv_errors_044_every_error_lives_in_the_errors_package_and_the_package_root_exports_it(
+        self,
+    ) -> None:
         for name in ERROR_TREE:
             assert name in petstore_client.errors.__all__
             assert getattr(petstore_client.errors, name).__module__.startswith(
                 "petstore_client.errors"
             )
 
-    def test_bhv_errors_094_every_raised_error_is_the_root_type(self) -> None:
+    def test_bhv_errors_094_every_sdk_error_including_serialization_network_and_oauth_errors_is_the_root_error(
+        self,
+    ) -> None:
         from petstore_client.errors.serialization_exception import (
             SerializationException,
         )
@@ -296,7 +314,7 @@ class TestErrorTreeExports:
         for err in raised:
             assert isinstance(err, OpenAPIException)
 
-    def test_bhv_misc_022_a_server_error_is_the_root_type_and_the_server_class(
+    def test_bhv_misc_022_a_server_error_is_an_sdk_root_error_whose_cause_is_the_api_error_it_wraps(
         self,
     ) -> None:
         from petstore_client.errors.server_exception import ServerException
@@ -305,7 +323,9 @@ class TestErrorTreeExports:
         assert isinstance(err, ServerException)
         assert isinstance(err, OpenAPIException)
 
-    def test_bhv_misc_283_package_root_exports_the_whole_error_tree(self) -> None:
+    def test_bhv_misc_283_the_packages_root_module_re_exports_every_error_type_in_the_error_tree(
+        self,
+    ) -> None:
         for name in ERROR_TREE:
             assert name in petstore_client.__all__
             assert getattr(petstore_client, name) is getattr(
@@ -341,7 +361,7 @@ class TestFromResponse:
             (302, ApiException),
         ],
     )
-    def test_bhv_errors_006_maps_each_status_to_its_exception(
+    def test_bhv_errors_006_from_response_maps_every_status_to_its_exception(
         self, status: int, expected: type
     ) -> None:
         err = ApiException.from_response(status, {"x-request-id": "abc"}, '{"code":7}')
@@ -360,7 +380,7 @@ class TestFromResponse:
 
         assert type(err) is ClientException
 
-    def test_bhv_errors_048_a_status_418_throws_client_exception(self) -> None:
+    def test_bhv_errors_048_a_418_throws_client_exception(self) -> None:
         err = ApiException.from_response(418, None, None)
 
         assert type(err) is ClientException
@@ -423,15 +443,13 @@ class TestFromResponse:
         assert type(err) is InternalServerErrorException
         assert err.status_code == 500
 
-    def test_bhv_errors_070_an_unlisted_5xx_response_becomes_a_server_error(
-        self,
-    ) -> None:
+    def test_bhv_errors_070_a_502_response_becomes_a_server_error(self) -> None:
         err = ApiException.from_response(507, None, None)
 
         assert type(err) is ServerException
         assert err.status_code == 507
 
-    def test_bhv_errors_096_a_status_outside_every_class_range_falls_back_to_the_base_error(
+    def test_bhv_errors_096_a_status_outside_a_class_range_is_not_classified_into_that_class(
         self,
     ) -> None:
         for status in (399, 600):
@@ -440,13 +458,15 @@ class TestFromResponse:
             assert not isinstance(err, ClientException)
             assert not isinstance(err, ServerException)
 
-    def test_bhv_misc_023_an_unmapped_5xx_is_the_generic_server_error_and_another_unmapped_status_the_base_error(
+    def test_bhv_misc_023_a_5xx_status_with_no_specific_class_is_a_generic_server_error_other_statuses_a_generic_error(
         self,
     ) -> None:
         assert type(ApiException.from_response(520, {}, None)) is ServerException
         assert type(ApiException.from_response(399, {}, None)) is ApiException
 
-    def test_bhv_errors_056_status_at_or_above_600_is_not_a_server_error(self) -> None:
+    def test_bhv_errors_056_a_status_at_or_above_600_yields_the_base_error_and_not_a_server_error(
+        self,
+    ) -> None:
         # The 5xx arm is bounded at < 600: a status outside 400-599 yields the
         # base ApiException, never ServerException.
         err = ApiException.from_response(600, {"x-request-id": "abc"}, None)
@@ -455,7 +475,7 @@ class TestFromResponse:
         assert not isinstance(err, ServerException)
         assert err.status_code == 600
 
-    def test_bhv_errors_005_keeps_a_non_json_body_raw_without_an_error_body(
+    def test_bhv_errors_005_from_response_leaves_the_error_body_null_when_the_body_is_not_json(
         self,
     ) -> None:
         err = ApiException.from_response(500, {}, "<html>oops</html>")
@@ -465,7 +485,9 @@ class TestFromResponse:
         assert err.response_body == "<html>oops</html>"
         assert err.error_body is None
 
-    def test_bhv_errors_090_keeps_absent_response_headers_as_none(self) -> None:
+    def test_bhv_errors_090_an_error_with_no_response_data_keeps_its_body_and_headers_as_null_rather_than_empty_values(
+        self,
+    ) -> None:
         # None means no response arrived at all and is never coerced to an
         # empty dict, which would claim a response with no headers.
         err = ApiException.from_response(0, None, None)
@@ -473,13 +495,13 @@ class TestFromResponse:
         assert err.response_headers is None
         assert err.response_body is None
 
-    def test_bhv_errors_008_parses_a_bom_prefixed_error_body(self) -> None:
+    def test_bhv_errors_008_a_bom_prefixed_error_body_is_parsed(self) -> None:
         err = ApiException.from_response(400, {}, '\ufeff{"code": 7}')
 
         assert type(err) is BadRequestException
         assert err.error_body == {"code": 7}
 
-    def test_bhv_errors_009_refuses_a_deeply_nested_error_body(self) -> None:
+    def test_bhv_errors_009_a_deeply_nested_error_body_is_refused(self) -> None:
         # The error body is attacker-controlled, so parsing is depth-capped:
         # an over-deep payload leaves error_body None instead of exhausting
         # the interpreter stack.
@@ -516,7 +538,9 @@ class TestApiErrorImmutability:
 
 
 class TestApiErrorTypedBody:
-    def test_bhv_errors_013_get_typed_error_body_deserializes_body(self) -> None:
+    def test_bhv_errors_013_get_typed_error_body_deserializes_the_body_into_the_given_class(
+        self,
+    ) -> None:
         err = ApiException(
             status_code=400,
             message="bad request",
@@ -528,14 +552,14 @@ class TestApiErrorTypedBody:
         assert typed.id == 42
         assert typed.name == "Dogs"
 
-    def test_bhv_errors_015_get_typed_error_body_returns_none_when_no_body(
+    def test_bhv_errors_015_get_typed_error_body_returns_null_when_there_is_no_response_body(
         self,
     ) -> None:
         err = ApiException(status_code=500, message="oops", response_body=None)
 
         assert err.get_typed_error_body(Category) is None
 
-    def test_bhv_errors_014_get_typed_error_body_ignores_extraneous_fields(
+    def test_bhv_errors_014_get_typed_error_body_ignores_extraneous_fields_not_on_the_model(
         self,
     ) -> None:
         err = ApiException(
@@ -551,9 +575,7 @@ class TestApiErrorTypedBody:
 
 
 class TestApiErrorRendering:
-    def test_bhv_errors_024_renders_the_message_status_headers_and_body_in_order(
-        self,
-    ) -> None:
+    def test_bhv_errors_024_renders_the_message_status_headers_and_body(self) -> None:
         err = ApiException(
             status_code=404,
             message="not found",
@@ -566,7 +588,7 @@ class TestApiErrorRendering:
             '\nResponse headers: {"x-id":"7"}\nResponse body: ' + '{"a":1}'
         )
 
-    def test_bhv_errors_050_response_headers_render_as_compact_sorted_json_with_unescaped_slashes(
+    def test_bhv_errors_050_response_headers_render_in_the_error_text_as_compact_sorted_json(
         self,
     ) -> None:
         err = ApiException(
@@ -584,7 +606,7 @@ class TestApiErrorRendering:
             '\nResponse headers: {"location":"https://example.com/a","x-a":"1","x-b":"2"}'
         )
 
-    def test_bhv_errors_088_absent_sections_are_left_out_and_present_ones_are_kept(
+    def test_bhv_errors_088_the_rendered_message_omits_the_status_header_and_body_sections_that_are_absent_or_empty(
         self,
     ) -> None:
         err = ApiException(
@@ -603,14 +625,14 @@ class TestApiErrorRendering:
 
         assert str(err) == "bad gateway\nHTTP status code: 502"
 
-    def test_bhv_errors_074_omits_the_status_line_when_no_response_arrived(
+    def test_bhv_errors_074_an_error_with_no_http_response_renders_its_text_as_the_message_alone(
         self,
     ) -> None:
         err = ApiException(status_code=0, message="boom")
 
         assert str(err) == "boom"
 
-    def test_bhv_misc_016_the_rendered_body_is_capped_and_states_the_bytes_omitted(
+    def test_bhv_misc_016_a_rendered_error_body_shows_a_fixed_number_of_characters_and_states_how_many_were_omitted(
         self,
     ) -> None:
         err = ApiException(
@@ -620,7 +642,7 @@ class TestApiErrorRendering:
         assert "more bytes" in str(err)
         assert len(str(err)) < 1500
 
-    def test_bhv_misc_280_a_truncated_body_states_how_many_bytes_were_left_out(
+    def test_bhv_misc_280_when_a_rendered_message_truncates_a_response_body_it_states_how_many_bytes_were_left_out(
         self,
     ) -> None:
         err = ApiException(
@@ -629,7 +651,7 @@ class TestApiErrorRendering:
 
         assert "1976 more bytes" in str(err)
 
-    def test_bhv_misc_281_headers_from_the_response_are_copied_onto_the_error(
+    def test_bhv_misc_281_headers_from_a_received_response_are_copied_onto_the_error_raised_for_that_response(
         self,
     ) -> None:
         err = ApiException.from_response(503, {"retry-after": "5"}, "{}")
@@ -637,7 +659,7 @@ class TestApiErrorRendering:
         assert err.response_headers is not None
         assert err.response_headers["retry-after"] == "5"
 
-    def test_bhv_misc_286_an_oauth_error_message_names_its_status_and_error_code(
+    def test_bhv_misc_286_an_oauth_server_error_message_names_both_its_http_status_and_its_oauth_error_code(
         self,
     ) -> None:
         err = OAuth2ServerException(401, "invalid_client", None, None, "{}")
@@ -645,7 +667,7 @@ class TestApiErrorRendering:
         assert "401" in str(err)
         assert "invalid_client" in str(err)
 
-    def test_bhv_errors_065_cuts_a_long_body_at_1_kib_and_counts_the_bytes_left_out(
+    def test_bhv_errors_065_the_error_text_cuts_a_long_response_body_at_1_ki_b_and_counts_the_bytes_left_out(
         self,
     ) -> None:
         err = ApiException(
@@ -659,13 +681,17 @@ class TestApiErrorRendering:
         )
         assert err.response_body == "a" * 3000
 
-    def test_bhv_errors_086_keeps_a_body_of_exactly_1_kib_whole(self) -> None:
+    def test_bhv_errors_086_a_message_truncates_a_body_only_above_1_ki_b_and_the_full_body_stays_on_the_error(
+        self,
+    ) -> None:
         err = ApiException(status_code=500, message="boom", response_body="a" * 1024)
 
         assert str(err).endswith("a" * 1024)
         assert "more bytes" not in str(err)
 
-    def test_bhv_errors_085_a_line_break_in_the_body_renders_escaped(self) -> None:
+    def test_bhv_errors_085_a_control_character_in_an_error_body_appears_escaped_in_the_rendered_message(
+        self,
+    ) -> None:
         err = ApiException(status_code=500, message="boom", response_body="a\r\nb")
 
         assert str(err) == "boom\nHTTP status code: 500\nResponse body: a\\r\\nb"
@@ -683,7 +709,7 @@ class TestApiErrorRendering:
         )
         assert err.response_body == "a\r\nb\tc\x01\x7f"
 
-    def test_bhv_errors_087_credential_and_challenge_headers_are_masked_in_the_message(
+    def test_bhv_errors_087_authorization_cookie_and_challenge_headers_are_masked_in_the_rendered_message(
         self,
     ) -> None:
         err = ApiException(
@@ -699,16 +725,14 @@ class TestApiErrorRendering:
         assert "Bearer abc" not in str(err)
         assert "realm=x" not in str(err)
 
-    def test_bhv_misc_020_the_request_line_needs_both_the_method_and_the_path(
+    def test_bhv_misc_020_the_rendered_error_text_shows_the_request_line_only_when_the_method_and_path_are_known(
         self,
     ) -> None:
         err = ApiException.from_response(500, {}, "x", None, "/items")
 
         assert "Request:" not in str(err)
 
-    def test_bhv_errors_023_masks_credential_headers_in_the_rendered_headers(
-        self,
-    ) -> None:
+    def test_bhv_errors_023_rendered_form_masks_credential_headers(self) -> None:
         headers = {
             "Authorization": "Bearer abc",
             "Proxy-Authorization": "Basic abc",
@@ -762,7 +786,7 @@ class TestRequestContext:
             (302, ApiException),
         ],
     )
-    def test_bhv_errors_007_from_response_records_the_request(
+    def test_bhv_errors_007_from_response_records_the_request_method_and_path_without_the_query_string(
         self, status: int, expected: type
     ) -> None:
         err = ApiException.from_response(status, {}, None, "GET", "/items/7")
@@ -779,7 +803,7 @@ class TestRequestContext:
         for status in (400, 401, 403, 404, 422, 501, 302):
             assert not ApiException.from_response(status, {}, None).is_retryable, status
 
-    def test_bhv_errors_202_an_error_exposes_the_x_request_id_header_as_its_request_id(
+    def test_bhv_errors_202_an_error_exposes_the_x_request_id_response_header_as_its_request_id(
         self,
     ) -> None:
         assert (
@@ -841,7 +865,7 @@ class TestRequestContext:
             is ApiException
         )
 
-    def test_bhv_errors_204_a_body_that_does_not_match_its_declared_error_schema_leaves_the_status_error_with_the_raw_body_and_a_cause(
+    def test_bhv_errors_204_a_body_that_does_not_match_its_declared_error_schema_keeps_the_raw_body_and_a_cause(
         self,
     ) -> None:
         from petstore_client.errors import UnexpectedFailureException
@@ -899,7 +923,7 @@ class TestRequestContext:
             lambda: NetworkTimeoutException(request_method="PUT", request_path="/a"),
         ],
     )
-    def test_bhv_errors_002_every_constructor_takes_the_request_context(
+    def test_bhv_errors_002_every_status_exception_carries_the_request_context(
         self, make: Any
     ) -> None:
         err = make()
@@ -923,14 +947,14 @@ class TestRequestContext:
         assert err.request_path is None
         assert str(err) == "boom\nHTTP status code: 500"
 
-    def test_bhv_errors_091_the_message_names_the_method_and_path_of_a_request_with_no_response(
+    def test_bhv_errors_091_the_rendered_error_message_includes_the_method_and_path_with_path_parameters_substituted(
         self,
     ) -> None:
         err = ApiException.from_response(404, {}, "missing", "GET", "/items/7")
 
         assert "Request: GET /items/7" in str(err)
 
-    def test_bhv_errors_011_the_message_names_the_request_before_the_status(
+    def test_bhv_errors_011_from_response_names_the_request_in_the_message_and_the_fields(
         self,
     ) -> None:
         err = ApiException.from_response(502, {}, "down", "POST", "/items")
@@ -940,7 +964,7 @@ class TestRequestContext:
             "\nHTTP status code: 502\nResponse body: down"
         )
 
-    def test_bhv_errors_026_a_query_string_is_stripped_from_the_recorded_path(
+    def test_bhv_errors_026_the_request_method_and_path_appear_on_their_own_line_and_never_carry_the_query_string(
         self,
     ) -> None:
         err = NetworkException(message="boom")._with_request(
@@ -952,14 +976,16 @@ class TestRequestContext:
 
 
 class TestFromResponseBodyShapes:
-    def test_bhv_errors_010_a_scalar_json_body_becomes_the_error_body(self) -> None:
+    def test_bhv_errors_010_from_response_keeps_a_scalar_json_body_as_the_error_body(
+        self,
+    ) -> None:
         err = ApiException.from_response(400, {}, '"just a string"')
 
         assert type(err) is BadRequestException
         assert err.error_body == "just a string"
         assert err.response_body == '"just a string"'
 
-    def test_bhv_errors_093_a_bom_prefixed_body_is_parsed_into_an_error_body(
+    def test_bhv_errors_093_an_error_built_from_a_response_exposes_the_decoded_error_body_alongside_the_raw_body(
         self,
     ) -> None:
         body = '﻿{"a":1}'
@@ -972,7 +998,7 @@ class TestFromResponseBodyShapes:
 
 
 class TestApiErrorTypedBodyFailures:
-    def test_bhv_errors_017_a_body_that_does_not_fit_the_type_raises_a_serialization_exception(
+    def test_bhv_errors_017_get_typed_error_body_throws_serialization_exception_for_malformed_json(
         self,
     ) -> None:
         err = ApiException(
@@ -984,14 +1010,16 @@ class TestApiErrorTypedBodyFailures:
 
         assert type(excinfo.value) is SerializationException
 
-    def test_bhv_errors_016_an_empty_string_body_yields_no_typed_body(self) -> None:
+    def test_bhv_errors_016_get_typed_error_body_returns_null_for_an_empty_response_body(
+        self,
+    ) -> None:
         err = ApiException(status_code=400, message="bad request", response_body="")
 
         assert err.get_typed_error_body(Category) is None
 
 
 class TestOAuth2ServerExceptionMessage:
-    def test_bhv_misc_018_a_non_json_token_error_body_exposes_status_no_code_and_the_raw_text(
+    def test_bhv_misc_018_a_token_endpoint_error_with_a_non_json_body_keeps_its_status_and_the_raw_body_text(
         self,
     ) -> None:
         from petstore_client.errors import OAuth2ServerException
@@ -1002,7 +1030,9 @@ class TestOAuth2ServerExceptionMessage:
         assert err.code is None
         assert err.raw_body == "upstream exploded"
 
-    def test_bhv_errors_049_names_the_status_and_the_error_code(self) -> None:
+    def test_bhv_errors_049_an_oauth2_server_error_message_names_the_status_and_the_error_code(
+        self,
+    ) -> None:
         err = OAuth2ServerException(400, "invalid_grant", None, None, "{}")
 
         assert str(err) == "Token request failed with status 400: invalid_grant"
@@ -1025,7 +1055,7 @@ class TestOAuth2ServerExceptionMessage:
             ),
         ],
     )
-    def test_bhv_errors_046_message_has_three_forms(
+    def test_bhv_errors_046_oauth2_server_exception_message_has_three_forms(
         self,
         code: Any,
         description: Any,
@@ -1037,7 +1067,7 @@ class TestOAuth2ServerExceptionMessage:
         assert str(err) == expected
         assert err.raw_body == raw_body
 
-    def test_bhv_authoauthtwotokenmgr_047_an_oauth2_server_error_without_a_code_names_the_status_and_the_raw_body(
+    def test_bhv_authoauthtwotokenmgr_047_an_oauth2_server_error_without_an_error_code_names_the_status_and_the_raw_body(
         self,
     ) -> None:
         err = OAuth2ServerException(502, None, None, None, "Bad Gateway")
@@ -1046,7 +1076,7 @@ class TestOAuth2ServerExceptionMessage:
 
 
 class TestErrorBehaviours:
-    def test_bhv_errors_072_a_byte_order_mark_before_an_error_body_is_ignored(
+    def test_bhv_errors_072_a_typed_view_of_an_error_body_with_a_byte_order_mark_decodes_the_same_as_without_it(
         self,
     ) -> None:
         plain = ApiException.from_response(400, {}, '{"id": 7, "name": "Dogs"}')
@@ -1058,7 +1088,7 @@ class TestErrorBehaviours:
         assert typed is not None
         assert typed.id == 7
 
-    def test_bhv_errors_073_an_error_body_nested_past_common_parser_limits_is_kept(
+    def test_bhv_errors_073_an_error_body_within_the_shared_depth_limit_is_parsed_and_kept_as_structured_data(
         self,
     ) -> None:
         depth = 150
@@ -1071,7 +1101,7 @@ class TestErrorBehaviours:
             value = value[0]
         assert value == []
 
-    def test_bhv_errors_075_a_rendered_body_is_never_cut_inside_a_multi_byte_character(
+    def test_bhv_errors_075_a_rendered_error_body_cut_at_its_size_limit_never_splits_a_multi_byte_character(
         self,
     ) -> None:
         error = ApiException(
@@ -1083,7 +1113,7 @@ class TestErrorBehaviours:
         assert "... (177 more bytes)" in text
         assert "�" not in text
 
-    def test_bhv_errors_076_an_error_the_sdk_did_not_raise_is_not_one_of_its_own(
+    def test_bhv_errors_076_an_error_the_sdk_did_not_raise_is_not_classified_as_one_of_its_own_even_when_wrapped(
         self,
     ) -> None:
         assert not isinstance(ValueError("boom"), OpenAPIException)
@@ -1096,7 +1126,9 @@ class TestErrorBehaviours:
             assert not isinstance(wrapped, OpenAPIException)
             assert not isinstance(wrapped.__cause__, OpenAPIException)
 
-    def test_bhv_errors_079_the_first_complete_request_attachment_is_kept(self) -> None:
+    def test_bhv_errors_079_attaching_request_details_keeps_the_first_complete_request_and_ignores_later_ones(
+        self,
+    ) -> None:
         error = ApiException(status_code=500)._with_request("GET", "/pets?limit=2")
         error._with_request("POST", "/orders")
 
@@ -1111,7 +1143,7 @@ class TestErrorBehaviours:
         assert error.request_method is None
         assert error.request_path is None
 
-    def test_bhv_errors_080_a_typed_http_error_is_caught_by_the_root_and_keeps_its_status(
+    def test_bhv_errors_080_a_typed_http_error_is_caught_by_a_handler_for_the_sdk_root_error_and_keeps_its_status_code(
         self,
     ) -> None:
         try:

@@ -34,7 +34,7 @@ import org.junit.jupiter.api.parallel.Isolated
 @Isolated
 class TraceContextUtilTest {
     @Test
-    @DisplayName("bhvTracing007 injectTraceContext is a no-op when no tracer is configured")
+    @DisplayName("bhvTracing007 no op without tracer")
     fun noOpWithoutTracer() {
         val headers = mutableMapOf<String, String>()
         assertDoesNotThrow { TraceContextUtil.injectTraceContext(headers) }
@@ -42,14 +42,14 @@ class TraceContextUtilTest {
     }
 
     @Test
-    @DisplayName("bhvTracing003 empty headers map does not cause an exception")
+    @DisplayName("bhvTracing003 empty headers do not cause exception")
     fun emptyHeadersDoNotCauseException() {
         val headers = mutableMapOf<String, String>()
         assertDoesNotThrow { TraceContextUtil.injectTraceContext(headers) }
     }
 
     @Test
-    @DisplayName("bhvTracing001 does not inject traceparent without OpenTelemetry")
+    @DisplayName("bhvTracing001 does not inject traceparent without OTel")
     fun doesNotInjectTraceparentWithoutOTel() {
         val headers = mutableMapOf<String, String>()
         TraceContextUtil.injectTraceContext(headers)
@@ -57,7 +57,7 @@ class TraceContextUtilTest {
     }
 
     @Test
-    @DisplayName("bhvTracing002 does not inject tracestate without OpenTelemetry")
+    @DisplayName("bhvTracing002 does not inject tracestate without OTel")
     fun doesNotInjectTracestateWithoutOTel() {
         val headers = mutableMapOf<String, String>()
         TraceContextUtil.injectTraceContext(headers)
@@ -65,7 +65,7 @@ class TraceContextUtilTest {
     }
 
     @Test
-    @DisplayName("bhvTracing010 preserves existing Authorization header")
+    @DisplayName("bhvTracing010 preserves Authorization header")
     fun preservesAuthorizationHeader() {
         val headers = mutableMapOf("Authorization" to "Bearer token123")
         TraceContextUtil.injectTraceContext(headers)
@@ -73,7 +73,7 @@ class TraceContextUtilTest {
     }
 
     @Test
-    @DisplayName("bhvTracing011 preserves existing Content-Type header")
+    @DisplayName("bhvTracing011 preserves Content Type header")
     fun preservesContentTypeHeader() {
         val headers = mutableMapOf("Content-Type" to "application/json")
         TraceContextUtil.injectTraceContext(headers)
@@ -81,7 +81,7 @@ class TraceContextUtilTest {
     }
 
     @Test
-    @DisplayName("bhvTracing012 preserves existing X-Request-ID header")
+    @DisplayName("bhvTracing012 preserves X Request ID header")
     fun preservesXRequestIdHeader() {
         val headers = mutableMapOf("X-Request-ID" to "req-12345")
         TraceContextUtil.injectTraceContext(headers)
@@ -89,7 +89,7 @@ class TraceContextUtilTest {
     }
 
     @Test
-    @DisplayName("bhvTracing009 preserves all existing headers together")
+    @DisplayName("bhvTracing009 preserves all existing headers")
     fun preservesAllExistingHeaders() {
         val headers =
             mutableMapOf(
@@ -105,8 +105,8 @@ class TraceContextUtilTest {
     }
 
     @Test
-    @DisplayName("bhvMisc002 the trace propagator the caller registers injects the context and keeps the headers already present")
-    fun bhvMisc002TheRegisteredPropagatorIsUsedAndExistingHeadersAreKept() {
+    @DisplayName("bhvMisc002 a trace propagator the caller registers injects trace context and keeps existing headers")
+    fun bhvMisc002ATracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders() {
         GlobalOpenTelemetry.resetForTest()
         val custom =
             object : TextMapPropagator {

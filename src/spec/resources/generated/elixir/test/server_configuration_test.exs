@@ -5,13 +5,13 @@ defmodule PetstoreClient.ServerConfigurationTest do
   alias PetstoreClient.ServerVariable
 
   describe "url/2" do
-    test "bhv servers 011 resolves a plain template with no variables unchanged" do
+    test "bhv servers 011 template without variables is returned unchanged" do
       config = %ServerConfiguration{url_template: "https://api.example.com/v1"}
 
       assert ServerConfiguration.url(config) == "https://api.example.com/v1"
     end
 
-    test "bhv servers 010 substitutes variables using their default values" do
+    test "bhv servers 010 substitutes variables with their default values" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com/v{version}",
         variables: %{
@@ -23,7 +23,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       assert ServerConfiguration.url(config) == "https://prod.api.example.com/v2"
     end
 
-    test "bhv servers 003 accepts an override that is in the variable enum" do
+    test "bhv servers 003 accepts an override value that is in the variable enum" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{
@@ -38,7 +38,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
                "https://staging.api.example.com"
     end
 
-    test "bhv servers 009 resolves the url template from the default variable values" do
+    test "bhv servers 009 resolves url template using default variable values" do
       config = %ServerConfiguration{
         url_template: "https://{region}.{env}.example.com",
         variables: %{
@@ -50,7 +50,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       assert ServerConfiguration.url(config) == "https://eu.prod.example.com"
     end
 
-    test "bhv servers 019 an enum accepts only its listed values and rejects any other" do
+    test "bhv servers 019 enum does not contain a value outside the allowed set" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{
@@ -68,7 +68,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       end
     end
 
-    test "bhv servers 008 rejects an override outside the enum with ArgumentError" do
+    test "bhv servers 008 rejects override value outside the variable enum" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{
@@ -84,7 +84,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       end
     end
 
-    test "bhv misc 260 passing nil for an enum variable raises instead of substituting it" do
+    test "bhv misc 260 passing nil for an enum variable is rejected with an error instead of being substituted" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{
@@ -95,7 +95,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       assert_raise ArgumentError, fn -> ServerConfiguration.url(config, %{"env" => nil}) end
     end
 
-    test "bhv servers 012 the rejection names the value, the variable and the allowed values" do
+    test "bhv servers 012 the rejection names the value the variable and the allowed values" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{
@@ -108,7 +108,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
                    fn -> ServerConfiguration.url(config, %{"env" => "dev"}) end
     end
 
-    test "bhv servers 501 a server keeps its name and a server built without one has none" do
+    test "bhv servers 501 a server keeps the name it was built with and a server built without a name has none" do
       named = %ServerConfiguration{url_template: "https://api.example.com", name: "primary"}
       unnamed = %ServerConfiguration{url_template: "https://api.example.com"}
 
@@ -116,13 +116,13 @@ defmodule PetstoreClient.ServerConfigurationTest do
       assert unnamed.name == nil
     end
 
-    test "bhv servers 502 an unknown server name is rejected with the known names" do
+    test "bhv servers 502 looking up a server by a name that no server has fails listing the known names" do
       assert_raise ArgumentError,
                    ~s(Unknown server name 'missing'. Known names: []),
                    fn -> PetstoreClient.Servers.by_name("missing") end
     end
 
-    test "bhv langelixir 019 the allowed values of a three-element enum render as a bracketed comma list" do
+    test "bhv langelixir 019 the allowed values of an enum server variable are shown as a comma separated list" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{
@@ -135,7 +135,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
                    fn -> ServerConfiguration.url(config, %{"env" => "z"}) end
     end
 
-    test "bhv servers 005 a placeholder introduced by a substituted value is not expanded again" do
+    test "bhv servers 005 does not expand a placeholder that a substituted value introduces" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com/{version}",
         variables: %{
@@ -148,7 +148,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
                "https://{version}.api.example.com/v2"
     end
 
-    test "bhv servers 029 a placeholder introduced by a default or a substituted value stays literal and is never expanded again" do
+    test "bhv servers 029 a placeholder introduced by a substituted value stays literal and is never expanded again" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com/{version}",
         variables: %{
@@ -207,7 +207,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       assert ServerConfiguration.url(config) == "https://prod.{region}.api.example.com"
     end
 
-    test "bhv servers 004 a default outside the enum is rejected" do
+    test "bhv servers 004 default value outside the enum is rejected" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{
@@ -220,7 +220,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
                    fn -> ServerConfiguration.url(config) end
     end
 
-    test "bhv servers 014 a variable with no enum accepts any override" do
+    test "bhv servers 014 variable without an enum accepts any override" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{"env" => %ServerVariable{default_value: "prod"}}
@@ -230,7 +230,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
                "https://anything-goes.api.example.com"
     end
 
-    test "bhv misc 258 without an override the default value of an enum variable is used in the URL" do
+    test "bhv misc 258 when no override is supplied for a variable its default value is used in the URL" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{
@@ -241,7 +241,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       assert ServerConfiguration.url(config) == "https://staging.api.example.com"
     end
 
-    test "bhv misc 257 a variable declared with an empty enum accepts any value" do
+    test "bhv misc 257 a variable declared with an empty enum accepts any value and the URL uses it" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{"env" => %ServerVariable{default_value: "prod", enum_values: []}}
@@ -251,7 +251,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
                "https://anything-goes.api.example.com"
     end
 
-    test "bhv servers 001 a partial override keeps the other variables' defaults" do
+    test "bhv servers 001 a partial override keeps the other variables defaults" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com/v{version}",
         variables: %{
@@ -273,7 +273,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       assert ServerConfiguration.url(config) == "https://eu.example.com/eu/v1"
     end
 
-    test "bhv misc 297 every variable in the template is replaced when more than one is overridden" do
+    test "bhv misc 297 server URL template variables are replaced with the supplied values when the URL is built" do
       config = %ServerConfiguration{
         url_template: "https://{env}.{region}.example.com/v{version}",
         variables: %{
@@ -304,7 +304,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
   end
 
   describe "the hostile third global server" do
-    test "bhv servers 021 a server URL with special characters in its default and enum values resolves to the raw characters" do
+    test "bhv servers 021 a server URL with special characters in its defaults and enum values resolves them raw" do
       server = PetstoreClient.Servers.server_2()
       assert ServerConfiguration.url(server) == "https://o'neil.example.com/api"
 
@@ -326,7 +326,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
   end
 
   describe "Servers.all/0" do
-    test "bhv misc 156 lists every server in declaration order, as SKILLS.md documents" do
+    test "bhv misc 156 the list of all generated servers keeps the order in which they are declared" do
       assert PetstoreClient.Servers.all() == [
                PetstoreClient.Servers.server_0(),
                PetstoreClient.Servers.server_1(),
@@ -339,7 +339,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
   end
 
   describe "copies and the generated server list" do
-    test "bhv servers 025 changing the variables map after building leaves the configuration unchanged" do
+    test "bhv servers 025 changing the variables map a server configuration was built from does not change it" do
       variables = %{"env" => %ServerVariable{default_value: "prod"}}
 
       config = %ServerConfiguration{
@@ -352,7 +352,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       assert ServerConfiguration.url(config) == "https://prod.api.example.com"
     end
 
-    test "bhv servers 026 changing the allowed values list after building leaves them unchanged" do
+    test "bhv servers 026 changing the allowed values a server variable was built from does not change them" do
       enum_values = ["prod", "staging"]
       variable = %ServerVariable{default_value: "prod", enum_values: enum_values}
 
@@ -361,7 +361,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
       assert variable.enum_values == ["prod", "staging"]
     end
 
-    test "bhv servers 028 the generated server list cannot be changed after creation" do
+    test "bhv servers 028 the generated server list and its variables cannot be changed after creation" do
       servers = PetstoreClient.Servers.all()
 
       assert Enum.all?(servers, &match?(%ServerConfiguration{}, &1))
@@ -370,7 +370,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
   end
 
   describe "misc parity five" do
-    test "bhv misc 154 editing the variables map read from a server configuration does not change the configuration" do
+    test "bhv misc 154 editing the variables map from a server configuration does not change the configuration" do
       config = %ServerConfiguration{
         url_template: "https://{env}.api.example.com",
         variables: %{"env" => %ServerVariable{default_value: "prod"}}
@@ -394,7 +394,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
                "https://dev.api.example.com/v3"
     end
 
-    test "bhv misc 158 a server built with a fixed URL reports exactly that URL, unchanged" do
+    test "bhv misc 158 a server built with a fixed URL reports exactly that URL unchanged" do
       config = %ServerConfiguration{url_template: "https://api.example.com/v1"}
 
       assert ServerConfiguration.url(config) == "https://api.example.com/v1"

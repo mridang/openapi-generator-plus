@@ -109,26 +109,27 @@ impl ProblemsApi {
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
     ) -> Result<ApiResult<ModelResult>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_fallback_invoke(fallback_id, options, "application/json")
+        self.get_fallback_invoke(fallback_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_fallback operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_fallback operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_fallback_invoke(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if fallback_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -243,26 +244,27 @@ impl ProblemsApi {
         member_id: String,
         options: Option<&GetMemberOptions>,
     ) -> Result<ApiResult<ModelResult>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_member_invoke(member_id, options, "application/json")
+        self.get_member_invoke(member_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_member operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_member operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_member_invoke(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if member_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -375,26 +377,27 @@ impl ProblemsApi {
         project_id: String,
         options: Option<&GetProjectOptions>,
     ) -> Result<ApiResult<ModelResult>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_project_invoke(project_id, options, "application/json")
+        self.get_project_invoke(project_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_project operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_project operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_project_invoke(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if project_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -509,26 +512,27 @@ impl ProblemsApi {
         range_id: String,
         options: Option<&GetRangeOptions>,
     ) -> Result<ApiResult<ModelResult>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_range_invoke(range_id, options, "application/json")
+        self.get_range_invoke(range_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_range operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_range operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_range_invoke(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if range_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -643,26 +647,27 @@ impl ProblemsApi {
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
     ) -> Result<ApiResult<ModelResult>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.get_upstream_invoke(upstream_id, options, "application/json")
+        self.get_upstream_invoke(upstream_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the get_upstream operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the get_upstream operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn get_upstream_invoke(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if upstream_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
@@ -778,26 +783,27 @@ impl ProblemsApi {
         lock_id: String,
         options: Option<&TakeLockOptions>,
     ) -> Result<ApiResult<ModelResult>, crate::Error> {
-        /* The shared implementation below takes the resolved Content-Type as an
-         * argument. The first declared request content-type,
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
          * application/json, is the default
          * and this operation declares no alternative to select. */
-        self.take_lock_invoke(lock_id, options, "application/json")
+        self.take_lock_invoke(lock_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
 
-    /// Shared implementation for the take_lock operation. The resolved
-    /// request Content-Type is taken as an argument so the public entry points
-    /// can either default to the first declared content-type or honour an
-    /// explicit selection.
+    /// Shared implementation for the take_lock operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
     async fn take_lock_invoke(
         &self,
         lock_id: String,
         options: Option<&TakeLockOptions>,
 
-        request_content_type: &str,
+        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ModelResult>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
         if lock_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(

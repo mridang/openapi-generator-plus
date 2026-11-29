@@ -33,7 +33,7 @@ test('bhv authbearer 008 mixed case bearer prefix is stripped', function (): voi
     expect($headers['Authorization'])->toBe('Bearer xyz');
 });
 
-test('bhv misc 017 a rejected credential is never named in the construction error', function (): void {
+test('bhv misc 017 a construction error for rejected credentials never includes the rejected value', function (): void {
     try {
         new BearerAuthenticator('https://api.example.com', "tok\r\nInjected: yes");
         test()->fail('Expected exception not thrown');
@@ -43,17 +43,17 @@ test('bhv misc 017 a rejected credential is never named in the construction erro
     }
 });
 
-test('bhv authbearer 012 bearer rejects crlf at construction', function (): void {
+test('bhv authbearer 012 rejects CR LF and non ASCII characters per RFC 7230', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', "tok\r\nInjected: yes"))
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv authbearer 022 rejects a non ascii token at construction', function (): void {
+test('bhv authbearer 022 a bearer authenticator rejects a non ASCII token at construction', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', 'ñoño'))
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv authbearer 005 bearer rejects empty token at construction', function (): void {
+test('bhv authbearer 005 empty token is rejected at construction', function (): void {
     // An empty / whitespace-only token would emit "Authorization: Bearer "
     // (no credential), so it must be rejected at construction.
     expect(fn () => new BearerAuthenticator('https://api.example.com', ''))
@@ -74,7 +74,7 @@ test('bhv authbearer 017 whitespace only token is rejected at construction', fun
     'vertical tab' => ["\v"],
 ]);
 
-test('bhv authbearer 016 bearer rejects unicode space only token as non printable ascii', function (string $token): void {
+test('bhv authbearer 016 unicode space is not blank so the printable ascii check rejects it', function (string $token): void {
     /* A Unicode space is not blank by the ASCII rule, so it reaches the
      * printable-ASCII rule and is rejected there, not as an empty token. */
     expect(fn () => new BearerAuthenticator('https://api.example.com', $token))
@@ -86,7 +86,7 @@ test('bhv authbearer 016 bearer rejects unicode space only token as non printabl
     'line separator' => ["\u{2028}"],
 ]);
 
-test('bhv auth 033 token is masked in var_dump and print_r output', function (): void {
+test('bhv auth 033 printing dumping or debugging an authenticator never reveals its secret', function (): void {
     /* php-authenticator-secret-leaks: __debugInfo() makes PHP's debug dumps
      * (var_dump / print_r / debug_zval_dump) and var_export-style traces use
      * the masked array, so the token never leaks through a stray dump or an
@@ -105,7 +105,7 @@ test('bhv auth 033 token is masked in var_dump and print_r output', function ():
     expect($printR)->toContain('***');
 });
 
-test('bhv auth 018 rejected token is not recorded in the exception stack trace', function (): void {
+test('bhv auth 018 a secret passed to an authenticator never appears in a stack trace error message or dump', function (): void {
     // Exception backtraces record call arguments when zend.exception_ignore_args
     // is Off (the built-in default); a sensitive parameter is replaced by a
     // placeholder so the secret never reaches getTraceAsString().
@@ -122,7 +122,7 @@ test('bhv auth 018 rejected token is not recorded in the exception stack trace',
     expect($trace)->not->toContain('SECRET');
 });
 
-test('bhv authbearer 013 debug output keeps the host and masks only the token', function (): void {
+test('bhv authbearer 013 the redacted repr shows the host and masks the token', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', 'xyz');
 
     $printR = print_r($auth, true);
@@ -131,7 +131,7 @@ test('bhv authbearer 013 debug output keeps the host and masks only the token', 
     expect($printR)->toContain('[token] => ***');
 });
 
-test('bhv authbearer 006 every generated bearer wrapper sends the bearer header and masks the token', function (): void {
+test('bhv authbearer 006 generated scheme wrapper emits a bearer header and masks the token', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -173,7 +173,7 @@ test('bhv authbearer 018 an explicit token wins over the environment', function 
     });
 });
 
-test('bhv authbearer 010 the token is read from the environment when none is passed', function (): void {
+test('bhv authbearer 010 reads the token from the environment when none is passed', function (): void {
     withBearerTokenEnvironment('from-environment', function (): void {
         $auth = new {{className}}('https://api.example.com');
         expect($auth->getAuthHeaders()['Authorization'])->toBe('Bearer from-environment');
@@ -187,14 +187,14 @@ test('bhv lifecycle 014 reads the token from the environment when none is passed
     });
 });
 
-test('bhv misc 187 a token not passed explicitly is taken from the environment', function (): void {
+test('bhv misc 187 a client built without a host or token takes each from the environment when not passed', function (): void {
     withBearerTokenEnvironment('from-env', function (): void {
         $auth = new {{className}}('https://api.example.com', null);
         expect($auth->getAuthHeaders()['Authorization'])->toBe('Bearer from-env');
     });
 });
 
-test('bhv authscheme 010 a missing or empty environment token fails naming the variable when the authenticator is built', function (?string $value): void {
+test('bhv authscheme 010 an empty bearer scheme environment variable counts as unset and fails naming it', function (?string $value): void {
     withBearerTokenEnvironment($value, function (): void {
         expect(fn () => new {{className}}('https://api.example.com'))
             ->toThrow(\InvalidArgumentException::class, '{{tokenEnv}}');
@@ -204,7 +204,7 @@ test('bhv authscheme 010 a missing or empty environment token fails naming the v
     'empty' => [''],
 ]);
 
-test('bhv misc 068 an empty environment variable counts as unset while an explicitly passed empty value is refused', function (): void {
+test('bhv misc 068 an environment credential that is set but empty counts as unset and an empty value is refused', function (): void {
     withBearerTokenEnvironment('', function (): void {
         expect(fn () => new {{className}}('https://api.example.com'))
             ->toThrow(\InvalidArgumentException::class, '{{tokenEnv}}');
@@ -215,14 +215,14 @@ test('bhv misc 068 an empty environment variable counts as unset while an explic
     });
 });
 
-test('bhv authscheme 011 an empty environment variable for a bearer scheme credential is treated as unset and fails naming the variable', function (): void {
+test('bhv authscheme 011 an empty bearer scheme environment variable counts as unset and fails naming it', function (): void {
     withBearerTokenEnvironment('', function (): void {
         expect(fn () => new {{className}}('https://api.example.com'))
             ->toThrow(\InvalidArgumentException::class, '{{tokenEnv}}');
     });
 });
 
-test('bhv auth 022 an explicit token, then the provider, then the environment variable', function (): void {
+test('bhv auth 022 an explicit argument wins over the token provider which wins over the environment', function (): void {
     withBearerTokenEnvironment('from-environment', function (): void {
         $explicit = new {{className}}('https://api.example.com', 'explicit');
         expect($explicit->getAuthHeaders()['Authorization'])->toBe('Bearer explicit');
@@ -232,7 +232,7 @@ test('bhv auth 022 an explicit token, then the provider, then the environment va
     });
 });
 
-test('bhv auth 038 a token provider passed to the authenticator is used even when the environment holds a token', function (): void {
+test('bhv auth 038 a passed token provider is used even when the environment holds a token', function (): void {
     withBearerTokenEnvironment('from-environment', function (): void {
         $fromProvider = new {{className}}('https://api.example.com', null, fn (): string => 'from-provider');
         expect($fromProvider->getAuthHeaders()['Authorization'])->toBe('Bearer from-provider');
@@ -240,7 +240,7 @@ test('bhv auth 038 a token provider passed to the authenticator is used even whe
 });
 
 {{/bearerScheme}}
-test('bhv authbearer 014 a token provider is asked for the token on every request', function (): void {
+test('bhv authbearer 014 token provider is called for every request', function (): void {
     $calls = 0;
     $auth = new BearerAuthenticator('https://api.example.com', null, function () use (&$calls): string {
         $calls++;
@@ -252,28 +252,28 @@ test('bhv authbearer 014 a token provider is asked for the token on every reques
     expect($auth->getAuthHeaders()['Authorization'])->toBe('Bearer rotated-2');
 });
 
-test('bhv auth 039 a token and a token provider cannot both be passed', function (): void {
+test('bhv auth 039 passing both a token and a token provider is rejected with an error', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', 'a', fn (): string => 'b'))
         ->toThrow(\InvalidArgumentException::class, 'not both');
 });
 
-test('bhv authbearer 002 a token from the provider is validated like a passed one', function (): void {
+test('bhv authbearer 002 a provider result is validated like a fixed token', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', null, fn (): string => " ");
 
     expect(fn () => $auth->getAuthHeaders())->toThrow(\InvalidArgumentException::class, 'must not be empty');
 });
 
-test('bhv authbearer 004 the bearer prefix is stripped only once', function (): void {
+test('bhv authbearer 004 doubled bearer prefix is stripped only once', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', 'Bearer Bearer xyz');
     expect($auth->getAuthHeaders())->toBe(['Authorization' => 'Bearer Bearer xyz']);
 });
 
-test('bhv authbearer 015 a token that merely begins with the word bearer is kept whole', function (): void {
+test('bhv authbearer 015 token that merely begins with the word bearer is kept whole', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', 'bearerxyz');
     expect($auth->getAuthHeaders())->toBe(['Authorization' => 'Bearer bearerxyz']);
 });
 
-test('bhv authbearer 011 redacts the token in toString', function (): void {
+test('bhv authbearer 011 redacts the token in to String', function (): void {
     /* PHP has no __toString here, so the string forms are the JSON encoding
      * and the debug dump; neither may carry the live credential. */
     $auth = new BearerAuthenticator('https://api.example.com', 'secret-xyz');
@@ -281,7 +281,7 @@ test('bhv authbearer 011 redacts the token in toString', function (): void {
     expect(print_r($auth, true))->not->toContain('secret-xyz');
 });
 
-test('bhv authbearer 001 every generated bearer wrapper prints its own class name', function (): void {
+test('bhv authbearer 001 the bearer authenticator names itself with the token masked', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -317,7 +317,7 @@ function withBearerEnvValues(array $values, callable $body): void
     }
 }
 
-test('bhv authbearer 019 an empty environment value counts as unset and fails construction naming the variable', function (): void {
+test('bhv authbearer 019 an empty environment token counts as unset and construction fails naming the variable', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -334,7 +334,7 @@ test('bhv authbearer 019 an empty environment value counts as unset and fails co
     expect($wrappers)->toBeGreaterThan(0);
 });
 
-test('bhv authbearer 023 generated bearer scheme wrappers emit a bearer header and keep their own name', function (): void {
+test('bhv authbearer 023 generated bearer scheme wrappers emit a Bearer header and keep their own name', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -349,7 +349,7 @@ test('bhv authbearer 023 generated bearer scheme wrappers emit a bearer header a
     expect($wrappers)->toBeGreaterThan(0);
 });
 
-test('bhv authbearer 025 the environment variable is read once, at construction', function (): void {
+test('bhv authbearer 025 the environment variable is read once at construction', function (): void {
     $wrappers = 0;
     foreach (glob(dirname(__DIR__) . '/lib/Auth/*Authenticator.php') ?: [] as $file) {
         $class = '{{invokerPackage}}\\Auth\\' . basename($file, '.php');
@@ -372,12 +372,12 @@ test('bhv authbearer 026 a token and a token provider passed together are refuse
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv authbearer 027 a whitespace only token is refused at construction', function (): void {
+test('bhv authbearer 027 a bearer authenticator rejects a whitespace only token', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', " \t "))
         ->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv auth 009 a bearer token that is blank or holds a control character is refused when built', function (string $token): void {
+test('bhv auth 009 an empty or control character key or token is refused however it is supplied', function (string $token): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', $token))
         ->toThrow(\InvalidArgumentException::class);
 })->with([
@@ -387,12 +387,12 @@ test('bhv auth 009 a bearer token that is blank or holds a control character is 
     'nul' => ["abc\x00def"],
 ]);
 
-test('bhv misc 194 a bearer token from a provider that holds a line feed is refused when the header is built', function (): void {
+test('bhv misc 194 a token from a token provider is sent under the same Bearer prefix rule as a static token', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', null, fn (): string => "abc\ndef");
     expect(fn (): array => $auth->getAuthHeaders())->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv auth 012 each refused bearer token states why it was refused', function (): void {
+test('bhv auth 012 each rejected credential raises a message that states why it was refused', function (): void {
     /** @var list<string> $messages */
     $messages = [];
     foreach (['', "abc\ndef", "tökén"] as $token) {
@@ -408,19 +408,19 @@ test('bhv auth 012 each refused bearer token states why it was refused', functio
     expect($messages[2])->toContain('printable ASCII');
 });
 
-test('bhv auth 023 an explicitly passed empty bearer token is refused and not replaced by any other source', function (): void {
+test('bhv auth 023 an explicitly passed empty credential is refused and not replaced by the environment value', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', ''))
         ->toThrow(\InvalidArgumentException::class, 'must not be empty');
 });
 
-test('bhv misc 196 a bearer authenticator built with no token, no provider and no environment is refused', function (): void {
+test('bhv misc 196 a scheme wrapper with no token from its argument or environment fails with an error', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com'))
         ->toThrow(\InvalidArgumentException::class, 'Bearer token is required');
     expect(fn () => new BearerAuthenticator('https://api.example.com', null, null))
         ->toThrow(\InvalidArgumentException::class, 'Bearer token is required');
 });
 
-test('bhv langphp 051 the printable form of a bearer authenticator names its type and never shows the token', function (): void {
+test('bhv langphp 051 the printable form of a bearer authenticator never shows its token', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', 'tok-secret-123');
 
     ob_start();
@@ -460,7 +460,7 @@ function bearerWrapperEnvVariable(string $class): string
     return $first;
 }
 
-test('bhv auth 037 a token provider is asked again for each request and its current value is sent', function (): void {
+test('bhv auth 037 a token or credentials provider is asked again for each request', function (): void {
     $calls = 0;
     $auth = new BearerAuthenticator('https://api.example.com', null, function () use (&$calls): string {
         $calls++;
@@ -472,7 +472,7 @@ test('bhv auth 037 a token provider is asked again for each request and its curr
     expect($auth->getAuthHeaders()['Authorization'])->toBe('Bearer token-2');
 });
 
-test('bhv misc 066 a token provider value is sent as the bearer credential on the authenticated request', function (): void {
+test('bhv misc 066 a token providers value is sent as the bearer credential on the authenticated request', function (): void {
     $calls = 0;
     $auth = new BearerAuthenticator('https://api.example.com', null, function () use (&$calls): string {
         $calls++;
@@ -483,7 +483,7 @@ test('bhv misc 066 a token provider value is sent as the bearer credential on th
     expect($auth->getAuthHeaders()['Authorization'])->toBe('Bearer token-1');
 });
 
-test('bhv misc 067 a token provider error reaches the caller unchanged', function (): void {
+test('bhv misc 067 when a token provider raises an error the request fails with that same error', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', null, function (): string {
         throw new \RuntimeException('provider boom');
     });
@@ -491,7 +491,7 @@ test('bhv misc 067 a token provider error reaches the caller unchanged', functio
     expect(fn () => $auth->getAuthHeaders())->toThrow(\RuntimeException::class, 'provider boom');
 });
 
-test('bhv misc 195 a whitespace only token from the provider is rejected when the request is made', function (): void {
+test('bhv misc 195 a whitespace only token from a token provider is rejected when the request is made', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', null, fn () => '   ');
     expect(fn () => $auth->getAuthHeaders())
         ->toThrow(\InvalidArgumentException::class, 'must not be empty');

@@ -100,6 +100,10 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#operation}}{{#produces}}{{#-first}}
     private static readonly string[] {{operationId}}Accepts = [{{/-first}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{#-last}}];
 {{/-last}}{{/produces}}{{/operation}}
+{{#operation}}{{#vendorExtensions.op.hasMediaRangeConsumes}}
+    private static readonly string[] {{operationId}}MediaRangePrefixes = [{{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}];
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/operation}}
     /// <summary>Initializes a new instance of <see cref="{{classname}}"/> with defaults.</summary>
     public {{classname}}()
         : base() { }
@@ -184,9 +188,9 @@ public class {{classname}} : BaseApi, I{{classname}}
     emitted only for multi-consume operations. The default (null) preserves
     the first declared content-type, the prior behaviour, so existing call
     sites are unchanged. }}
-{{#consumes}}{{#-last}}{{^-first}}
+{{#vendorExtensions.op.hasMultipleConsumes}}
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type when null.</param>
-{{/-first}}{{/-last}}{{/consumes}}
+{{/vendorExtensions.op.hasMultipleConsumes}}
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
 {{#vendorExtensions.op.operationExamples}}
 {{#-first}}
@@ -219,10 +223,10 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#isDeprecated}}
     [Obsolete("This operation is deprecated.")]
 {{/isDeprecated}}
-    public async {{#returnType}}Task<{{{returnType}}}>{{/returnType}}{{^returnType}}Task{{/returnType}} {{operationId}}Async({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^isBody}} = null{{/isBody}}{{#isBody}}{{^vendorExtensions.op.optionsParamRequired}} = null{{/vendorExtensions.op.optionsParamRequired}}{{/isBody}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, string? requestContentType = null{{/-first}}{{/-last}}{{/consumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}CancellationToken cancellationToken = default)
+    public async {{#returnType}}Task<{{{returnType}}}>{{/returnType}}{{^returnType}}Task{{/returnType}} {{operationId}}Async({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^isBody}} = null{{/isBody}}{{#isBody}}{{^vendorExtensions.op.optionsParamRequired}} = null{{/vendorExtensions.op.optionsParamRequired}}{{/isBody}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, string? requestContentType = null{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}CancellationToken cancellationToken = default)
     {
         {{#returnType}}
-        Task<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType{{/-first}}{{/-last}}{{/consumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}cancellationToken);
+        Task<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}cancellationToken);
         ApiResult<{{{returnType}}}> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -249,7 +253,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         return result.Data!;
         {{/returnType}}
         {{^returnType}}
-        Task<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, requestContentType{{/-first}}{{/-last}}{{/consumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}cancellationToken);
+        Task<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}cancellationToken);
         _ = await task.ConfigureAwait(false);
         {{/returnType}}
     }
@@ -302,9 +306,9 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/hasAuthMethods}}{{/cookieParams}}{{/formParams}}{{/headerParams}}{{/queryParams}}
 {{/isOptions}}
 {{/vendorExtensions.op.signatureArgs}}
-{{#consumes}}{{#-last}}{{^-first}}
+{{#vendorExtensions.op.hasMultipleConsumes}}
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type when null.</param>
-{{/-first}}{{/-last}}{{/consumes}}
+{{/vendorExtensions.op.hasMultipleConsumes}}
 {{#vendorExtensions.op.streamOnly}}
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
 {{/vendorExtensions.op.streamOnly}}
@@ -350,7 +354,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     private async Task<ApiResult<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>> {{operationId}}PageAsync({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}, {{/vendorExtensions.op.signatureArgs}}string? pageUrl, CancellationToken cancellationToken)
 {{/vendorExtensions.op.pagination.isUrlPaged}}
 {{^vendorExtensions.op.pagination.isUrlPaged}}
-    public async {{#vendorExtensions.op.streamOnly}}Task<{{{returnType}}}> {{operationId}}StreamAsync({{/vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamOnly}}Task<ApiResult<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>> {{operationId}}WithHttpInfoAsync({{/vendorExtensions.op.streamOnly}}{{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^isBody}} = null{{/isBody}}{{#isBody}}{{^vendorExtensions.op.optionsParamRequired}} = null{{/vendorExtensions.op.optionsParamRequired}}{{/isBody}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#consumes}}{{#-last}}{{^-first}}, string? requestContentType = null{{/-first}}{{/-last}}{{/consumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}{{#vendorExtensions.op.streamOnly}}StreamOptions? streamOptions = null, {{/vendorExtensions.op.streamOnly}}CancellationToken cancellationToken = default)
+    public async {{#vendorExtensions.op.streamOnly}}Task<{{{returnType}}}> {{operationId}}StreamAsync({{/vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamOnly}}Task<ApiResult<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>> {{operationId}}WithHttpInfoAsync({{/vendorExtensions.op.streamOnly}}{{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^isBody}} = null{{/isBody}}{{#isBody}}{{^vendorExtensions.op.optionsParamRequired}} = null{{/vendorExtensions.op.optionsParamRequired}}{{/isBody}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, string? requestContentType = null{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}{{#vendorExtensions.op.streamOnly}}StreamOptions? streamOptions = null, {{/vendorExtensions.op.streamOnly}}CancellationToken cancellationToken = default)
 {{/vendorExtensions.op.pagination.isUrlPaged}}
     {
 {{! L10: only guard `options` against null when the Options arg is non-nullable
@@ -684,7 +688,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/required}}
 {{/formParams}}
 {{/hasFormParams}}
-{{#consumes}}{{#-last}}{{^-first}}
+{{#vendorExtensions.op.hasMultipleConsumes}}
         /* Multi-consume operation: reject an unrecognised requestContentType
          * client-side so a typo never rides the wire as an undeclared
          * Content-Type (matching java/elixir and the other SDKs); null defaults
@@ -693,14 +697,29 @@ public class {{classname}} : BaseApi, I{{classname}}
         if (requestContentType != null)
         {
             string[] declaredContentTypes = { {{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}} };
+{{#vendorExtensions.op.hasMediaRangeConsumes}}
+            /* D216: a concrete type inside a declared media range is accepted;
+             * a range itself is never sent as a Content-Type. */
+            string chosenEssence = requestContentType.Split(';', 2)[0].Trim();
+            int chosenSlash = chosenEssence.IndexOf('/', System.StringComparison.Ordinal);
+            bool chosenConcrete = chosenSlash > 0 && chosenSlash == chosenEssence.LastIndexOf('/')
+                && chosenSlash < chosenEssence.Length - 1
+                && !chosenEssence.Contains('*', System.StringComparison.Ordinal) && !chosenEssence.Contains(' ', System.StringComparison.Ordinal);
+            bool inDeclaredRange = chosenConcrete
+                && System.Array.Exists({{operationId}}MediaRangePrefixes, prefix => chosenEssence.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase));
+            if (requestContentType.Contains('*', System.StringComparison.Ordinal)
+                || (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0 && !inDeclaredRange))
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{^vendorExtensions.op.hasMediaRangeConsumes}}
             if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)
+{{/vendorExtensions.op.hasMediaRangeConsumes}}
             {
                 throw new System.ArgumentException(
                     $"Unsupported request content-type '{requestContentType}' for {{operationId}}; declared types are [{string.Join(", ", declaredContentTypes)}]");
             }
             effectiveRequestContentType = requestContentType;
         }
-{{/-first}}{{/-last}}{{/consumes}}
+{{/vendorExtensions.op.hasMultipleConsumes}}
 {{#vendorExtensions.op.pagination.isUrlPaged}}
         if (pageUrl != null)
         {
@@ -720,7 +739,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     null falls back to the first declared content-type, the prior literal.
     Single-consume operations keep the plain literal. The not-first gate on
     the last consume fires once only for two-or-more declared types. }}
-{{#consumes}}{{#-last}}{{^-first}}                effectiveRequestContentType,{{/-first}}{{#-first}}                "{{vendorExtensions.op.effectiveConsumes}}",{{/-first}}{{/-last}}{{/consumes}}{{^consumes}}                "{{vendorExtensions.op.effectiveConsumes}}",{{/consumes}}
+{{#vendorExtensions.op.hasMultipleConsumes}}                effectiveRequestContentType,{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}                "{{vendorExtensions.op.effectiveConsumes}}",{{/vendorExtensions.op.hasMultipleConsumes}}
 {{^vendorExtensions.op.isStreamCall}}
                 {{#returnType}}typeof({{{returnType}}}){{/returnType}}{{^returnType}}null{{/returnType}},
 {{/vendorExtensions.op.isStreamCall}}

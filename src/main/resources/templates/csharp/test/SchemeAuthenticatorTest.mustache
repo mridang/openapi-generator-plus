@@ -110,7 +110,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey021ApiKeyIsReadFromTheEnvironmentUnlessPassed()
+    public void BhvAuthapikey021AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins()
     {
 {{#schemeAuthTests}}
 {{#isApiKey}}
@@ -127,7 +127,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey025SchemeWrappersValidateEagerlyAndMaskTheKey()
+    public void BhvAuthapikey025GeneratedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput()
     {
 {{#schemeAuthTests}}
 {{#isApiKey}}
@@ -141,7 +141,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer019EmptyEnvironmentValueCountsAsUnsetAndFailsNamingTheVariable()
+    public void BhvAuthbearer019AnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
@@ -158,7 +158,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer025EnvironmentVariableIsReadOnceAtConstruction()
+    public void BhvAuthbearer025TheEnvironmentVariableIsReadOnceAtConstruction()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
@@ -176,7 +176,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthscheme009ACredentialPassedExplicitlyWinsOverItsVariable()
+    public void BhvAuthscheme009ACredentialPassedExplicitlyWinsOverItsEnvironmentVariable()
     {
 {{#schemeAuthTests}}
         WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
@@ -202,7 +202,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthscheme700ASchemeExposesItsDeclaredMetadataUrlAsAConstant()
+    public void BhvAuthscheme700ASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper()
     {
 {{#schemeAuthTests}}
 {{#hasOAuth2MetadataUrl}}
@@ -212,7 +212,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthscheme010AnEmptyBearerVariableIsUnsetAndIsNamed()
+    public void BhvAuthscheme010AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
@@ -236,7 +236,7 @@ public sealed class SchemeAuthenticatorTest
 {{/schemeAuthTests}}
 
     [Fact]
-    public void BhvAuthbasic001BasicAuthenticatorsReadEveryCredentialFromTheirVariables()
+    public void BhvAuthbasic001BasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed()
     {
 {{#schemeAuthTests}}
 {{#isBasic}}
@@ -252,7 +252,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthscheme001NonBasicAuthenticatorsReadEveryCredentialFromTheirVariables()
+    public void BhvAuthscheme001ASchemeReadsItsOwnCredentialVariablesFromTheEnvironment()
     {
 {{#schemeAuthTests}}
 {{^isBasic}}
@@ -279,7 +279,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbasic013BasicAuthenticatorsPreferTheArgumentsOverTheEnvironment()
+    public void BhvAuthbasic013ExplicitCredentialsWinOverTheEnvironment()
     {
 {{#schemeAuthTests}}
 {{#isBasic}}
@@ -295,7 +295,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer018BearerAuthenticatorsPreferTheArgumentsOverTheEnvironment()
+    public void BhvAuthbearer018AnExplicitTokenWinsOverTheEnvironment()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
@@ -311,7 +311,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvSerializationobject187ApiKeyAuthenticatorsPreferTheArgumentsOverTheEnvironment()
+    public void BhvSerializationobject187AnExplicitKeyWinsOverTheEnvironment()
     {
 {{#schemeAuthTests}}
 {{#isApiKey}}
@@ -352,7 +352,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthscheme011BearerAuthenticatorsTreatAnEmptyVariableAsUnset()
+    public void BhvAuthscheme011AnEmptyBearerSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
@@ -371,7 +371,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthscheme012ApiKeyAuthenticatorsTreatAnEmptyVariableAsUnset()
+    public void BhvAuthscheme012AnEmptyAPIKeySchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
 {{#isApiKey}}
@@ -407,7 +407,7 @@ public sealed class SchemeAuthenticatorTest
 {{/hasEmptyVariableBhv}}
 {{/schemeAuthTests}}
     [Fact]
-    public void BhvAuthscheme013ClientCredentialsAuthenticatorsTreatAnEmptyVariableAsUnset()
+    public void BhvAuthscheme013AnEmptyClientCredentialsEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
 {{#isClientCredentialsFlow}}
@@ -426,7 +426,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthscheme014PasswordAuthenticatorsTreatAnEmptyVariableAsUnset()
+    public void BhvAuthscheme014AnEmptyPasswordSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
 {{#isPasswordFlow}}
@@ -445,7 +445,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthscheme015AuthorizationCodeAuthenticatorsTreatAnEmptyVariableAsUnset()
+    public void BhvAuthscheme015AnEmptyAuthorizationCodeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
 {{#isAuthorizationCodeFlow}}
@@ -464,7 +464,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthscheme016ImplicitAuthenticatorsTreatAnEmptyVariableAsUnset()
+    public void BhvAuthscheme016AnEmptyImplicitSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt()
     {
 {{#schemeAuthTests}}
 {{#isImplicitFlow}}
@@ -483,7 +483,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvMisc196SchemeWrappersWithNoTokenFromArgumentOrEnvironmentFail()
+    public void BhvMisc196ASchemeWrapperWithNoTokenFromItsArgumentOrEnvironmentFailsWithAnError()
     {
 {{#schemeAuthTests}}
         {
@@ -500,7 +500,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvLangcsharp063SchemeAuthenticatorsFailWhenACredentialIsMissing()
+    public void BhvLangcsharp063ASchemeAuthenticatorWithAMissingCredentialFailsAtConstructionNamingTheVariable()
     {
 {{#schemeAuthTests}}
         {
@@ -517,7 +517,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvLangcsharp064BearerAuthenticatorsTokenProviderWinsOverTheEnvironment()
+    public async Task BhvLangcsharp064ASchemeAuthenticatorGivenATokenProviderUsesItOverTheEnvironmentVariable()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
@@ -535,7 +535,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer001BearerAuthenticatorsPrintTheirOwnNameWithTheTokenMasked()
+    public void BhvAuthbearer001TheBearerAuthenticatorNamesItselfWithTheTokenMasked()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
@@ -551,7 +551,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer006BearerAuthenticatorsEmitABearerHeaderAndMaskTheToken()
+    public void BhvAuthbearer006GeneratedSchemeWrapperEmitsABearerHeaderAndMasksTheToken()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
@@ -567,7 +567,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvLifecycle025BearerAuthenticatorsReadTheirVariableOnceWhenBuilt()
+    public void BhvLifecycle025ReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
@@ -585,7 +585,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbasic002BasicAuthenticatorsEmitABasicHeaderAndMaskThePassword()
+    public void BhvAuthbasic002GeneratedSchemeWrapperEmitsABasicHeaderAndMasksThePassword()
     {
 {{#schemeAuthTests}}
 {{#isBasic}}
@@ -601,7 +601,7 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey007ApiKeyAuthenticatorsEmitTheirKeyAtTheirSpecLocation()
+    public void BhvAuthapikey007GeneratedSchemeWrappersEmitTheirKeyAtTheirSpecLocation()
     {
 {{#schemeAuthTests}}
 {{#isApiKey}}
@@ -626,7 +626,7 @@ public sealed class SchemeAuthenticatorTest
 {{#isPasswordFlow}}
 
     [Fact]
-    public async Task BhvAuthoauthtwopassword012{{className}}SendsItsSpecScopesAndUrls()
+    public async Task BhvAuthoauthtwopassword012{{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var client = new CapturingTokenClient();
         var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
@@ -645,7 +645,7 @@ public sealed class SchemeAuthenticatorTest
 {{#isClientCredentialsFlow}}
 
     [Fact]
-    public async Task BhvAuthoauthtwoclientcred009{{className}}SendsItsSpecScopesToItsTokenUrl()
+    public async Task BhvAuthoauthtwoclientcred009{{className}}SchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
     {
         var client = new CapturingTokenClient();
         var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
@@ -664,7 +664,7 @@ public sealed class SchemeAuthenticatorTest
 {{#isAuthorizationCodeFlow}}
 
     [Fact]
-    public void BhvAuthoauthtwoauthcode020{{className}}SendsItsSpecScopesAndUrls()
+    public void BhvAuthoauthtwoauthcode020{{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
 
@@ -681,7 +681,7 @@ public sealed class SchemeAuthenticatorTest
 {{#isImplicitFlow}}
 
     [Fact]
-    public void BhvAuthoauthtwoimplicit006{{className}}UsesItsSpecUrlAndScopes()
+    public void BhvAuthoauthtwoimplicit006{{className}}GeneratedSchemeWrapperUsesItsSpecUrlAndScopes()
     {
         var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
 

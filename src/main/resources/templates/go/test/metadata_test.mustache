@@ -11,7 +11,7 @@ import (
 	"{{packageName}}/pkg/models"
 )
 
-func TestBhvModels008_Metadata_SerializeDeserialize(t *testing.T) {
+func TestBhvModels008_Metadata_SerializeEmptyMetadata(t *testing.T) {
 	t.Parallel()
 	original := models.NewMetadata()
 
@@ -29,7 +29,7 @@ func TestBhvModels008_Metadata_SerializeDeserialize(t *testing.T) {
 	}
 }
 
-func TestBhvModels010_Metadata_DeclaredPropertyWinsOverCollidingExtra(t *testing.T) {
+func TestBhvModels010_Metadata_TestDeclaredPropertyWinsOverCollidingAdditionalProperty(t *testing.T) {
 	t.Parallel()
 	var metadata models.Metadata
 	if err := json.Unmarshal([]byte(`{"createdAt":"2024-01-15T10:30:00.000+00:00"}`), &metadata); err != nil {
@@ -54,7 +54,7 @@ func TestBhvModels010_Metadata_DeclaredPropertyWinsOverCollidingExtra(t *testing
 	}
 }
 
-func TestBhvLanggo052_Metadata_DeserializeFromJSON(t *testing.T) {
+func TestBhvLanggo052_Metadata_MetadataDeserializeFromJson(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"createdAt":"2024-01-15T10:30:00+00:00"}`)
 
@@ -67,7 +67,7 @@ func TestBhvLanggo052_Metadata_DeserializeFromJSON(t *testing.T) {
 
 // A model without a password field has no String method, so its JSON form is
 // what carries the additional properties.
-func TestBhvModels012_Metadata_JsonFormDumpsTheAdditionalProperties(t *testing.T) {
+func TestBhvModels012_Metadata_ToStringDumpsTheFieldsAndTheAdditionalPropertiesMap(t *testing.T) {
 	t.Parallel()
 	metadata := models.Metadata{AdditionalProperties: map[string]string{"extraKey": "extraValue"}}
 	raw, err := json.Marshal(metadata)
@@ -80,7 +80,7 @@ func TestBhvModels012_Metadata_JsonFormDumpsTheAdditionalProperties(t *testing.T
 }
 
 // Keys the schema does not declare are captured into AdditionalProperties.
-func TestBhvMisc288_Metadata_TopLevelSnakeCaseKeyIsCapturedAsAnExtra(t *testing.T) {
+func TestBhvMisc288_Metadata_ASnakeCaseInputKeyAtTheTopLevelOfAnObjectIsCapturedAsAnUndeclaredExtra(t *testing.T) {
 	t.Parallel()
 	var metadata models.Metadata
 	if err := json.Unmarshal([]byte(`{"region_code":"emea"}`), &metadata); err != nil {
@@ -91,7 +91,7 @@ func TestBhvMisc288_Metadata_TopLevelSnakeCaseKeyIsCapturedAsAnExtra(t *testing.
 	}
 }
 
-func TestBhvMisc289_Metadata_SnakeCaseKeyInsideAListElementIsCapturedAsAnExtra(t *testing.T) {
+func TestBhvMisc289_Metadata_ASnakeCaseInputKeyInsideAListElementIsCapturedAsAnUndeclaredExtra(t *testing.T) {
 	t.Parallel()
 	var items []models.Metadata
 	if err := json.Unmarshal([]byte(`[{"region_code":"emea"}]`), &items); err != nil {
@@ -105,7 +105,7 @@ func TestBhvMisc289_Metadata_SnakeCaseKeyInsideAListElementIsCapturedAsAnExtra(t
 	}
 }
 
-func TestBhvMisc290_Freeform_DictionaryValuedExtraSurvivesARoundTrip(t *testing.T) {
+func TestBhvMisc290_Freeform_AnUndeclaredKeyWhoseValueIsADictionarySurvivesASerializeAndDeserializeRoundTrip(t *testing.T) {
 	t.Parallel()
 	var first models.Freeform
 	if err := json.Unmarshal([]byte(`{"labels":{"a":"b"}}`), &first); err != nil {
@@ -125,7 +125,7 @@ func TestBhvMisc290_Freeform_DictionaryValuedExtraSurvivesARoundTrip(t *testing.
 	}
 }
 
-func TestBhvModels001_Metadata_CapturesUndeclaredKeysIntoAdditionalProperties(t *testing.T) {
+func TestBhvModels001_Metadata_UndeclaredKeysAreCapturedIntoAdditionalProperties(t *testing.T) {
 	t.Parallel()
 	var metadata models.Metadata
 	if err := json.Unmarshal([]byte(`{"createdAt":"2024-01-15T10:30:00.000+00:00","customField":"customValue"}`), &metadata); err != nil {
@@ -140,7 +140,7 @@ func TestBhvModels001_Metadata_CapturesUndeclaredKeysIntoAdditionalProperties(t 
 }
 
 // Two models that differ only in AdditionalProperties are not equal.
-func TestBhvModels005_Metadata_EqualIncludesAdditionalProperties(t *testing.T) {
+func TestBhvModels005_Metadata_EqualityIncludesAdditionalProperties(t *testing.T) {
 	t.Parallel()
 	var a models.Metadata
 	if err := json.Unmarshal([]byte(`{"createdAt":"2024-01-15T10:30:00.000+00:00"}`), &a); err != nil {
@@ -167,7 +167,7 @@ func TestBhvModels003_Metadata_DeserializeEmptyObject(t *testing.T) {
 	}
 }
 
-func TestBhvModels004_Metadata_DeserializeWithAdditionalProperties(t *testing.T) {
+func TestBhvModels004_Metadata_DeserializesAdditionalStringProperties(t *testing.T) {
 	t.Parallel()
 	// Metadata may contain additional properties beyond the defined schema fields.
 	// This test verifies that unknown fields are handled gracefully during
@@ -182,7 +182,7 @@ func TestBhvModels004_Metadata_DeserializeWithAdditionalProperties(t *testing.T)
 }
 
 // The additional properties are a string-keyed map of the value type; the compiler checks the annotation.
-func TestBhvModels009_Metadata_AdditionalPropertiesAreAMapOfTheValueType(t *testing.T) {
+func TestBhvModels009_Metadata_AdditionalPropertiesWithADeclaredValueTypeAreExposedAsAStringKeyedMapOfIt(t *testing.T) {
 	t.Parallel()
 	var metadata models.Metadata
 	if err := json.Unmarshal([]byte(`{"customField":"hello"}`), &metadata); err != nil {
@@ -194,7 +194,7 @@ func TestBhvModels009_Metadata_AdditionalPropertiesAreAMapOfTheValueType(t *test
 	}
 }
 
-func TestBhvModels704_Sensors_PatternPropertiesTypeTheExtraProperties(t *testing.T) {
+func TestBhvModels704_Sensors_APatternPropertiesValueSchemaTypesTheExtraPropertiesAndAWrongTypeFailsDecoding(t *testing.T) {
 	t.Parallel()
 	var sensors models.Sensors
 	if err := json.Unmarshal([]byte(`{"site":"north","s1":3,"s2":4}`), &sensors); err != nil {
@@ -210,7 +210,7 @@ func TestBhvModels704_Sensors_PatternPropertiesTypeTheExtraProperties(t *testing
 	}
 }
 
-func TestBhvModels025_AdditionalPropertiesFailTheWrongTypeAndTakePartInEquality(t *testing.T) {
+func TestBhvModels025_AnAdditionalPropertyWithTheWrongJSONTypeFailsTheDecodeAndExtrasAffectEquality(t *testing.T) {
 	t.Parallel()
 	t.Run("wrongJsonTypeFailsTheDecode", func(t *testing.T) {
 		for _, body := range []string{`{"a":2.5}`, `{"a":"2"}`, `{"a":3000000000}`} {
@@ -233,7 +233,7 @@ func TestBhvModels025_AdditionalPropertiesFailTheWrongTypeAndTakePartInEquality(
 	})
 }
 
-func TestBhvModels026_AdditionalPropertiesDecodeToTheirModelAndRoundTrip(t *testing.T) {
+func TestBhvModels026_ATypedAdditionalPropertyDecodesToItsModelAndUndeclaredKeysSurviveARoundTrip(t *testing.T) {
 	t.Parallel()
 	t.Run("modelValuedAdditionalPropertyDecodesToTheModel", func(t *testing.T) {
 		var roster models.Roster
@@ -267,7 +267,7 @@ func TestBhvModels026_AdditionalPropertiesDecodeToTheirModelAndRoundTrip(t *test
 }
 
 // A null extra is rejected unless the value schema is nullable.
-func TestBhvModels027_Counters_NullAdditionalPropertyIsRejectedUnlessNullable(t *testing.T) {
+func TestBhvModels027_Counters_ANullAdditionalPropertyValueIsRejectedUnlessTheValueSchemaIsNullable(t *testing.T) {
 	t.Parallel()
 	var counters models.Counters
 	if err := json.Unmarshal([]byte(`{"a":null}`), &counters); err == nil {
@@ -283,7 +283,7 @@ func TestBhvModels027_Counters_NullAdditionalPropertyIsRejectedUnlessNullable(t 
 }
 
 // A typed extra is written flat in its wire form, after the declared properties.
-func TestBhvModels028_Moments_TypedAdditionalPropertyIsWrittenFlatInWireForm(t *testing.T) {
+func TestBhvModels028_Moments_ATypedAdditionalPropertyIsWrittenBackAtTheTopLevelAfterTheDeclaredProperties(t *testing.T) {
 	t.Parallel()
 	var moments models.Moments
 	if err := json.Unmarshal([]byte(`{"label":"l","at":"2024-01-01T00:00:00Z"}`), &moments); err != nil {
@@ -310,7 +310,7 @@ func TestBhvModels028_Moments_TypedAdditionalPropertyIsWrittenFlatInWireForm(t *
 }
 
 // A free-form additionalProperties keeps every JSON value as it arrives.
-func TestBhvModels029_Freeform_FreeFormAdditionalPropertiesKeepAnyValue(t *testing.T) {
+func TestBhvModels029_Freeform_AFreeFormAdditionalPropertiesKeepsAcceptingAndReturningAnyJSONValue(t *testing.T) {
 	t.Parallel()
 	var freeform models.Freeform
 	if err := json.Unmarshal([]byte(`{"a":1,"b":"x","c":[true],"d":null}`), &freeform); err != nil {
@@ -324,7 +324,7 @@ func TestBhvModels029_Freeform_FreeFormAdditionalPropertiesKeepAnyValue(t *testi
 	}
 }
 
-func TestBhvLanggo053_Metadata_MiscasedKeyIsAnAdditionalPropertyNotTheDeclaredField(t *testing.T) {
+func TestBhvLanggo053_Metadata_MetadataMiscasedKeyIsAnAdditionalPropertyNotTheDeclaredField(t *testing.T) {
 	t.Parallel()
 	var metadata models.Metadata
 	if err := json.Unmarshal([]byte(`{"CreatedAt":"2024-01-01T00:00:00.000+00:00"}`), &metadata); err != nil {
@@ -345,7 +345,7 @@ func TestBhvLanggo053_Metadata_MiscasedKeyIsAnAdditionalPropertyNotTheDeclaredFi
 	}
 }
 
-func TestBhvLanggo054_Metadata_ExactKeyWinsOverMiscasedDuplicate(t *testing.T) {
+func TestBhvLanggo054_Metadata_MetadataExactKeyWinsOverMiscasedDuplicate(t *testing.T) {
 	t.Parallel()
 	var metadata models.Metadata
 	if err := json.Unmarshal([]byte(`{"createdAt":"2024-01-01T00:00:00.000+00:00","CREATEDAT":"2030-01-01T00:00:00.000+00:00"}`), &metadata); err != nil {
@@ -362,7 +362,7 @@ func TestBhvLanggo054_Metadata_ExactKeyWinsOverMiscasedDuplicate(t *testing.T) {
 // `@example null`. Such a line carries no information and pollutes the model.
 // The Go model template never emits example doc lines in that form, so this is
 // a parity assertion that should already pass and stay passing.
-func TestBhvModels007_Metadata_NoExampleNullDocLine(t *testing.T) {
+func TestBhvModels007_Metadata_NoGeneratedModelCarriesALiteralExampleNullDocLine(t *testing.T) {
 	t.Parallel()
 	modelPath := filepath.Join("..", "pkg", "models", "metadata.go")
 	source, err := os.ReadFile(modelPath)
@@ -379,7 +379,7 @@ func TestBhvModels007_Metadata_NoExampleNullDocLine(t *testing.T) {
 
 // F1156: the file header prints the info description as prose, so the
 // backslash-escaped quotes of the string-literal form must not reach it.
-func TestBhvModels006_Metadata_FileHeaderCarriesNoBackslashEscapedQuotes(t *testing.T) {
+func TestBhvModels006_Metadata_FileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuotes(t *testing.T) {
 	t.Parallel()
 	modelPath := filepath.Join("..", "pkg", "models", "metadata.go")
 	source, err := os.ReadFile(modelPath)
@@ -392,7 +392,7 @@ func TestBhvModels006_Metadata_FileHeaderCarriesNoBackslashEscapedQuotes(t *test
 	}
 }
 
-func TestBhvModels011_Metadata_RoundTrip(t *testing.T) {
+func TestBhvModels011_Metadata_TestRoundTripPreservesAdditionalProperties(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{"createdAt":"2024-01-15T10:30:00+00:00"}`)
 
@@ -410,7 +410,7 @@ func TestBhvModels011_Metadata_RoundTrip(t *testing.T) {
 	}
 }
 
-func TestBhvModels013_Metadata_NewModelHasEmptyAdditionalProperties(t *testing.T) {
+func TestBhvModels013_Metadata_ANewlyBuiltModelsAdditionalPropertiesStartAsAnEmptyCollectionNeverNull(t *testing.T) {
 	t.Parallel()
 	metadata := models.NewMetadata()
 	if metadata.AdditionalProperties == nil || len(metadata.AdditionalProperties) != 0 {
@@ -418,7 +418,7 @@ func TestBhvModels013_Metadata_NewModelHasEmptyAdditionalProperties(t *testing.T
 	}
 }
 
-func TestBhvModels024_Metadata_NewModelLeavesOptionalPropertiesUnset(t *testing.T) {
+func TestBhvModels024_Metadata_ANewlyBuiltModelLeavesItsOptionalPropertiesUnset(t *testing.T) {
 	t.Parallel()
 	metadata := models.NewMetadata()
 	if metadata.CreatedAt != nil {
@@ -426,7 +426,7 @@ func TestBhvModels024_Metadata_NewModelLeavesOptionalPropertiesUnset(t *testing.
 	}
 }
 
-func TestBhvModels015_Metadata_ChangedCopyKeepsAdditionalProperties(t *testing.T) {
+func TestBhvModels015_Metadata_AChangedCopyOfAModelKeepsTheAdditionalPropertiesOfTheOriginal(t *testing.T) {
 	t.Parallel()
 	var created models.DateTime
 	if err := json.Unmarshal([]byte(`"2024-01-15T10:30:00.000+00:00"`), &created); err != nil {
@@ -439,7 +439,7 @@ func TestBhvModels015_Metadata_ChangedCopyKeepsAdditionalProperties(t *testing.T
 	}
 }
 
-func TestBhvModels016_Metadata_CopyLeavesAnOmittedFieldAlone(t *testing.T) {
+func TestBhvModels016_Metadata_ACopyClearsAnOptionalFieldOnlyWhenNullIsPassedExplicitlyElseKeepsIt(t *testing.T) {
 	t.Parallel()
 	var created models.DateTime
 	if err := json.Unmarshal([]byte(`"2024-01-15T10:30:00.000+00:00"`), &created); err != nil {
@@ -458,7 +458,7 @@ func TestBhvModels016_Metadata_CopyLeavesAnOmittedFieldAlone(t *testing.T) {
 	}
 }
 
-func TestBhvModels019_Metadata_DifferentFieldValuesCompareUnequal(t *testing.T) {
+func TestBhvModels019_Metadata_TwoModelsWithADifferentValueInAnyFieldCompareUnequal(t *testing.T) {
 	t.Parallel()
 	first := models.Metadata{AdditionalProperties: map[string]string{"k": "1"}}
 	second := models.Metadata{AdditionalProperties: map[string]string{"k": "2"}}
@@ -467,7 +467,7 @@ func TestBhvModels019_Metadata_DifferentFieldValuesCompareUnequal(t *testing.T) 
 	}
 }
 
-func TestBhvModels023_Metadata_UndeclaredKeysNamedLikeMethodsStayAdditionalProperties(t *testing.T) {
+func TestBhvModels023_Metadata_UndeclaredKeysNamedLikeTheSDKsOwnMethodsAreKeptAsAdditionalProperties(t *testing.T) {
 	t.Parallel()
 	var metadata models.Metadata
 	if err := json.Unmarshal([]byte(`{"String":"x","Equal":"y","MarshalJSON":"z"}`), &metadata); err != nil {
@@ -481,7 +481,7 @@ func TestBhvModels023_Metadata_UndeclaredKeysNamedLikeMethodsStayAdditionalPrope
 }
 
 // Declares a non-empty description: Go has no manifest field for it, so the package comment of the module's root package carries it.
-func TestBhvModels002_Metadata_PackageCommentDeclaresANonEmptyDescription(t *testing.T) {
+func TestBhvModels002_Metadata_DeclaresANonEmptyDescription(t *testing.T) {
 	t.Parallel()
 	data, err := os.ReadFile(filepath.Join("..", "pkg", "doc.go"))
 	if err != nil {

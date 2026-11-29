@@ -140,16 +140,16 @@ function numberDecoder(): \Closure
     };
 }
 
-test('bhv streaming 002 a json lines stream yields one decoded item per line and skips blank lines', function (): void {
+test('bhv streaming 002 a JSON Lines stream yields one decoded item per line and skips blank lines', function (): void {
     expect(lineItems("a\n\n  \nb\nc\n"))->toBe(['a', 'b', 'c']);
 });
 
-test('bhv streaming 003 a json lines stream accepts crlf line ends and a last line without a newline', function (): void {
+test('bhv streaming 003 a JSON Lines stream accepts CRLF line ends and a last line without a newline', function (): void {
     expect(lineItems("a\r\nb\r\nc"))->toBe(['a', 'b', 'c']);
     expect(lineItems("a\r", "\nb\r\nc"))->toBe(['a', 'b', 'c']);
 });
 
-test('bhv streaming 004 a json lines line that does not decode names its line and ends the stream', function (): void {
+test('bhv streaming 004 a JSON Lines line that does not decode raises a serialization error naming its line', function (): void {
     $stream = EventStream::jsonLines(eventBytes("1\n2\nnope\n4\n"), numberDecoder(), 1024, 'GET', '/items');
     $seen = [];
 
@@ -179,7 +179,7 @@ test('bhv streaming 005 a line or event longer than the limit raises a serializa
     expect(fn (): array => eventData($events))->toThrow(SerializationException::class);
 });
 
-test('bhv sse 001 an sse stream yields the id, event, data and retry fields of each event with message as the default', function (): void {
+test('bhv sse 001 an SSE stream yields the id event data and retry of each event with message as default', function (): void {
     $events = parseEvents("id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n");
 
     expect($events)->toHaveCount(2);
@@ -195,14 +195,14 @@ test('bhv sse 001 an sse stream yields the id, event, data and retry fields of e
     expect([$event->id, $event->event, $event->data, $event->retry, $event->raw])->toBe(['7', 'tick', 'one', 250, 'one']);
 });
 
-test('bhv sse 002 an sse stream joins consecutive data lines with a newline and skips comment lines', function (): void {
+test('bhv sse 002 an SSE stream joins consecutive data lines with a newline and skips comment lines', function (): void {
     $events = parseEvents(": a comment\ndata: one\n: another\ndata: two\n\n");
 
     expect($events)->toHaveCount(1);
     expect($events[0]->data)->toBe("one\ntwo");
 });
 
-test('bhv sse 003 an sse stream drops a byte order mark, accepts cr, lf and crlf and removes one space after the colon', function (): void {
+test('bhv sse 003 an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends', function (): void {
     foreach (["\n", "\r", "\r\n"] as $end) {
         $events = parseEvents("\xEF\xBB\xBFdata: a" . $end . 'data:  b' . $end . $end);
 
@@ -212,14 +212,14 @@ test('bhv sse 003 an sse stream drops a byte order mark, accepts cr, lf and crlf
     expect(parseEvents("data:x\n\n")[0]->data)->toBe('x');
 });
 
-test('bhv sse 004 an sse event with an empty data buffer is not delivered but its id is kept', function (): void {
+test('bhv sse 004 an SSE event with an empty data buffer is not delivered but its id is kept', function (): void {
     $parser = new EventStream(eventBytes("id: 9\n\n"), 1024);
 
     expect($parser->nextEvent())->toBeNull();
     expect($parser->lastEventId())->toBe('9');
 });
 
-test('bhv sse 005 an sse data payload is decoded and a payload that does not decode raises a serialization error and ends the stream', function (): void {
+test('bhv sse 005 an SSE data payload that does not decode raises a serialization error and ends the stream', function (): void {
     $ids = [];
     $stream = openEvents(scriptedOpener(["data: 1\n\ndata: oops\n\ndata: 3\n\n"], $ids), null, numberDecoder());
     $iterator = $stream->getIterator();
@@ -231,7 +231,7 @@ test('bhv sse 005 an sse data payload is decoded and a payload that does not dec
     expect($iterator->valid())->toBeFalse();
 });
 
-test('bhv sse 008 an sse reconnect waits the server retry value else the reconnect delay doubling to a cap', function (): void {
+test('bhv sse 008 an SSE reconnect waits the server retry value else a delay that doubles up to a cap', function (): void {
     expect(SseStream::reconnectWaitMillis(3, 1000, 250, null, 0.0))->toBe(250);
     expect(SseStream::reconnectWaitMillis(1, 1000, null, null, 0.0))->toBe(1000);
     expect(SseStream::reconnectWaitMillis(2, 1000, null, null, 0.0))->toBe(2000);
@@ -241,7 +241,7 @@ test('bhv sse 008 an sse reconnect waits the server retry value else the reconne
     expect(SseStream::reconnectWaitMillis(1, 1000, null, 5000, 0.0))->toBe(5000);
 });
 
-test('bhv sse 009 an sse get stream stops after five failed reconnects by default and raises the last failure', function (): void {
+test('bhv sse 009 an SSE GET stream stops after five failed reconnects by default and raises the last failure', function (): void {
     $ids = [];
     $stream = openEvents(scriptedOpener([''], $ids));
 
@@ -249,7 +249,7 @@ test('bhv sse 009 an sse get stream stops after five failed reconnects by defaul
     expect($ids)->toHaveCount(6);
 });
 
-test('bhv sse 010 an sse reconnect counter resets after an event is received', function (): void {
+test('bhv sse 010 an SSE reconnect counter resets after an event is received', function (): void {
     $ids = [];
     $stream = openEvents(
         scriptedOpener(["data: a\n\n", "data: b\n\n", "data: c\n\n", ''], $ids),
@@ -268,7 +268,7 @@ test('bhv sse 010 an sse reconnect counter resets after an event is received', f
     expect($seen)->toBe(['a', 'b', 'c']);
 });
 
-test('bhv sse 011 an sse stream does not reconnect after a 204, a 4xx status or a response that is not an event stream', function (): void {
+test('bhv sse 011 an SSE stream does not reconnect after a 204 a 4xx or a non event stream response', function (): void {
     $none = [];
     expect(eventData(openEvents(scriptedOpener([noContentStream()], $none))))->toBe([]);
     expect($none)->toHaveCount(1);
@@ -290,7 +290,7 @@ test('bhv sse 011 an sse stream does not reconnect after a 204, a 4xx status or 
     expect($wrongType)->toHaveCount(2);
 });
 
-test('bhv sse 014 an sse retry field that is not digits and an id containing nul are ignored', function (): void {
+test('bhv sse 014 an SSE retry field that is not digits and an id containing NUL are ignored', function (): void {
     $parser = new EventStream(eventBytes("retry: 12x\nid: a\0b\ndata: x\n\n"), 1024);
 
     $event = $parser->nextEvent();
@@ -300,7 +300,7 @@ test('bhv sse 014 an sse retry field that is not digits and an id containing nul
     expect($parser->retry())->toBeNull();
 });
 
-test('bhv sse 016 an sse request with a body is not reconnected unless the caller turns reconnect on, and a single use body is never reconnected', function (): void {
+test('bhv sse 016 an SSE request with a body is reconnected only when reconnect is on never a single use body', function (): void {
     $off = [];
     $noReconnect = openEvents(scriptedOpener(["data: a\n\n", "data: b\n\n"], $off), null, null, null, true);
     expect(eventData($noReconnect))->toBe(['a']);
@@ -329,7 +329,7 @@ test('bhv sse 016 an sse request with a body is not reconnected unless the calle
     expect($single)->toHaveCount(1);
 });
 
-test('bhv sse 017 an sse event with an id and no data is not dispatched but updates the last event id and a reconnect resumes from it', function (): void {
+test('bhv sse 017 an SSE event with an id and no data is not dispatched but updates the last event id', function (): void {
     $ids = [];
     $stream = openEvents(scriptedOpener(["data: a\nid: 1\n\nid: 2\n\n", "data: b\nid: 3\n\n", noContentStream()], $ids));
 
@@ -337,7 +337,7 @@ test('bhv sse 017 an sse event with an id and no data is not dispatched but upda
     expect(array_slice($ids, 0, 2))->toBe(['', '2']);
 });
 
-test('bhv sse 019 an sse event cut off by the end of the connection is discarded', function (): void {
+test('bhv sse 019 an SSE event cut off by the end of the connection is discarded', function (): void {
     $events = parseEvents("data: whole\n\ndata: cut off\n");
 
     expect($events)->toHaveCount(1);
@@ -345,14 +345,14 @@ test('bhv sse 019 an sse event cut off by the end of the connection is discarded
     expect(parseEvents('data: no newline at all'))->toBe([]);
 });
 
-test('bhv sse 021 the configured sse terminator ends the stream and is not delivered', function (): void {
+test('bhv sse 021 the configured SSE terminator ends the stream and is not delivered', function (): void {
     $ids = [];
     $stream = openEvents(scriptedOpener(["data: a\n\ndata: [DONE]\n\ndata: b\n\n"], $ids), null, null, '[DONE]');
 
     expect(eventData($stream))->toBe(['a']);
 });
 
-test('bhv sse 022 an sse event named error raises the api error with the status and data and any other name is an item', function (): void {
+test('bhv sse 022 an SSE error event raises the API error with the status and data and is not reconnected', function (): void {
     $ids = [];
     $stream = openEvents(scriptedOpener(["event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n", "data: again\n\n"], $ids));
     $iterator = $stream->getIterator();
@@ -368,7 +368,7 @@ test('bhv sse 022 an sse event named error raises the api error with the status 
     expect($ids)->toHaveCount(1);
 });
 
-test('bhv sse 023 an unknown sse field is ignored', function (): void {
+test('bhv sse 023 an unknown SSE field is ignored', function (): void {
     $events = parseEvents("mystery: 1\ndata: x\nanother\n\n");
 
     expect($events)->toHaveCount(1);

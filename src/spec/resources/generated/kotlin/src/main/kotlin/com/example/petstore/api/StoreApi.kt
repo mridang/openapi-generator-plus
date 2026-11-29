@@ -107,7 +107,6 @@ class StoreApi :
      * Create an account
      * @param account  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Account
      * @throws ApiException if fails to make API call
      */
@@ -139,7 +138,6 @@ class StoreApi :
         var path = "/store/account"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Account>(
             "POST",
             path,
@@ -163,7 +161,6 @@ class StoreApi :
      * Delete purchase order by ID
      * @param orderId ID of the order to delete (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -195,7 +192,6 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Unit>(
             "DELETE",
             path,
@@ -218,7 +214,6 @@ class StoreApi :
     /**
      * Exports every order as JSON Lines
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -234,7 +229,6 @@ class StoreApi :
         var path = "/store/orders/export"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForJsonLines<Order>(
             "GET",
             path,
@@ -259,7 +253,6 @@ class StoreApi :
      * Read the audit trail, which needs a bearer token and an API key together
      * One security requirement that names two schemes, so a request carries both credentials.
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
@@ -282,7 +275,6 @@ class StoreApi :
         var path = "/store/audit"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<ApiResponse>(
             "GET",
             path,
@@ -306,7 +298,6 @@ class StoreApi :
      * Echoes a swatch supplied via path, query and header parameters.
      * @param pathSwatch  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Category
      * @throws ApiException if fails to make API call
      */
@@ -363,7 +354,6 @@ class StoreApi :
                     false,
                 ) as String
         }
-
         return invokeApiForResult<Category>(
             "GET",
             path,
@@ -386,7 +376,6 @@ class StoreApi :
     /**
      * Returns a model exercising schema defaults on deserialize.
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Defaults
      * @throws ApiException if fails to make API call
      */
@@ -409,7 +398,6 @@ class StoreApi :
         var path = "/store/defaults"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Defaults>(
             "GET",
             path,
@@ -432,7 +420,6 @@ class StoreApi :
     /**
      * Returns a department (mutual-recursion codegen fixture).
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Department
      * @throws ApiException if fails to make API call
      */
@@ -455,7 +442,6 @@ class StoreApi :
         var path = "/store/department"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Department>(
             "GET",
             path,
@@ -478,7 +464,6 @@ class StoreApi :
     /**
      * Returns categories grouped into an array of string-keyed maps.
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<Map<String, Category>>
      * @throws ApiException if fails to make API call
      */
@@ -501,7 +486,6 @@ class StoreApi :
         var path = "/store/grouped-categories"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<List<Map<String, Category>>>(
             "GET",
             path,
@@ -524,7 +508,6 @@ class StoreApi :
     /**
      * Returns pet inventories by status
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Map<String, Int>
      * @throws ApiException if fails to make API call
      */
@@ -547,7 +530,6 @@ class StoreApi :
         var path = "/store/inventory"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Map<String, Int>>(
             "GET",
             path,
@@ -570,7 +552,6 @@ class StoreApi :
     /**
      * Returns a matrix as an array of integer arrays.
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<List<Int>>
      * @throws ApiException if fails to make API call
      */
@@ -593,7 +574,6 @@ class StoreApi :
         var path = "/store/matrix"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<List<List<Int>>>(
             "GET",
             path,
@@ -624,7 +604,6 @@ class StoreApi :
      * Example — Example: `m1`
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @param server the server to send the request to; when null the default server is used
-
      * @return Memo
      * @throws ApiException if fails to make API call
      */
@@ -672,7 +651,6 @@ class StoreApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Memo>(
             "GET",
             path,
@@ -695,7 +673,6 @@ class StoreApi :
     /**
      * Reads one exact decimal as the whole response body.
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return BigDecimal
      * @throws ApiException if fails to make API call
      */
@@ -718,7 +695,6 @@ class StoreApi :
         var path = "/store/native-values/amount"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<BigDecimal>(
             "GET",
             path,
@@ -741,7 +717,6 @@ class StoreApi :
     /**
      * Reads values of the formats the SDKs type natively.
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return NativeValues
      * @throws ApiException if fails to make API call
      */
@@ -792,7 +767,6 @@ class StoreApi :
             headerParams["X-Address6"] =
                 ValueSerializer.serializeStyled("X-Address6", options!!.xAddress6, "header", "String", null, "simple", false) as String
         }
-
         return invokeApiForResult<NativeValues>(
             "GET",
             path,
@@ -816,7 +790,6 @@ class StoreApi :
      * Find purchase order by ID
      * @param orderId ID of order to return (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -855,7 +828,6 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Order>(
             "GET",
             path,
@@ -879,7 +851,6 @@ class StoreApi :
      * Find purchase order by tracking id
      * @param trackingId  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Order
      * @throws ApiException if fails to make API call
      */
@@ -916,7 +887,6 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Order>(
             "GET",
             path,
@@ -939,7 +909,6 @@ class StoreApi :
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return StockItem
      * @throws ApiException if fails to make API call
      */
@@ -970,7 +939,6 @@ class StoreApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<StockItem>(
             "GET",
             path,
@@ -993,7 +961,6 @@ class StoreApi :
     /**
      * Returns a bare enum (value-type response codegen fixture).
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Swatch
      * @throws ApiException if fails to make API call
      */
@@ -1016,7 +983,6 @@ class StoreApi :
         var path = "/store/swatch"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Swatch>(
             "GET",
             path,
@@ -1039,7 +1005,6 @@ class StoreApi :
     /**
      * Returns swatches grouped as an array of string-keyed enum maps.
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<Map<String, Swatch>>
      * @throws ApiException if fails to make API call
      */
@@ -1062,7 +1027,6 @@ class StoreApi :
         var path = "/store/swatch-groups"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<List<Map<String, Swatch>>>(
             "GET",
             path,
@@ -1085,7 +1049,6 @@ class StoreApi :
     /**
      * Returns timestamps grouped as an array of string-keyed maps.
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<Map<String, OffsetDateTime>>
      * @throws ApiException if fails to make API call
      */
@@ -1108,7 +1071,6 @@ class StoreApi :
         var path = "/store/timestamp-groups"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<List<Map<String, OffsetDateTime>>>(
             "GET",
             path,
@@ -1131,7 +1093,6 @@ class StoreApi :
     /**
      * Returns a self-referential tree (recursive-type codegen fixture)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return TreeNode
      * @throws ApiException if fails to make API call
      */
@@ -1154,7 +1115,6 @@ class StoreApi :
         var path = "/store/tree"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<TreeNode>(
             "GET",
             path,
@@ -1180,7 +1140,6 @@ class StoreApi :
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @throws ApiException if fails to make API call
      */
     override suspend fun headMemo(
@@ -1213,7 +1172,6 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Unit>(
             "HEAD",
             path,
@@ -1236,7 +1194,6 @@ class StoreApi :
     /**
      * Reads a list of exact decimals as the whole response body.
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<BigDecimal>
      * @throws ApiException if fails to make API call
      */
@@ -1259,7 +1216,6 @@ class StoreApi :
         var path = "/store/native-values/amounts"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<List<BigDecimal>>(
             "GET",
             path,
@@ -1285,7 +1241,6 @@ class StoreApi :
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @throws ApiException if fails to make API call
      */
     override suspend fun optionsMemo(
@@ -1318,7 +1273,6 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Unit>(
             "OPTIONS",
             path,
@@ -1352,7 +1306,6 @@ class StoreApi :
      * Example — Example: `m1`
      * @param memo The fields of the memo to change (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Memo
      * @throws ApiException if fails to make API call
      */
@@ -1397,7 +1350,6 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Memo>(
             "PATCH",
             path,
@@ -1421,7 +1373,6 @@ class StoreApi :
      * Place an order for a pet
      * @param order  (optional)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1451,7 +1402,6 @@ class StoreApi :
         var path = "/store/order"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Order>(
             "POST",
             path,
@@ -1475,7 +1425,6 @@ class StoreApi :
      * Reserve stock, answering with the existing or a new reservation
      * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @return ReserveStockResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
@@ -1499,7 +1448,6 @@ class StoreApi :
         var path = "/store/reservation"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<ReserveStockResponse>(
             "POST",
             path,
@@ -1531,7 +1479,6 @@ class StoreApi :
     /**
      * Searches the store; exercises content-encoded, Set and time-of-day parameters.
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @return List<Order>
      * @throws ApiException if fails to make API call
      */
@@ -1576,7 +1523,6 @@ class StoreApi :
         if (options?.xFilter != null) {
             headerParams["X-Filter"] = ValueSerializer.serializeContent("X-Filter", options!!.xFilter, "header") as String
         }
-
         return invokeApiForResult<List<Order>>(
             "GET",
             path,
@@ -1600,7 +1546,6 @@ class StoreApi :
      * Submit an allowance whose schema uses every validation keyword
      * @param allowance  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @throws ApiException if fails to make API call
      */
     override suspend fun submitAllowance(
@@ -1625,7 +1570,6 @@ class StoreApi :
         var path = "/store/allowance"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Unit>(
             "POST",
             path,
@@ -1651,7 +1595,6 @@ class StoreApi :
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @throws ApiException if fails to make API call
      */
     override suspend fun traceMemo(
@@ -1684,7 +1627,6 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForResult<Unit>(
             "TRACE",
             path,
@@ -1707,7 +1649,6 @@ class StoreApi :
     /**
      * Streams plain text notices as server-sent events
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -1723,7 +1664,6 @@ class StoreApi :
         var path = "/store/notices"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForSse<String>(
             "GET",
             path,
@@ -1748,7 +1688,6 @@ class StoreApi :
     /**
      * Streams order changes as server-sent events
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
@@ -1772,7 +1711,6 @@ class StoreApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-
         return invokeApiForSse<Order>(
             "GET",
             path,

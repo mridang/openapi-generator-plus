@@ -27,6 +27,16 @@ class Defaults implements \Ds\Hashable, \Stringable
         'retries',
     ];
 
+    /**
+     * The nullable properties whose null is written as null (D222): the required ones, whose key is
+     * always on the wire, and the optional ones with a schema default.
+     *
+     * @var list<string>
+     */
+    protected const array REQUIRED_NULLABLE_PROPERTIES = [
+        'label',
+    ];
+
     #[SerializedName('swatch')]
     public readonly ?\PetstoreClient\Models\Swatch $swatch;
 

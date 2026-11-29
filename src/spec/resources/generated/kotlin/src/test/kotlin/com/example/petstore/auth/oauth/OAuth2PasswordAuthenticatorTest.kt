@@ -60,7 +60,7 @@ class OAuth2PasswordAuthenticatorTest {
         )
 
     @Test
-    fun bhvAuthoauthtwopassword004InvalidateAccessTokenKeepsTheRefreshTokenForTheNextCall() {
+    fun bhvAuthoauthtwopassword004InvalidateAccessTokenKeepsTheRefreshTokenAndRefreshesWithIt() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -78,7 +78,7 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwopassword017RefreshUrlIsATrailingOptionalArgument() {
+    fun bhvAuthoauthtwopassword017TheFirstGrantGoesToTokenUrlAndTheRefreshGrantToRefreshUrl() {
         // refreshUrl comes after scopes and defaults to null (like the
         // authorization-code authenticator and the other SDKs), so the required
         // arguments can be passed positionally without it.
@@ -161,11 +161,13 @@ class OAuth2PasswordAuthenticatorTest {
 
     @Test
     @DisplayName("bhvAuth058 a request that needs a new token uses the refresh grant first when a refresh token is held")
-    fun bhvAuth058RefreshGrantComesFirstWhenHeld() = bhvAuthoauthtwopassword019UsesRefreshTokenOnSubsequentCalls()
+    fun bhvAuth058ARequestThatNeedsANewTokenUsesTheRefreshGrantFirstWhenARefreshTokenIsHeld() =
+        bhvAuthoauthtwopassword019UsesRefreshTokenOnSubsequentCalls()
 
     @Test
-    @DisplayName("bhvLangkotlin054 a rejected refresh falls back to the original grant")
-    fun bhvLangkotlin054RejectedRefreshFallsBackToTheOriginalGrant() = bhvAuthoauthtwopassword010RejectedRefreshReRunsThePasswordGrant()
+    @DisplayName("bhvLangkotlin054 a password grant wrapper whose refresh is rejected falls back to the original grant")
+    fun bhvLangkotlin054APasswordGrantWrapperWhoseRefreshIsRejectedFallsBackToTheOriginalGrant() =
+        bhvAuthoauthtwopassword010RejectedRefreshReRunsThePasswordGrant()
 
     @Test
     fun bhvAuthoauthtwopassword019UsesRefreshTokenOnSubsequentCalls() {
@@ -242,7 +244,7 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwopassword018RedactedReprShowsExactlyTheNonSecretFields() {
+    fun bhvAuthoauthtwopassword018TheRedactedReprShowsTheNonSecretFields() {
         assertEquals(
             "OAuth2PasswordAuthenticator(host=https://api.example.com, clientId=my-client-id, " +
                 "clientSecret=***, tokenUrl=https://auth.example.com/token, refreshUrl=null, " +
@@ -252,8 +254,8 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoauthtwopassword005 keeps ~ literal and percent-encodes * ! ' ( ) in the token request body")
-    fun bhvAuthoauthtwopassword005BodyKeepsUnreservedMarksAndEncodesTheSubDelimiters() {
+    @DisplayName("bhvAuthoauthtwopassword005 the password token body keeps tilde literal and percent encodes reserved punctuation")
+    fun bhvAuthoauthtwopassword005ThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"at","expires_in":3600}""")
         val auth =
@@ -279,7 +281,7 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuthoauthtwopassword006 the refresh grant goes to the refresh url and falls back to the token url")
+    @DisplayName("bhvAuthoauthtwopassword006 the password refresh grant goes to the refresh URL and falls back to the token URL")
     fun refreshGrantFallsBackToTheTokenUrlWithoutARefreshUrl() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"r1","expires_in":0}""")
@@ -320,7 +322,7 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwopassword001BasicAuthKeepsUnreservedCharactersLiteralAndEncodesTheRest() {
+    fun bhvAuthoauthtwopassword001BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation() {
         // RFC 6749 section 2.3.1 plus the shared unreserved set: '-._~' stay
         // literal and '*' '!' ''' '(' ')' are percent-encoded in both parts.
         val client = FakeApiClient()
@@ -367,7 +369,7 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwopassword009RefreshGrantCarriesTheClientCredentialsInBodyMode() {
+    fun bhvAuthoauthtwopassword009RefreshInBodyModeCarriesTheClientCredentials() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -385,7 +387,7 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwopassword008RefreshGrantCarriesTheBasicHeaderInBasicMode() {
+    fun bhvAuthoauthtwopassword008RefreshInBasicModeCarriesTheBasicHeaderAndNoClientId() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -429,7 +431,7 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwopassword022GeneratedSchemeWrapperRoutesTheFirstGrantToTheTokenUrlAndTheRefreshToTheRefreshUrl() {
+    fun bhvAuthoauthtwopassword022ThePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
@@ -448,9 +450,9 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("bhvAuth051 the password grant posts to the token URL and refreshes at the refresh URL with the scopes")
-    fun bhvAuth051PasswordGrantRoutesToTheDeclaredUrls() =
-        bhvAuthoauthtwopassword022GeneratedSchemeWrapperRoutesTheFirstGrantToTheTokenUrlAndTheRefreshToTheRefreshUrl()
+    @DisplayName("bhvAuth051 the password grant posts to the token URL and refreshes at the refresh URL")
+    fun bhvAuth051ThePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL() =
+        bhvAuthoauthtwopassword022ThePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL()
 
     private fun <T> withEnvironment(
         values: Map<String, String>,
@@ -466,7 +468,7 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    fun bhvLangkotlin035GeneratedSchemeWrapperReadsEveryCredentialFromItsOwnVariable() {
+    fun bhvLangkotlin035AGeneratedOAuth2PasswordWrapperReadsEveryCredentialFromItsOwnVariable() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok","expires_in":3600}""")
         val env =
@@ -486,7 +488,7 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    fun bhvAuthoauthtwopassword012GeneratedSchemeWrapperFailsNamingTheVariableOfAMissingCredential() {
+    fun bhvAuthoauthtwopassword012SchemeWrapperSendsTheSpecScopesAndUrls() {
         val env =
             mapOf(
                 "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID" to "env-id",
@@ -502,10 +504,8 @@ class OAuth2PasswordAuthenticatorTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvAuthscheme014 an empty environment variable for the password scheme credential is treated as unset and fails naming the variable",
-    )
-    fun bhvAuthscheme014EmptyPasswordSchemeVariableIsUnsetAndNamed() {
+    @DisplayName("bhvAuthscheme014 an empty password scheme environment variable counts as unset and fails naming it")
+    fun bhvAuthscheme014AnEmptyPasswordSchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
         val env =
             mapOf(
                 "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID" to "env-id",

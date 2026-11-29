@@ -188,12 +188,14 @@ public class Sensors {
       return false;
     }
     return java.util.Objects.equals(this.site, other.site)
-        && java.util.Objects.equals(this.additionalProperties, other.additionalProperties);
+        && com.example.petstore.ObjectSerializer.structuralEquals(
+            this.additionalProperties, other.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(site, additionalProperties);
+    return java.util.Objects.hash(
+        site, com.example.petstore.ObjectSerializer.structuralHashCode(additionalProperties));
   }
 
   @Override

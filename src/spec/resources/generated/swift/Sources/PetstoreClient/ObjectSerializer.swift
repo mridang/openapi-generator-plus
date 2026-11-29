@@ -842,6 +842,11 @@ internal enum ObjectSerializer {
       /* `format: duration` parameters are the protobuf-JSON form; without
        * this branch `Duration.description` would yield `3600.0 seconds`. */
       return (try? formatProtobufDuration(duration)) ?? "\(duration)"
+    case let components as DateComponents:
+      /* `format: date` and `format: time` values are DateComponents (D215):
+       * a calendar date is written as yyyy-MM-dd and a time of day as
+       * HH:mm:ss, with .SSS only for a non-zero millisecond part. */
+      return (try? formatCivil(components)) ?? ""
     case let desc as CustomStringConvertible:
       return desc.description
     default:
@@ -879,6 +884,96 @@ internal enum ObjectSerializer {
   /// Throws ``SerializationError`` when the literal is malformed.
   static func decodeDuration(_ literal: String) throws -> Duration {
     return try parseProtobufDuration(literal)
+  }
+
+  /// The calendar a `format: date` value is checked in: proleptic Gregorian,
+  /// so the check never depends on the host locale or time zone.
+  private static let civilCalendar: Calendar = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC") ?? calendar.timeZone
+    return calendar
+  }()
+
+  /// Decodes a `format: date` wire value (`yyyy-MM-dd`) into the calendar
+  /// date it names, as DateComponents holding the year, month and day.
+  /// Throws ``SerializationError`` for any other text or a day the
+  /// calendar does not have, such as `2023-02-29`.
+  static func decodeDate(_ text: String) throws -> DateComponents {
+    let parts = text.split(separator: "-", omittingEmptySubsequences: false)
+    guard text.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil,
+      parts.count == 3, let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2])
+    else {
+      throw SerializationError(message: "Invalid date: \(text)")
+    }
+    let components = DateComponents(year: year, month: month, day: day)
+    guard (1...12).contains(month), (1...31).contains(day),
+      components.isValidDate(in: civilCalendar)
+    else {
+      throw SerializationError(message: "Invalid date: \(text)")
+    }
+    return components
+  }
+
+  /// Encodes a calendar date as its `format: date` wire value, `yyyy-MM-dd`.
+  /// Throws ``SerializationError`` when the components do not hold exactly
+  /// a valid year, month and day.
+  static func encodeDate(_ components: DateComponents) throws -> String {
+    guard let year = components.year, let month = components.month, let day = components.day,
+      components.hour == nil, components.minute == nil, components.second == nil,
+      components.nanosecond == nil, (0...9999).contains(year),
+      DateComponents(year: year, month: month, day: day).isValidDate(in: civilCalendar)
+    else {
+      throw SerializationError(message: "Invalid date: \(components)")
+    }
+    return String(format: "%04d-%02d-%02d", year, month, day)
+  }
+
+  /// Decodes a `format: time` wire value (`HH:mm:ss` with an optional
+  /// fraction) into the time of day it names, as DateComponents holding the
+  /// hour, minute, second and nanosecond. Digits past the ninth fractional
+  /// one are dropped. Throws ``SerializationError`` for any other text.
+  static func decodeTime(_ text: String) throws -> DateComponents {
+    guard
+      text.range(of: "^[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?$", options: .regularExpression) != nil
+    else {
+      throw SerializationError(message: "Invalid time: \(text)")
+    }
+    let clock = text.prefix(8).split(separator: ":")
+    let fraction = text.count > 9 ? String(text.dropFirst(9).prefix(9)) : ""
+    guard let hour = Int(clock[0]), let minute = Int(clock[1]), let second = Int(clock[2]),
+      (0...23).contains(hour), (0...59).contains(minute), (0...59).contains(second)
+    else {
+      throw SerializationError(message: "Invalid time: \(text)")
+    }
+    /* A value written without a fraction has no nanosecond field, so it
+     * equals DateComponents(hour:minute:second:) built by hand. */
+    let nanosecond =
+      fraction.isEmpty ? nil : Int(fraction.padding(toLength: 9, withPad: "0", startingAt: 0))
+    return DateComponents(hour: hour, minute: minute, second: second, nanosecond: nanosecond)
+  }
+
+  /// Encodes a time of day as its `format: time` wire value: `HH:mm:ss`,
+  /// plus `.SSS` only when the millisecond part is not zero, truncated and
+  /// never rounded. Throws ``SerializationError`` when the components do not
+  /// hold exactly a valid hour, minute and second.
+  static func encodeTime(_ components: DateComponents) throws -> String {
+    guard let hour = components.hour, let minute = components.minute,
+      components.year == nil, components.month == nil, components.day == nil,
+      (0...23).contains(hour), (0...59).contains(minute),
+      (0...59).contains(components.second ?? 0),
+      (0..<1_000_000_000).contains(components.nanosecond ?? 0)
+    else {
+      throw SerializationError(message: "Invalid time: \(components)")
+    }
+    let millis = (components.nanosecond ?? 0) / 1_000_000
+    let clock = String(format: "%02d:%02d:%02d", hour, minute, components.second ?? 0)
+    return millis == 0 ? clock : clock + String(format: ".%03d", millis)
+  }
+
+  /// Writes a calendar date or a time of day in its wire form, whichever the
+  /// components hold.
+  static func formatCivil(_ components: DateComponents) throws -> String {
+    return components.year != nil ? try encodeDate(components) : try encodeTime(components)
   }
 
   /// Convert a value to a representation suitable for use as a query parameter.
@@ -1090,5 +1185,14 @@ extension ObjectSerializer {
     for value in values ?? [] {
       try requireIpAddress(value, format: format, property: property)
     }
+  }
+}
+
+extension DateComponents {
+  /// True when no date or time field is set: the empty value a required
+  /// `format: date` or `format: time` parameter is refused as (D215).
+  var isEmpty: Bool {
+    return year == nil && month == nil && day == nil && hour == nil && minute == nil
+      && second == nil && nanosecond == nil
   }
 }

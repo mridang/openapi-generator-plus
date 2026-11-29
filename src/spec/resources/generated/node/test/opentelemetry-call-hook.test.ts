@@ -185,7 +185,7 @@ describe("OpenTelemetryCallHook", () => {
     expect(span!.kind).toBe(SpanKind.CLIENT);
   });
 
-  test("bhv telemetry 002 a 2xx sets the method, the template, the server and the status and leaves the span status unset", () => {
+  test("bhv telemetry 002 a 2xx response sets the method URL template server address and status code span unset", () => {
     const { hook, exporter } = telemetry();
 
     run(hook, ok);
@@ -200,7 +200,7 @@ describe("OpenTelemetryCallHook", () => {
     expect(span!.status.code).toBe(SpanStatusCode.UNSET);
   });
 
-  test("bhv telemetry 003 an error status sets error.type to the status code as text and marks the span as an error", () => {
+  test("bhv telemetry 003 a 4xx or 5xx response sets the error type to the status code and marks the span as an error", () => {
     for (const [status] of [[404], [503]]) {
       const { hook, exporter } = telemetry();
 
@@ -217,7 +217,7 @@ describe("OpenTelemetryCallHook", () => {
     }
   });
 
-  test("bhv telemetry 004 error.type is _OTHER for every unusable token", () => {
+  test("bhv telemetry 004 the error type is timeout network error serialization error cancelled or OTHER as matched", () => {
     for (const [token, error] of [
       ["timeout", new NetworkTimeoutError("timed out")],
       ["network_error", new NetworkError("refused")],
@@ -235,7 +235,7 @@ describe("OpenTelemetryCallHook", () => {
     }
   });
 
-  test("bhv telemetry 005 a call with no response sets no http.response.status_code", () => {
+  test("bhv telemetry 005 a call with no response sets no status code on the span", () => {
     const { hook, exporter } = telemetry();
 
     run(hook, {
@@ -249,7 +249,7 @@ describe("OpenTelemetryCallHook", () => {
     ).toBe(false);
   });
 
-  test("bhv telemetry 006 the span is a child of the active span and the traceparent sent names the client span", async () => {
+  test("bhv telemetry 006 the span is a child of the callers active span and the traceparent names it as parent", async () => {
     const { hook, exporter } = telemetry();
     const { client, sent } = scripted(200);
     const testable = new TestableApi(
@@ -320,7 +320,7 @@ describe("OpenTelemetryCallHook", () => {
     expect(counts.map((point) => point.value)).toEqual([1]);
   });
 
-  test("bhv telemetry 008 the request count is incremented once per call with the attributes of the span", async () => {
+  test("bhv telemetry 008 the request count is incremented once per call with the same attributes as the span", async () => {
     const { hook, exporter, points } = telemetry();
 
     run(hook, ok);
@@ -335,7 +335,7 @@ describe("OpenTelemetryCallHook", () => {
     );
   });
 
-  test("bhv telemetry 009 the duration histogram records one value in seconds per call with the attributes of the span", async () => {
+  test("bhv telemetry 009 the duration histogram records one value in seconds per call with the spans attributes", async () => {
     const { hook, exporter, points } = telemetry();
 
     run(hook, ok);
@@ -353,7 +353,7 @@ describe("OpenTelemetryCallHook", () => {
     );
   });
 
-  test("bhv telemetry 010 the instrumentation scope is the published package and carries the SDK version", async () => {
+  test("bhv telemetry 010 the instrumentation scope is named after the published package and carries the SDK version", async () => {
     const { hook, exporter, points } = telemetry();
 
     run(hook, ok);
@@ -371,7 +371,7 @@ describe("OpenTelemetryCallHook", () => {
     expect(span.instrumentationScope.version).toBe("1.0.0");
   });
 
-  test("bhv telemetry 011 a provider handed to the hook is used instead of the global one", async () => {
+  test("bhv telemetry 011 a provider handed to the adapter is used instead of the global one", async () => {
     const globalExporter = new InMemorySpanExporter();
     const globalReader = new CollectingReader();
     trace.setGlobalTracerProvider(
@@ -421,7 +421,7 @@ describe("OpenTelemetryCallHook", () => {
     expect(sent[0]).toEqual({ Accept: "application/json" });
   });
 
-  test("bhv telemetry 013 the span ends exactly once, also when the call throws", async () => {
+  test("bhv telemetry 013 the span ends exactly once also when the call throws", async () => {
     const { hook, exporter } = telemetry();
     const { client } = scripted(new NetworkError("refused"));
     const testable = new TestableApi(
@@ -440,7 +440,7 @@ describe("OpenTelemetryCallHook", () => {
     expect(exporter.getFinishedSpans()).toHaveLength(2);
   });
 
-  test("bhv telemetry 014 no attribute carries a query string, a header value or a credential", async () => {
+  test("bhv telemetry 014 no attribute carries a query string a header value or a credential", async () => {
     const { hook, exporter, points } = telemetry();
     const { client } = scripted(200);
     const testable = new TestableApi(

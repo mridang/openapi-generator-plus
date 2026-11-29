@@ -13,8 +13,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-
-	"github.com/go-json-experiment/json/jsontext"
 )
 
 // AttachPetFilesRequest is a model class generated from the OpenAPI schema.
@@ -82,39 +80,33 @@ func (o AttachPetFilesRequest) MarshalJSON() ([]byte, error) {
 	return marshalJSON((Alias)(o))
 }
 
-// UnmarshalJSON implements the encoding/json Unmarshaler by decoding through
-// UnmarshalJSONFrom, so both JSON packages apply the same checks.
-func (o *AttachPetFilesRequest) UnmarshalJSON(data []byte) error {
-	return unmarshalModel(data, o)
-}
-
-// UnmarshalJSONFrom implements the JSON v2 UnmarshalerFrom. It decodes the
-// model in one pass over the stream: each key is matched exactly against the
-// declared wire names, so a key that differs only in letter case is an
-// undeclared key, and each value is checked and decoded as it is read.
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *AttachPetFilesRequest) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	var out AttachPetFilesRequest
-	seenFile := false
-	err := readObject(dec, "AttachPetFilesRequest", func(key string) error {
-		switch key {
-		case "file":
-			if dec.PeekKind() == 'n' {
-				return fmt.Errorf("required field 'file' must not be null in AttachPetFilesRequest")
-			}
-			seenFile = true
-			return decodeValue(dec, &out.File)
-		case "caption":
-			return decodeValue(dec, &out.Caption)
-		}
-		return dec.SkipValue()
-	})
+func (o *AttachPetFilesRequest) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "AttachPetFilesRequest")
 	if err != nil {
 		return err
 	}
-	if !seenFile {
+	var out AttachPetFilesRequest
+	if value, ok := members["file"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'file' must not be null in AttachPetFilesRequest")
+		}
+		if err := unmarshalValue(value, &out.File); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["caption"]; ok {
+		if err := unmarshalValue(value, &out.Caption); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["file"]; !ok {
 		return fmt.Errorf("required field 'file' is missing in AttachPetFilesRequest")
 	}
 	*o = out

@@ -22,7 +22,7 @@ class TestServerConfiguration:
 
         assert config.get_url() == "https://prod.api.example.com/v1"
 
-    def test_bhv_servers_001_applies_overrides_and_falls_back_to_defaults_for_unset_variables(
+    def test_bhv_servers_001_a_partial_override_keeps_the_other_variables_defaults(
         self,
     ) -> None:
         # "env" is overridden, "version" is left to its default — the resolved
@@ -49,7 +49,7 @@ class TestServerConfiguration:
         assert config.description is None
         assert config.get_url() == "https://api.example.com"
 
-    def test_bhv_servers_006_exposes_raw_url_template_and_description(self) -> None:
+    def test_bhv_servers_006_exposes_the_raw_template_and_description(self) -> None:
         config = ServerConfiguration(
             url_template="https://{env}.api.example.com",
             description="primary server",
@@ -78,14 +78,14 @@ class TestServerConfiguration:
         assert type(exc_info.value) is ValueError
         assert not isinstance(exc_info.value, OpenAPIException)
 
-    def test_bhv_servers_011_template_without_variables_is_returned_verbatim(
+    def test_bhv_servers_011_template_without_variables_is_returned_unchanged(
         self,
     ) -> None:
         config = ServerConfiguration(url_template="https://api.example.com")
 
         assert config.get_url() == "https://api.example.com"
 
-    def test_bhv_servers_025_variables_cannot_be_changed_through_the_dict_they_were_built_from(
+    def test_bhv_servers_025_changing_the_variables_map_a_server_configuration_was_built_from_does_not_change_it(
         self,
     ) -> None:
         declared = {"env": ServerVariable(default_value="prod")}
@@ -111,7 +111,7 @@ class TestGeneratedServers:
     def test_bhv_lang_python_195_all_is_an_immutable_tuple(self) -> None:
         assert isinstance(ALL, tuple)
 
-    def test_bhv_servers_010_generated_servers_substitute_their_default_values(
+    def test_bhv_servers_010_substitutes_variables_with_their_default_values(
         self,
     ) -> None:
         for server in ALL:
@@ -122,7 +122,7 @@ class TestGeneratedServers:
 
             assert server.get_url() == server.url_template.format(**defaults)
 
-    def test_bhv_servers_028_generated_server_variables_are_read_only_and_their_enums_immutable(
+    def test_bhv_servers_028_the_generated_server_list_and_its_variables_cannot_be_changed_after_creation(
         self,
     ) -> None:
         for server in ALL:
@@ -187,7 +187,7 @@ class TestServerVariableResolution:
             "Allowed values: [prod, staging]"
         )
 
-    def test_bhv_servers_012_rejection_names_the_value_the_variable_and_the_allowed_values(
+    def test_bhv_servers_012_the_rejection_names_the_value_the_variable_and_the_allowed_values(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -205,7 +205,7 @@ class TestServerVariableResolution:
             "Invalid value '3' for server variable 'version'. Allowed values: [1, 2]"
         )
 
-    def test_bhv_servers_501_a_server_keeps_its_name_and_one_without_a_name_has_none(
+    def test_bhv_servers_501_a_server_keeps_the_name_it_was_built_with_and_a_server_built_without_a_name_has_none(
         self,
     ) -> None:
         named = ServerConfiguration(
@@ -216,7 +216,7 @@ class TestServerVariableResolution:
         assert named.name == "primary"
         assert unnamed.name is None
 
-    def test_bhv_servers_502_an_unknown_server_name_is_rejected_with_the_known_names(
+    def test_bhv_servers_502_looking_up_a_server_by_a_name_that_no_server_has_fails_listing_the_known_names(
         self,
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
@@ -224,7 +224,7 @@ class TestServerVariableResolution:
 
         assert str(exc_info.value) == "Unknown server name 'missing'. Known names: []"
 
-    def test_bhv_servers_029_a_placeholder_from_a_default_stays_literal_in_the_url(
+    def test_bhv_servers_029_a_placeholder_introduced_by_a_substituted_value_stays_literal_and_is_never_expanded_again(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -237,7 +237,7 @@ class TestServerVariableResolution:
 
         assert config.get_url() == "https://{version}.api.example.com/v2"
 
-    def test_bhv_servers_005_a_placeholder_introduced_by_a_value_is_not_expanded(
+    def test_bhv_servers_005_does_not_expand_a_placeholder_that_a_substituted_value_introduces(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -250,7 +250,7 @@ class TestServerVariableResolution:
 
         assert config.get_url() == "https://{version}.api.example.com/v2"
 
-    def test_bhv_servers_023_a_value_with_replacement_patterns_is_substituted_literally(
+    def test_bhv_servers_023_a_server_variable_value_containing_replacement_patterns_is_substituted_literally(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -275,7 +275,7 @@ class TestHostileGlobalServer:
     """The third global server carries quotes, an ampersand, a dollar sign and
     an interpolation opener in every text field."""
 
-    def test_bhv_servers_013_url_description_and_variable_round_trip_unchanged(
+    def test_bhv_servers_013_the_third_global_server_keeps_its_hostile_text_unchanged(
         self,
     ) -> None:
         server = ALL[2]
@@ -287,7 +287,9 @@ class TestHostileGlobalServer:
         assert tenant.description == 'Tenant\'s "id"'
         assert tuple(tenant.enum_values) == ("o'neil", "a&b")
 
-    def test_bhv_servers_021_the_url_is_resolved_with_the_raw_characters(self) -> None:
+    def test_bhv_servers_021_a_server_url_with_special_characters_in_its_defaults_and_enum_values_resolves_them_raw(
+        self,
+    ) -> None:
         server = ALL[2]
 
         assert server.get_url() == "https://o'neil.example.com/api"
@@ -295,7 +297,7 @@ class TestHostileGlobalServer:
 
 
 class TestServerVariableOrderAndResolution:
-    def test_bhv_misc_154_editing_the_variables_map_does_not_change_the_configuration(
+    def test_bhv_misc_154_editing_the_variables_map_from_a_server_configuration_does_not_change_the_configuration(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -306,7 +308,7 @@ class TestServerVariableOrderAndResolution:
             config.variables["region"] = ServerVariable(default_value="us")  # type: ignore[index]
         assert config.get_url() == "https://eu.example.com"
 
-    def test_bhv_misc_155_an_unset_enum_variable_with_a_disallowed_default_is_refused_naming_it(
+    def test_bhv_misc_155_a_server_url_with_an_unset_enum_variable_is_refused_naming_the_variable_and_its_values(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -318,7 +320,7 @@ class TestServerVariableOrderAndResolution:
         with pytest.raises(ValueError, match="'region'"):
             config.get_url()
 
-    def test_bhv_misc_156_the_list_of_all_servers_keeps_the_declared_order(
+    def test_bhv_misc_156_the_list_of_all_generated_servers_keeps_the_order_in_which_they_are_declared(
         self,
     ) -> None:
         import petstore_client.servers as servers
@@ -326,7 +328,7 @@ class TestServerVariableOrderAndResolution:
         for index, server in enumerate(ALL):
             assert server is getattr(servers, f"SERVER_{index}")
 
-    def test_bhv_misc_157_explicit_variable_values_are_resolved_into_the_url(
+    def test_bhv_misc_157_a_server_built_with_explicit_variable_values_resolves_those_values_into_its_url(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -338,7 +340,9 @@ class TestServerVariableOrderAndResolution:
         )
         assert config.get_url() == "https://prod.api.example.com/v2"
 
-    def test_bhv_misc_257_a_variable_with_an_empty_enum_accepts_any_value(self) -> None:
+    def test_bhv_misc_257_a_variable_declared_with_an_empty_enum_accepts_any_value_and_the_url_uses_it(
+        self,
+    ) -> None:
         config = ServerConfiguration(
             url_template="https://{env}.example.com",
             variables={"env": ServerVariable(default_value="x", enum_values=[])},
@@ -346,7 +350,9 @@ class TestServerVariableOrderAndResolution:
 
         assert config.get_url({"env": "anything"}) == "https://anything.example.com"
 
-    def test_bhv_misc_258_a_variable_without_an_override_uses_its_default(self) -> None:
+    def test_bhv_misc_258_when_no_override_is_supplied_for_a_variable_its_default_value_is_used_in_the_url(
+        self,
+    ) -> None:
         config = ServerConfiguration(
             url_template="https://{env}.example.com",
             variables={"env": ServerVariable(default_value="prod")},
@@ -354,7 +360,7 @@ class TestServerVariableOrderAndResolution:
 
         assert config.get_url() == "https://prod.example.com"
 
-    def test_bhv_misc_259_a_placeholder_with_no_declared_variable_stays_in_the_url(
+    def test_bhv_misc_259_a_placeholder_with_no_declared_variable_stays_in_the_url_exactly_as_written(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -364,7 +370,9 @@ class TestServerVariableOrderAndResolution:
 
         assert config.get_url() == "https://prod.{region}.example.com"
 
-    def test_bhv_misc_260_a_none_value_for_an_enum_variable_is_rejected(self) -> None:
+    def test_bhv_misc_260_passing_nil_for_an_enum_variable_is_rejected_with_an_error_instead_of_being_substituted(
+        self,
+    ) -> None:
         config = ServerConfiguration(
             url_template="https://{env}.example.com",
             variables={
@@ -377,7 +385,7 @@ class TestServerVariableOrderAndResolution:
         with pytest.raises(ValueError):
             config.get_url({"env": None})  # type: ignore[dict-item]
 
-    def test_bhv_misc_261_a_value_with_backslashes_is_inserted_without_escape_processing(
+    def test_bhv_misc_261_a_value_containing_backslash_sequences_is_inserted_into_the_url_exactly_as_given(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -387,7 +395,7 @@ class TestServerVariableOrderAndResolution:
 
         assert config.get_url({"path": "a\\b\\n"}) == "https://example.com/a\\b\\n"
 
-    def test_bhv_misc_278_a_templated_server_url_resolves_each_default_when_no_overrides_are_given(
+    def test_bhv_misc_278_a_templated_server_url_resolves_from_each_variables_default_when_no_overrides_are_given(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -400,7 +408,7 @@ class TestServerVariableOrderAndResolution:
 
         assert config.get_url() == "https://prod.example.com/v2"
 
-    def test_bhv_misc_297_every_variable_in_a_multi_variable_url_is_replaced_when_the_url_is_built(
+    def test_bhv_misc_297_server_url_template_variables_are_replaced_with_the_supplied_values_when_the_url_is_built(
         self,
     ) -> None:
         config = ServerConfiguration(
@@ -416,7 +424,7 @@ class TestServerVariableOrderAndResolution:
 
 
 class TestFixedServerUrl:
-    def test_bhv_misc_158_a_server_with_a_fixed_url_reports_that_url_unchanged(
+    def test_bhv_misc_158_a_server_built_with_a_fixed_url_reports_exactly_that_url_unchanged(
         self,
     ) -> None:
         config = ServerConfiguration(url_template="https://fixed.example.com/v1/items")

@@ -8,6 +8,7 @@
 #
 # One entry per line: <name> <version-range>  # <which test needs it>
 {{#generateTests}}
+stream_data ~> 1.1  # test/object_serializer_test.exs (the D220 round trip)
 excoveralls ~> 0.18  # mix test --cover, the coverage reporter mix.exs configures
 junit_formatter ~> 3.4  # test/test_helper.exs
 testcontainers ~> 1.12  # test/test_helper.exs

@@ -57,18 +57,22 @@ class TestStoreApi:
         )
         self.api = StoreApi(config=config)
 
-    async def test_bhv_operations_102_get_inventory(self) -> None:
+    async def test_bhv_operations_102_getting_the_inventory_returns_the_counts_by_status(
+        self,
+    ) -> None:
         result = await self.api.get_inventory()
 
         assert isinstance(result, dict)
 
-    async def test_bhv_misc_013_a_no_parameter_operation_returns_its_result(
+    async def test_bhv_misc_013_an_operation_with_no_parameters_can_be_called_with_no_argument_and_returns_its_result(
         self,
     ) -> None:
         api, _ = _create_mock_server(200, "application/json", '{"available":3}')
         assert await api.get_inventory() == {"available": 3}
 
-    async def test_bhv_operations_117_place_order(self) -> None:
+    async def test_bhv_operations_117_placing_an_order_returns_the_placed_order(
+        self,
+    ) -> None:
         order = Order(
             id=1,
             petId=12345,
@@ -83,7 +87,7 @@ class TestStoreApi:
         assert result is not None
         assert result.id is not None
 
-    async def test_bhv_operations_126_place_order_without_an_order_sends_no_body(
+    async def test_bhv_operations_126_place_order_without_an_argument_sends_no_body(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -118,7 +122,9 @@ class TestStoreApi:
         assert 200 <= result.status_code < 300
         assert result.data is not None
 
-    async def test_bhv_operations_104_get_order_by_id(self) -> None:
+    async def test_bhv_operations_104_getting_an_order_by_id_returns_that_order(
+        self,
+    ) -> None:
         result = await self.api.get_order_by_id(1)
 
         assert result is not None
@@ -131,12 +137,14 @@ class TestStoreApi:
         assert 200 <= result.status_code < 300
         assert result.data is not None
 
-    async def test_bhv_operations_099_delete_order(self) -> None:
+    async def test_bhv_operations_099_deleting_an_order_sends_the_delete_request(
+        self,
+    ) -> None:
         await self.api.delete_order(1)
 
         assert True
 
-    async def test_bhv_operations_131_a_request_with_no_body_sends_no_content_type(
+    async def test_bhv_operations_131_a_request_with_no_body_sends_no_content_type_header(
         self,
     ) -> None:
         client = _RecordingApiClient()
@@ -148,7 +156,7 @@ class TestStoreApi:
         assert client.body is None
         assert "Content-Type" not in client.headers
 
-    async def test_bhv_operations_132_a_missing_required_body_names_the_first_required_field(
+    async def test_bhv_operations_132_a_missing_required_options_object_or_body_names_the_first_required_field(
         self,
     ) -> None:
         api = StoreApi(
@@ -223,14 +231,18 @@ def _create_mock_server(
 class TestStoreApiErrorHandling:
     """Test suite for StoreApi error handling."""
 
-    async def test_bhv_operations_106_get_order_not_found(self) -> None:
+    async def test_bhv_operations_106_getting_an_order_that_is_not_found_raises_the_not_found_error(
+        self,
+    ) -> None:
         api, server = _create_mock_server(
             404, "application/json", '{"message":"Order not found"}'
         )
         with pytest.raises(NotFoundException):
             await api.get_order_by_id(99999)
 
-    async def test_bhv_operations_118_place_order_server_error(self) -> None:
+    async def test_bhv_operations_118_placing_an_order_that_fails_with_a_server_error_raises_the_server_error(
+        self,
+    ) -> None:
         api, server = _create_mock_server(
             500, "application/json", '{"message":"Internal server error"}'
         )
@@ -240,7 +252,9 @@ class TestStoreApiErrorHandling:
         with pytest.raises(InternalServerErrorException):
             await api.place_order(order)
 
-    async def test_bhv_operations_100_delete_order_not_found(self) -> None:
+    async def test_bhv_operations_100_deleting_an_order_that_is_not_found_raises_the_not_found_error(
+        self,
+    ) -> None:
         api, server = _create_mock_server(
             404, "application/json", '{"message":"Order not found"}'
         )
@@ -259,7 +273,7 @@ class TestStoreApiErrorHandling:
             (502, BadGatewayException),
         ],
     )
-    async def test_bhv_operations_110_get_order_by_id_picks_the_status_specific_error_class(
+    async def test_bhv_operations_110_get_order_by_id_picks_the_status_specific_error_class_for_each_typed_status_route(
         self, status: int, error_class: type
     ) -> None:
         api, _ = _create_mock_server(
@@ -281,7 +295,7 @@ class TestStoreApiErrorHandling:
             (507, ServerException),
         ],
     )
-    async def test_bhv_operations_138_delete_order_picks_the_status_specific_error_class(
+    async def test_bhv_operations_138_an_error_response_is_thrown_as_the_exception_class_for_its_status_through_the_typed_routes(
         self, status: int, error_class: type
     ) -> None:
         api, _ = _create_mock_server(
@@ -291,21 +305,21 @@ class TestStoreApiErrorHandling:
             await api.delete_order(1)
         assert type(exc_info.value) is error_class
 
-    async def test_bhv_operations_127_a_malformed_success_body_fails_loud_with_a_serialization_error(
+    async def test_bhv_operations_127_a_malformed_2xx_body_fails_with_a_serialization_error_instead_of_returning_the_raw_string(
         self,
     ) -> None:
         api, _ = _create_mock_server(200, "application/json", '{"id":1,"name":')
         with pytest.raises(SerializationException):
             await api.get_order_by_id(1)
 
-    async def test_bhv_operations_130_a_malformed_json_success_body_propagates_the_deserialization_error(
+    async def test_bhv_operations_130_a_malformed_2xx_json_body_propagates_the_deserialization_error(
         self,
     ) -> None:
         api, _ = _create_mock_server(200, "application/json", "{ not json")
         with pytest.raises(SerializationException):
             await api.get_inventory()
 
-    async def test_bhv_operations_136_a_bare_json_null_body_throws_an_api_error_naming_the_operation(
+    async def test_bhv_operations_136_a_bare_json_null_body_from_a_model_operation_raises_an_api_error_naming_the_operation(
         self,
     ) -> None:
         from petstore_client.errors import ApiException
@@ -317,12 +331,20 @@ class TestStoreApiErrorHandling:
             exc_info.value.message or ""
         )
 
+    async def test_bhv_misc_006_a_bare_null_body_through_the_with_http_info_variant_has_no_data_and_keeps_the_raw_body(
+        self,
+    ) -> None:
+        api, _ = _create_mock_server(200, "application/json", "null")
+        result = await api.get_order_by_id_with_http_info(1)
+        assert result.data is None
+        assert result.raw_body == "null"
+
 
 class TestStoreApiNestedContainer:
     """nested-container-deserialize: an operation returning array-of-map-of-model
     must decode the leaves into typed Category instances, not raw dicts."""
 
-    async def test_bhv_operations_101_get_grouped_categories_decodes_typed_leaves(
+    async def test_bhv_operations_101_get_grouped_categories_deserializes_nested_leaves_to_typed_models(
         self,
     ) -> None:
         body = '[{"a":{"id":1,"name":"Dogs"}},{"b":{"id":2,"name":"Cats"}}]'
@@ -376,7 +398,7 @@ class TestStoreApiFixtureOperations:
     """Operations whose only purpose is to pin the generated return type and
     request body: the reply is served by a local listener."""
 
-    async def test_bhv_operations_124_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
+    async def test_bhv_operations_124_test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
         self,
     ) -> None:
         import uuid
@@ -392,7 +414,7 @@ class TestStoreApiFixtureOperations:
             == "/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f"
         )
 
-    async def test_bhv_operations_098_create_account_sends_the_password_and_keeps_the_read_only_id(
+    async def test_bhv_operations_098_create_account_sends_the_write_only_password_and_decodes_the_read_only_id(
         self,
     ) -> None:
         import json
@@ -409,7 +431,7 @@ class TestStoreApiFixtureOperations:
         assert json.loads(seen["body"]) == {"username": "u", "password": "p"}
         assert account.id == 7
 
-    async def test_bhv_operations_129_reserve_stock_decodes_a_200_body_as_the_existing_reservation(
+    async def test_bhv_operations_129_a_200_response_from_reserve_stock_decodes_as_the_existing_reservation(
         self,
     ) -> None:
         api, _ = _recording_server('{"reservationId":31,"quantity":4}')
@@ -419,7 +441,7 @@ class TestStoreApiFixtureOperations:
         assert isinstance(result.actual_instance, Reservation)
         assert result.actual_instance.reservation_id == 31
 
-    async def test_bhv_operations_154_a_201_body_that_only_fits_the_200_schema_is_refused(
+    async def test_bhv_operations_154_a_response_body_is_checked_only_against_the_schema_of_its_own_status_code(
         self,
     ) -> None:
         api, _ = _create_mock_server(
@@ -429,7 +451,7 @@ class TestStoreApiFixtureOperations:
         with pytest.raises(SerializationException):
             await api.reserve_stock()
 
-    async def test_bhv_operations_148_an_operation_uses_the_first_scheme_of_its_security_requirement_the_client_holds(
+    async def test_bhv_operations_148_an_operation_uses_the_first_scheme_of_its_security_requirement_that_the_client_holds(
         self,
     ) -> None:
         from petstore_client.auth.basic_authenticator import BasicAuthenticator
@@ -470,14 +492,14 @@ class TestStoreApiFixtureOperations:
 
         assert await api.get_swatch() == Swatch.GREEN
 
-    async def test_bhv_operations_114_get_swatch_groups_decodes_an_array_of_enum_maps(
+    async def test_bhv_operations_114_get_swatch_groups_decodes_enum_leaves_into_swatch(
         self,
     ) -> None:
         api, _ = _recording_server('[{"a":"red"},{"b":"blue"}]')
 
         assert await api.get_swatch_groups() == [{"a": Swatch.RED}, {"b": Swatch.BLUE}]
 
-    async def test_bhv_operations_115_get_timestamp_groups_decodes_date_time_leaves(
+    async def test_bhv_operations_115_get_timestamp_groups_decodes_date_time_leaves_into_date(
         self,
     ) -> None:
         api, _ = _recording_server('[{"at":"2024-01-02T03:04:05.000+00:00"}]')
@@ -512,7 +534,7 @@ class TestStoreApiFixtureOperations:
         assert tree.child.child is not None
         assert tree.child.child.value == "c"
 
-    async def test_bhv_operations_123_get_defaults_applies_the_exact_typed_schema_defaults(
+    async def test_bhv_operations_123_test_get_defaults_applies_the_schema_defaults_to_missing_fields(
         self,
     ) -> None:
         from decimal import Decimal
@@ -563,7 +585,7 @@ class TestStoreApiFixtureOperations:
         assert isinstance(result.actual_instance, ReservationReceipt)
         assert result.actual_instance.receipt_code == "R-1"
 
-    async def test_bhv_misc_114_a_success_response_is_decoded_for_the_status_actually_received(
+    async def test_bhv_misc_114_a_success_response_is_decoded_by_the_decoder_for_the_status_code_actually_received(
         self,
     ) -> None:
         api, _ = _create_mock_server(
@@ -577,7 +599,7 @@ class TestStoreApiFixtureOperations:
         assert isinstance(result.actual_instance, ReservationReceipt)
         assert result.actual_instance.receipt_code == "R-1"
 
-    async def test_bhv_operations_122_get_by_swatch_sends_the_enum_wire_value_in_path_query_and_header(
+    async def test_bhv_operations_122_test_get_by_swatch_sends_the_enum_wire_value_in_path_query_and_header(
         self,
     ) -> None:
         api, seen = _recording_server('{"id":1,"name":"echo"}')
@@ -621,7 +643,7 @@ class TestStoreApiContentParameters:
     """A `content: application/json` parameter goes through the SDK's own
     object serializer in every location."""
 
-    async def test_bhv_operations_155_an_operation_sends_its_query_parameters_in_spec_order(
+    async def test_bhv_operations_155_an_operation_sends_its_query_parameters_in_the_order_the_specification_declares_them(
         self,
     ) -> None:
         api, seen = _recording_server("[]")
@@ -630,7 +652,9 @@ class TestStoreApiContentParameters:
 
         assert list(parse_qs(urlsplit(seen["path"]).query).keys()) == ["labels", "at"]
 
-    async def test_bhv_operations_097_query_content_uses_the_wire_form(self) -> None:
+    async def test_bhv_operations_097_content_json_query_param_is_the_object_serializer_output(
+        self,
+    ) -> None:
         api, seen = _capture_server()
         photo = PhotoMetadata(
             caption="a<b>&c",
@@ -645,14 +669,16 @@ class TestStoreApiContentParameters:
             '{"caption":"a<b>&c","takenAt":"2024-01-02T03:04:05.000+00:00","location":{"lat":1.5}}'
         ]
 
-    async def test_bhv_operations_121_header_content_is_sent_not_ignored(self) -> None:
+    async def test_bhv_operations_121_search_store_sends_the_content_header_x_filter_as_the_object_serializer_json(
+        self,
+    ) -> None:
         api, seen = _capture_server()
 
         await api.search_store(SearchStoreOptions(x_filter={"k": "v"}))
 
         assert seen["x_filter"] == '{"k":"v"}'
 
-    async def test_bhv_serialization_009_content_that_cannot_be_serialized_sends_no_request(
+    async def test_bhv_serialization_009_a_value_that_cannot_be_serialized_raises_the_serialization_error_before_any_output_is_produced(
         self,
     ) -> None:
         api, seen = _capture_server()
@@ -662,7 +688,7 @@ class TestStoreApiContentParameters:
 
         assert seen == {}
 
-    async def test_bhv_operations_139_time_parameter_keeps_a_non_zero_millisecond_part(
+    async def test_bhv_operations_139_a_time_query_parameter_keeps_its_fractional_seconds_when_non_zero(
         self,
     ) -> None:
         api, seen = _capture_server()
@@ -671,7 +697,7 @@ class TestStoreApiContentParameters:
 
         assert parse_qs(urlsplit(seen["path"]).query)["at"] == ["10:30:00.123"]
 
-    async def test_bhv_operations_107_time_parameter_drops_a_zero_fraction(
+    async def test_bhv_operations_107_get_by_swatch_omits_the_optional_query_parameter_and_header_when_they_are_not_set(
         self,
     ) -> None:
         api, seen = _capture_server()
@@ -680,7 +706,7 @@ class TestStoreApiContentParameters:
 
         assert parse_qs(urlsplit(seen["path"]).query)["at"] == ["10:30:00"]
 
-    async def test_bhv_operations_128_an_unserializable_content_query_parameter_sends_no_request(
+    async def test_bhv_operations_128_a_content_query_parameter_that_cannot_be_serialized_raises_a_serialization_error_sending_nothing(
         self,
     ) -> None:
         api, seen = _capture_server()
@@ -723,7 +749,7 @@ class _MethodRecordingApiClient:
 class TestStoreApiMemoOperations:
     """The memo operations pick their own server and HTTP method."""
 
-    async def test_bhv_servers_031_a_path_item_server_is_the_one_the_call_is_sent_to(
+    async def test_bhv_servers_031_an_operation_under_a_path_item_with_its_own_servers_is_sent_to_a_server_chosen_from_them(
         self,
     ) -> None:
         from petstore_client.api.store_api import GetMemoServerMemos
@@ -740,7 +766,7 @@ class TestStoreApiMemoOperations:
         assert len(client.urls) == 1
         assert client.urls[0].startswith("https://memos.example.com/v1/store/memos/m1")
 
-    async def test_bhv_operations_166_a_patch_head_options_or_trace_operation_is_sent_with_its_own_method(
+    async def test_bhv_operations_166_a_patch_head_options_or_trace_operation_is_sent_with_its_own_http_method(
         self,
     ) -> None:
         from petstore_client.models.memo import Memo
@@ -762,7 +788,7 @@ class TestStoreApiMemoOperations:
 class TestGetMemoResponseHeaders:
     """The typed response headers of get_memo read the raw response header map."""
 
-    def test_bhv_headers_501_typed_response_headers_are_read_in_any_case_and_an_absent_one_is_empty(
+    def test_bhv_headers_501_typed_response_headers_read_each_declared_header_in_its_type_leaving_absent_ones_empty(
         self,
     ) -> None:
         headers = GetMemoResponseHeaders.from_headers(
@@ -773,7 +799,7 @@ class TestGetMemoResponseHeaders:
         assert headers.x_labels == ["a", "b"]
         assert headers.x_archived is None
 
-    def test_bhv_headers_502_a_response_header_that_does_not_parse_raises_a_serialization_error(
+    def test_bhv_headers_502_a_response_header_that_does_not_parse_as_its_declared_type_raises_a_serialization_error(
         self,
     ) -> None:
         with pytest.raises(SerializationException) as excinfo:
