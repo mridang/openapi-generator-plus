@@ -63,7 +63,12 @@ defmodule PetstoreClient.Models.Defaults do
           ceiling: integer() | nil,
           enabled: boolean() | nil,
           tags: [String.t()] | nil,
-          limits: %{String.t() => integer()} | nil
+          limits: %{String.t() => integer()} | nil,
+          since: Date.t() | nil,
+          swatches: [PetstoreClient.Models.Swatch.t()] | nil,
+          dates: [Date.t()] | nil,
+          stamps: [DateTime.t()] | nil,
+          categories: [PetstoreClient.Models.Category.t()] | nil
         }
 
   defstruct retries: 3,
@@ -77,7 +82,12 @@ defmodule PetstoreClient.Models.Defaults do
             ceiling: 9_000_000_000,
             enabled: true,
             tags: ["alpha", "beta"],
-            limits: %{"low" => 1, "high" => 9}
+            limits: %{"low" => 1, "high" => 9},
+            since: ~D[2024-01-02],
+            swatches: [:red, :blue],
+            dates: [~D[2024-01-02], ~D[2024-03-04]],
+            stamps: [~U[2024-01-02 03:04:05.000Z]],
+            categories: [%PetstoreClient.Models.Category{id: 1, name: "first"}]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}
@@ -94,7 +104,12 @@ defmodule PetstoreClient.Models.Defaults do
       ceiling: "ceiling",
       enabled: "enabled",
       tags: "tags",
-      limits: "limits"
+      limits: "limits",
+      since: "since",
+      swatches: "swatches",
+      dates: "dates",
+      stamps: "stamps",
+      categories: "categories"
     }
   end
 
@@ -119,7 +134,12 @@ defmodule PetstoreClient.Models.Defaults do
       "ceiling",
       "enabled",
       "tags",
-      "limits"
+      "limits",
+      "since",
+      "swatches",
+      "dates",
+      "stamps",
+      "categories"
     ]
   end
 
@@ -181,7 +201,12 @@ defmodule PetstoreClient.Models.Defaults do
       ceiling: "integer()",
       enabled: "boolean()",
       tags: "[String.t()]",
-      limits: "%{String.t() => integer()}"
+      limits: "%{String.t() => integer()}",
+      since: "Date.t()",
+      swatches: "[Swatch]",
+      dates: "[Date.t()]",
+      stamps: "[DateTime.t()]",
+      categories: "[Category]"
     }
   end
 end
