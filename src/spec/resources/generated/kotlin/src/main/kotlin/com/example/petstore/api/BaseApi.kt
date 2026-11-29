@@ -30,6 +30,7 @@ import com.example.petstore.auth.DigestAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.auth.NoAuth
 import com.example.petstore.errors.ApiException
+import com.example.petstore.isReplayableRequestBody
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.withContext
 

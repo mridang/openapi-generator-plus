@@ -11,7 +11,7 @@ Account.static readonly __requiredNullableFields: ReadonlySet<string>
 Account.static readonly __stringDecimalFields: ReadonlySet<string>
 Account.static readonly __uuidFields: ReadonlySet<string>
 Account.with(patch: Partial<Account>): Account
-AddPetPhotosOptions.readonly files: (Buffer<ArrayBufferLike> | Blob)[]
+AddPetPhotosOptions.readonly files: BodySource[]
 AddPetPhotosOptions.readonly metadata: PhotoMetadata
 AdminBasicAuthenticator.constructor(host: string, username?: string, password?: string)
 Allowance.__validate(): void
@@ -100,7 +100,7 @@ ApiStreamResponse.toJSON(): Record<string, unknown>
 ApiStreamResponse.toString(): string
 ArchiveDigestAuthenticator.constructor(host: string, username?: string, password?: string)
 AttachPetFilesOptions.readonly caption?: string | undefined
-AttachPetFilesOptions.readonly file: Buffer<ArrayBufferLike> | Blob
+AttachPetFilesOptions.readonly file: BodySource
 AttachPetFilesRequest.__validate(): void
 AttachPetFilesRequest.constructor(data?: Partial<AttachPetFilesRequest>)
 AttachPetFilesRequest.equals(other: unknown): boolean
@@ -313,6 +313,7 @@ DefaultApiClient.static buildDispatcher(transportOptions: TransportOptions): Pro
 DefaultApiClient.static collectHeaders(response: Response): Record<string, string>
 DefaultApiClient.static decodeBody(buf: Buffer, contentType?: string): string
 DefaultApiClient.static ensureDecoded(buf: Buffer, contentEncoding: string, statusCode?: number, responseHeaders?: Record<string, string> | null, cap?: { readonly limit: number; readonly tooLarge: () => ApiError; }, decoders?: ReadonlyMap<string, ContentDecoder>): Promise<Buffer>
+DefaultApiClient.static isReplayableRequestBody(body: unknown): boolean
 DefaultApiClient.static mimeTypeForFilename(filename: string): string
 DefaultApiClient.static redactUrl(url: string): string
 DefaultApiClient.static retryAfterMillis(value: string | undefined): number | null
@@ -1861,9 +1862,9 @@ UnexpectedFailureError.constructor(statusCode: number, message?: string, respons
 UnexpectedFailureError.static fromErrorResponse(statusCode: number, responseHeaders: Record<string, string> | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; }): ApiError
 UnprocessableEntityError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 UnsupportedMediaTypeError.constructor<T = unknown>(message?: string, responseHeaders?: Record<string, string> | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
-UploadPetCertificateOptions.readonly file: Buffer<ArrayBufferLike> | Blob
+UploadPetCertificateOptions.readonly file: BodySource
 UploadPetDocumentOptions.readonly documentType?: string | undefined
-UploadPetDocumentOptions.readonly file: Buffer<ArrayBufferLike> | Blob
+UploadPetDocumentOptions.readonly file: BodySource
 UploadPetDocumentOptions.readonly isPrimary?: boolean | undefined
 UploadPetDocumentOptions.readonly notes?: string | undefined
 UploadPetDocumentOptions.readonly pageCount?: number | undefined

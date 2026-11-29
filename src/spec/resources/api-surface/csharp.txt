@@ -226,7 +226,7 @@ PetstoreClient.Api.Options.AddPetPhotosOptions: public System.Collections.Generi
 PetstoreClient.Api.Options.AddPetPhotosOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public required PetstoreClient.Models.PhotoMetadata Metadata { get; init; }
-PetstoreClient.Api.Options.AddPetPhotosOptions: public required System.Collections.Generic.List<System.IO.Stream> Files { get; init; }
+PetstoreClient.Api.Options.AddPetPhotosOptions: public required System.Collections.Generic.List<PetstoreClient.BodySource> Files { get; init; }
 PetstoreClient.Api.Options.AddPetPhotosOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public .ctor()
 PetstoreClient.Api.Options.AddPetTreatmentOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
@@ -237,7 +237,7 @@ PetstoreClient.Api.Options.AttachPetFilesOptions: public .ctor()
 PetstoreClient.Api.Options.AttachPetFilesOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public int? Timeout { get; init; }
-PetstoreClient.Api.Options.AttachPetFilesOptions: public required System.IO.Stream File { get; init; }
+PetstoreClient.Api.Options.AttachPetFilesOptions: public required PetstoreClient.BodySource File { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public string? Caption { get; init; }
 PetstoreClient.Api.Options.AttachPetFilesOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.CreateAccountOptions: public .ctor()
@@ -643,7 +643,7 @@ PetstoreClient.Api.Options.UploadPetCertificateOptions: public .ctor()
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public int? Timeout { get; init; }
-PetstoreClient.Api.Options.UploadPetCertificateOptions: public required System.IO.Stream File { get; init; }
+PetstoreClient.Api.Options.UploadPetCertificateOptions: public required PetstoreClient.BodySource File { get; init; }
 PetstoreClient.Api.Options.UploadPetCertificateOptions: public string? RawQuery { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public .ctor()
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public PetstoreClient.Models.Swatch? Swatch { get; init; }
@@ -653,7 +653,7 @@ PetstoreClient.Api.Options.UploadPetDocumentOptions: public bool? IsPrimary { ge
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public int? MaxRetries { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public int? Timeout { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public long? PageCount { get; init; }
-PetstoreClient.Api.Options.UploadPetDocumentOptions: public required System.IO.Stream File { get; init; }
+PetstoreClient.Api.Options.UploadPetDocumentOptions: public required PetstoreClient.BodySource File { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public string? DocumentType { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public string? Notes { get; init; }
 PetstoreClient.Api.Options.UploadPetDocumentOptions: public string? RawQuery { get; init; }

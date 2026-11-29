@@ -1,0 +1,2 @@
+# Go types allowed to be unreachable or internal but exported: <type> | <reason>
+petstore/pkg/internal/bodysource.BodySource | the options package cannot import the root package (an import cycle), so BodySource lives in an internal package and the root package re-exports it as the type alias BodySource, which is the name callers use (D234)

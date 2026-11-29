@@ -428,10 +428,10 @@ field petstore/pkg/models.UpstreamFailure.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.UpstreamFailure.Message *string `json:"message,omitempty"`
 field petstore/pkg/models.WetFood.FoodType string `json:"foodType"`
 field petstore/pkg/models.WetFood.VolumeMl int32 `json:"volumeMl"`
-field petstore/pkg/options.AddPetPhotosOptions.Files []io.Reader
+field petstore/pkg/options.AddPetPhotosOptions.Files []*petstore/pkg/internal/bodysource.BodySource
 field petstore/pkg/options.AddPetPhotosOptions.Metadata petstore/pkg/models.PhotoMetadata
 field petstore/pkg/options.AttachPetFilesOptions.Caption *string
-field petstore/pkg/options.AttachPetFilesOptions.File io.Reader
+field petstore/pkg/options.AttachPetFilesOptions.File *petstore/pkg/internal/bodysource.BodySource
 field petstore/pkg/options.DeletePetOptions.ApiKey *string
 field petstore/pkg/options.FindPetsByStatusOptions.BornAfter *cloud.google.com/go/civil.Date
 field petstore/pkg/options.FindPetsByStatusOptions.Filter *map[string]string
@@ -490,9 +490,9 @@ field petstore/pkg/options.SetPetPreferencesOptions.Route *string
 field petstore/pkg/options.SetPetPreferencesOptions.Snooze *time.Duration
 field petstore/pkg/options.SetPetPreferencesOptions.Tags *[]string
 field petstore/pkg/options.SetPetPreferencesOptions.Urgent *bool
-field petstore/pkg/options.UploadPetCertificateOptions.File io.Reader
+field petstore/pkg/options.UploadPetCertificateOptions.File *petstore/pkg/internal/bodysource.BodySource
 field petstore/pkg/options.UploadPetDocumentOptions.DocumentType *petstore/pkg/options.UploadPetDocumentDocumentType
-field petstore/pkg/options.UploadPetDocumentOptions.File io.Reader
+field petstore/pkg/options.UploadPetDocumentOptions.File *petstore/pkg/internal/bodysource.BodySource
 field petstore/pkg/options.UploadPetDocumentOptions.IsPrimary *bool
 field petstore/pkg/options.UploadPetDocumentOptions.Notes *string
 field petstore/pkg/options.UploadPetDocumentOptions.PageCount *int64
@@ -717,11 +717,6 @@ func petstore/pkg/otelhook.WithMeterProvider(go.opentelemetry.io/otel/metric.Met
 func petstore/pkg/otelhook.WithPropagator(go.opentelemetry.io/otel/propagation.TextMapPropagator) petstore/pkg/otelhook.Option
 func petstore/pkg/otelhook.WithTracerProvider(go.opentelemetry.io/otel/trace.TracerProvider) petstore/pkg/otelhook.Option
 method (*petstore/pkg.ApiStreamResponse).ReadBounded(int64) *petstore/pkg.ApiHttpResponse
-method (*petstore/pkg.BodySource).Length() (int64, bool)
-method (*petstore/pkg.BodySource).Open() (io.ReadCloser, int64, error)
-method (*petstore/pkg.BodySource).Replayable() bool
-method (*petstore/pkg.BodySource).String() string
-method (*petstore/pkg.BodySource).WithLength(int64) *petstore/pkg.BodySource
 method (*petstore/pkg.ByteStream).Close() error
 method (*petstore/pkg.ByteStream).GoString() string
 method (*petstore/pkg.ByteStream).Headers() map[string]string
@@ -2219,7 +2214,7 @@ type petstore/pkg.ApiStreamResponse struct
 type petstore/pkg.Authenticator interface
 type petstore/pkg.BadGatewayError = petstore/pkg/errors.BadGatewayError
 type petstore/pkg.BadRequestError = petstore/pkg/errors.BadRequestError
-type petstore/pkg.BodySource struct
+type petstore/pkg.BodySource = petstore/pkg/internal/bodysource.BodySource
 type petstore/pkg.ByteStream struct
 type petstore/pkg.CallHook interface
 type petstore/pkg.CallHookFunc func(ctx context.Context, info petstore/pkg.CallInfo, headers map[string]string) (petstore/pkg.CallObserver, error)

@@ -1221,11 +1221,16 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                             _serializer,
                             multipartBoundary
                         );
-                        if (contentType != null && next.Content.Headers.ContentType != null)
-                        {
-                            next.Content.Headers.ContentType.MediaType = System
+                        if (
+                            contentType != null
+                            && next.Content.Headers.ContentType != null
+                            && System
                                 .Net.Http.Headers.MediaTypeHeaderValue.Parse(contentType)
-                                .MediaType;
+                                .MediaType
+                                is string hopType
+                        )
+                        {
+                            next.Content.Headers.ContentType.MediaType = hopType;
                         }
                     }
                     else if (nextBody != null)
