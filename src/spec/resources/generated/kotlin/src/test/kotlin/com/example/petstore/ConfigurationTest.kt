@@ -307,6 +307,13 @@ class ConfigurationTest {
         }
 
         @Test
+        @DisplayName("bhvConfig024 there is no process-wide default configuration to set")
+        fun bhvConfig024ThereIsNoProcessWideDefaultConfigurationToSet() {
+            Configuration.builder().baseUrl("https://elsewhere.example.com").build()
+            assertEquals("/api/v3", Configuration.defaultConfiguration().baseUrl)
+        }
+
+        @Test
         @DisplayName("bhvConfig014 defaultConfiguration is stateless")
         fun defaultConfigurationIsStateless() {
             // There is no settable process-wide default: every call hands back

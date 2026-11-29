@@ -454,6 +454,16 @@ class ClientTest {
     }
 
     @Test
+    @DisplayName("bhvLifecycle026 a client built with no credential at all is refused")
+    fun bhvLifecycle026AClientBuiltWithNoCredentialAtAllIsRefused() {
+        val ex =
+            assertThrows(IllegalArgumentException::class.java) {
+                withEnvironment(emptyMap()) { Client.withToken("https://api.example.com") }
+            }
+        assertTrue(ex.message!!.contains("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"), ex.message)
+    }
+
+    @Test
     @DisplayName("bhvLifecycle014 withToken reads the token from the environment when none is passed")
     fun withTokenReadsTheTokenFromTheEnvironment() {
         var authorization: String? = null
