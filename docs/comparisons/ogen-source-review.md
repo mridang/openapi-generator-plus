@@ -124,7 +124,7 @@ This page compares the Go SDK of this project (`go-plus`) with ogen, a Go OpenAP
 
 | Feature | ogen source | Ours | Evidence in ours | Applies to |
 |---|---|---|---|---|
-| Code-generated encoder and decoder on `jx`, no reflection | `gen/_template/json/*.tmpl`, README "JSON" | partly | JSON v2 (`go-json-experiment/json`): each model decodes in one pass from a generated `UnmarshalJSONFrom` (D143, #107); writing stays on `encoding/json` | client |
+| Code-generated encoder and decoder on `jx`, no reflection | `gen/_template/json/*.tmpl`, README "JSON" | no, declined | the standard `encoding/json` reads and writes JSON; no SDK ships a generated codec (D214, which replaced D143) | client |
 | Unknown fields skipped on decode | README sample (`d.Skip()`) | yes (stdlib default); additionalProperties kept | `G/pkg/models/metadata.go:20` | client |
 | Trailing data rejected | `response_decode.tmpl:136-138` | UNVERIFIED | | client |
 | Streaming JSON bodies (`x-ogen-json-streaming`) | `parse_mediatype.go:189`, `request_encode.tmpl:109-122`, `response_decode.tmpl:123-125` | yes | JSON Lines responses get a `<op>Stream` method (D120), uploads stream (D127) | client |
