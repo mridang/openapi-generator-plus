@@ -186,7 +186,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Comparison
 
-A comparison with swift-openapi-generator is tracked in issue [#153](https://github.com/mridang/openapi-generator-plus/issues/153). It has not been done yet, so this page records no verdict on swift-openapi-generator. The result will be added here when the comparison is written.
+swift-openapi-generator, Apple's generator for Swift clients and servers, is a client and server generator built on a runtime with `ClientTransport` and `ClientMiddleware` protocols. It does not implement security schemes, so this SDK's authenticators have no upstream counterpart, and it ships retries and timeouts only as examples, where this SDK has them built in. Its generated output was not run in this comparison, so the rows about generated code shape, size and throughput are marked not verified. The feature-by-feature verdicts are in [the swift-openapi-generator comparison](../comparisons/swift-openapi-generator.md) (issue [#153](https://github.com/mridang/openapi-generator-plus/issues/153)).
 
 ## Under review
 
