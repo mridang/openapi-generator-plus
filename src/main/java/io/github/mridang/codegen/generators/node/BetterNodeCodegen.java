@@ -365,6 +365,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
             new SupportingFileSpec("readme.mustache", "", "README.md"),
             new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
+            new SupportingFileSpec("clock.mustache", "src", "clock.ts"),
             new SupportingFileSpec("api_client.mustache", "src", "api-client.ts"),
             new SupportingFileSpec("abstract_api_client.mustache", "src", "abstract-api-client.ts"),
             new SupportingFileSpec("default_api_client.mustache", "src", "default-api-client.ts"),
@@ -629,6 +630,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             supportingFiles.add(
                     new SupportingFile("test/global-teardown.ts", "test", "global-teardown.ts"));
             supportingFiles.add(new SupportingFile("test/setup.ts", "test", "setup.ts"));
+            supportingFiles.add(new SupportingFile("test/fake-clock.mustache", "test", "fake-clock.ts"));
             supportingFiles.add(
                     new SupportingFile(
                             "test/api/pet-api.test.mustache",
