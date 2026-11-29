@@ -770,6 +770,34 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 **Consequences.** Node.js types an optional nullable property as `T | null`, like every other nullable, so a caller sets null without a cast. A Go model built as a struct literal instead of with its `New` function has a nil pointer there and writes it as null. Test: `serialization851` in all twelve.
 
+## D230: Operations are filtered by the normaliser, not by a generator option
+
+**Context.** Users ask how to generate an SDK for part of an API, and the answer is spread over the normaliser rules and the upstream documentation. The generator has no option of its own for choosing operations, and none is needed.
+
+**Decision.** A subset of operations is chosen in the normaliser with the `FILTER` rule of upstream OpenAPI Generator (the OpenAPI Normalizer section of its `docs/customization.md`), passed as `--openapi-normalizer "FILTER=operationId:addPet|getPetById ; tag:store"`. Its filters are `operationId`, `method`, `tag` and `path`; the values of one filter are separated by `|` and filters by `;`. An operation that does not match is marked `x-internal: true`, and the generator drops every operation so marked (`DropInternalOperationsRule`), so no code is written for it. The repository's own normaliser also has `FILTER_PATHS`, `FILTER_METHODS`, `EXCLUDE_METHODS`, `FILTER_TAGS` and `EXCLUDE_TAGS` for the same job, documented in `docs/how-it-works.md`. Both are normaliser rules, so this decision adds no generator option.
+
+**Consequences.** Filtering is a property of the normaliser run, so the same subset is generated in all twelve languages. The language pages and the FAQ point here. Anything a caller needs beyond the normaliser rules is a request for a new rule, not a new option.
+
+## D231: The extension point is the call hook and a supplied transport, not a middleware chain
+
+**Context.** Users ask whether a generated client needs a middleware or interceptor chain, as some other SDK generators and SDKs offer, to add headers, log, retry or change requests and responses. Every SDK here already has a per-call `CallHook` (Start and Finish) and accepts a transport supplied by the caller, in all twelve languages.
+
+**Decision.** No chain is added. The extension points are the call hook, which can edit the final request headers and observe the status and error of each operation call once, and a transport the caller supplies, which sees every send, including each retry. The compared tools, with the source for each:
+
+AWS SDK for Java v2 offers an `ExecutionInterceptor` chain registered on the client (https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/interceptors.html).
+
+Smithy (smithy-typescript) offers an ordered middleware stack with steps and relative placement (https://npmjs.com/@smithy/middleware-stack, a package page; the smithy.io guide did not load).
+
+Kubernetes client-go offers `rest.Config.WrapTransport`, which wraps the HTTP transport (https://pkg.go.dev/k8s.io/client-go/rest).
+
+Speakeasy SDKs offer hooks `beforeRequest`, `afterSuccess`, `afterError` and `sdkInit` (https://www.speakeasy.com/docs/customize/code/sdk-hooks).
+
+Stainless SDKs could not be verified: the public pages fetched described no hook or middleware mechanism, so no claim is made for them.
+
+A chain would be needed only if all four offered one and our hook plus transport could not cover the uses. Stainless is not verified, and the uses are covered: headers and observation by the call hook, and sends, retries, request and response mutation by a supplied transport. So the verdict is that the call hook and the pluggable transport are the extension point.
+
+**Consequences.** A caller who wants to change a request body or a response uses the supplied transport, not the hook, since the hook only edits headers. A use that neither covers is the trigger to revisit this decision with evidence.
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.
