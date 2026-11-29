@@ -923,9 +923,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
         final org.openapitools.codegen.CodegenProperty property =
                 super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
-        if (property != null) {
-            seedSiblingDefault(property);
-        }
+        seedSiblingDefault(property);
         return property;
     }
 

@@ -350,7 +350,7 @@ DefaultApiClient::Uint8List decompressBytes(Uint8List bytes, String contentEncod
 DefaultApiClient::Uint8List decompressBytesWithin(Uint8List bytes, String contentEncoding, int maxBytes)
 DefaultApiClient::bool isNetworkError(Object error)
 Defaults::Defaults copyWith({Object? retries = copyUnset, Object? mode = copyUnset, Object? label = copyUnset, Object? greeting = copyUnset, Object? swatch = copyUnset, Object? ratio = copyUnset, Object? scale = copyUnset, Object? weight = copyUnset, Object? ceiling = copyUnset, Object? enabled = copyUnset, Object? tags = copyUnset, Object? limits = copyUnset})
-Defaults::Defaults({int? retries = 3, DefaultsModeEnum? mode = DefaultsModeEnum.medium, String? label = 'untitled', String? greeting = 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b', Swatch? swatch = Swatch.green, double? ratio = 1.5, double? scale = 0.25, double? weight = 2, int? ceiling = 9000000000, bool? enabled = true, List<String>? tags = const <String>['alpha', 'beta'], Map<String, int>? limits = const <String, int>{'low': 1, 'high': 9}})
+Defaults::Defaults({int? retries = 3, DefaultsModeEnum? mode = DefaultsModeEnum.medium, String? label = 'untitled', String? greeting = 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b', Swatch? swatch = Swatch.green, double? ratio = 1.5, double? scale = 0.25, double? weight = 2, int? ceiling = 9000000000, bool? enabled = true, List<String>? tags = const <String>['alpha', 'beta'], Map<String, int>? limits = const <String, int>{'low' : 1, 'high' : 9}})
 Defaults::Defaults.fromJson(Map<String, dynamic> json)
 Defaults::Map<String, dynamic> toJson()
 Defaults::String toString()

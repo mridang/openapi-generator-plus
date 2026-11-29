@@ -542,8 +542,8 @@ import Testing
     testBhvSerialization017AnObjectValuedParameterBuiltFromAModelIsWrittenUnderEachWireNameInEveryStyle()
     throws
   {
-    let fields = try #require(try? ValueSerializer.objectFields(Defaults())?.get())
-    #expect(fields.map { $0.name }.prefix(4) == ["retries", "mode", "label", "greeting"])
+    let fields = try #require(try? ValueSerializer.objectFields(Category(id: 1, name: "x"))?.get())
+    #expect(fields.map { $0.name } == ["id", "name"])
   }
 
   /* An unset style behaves like simple, and a decimal value is written in plain notation with no exponent. */

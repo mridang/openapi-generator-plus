@@ -2015,7 +2015,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
         final CodegenProperty property =
                 super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
-        if (property != null && property.dataType != null) {
+        if (property.dataType != null) {
             property.dataType = annotateAnyAsContextual(property.dataType);
         }
         return property;

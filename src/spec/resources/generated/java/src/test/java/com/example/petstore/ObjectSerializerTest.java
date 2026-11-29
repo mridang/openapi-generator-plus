@@ -1610,7 +1610,7 @@ class ObjectSerializerTest {
               new com.fasterxml.jackson.core.type.TypeReference<
                   com.example.petstore.models.Defaults>() {}.getType());
       assertNotNull(filled);
-      assertEquals(Boolean.TRUE, filled.enabled);
+      assertTrue(filled.enabled);
       assertEquals(java.util.List.of("alpha", "beta"), filled.tags);
       assertEquals(java.util.Map.of("low", 1, "high", 9), filled.limits);
 
@@ -1620,7 +1620,7 @@ class ObjectSerializerTest {
               new com.fasterxml.jackson.core.type.TypeReference<
                   com.example.petstore.models.Defaults>() {}.getType());
       assertNotNull(given);
-      assertEquals(Boolean.FALSE, given.enabled);
+      assertFalse(given.enabled);
       assertEquals(java.util.List.of("x"), given.tags);
       assertEquals(java.util.Map.of("mid", 5), given.limits);
     }
