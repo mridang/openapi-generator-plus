@@ -494,7 +494,7 @@ describe('{{clientClassName}}', () => {
       const client = new {{clientClassName}}(new BearerAuthenticator(baseUrl, 'test-token'));
       const open = await client.pet.getPetAvatar(1);
       const reader = open.getReader();
-      expect(Buffer.from((await reader.read()).value!).toString('utf8')).toBe('tick');
+      expect(new TextDecoder().decode((await reader.read()).value!)).toBe('tick');
 
       const started = Date.now();
       await client.close();
@@ -647,7 +647,7 @@ describe('scheme authenticators the spec declares', () => {
     const clock = new FakeClock();
     const client: ApiClient = {
       clock,
-      async sendRequest(method: string, url: string, _headers: Record<string, string>, body: string | Buffer | null): Promise<ApiHttpResponse> {
+      async sendRequest(method: string, url: string, _headers: Record<string, string>, body: string | Uint8Array | null): Promise<ApiHttpResponse> {
         calls.push({ method, url, params: new URLSearchParams(body === null ? '' : String(body)) });
         return {
           statusCode: 200,

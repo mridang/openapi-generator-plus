@@ -7,6 +7,7 @@
 
 import { BaseAuthenticator } from "./base-authenticator.js";
 import { resolveCredential } from "./credentials.js";
+import { base64Encode, utf8Bytes } from "../bytes.js";
 
 /** The environment variables read when no user name or password is passed. */
 const USERNAME_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME";
@@ -79,8 +80,7 @@ export class BasicAuthenticator extends BaseAuthenticator {
 
   getAuthHeaders(): Record<string, string> {
     const authHeader =
-      "Basic " +
-      Buffer.from(`${this.username}:${this.password}`).toString("base64");
+      "Basic " + base64Encode(utf8Bytes(`${this.username}:${this.password}`));
     return { Authorization: authHeader };
   }
 

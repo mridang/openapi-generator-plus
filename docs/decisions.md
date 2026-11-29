@@ -833,6 +833,14 @@ The clock is read for the OAuth2 token expiry and refresh, the OpenID Connect di
 
 **Consequences.** Tests use a hand-written fake clock and assert the waits it recorded, never elapsed wall time and never a mock. Three kinds of timer stay on real time on purpose, in every SDK: the duration recorded by the OpenTelemetry call hook and the call-hook recipes (it measures what the call really took), socket, idle and stream-watchdog timeouts handed to the HTTP stack, and the timer behind a cancellation token's cancel-after delay. Node's `TooManyRequestsError.retryAfter` accessor reads the system clock, because an error object carries no client. Test: `authoauthtwotokenmgr800` in all twelve.
 
+## D233: Node's binary values are Uint8Array, not Buffer
+
+**Context.** The Node SDK carried its binary values as Node `Buffer`s. Browsers and fetch-only runtimes (Cloudflare Workers, Deno, Bun, Vercel Edge) have no `Buffer`, so a browser bundle needed the `buffer` package installed as a global before the SDK loaded, and a Worker needed `nodejs_compat`.
+
+**Decision.** The public API of the Node SDK types every binary value as `Uint8Array`: a `format: byte` or `format: binary` model property, a binary parameter, the `readAll()` of a `ByteStream` and every buffered binary return. Inputs are typed `Uint8Array`, and a `Buffer` still passes because it extends `Uint8Array`; outputs are plain `Uint8Array`. Inside the SDK, base64 uses `btoa` and `atob` through a small pure helper module, UTF-8 uses `TextEncoder` and `TextDecoder`, and no code path calls a `Buffer` method. The Node-only paths (the file body of `BodySource`, the zstd decoder from `node:zlib`, the CA file of the Node transport) still load their Node modules lazily, and the CA bytes stay a `Buffer` inside that transport because Node's TLS options require one. The browser test no longer installs a polyfill.
+
+**Consequences.** A caller that calls a `Buffer` method on a value the SDK returned (`toString('utf8')`, `equals`) wraps it first, with `Buffer.from(value)`, which copies. The docs and the generator rules now name `Uint8Array` wherever they named `Buffer`. The change is in the public type of every binary field, so it is a breaking change for a Node caller that relied on `Buffer`-only methods.
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.

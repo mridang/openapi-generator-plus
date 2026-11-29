@@ -25,6 +25,7 @@ import { ObjectSerializer, isTemporalValue } from "./object-serializer.js";
 import { TransportOptions, type ContentDecoder } from "./transport-options.js";
 import { systemClock, type Clock } from "./clock.js";
 import { AllowReservedValue, EncodedPart } from "./value-serializer.js";
+import { base64Encode, concatBytes, utf8Bytes, utf8Text } from "./bytes.js";
 
 /**
  * Header names that MUST be stripped when following a cross-origin
@@ -459,7 +460,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param method HTTP method (GET, POST, PUT, DELETE, etc.)
    * @param url fully qualified URL
    * @param headers HTTP headers from the caller
-   * @param body request body (serialized JSON string, raw Buffer for binary, a
+   * @param body request body (serialized JSON string, raw Uint8Array for binary, a
    *   `Record<string, unknown>` for multipart form data, or a {@link BodySource}, which is sent
    *   as it is read and never buffered; may be null)
    * @param options optional per-call flags (e.g. redirect suppression)
@@ -469,7 +470,7 @@ export abstract class AbstractApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     options?: SendRequestOptions,
   ): Promise<ApiHttpResponse> {
     /* Using a client after close() is a wrong call order: the invalid-state
@@ -503,7 +504,7 @@ export abstract class AbstractApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     options?: SendRequestOptions,
   ): Promise<ApiHttpResponse> {
     /* One end-to-end deadline covers every attempt: a retry never extends it. */
@@ -549,7 +550,7 @@ export abstract class AbstractApiClient implements ApiClient {
   >(
     method: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     options: SendRequestOptions | undefined,
     timeout: number | null,
     deadline: AbortSignal | undefined,
@@ -651,7 +652,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param method HTTP method
    * @param url fully qualified URL
    * @param headers HTTP headers from the caller
-   * @param body request body (serialized JSON string, raw Buffer for binary, a
+   * @param body request body (serialized JSON string, raw Uint8Array for binary, a
    *   `Record<string, unknown>` for multipart form data, or a {@link BodySource}, which is sent
    *   as it is read and never buffered; may be null)
    * @param callOptions optional per-call flags, the idle timeout and the signal
@@ -661,7 +662,7 @@ export abstract class AbstractApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     callOptions?: SendStreamingOptions,
   ): Promise<ApiStreamResponse> {
     if (this.closed) {
@@ -746,7 +747,7 @@ export abstract class AbstractApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     options: SendStreamingOptions | undefined,
     deadline: AbortSignal | undefined,
     life: StreamLife,
@@ -1154,7 +1155,7 @@ export abstract class AbstractApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     options: SendRequestOptions | undefined,
     deadline: AbortSignal | undefined,
   ): Promise<ApiHttpResponse> {
@@ -1176,7 +1177,7 @@ export abstract class AbstractApiClient implements ApiClient {
      * send-phase failure. A body that arrived but cannot be decompressed is
      * a response that could not be used: an ApiError carrying the
      * response's real status. */
-    let responseBytes: Buffer;
+    let responseBytes: Uint8Array;
     const contentEncoding = (response.headers.get("content-encoding") ?? "")
       .trim()
       .toLowerCase();
@@ -1194,7 +1195,7 @@ export abstract class AbstractApiClient implements ApiClient {
     try {
       responseBytes =
         maxResponseBytes == null
-          ? Buffer.from(await response.arrayBuffer())
+          ? new Uint8Array(await response.arrayBuffer())
           : await AbstractApiClient.readLimited(
               response,
               method,
@@ -1300,7 +1301,7 @@ export abstract class AbstractApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     options: SendRequestOptions | undefined,
     extraSignals: readonly AbortSignal[],
     streamed: boolean,
@@ -1337,22 +1338,22 @@ export abstract class AbstractApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     options: SendRequestOptions | undefined,
     extraSignals: readonly AbortSignal[],
     opened: OpenedBody[],
     streamed: boolean,
   ): Promise<Response> {
     if (body instanceof Blob) {
-      body = Buffer.from(await body.arrayBuffer());
+      body = new Uint8Array(await body.arrayBuffer());
     }
 
-    /* Binary views and raw buffers are normalised to a Buffer. */
-    if (ArrayBuffer.isView(body) && !Buffer.isBuffer(body)) {
+    /* Binary views and raw buffers are normalised to a Uint8Array. */
+    if (ArrayBuffer.isView(body) && !(body instanceof Uint8Array)) {
       const view = body as unknown as ArrayBufferView;
-      body = Buffer.from(view.buffer, view.byteOffset, view.byteLength);
+      body = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
     } else if (body instanceof ArrayBuffer) {
-      body = Buffer.from(body);
+      body = new Uint8Array(body);
     }
     /* Header names are case-insensitive (RFC 9110 section 5.1): a caller
      * header replaces a default of the same name whatever the case, so one
@@ -1420,7 +1421,7 @@ export abstract class AbstractApiClient implements ApiClient {
     if (
       body != null &&
       typeof body === "object" &&
-      !Buffer.isBuffer(body) &&
+      !(body instanceof Uint8Array) &&
       !(body instanceof BodySource)
     ) {
       const boundary = globalThis.crypto.randomUUID();
@@ -1756,7 +1757,7 @@ export abstract class AbstractApiClient implements ApiClient {
     method: string,
     limit: number,
     tooLarge: () => ResponseTooLargeError,
-  ): Promise<Buffer> {
+  ): Promise<Uint8Array> {
     const declared = Number(response.headers.get("content-length"));
     const hasBody =
       method.toUpperCase() !== "HEAD" &&
@@ -1783,9 +1784,9 @@ export abstract class AbstractApiClient implements ApiClient {
     stream: ReadableStream<Uint8Array> | null,
     limit: number,
     tooLarge: () => ResponseTooLargeError,
-  ): Promise<Buffer> {
+  ): Promise<Uint8Array> {
     if (stream == null) {
-      return Buffer.alloc(0);
+      return new Uint8Array(0);
     }
     const reader = stream.getReader();
     const chunks: Uint8Array[] = [];
@@ -1802,7 +1803,7 @@ export abstract class AbstractApiClient implements ApiClient {
       }
       chunks.push(value);
     }
-    return Buffer.concat(chunks, total);
+    return concatBytes(chunks);
   }
 
   /** The response headers as a lower-cased map, with Set-Cookie joined from getSetCookie(). */
@@ -1856,23 +1857,24 @@ export abstract class AbstractApiClient implements ApiClient {
    * portable base leaves it null, which also keeps `zstd` out of the supported codings.
    */
   static zstdDecoder:
-    ((buf: Buffer, maxOutputLength?: number) => Promise<Buffer>) | null = null;
+    | ((buf: Uint8Array, maxOutputLength?: number) => Promise<Uint8Array>)
+    | null = null;
 
   static async ensureDecoded(
-    buf: Buffer,
+    buf: Uint8Array,
     contentEncoding: string,
     statusCode = 0,
     responseHeaders: Record<string, string> | null = null,
     cap?: { readonly limit: number; readonly tooLarge: () => ApiError },
     decoders: ReadonlyMap<string, ContentDecoder> = new Map(),
-  ): Promise<Buffer> {
+  ): Promise<Uint8Array> {
     /* The decoded bytes are capped like the received ones: decompression is
      * read chunk by chunk and stops as soon as the output passes the limit. */
     const collect = async (
       stream: ReadableStream<Uint8Array>,
-    ): Promise<Buffer> => {
+    ): Promise<Uint8Array> => {
       if (cap == null) {
-        return Buffer.from(await new Response(stream).arrayBuffer());
+        return new Uint8Array(await new Response(stream).arrayBuffer());
       }
       const reader = stream.getReader();
       const chunks: Uint8Array[] = [];
@@ -1889,7 +1891,7 @@ export abstract class AbstractApiClient implements ApiClient {
         }
         chunks.push(value);
       }
-      return Buffer.concat(chunks, total);
+      return concatBytes(chunks);
     };
     if (contentEncoding === "" || contentEncoding === "identity") {
       return buf;
@@ -1918,11 +1920,7 @@ export abstract class AbstractApiClient implements ApiClient {
       if (cap != null && decoded.byteLength > cap.limit) {
         throw cap.tooLarge();
       }
-      return Buffer.from(
-        decoded.buffer,
-        decoded.byteOffset,
-        decoded.byteLength,
-      );
+      return decoded;
     }
     /* Refuse any coding the SDK cannot decode rather than handing the caller
      * bytes still in that encoding. Every token of a comma list must be one of
@@ -2013,7 +2011,7 @@ export abstract class AbstractApiClient implements ApiClient {
         buf[2] === 0x2f &&
         buf[3] === 0xfd
       ) {
-        let decoded: Buffer;
+        let decoded: Uint8Array;
         try {
           /* One byte past the limit is enough to know it was passed; the
            * decoder stops there instead of inflating the whole frame. */
@@ -2053,13 +2051,13 @@ export abstract class AbstractApiClient implements ApiClient {
    *
    * @param formParts the form field names and values
    * @param boundary the multipart boundary string
-   * @returns the assembled multipart body as a Buffer
+   * @returns the assembled multipart body as a Uint8Array
    */
   private async buildMultipartBody(
     formParts: Record<string, unknown>,
     boundary: string,
-  ): Promise<Buffer> {
-    const parts: Buffer[] = [];
+  ): Promise<Uint8Array> {
+    const parts: Uint8Array[] = [];
     for (const [name, field] of Object.entries(formParts)) {
       /* A part with a declared Content-Type or part headers (D166) arrives
        * wrapped; a list applies the encoding to each item. */
@@ -2077,8 +2075,8 @@ export abstract class AbstractApiClient implements ApiClient {
         parts.push(await this.multipartPart(name, value, boundary, encoding));
       }
     }
-    parts.push(Buffer.from(`--${boundary}--\r\n`, "utf-8"));
-    return Buffer.concat(parts);
+    parts.push(utf8Bytes(`--${boundary}--\r\n`));
+    return concatBytes(parts);
   }
 
   /**
@@ -2089,26 +2087,22 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param boundary the multipart boundary string
    * @param encoding the part Content-Type and headers the field's Encoding
    *   Object declares, or null
-   * @returns the assembled part as a Buffer
+   * @returns the assembled part as a Uint8Array
    */
   private async multipartPart(
     name: string,
     value: unknown,
     boundary: string,
     encoding: EncodedPart | null = null,
-  ): Promise<Buffer> {
-    if (Buffer.isBuffer(value)) {
+  ): Promise<Uint8Array> {
+    if (value instanceof Uint8Array) {
       const disposition = AbstractApiClient.buildContentDisposition(name, name);
       const mimeType = AbstractApiClient.mimeTypeForFilename(name);
       const header = `--${boundary}\r\nContent-Disposition: ${disposition}\r\n${AbstractApiClient.partHeaders(mimeType, encoding)}\r\n`;
-      return Buffer.concat([
-        Buffer.from(header, "utf-8"),
-        value,
-        Buffer.from("\r\n", "utf-8"),
-      ]);
+      return concatBytes([utf8Bytes(header), value, utf8Bytes("\r\n")]);
     }
     if (value instanceof Blob) {
-      const buf = Buffer.from(await value.arrayBuffer());
+      const buf = new Uint8Array(await value.arrayBuffer());
       const filename = (value as Blob & { name?: string }).name ?? name;
       const disposition = AbstractApiClient.buildContentDisposition(
         name,
@@ -2119,11 +2113,7 @@ export abstract class AbstractApiClient implements ApiClient {
           ? value.type
           : AbstractApiClient.mimeTypeForFilename(filename);
       const header = `--${boundary}\r\nContent-Disposition: ${disposition}\r\n${AbstractApiClient.partHeaders(mimeType, encoding)}\r\n`;
-      return Buffer.concat([
-        Buffer.from(header, "utf-8"),
-        buf,
-        Buffer.from("\r\n", "utf-8"),
-      ]);
+      return concatBytes([utf8Bytes(header), buf, utf8Bytes("\r\n")]);
     }
     /* A date, date-time, time or duration is a primitive in the schema, so
      * it is a plain text part in its canonical stringify form; only a
@@ -2135,24 +2125,22 @@ export abstract class AbstractApiClient implements ApiClient {
       /*
        * Serialize the JSON part through ObjectSerializer rather than raw
        * JSON.stringify so the custom replacer (Date -> local-offset
-       * date-time, Buffer -> base64, Temporal -> protobuf-JSON,
+       * date-time, Uint8Array -> base64, Temporal -> protobuf-JSON,
        * null-stripping) is applied — matching the JSON body path in
        * base-api and the other 11 SDKs. Raw JSON.stringify would emit
-       * Date.toJSON() (UTC `...Z`), `{ type: 'Buffer', data: [...] }` for
+       * Date.toJSON() (UTC `...Z`), a typed array's index-keyed object for
        * byte fields and the polyfill's internal object for Temporal types,
        * all corrupt on the wire.
        */
       const json = ObjectSerializer.serialize(value);
-      return Buffer.from(
+      return utf8Bytes(
         `--${boundary}\r\nContent-Disposition: form-data; name="${escapedName}"\r\n${AbstractApiClient.partHeaders("application/json", encoding)}\r\n${json}\r\n`,
-        "utf-8",
       );
     }
     AbstractApiClient.assertNoControlChars(name, "multipart field name");
     const escapedName = name.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    return Buffer.from(
+    return utf8Bytes(
       `--${boundary}\r\nContent-Disposition: form-data; name="${escapedName}"\r\n${AbstractApiClient.partHeaders(null, encoding)}\r\n${ObjectSerializer.stringify(value)}\r\n`,
-      "utf-8",
     );
   }
 
@@ -2211,7 +2199,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param contentType the response Content-Type header value
    * @returns the decoded text
    */
-  static decodeBody(buf: Buffer, contentType?: string): string {
+  static decodeBody(buf: Uint8Array, contentType?: string): string {
     const m = /charset=([^;]+)/i.exec(contentType ?? "");
     let cs = m
       ? m[1]
@@ -2231,7 +2219,7 @@ export abstract class AbstractApiClient implements ApiClient {
     try {
       return new TextDecoder(cs, { fatal: false }).decode(buf);
     } catch {
-      return buf.toString("utf-8");
+      return utf8Text(buf);
     }
   }
 
@@ -2360,10 +2348,10 @@ export abstract class AbstractApiClient implements ApiClient {
    * @param contentType the response Content-Type header value
    * @returns the text carrier of the body
    */
-  static textOrBase64(bytes: Buffer, contentType: string): string {
+  static textOrBase64(bytes: Uint8Array, contentType: string): string {
     return AbstractApiClient.isTextContentType(contentType)
       ? AbstractApiClient.decodeBody(bytes, contentType)
-      : bytes.toString("base64");
+      : base64Encode(bytes);
   }
 
   /**

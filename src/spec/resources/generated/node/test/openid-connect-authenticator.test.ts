@@ -26,7 +26,7 @@ class MockApiClient implements ApiClient {
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
-  lastBody: string | Buffer | null = null;
+  lastBody: string | Uint8Array | null = null;
   responses: ApiHttpResponse[] = [];
   callCount = 0;
 
@@ -34,7 +34,7 @@ class MockApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | null,
+    body: string | Uint8Array | null,
   ): Promise<ApiHttpResponse> {
     this.lastMethod = method;
     this.lastUrl = url;

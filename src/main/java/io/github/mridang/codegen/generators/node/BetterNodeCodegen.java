@@ -140,15 +140,16 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         // to parse manually and produced wire/runtime drift).
         typeMapping.put("date", "string");
         typeMapping.put("DateTime", "Date");
-        typeMapping.put("binary", "Buffer");
-        typeMapping.put("File", "Buffer");
-        typeMapping.put("file", "Buffer");
+        typeMapping.put("binary", "Uint8Array");
+        typeMapping.put("File", "Uint8Array");
+        typeMapping.put("file", "Uint8Array");
         // 2.1: `format: byte` (ByteArray) is base64-encoded binary on the
         // wire. Exposing it as `string` shifts the encode/decode burden to
-        // the caller and discards type information. Map to `Buffer`; the
-        // ObjectSerializer round-trips Buffer <-> base64 string at the
-        // serde boundary so the model field stays typed as binary.
-        typeMapping.put("ByteArray", "Buffer");
+        // the caller and discards type information. Map to `Uint8Array`, the
+        // platform-neutral byte type every runtime has; the ObjectSerializer
+        // round-trips Uint8Array <-> base64 string at the serde boundary so
+        // the model field stays typed as binary.
+        typeMapping.put("ByteArray", "Uint8Array");
         // 2.2: `format: uuid` is a constrained string. Using a branded
         // alias gives compile-time differentiation from a free-form
         // string without runtime overhead; the model constructor
@@ -182,7 +183,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 new HashSet<>(
                         Arrays.asList(
                                 "number", "boolean", "string", "object", "any", "unknown",
-                                "void", "undefined", "null", "Array", "Set", "Buffer", "UUID",
+                                "void", "undefined", "null", "Array", "Set", "Uint8Array", "UUID",
                                 "URI", "Email", "Decimal",
                                 // 4.8 — Temporal.* types come from `temporal-polyfill`,
                                 // not from generated models, so the model-import filter
@@ -373,6 +374,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             new SupportingFileSpec("api_response.mustache", "src", "api-http-response.ts"),
             new SupportingFileSpec("api_stream_response.mustache", "src", "api-stream-response.ts"),
             new SupportingFileSpec("body_source.mustache", "src", "body-source.ts"),
+            new SupportingFileSpec("bytes.mustache", "src", "bytes.ts"),
             new SupportingFileSpec("byte_stream.mustache", "src", "byte-stream.ts"),
             new SupportingFileSpec("paginator.mustache", "src", "paginator.ts"),
             new SupportingFileSpec("link_header.mustache", "src", "link-header.ts"),
@@ -1199,7 +1201,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /**
      * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of a {@code Buffer}, so a large upload never has to fit in memory. It
+     * signature, instead of a {@code Uint8Array}, so a large upload never has to fit in memory. It
      * runs before the request wrapper is built from the body type. Multipart and every other body
      * kind keep the type the spec maps.
      *
@@ -1293,7 +1295,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     /** Item types of a stream that are not generated model classes. */
     private static final Set<String> STREAM_ITEM_NON_MODELS =
             Set.of(
-                    "Date", "Buffer", "Blob", "UUID", "URI", "Email", "Decimal", "Object", "Array",
+                    "Date", "Blob", "UUID", "URI", "Email", "Decimal", "Object", "Array",
                     "Record", "Map", "Set", "Uint8Array");
 
     /**
@@ -1624,7 +1626,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     /**
      * Returns the input type of a parameter. A binary upload (a file or binary
      * parameter, or an array of them) accepts a {@code Blob} (which includes a
-     * {@code File}) as well as a {@code Buffer}, because the transport sends
+     * {@code File}) as well as a {@code Uint8Array}, because the transport sends
      * both and fetch-only runtimes hold a {@code Blob}.
      */
     static String uploadType(CodegenParameter p) {
@@ -1633,7 +1635,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         || p.isBinary
                         || (p.items != null && (p.items.isFile || p.items.isBinary));
         if (upload && p.dataType != null) {
-            return p.dataType.replaceAll("\\bBuffer\\b", "Buffer | Blob");
+            return p.dataType.replaceAll("\\bUint8Array\\b", "Uint8Array | Blob");
         }
         return dateInputType(p, p.dataType);
     }
@@ -2394,15 +2396,16 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                                                 || Boolean.TRUE.equals(v.vendorExtensions.get("isDurationFormat")))) {
                     serializerImports.add("isTemporalValue");
                 }
-                if (Boolean.TRUE.equals(modelMap.get("hasBufferImport"))
+                if (Boolean.TRUE.equals(modelMap.get("hasBytesImport"))
                         && model.vars.stream()
                                 .anyMatch(
                                 v ->
                                         v.dataType != null
-                                                && v.dataType.contains("Buffer")
+                                                && v.dataType.contains("Uint8Array")
                                                 && !v.isBinary
                                                 && !(v.items != null && v.items.isBinary))) {
                     serializerImports.add("decodeBase64");
+                    serializerImports.add("encodeBase64");
                 }
                 if (nestsModel) {
                     serializerImports.add("reattachAdditionalProperties");
@@ -2600,7 +2603,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 "type:URI", "hasUriImport",
                 "type:Email", "hasEmailImport",
                 "type:Decimal", "hasDecimalImport",
-                "type:Buffer", "hasBufferImport");
+                "type:Uint8Array", "hasBytesImport");
     }
 
     /**

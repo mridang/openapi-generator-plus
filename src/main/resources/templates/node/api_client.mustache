@@ -113,7 +113,7 @@ export interface ApiClient {
    * @param method HTTP method (GET, POST, PUT, DELETE, etc.)
    * @param url Fully qualified URL
    * @param headers HTTP headers
-   * @param body Request body (serialized JSON string, raw Buffer for binary, a
+   * @param body Request body (serialized JSON string, raw Uint8Array for binary, a
    *   `Record<string, unknown>` for multipart form data, or a {@link BodySource} for a streamed
    *   upload, which a transport reads with `open()`; may be null)
    * @param options optional per-request transport overrides (e.g. `noRedirect`)
@@ -123,7 +123,7 @@ export interface ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     options?: SendRequestOptions
   ): Promise<ApiHttpResponse>;
 
@@ -154,7 +154,7 @@ export interface ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
     options?: SendStreamingOptions
   ): Promise<ApiStreamResponse>;
 }

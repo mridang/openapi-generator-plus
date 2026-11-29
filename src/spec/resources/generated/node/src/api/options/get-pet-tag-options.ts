@@ -14,7 +14,7 @@ export interface GetPetTagOptions {
   readonly criteriaCsv?: PetCriteria;
   readonly criteriaDeep?: PetCriteria;
   /** Opaque bytes, base64 on the wire (OAS format byte) */
-  readonly fingerprint?: Buffer;
+  readonly fingerprint?: Uint8Array;
   readonly xCriteria?: PetCriteria;
-  readonly xFingerprint?: Buffer;
+  readonly xFingerprint?: Uint8Array;
 }

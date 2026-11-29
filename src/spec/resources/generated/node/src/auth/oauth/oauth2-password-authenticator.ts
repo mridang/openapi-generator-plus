@@ -9,6 +9,7 @@ import type { ApiClient } from "../../api-client.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import { ClientAuthMethod } from "./client-auth-method.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
+import { base64Encode, utf8Bytes } from "../../bytes.js";
 
 /**
  * Authenticator for the OAuth2 Resource Owner Password flow.
@@ -121,8 +122,8 @@ export class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
           .replace(/%20/g, "+");
       const encodedId = formEncode(this.clientId);
       const encodedSecret = formEncode(this.clientSecret);
-      const credentials = Buffer.from(`${encodedId}:${encodedSecret}`).toString(
-        "base64",
+      const credentials = base64Encode(
+        utf8Bytes(`${encodedId}:${encodedSecret}`),
       );
       extraHeaders.Authorization = `Basic ${credentials}`;
     }

@@ -29,6 +29,7 @@ import type { ErrorSchemas } from "../errors/index.js";
 import { AbstractApiClient } from "../abstract-api-client.js";
 import type { ApiStreamResponse } from "../api-stream-response.js";
 import { BodySource } from "../body-source.js";
+import { base64Decode, utf8Bytes, utf8Text } from "../bytes.js";
 import { ByteStream } from "../byte-stream.js";
 import { systemClock, type Clock } from "../clock.js";
 import { JsonLinesStream } from "../json-lines-stream.js";
@@ -1029,12 +1030,12 @@ export abstract class BaseApi {
    * replay needs: no body, text, bytes, or a replayable {@link BodySource}.
    */
   private static isReplayableBody(
-    body: string | Buffer | Record<string, unknown> | BodySource | null,
+    body: string | Uint8Array | Record<string, unknown> | BodySource | null,
   ): boolean {
     return (
       body === null ||
       typeof body === "string" ||
-      Buffer.isBuffer(body) ||
+      body instanceof Uint8Array ||
       (body instanceof BodySource && body.replayable)
     );
   }
@@ -1054,7 +1055,7 @@ export abstract class BaseApi {
     url: string,
     headers: Record<string, string>,
     serializedBody:
-      string | Buffer | Record<string, unknown> | BodySource | null,
+      string | Uint8Array | Record<string, unknown> | BodySource | null,
     effectiveAuth: Authenticator | null,
     signal: AbortSignal | undefined,
     sendOptions: SendStreamingOptions,
@@ -1304,18 +1305,18 @@ export abstract class BaseApi {
         stringMediaType.endsWith("+xml");
       return (carriesText
         ? body
-        : Buffer.from(body, "base64").toString("utf8")) as unknown as T;
+        : utf8Text(base64Decode(body))) as unknown as T;
     } else if (returnKind === "binary" && isJson) {
       /* A binary return takes the body bytes even when the server answered
        * with a JSON document (content negotiation): the transport keeps JSON
        * text verbatim, so its UTF-8 bytes are the body, never a parsed value. */
-      return Buffer.from(body, "utf8") as unknown as T;
+      return utf8Bytes(body) as unknown as T;
     } else if (!isJson) {
       /* The transport stores text bodies verbatim but base64-encodes
        * binary bodies (DefaultApiClient.isTextContentType decides which).
        * A string return accepts a text payload (text/*, application/xml,
        * application/javascript, *+xml) verbatim; a binary return
-       * base64-decodes the payload to a Buffer so the caller receives the
+       * base64-decodes the payload to a Uint8Array so the caller receives the
        * actual bytes. Any other non-JSON body for a model return is a
        * SerializationError, never a raw string typed as the model.
        * JSON/+json content is already handled by the else branch.
@@ -1329,7 +1330,7 @@ export abstract class BaseApi {
       if (returnKind !== "model" && returnKind !== "binary" && isText) {
         return body as unknown as T;
       } else if (returnKind !== "model") {
-        return Buffer.from(body, "base64") as unknown as T;
+        return base64Decode(body) as unknown as T;
       } else {
         throw new SerializationError(
           `Unexpected response Content-Type '${mediaType}' for ${this.constructor.name}${operationName ? "." + operationName : ""}: expected a JSON body`,
@@ -1537,7 +1538,7 @@ export abstract class BaseApi {
     body: unknown,
     contentType: string,
     rawBody = false,
-  ): string | Buffer | Record<string, unknown> | BodySource | null {
+  ): string | Uint8Array | Record<string, unknown> | BodySource | null {
     if (body == null) {
       return null;
     }
@@ -1548,13 +1549,8 @@ export abstract class BaseApi {
     if (body instanceof BodySource) {
       return body;
     }
-    if (
-      rawBody &&
-      (Buffer.isBuffer(body) ||
-        body instanceof Uint8Array ||
-        body instanceof Blob)
-    ) {
-      return body as Buffer;
+    if (rawBody && (body instanceof Uint8Array || body instanceof Blob)) {
+      return body as Uint8Array;
     }
     if (/^multipart\//i.test(contentType)) {
       /* Any multipart subtype (form-data, mixed, related) is assembled by the
@@ -1576,23 +1572,18 @@ export abstract class BaseApi {
       if (
         body !== null &&
         typeof body === "object" &&
-        !Buffer.isBuffer(body) &&
         !(body instanceof Blob) &&
         !(body instanceof Uint8Array)
       ) {
         for (const field of Object.values(body as Record<string, unknown>)) {
           /* A part with a declared encoding is wrapped; its bytes are the value. */
           const value = EncodedPart.unwrap(field);
-          if (
-            Buffer.isBuffer(value) ||
-            value instanceof Blob ||
-            value instanceof Uint8Array
-          ) {
-            return value as Buffer;
+          if (value instanceof Blob || value instanceof Uint8Array) {
+            return value as Uint8Array;
           }
         }
       }
-      return body as Buffer;
+      return body as Uint8Array;
     }
     if (contentType === "text/plain") {
       return String(body);
