@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 class ServerVariableTest {
     @Test
-    void bhvServers027TwoVariablesWithTheSameContentAreEqual() {
+    void bhvServers027TwoServerVariablesBuiltWithTheSameDefaultDescriptionAndAllowedValuesAreEqual() {
         ServerVariable first = new ServerVariable("v1", "version", java.util.List.of("v1", "v2"));
         ServerVariable second = new ServerVariable("v1", "version", java.util.List.of("v1", "v2"));
         assertEquals(first, second);
@@ -24,7 +24,7 @@ class ServerVariableTest {
 
 
     @Test
-    void bhvServers017ExposesDefaultValueWhenNoOverrideIsApplied() {
+    void bhvServers017ExposesTheDefaultValueDescriptionAndEnumValues() {
         // The default value is what ServerConfiguration falls back to when a
         // variable is left unset, so it must be carried through verbatim.
         ServerVariable var = new ServerVariable("v1", "API version", List.of());
@@ -66,7 +66,7 @@ class ServerVariableTest {
     }
 
     @Test
-    void bhvServers024EnumValuesCannotBeMutated() {
+    void bhvServers024AServerVariableFreezesItsEnumValuesSoTheyCannotBeMutated() {
         // The enum list is copied into an immutable list, so a caller cannot
         // widen the set that ServerConfiguration validates overrides against.
         ServerVariable var = new ServerVariable("prod", null, List.of("prod", "staging"));
