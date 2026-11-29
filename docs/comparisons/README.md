@@ -21,3 +21,5 @@ Each comparison ends in a verdict per feature. The Orval comparison uses these w
 * `already-covered`: this project already has the feature.
 
 The progenitor pages use the same words as the Orval comparison. The ogen comparison uses `BETTER`, `EQUAL`, `DIFFERENT` and `N/A` for the same purpose, and the ogen source review uses `yes`, `partly` and `no` for whether the feature exists here.
+
+How a comparison is run, where its evidence goes and the shared feature table every comparison fills in are in [AGENTS.md](AGENTS.md).
