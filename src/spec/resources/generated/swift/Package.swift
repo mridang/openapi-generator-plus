@@ -42,8 +42,9 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/mridang/testcontainers-swift", from: "1.0.5"),
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.3.0"),
+        /* Test-only: the integration tests run the containers through testcontainers-swift. */
+        .package(url: "https://github.com/mridang/testcontainers-swift", from: "1.0.5"),
         /* Test-only: the trace-context tests configure a real OpenTelemetry
            SDK with an in-memory exporter so they exercise the propagator with
            an active span instead of asserting the no-op path twice. */
