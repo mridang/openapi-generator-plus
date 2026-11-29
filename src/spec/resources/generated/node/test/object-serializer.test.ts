@@ -1586,9 +1586,9 @@ describe("ObjectSerializer", () => {
       };
       const passport = ObjectSerializer.deserialize(wire, PetPassport);
       expect(passport).toBeDefined();
-      expect((passport as PetPassport).thumbnail instanceof Uint8Array).toBe(
-        true,
-      );
+      const thumbnail: unknown = (passport as PetPassport).thumbnail;
+      expect(thumbnail).toBeInstanceOf(Uint8Array);
+      expect(Buffer.isBuffer(thumbnail)).toBe(false);
       expect(
         new TextDecoder().decode(
           (passport as PetPassport).thumbnail as unknown as Uint8Array,

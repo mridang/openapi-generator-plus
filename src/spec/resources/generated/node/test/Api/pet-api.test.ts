@@ -731,7 +731,10 @@ describe("PetApi", () => {
     );
     try {
       const result = await mockApi.getPetAvatar(1);
-      expect(Buffer.from(await result.readAll()).toString("utf8")).toBe(
+      const bytes: unknown = await result.readAll();
+      expect(bytes).toBeInstanceOf(Uint8Array);
+      expect(Buffer.isBuffer(bytes)).toBe(false);
+      expect(new TextDecoder().decode(bytes as Uint8Array)).toBe(
         "FAKE_BINARY_DATA",
       );
     } finally {
