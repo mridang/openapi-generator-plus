@@ -210,9 +210,9 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/required}}
 {{^required}}
 {{#defaultValue}}
-        // When the key is absent, apply the schema default. The default literal
-        // is the wire-format String (e.g. "3600s" or "2024-01-01"), so decode it
-        // through the same text decoder as the present-key path.
+{{! When the key is absent, apply the schema default. The default literal is the wire-format
+    String (e.g. "3600s" or "2024-01-01"), so decode it through the same text decoder as the
+    present-key path. }}
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
             : {{#vendorExtensions.defaultIsNative}}{{{.}}}{{/vendorExtensions.defaultIsNative}}{{^vendorExtensions.defaultIsNative}}try ObjectSerializer.{{vendorExtensions.textDecoder}}({{{.}}}){{/vendorExtensions.defaultIsNative}}
@@ -477,9 +477,9 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/required}}
 {{^required}}
 {{#defaultValue}}
-        // When the key is absent, apply the schema default. The default literal
-        // is the wire-format String (e.g. "3600s" or "2024-01-01"), so decode it
-        // through the same text decoder as the present-key path.
+{{! When the key is absent, apply the schema default. The default literal is the wire-format
+    String (e.g. "3600s" or "2024-01-01"), so decode it through the same text decoder as the
+    present-key path. }}
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
             : {{#vendorExtensions.defaultIsNative}}{{{.}}}{{/vendorExtensions.defaultIsNative}}{{^vendorExtensions.defaultIsNative}}try ObjectSerializer.{{vendorExtensions.textDecoder}}({{{.}}}){{/vendorExtensions.defaultIsNative}}

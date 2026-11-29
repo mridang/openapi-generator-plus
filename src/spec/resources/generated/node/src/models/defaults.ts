@@ -375,15 +375,6 @@ export class Defaults {
         );
       }
     }
-    if (this.swatches != null) {
-      const swatchesValues = Object.values(Swatch);
-      if (!(swatchesValues as readonly unknown[]).includes(this.swatches)) {
-        throw new TypeError(
-          `Unknown enum value for swatches (Swatch): ${JSON.stringify(this.swatches)}. ` +
-            `Expected one of [${swatchesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
-        );
-      }
-    }
     if (this.swatches != null && Array.isArray(this.swatches)) {
       const swatchesValues = Object.values(Swatch);
       for (const __v of this.swatches as readonly unknown[]) {

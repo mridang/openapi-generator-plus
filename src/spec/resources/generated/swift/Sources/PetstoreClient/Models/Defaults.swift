@@ -176,9 +176,6 @@ public struct Defaults: Codable, Sendable, Equatable, Hashable {
       container.contains(.limits)
       ? try container.decodeIfPresent([String: Int].self, forKey: .limits)
       : ["low": 1, "high": 9]
-    // When the key is absent, apply the schema default. The default literal
-    // is the wire-format String (e.g. "3600s" or "2024-01-01"), so decode it
-    // through the same text decoder as the present-key path.
     self.since =
       container.contains(.since)
       ? try container.decodeIfPresent(String.self, forKey: .since).map {

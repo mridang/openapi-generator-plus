@@ -105,7 +105,11 @@ data class Defaults(
      * The `dates` property.
      */
     @SerialName("dates")
-    val dates: List<@Contextual LocalDate>? = listOf(java.time.LocalDate.parse("2024-01-02"), java.time.LocalDate.parse("2024-03-04")),
+    val dates: List<@Contextual LocalDate>? =
+        listOf(
+            java.time.LocalDate.parse("2024-01-02"),
+            java.time.LocalDate.parse("2024-03-04"),
+        ),
     /**
      * The `stamps` property.
      */

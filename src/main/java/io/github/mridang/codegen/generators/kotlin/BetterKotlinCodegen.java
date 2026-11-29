@@ -939,6 +939,15 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
         final String factory = Boolean.TRUE.equals(schema.getUniqueItems()) ? "setOf(" : "listOf(";
+        /* Several elements that are calls (a date, a model) wrap one per line: detekt's
+         * ParameterWrapping rejects them run on the constructor line. */
+        if (elements.size() > 1 && elements.stream().anyMatch(each -> each.contains("("))) {
+            final StringBuilder wrapped = new StringBuilder(factory).append('\n');
+            for (final String element : elements) {
+                wrapped.append("        ").append(element).append(",\n");
+            }
+            return wrapped.append("    )").toString();
+        }
         return factory + String.join(", ", elements) + ")";
     }
 
