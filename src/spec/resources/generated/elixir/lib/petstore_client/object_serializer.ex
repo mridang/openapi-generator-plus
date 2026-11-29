@@ -599,9 +599,11 @@ defmodule PetstoreClient.ObjectSerializer do
           %{}
         end
 
+      # A required nullable property, and an optional nullable one with a
+      # schema default (D222), is written as null; any other nil is omitted.
       required_nullable =
-        if function_exported?(module, :required_nullable_fields, 0) do
-          module.required_nullable_fields()
+        if function_exported?(module, :null_written_fields, 0) do
+          module.null_written_fields()
         else
           []
         end

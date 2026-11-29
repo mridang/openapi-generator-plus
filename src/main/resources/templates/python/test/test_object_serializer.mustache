@@ -3300,6 +3300,14 @@ class TestModelRequiredCopyAndEquality:
         assert category.id == 1
 
 
+class TestNullWrittenAsNull:
+    def test_bhv_serialization_851_a_nullable_property_with_a_default_that_is_null_is_written_as_null(self) -> None:
+        decoded = ObjectSerializer().deserialize('{"label":null}', 'Defaults')
+        text = ObjectSerializer().serialize(decoded)
+        wire = json.loads(text)
+        assert 'label' in wire and wire['label'] is None, text
+        assert ObjectSerializer().deserialize(text, 'Defaults').label is None
+
 # D220: every model, filled with random schema-valid values from a seeded faker
 # (Faker), encodes to JSON and decodes back to a value equal to the first
 # decode. The schemas come from the generator as one base64 JSON document.

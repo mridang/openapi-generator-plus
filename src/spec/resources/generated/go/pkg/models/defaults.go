@@ -82,7 +82,7 @@ func (v DefaultsModeEnum) MarshalJSON() ([]byte, error) {
 type Defaults struct {
 	Retries  *int32            `json:"retries,omitempty"`
 	Mode     *DefaultsModeEnum `json:"mode,omitempty"`
-	Label    *string           `json:"label,omitempty"`
+	Label    *string           `json:"label"`
 	Greeting *string           `json:"greeting,omitempty"`
 	Swatch   *Swatch           `json:"swatch,omitempty"`
 	Ratio    *float64          `json:"ratio,omitempty"`

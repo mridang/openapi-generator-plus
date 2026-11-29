@@ -3429,6 +3429,16 @@ import Testing
         #expect(ObjectSerializer.stringify(decomposed).unicodeScalars.count == 2)
     }
 
+    /* D222: a nullable property with a schema default that is null is written as null and reads back as null. */
+    @Test func testBhvSerialization851ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull() throws {
+        let decoded = try #require(try ObjectSerializer.deserialize(Data("{\"label\":null}".utf8), as: {{packageName}}.Defaults.self))
+        let json = try ObjectSerializer.serialize(decoded)
+        let wire = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        #expect(wire["label"] is NSNull, "\(json)")
+        let again = try #require(try ObjectSerializer.deserialize(Data(json.utf8), as: {{packageName}}.Defaults.self))
+        #expect(again.label == nil)
+    }
+
     /* D220: every model, filled with random schema-valid values from a seeded generator, encodes to
      * JSON and decodes back to a value equal to the first decode. The schemas come from the
      * generator as one base64 JSON document. */

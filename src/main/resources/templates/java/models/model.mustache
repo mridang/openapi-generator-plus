@@ -977,7 +977,8 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   {{/deprecated}}
   @JsonProperty("{{baseName}}")
   {{#vendorExtensions.isDecimalString}}@com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{invokerPackage}}.ObjectSerializer.StringDecimalSerializer.class)
-  {{/vendorExtensions.isDecimalString}}{{^required}}@Nullable{{/required}}{{#required}}{{#isNullable}}@Nullable
+  {{/vendorExtensions.isDecimalString}}{{^required}}@Nullable{{#vendorExtensions.writesNull}}
+  @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS){{/vendorExtensions.writesNull}}{{/required}}{{#required}}{{#isNullable}}@Nullable
   @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS){{/isNullable}}{{/required}}
   public final {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}};
 

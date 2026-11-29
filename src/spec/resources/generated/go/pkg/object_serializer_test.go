@@ -5471,6 +5471,32 @@ func TestBhvMisc242_ObjectSerializer_ReadOnlyAndWriteOnlyPropertiesHaveNoWireEff
 	}
 }
 
+func TestBhvSerialization851_ObjectSerializer_ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull(t *testing.T) {
+	t.Parallel()
+	var decoded models.Defaults
+	if err := deserialize([]byte(`{"label":null}`), &decoded); err != nil {
+		t.Fatalf("failed to decode: %v", err)
+	}
+	data, err := serialize(&decoded)
+	if err != nil {
+		t.Fatalf("failed to encode: %v", err)
+	}
+	var wire map[string]any
+	if err := json.Unmarshal(data, &wire); err != nil {
+		t.Fatalf("failed to parse %s: %v", data, err)
+	}
+	if value, present := wire["label"]; !present || value != nil {
+		t.Errorf("expected label written as null, got %s", data)
+	}
+	var again models.Defaults
+	if err := deserialize(data, &again); err != nil {
+		t.Fatalf("failed to decode %s: %v", data, err)
+	}
+	if again.Label != nil {
+		t.Errorf("expected label to read back as null, got %q", *again.Label)
+	}
+}
+
 // D220: every model, filled with random schema-valid values from a seeded faker
 // (gofakeit), encodes to JSON and decodes back to a value equal to the first
 // decode. The schemas come from the generator as one base64 JSON document.

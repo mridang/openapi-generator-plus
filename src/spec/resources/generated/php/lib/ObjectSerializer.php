@@ -472,7 +472,9 @@ class ObjectSerializer
             }
         }
         /* A required property that is nullable always has its key on the wire,
-         * as null when unset, although null values are otherwise skipped. */
+         * as null when unset, and an optional nullable property with a schema
+         * default is written as null when it is null (D222), although null
+         * values are otherwise skipped. */
         foreach (self::requiredNullableProperties($value::class) as $wireName) {
             if (!array_key_exists($wireName, $normalized)) {
                 $normalized[$wireName] = null;

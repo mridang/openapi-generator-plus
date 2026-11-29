@@ -5625,6 +5625,21 @@ const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
 ];
 
 describe("round trip of every model", () => {
+  test("bhv serialization 851 a nullable property with a default that is null is written as null and reads back as null", () => {
+    const decoded = ObjectSerializer.deserialize(
+      JSON.parse('{"label":null}'),
+      Defaults,
+    ) as Defaults;
+    const json = ObjectSerializer.serialize(decoded);
+    const wire = JSON.parse(json) as Record<string, unknown>;
+    expect(Object.prototype.hasOwnProperty.call(wire, "label")).toBe(true);
+    expect(wire.label).toBeNull();
+    expect(
+      (ObjectSerializer.deserialize(JSON.parse(json), Defaults) as Defaults)
+        .label,
+    ).toBeNull();
+  });
+
   test("bhv serialization 850 every model round-trips random schema-valid values through JSON", () => {
     const schemas = JSON.parse(
       Buffer.from(ROUND_TRIP_SCHEMAS.join(""), "base64").toString("utf8"),

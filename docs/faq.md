@@ -50,6 +50,10 @@ No. Decision D221: the OpenAPI Generator options `typeMappings` and `importMappi
 
 Every model in the specification is round-tripped by the generated test suite (D220): it is filled with random values its schema allows, drawn from a seeded faker library of the language, encoded to JSON, decoded, and compared with the model's own equality. The seed is fixed, so a failure is reproducible. The faker library of each language is named in the Testing section of its language page.
 
+## Why is a property written as `null` when I set it to null?
+
+Decision D222: a nullable property that has a schema default is written as an explicit `null` when it holds null, so the server and the SDK itself read it back as null rather than as the default. A nullable property with no default is still left out when it is null.
+
 ## Under review
 
 These questions are open. Each one links to its issue, and none is decided.

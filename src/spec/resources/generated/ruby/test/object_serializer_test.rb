@@ -3692,6 +3692,15 @@ module RoundTripFaker
 end
 
 describe Petstore::Client::ObjectSerializer, 'round trip of every model' do
+  it 'bhv_serialization_851 writes a nullable property with a default that is null as null, and it reads back as null' do
+    decoded = Petstore::Client::ObjectSerializer.deserialize('{"label":null}', 'Defaults')
+    json = Petstore::Client::ObjectSerializer.serialize(decoded)
+    wire = JSON.parse(json)
+    _(wire.key?('label')).must_equal true
+    _(wire['label']).must_be_nil
+    _(Petstore::Client::ObjectSerializer.deserialize(json, 'Defaults').label).must_be_nil
+  end
+
   it 'bhv_serialization_850 every model round-trips random schema-valid values through JSON' do
     schemas = JSON.parse(ROUND_TRIP_SCHEMAS.unpack1('m').force_encoding(Encoding::UTF_8))
     ROUND_TRIP_MODELS.each do |name|

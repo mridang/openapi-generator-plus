@@ -5285,6 +5285,20 @@ void main() {
    * JSON document. */
   group('round trip of every model', () {
     test(
+      'bhv serialization 851 a nullable property with a default that is null is written as null and reads back as null',
+      () {
+        final decoded = Defaults.fromJson(
+          jsonDecode('{"label":null}') as Map<String, dynamic>,
+        );
+        final json = serialize(decoded);
+        final wire = jsonDecode(json) as Map<String, dynamic>;
+        expect(wire.containsKey('label'), isTrue, reason: json);
+        expect(wire['label'], isNull);
+        expect(Defaults.fromJson(wire).label, isNull);
+      },
+    );
+
+    test(
       'bhv serialization 850 every model round-trips random schema-valid values through JSON',
       () {
         final schemas =

@@ -51,9 +51,10 @@ module Petstore::Client
       openapi_formats = {}
       OPENAPI_FORMATS = openapi_formats.freeze
 
-      # Required properties whose schema also allows null. The key must be
-      # present, null is a legal value, and ::Petstore::Client::ObjectSerializer
-      # writes a nil value as an explicit null instead of omitting the key.
+      # Nullable properties whose nil ::Petstore::Client::ObjectSerializer writes
+      # as an explicit null instead of omitting the key: the required ones,
+      # whose key must be present, and the optional ones with a schema default
+      # (D222), whose nil was set by the caller.
       # @type var required_nullable: Hash[Symbol, bool]
       required_nullable = {
         note: true

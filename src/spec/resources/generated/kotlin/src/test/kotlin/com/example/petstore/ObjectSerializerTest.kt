@@ -4476,6 +4476,19 @@ class ObjectSerializerTest {
     }
 
     @Test
+    @DisplayName("bhvSerialization851 a nullable property with a default that is null is written as null and reads back as null")
+    fun bhvSerialization851ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull() {
+        val decoded = serializer.deserialize<com.example.petstore.models.Defaults>("{\"label\":null}")!!
+        val json = serializer.serialize(decoded)
+        val wire =
+            kotlinx.serialization.json.Json
+                .parseToJsonElement(json)
+                .jsonObject
+        assertTrue(wire.containsKey("label") && wire["label"] is kotlinx.serialization.json.JsonNull, json)
+        assertNull(serializer.deserialize<com.example.petstore.models.Defaults>(json)!!.label)
+    }
+
+    @Test
     @DisplayName("bhvSerialization850 every model round-trips random schema-valid values through JSON")
     fun bhvSerialization850EveryModelRoundTripsRandomSchemaValidValuesThroughJson() {
         val roundTrip = RoundTrip()

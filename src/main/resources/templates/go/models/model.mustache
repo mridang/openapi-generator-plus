@@ -246,10 +246,18 @@ type {{classname}} struct {
 {{/required}}
 {{^required}}
 {{#isNullable}}
+{{#vendorExtensions.writesNull}}
+	{{! D222: a nullable optional with a schema default holds that default when
+	    built with New or decoded without the key, so a nil here was set by the
+	    caller and is written as null, which reads back as null. }}
+	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}}"`
+{{/vendorExtensions.writesNull}}
+{{^vendorExtensions.writesNull}}
 	{{! An unset (nil) nullable optional must be OMITTED from the JSON body, not
 	    emitted as "field": null. The other SDKs omit the unset key; omitempty
 	    drops the nil pointer to match. }}
 	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}},omitempty"`
+{{/vendorExtensions.writesNull}}
 {{/isNullable}}
 {{^isNullable}}
 	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}},omitempty"`

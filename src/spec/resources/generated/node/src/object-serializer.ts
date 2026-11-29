@@ -1241,8 +1241,9 @@ export class ObjectSerializer {
           }
         }
         if (value === null && _key !== "") {
-          /* A required and nullable field keeps its key: it is written as
-           * null, never dropped. */
+          /* A required and nullable field, or an optional nullable one with a
+           * schema default (D222), keeps its key: it is written as null,
+           * never dropped. */
           const nullableCtor = (this as { constructor?: unknown })
             .constructor as
             { __requiredNullableFields?: ReadonlySet<string> } | undefined;

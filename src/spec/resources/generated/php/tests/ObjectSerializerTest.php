@@ -3476,6 +3476,19 @@ test('bhv misc 252 an enum wire value containing separators round trips unchange
     expect($wirePhase['phase'])->toBe('on-hold');
 });
 
+test('bhv serialization 851 a nullable property with a default that is null is written as null and reads back as null', function (): void {
+    $decoded = ObjectSerializer::deserialize('{"label":null}', Defaults::class);
+    assert($decoded instanceof Defaults);
+    $json = ObjectSerializer::serialize($decoded);
+    $wire = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+    assert(is_array($wire));
+    expect(array_key_exists('label', $wire))->toBeTrue($json);
+    expect($wire['label'])->toBeNull();
+    $again = ObjectSerializer::deserialize($json, Defaults::class);
+    assert($again instanceof Defaults);
+    expect($again->label)->toBeNull();
+});
+
 /*
  * D220: every model, filled with random schema-valid values from a seeded faker
  * (fakerphp/faker), encodes to JSON and decodes back to a value equal to the

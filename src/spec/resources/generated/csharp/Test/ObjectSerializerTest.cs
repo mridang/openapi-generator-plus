@@ -5069,6 +5069,20 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact]
+        public void BhvSerialization851ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull()
+        {
+            var decoded = _serializer.Deserialize<Defaults>("{\"label\":null}");
+            var json = _serializer.Serialize(decoded);
+            using var wire = System.Text.Json.JsonDocument.Parse(json);
+            Assert.True(
+                wire.RootElement.TryGetProperty("label", out var label)
+                    && label.ValueKind == System.Text.Json.JsonValueKind.Null,
+                json
+            );
+            Assert.Null(_serializer.Deserialize<Defaults>(json)!.Label);
+        }
+
+        [Fact]
         public void BhvSerialization850EveryModelRoundTripsRandomSchemaValidValuesThroughJson()
         {
             using var document = System.Text.Json.JsonDocument.Parse(

@@ -2647,7 +2647,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     var -> var.isPassword));
             final List<String> requiredNullableNames = new ArrayList<>();
             for (final CodegenProperty var : model.vars) {
-                if (var.required && var.isNullable && !var.isAnyType) {
+                /* A required nullable property, or an optional one with a schema default
+                 * (D222): a null of it is written as null. */
+                if (writesNull(var) && !var.isAnyType) {
                     requiredNullableNames.add(var.baseName);
                 }
             }

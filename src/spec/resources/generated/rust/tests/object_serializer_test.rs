@@ -2395,6 +2395,21 @@ fn test_bhv_misc_247_a_uuid_string_with_the_wrong_segment_lengths_is_rejected() 
     assert!(serde_json::from_str::<uuid::Uuid>(r#""1234-5678-1234-5678-1234567890""#).is_err());
 }
 
+#[test]
+fn test_bhv_serialization_851_a_nullable_property_with_a_default_that_is_null_is_written_as_null() {
+    use petstore::models::Defaults;
+
+    let decoded: Defaults = serde_json::from_str(r#"{"label":null}"#).expect("failed to decode");
+    let json = serde_json::to_string(&decoded).expect("failed to encode");
+    let wire: serde_json::Value = serde_json::from_str(&json).expect("failed to parse");
+    assert!(
+        wire.get("label").is_some_and(serde_json::Value::is_null),
+        "{json}"
+    );
+    let again: Defaults = serde_json::from_str(&json).expect("failed to decode again");
+    assert_eq!(again.label, None);
+}
+
 // D220: every model, filled with random schema-valid values from a seeded faker
 // (the fake crate), encodes to JSON and decodes back to a value equal to the
 // first decode. The schemas come from the generator as one base64 JSON document.

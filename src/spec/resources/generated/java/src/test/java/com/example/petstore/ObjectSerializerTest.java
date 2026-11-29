@@ -4950,6 +4950,23 @@ class ObjectSerializerTest {
         "1.500s", ObjectSerializer.formatDuration(java.time.Duration.ofSeconds(1, 500_000_000)));
   }
 
+  @Test
+  @DisplayName(
+      "bhvSerialization851 a nullable property with a default that is null is written as null and"
+          + " reads back as null")
+  void bhvSerialization851ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull()
+      throws Exception {
+    com.example.petstore.models.Defaults decoded =
+        serializer.deserialize("{\"label\":null}", com.example.petstore.models.Defaults.class);
+    String json = serializer.serialize(decoded);
+    com.fasterxml.jackson.databind.JsonNode wire =
+        new com.fasterxml.jackson.databind.ObjectMapper().readTree(json);
+    assertTrue(wire.has("label") && wire.get("label").isNull(), json);
+    com.example.petstore.models.Defaults again =
+        serializer.deserialize(json, com.example.petstore.models.Defaults.class);
+    assertNull(again.label);
+  }
+
   /* D220: every model, filled with random schema-valid values from a seeded faker, encodes to
    * JSON and decodes back to a value equal to the first decode. The schemas come from the
    * generator as one base64 JSON document (RoundTripSchemas). */

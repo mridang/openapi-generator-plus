@@ -4201,6 +4201,15 @@ defmodule PetstoreClient.ObjectSerializerTest do
   )
 
   describe "round trip of every model" do
+    test "bhv serialization 851 a nullable property with a default that is null is written as null and reads back as null" do
+      decoded = PetstoreClient.ObjectSerializer.deserialize(~s({"label":null}), "Defaults")
+      json = PetstoreClient.ObjectSerializer.serialize(decoded)
+      wire = Jason.decode!(json)
+      assert Map.has_key?(wire, "label")
+      assert wire["label"] == nil
+      assert PetstoreClient.ObjectSerializer.deserialize(json, "Defaults").label == nil
+    end
+
     test "bhv serialization 850 every model round-trips random schema-valid values through JSON" do
       schemas = @round_trip_schemas |> Enum.join() |> Base.decode64!() |> Jason.decode!()
 

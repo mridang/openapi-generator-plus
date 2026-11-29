@@ -18,7 +18,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 class RequiredNullable implements \Ds\Hashable, \Stringable
 {
     /**
-     * The required properties that are nullable: their key is always on the wire, as null when unset.
+     * The nullable properties whose null is written as null (D222): the required ones, whose key is
+     * always on the wire, and the optional ones with a schema default.
      *
      * @var list<string>
      */

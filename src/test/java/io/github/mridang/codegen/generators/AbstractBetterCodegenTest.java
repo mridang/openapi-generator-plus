@@ -1654,4 +1654,28 @@ class AbstractBetterCodegenTest {
         }
         assertAll(checks);
     }
+
+    @Test
+    @DisplayName("a nullable property writes its null when it is required or has a default (D222)")
+    void aNullablePropertyWritesNullWhenRequiredOrDefaulted() {
+        final CodegenProperty defaulted = new CodegenProperty();
+        defaulted.isNullable = true;
+        defaulted.defaultValue = "\"untitled\"";
+        final CodegenProperty required = new CodegenProperty();
+        required.isNullable = true;
+        required.required = true;
+        final CodegenProperty plain = new CodegenProperty();
+        plain.isNullable = true;
+        final CodegenProperty noneDefault = new CodegenProperty();
+        noneDefault.isNullable = true;
+        noneDefault.defaultValue = "None";
+        final CodegenProperty notNullable = new CodegenProperty();
+        notNullable.defaultValue = "3";
+        assertAll(
+                () -> assertTrue(AbstractBetterCodegen.writesNull(defaulted)),
+                () -> assertTrue(AbstractBetterCodegen.writesNull(required)),
+                () -> assertFalse(AbstractBetterCodegen.writesNull(plain)),
+                () -> assertFalse(AbstractBetterCodegen.writesNull(noneDefault)),
+                () -> assertFalse(AbstractBetterCodegen.writesNull(notNullable)));
+    }
 }

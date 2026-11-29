@@ -145,6 +145,15 @@ defmodule PetstoreClient.Models.Defaults do
     []
   end
 
+  # The JSON keys whose nil is written as null: the required nullable
+  # properties and the optional nullable ones with a schema default (D222).
+  @doc false
+  @spec null_written_fields() :: [String.t()]
+  def null_written_fields do
+    []
+    |> List.insert_at(-1, "label")
+  end
+
   @doc "Attribute type mapping."
   @spec openapi_types() :: %{atom() => String.t()}
   def openapi_types do
