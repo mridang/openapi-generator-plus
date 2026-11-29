@@ -84,7 +84,7 @@ public class NoMocksInTemplatesTest {
           new Language(
               "ruby",
               "test",
-              "Minitest::Mock|\\.stub\\(|instance_double|receive\\(|rspec-mocks",
+              "Minitest::Mock|\\.stub\\(|instance_double|receive\\(|rspec-mocks|define_singleton_method",
               List.of(
                   "ruby/gemfile.mustache",
                   "ruby/gemspec.mustache",
@@ -93,7 +93,7 @@ public class NoMocksInTemplatesTest {
           new Language(
               "node",
               "test",
-              "vi\\.fn|vi\\.spyOn|jest\\.fn|jest\\.spyOn|sinon",
+              "vi\\.fn|vi\\.spyOn|jest\\.fn|jest\\.spyOn|sinon|Date\\.now *=",
               List.of("node/package.mustache", "node/dev_dependencies.mustache"),
               "\\bsinon\\b|testdouble|ts-mockito|jest-mock-extended"),
           new Language(
