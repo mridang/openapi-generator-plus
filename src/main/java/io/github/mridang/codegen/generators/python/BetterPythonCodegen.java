@@ -225,6 +225,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                                 "StrictInt", "StrictStr", "StrictBool", "StrictFloat",
                                 "Decimal", "JsonNumber"));
 
+        /*
+         * Reserved words are the Python 3 keywords ({@code keyword.kwlist},
+         * https://docs.python.org/3/reference/lexical_analysis.html#keywords) in {@code reserved-words/python.txt}.
+         * The lowercase {@code true}, {@code false} and {@code none} entries exist because the lookup lowercases
+         * its candidate, so {@code True}, {@code False} and {@code None} are escaped as well.
+         */
         reservedWords = loadReservedWords("/reserved-words/python.txt");
 
         // Only carry an extras bag (`additional_properties` + capture

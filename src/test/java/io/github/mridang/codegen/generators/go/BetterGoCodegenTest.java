@@ -140,4 +140,21 @@ class BetterGoCodegenTest {
     new BetterGoCodegen().fixEnumDefaultValue(prop, new CodegenModel());
     assertThat(prop.defaultValue).isNull();
   }
+
+  /** Exposes the protected reserved-word lookup of BetterGoCodegen to this test. */
+  private static final class ReservedWordProbe extends BetterGoCodegen {
+    boolean isReserved(String word) {
+      return isReservedWord(word);
+    }
+  }
+
+  @Test
+  void treatsPredeclaredIdentifiersAddedSinceGo118AsReserved() {
+    final ReservedWordProbe codegen = new ReservedWordProbe();
+    assertThat(codegen.isReserved("any")).isTrue();
+    assertThat(codegen.isReserved("comparable")).isTrue();
+    assertThat(codegen.isReserved("clear")).isTrue();
+    assertThat(codegen.isReserved("max")).isTrue();
+    assertThat(codegen.isReserved("min")).isTrue();
+  }
 }

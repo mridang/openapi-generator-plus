@@ -237,4 +237,18 @@ class BetterRustCodegenTest {
     assertThat(Files.readString(models.resolve("set_pet_avatar_thumbnail_request.rs")))
         .doesNotContain("use super::*;");
   }
+
+  /** Exposes the protected reserved-word lookup of BetterRustCodegen to this test. */
+  private static final class ReservedWordProbe extends BetterRustCodegen {
+    boolean isReserved(String word) {
+      return isReservedWord(word);
+    }
+  }
+
+  @Test
+  void reservesGenAndLeavesWeakKeywordUnionAsAnIdentifier() {
+    final ReservedWordProbe codegen = new ReservedWordProbe();
+    assertThat(codegen.isReserved("gen")).isTrue();
+    assertThat(codegen.isReserved("union")).isFalse();
+  }
 }

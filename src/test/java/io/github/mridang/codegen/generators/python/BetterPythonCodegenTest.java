@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.ResourceAccessMode;
 import org.junit.jupiter.api.parallel.ResourceLock;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Validates the string-literal rendering the Python authenticator wrapper uses
@@ -236,5 +237,19 @@ class BetterPythonCodegenTest {
 
         assertEquals("api_key", schemes.get(0).get("paramName"));
         assertEquals("api_key_", schemes.get(1).get("paramName"));
+    }
+
+    /** Exposes the protected reserved-word lookup of BetterPythonCodegen to this test. */
+    private static final class ReservedWordProbe extends BetterPythonCodegen {
+      boolean isReserved(String word) {
+        return isReservedWord(word);
+      }
+    }
+
+    @Test
+    void printAndExecAreIdentifiersInPython3() {
+        final ReservedWordProbe codegen = new ReservedWordProbe();
+        assertFalse(codegen.isReserved("print"));
+        assertFalse(codegen.isReserved("exec"));
     }
 }

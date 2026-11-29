@@ -69,3 +69,4 @@ var
 while
 xor
 yield
+__halt_compiler
