@@ -329,6 +329,14 @@ class TransportOptions:
     stream or a multipart upload) is never retried. ``0`` disables retries.
     """
 
+    jitter: bool = True
+    """Whether a retry wait has up to 25% of jitter taken off.
+
+    ``True`` (the default) spreads retries out so that clients do not retry in step.
+    ``False`` makes every wait exactly the computed backoff, or exactly the
+    ``Retry-After`` delay, so tests and callers with their own pacing get a fixed wait.
+    """
+
     idle_timeout: Optional[int] = 60000
     """The longest a streamed response body may stay silent, in milliseconds.
 
@@ -403,7 +411,7 @@ class TransportOptions:
             f'max_redirects={self.max_redirects!r}, user_agent={self.user_agent!r}, '
             f'default_headers={_redact_headers(self.default_headers)!r}, '
             f'inject_request_id={self.inject_request_id!r}, '
-            f'max_retries={self.max_retries!r}, idle_timeout={self.idle_timeout!r}, '
+            f'max_retries={self.max_retries!r}, jitter={self.jitter!r}, idle_timeout={self.idle_timeout!r}, '
             f'max_response_bytes={self.max_response_bytes!r}, '
             f'content_decoders={list(self.content_decoders)!r})'
         )
@@ -428,6 +436,7 @@ class TransportOptionsBuilder:
     - ``inject_request_id`` -- ``False``
     - ``timeout`` -- ``60000`` (60 seconds)
     - ``max_retries`` -- ``2``
+    - ``jitter`` -- ``True``
     - ``idle_timeout`` -- ``60000`` (60 seconds)
     - ``max_response_bytes`` -- ``None`` (no limit)
     - ``content_decoders`` -- none
@@ -454,6 +463,7 @@ class TransportOptionsBuilder:
         self._default_headers: Dict[str, str] = {}
         self._inject_request_id: bool = False
         self._max_retries: int = 2
+        self._jitter: bool = True
         self._idle_timeout: Optional[int] = 60000
         self._max_response_bytes: Optional[int] = None
         self._content_decoders: Dict[str, Callable[[bytes], bytes]] = {}
@@ -608,6 +618,18 @@ class TransportOptionsBuilder:
         self._max_retries = max_retries
         return self
 
+    def jitter(self, jitter: bool) -> 'TransportOptionsBuilder':
+        """Set whether a retry wait has up to 25% of jitter taken off.
+
+        Args:
+            jitter: ``True`` spreads retries out (default); ``False`` waits exactly the computed delay.
+
+        Returns:
+            This builder.
+        """
+        self._jitter = jitter
+        return self
+
     def idle_timeout(self, idle_timeout: Optional[int]) -> 'TransportOptionsBuilder':
         """Set the longest a streamed response body may stay silent, in milliseconds.
 
@@ -692,6 +714,7 @@ class TransportOptionsBuilder:
             default_headers=self._default_headers,
             inject_request_id=self._inject_request_id,
             max_retries=self._max_retries,
+            jitter=self._jitter,
             idle_timeout=self._idle_timeout,
             max_response_bytes=self._max_response_bytes,
             content_decoders=self._content_decoders,
