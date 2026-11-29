@@ -6538,7 +6538,8 @@ public class DefaultApiClientUnitTest
     private static Task<SseStream<string>> EventStreamAsync(
         Func<string, CancellationToken, Task<ByteStream>> opener, StreamOptions options)
     {
-        return SseStream<string>.OpenAsync(opener, null, null, options, false, false, "GET", "/items/events", default);
+        return SseStream<string>.OpenAsync(
+            opener, null, null, options, false, false, "GET", "/items/events", TimeProvider.System, true, default);
     }
 
     [Fact]
