@@ -778,9 +778,13 @@ module {{moduleName}}
     # Whether a request body can be sent a second time: none, a string, or a
     # replayable body source.
     def replayable_body?(body)
-      return body.replayable? if body.is_a?(BodySource)
-
-      body.nil? || body.is_a?(String)
+      case body
+      when BodySource then body.replayable?
+      when Hash then body.values.all? { |value| replayable_body?(value) }
+      when Array then body.all? { |item| replayable_body?(item) }
+      when ValueSerializer::EncodedPart then replayable_body?(body.value)
+      else !body.respond_to?(:read)
+      end
     end
 
     # The seconds to wait before retry number +attempt+ + 1: the +Retry-After+
@@ -1331,8 +1335,10 @@ module {{moduleName}}
       uri_a.scheme.to_s.downcase == 'https' && uri_b.scheme.to_s.downcase == 'http'
     end
 
+    # The body of a multipart form: a String when every part is in memory, or a
+    # BodySource that streams the file parts as the body is sent.
     def build_multipart_body(form_parts, boundary)
-      # @type var parts: Array[String]
+      # @type var parts: Array[String | BodySource]
       parts = []
       form_parts.each do |name, value|
         # A part whose Encoding Object declares its Content-Type or headers
@@ -1340,32 +1346,36 @@ module {{moduleName}}
         encoding = value.is_a?(ValueSerializer::EncodedPart) ? value : nil
         value = encoding.value if encoding
         if value.is_a?(Array)
-          value.each { |item| parts << multipart_part(name, item, boundary, encoding).b }
+          value.each { |item| parts.concat(multipart_pieces(name, item, boundary, encoding)) }
         else
-          parts << multipart_part(name, value, boundary, encoding).b
+          parts.concat(multipart_pieces(name, value, boundary, encoding))
         end
       end
       parts.push("--#{boundary}--\r\n".b)
-      parts.join
+      return BodySource.composed(parts) if parts.any?(BodySource)
+
+      parts.map { |part| part.b }.join
+    end
+
+    # The pieces of one part: its headers and bytes, and for a file part the
+    # BodySource the file is streamed from.
+    def multipart_pieces(name, value, boundary, encoding = nil)
+      return [multipart_part(name, value, boundary, encoding)] unless value.is_a?(BodySource) || value.respond_to?(:read)
+      raise ArgumentError, "multipart part #{name}: a file part takes a BodySource; wrap the stream with BodySource.once(stream)" unless value.is_a?(BodySource)
+
+      safe_name = sanitize_multipart_field_name(name)
+      filename = name.to_s
+      disposition = build_content_disposition(safe_name, filename)
+      part_mime = encoding&.content_type || sniff_part_mime(filename)
+      header = "--#{boundary}\r\n#{disposition}\r\n" \
+               "Content-Type: #{part_mime}\r\n#{encoded_part_headers(encoding)}\r\n"
+      [header.b, value, "\r\n".b]
     end
 
     def multipart_part(name, value, boundary, encoding = nil)
       safe_name = sanitize_multipart_field_name(name)
       extra = encoded_part_headers(encoding)
-      if value.respond_to?(:read)
-        filename = if value.respond_to?(:path) && value.path
-                     File.basename(value.path.to_s)
-                   else
-                     name.to_s
-                   end
-        # The caller owns the stream: it is read here, never closed.
-        data = value.read
-        disposition = build_content_disposition(safe_name, filename)
-        part_mime = encoding&.content_type || sniff_part_mime(filename)
-        header = "--#{boundary}\r\n#{disposition}\r\n" \
-                 "Content-Type: #{part_mime}\r\n#{extra}\r\n"
-        header.b + data.b + "\r\n".b
-      elsif value.respond_to?(:to_hash)
+      if value.respond_to?(:to_hash)
         # Route the model part through the configured ObjectSerializer
         # rather than JSON.generate(value.to_hash). Dry::Struct#to_hash
         # yields snake_case attribute names (is_enabled/recorded_at) and raw
