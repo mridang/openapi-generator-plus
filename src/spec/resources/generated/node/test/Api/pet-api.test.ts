@@ -177,7 +177,7 @@ describe("PetApi", () => {
     // bytes — not return the quoted literal nor the un-decoded base64 string.
     const result = await api.getPetAvatarThumbnail(1);
 
-    expect(Buffer.isBuffer(result)).toBe(true);
+    expect(result instanceof Uint8Array).toBe(true);
     expect(result.toString("utf8")).toBe("test-image");
   });
 
@@ -354,9 +354,13 @@ describe("PetApi", () => {
       BodySource.of(payload),
       "image/webp",
     );
-    expect((await chosen.readAll()).toString("utf8")).toBe("processed-scan");
+    expect(Buffer.from(await chosen.readAll()).toString("utf8")).toBe(
+      "processed-scan",
+    );
     const fallback = await scanApi.uploadPetScan(1, BodySource.of(payload));
-    expect((await fallback.readAll()).toString("utf8")).toBe("processed-scan");
+    expect(Buffer.from(await fallback.readAll()).toString("utf8")).toBe(
+      "processed-scan",
+    );
     for (const refused of ["text/plain", "image/*"]) {
       await expect(
         scanApi.uploadPetScan(1, BodySource.of(payload), refused),
@@ -727,7 +731,7 @@ describe("PetApi", () => {
     );
     try {
       const result = await mockApi.getPetAvatar(1);
-      expect((await result.readAll()).toString("utf8")).toBe(
+      expect(Buffer.from(await result.readAll()).toString("utf8")).toBe(
         "FAKE_BINARY_DATA",
       );
     } finally {
@@ -746,7 +750,7 @@ describe("PetApi", () => {
     );
     try {
       const result = await mockApi.getPetAvatarThumbnail(1);
-      expect(Buffer.isBuffer(result)).toBe(true);
+      expect(result instanceof Uint8Array).toBe(true);
       expect(result).toEqual(Buffer.from("test-image"));
       expect(result.toString("utf8")).toBe("test-image");
     } finally {
@@ -1350,7 +1354,7 @@ describe("PetApi request content-type selector", () => {
       expect(requestContentType).not.toContain("boundary");
 
       // The body is the exact bytes handed in — byte-for-byte, no envelope.
-      expect(Buffer.isBuffer(body)).toBe(true);
+      expect(body instanceof Uint8Array).toBe(true);
       expect(body.equals(fileBytes)).toBe(true);
 
       // Defensive: none of the multipart envelope markers leak into the body,
@@ -1905,7 +1909,7 @@ describe("PetApi against a recording client", () => {
   test("bhv operations 024 add pet treatment sends the chosen any Of variant as the body", async () => {
     const sent: {
       path?: string;
-      body?: string | Buffer | Record<string, unknown> | BodySource | null;
+      body?: string | Uint8Array | Record<string, unknown> | BodySource | null;
     } = {};
     const treatmentApi = new PetApi(
       {

@@ -820,6 +820,14 @@ A chain would be needed only if all four offered one and our hook plus transport
 
 **Consequences.** A caller who wants to change a request body or a response uses the supplied transport, not the hook, since the hook only edits headers. A use that neither covers is the trigger to revisit this decision with evidence.
 
+## D233: Node's binary values are Uint8Array, not Buffer
+
+**Context.** The Node SDK carried its binary values as Node `Buffer`s. Browsers and fetch-only runtimes (Cloudflare Workers, Deno, Bun, Vercel Edge) have no `Buffer`, so a browser bundle needed the `buffer` package installed as a global before the SDK loaded, and a Worker needed `nodejs_compat`.
+
+**Decision.** The public API of the Node SDK types every binary value as `Uint8Array`: a `format: byte` or `format: binary` model property, a binary parameter, the `readAll()` of a `ByteStream` and every buffered binary return. Inputs are typed `Uint8Array`, and a `Buffer` still passes because it extends `Uint8Array`; outputs are plain `Uint8Array`. Inside the SDK, base64 uses `btoa` and `atob` through a small pure helper module, UTF-8 uses `TextEncoder` and `TextDecoder`, and no code path calls a `Buffer` method. The Node-only paths (the file body of `BodySource`, the zstd decoder from `node:zlib`, the CA file of the Node transport) still load their Node modules lazily, and the CA bytes stay a `Buffer` inside that transport because Node's TLS options require one. The browser test no longer installs a polyfill.
+
+**Consequences.** A caller that calls a `Buffer` method on a value the SDK returned (`toString('utf8')`, `equals`) wraps it first, with `Buffer.from(value)`, which copies. The docs and the generator rules now name `Uint8Array` wherever they named `Buffer`. The change is in the public type of every binary field, so it is a breaking change for a Node caller that relied on `Buffer`-only methods.
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.

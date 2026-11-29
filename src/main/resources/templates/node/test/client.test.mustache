@@ -644,7 +644,7 @@ describe('scheme authenticators the spec declares', () => {
   describe('OAuth2 wrappers', () => {
     const calls: Array<{ method: string; url: string; params: URLSearchParams }> = [];
     const client: ApiClient = {
-      async sendRequest(method: string, url: string, _headers: Record<string, string>, body: string | Buffer | null): Promise<ApiHttpResponse> {
+      async sendRequest(method: string, url: string, _headers: Record<string, string>, body: string | Uint8Array | null): Promise<ApiHttpResponse> {
         calls.push({ method, url, params: new URLSearchParams(body === null ? '' : String(body)) });
         return {
           statusCode: 200,

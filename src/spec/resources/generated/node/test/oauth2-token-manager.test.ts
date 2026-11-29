@@ -23,7 +23,7 @@ class MockApiClient implements ApiClient {
   lastMethod = "";
   lastUrl = "";
   lastHeaders: Record<string, string> = {};
-  lastBody: string | Buffer | null = null;
+  lastBody: string | Uint8Array | null = null;
   lastOptions: SendRequestOptions | undefined = undefined;
   responseBody = "";
   responseStatus = 200;
@@ -36,7 +36,7 @@ class MockApiClient implements ApiClient {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | Buffer | null,
+    body: string | Uint8Array | null,
     options?: SendRequestOptions,
   ): Promise<ApiHttpResponse> {
     this.lastMethod = method;
@@ -469,7 +469,7 @@ describe("OAuth2TokenManager", () => {
         _method: string,
         _url: string,
         _headers: Record<string, string>,
-        body: string | Buffer | null,
+        body: string | Uint8Array | null,
       ) => {
         bodies.push(String(body));
         return replies.shift() as ApiHttpResponse;
@@ -512,7 +512,7 @@ describe("OAuth2TokenManager", () => {
         _method: string,
         _url: string,
         _headers: Record<string, string>,
-        body: string | Buffer | null,
+        body: string | Uint8Array | null,
       ) => {
         bodies.push(String(body));
         return replies.shift() as ApiHttpResponse;
@@ -1744,7 +1744,7 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
         _method: string,
         url: string,
         _headers: Record<string, string>,
-        body: string | Buffer | null,
+        body: string | Uint8Array | null,
       ) => {
         sent.push({ url, body: String(body) });
         const answer = answers.shift();

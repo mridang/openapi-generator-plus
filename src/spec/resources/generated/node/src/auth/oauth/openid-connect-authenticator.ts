@@ -17,6 +17,7 @@ import {
   type PkceState,
 } from "./oauth2-authorization-code-authenticator.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
+import { base64UrlDecode, base64UrlEncode } from "../../bytes.js";
 
 /**
  * Authenticator for OpenID Connect.
@@ -332,9 +333,9 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     const url = delegate.buildAuthorizationUrl(state);
     /* OpenID Connect Core 3.1.2.1: a fresh nonce binds the id_token to this
      * request; the exchange checks it once. 32 random bytes, base64url. */
-    const nonce = Buffer.from(
+    const nonce = base64UrlEncode(
       globalThis.crypto.getRandomValues(new Uint8Array(32)),
-    ).toString("base64url");
+    );
     this.pendingNonce = nonce;
     return `${url}&nonce=${nonce}`;
   }
@@ -421,7 +422,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     try {
       claims = JSON.parse(
         new TextDecoder("utf-8", { fatal: true }).decode(
-          Buffer.from(parts[1], "base64url"),
+          base64UrlDecode(parts[1]),
         ),
       );
     } catch {

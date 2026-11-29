@@ -43,13 +43,13 @@ class BetterNodeCodegenTest {
     }
 
     @Test
-    void uploadParametersAcceptABlobAsWellAsABuffer() {
+    void uploadParametersAcceptABlobAsWellAsAUint8Array() {
         final CodegenParameter file = new CodegenParameter();
         file.isFile = true;
-        file.dataType = "Array<Buffer>";
-        assertEquals("Array<Buffer | Blob>", BetterNodeCodegen.uploadType(file));
-        file.dataType = "Buffer";
-        assertEquals("Buffer | Blob", BetterNodeCodegen.uploadType(file));
+        file.dataType = "Array<Uint8Array>";
+        assertEquals("Array<Uint8Array | Blob>", BetterNodeCodegen.uploadType(file));
+        file.dataType = "Uint8Array";
+        assertEquals("Uint8Array | Blob", BetterNodeCodegen.uploadType(file));
     }
 
     @Test

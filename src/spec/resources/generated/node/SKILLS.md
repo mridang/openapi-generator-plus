@@ -538,7 +538,7 @@ function copyOf(model: Account): Account {
 
 ## Binary / File Uploads
 
-A raw binary request body is a `BodySource` (see Streaming). Multipart file parameters are typed as `Buffer | Blob` (a `File` is a `Blob`). A binary response body is returned as a `ByteStream`, a Web `ReadableStream` of `Uint8Array` (see Streaming).
+A raw binary request body is a `BodySource` (see Streaming). Multipart file parameters are typed as `Uint8Array | Blob` (a `File` is a `Blob`). A binary response body is returned as a `ByteStream`, a Web `ReadableStream` of `Uint8Array` (see Streaming).
 
 ## Comment Style
 

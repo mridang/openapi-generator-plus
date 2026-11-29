@@ -6284,9 +6284,9 @@ describe("DefaultApiClient streaming", () => {
       },
     );
 
-    expect((await asByteStream(response).readAll()).toString("utf8")).toBe(
-      "abcd",
-    );
+    expect(
+      Buffer.from(await asByteStream(response).readAll()).toString("utf8"),
+    ).toBe("abcd");
   });
 
   it("bhv streaming 011 the idle timeout raises a network timeout error when the server stalls mid body", async () => {
@@ -6367,9 +6367,9 @@ describe("DefaultApiClient streaming", () => {
     const response = await streamOf(server, "/items/blob");
 
     expect(response.statusCode).toBe(200);
-    expect((await asByteStream(response).readAll()).toString("utf8")).toBe(
-      "hello",
-    );
+    expect(
+      Buffer.from(await asByteStream(response).readAll()).toString("utf8"),
+    ).toBe("hello");
     expect(server.hits).toBe(2);
   });
 
@@ -6417,9 +6417,9 @@ describe("DefaultApiClient streaming", () => {
       null,
     );
 
-    expect((await asByteStream(response).readAll()).toString("utf8")).toBe(
-      "landed",
-    );
+    expect(
+      Buffer.from(await asByteStream(response).readAll()).toString("utf8"),
+    ).toBe("landed");
     const sentToOrigin = origin.heads[0]!.toLowerCase();
     const sentToTarget = target.heads[0]!.toLowerCase();
     expect(sentToOrigin).toContain("authorization: bearer secret-token");
@@ -6569,7 +6569,7 @@ describe("DefaultApiClient streaming", () => {
 
     const stream = asByteStream(await streamOf(server, "/items/blob"));
 
-    expect((await stream.readAll()).equals(payload)).toBe(true);
+    expect(Buffer.from(await stream.readAll()).equals(payload)).toBe(true);
     expect(String(stream)).toBe(
       "ByteStream{statusCode=200, bytesDelivered=100000}",
     );

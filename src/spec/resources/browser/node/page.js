@@ -4,7 +4,6 @@
  * bundler resolves it, and every module the package entry point loads must load in a browser.
  * The result is posted back to the runner that served the page.
  */
-import "./buffer-global.js";
 import { DefaultApiClient, TransportOptions } from "/work/dist/src/index.js";
 
 const report = (ok, message) =>

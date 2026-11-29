@@ -1563,8 +1563,8 @@ describe("ObjectSerializer", () => {
   });
 
   describe("ByteArrayBufferRoundTrip (2.1)", () => {
-    // 2.1 — `format: byte` values round-trip Buffer <-> base64 string at
-    // the serde boundary. The model holds Buffer; the wire holds base64.
+    // 2.1 — `format: byte` values round-trip Uint8Array <-> base64 string at
+    // the serde boundary. The model holds Uint8Array; the wire holds base64.
 
     test("bhv serialization 063 raw bytes are written as padded standard base64 text as a property or a top level value", () => {
       const passport = new PetPassport({
@@ -1586,10 +1586,12 @@ describe("ObjectSerializer", () => {
       };
       const passport = ObjectSerializer.deserialize(wire, PetPassport);
       expect(passport).toBeDefined();
-      expect(Buffer.isBuffer((passport as PetPassport).thumbnail)).toBe(true);
+      expect((passport as PetPassport).thumbnail instanceof Uint8Array).toBe(
+        true,
+      );
       expect(
-        ((passport as PetPassport).thumbnail as unknown as Buffer).toString(
-          "utf-8",
+        new TextDecoder().decode(
+          (passport as PetPassport).thumbnail as unknown as Uint8Array,
         ),
       ).toBe("round-trip");
     });
@@ -1637,8 +1639,8 @@ describe("ObjectSerializer", () => {
         PetPassport,
       );
       expect(
-        ((passport as PetPassport).thumbnail as unknown as Buffer).toString(
-          "utf-8",
+        new TextDecoder().decode(
+          (passport as PetPassport).thumbnail as unknown as Uint8Array,
         ),
       ).toBe("test");
     });
@@ -1665,13 +1667,13 @@ describe("ObjectSerializer", () => {
       expect(restored).toBeDefined();
       expect(
         Buffer.compare(
-          (restored as PetPassport).thumbnail as unknown as Buffer,
+          (restored as PetPassport).thumbnail as unknown as Uint8Array,
           original,
         ),
       ).toBe(0);
     });
 
-    test("bhv langnode 123 a non Buffer thumbnail is rejected when decoded", () => {
+    test("bhv langnode 123 a non byte thumbnail is rejected when decoded", () => {
       expect(
         () =>
           new PetPassport({
@@ -2732,9 +2734,9 @@ describe("ObjectSerializer", () => {
         ],
       };
       const passport = ObjectSerializer.deserialize(wire, PetPassport);
-      const scans = (passport as PetPassport).scans as unknown as Buffer[];
+      const scans = (passport as PetPassport).scans as unknown as Uint8Array[];
       expect(scans).toHaveLength(2);
-      expect(Buffer.isBuffer(scans[0])).toBe(true);
+      expect(scans[0] instanceof Uint8Array).toBe(true);
       expect(scans[0]!.toString("utf-8")).toBe("alpha");
       expect(scans[1]!.toString("utf-8")).toBe("beta");
     });
@@ -2751,7 +2753,7 @@ describe("ObjectSerializer", () => {
         JSON.parse(ObjectSerializer.serialize(passport)),
         PetPassport,
       );
-      const scans = (restored as PetPassport).scans as unknown as Buffer[];
+      const scans = (restored as PetPassport).scans as unknown as Uint8Array[];
       expect(Buffer.compare(scans[0]!, original[0]!)).toBe(0);
       expect(Buffer.compare(scans[1]!, original[1]!)).toBe(0);
     });
@@ -2791,7 +2793,7 @@ describe("ObjectSerializer", () => {
       ) as unknown;
       expect(typeof wire).toBe("string");
       const restored = Buffer.from(wire as string, "base64");
-      expect(Buffer.isBuffer(restored)).toBe(true);
+      expect(restored instanceof Uint8Array).toBe(true);
       expect(Buffer.compare(restored, original)).toBe(0);
     });
 
@@ -2837,7 +2839,7 @@ describe("ObjectSerializer", () => {
       expect(typeof wire).toBe("string");
       const restored = Buffer.from(wire as string, "base64");
       // One value, the original 4 bytes — not [0x01],[0x02],[0x03],[0x04].
-      expect(Buffer.isBuffer(restored)).toBe(true);
+      expect(restored instanceof Uint8Array).toBe(true);
       expect(restored).toHaveLength(4);
       expect(
         Buffer.compare(restored, Buffer.from([0x01, 0x02, 0x03, 0x04])),
@@ -4445,14 +4447,14 @@ describe("ObjectSerializer misc behaviours", () => {
   it("bhv misc 113 a models string form shows the contents of its list map and byte fields", () => {
     const text = util.inspect(
       new BinaryVault({
-        seal: Buffer.from([1, 2, 3]),
-        shards: [Buffer.from([4, 5])],
-        labels: { first: Buffer.from([7, 8]) },
+        seal: new Uint8Array([1, 2, 3]),
+        shards: [new Uint8Array([4, 5])],
+        labels: { first: new Uint8Array([7, 8]) },
       }),
     );
-    expect(text).toContain("<Buffer 01 02 03>");
-    expect(text).toContain("<Buffer 04 05>");
-    expect(text).toContain("<Buffer 07 08>");
+    expect(text).toContain("Uint8Array(3) [ 1, 2, 3 ]");
+    expect(text).toContain("Uint8Array(2) [ 4, 5 ]");
+    expect(text).toContain("Uint8Array(2) [ 7, 8 ]");
   });
 
   it("bhv misc 115 serializing a bare string value yields a quoted JSON string", () => {

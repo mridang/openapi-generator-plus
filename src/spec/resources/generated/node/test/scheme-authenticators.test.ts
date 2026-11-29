@@ -446,13 +446,13 @@ describe("SchemeAuthenticators", () => {
       (_unused, index) => `value-${index}`,
     );
 
-  type Recorded = Array<{ url: string; body: string | Buffer | null }>;
+  type Recorded = Array<{ url: string; body: string | Uint8Array | null }>;
   const recordingClient = (sent: Recorded): ApiClient => ({
     async sendRequest(
       _method: string,
       url: string,
       _headers: Record<string, string>,
-      body: string | Buffer | null,
+      body: string | Uint8Array | null,
     ): Promise<ApiHttpResponse> {
       sent.push({ url, body });
       return {
