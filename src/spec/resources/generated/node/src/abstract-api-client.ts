@@ -622,7 +622,7 @@ export abstract class AbstractApiClient implements ApiClient {
           { requestMethod: method },
         );
       }
-      await this.clock.sleep(
+      await this.pause(
         delay,
         AbstractApiClient.anySignal([deadline, callerSignal]),
       );
@@ -1053,8 +1053,9 @@ export abstract class AbstractApiClient implements ApiClient {
     if (asked !== null) {
       return asked;
     }
-    const jitterSample = this.transportOptions.jitter ? Math.random() : 0;
-    return Math.min(500 * 2 ** attempt, 8000) * (1 - 0.25 * jitterSample);
+    return (
+      Math.min(500 * 2 ** attempt, 8000) * (1 - 0.25 * this.jitterSample())
+    );
   }
 
   /**
@@ -1081,9 +1082,22 @@ export abstract class AbstractApiClient implements ApiClient {
   }
 
   /**
+   * Waits between two attempts on the client's clock. The wait ends early when
+   * the signal fires meanwhile.
+   *
+   * @param ms how long to wait in milliseconds
+   * @param signal ends the wait early when it fires; absent for none
+   * @returns a promise that settles when the wait is over
+   */
+  protected pause(ms: number, signal?: AbortSignal): Promise<void> {
+    return this.clock.sleep(ms, signal);
+  }
+
+  /**
    * One signal that fires when any of the given signals fires, or undefined when none is given.
    *
    * @param signals cancellation signals; absent ones are skipped
+   * @returns the combined signal, or undefined
    */
   private static anySignal(
     signals: ReadonlyArray<AbortSignal | undefined>,
@@ -1092,6 +1106,16 @@ export abstract class AbstractApiClient implements ApiClient {
       (signal): signal is AbortSignal => signal != null,
     );
     return live.length > 0 ? AbortSignal.any(live) : undefined;
+  }
+
+  /**
+   * A random number in [0, 1) used to jitter the backoff, or 0 when the
+   * transport options turn jitter off.
+   *
+   * @returns the jitter sample
+   */
+  protected jitterSample(): number {
+    return this.transportOptions.jitter ? Math.random() : 0;
   }
 
   /**

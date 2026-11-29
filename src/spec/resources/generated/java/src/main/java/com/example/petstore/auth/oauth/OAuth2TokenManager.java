@@ -55,7 +55,7 @@ public class OAuth2TokenManager {
   @Nullable private ApiClient apiClient;
 
   /** The clock the expiry is measured with: the client's clock once one is injected. */
-  private Clock clock = new SystemClock();
+  private volatile Clock clock = new SystemClock();
 
   @Nullable private String accessToken;
 

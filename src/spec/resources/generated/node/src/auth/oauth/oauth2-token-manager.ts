@@ -47,6 +47,14 @@ export class OAuth2TokenManager {
   private lastIdToken: string | null = null;
 
   /**
+   * The wall clock, in milliseconds, every token expiry is measured against, read from the
+   * injected clock.
+   */
+  protected now(): number {
+    return this.clock.now();
+  }
+
+  /**
    * Stop the token manager. Any later token request fails with an ApiError
    * saying the manager has been stopped; stopping again does nothing.
    */
@@ -92,7 +100,7 @@ export class OAuth2TokenManager {
     if (
       this.accessToken &&
       (this.tokenExpiry === null ||
-        this.clock.now() <
+        this.now() <
           this.tokenExpiry -
             Math.min(
               OAuth2TokenManager.EXPIRY_SAFETY_MARGIN_MS,
@@ -403,9 +411,9 @@ export class OAuth2TokenManager {
       );
       if (expiresIn > 0) {
         this.tokenLifetimeMs = expiresIn * 1000;
-        this.tokenExpiry = this.clock.now() + this.tokenLifetimeMs;
+        this.tokenExpiry = this.now() + this.tokenLifetimeMs;
       } else {
-        this.tokenExpiry = this.clock.now();
+        this.tokenExpiry = this.now();
       }
     }
   }

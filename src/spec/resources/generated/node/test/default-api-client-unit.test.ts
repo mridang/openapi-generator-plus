@@ -170,8 +170,8 @@ class PausingApiClient extends DefaultApiClient {
     return Promise.resolve();
   }
 
-  protected override jitter(): number {
-    return this.sample() ?? super.jitter();
+  protected override jitterSample(): number {
+    return this.sample() ?? super.jitterSample();
   }
 }
 

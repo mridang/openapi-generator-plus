@@ -72,7 +72,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
   @Nullable private ApiClient apiClient;
 
   /** The clock discovery expiry and the id_token expiry are measured with. */
-  private Clock clock = new SystemClock();
+  private volatile Clock clock = new SystemClock();
 
   @Nullable private OAuth2AuthorizationCodeAuthenticator delegate;
   @Nullable private String discoveredEndpoints;

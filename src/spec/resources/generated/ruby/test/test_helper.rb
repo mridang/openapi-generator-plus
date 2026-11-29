@@ -260,7 +260,7 @@ class SeamDefaultApiClient < Petstore::Client::DefaultApiClient
     @on_pause&.call(seconds)
   end
 
-  def jitter
+  def jitter_sample
     @jitter_sample || super
   end
 end

@@ -898,7 +898,7 @@ export abstract class AbstractApiClient implements ApiClient {
     if (asked !== null) {
       return asked;
     }
-    return Math.min(500 * 2 ** attempt, 8000) * (1 - 0.25 * this.jitter());
+    return Math.min(500 * 2 ** attempt, 8000) * (1 - 0.25 * this.jitterSample());
   }
 
   /**
@@ -946,7 +946,7 @@ export abstract class AbstractApiClient implements ApiClient {
    *
    * @returns the jitter sample
    */
-  protected jitter(): number {
+  protected jitterSample(): number {
     return this.transportOptions.jitter ? Math.random() : 0;
   }
 

@@ -62,7 +62,7 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
   private final OAuth2TokenManager tokenManager;
   private final ObjectMapper objectMapper = new ObjectMapper();
   /* The clock the polling waits and the device code expiry are measured with. */
-  private Clock clock = new SystemClock();
+  private volatile Clock clock = new SystemClock();
 
   /**
    * The answer of the device authorization endpoint (RFC 8628 section 3.2).
