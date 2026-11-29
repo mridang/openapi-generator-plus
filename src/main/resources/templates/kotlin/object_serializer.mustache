@@ -57,6 +57,17 @@ import kotlin.uuid.Uuid
 internal annotation class UnevaluatedPropertiesFalse
 
 /**
+ * Marks an optional nullable property that has a schema default (D222). Unset, it holds the
+ * default, so a null there was set by the caller and is written as an explicit JSON null, which
+ * reads back as null rather than as the default.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@SerialInfo
+@Target(AnnotationTarget.PROPERTY)
+@Retention(AnnotationRetention.RUNTIME)
+internal annotation class WritesNull
+
+/**
  * Serializer for [ByteArray] properties that uses Base64 encoding in JSON.
  *
  * OpenAPI `format: byte` fields are represented as base64-encoded strings
@@ -691,7 +702,7 @@ internal class ObjectSerializer(
             val model = descriptor?.takeIf { it.kind == StructureKind.CLASS }
             JsonObject(
                 element.entries
-                    .filter { it.value !is JsonNull || (model != null && isRequiredNullable(model, it.key)) }
+                    .filter { it.value !is JsonNull || (model != null && writesNull(model, it.key)) }
                     .associate { (key, value) ->
                         val child =
                             model?.let { m -> m.getElementIndex(key).takeIf { it >= 0 }?.let { m.getElementDescriptor(it) } }
@@ -715,16 +726,21 @@ internal class ObjectSerializer(
     }
 
     /**
-     * True when [key] is a required property of [model] whose value may be
-     * null (OAS 3.1 `required` plus a `null` type): such a key is always
-     * written, as `null` when unset, because required constrains presence.
+     * True when a null [key] of [model] is written as `null`: a required
+     * property whose value may be null (OAS 3.1 `required` plus a `null`
+     * type), always written because required constrains presence, or an
+     * optional nullable property with a schema default ([WritesNull], D222).
      */
-    private fun isRequiredNullable(
+    @OptIn(ExperimentalSerializationApi::class)
+    private fun writesNull(
         model: SerialDescriptor,
         key: String,
     ): Boolean {
         val index = model.getElementIndex(key)
-        return index >= 0 && !model.isElementOptional(index) && model.getElementDescriptor(index).isNullable
+        if (index < 0 || !model.getElementDescriptor(index).isNullable) {
+            return false
+        }
+        return !model.isElementOptional(index) || model.getElementAnnotations(index).any { it is WritesNull }
     }
 
     /**

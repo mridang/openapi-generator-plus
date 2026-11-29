@@ -51,7 +51,8 @@ public struct RejectedRequest: Codable, Sendable, Equatable, Hashable {
   ///
   /// Uses `encodeIfPresent` for every optional property so that unset values
   /// are dropped from the wire payload rather than emitted as `null` — matching
-  /// the cross-language "discard nulls on serialise" expectation.
+  /// the cross-language "discard nulls on serialise" expectation. A nullable
+  /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encodeIfPresent(ObjectSerializer.ordered(code), forKey: .code)

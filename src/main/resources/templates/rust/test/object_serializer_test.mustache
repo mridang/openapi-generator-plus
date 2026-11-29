@@ -2034,3 +2034,274 @@ fn test_bhv_misc_243_an_absent_optional_array_field_decodes_to_null_not_to_an_em
 fn test_bhv_misc_247_a_uuid_string_with_the_wrong_segment_lengths_is_rejected() {
     assert!(serde_json::from_str::<uuid::Uuid>(r#""1234-5678-1234-5678-1234567890""#).is_err());
 }
+
+#[test]
+fn test_bhv_serialization_851_a_nullable_property_with_a_default_that_is_null_is_written_as_null() {
+    use {{packageName}}::models::Defaults;
+
+    let decoded: Defaults = serde_json::from_str(r#"{"label":null}"#).expect("failed to decode");
+    let json = serde_json::to_string(&decoded).expect("failed to encode");
+    let wire: serde_json::Value = serde_json::from_str(&json).expect("failed to parse");
+    assert!(wire.get("label").is_some_and(serde_json::Value::is_null), "{json}");
+    let again: Defaults = serde_json::from_str(&json).expect("failed to decode again");
+    assert_eq!(again.label, None);
+}
+
+// D220: every model, filled with random schema-valid values from a seeded faker
+// (the fake crate), encodes to JSON and decodes back to a value equal to the
+// first decode. The schemas come from the generator as one base64 JSON document.
+const ROUND_TRIP_SEED: u64 = 20_261_129;
+const ROUND_TRIP_CASES: usize = 5;
+const ROUND_TRIP_SCHEMAS: &[&str] = &[
+{{#roundTripSchemaChunks}}
+    "{{{chunk}}}",
+{{/roundTripSchemaChunks}}
+];
+
+type RoundTripCheck = fn(&str) -> Result<bool, serde_json::Error>;
+
+#[test]
+fn test_bhv_serialization_850_every_model_round_trips_random_schema_valid_values_through_json() {
+    use base64::Engine as _;
+    use rand::SeedableRng as _;
+
+    let document = base64::engine::general_purpose::STANDARD
+        .decode(ROUND_TRIP_SCHEMAS.concat())
+        .expect("failed to decode the round-trip schemas");
+    let schemas: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_slice(&document).expect("failed to parse the round-trip schemas");
+    let models: Vec<(&str, RoundTripCheck)> = vec![
+{{#roundTripModels}}
+        ("{{classname}}", round_trip_matches::<{{packageName}}::models::{{classname}}>),
+{{/roundTripModels}}
+    ];
+    for (name, check) in models {
+        let mut faker = RoundTripFaker {
+            rng: rand::rngs::StdRng::seed_from_u64(ROUND_TRIP_SEED),
+            schemas: &schemas,
+        };
+        for _ in 0..ROUND_TRIP_CASES {
+            let reference = serde_json::json!({ "t": "ref", "name": name });
+            let json = serde_json::to_string(&faker.fake(&reference, 0)).expect("failed to encode the random value");
+            let equal = check(&json).unwrap_or_else(|error| panic!("{name} {json}: {error}"));
+            assert!(equal, "{name} {json}: the decoded values are not equal");
+        }
+    }
+}
+
+/// Decodes a model, encodes it and decodes it again, and compares the two decodes.
+fn round_trip_matches<T>(json: &str) -> Result<bool, serde_json::Error>
+where
+    T: serde::de::DeserializeOwned + serde::Serialize + PartialEq,
+{
+    let first: T = serde_json::from_str(json)?;
+    let second: T = serde_json::from_str(&serde_json::to_string(&first)?)?;
+    Ok(first == second)
+}
+
+/// Draws a JSON value for a round-trip schema from the faker.
+struct RoundTripFaker<'a> {
+    rng: rand::rngs::StdRng,
+    schemas: &'a serde_json::Map<String, serde_json::Value>,
+}
+
+impl RoundTripFaker<'_> {
+    fn fake(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        use serde_json::Value;
+
+        if schema["nullable"].as_bool() == Some(true) && self.between(0, 3) == 0 {
+            return Value::Null;
+        }
+        match schema["t"].as_str().unwrap_or_default() {
+            "ref" => {
+                let name = schema["name"].as_str().unwrap_or_default();
+                let target = self.schemas.get(name).cloned().unwrap_or(Value::Null);
+                self.fake(&target, depth)
+            }
+            "null" => Value::Null,
+            "bool" => Value::Bool(self.boolean()),
+            "enum" => self.pick(&schema["values"]),
+            "int" => Value::from(self.fake_integer(schema)),
+            "num" => Value::from(self.fake_number(schema)),
+            "str" => Value::String(self.fake_string(schema)),
+            "array" => self.fake_array(schema, depth),
+            "map" => self.fake_map(schema, depth),
+            "union" => {
+                let variant = self.pick(&schema["variants"]);
+                self.fake(&variant, depth)
+            }
+            "object" => self.fake_object(schema, depth),
+            _ => Value::String(self.word()),
+        }
+    }
+
+    fn between(&mut self, low: i64, high: i64) -> i64 {
+        use fake::Fake as _;
+
+        (low..=high).fake_with_rng(&mut self.rng)
+    }
+
+    fn boolean(&mut self) -> bool {
+        use fake::Fake as _;
+
+        fake::Faker.fake_with_rng(&mut self.rng)
+    }
+
+    fn word(&mut self) -> String {
+        use fake::Fake as _;
+
+        fake::faker::lorem::en::Word().fake_with_rng(&mut self.rng)
+    }
+
+    fn number(schema: &serde_json::Value, key: &str) -> i64 {
+        schema[key].as_i64().unwrap_or_default()
+    }
+
+    fn pick(&mut self, values: &serde_json::Value) -> serde_json::Value {
+        let values = values.as_array().cloned().unwrap_or_default();
+        let index = self.between(0, values.len() as i64 - 1);
+        values[index as usize].clone()
+    }
+
+    fn fake_integer(&mut self, schema: &serde_json::Value) -> i64 {
+        let low = Self::number(schema, "min");
+        let high = Self::number(schema, "max");
+        if schema.get("mult").is_some() {
+            let step = Self::number(schema, "mult");
+            let first = (low as f64 / step as f64).ceil() as i64;
+            let last = (high as f64 / step as f64).floor() as i64;
+            return self.between(first, last) * step;
+        }
+        self.between(low, high)
+    }
+
+    fn fake_number(&mut self, schema: &serde_json::Value) -> f64 {
+        let low = Self::number(schema, "min");
+        let high = Self::number(schema, "max");
+        let mut quarters = self.between(low, high);
+        if quarters % 4 == 0 {
+            if quarters < high {
+                quarters += 1;
+            } else if quarters > low {
+                quarters -= 1;
+            }
+        }
+        quarters as f64 / 4.0
+    }
+
+    fn fake_string(&mut self, schema: &serde_json::Value) -> String {
+        if let Some(choices) = schema.get("choices").filter(|choices| choices.as_array().is_some_and(|list| !list.is_empty())) {
+            return self.pick(choices).as_str().unwrap_or_default().to_string();
+        }
+        let date = format!("{:04}-{:02}-{:02}", self.between(2000, 2030), self.between(1, 12), self.between(1, 28));
+        let time = format!("{:02}:{:02}:{:02}", self.between(0, 23), self.between(0, 59), self.between(0, 59));
+        let word = self.word();
+        match schema["fmt"].as_str().unwrap_or_default() {
+            "date" => date,
+            "date-time" => format!("{date}T{time}.{:03}Z", self.between(0, 999)),
+            "time" => time,
+            "duration" => format!("{}s", self.between(1, 86_400)),
+            "uuid" => {
+                let mut uuid = String::new();
+                for index in 0..32 {
+                    let digit = match index {
+                        12 => 4,
+                        16 => self.between(8, 11),
+                        _ => self.between(0, 15),
+                    };
+                    uuid.push_str(&format!("{digit:x}"));
+                    if [7, 11, 15, 19].contains(&index) {
+                        uuid.push('-');
+                    }
+                }
+                uuid
+            }
+            "uri" => format!("https://example.com/{word}"),
+            "uri-reference" => format!("/{word}"),
+            "uri-template" => format!("https://example.com/{word}") + "/{id}",
+            "email" => format!("{word}@example.com"),
+            "hostname" => format!("{word}.example.com"),
+            "ipv4" => format!(
+                "{}.{}.{}.{}",
+                self.between(1, 254),
+                self.between(0, 255),
+                self.between(0, 255),
+                self.between(1, 254)
+            ),
+            "ipv6" => format!("2001:db8::{:x}", self.between(1, 65_535)),
+            "byte" => {
+                use base64::Engine as _;
+
+                let length = self.between(1, 12);
+                let bytes: Vec<u8> = (0..length).map(|_| self.between(0, 255) as u8).collect();
+                base64::engine::general_purpose::STANDARD.encode(bytes)
+            }
+            "decimal" => format!("{}.{:02}", self.between(0, 99_999), self.between(0, 99)),
+            _ => {
+                let mut text = word;
+                while (text.len() as i64) < Self::number(schema, "minLen") {
+                    text.push('a');
+                }
+                if schema.get("maxLen").is_some() && text.len() as i64 > Self::number(schema, "maxLen") {
+                    text.truncate(Self::number(schema, "maxLen") as usize);
+                }
+                text
+            }
+        }
+    }
+
+    fn fake_array(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        let low = Self::number(schema, "minItems");
+        let high = if depth >= 3 { low } else { Self::number(schema, "maxItems") };
+        let count = self.between(low, high);
+        let mut items = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut attempt = 0;
+        while (items.len() as i64) < count && attempt < count * 10 {
+            attempt += 1;
+            let item = self.fake(&schema["items"], depth + 1);
+            if schema["unique"].as_bool() != Some(true) || seen.insert(item.to_string()) {
+                items.push(item);
+            }
+        }
+        serde_json::Value::Array(items)
+    }
+
+    fn fake_map(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        let low = Self::number(schema, "minProps");
+        let high = if depth >= 3 { low } else { Self::number(schema, "maxProps") };
+        let count = self.between(low, high);
+        let mut entries = serde_json::Map::new();
+        let mut attempt = 0;
+        while (entries.len() as i64) < count && attempt < count * 10 {
+            attempt += 1;
+            let key = format!("s{}", self.between(100, 999));
+            let value = self.fake(&schema["values"], depth + 1);
+            entries.insert(key, value);
+        }
+        serde_json::Value::Object(entries)
+    }
+
+    fn fake_object(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        let mut result = serde_json::Map::new();
+        let mut names = std::collections::HashSet::new();
+        for prop in schema["props"].as_array().cloned().unwrap_or_default() {
+            let name = prop["name"].as_str().unwrap_or_default().to_string();
+            names.insert(name.clone());
+            if prop["required"].as_bool() == Some(true) || (depth < 3 && self.boolean()) {
+                let value = self.fake(&prop["schema"], depth + 1);
+                result.insert(name, value);
+            }
+        }
+        if let Some(extra) = schema.get("extra").filter(|_| depth < 3) {
+            for _ in 0..self.between(0, 2) {
+                let key = format!("s{}", self.between(100, 999));
+                if !names.contains(&key) {
+                    let value = self.fake(extra, depth + 1);
+                    result.insert(key, value);
+                }
+            }
+        }
+        serde_json::Value::Object(result)
+    }
+}

@@ -11,6 +11,14 @@ package com.example.petstore
 
 import com.example.petstore.errors.OpenAPIException
 import com.example.petstore.errors.SerializationException
+import io.kotest.property.Arb
+import io.kotest.property.RandomSource
+import io.kotest.property.arbitrary.Codepoint
+import io.kotest.property.arbitrary.az
+import io.kotest.property.arbitrary.boolean
+import io.kotest.property.arbitrary.long
+import io.kotest.property.arbitrary.next
+import io.kotest.property.arbitrary.string
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
@@ -4478,6 +4486,128 @@ class ObjectSerializerTest {
     fun bhvMisc256FractionalSecondKeepsThreeDigits() {
         assertEquals("1.500s", serializer.stringify(java.time.Duration.ofMillis(1500)))
     }
+
+    @Test
+    @DisplayName("bhvSerialization851 a nullable property with a default that is null is written as null and reads back as null")
+    fun bhvSerialization851ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull() {
+        val decoded = serializer.deserialize<com.example.petstore.models.Defaults>("{\"label\":null}")!!
+        val json = serializer.serialize(decoded)
+        val wire =
+            kotlinx.serialization.json.Json
+                .parseToJsonElement(json)
+                .jsonObject
+        assertTrue(wire.containsKey("label") && wire["label"] is kotlinx.serialization.json.JsonNull, json)
+        assertNull(serializer.deserialize<com.example.petstore.models.Defaults>(json)!!.label)
+    }
+
+    @Test
+    @DisplayName("bhvSerialization850 every model round-trips random schema-valid values through JSON")
+    fun bhvSerialization850EveryModelRoundTripsRandomSchemaValidValuesThroughJson() {
+        val roundTrip = RoundTrip()
+        val models: List<Pair<String, (String) -> Any?>> =
+            listOf(
+                "Account" to { json: String -> serializer.deserialize<com.example.petstore.models.Account>(json) },
+                "Allowance" to { json: String -> serializer.deserialize<com.example.petstore.models.Allowance>(json) },
+                "AllowanceTier" to { json: String -> serializer.deserialize<com.example.petstore.models.AllowanceTier>(json) },
+                "ApiResponse" to { json: String -> serializer.deserialize<com.example.petstore.models.ApiResponse>(json) },
+                "Audit" to { json: String -> serializer.deserialize<com.example.petstore.models.Audit>(json) },
+                "Availability" to { json: String -> serializer.deserialize<com.example.petstore.models.Availability>(json) },
+                "BinaryVault" to { json: String -> serializer.deserialize<com.example.petstore.models.BinaryVault>(json) },
+                "Blobs" to { json: String -> serializer.deserialize<com.example.petstore.models.Blobs>(json) },
+                "Car" to { json: String -> serializer.deserialize<com.example.petstore.models.Car>(json) },
+                "Category" to { json: String -> serializer.deserialize<com.example.petstore.models.Category>(json) },
+                "Circle" to { json: String -> serializer.deserialize<com.example.petstore.models.Circle>(json) },
+                "Color" to { json: String -> serializer.deserialize<com.example.petstore.models.Color>(json) },
+                "Counters" to { json: String -> serializer.deserialize<com.example.petstore.models.Counters>(json) },
+                "Defaults" to { json: String -> serializer.deserialize<com.example.petstore.models.Defaults>(json) },
+                "Department" to { json: String -> serializer.deserialize<com.example.petstore.models.Department>(json) },
+                "DryFood" to { json: String -> serializer.deserialize<com.example.petstore.models.DryFood>(json) },
+                "EdgeCases" to { json: String -> serializer.deserialize<com.example.petstore.models.EdgeCases>(json) },
+                "Employee" to { json: String -> serializer.deserialize<com.example.petstore.models.Employee>(json) },
+                "Freeform" to { json: String -> serializer.deserialize<com.example.petstore.models.Freeform>(json) },
+                "Ledger" to { json: String -> serializer.deserialize<com.example.petstore.models.Ledger>(json) },
+                "Letter" to { json: String -> serializer.deserialize<com.example.petstore.models.Letter>(json) },
+                "Medication" to { json: String -> serializer.deserialize<com.example.petstore.models.Medication>(json) },
+                "MemberNotFound" to { json: String -> serializer.deserialize<com.example.petstore.models.MemberNotFound>(json) },
+                "Memo" to { json: String -> serializer.deserialize<com.example.petstore.models.Memo>(json) },
+                "Metadata" to { json: String -> serializer.deserialize<com.example.petstore.models.Metadata>(json) },
+                "ModelError" to { json: String -> serializer.deserialize<com.example.petstore.models.ModelError>(json) },
+                "ModelResult" to { json: String -> serializer.deserialize<com.example.petstore.models.ModelResult>(json) },
+                "Moments" to { json: String -> serializer.deserialize<com.example.petstore.models.Moments>(json) },
+                "NativeValues" to { json: String -> serializer.deserialize<com.example.petstore.models.NativeValues>(json) },
+                "Order" to { json: String -> serializer.deserialize<com.example.petstore.models.Order>(json) },
+                "Packet" to { json: String -> serializer.deserialize<com.example.petstore.models.Packet>(json) },
+                "Parcel" to { json: String -> serializer.deserialize<com.example.petstore.models.Parcel>(json) },
+                "Pet" to { json: String -> serializer.deserialize<com.example.petstore.models.Pet>(json) },
+                "PetAfterPage" to { json: String -> serializer.deserialize<com.example.petstore.models.PetAfterPage>(json) },
+                "PetArchivePage" to { json: String -> serializer.deserialize<com.example.petstore.models.PetArchivePage>(json) },
+                "PetCatalogPage" to { json: String -> serializer.deserialize<com.example.petstore.models.PetCatalogPage>(json) },
+                "PetCriteria" to { json: String -> serializer.deserialize<com.example.petstore.models.PetCriteria>(json) },
+                "PetEventPage" to { json: String -> serializer.deserialize<com.example.petstore.models.PetEventPage>(json) },
+                "PetFood" to { json: String -> serializer.deserialize<com.example.petstore.models.PetFood>(json) },
+                "PetMatchPage" to { json: String -> serializer.deserialize<com.example.petstore.models.PetMatchPage>(json) },
+                "PetNextUrlPage" to { json: String -> serializer.deserialize<com.example.petstore.models.PetNextUrlPage>(json) },
+                "PetNotePage" to { json: String -> serializer.deserialize<com.example.petstore.models.PetNotePage>(json) },
+                "PetOffsetPage" to { json: String -> serializer.deserialize<com.example.petstore.models.PetOffsetPage>(json) },
+                "PetPageNumberPage" to { json: String -> serializer.deserialize<com.example.petstore.models.PetPageNumberPage>(json) },
+                "PetPassport" to { json: String -> serializer.deserialize<com.example.petstore.models.PetPassport>(json) },
+                "PetTreatment" to { json: String -> serializer.deserialize<com.example.petstore.models.PetTreatment>(json) },
+                "PetWithOwner" to { json: String -> serializer.deserialize<com.example.petstore.models.PetWithOwner>(json) },
+                "Photo" to { json: String -> serializer.deserialize<com.example.petstore.models.Photo>(json) },
+                "PhotoMetadata" to { json: String -> serializer.deserialize<com.example.petstore.models.PhotoMetadata>(json) },
+                "PhotoMetadataLocation" to
+                    { json: String -> serializer.deserialize<com.example.petstore.models.PhotoMetadataLocation>(json) },
+                "Priority" to { json: String -> serializer.deserialize<com.example.petstore.models.Priority>(json) },
+                "ProjectNotFound" to { json: String -> serializer.deserialize<com.example.petstore.models.ProjectNotFound>(json) },
+                "Rank" to { json: String -> serializer.deserialize<com.example.petstore.models.Rank>(json) },
+                "Reading" to { json: String -> serializer.deserialize<com.example.petstore.models.Reading>(json) },
+                "ReadingInlineLevel" to { json: String -> serializer.deserialize<com.example.petstore.models.ReadingInlineLevel>(json) },
+                "ReadingLevel" to { json: String -> serializer.deserialize<com.example.petstore.models.ReadingLevel>(json) },
+                "ReadingShape" to { json: String -> serializer.deserialize<com.example.petstore.models.ReadingShape>(json) },
+                "RejectedRequest" to { json: String -> serializer.deserialize<com.example.petstore.models.RejectedRequest>(json) },
+                "RequiredNullable" to { json: String -> serializer.deserialize<com.example.petstore.models.RequiredNullable>(json) },
+                "Reservation" to { json: String -> serializer.deserialize<com.example.petstore.models.Reservation>(json) },
+                "ReservationReceipt" to { json: String -> serializer.deserialize<com.example.petstore.models.ReservationReceipt>(json) },
+                "ReserveStockResponse" to { json: String ->
+                    serializer.deserialize<com.example.petstore.models.ReserveStockResponse>(json)
+                },
+                "Roster" to { json: String -> serializer.deserialize<com.example.petstore.models.Roster>(json) },
+                "Sensors" to { json: String -> serializer.deserialize<com.example.petstore.models.Sensors>(json) },
+                "Separator" to { json: String -> serializer.deserialize<com.example.petstore.models.Separator>(json) },
+                "SetPetAvatarRequest" to { json: String -> serializer.deserialize<com.example.petstore.models.SetPetAvatarRequest>(json) },
+                "SetPetAvatarThumbnailRequest" to
+                    { json: String -> serializer.deserialize<com.example.petstore.models.SetPetAvatarThumbnailRequest>(json) },
+                "Shape" to { json: String -> serializer.deserialize<com.example.petstore.models.Shape>(json) },
+                "Shipment" to { json: String -> serializer.deserialize<com.example.petstore.models.Shipment>(json) },
+                "Sparse" to { json: String -> serializer.deserialize<com.example.petstore.models.Sparse>(json) },
+                "Square" to { json: String -> serializer.deserialize<com.example.petstore.models.Square>(json) },
+                "Stage" to { json: String -> serializer.deserialize<com.example.petstore.models.Stage>(json) },
+                "StateConflict" to { json: String -> serializer.deserialize<com.example.petstore.models.StateConflict>(json) },
+                "StockItem" to { json: String -> serializer.deserialize<com.example.petstore.models.StockItem>(json) },
+                "StrictTag" to { json: String -> serializer.deserialize<com.example.petstore.models.StrictTag>(json) },
+                "Subscription" to { json: String -> serializer.deserialize<com.example.petstore.models.Subscription>(json) },
+                "Surgery" to { json: String -> serializer.deserialize<com.example.petstore.models.Surgery>(json) },
+                "Swatch" to { json: String -> serializer.deserialize<com.example.petstore.models.Swatch>(json) },
+                "Tag" to { json: String -> serializer.deserialize<com.example.petstore.models.Tag>(json) },
+                "Tier" to { json: String -> serializer.deserialize<com.example.petstore.models.Tier>(json) },
+                "TreatmentRecord" to { json: String -> serializer.deserialize<com.example.petstore.models.TreatmentRecord>(json) },
+                "TreeNode" to { json: String -> serializer.deserialize<com.example.petstore.models.TreeNode>(json) },
+                "Truck" to { json: String -> serializer.deserialize<com.example.petstore.models.Truck>(json) },
+                "UnexpectedFailure" to { json: String -> serializer.deserialize<com.example.petstore.models.UnexpectedFailure>(json) },
+                "UpstreamFailure" to { json: String -> serializer.deserialize<com.example.petstore.models.UpstreamFailure>(json) },
+                "Vehicle" to { json: String -> serializer.deserialize<com.example.petstore.models.Vehicle>(json) },
+                "WetFood" to { json: String -> serializer.deserialize<com.example.petstore.models.WetFood>(json) },
+            )
+        for ((name, decode) in models) {
+            val random = RandomSource.seeded(ROUND_TRIP_SEED)
+            repeat(ROUND_TRIP_CASES) {
+                val json = roundTrip.mapper.writeValueAsString(roundTrip.fake(random, mapOf("t" to "ref", "name" to name), 0))
+                val first = decode(json)
+                val second = decode(serializer.serialize(first))
+                assertEquals(first, second, "$name $json")
+            }
+        }
+    }
 }
 
 // File-scoped fixture: a property whose wire name begins with a digit.
@@ -4492,4 +4622,611 @@ private data class DigitLeadingName(
 private enum class WireSeparatorEnum {
     @SerialName("@@")
     AT_AT,
+}
+
+// D220: every model, filled with random schema-valid values from a seeded faker
+// (kotest-property), encodes to JSON and decodes back to a value equal to the
+// first decode. The schemas come from the generator as one base64 JSON document.
+private const val ROUND_TRIP_SEED = 20261129L
+
+private const val ROUND_TRIP_CASES = 5
+
+private val ROUND_TRIP_SCHEMAS =
+    listOf(
+        "eyJBY2NvdW50Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7",
+        "InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6",
+        "ZmFsc2V9LHsibmFtZSI6InVzZXJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQi",
+        "OnRydWV9LHsibmFtZSI6InBhc3N3b3JkIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJwYXNz",
+        "d29yZCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkFsbG93YW5jZSI6eyJ0Ijoib2JqZWN0IiwicHJv",
+        "cHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWluTGVuIjoyLCJtYXhM",
+        "ZW4iOjV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNvdW50Iiwic2NoZW1hIjp7InQiOiJp",
+        "bnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MSwibWF4IjoxMH0sInJlcXVpcmVkIjpmYWxzZX0seyJu",
+        "YW1lIjoicmF0aW8iLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MSwi",
+        "bWF4IjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzdGVwIiwic2NoZW1hIjp7InQiOiJp",
+        "bnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDAsIm11bHQiOjV9LCJyZXF1aXJl",
+        "ZCI6ZmFsc2V9LHsibmFtZSI6ImNvZGVzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7",
+        "InQiOiJzdHIifSwibWluSXRlbXMiOjEsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7",
+        "Im5hbWUiOiJsaW1pdHMiLCJzY2hlbWEiOnsidCI6Im1hcCIsInZhbHVlcyI6eyJ0IjoiaW50Iiwi",
+        "Zm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwibWluUHJvcHMiOjEsIm1heFByb3Bz",
+        "IjoyfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0aWVyIiwic2NoZW1hIjp7InQiOiJyZWYi",
+        "LCJuYW1lIjoiQWxsb3dhbmNlVGllciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBhcnRz",
+        "Iiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiQWxsb3dh",
+        "bmNlVGllciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9XX0s",
+        "IkFsbG93YW5jZVRpZXIiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGV2ZWwiLCJz",
+        "Y2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJl",
+        "cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwibWF4TGVu",
+        "IjozfSwicmVxdWlyZWQiOmZhbHNlfV19LCJBcGlSZXNwb25zZSI6eyJ0Ijoib2JqZWN0IiwicHJv",
+        "cHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1p",
+        "biI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InR5cGUiLCJzY2hl",
+        "bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hl",
+        "bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkF1ZGl0Ijp7InQiOiJvYmplY3Qi",
+        "LCJwcm9wcyI6W3sibmFtZSI6InRhZ3MiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsi",
+        "dCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi",
+        "bmFtZSI6InNjb3JlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwi",
+        "bWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InBheWxvYWQiLCJzY2hlbWEi",
+        "OnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkF2YWlsYWJpbGl0eSI6eyJ0IjoiZW51",
+        "bSIsInZhbHVlcyI6WyJBdmFpbGFibGUiLCJTb2xkIiwib24taG9sZCIsIm8nY2xvY2siLCJhXFxi",
+        "IiwiJGVxIiwiI3t4fSJdfSwiQmluYXJ5VmF1bHQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+        "YW1lIjoic2VhbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJyZXF1aXJlZCI6",
+        "ZmFsc2V9LHsibmFtZSI6InNoYXJkcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0",
+        "Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJl",
+        "ZCI6ZmFsc2V9LHsibmFtZSI6ImxhYmVscyIsInNjaGVtYSI6eyJ0IjoibWFwIiwidmFsdWVzIjp7",
+        "InQiOiJzdHIiLCJmbXQiOiJieXRlIn0sIm1pblByb3BzIjowLCJtYXhQcm9wcyI6Mn0sInJlcXVp",
+        "cmVkIjpmYWxzZX1dfSwiQmxvYnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGFi",
+        "ZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwiZXh0cmEiOnsidCI6",
+        "InN0ciIsImZtdCI6ImJ5dGUifX0sIkNhciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
+        "OiJ2ZWhpY2xlVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJjYXIiXX0sInJl",
+        "cXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwbGF0ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVp",
+        "cmVkIjp0cnVlfSx7Im5hbWUiOiJkb29yQ291bnQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6",
+        "ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjp0cnVlfV19LCJDYXRlZ29y",
+        "eSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50",
+        "IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7",
+        "Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJD",
+        "aXJjbGUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoic2hhcGVUeXBlIiwic2NoZW1h",
+        "Ijp7InQiOiJlbnVtIiwidmFsdWVzIjpbIkNpcmNsZSJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFt",
+        "ZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+        "OiJyYWRpdXMiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIsIm1pbiI6MCwibWF4",
+        "Ijo0MDAwfSwicmVxdWlyZWQiOnRydWV9XX0sIkNvbG9yIjp7InQiOiJlbnVtIiwidmFsdWVzIjpb",
+        "InJlZCIsImdyZWVuIiwiYmx1ZSJdfSwiQ291bnRlcnMiOnsidCI6Im9iamVjdCIsInByb3BzIjpb",
+        "eyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwi",
+        "ZXh0cmEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH19LCJE",
+        "ZWZhdWx0cyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJyZXRyaWVzIiwic2NoZW1h",
+        "Ijp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJl",
+        "ZCI6ZmFsc2V9LHsibmFtZSI6Im1vZGUiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsi",
+        "bG93IiwibWVkaXVtIiwiaGlnaCJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsYWJlbCIs",
+        "InNjaGVtYSI6eyJ0Ijoic3RyIiwibnVsbGFibGUiOnRydWV9LCJyZXF1aXJlZCI6ZmFsc2V9LHsi",
+        "bmFtZSI6ImdyZWV0aW5nIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7",
+        "Im5hbWUiOiJzd2F0Y2giLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJTd2F0Y2gifSwicmVx",
+        "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyYXRpbyIsInNjaGVtYSI6eyJ0IjoibnVtIiwibWluIjow",
+        "LCJtYXgiOjQwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InNjYWxlIiwic2NoZW1hIjp7",
+        "InQiOiJudW0iLCJmbXQiOiJmbG9hdCIsIm1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZh",
+        "bHNlfSx7Im5hbWUiOiJ3ZWlnaHQiLCJzY2hlbWEiOnsidCI6Im51bSIsImZtdCI6ImRvdWJsZSIs",
+        "Im1pbiI6MCwibWF4Ijo0MDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjZWlsaW5nIiwi",
+        "c2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJy",
+        "ZXF1aXJlZCI6ZmFsc2V9XX0sIkRlcGFydG1lbnQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+        "YW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUi",
+        "OiJsZWFkIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRW1wbG95ZWUifSwicmVxdWlyZWQi",
+        "OmZhbHNlfV19LCJEcnlGb29kIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImZvb2RU",
+        "eXBlIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbImRyeSJdfSwicmVxdWlyZWQiOnRy",
+        "dWV9LHsibmFtZSI6IndlaWdodEtnIiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUi",
+        "LCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwcmljZVBlcktn",
+        "Iiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkZWNpbWFsIiwibWluIjowLCJtYXgiOjQwMDB9",
+        "LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIkVkZ2VDYXNlcyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7",
+        "Im5hbWUiOiJmcmVlRm9ybUFueSIsInNjaGVtYSI6eyJ0IjoiYW55In0sInJlcXVpcmVkIjpmYWxz",
+        "ZX0seyJuYW1lIjoiZmF2b3JpdGVDb2xvciIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkNv",
+        "bG9yIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicGVybWlzc2lvbnNOb3RlIiwic2NoZW1h",
+        "Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhbmQiLCJzY2hlbWEiOnsi",
+        "dCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvciIsInNjaGVtYSI6eyJ0Ijoi",
+        "Ym9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5vdCIsInNjaGVtYSI6eyJ0IjoiYm9v",
+        "bCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImNsYXNzIiwic2NoZW1hIjp7InQiOiJzdHIi",
+        "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJyZXR1cm4iLCJzY2hlbWEiOnsidCI6InN0ciJ9",
+        "LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InJldHJ5QWZ0ZXIiLCJzY2hlbWEiOnsidCI6InN0",
+        "ciIsImZtdCI6ImR1cmF0aW9uIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZXhwaXJlc0F0",
+        "Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNl",
+        "fSx7Im5hbWUiOiIyZmEiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfSx7",
+        "Im5hbWUiOiJzZXBhcmF0b3IiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJTZXBhcmF0b3Ii",
+        "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJudWxsIiwic2NoZW1hIjp7InQiOiJzdHIifSwi",
+        "cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0cnVlIiwic2NoZW1hIjp7InQiOiJib29sIn0sInJl",
+        "cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiZmFsc2UiLCJzY2hlbWEiOnsidCI6ImJvb2wifSwicmVx",
+        "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJsYXN0RXJyb3IiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5h",
+        "bWUiOiJNb2RlbEVycm9yIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoib3V0Y29tZSIsInNj",
+        "aGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6Ik1vZGVsUmVzdWx0In0sInJlcXVpcmVkIjpmYWxzZX0s",
+        "eyJuYW1lIjoiY3V0b2ZmIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ0aW1lIn0sInJlcXVp",
+        "cmVkIjpmYWxzZX0seyJuYW1lIjoicGhhc2UiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMi",
+        "OlsiSW4tU3RvY2siLCJvbi1ob2xkIiwiT1VUX09GX1NUT0NLIl19LCJyZXF1aXJlZCI6ZmFsc2V9",
+        "LHsibmFtZSI6InNsdWciLCJzY2hlbWEiOnsidCI6InN0ciIsImNob2ljZXMiOlsiMS9hYmMiXX0s",
+        "InJlcXVpcmVkIjpmYWxzZX1dfSwiRW1wbG95ZWUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+        "YW1lIjoibmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUi",
+        "OiJkZXBhcnRtZW50Iiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiRGVwYXJ0bWVudCJ9LCJy",
+        "ZXF1aXJlZCI6ZmFsc2V9XX0sIkZyZWVmb3JtIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFt",
+        "ZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV0sImV4dHJh",
+        "Ijp7InQiOiJhbnkifX0sIkxlZGdlciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJl",
+        "bnRyeUlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4Ijox",
+        "MDAwMDB9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiZW50cnlJZHMiLCJzY2hlbWEiOnsidCI6",
+        "ImFycmF5IiwiaXRlbXMiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjowLCJtYXgiOjEw",
+        "MDAwMH0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX1dfSwiTGV0",
+        "dGVyIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImtpbmQiLCJzY2hlbWEiOnsidCI6",
+        "ImVudW0iLCJ2YWx1ZXMiOlsibGV0dGVyIl19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoicGFn",
+        "ZXMiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAw",
+        "MH0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTWVkaWNhdGlvbiI6eyJ0Ijoib2JqZWN0IiwicHJvcHMi",
+        "Olt7Im5hbWUiOiJkcnVnTmFtZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVl",
+        "fSx7Im5hbWUiOiJkb3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9",
+        "LHsibmFtZSI6Im5vdGVzIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19",
+        "LCJNZW1iZXJOb3RGb3VuZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJjb2RlIiwi",
+        "c2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJy",
+        "ZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImRldGFpbCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJl",
+        "cXVpcmVkIjpmYWxzZX1dfSwiTWVtbyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJt",
+        "ZW1vSWQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoidGV4",
+        "dCIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiTWV0YWRhdGEiOnsi",
+        "dCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY3JlYXRlZEF0Iiwic2NoZW1hIjp7InQiOiJz",
+        "dHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZhbHNlfV0sImV4dHJhIjp7InQiOiJz",
+        "dHIifX0sIk1vZGVsRXJyb3IiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIs",
+        "InNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwi",
+        "cmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwi",
+        "cmVxdWlyZWQiOmZhbHNlfV19LCJNb2RlbFJlc3VsdCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7",
+        "Im5hbWUiOiJvayIsInNjaGVtYSI6eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIk1v",
+        "bWVudHMiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGFiZWwiLCJzY2hlbWEiOnsi",
+        "dCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwiZXh0cmEiOnsidCI6InN0ciIsImZtdCI6ImRh",
+        "dGUtdGltZSJ9fSwiTmF0aXZlVmFsdWVzIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6",
+        "ImFkZHJlc3M0Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJpcHY0In0sInJlcXVpcmVkIjpm",
+        "YWxzZX0seyJuYW1lIjoiYWRkcmVzczYiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6ImlwdjYi",
+        "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJhZGRyZXNzZXMiLCJzY2hlbWEiOnsidCI6ImFy",
+        "cmF5IiwiaXRlbXMiOnsidCI6InN0ciIsImZtdCI6ImlwdjYifSwibWluSXRlbXMiOjAsIm1heEl0",
+        "ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJob21lcGFnZSIsInNjaGVtYSI6eyJ0",
+        "Ijoic3RyIiwiZm10IjoidXJpIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiYW1vdW50Iiwi",
+        "c2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkZWNpbWFsIiwibWluIjowLCJtYXgiOjQwMDB9LCJy",
+        "ZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImFtb3VudHMiLCJzY2hlbWEiOnsidCI6ImFycmF5Iiwi",
+        "aXRlbXMiOnsidCI6Im51bSIsImZtdCI6ImRlY2ltYWwiLCJtaW4iOjAsIm1heCI6NDAwMH0sIm1p",
+        "bkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibGVkZ2Vy",
+        "Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkZWNpbWFsIn0sInJlcXVpcmVkIjpmYWxzZX0s",
+        "eyJuYW1lIjoid2FpdCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZHVyYXRpb24ifSwicmVx",
+        "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzaW5jZSIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10Ijoi",
+        "ZGF0ZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imhvc3QiLCJzY2hlbWEiOnsidCI6InN0",
+        "ciIsImZtdCI6Imhvc3RuYW1lIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiY29udGFjdCIs",
+        "InNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZW1haWwifSwicmVxdWlyZWQiOmZhbHNlfV19LCJP",
+        "cmRlciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJpZCIsInNjaGVtYSI6eyJ0Ijoi",
+        "aW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNl",
+        "fSx7Im5hbWUiOiJwZXRJZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4i",
+        "OjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJxdWFudGl0eSIsInNj",
+        "aGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjEsIm1heCI6MTAwfSwicmVxdWly",
+        "ZWQiOmZhbHNlfSx7Im5hbWUiOiJ0cmFja2luZ0lkIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQi",
+        "OiJ1dWlkIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoic2hpcERhdGUiLCJzY2hlbWEiOnsi",
+        "dCI6InN0ciIsImZtdCI6ImRhdGUtdGltZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InN0",
+        "YXR1cyIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJwbGFjZWQiLCJhcHByb3ZlZCIs",
+        "ImRlbGl2ZXJlZCJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJjb21wbGV0ZSIsInNjaGVt",
+        "YSI6eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBhY2tldCI6eyJ0Ijoib2JqZWN0",
+        "IiwicHJvcHMiOlt7Im5hbWUiOiJraW5kIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpb",
+        "InBhY2tldCJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IndlaWdodEtnIiwic2NoZW1hIjp7",
+        "InQiOiJudW0iLCJmbXQiOiJkb3VibGUiLCJtaW4iOjAsIm1heCI6NDAwMH0sInJlcXVpcmVkIjpm",
+        "YWxzZX1dfSwiUGFyY2VsIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVmIiwibmFt",
+        "ZSI6IkxldHRlciJ9LHsidCI6InJlZiIsIm5hbWUiOiJQYWNrZXQifV19LCJQZXQiOnsidCI6Im9i",
+        "amVjdCIsInByb3BzIjpbeyJuYW1lIjoiaWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6Imlu",
+        "dDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFt",
+        "ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJjYXRlZ29y",
+        "eSIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkNhdGVnb3J5In0sInJlcXVpcmVkIjpmYWxz",
+        "ZX0seyJuYW1lIjoicGhvdG9VcmxzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQi",
+        "OiJzdHIifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozLCJ1bmlxdWUiOnRydWV9LCJyZXF1aXJl",
+        "ZCI6dHJ1ZX0seyJuYW1lIjoidGFncyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0",
+        "IjoicmVmIiwibmFtZSI6IlRhZyJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJl",
+        "ZCI6ZmFsc2V9LHsibmFtZSI6InN0YXR1cyIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6",
+        "WyJhdmFpbGFibGUiLCJwZW5kaW5nIiwic29sZCJdfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+        "OiJsb2NhdGlvbiIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoiYW55In0sIm1p",
+        "bkl0ZW1zIjowLCJtYXhJdGVtcyI6MH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaG9tZXBh",
+        "Z2VVcmwiLCJzY2hlbWEiOnsidCI6InN0ciIsImZtdCI6InVyaSJ9LCJyZXF1aXJlZCI6ZmFsc2V9",
+        "LHsibmFtZSI6InRodW1ibmFpbFJlZiIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoidXJpLXJl",
+        "ZmVyZW5jZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImxpbmtUZW1wbGF0ZSIsInNjaGVt",
+        "YSI6eyJ0Ijoic3RyIiwiZm10IjoidXJpLXRlbXBsYXRlIn0sInJlcXVpcmVkIjpmYWxzZX0seyJu",
+        "YW1lIjoib3duZXJFbWFpbCIsInNjaGVtYSI6eyJ0Ijoic3RyIiwiZm10IjoiZW1haWwifSwicmVx",
+        "dWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ3ZWlnaHRLZyIsInNjaGVtYSI6eyJ0IjoibnVtIiwibWlu",
+        "IjowLCJtYXgiOjQwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5pY2tuYW1lIiwic2No",
+        "ZW1hIjp7InQiOiJzdHIiLCJtaW5MZW4iOjIsIm1heExlbiI6OH0sInJlcXVpcmVkIjpmYWxzZX1d",
+        "fSwiUGV0QWZ0ZXJQYWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImRhdGEiLCJz",
+        "Y2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQifSwibWlu",
+        "SXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJoYXNfbW9y",
+        "ZSIsInNjaGVtYSI6eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imxhc3Rf",
+        "aWQiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldEFyY2hpdmVQ",
+        "YWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Iml0ZW1zIiwic2NoZW1hIjp7InQi",
+        "OiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0In0sIm1pbkl0ZW1zIjowLCJt",
+        "YXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmV4dF9jdXJzb3IiLCJzY2hl",
+        "bWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldENhdGFsb2dQYWdlIjp7InQi",
+        "OiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Iml0ZW1zIiwic2NoZW1hIjp7InQiOiJhcnJheSIs",
+        "Iml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0In0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6",
+        "M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmV4dF9jdXJzb3IiLCJzY2hlbWEiOnsidCI6",
+        "InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldENyaXRlcmlhIjp7InQiOiJvYmplY3QiLCJw",
+        "cm9wcyI6W3sibmFtZSI6ImJyZWVkIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZh",
+        "bHNlfSx7Im5hbWUiOiJtaW5fYWdlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIs",
+        "Im1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldEV2ZW50UGFnZSI6",
+        "eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJldmVudHMiLCJzY2hlbWEiOnsidCI6ImFy",
+        "cmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1",
+        "aXJlZCI6ZmFsc2V9LHsibmFtZSI6InVwdG8iLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJl",
+        "ZCI6ZmFsc2V9XX0sIlBldEZvb2QiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYi",
+        "LCJuYW1lIjoiRHJ5Rm9vZCJ9LHsidCI6InJlZiIsIm5hbWUiOiJXZXRGb29kIn1dfSwiUGV0TWF0",
+        "Y2hQYWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InBldHMiLCJzY2hlbWEiOnsi",
+        "dCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQifSwibWluSXRlbXMiOjAs",
+        "Im1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvd25lcnMiLCJzY2hlbWEi",
+        "OnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMi",
+        "OjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5leHRfY3Vyc29yIiwic2NoZW1hIjp7InQi",
+        "OiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXROZXh0VXJsUGFnZSI6eyJ0Ijoib2JqZWN0",
+        "IiwicHJvcHMiOlt7Im5hbWUiOiJpdGVtcyIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6",
+        "eyJ0IjoicmVmIiwibmFtZSI6IlBldCJ9LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1",
+        "aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5leHRfdXJsIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQi",
+        "OiJ1cmkifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXROb3RlUGFnZSI6eyJ0Ijoib2JqZWN0Iiwi",
+        "cHJvcHMiOlt7Im5hbWUiOiJyb3dzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQi",
+        "OiJzdHIifSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5h",
+        "bWUiOiJmb2xsb3dpbmciLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0s",
+        "IlBldE9mZnNldFBhZ2UiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiaXRlbXMiLCJz",
+        "Y2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InJlZiIsIm5hbWUiOiJQZXQifSwibWlu",
+        "SXRlbXMiOjAsIm1heEl0ZW1zIjozfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJoYXNfbW9y",
+        "ZSIsInNjaGVtYSI6eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlBldFBhZ2VOdW1i",
+        "ZXJQYWdlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6Iml0ZW1zIiwic2NoZW1hIjp7",
+        "InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiUGV0In0sIm1pbkl0ZW1zIjow",
+        "LCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaGFzX21vcmUiLCJzY2hl",
+        "bWEiOnsidCI6ImJvb2wifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQZXRQYXNzcG9ydCI6eyJ0Ijoi",
+        "b2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJwZXQiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUi",
+        "OiJQZXQifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJ0aHVtYm5haWwiLCJzY2hlbWEiOnsi",
+        "dCI6InN0ciIsImZtdCI6ImJ5dGUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJzY2FucyIs",
+        "InNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9LCJt",
+        "aW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imlzc3Vl",
+        "ZEF0Iiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOmZh",
+        "bHNlfSx7Im5hbWUiOiJiaW9tZXRyaWNDaGlwIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJi",
+        "eXRlIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGV0VHJlYXRtZW50Ijp7InQiOiJ1bmlvbiIsInZh",
+        "cmlhbnRzIjpbeyJ0IjoicmVmIiwibmFtZSI6Ik1lZGljYXRpb24ifSx7InQiOiJyZWYiLCJuYW1l",
+        "IjoiU3VyZ2VyeSJ9XX0sIlBldFdpdGhPd25lciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h",
+        "bWUiOiJpZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6",
+        "MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJz",
+        "dHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImNhdGVnb3J5Iiwic2NoZW1hIjp7InQiOiJy",
+        "ZWYiLCJuYW1lIjoiQ2F0ZWdvcnkifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJwaG90b1Vy",
+        "bHMiLCJzY2hlbWEiOnsidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJtaW5JdGVtcyI6",
+        "MCwibWF4SXRlbXMiOjMsInVuaXF1ZSI6dHJ1ZX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJ0",
+        "YWdzIiwic2NoZW1hIjp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJyZWYiLCJuYW1lIjoiVGFn",
+        "In0sIm1pbkl0ZW1zIjowLCJtYXhJdGVtcyI6M30sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi",
+        "c3RhdHVzIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbImF2YWlsYWJsZSIsInBlbmRp",
+        "bmciLCJzb2xkIl19LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImxvY2F0aW9uIiwic2NoZW1h",
+        "Ijp7InQiOiJhcnJheSIsIml0ZW1zIjp7InQiOiJhbnkifSwibWluSXRlbXMiOjAsIm1heEl0ZW1z",
+        "IjowfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJob21lcGFnZVVybCIsInNjaGVtYSI6eyJ0",
+        "Ijoic3RyIiwiZm10IjoidXJpIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoidGh1bWJuYWls",
+        "UmVmIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJ1cmktcmVmZXJlbmNlIn0sInJlcXVpcmVk",
+        "IjpmYWxzZX0seyJuYW1lIjoibGlua1RlbXBsYXRlIiwic2NoZW1hIjp7InQiOiJzdHIiLCJmbXQi",
+        "OiJ1cmktdGVtcGxhdGUifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvd25lckVtYWlsIiwi",
+        "c2NoZW1hIjp7InQiOiJzdHIiLCJmbXQiOiJlbWFpbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFt",
+        "ZSI6IndlaWdodEtnIiwic2NoZW1hIjp7InQiOiJudW0iLCJtaW4iOjAsIm1heCI6NDAwMH0sInJl",
+        "cXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmlja25hbWUiLCJzY2hlbWEiOnsidCI6InN0ciIsIm1p",
+        "bkxlbiI6MiwibWF4TGVuIjo4fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJvd25lck5hbWUi",
+        "LCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX1dfSwiUGhvdG8iOnsidCI6Im9i",
+        "amVjdCIsInByb3BzIjpbeyJuYW1lIjoiaWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6Imlu",
+        "dDY0IiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiY2Fw",
+        "dGlvbiIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaXNQ",
+        "cmltYXJ5Iiwic2NoZW1hIjp7InQiOiJib29sIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoi",
+        "dXJsIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJQaG90b01ldGFk",
+        "YXRhIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImNhcHRpb24iLCJzY2hlbWEiOnsi",
+        "dCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6ImlzUHJpbWFyeSIsInNjaGVtYSI6",
+        "eyJ0IjoiYm9vbCJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6InRha2VuQXQiLCJzY2hlbWEi",
+        "OnsidCI6InN0ciIsImZtdCI6ImRhdGUtdGltZSJ9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6",
+        "ImxvY2F0aW9uIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiUGhvdG9NZXRhZGF0YUxvY2F0",
+        "aW9uIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUGhvdG9NZXRhZGF0YUxvY2F0aW9uIjp7InQiOiJv",
+        "YmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxhdCIsInNjaGVtYSI6eyJ0IjoibnVtIiwiZm10Ijoi",
+        "ZG91YmxlIiwibWluIjowLCJtYXgiOjQwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Imxu",
+        "ZyIsInNjaGVtYSI6eyJ0IjoibnVtIiwiZm10IjoiZG91YmxlIiwibWluIjowLCJtYXgiOjQwMDB9",
+        "LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlByaW9yaXR5Ijp7InQiOiJlbnVtIiwidmFsdWVzIjpbMSwy",
+        "LDNdfSwiUHJvamVjdE5vdEZvdW5kIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImNv",
+        "ZGUiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAw",
+        "MH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibWVzc2FnZSIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+        "In0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUmFuayI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WzEsMiwz",
+        "XX0sIlJlYWRpbmciOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoibGV2ZWwiLCJzY2hl",
+        "bWEiOnsidCI6InJlZiIsIm5hbWUiOiJSZWFkaW5nTGV2ZWwifSwicmVxdWlyZWQiOnRydWV9LHsi",
+        "bmFtZSI6InNoYXBlIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiUmVhZGluZ1NoYXBlIn0s",
+        "InJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoiaW5saW5lTGV2ZWwiLCJzY2hlbWEiOnsidCI6InJl",
+        "ZiIsIm5hbWUiOiJSZWFkaW5nSW5saW5lTGV2ZWwifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+        "OiJub3RoaW5nIiwic2NoZW1hIjp7InQiOiJudWxsIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUmVh",
+        "ZGluZ0lubGluZUxldmVsIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0Ijoic3RyIn0seyJ0",
+        "IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAwfV19LCJSZWFkaW5nTGV2",
+        "ZWwiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJzdHIifSx7InQiOiJpbnQiLCJmbXQi",
+        "OiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9XX0sIlJlYWRpbmdTaGFwZSI6eyJ0IjoidW5p",
+        "b24iLCJ2YXJpYW50cyI6W3sidCI6ImFycmF5IiwiaXRlbXMiOnsidCI6InN0ciJ9LCJtaW5JdGVt",
+        "cyI6MCwibWF4SXRlbXMiOjN9LHsidCI6Im1hcCIsInZhbHVlcyI6eyJ0Ijoic3RyIn0sIm1pblBy",
+        "b3BzIjowLCJtYXhQcm9wcyI6Mn1dfSwiUmVqZWN0ZWRSZXF1ZXN0Ijp7InQiOiJvYmplY3QiLCJw",
+        "cm9wcyI6W3sibmFtZSI6ImNvZGUiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwi",
+        "bWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibWVzc2FnZSIs",
+        "InNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiUmVxdWlyZWROdWxsYWJs",
+        "ZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJub3RlIiwic2NoZW1hIjp7InQiOiJz",
+        "dHIiLCJudWxsYWJsZSI6dHJ1ZX0sInJlcXVpcmVkIjp0cnVlfV19LCJSZXNlcnZhdGlvbiI6eyJ0",
+        "Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJyZXNlcnZhdGlvbklkIiwic2NoZW1hIjp7InQi",
+        "OiJpbnQiLCJmbXQiOiJpbnQ2NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6dHJ1",
+        "ZX0seyJuYW1lIjoicXVhbnRpdHkiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwi",
+        "bWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjp0cnVlfV19LCJSZXNlcnZhdGlvblJlY2Vp",
+        "cHQiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoicmVjZWlwdENvZGUiLCJzY2hlbWEi",
+        "OnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiZXhwaXJlc0F0Iiwic2NoZW1h",
+        "Ijp7InQiOiJzdHIiLCJmbXQiOiJkYXRlLXRpbWUifSwicmVxdWlyZWQiOnRydWV9XX0sIlJlc2Vy",
+        "dmVTdG9ja1Jlc3BvbnNlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVmIiwibmFt",
+        "ZSI6IlJlc2VydmF0aW9uIn0seyJ0IjoicmVmIiwibmFtZSI6IlJlc2VydmF0aW9uUmVjZWlwdCJ9",
+        "XX0sIlJvc3RlciI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJsYWJlbCIsInNjaGVt",
+        "YSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dLCJleHRyYSI6eyJ0IjoicmVmIiwibmFt",
+        "ZSI6IkNhdGVnb3J5In19LCJTZW5zb3JzIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6",
+        "InNpdGUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XSwiZXh0cmEiOnsi",
+        "dCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH19LCJTZXBhcmF0b3Ii",
+        "OnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsiICIsIkBAIiwiYS1iIiwiYV9iIl19LCJTZXRQZXRBdmF0",
+        "YXJSZXF1ZXN0Ijp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImRhdGEiLCJzY2hlbWEi",
+        "OnsidCI6InN0ciIsImZtdCI6ImJ5dGUifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6Im1pbWVU",
+        "eXBlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9XX0sIlNldFBldEF2YXRh",
+        "clRodW1ibmFpbFJlcXVlc3QiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJzdHIiLCJm",
+        "bXQiOiJieXRlIn0seyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0Ijoic3RyIiwiZm10IjoiYnl0ZSJ9",
+        "LCJtaW5JdGVtcyI6MCwibWF4SXRlbXMiOjN9XX0sIlNoYXBlIjp7InQiOiJ1bmlvbiIsInZhcmlh",
+        "bnRzIjpbeyJ0IjoicmVmIiwibmFtZSI6IkNpcmNsZSJ9LHsidCI6InJlZiIsIm5hbWUiOiJTcXVh",
+        "cmUifV19LCJTaGlwbWVudCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJraW5kIiwi",
+        "c2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImN1c3RvbXNDb2Rl",
+        "Iiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJwb3N0Y29k",
+        "ZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiU3BhcnNlIjp7InQi",
+        "OiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIifSwi",
+        "cmVxdWlyZWQiOmZhbHNlfV0sImV4dHJhIjp7InQiOiJzdHIiLCJudWxsYWJsZSI6dHJ1ZX19LCJT",
+        "cXVhcmUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoic2hhcGVUeXBlIiwic2NoZW1h",
+        "Ijp7InQiOiJlbnVtIiwidmFsdWVzIjpbIlNxdWFyZSJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFt",
+        "ZSI6ImxhYmVsIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+        "OiJzaWRlIiwic2NoZW1hIjp7InQiOiJudW0iLCJmbXQiOiJkb3VibGUiLCJtaW4iOjAsIm1heCI6",
+        "NDAwMH0sInJlcXVpcmVkIjp0cnVlfV19LCJTdGFnZSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJw",
+        "YXVzZWQiLCJhY3RpdmUiLCJsaXZlIl19LCJTdGF0ZUNvbmZsaWN0Ijp7InQiOiJvYmplY3QiLCJw",
+        "cm9wcyI6W3sibmFtZSI6ImNvZGUiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwi",
+        "bWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibWVzc2FnZSIs",
+        "InNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiU3RvY2tJdGVtIjp7InQi",
+        "OiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InByaW9yaXR5Iiwic2NoZW1hIjp7InQiOiJyZWYi",
+        "LCJuYW1lIjoiUHJpb3JpdHkifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6ImF2YWlsYWJpbGl0",
+        "eSIsInNjaGVtYSI6eyJ0IjoicmVmIiwibmFtZSI6IkF2YWlsYWJpbGl0eSJ9LCJyZXF1aXJlZCI6",
+        "ZmFsc2V9LHsibmFtZSI6Im1hdHJpeCIsInNjaGVtYSI6eyJ0IjoiYXJyYXkiLCJpdGVtcyI6eyJ0",
+        "IjoiYXJyYXkiLCJpdGVtcyI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6",
+        "MTAwMDAwfSwibWluSXRlbXMiOjAsIm1heEl0ZW1zIjozfSwibWluSXRlbXMiOjAsIm1heEl0ZW1z",
+        "IjozfSwicmVxdWlyZWQiOmZhbHNlfV19LCJTdHJpY3RUYWciOnsidCI6Im9iamVjdCIsInByb3Bz",
+        "IjpbeyJuYW1lIjoiaWQiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDY0IiwibWluIjow",
+        "LCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibmFtZSIsInNjaGVtYSI6",
+        "eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiU3Vic2NyaXB0aW9uIjp7InQiOiJvYmpl",
+        "Y3QiLCJwcm9wcyI6W3sibmFtZSI6InRpZXIiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJU",
+        "aWVyIn0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoicmFuayIsInNjaGVtYSI6eyJ0IjoicmVm",
+        "IiwibmFtZSI6IlJhbmsifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InN0YWdlIiwic2NoZW1h",
+        "Ijp7InQiOiJyZWYiLCJuYW1lIjoiU3RhZ2UifSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJp",
+        "bnRlcnZhbCIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJtb250aCIsInllYXIiXX0s",
+        "InJlcXVpcmVkIjpmYWxzZX1dfSwiU3VyZ2VyeSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5h",
+        "bWUiOiJwcm9jZWR1cmVOYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOnRydWV9",
+        "LHsibmFtZSI6ImR1cmF0aW9uTWludXRlcyIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50",
+        "MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJub3Rl",
+        "cyIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiU3dhdGNoIjp7InQi",
+        "OiJlbnVtIiwidmFsdWVzIjpbInJlZCIsImdyZWVuIiwiYmx1ZSJdfSwiVGFnIjp7InQiOiJvYmpl",
+        "Y3QiLCJwcm9wcyI6W3sibmFtZSI6ImlkIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQ2",
+        "NCIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im5hbWUi",
+        "LCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlRpZXIiOnsidCI6ImVu",
+        "dW0iLCJ2YWx1ZXMiOlsicyIsIm0iLCJsIl19LCJUcmVhdG1lbnRSZWNvcmQiOnsidCI6InVuaW9u",
+        "IiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiU3VyZ2VyeSJ9LHsidCI6InJlZiIsIm5h",
+        "bWUiOiJNZWRpY2F0aW9uIn1dfSwiVHJlZU5vZGUiOnsidCI6Im9iamVjdCIsInByb3BzIjpbeyJu",
+        "YW1lIjoidmFsdWUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1l",
+        "IjoiY2hpbGQiLCJzY2hlbWEiOnsidCI6InJlZiIsIm5hbWUiOiJUcmVlTm9kZSJ9LCJyZXF1aXJl",
+        "ZCI6ZmFsc2V9XX0sIlRydWNrIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6InZlaGlj",
+        "bGVUeXBlIiwic2NoZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInRydWNrIl19LCJyZXF1aXJl",
+        "ZCI6dHJ1ZX0seyJuYW1lIjoicGxhdGUiLCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6",
+        "dHJ1ZX0seyJuYW1lIjoicGF5bG9hZEtnIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQz",
+        "MiIsIm1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlVuZXhwZWN0ZWRG",
+        "YWlsdXJlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImNvZGUiLCJzY2hlbWEiOnsi",
+        "dCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjpm",
+        "YWxzZX0seyJuYW1lIjoibWVzc2FnZSIsInNjaGVtYSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjpm",
+        "YWxzZX1dfSwiVXBzdHJlYW1GYWlsdXJlIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6",
+        "ImNvZGUiLCJzY2hlbWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEw",
+        "MDAwMH0sInJlcXVpcmVkIjpmYWxzZX0seyJuYW1lIjoibWVzc2FnZSIsInNjaGVtYSI6eyJ0Ijoi",
+        "c3RyIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiVmVoaWNsZSI6eyJ0IjoidW5pb24iLCJ2YXJpYW50",
+        "cyI6W3sidCI6InJlZiIsIm5hbWUiOiJDYXIifSx7InQiOiJyZWYiLCJuYW1lIjoiVHJ1Y2sifV19",
+        "LCJXZXRGb29kIjp7InQiOiJvYmplY3QiLCJwcm9wcyI6W3sibmFtZSI6ImZvb2RUeXBlIiwic2No",
+        "ZW1hIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbIndldCJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFt",
+        "ZSI6InZvbHVtZU1sIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwi",
+        "bWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6dHJ1ZX1dfX0=",
+    )
+
+/** Draws a JSON value for a round-trip schema from the faker. */
+private class RoundTrip {
+    val mapper =
+        com.fasterxml.jackson.databind
+            .ObjectMapper()
+
+    private val schemas: Map<String, Any?> =
+        mapper.readValue(
+            java.util.Base64
+                .getDecoder()
+                .decode(ROUND_TRIP_SCHEMAS.joinToString("")),
+            Map::class.java,
+        ) as Map<String, Any?>
+
+    fun fake(
+        random: RandomSource,
+        schema: Map<String, Any?>,
+        depth: Int,
+    ): Any? {
+        if (schema["nullable"] == true && between(random, 0, 3) == 0L) {
+            return null
+        }
+        return when (schema["t"]) {
+            "ref" -> fake(random, schemas[schema["name"].toString()] as Map<String, Any?>, depth)
+            "null" -> null
+            "bool" -> Arb.boolean().next(random)
+            "enum" -> pick(random, schema["values"] as List<Any?>)
+            "int" -> fakeInteger(random, schema)
+            "num" -> fakeNumber(random, schema)
+            "str" -> fakeString(random, schema)
+            "array" -> fakeArray(random, schema, depth)
+            "map" -> fakeMap(random, schema, depth)
+            "union" -> fake(random, pick(random, schema["variants"] as List<Any?>) as Map<String, Any?>, depth)
+            "object" -> fakeObject(random, schema, depth)
+            else -> word(random)
+        }
+    }
+
+    private fun between(
+        random: RandomSource,
+        low: Long,
+        high: Long,
+    ): Long = Arb.long(low..high).next(random)
+
+    private fun word(random: RandomSource): String = Arb.string(3, 8, Codepoint.az()).next(random)
+
+    private fun number(
+        schema: Map<String, Any?>,
+        key: String,
+    ): Long = (schema[key] as Number).toLong()
+
+    private fun pick(
+        random: RandomSource,
+        values: List<Any?>,
+    ): Any? = values[between(random, 0, values.size - 1L).toInt()]
+
+    private fun fakeInteger(
+        random: RandomSource,
+        schema: Map<String, Any?>,
+    ): Long {
+        val low = number(schema, "min")
+        val high = number(schema, "max")
+        if (schema.containsKey("mult")) {
+            val step = number(schema, "mult")
+            return between(random, -Math.floorDiv(-low, step), Math.floorDiv(high, step)) * step
+        }
+        return between(random, low, high)
+    }
+
+    private fun fakeNumber(
+        random: RandomSource,
+        schema: Map<String, Any?>,
+    ): Double {
+        val low = number(schema, "min")
+        val high = number(schema, "max")
+        var quarters = between(random, low, high)
+        if (quarters % 4 == 0L) {
+            quarters =
+                if (quarters + 1 <= high) {
+                    quarters + 1
+                } else if (quarters - 1 >= low) {
+                    quarters - 1
+                } else {
+                    quarters
+                }
+        }
+        return quarters / 4.0
+    }
+
+    private fun pad(
+        value: Long,
+        width: Int,
+    ): String = value.toString().padStart(width, '0')
+
+    private fun fakeString(
+        random: RandomSource,
+        schema: Map<String, Any?>,
+    ): String {
+        val choices = schema["choices"] as List<Any?>?
+        if (!choices.isNullOrEmpty()) {
+            return pick(random, choices).toString()
+        }
+        val date =
+            pad(between(random, 2000, 2030), 4) + "-" + pad(between(random, 1, 12), 2) +
+                "-" + pad(between(random, 1, 28), 2)
+        val time =
+            pad(between(random, 0, 23), 2) + ":" + pad(between(random, 0, 59), 2) +
+                ":" + pad(between(random, 0, 59), 2)
+        val word = word(random)
+        return when (schema["fmt"]) {
+            "date" -> date
+            "date-time" -> date + "T" + time + "." + pad(between(random, 0, 999), 3) + "Z"
+            "time" -> time
+            "duration" -> between(random, 1, 86400).toString() + "s"
+            "uuid" ->
+                buildString {
+                    for (i in 0 until 32) {
+                        val digit =
+                            when (i) {
+                                12 -> 4L
+                                16 -> between(random, 8, 11)
+                                else -> between(random, 0, 15)
+                            }
+                        append(digit.toString(16))
+                        if (i == 7 || i == 11 || i == 15 || i == 19) {
+                            append('-')
+                        }
+                    }
+                }
+            "uri" -> "https://example.com/$word"
+            "uri-reference" -> "/$word"
+            "uri-template" -> "https://example.com/$word/{id}"
+            "email" -> "$word@example.com"
+            "hostname" -> "$word.example.com"
+            "ipv4" ->
+                listOf(between(random, 1, 254), between(random, 0, 255), between(random, 0, 255), between(random, 1, 254))
+                    .joinToString(".")
+            "ipv6" -> "2001:db8::" + between(random, 1, 65535).toString(16)
+            "byte" ->
+                java.util.Base64.getEncoder().encodeToString(
+                    ByteArray(between(random, 1, 12).toInt()) { between(random, 0, 255).toByte() },
+                )
+            "decimal" -> between(random, 0, 99999).toString() + "." + pad(between(random, 0, 99), 2)
+            else -> {
+                var text = word.padEnd(if (schema.containsKey("minLen")) number(schema, "minLen").toInt() else 0, 'a')
+                if (schema.containsKey("maxLen") && text.length > number(schema, "maxLen")) {
+                    text = text.substring(0, number(schema, "maxLen").toInt())
+                }
+                text
+            }
+        }
+    }
+
+    private fun fakeArray(
+        random: RandomSource,
+        schema: Map<String, Any?>,
+        depth: Int,
+    ): List<Any?> {
+        val low = number(schema, "minItems")
+        val count = between(random, low, if (depth >= 3) low else number(schema, "maxItems"))
+        val items = mutableListOf<Any?>()
+        val seen = mutableSetOf<String>()
+        var attempt = 0L
+        while (items.size < count && attempt < count * 10) {
+            attempt++
+            val item = fake(random, schema["items"] as Map<String, Any?>, depth + 1)
+            if (schema["unique"] != true || seen.add(mapper.writeValueAsString(item))) {
+                items.add(item)
+            }
+        }
+        return items
+    }
+
+    private fun fakeMap(
+        random: RandomSource,
+        schema: Map<String, Any?>,
+        depth: Int,
+    ): Map<String, Any?> {
+        val low = number(schema, "minProps")
+        val count = between(random, low, if (depth >= 3) low else number(schema, "maxProps"))
+        val entries = linkedMapOf<String, Any?>()
+        var attempt = 0L
+        while (entries.size < count && attempt < count * 10) {
+            attempt++
+            entries["s" + between(random, 100, 999)] = fake(random, schema["values"] as Map<String, Any?>, depth + 1)
+        }
+        return entries
+    }
+
+    private fun fakeObject(
+        random: RandomSource,
+        schema: Map<String, Any?>,
+        depth: Int,
+    ): Map<String, Any?> {
+        val result = linkedMapOf<String, Any?>()
+        val names = mutableSetOf<String>()
+        for (entry in schema["props"] as List<Any?>) {
+            val prop = entry as Map<String, Any?>
+            val name = prop["name"].toString()
+            names.add(name)
+            if (prop["required"] == true || (depth < 3 && Arb.boolean().next(random))) {
+                result[name] = fake(random, prop["schema"] as Map<String, Any?>, depth + 1)
+            }
+        }
+        if (schema.containsKey("extra") && depth < 3) {
+            repeat(between(random, 0, 2).toInt()) {
+                val key = "s" + between(random, 100, 999)
+                if (key !in names) {
+                    result[key] = fake(random, schema["extra"] as Map<String, Any?>, depth + 1)
+                }
+            }
+        }
+        return result
+    }
 }

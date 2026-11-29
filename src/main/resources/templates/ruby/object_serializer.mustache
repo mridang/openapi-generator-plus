@@ -508,7 +508,8 @@ module {{moduleName}}
           visited.add(obj_id)
           # @type var formats: Hash[Symbol, String]
           formats = object.class.const_defined?(:OPENAPI_FORMATS) ? object.class::OPENAPI_FORMATS : {}
-          # A required property whose schema allows null is written as null;
+          # A required property whose schema allows null, and an optional
+          # nullable one with a schema default (D222), is written as null;
           # every other nil property is omitted.
           # @type var nulls_written: Hash[Symbol, bool]
           nulls_written = object.class.const_defined?(:REQUIRED_NULLABLE) ? object.class::REQUIRED_NULLABLE : {}

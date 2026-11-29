@@ -28,6 +28,7 @@ group :development, :test do
   gem 'better_coverage', '~> 1.1'
   gem 'bundler-audit', '~> 0.9', require: false
   gem 'docker-api', '~> 2.4'
+  gem 'faker', '~> 3.5'
   gem 'minitest', '~> 5.0'
   gem 'opentelemetry-metrics-sdk', '~> 0.12'
   gem 'opentelemetry-sdk', '~> 1.5'

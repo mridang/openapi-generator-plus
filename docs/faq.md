@@ -42,6 +42,18 @@ Decision D145: a duration is the language's own duration type, `time.Duration` i
 
 Register a content decoder on the transport options: an encoding name and a function from the encoded body bytes to the decoded bytes. The SDK then advertises that name in `Accept-Encoding` on a buffered call and decodes a body sent with it through your function. No codec library is bundled, so you choose the one you trust. See [D205](decisions.md#d205-response-compression-is-pluggable).
 
+## Can I map a schema to my own type with `typeMappings` or `importMappings`?
+
+No. Decision D221: the OpenAPI Generator options `typeMappings` and `importMappings`, which put a type you supply in place of a schema, are not supported in any of the twelve SDKs. A type of your own cannot be tested by the generated suite, which round-trips every model (D220), and cannot be kept the same in all twelve SDKs, so the generated SDK may not build or may not read and write the wire form. The generator logs one warning naming the entries when either option is set. To change a name, rename the schema with the normaliser instead (see the language page, "Renaming types, fields and parameters").
+
+## How are the models tested?
+
+Every model in the specification is round-tripped by the generated test suite (D220): it is filled with random values its schema allows, drawn from a seeded faker library of the language, encoded to JSON, decoded, and compared with the model's own equality. The seed is fixed, so a failure is reproducible. The faker library of each language is named in the Testing section of its language page.
+
+## Why is a property written as `null` when I set it to null?
+
+Decision D222: a nullable property that has a schema default is written as an explicit `null` when it holds null, so the server and the SDK itself read it back as null rather than as the default. A nullable property with no default is still left out when it is null.
+
 ## Under review
 
 These questions are open. Each one links to its issue, and none is decided.

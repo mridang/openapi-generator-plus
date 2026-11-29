@@ -2,6 +2,7 @@
 package {{packageName}}
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"math"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"cloud.google.com/go/civil"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 
@@ -5462,4 +5464,308 @@ func TestBhvMisc242_ObjectSerializer_AReadOnlyOrWriteOnlyPropertyHasNoWireEffect
 	if want := `{"id":7,"username":"u","password":"p"}`; string(data) != want {
 		t.Errorf("expected %s, got %s", want, data)
 	}
+}
+
+func TestBhvSerialization851_ObjectSerializer_ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull(t *testing.T) {
+	t.Parallel()
+	var decoded models.Defaults
+	if err := deserialize([]byte(`{"label":null}`), &decoded); err != nil {
+		t.Fatalf("failed to decode: %v", err)
+	}
+	data, err := serialize(&decoded)
+	if err != nil {
+		t.Fatalf("failed to encode: %v", err)
+	}
+	var wire map[string]any
+	if err := json.Unmarshal(data, &wire); err != nil {
+		t.Fatalf("failed to parse %s: %v", data, err)
+	}
+	if value, present := wire["label"]; !present || value != nil {
+		t.Errorf("expected label written as null, got %s", data)
+	}
+	var again models.Defaults
+	if err := deserialize(data, &again); err != nil {
+		t.Fatalf("failed to decode %s: %v", data, err)
+	}
+	if again.Label != nil {
+		t.Errorf("expected label to read back as null, got %q", *again.Label)
+	}
+}
+
+// D220: every model, filled with random schema-valid values from a seeded faker
+// (gofakeit), encodes to JSON and decodes back to a value equal to the first
+// decode. The schemas come from the generator as one base64 JSON document.
+const (
+	roundTripSeed  = 20261129
+	roundTripCases = 5
+)
+
+var roundTripSchemas = []string{
+{{#roundTripSchemaChunks}}
+	"{{{chunk}}}",
+{{/roundTripSchemaChunks}}
+}
+
+func TestBhvSerialization850_ObjectSerializer_EveryModelRoundTripsRandomSchemaValidValuesThroughJSON(t *testing.T) {
+	t.Parallel()
+	document, err := base64.StdEncoding.DecodeString(strings.Join(roundTripSchemas, ""))
+	if err != nil {
+		t.Fatalf("failed to decode the round-trip schemas: %v", err)
+	}
+	var schemas map[string]any
+	if err := json.Unmarshal(document, &schemas); err != nil {
+		t.Fatalf("failed to parse the round-trip schemas: %v", err)
+	}
+	cases := []struct {
+		name  string
+		check func([]byte) (bool, error)
+	}{
+{{#roundTripModels}}
+		{"{{classname}}", func(data []byte) (bool, error) {
+			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{#isEnum}}*first == *second{{/isEnum}}{{^isEnum}}first.Equal(second){{/isEnum}} })
+		}},
+{{/roundTripModels}}
+	}
+	for _, model := range cases {
+		faker := &roundTripFaker{faker: gofakeit.New(roundTripSeed), schemas: schemas}
+		for range roundTripCases {
+			data, err := json.Marshal(faker.fake(map[string]any{"t": "ref", "name": model.name}, 0))
+			if err != nil {
+				t.Fatalf("%s: failed to encode the random value: %v", model.name, err)
+			}
+			equal, err := model.check(data)
+			if err != nil {
+				t.Fatalf("%s %s: %v", model.name, data, err)
+			}
+			if !equal {
+				t.Errorf("%s %s: the decoded values are not equal", model.name, data)
+			}
+		}
+	}
+}
+
+// roundTripMatches decodes a model, encodes it and decodes it again, and compares the two decodes.
+func roundTripMatches[T any](data []byte, equal func(first, second *T) bool) (bool, error) {
+	var first T
+	if err := deserialize(data, &first); err != nil {
+		return false, err
+	}
+	encoded, err := serialize(&first)
+	if err != nil {
+		return false, err
+	}
+	var second T
+	if err := deserialize(encoded, &second); err != nil {
+		return false, err
+	}
+	return equal(&first, &second), nil
+}
+
+// roundTripFaker draws a JSON value for a round-trip schema from the faker.
+type roundTripFaker struct {
+	faker   *gofakeit.Faker
+	schemas map[string]any
+}
+
+func (r *roundTripFaker) fake(schema map[string]any, depth int) any {
+	if schema["nullable"] == true && r.between(0, 3) == 0 {
+		return nil
+	}
+	switch schema["t"] {
+	case "ref":
+		target, _ := r.schemas[fmt.Sprint(schema["name"])].(map[string]any)
+		return r.fake(target, depth)
+	case "null":
+		return nil
+	case "bool":
+		return r.faker.Bool()
+	case "enum":
+		values, _ := schema["values"].([]any)
+		return r.pick(values)
+	case "int":
+		return r.fakeInteger(schema)
+	case "num":
+		return r.fakeNumber(schema)
+	case "str":
+		return r.fakeString(schema)
+	case "array":
+		return r.fakeArray(schema, depth)
+	case "map":
+		return r.fakeMap(schema, depth)
+	case "union":
+		variants, _ := schema["variants"].([]any)
+		variant, _ := r.pick(variants).(map[string]any)
+		return r.fake(variant, depth)
+	case "object":
+		return r.fakeObject(schema, depth)
+	default:
+		return r.faker.LoremIpsumWord()
+	}
+}
+
+func (r *roundTripFaker) between(low, high int) int {
+	return r.faker.IntRange(low, high)
+}
+
+func (r *roundTripFaker) number(schema map[string]any, key string) int {
+	value, _ := schema[key].(float64)
+	return int(value)
+}
+
+func (r *roundTripFaker) pick(values []any) any {
+	return values[r.between(0, len(values)-1)]
+}
+
+func (r *roundTripFaker) fakeInteger(schema map[string]any) int {
+	low := r.number(schema, "min")
+	high := r.number(schema, "max")
+	if _, ok := schema["mult"]; ok {
+		step := r.number(schema, "mult")
+		first := int(math.Ceil(float64(low) / float64(step)))
+		last := int(math.Floor(float64(high) / float64(step)))
+		return r.between(first, last) * step
+	}
+	return r.between(low, high)
+}
+
+func (r *roundTripFaker) fakeNumber(schema map[string]any) float64 {
+	low := r.number(schema, "min")
+	high := r.number(schema, "max")
+	quarters := r.between(low, high)
+	if quarters%4 == 0 {
+		if quarters+1 <= high {
+			quarters++
+		} else if quarters-1 >= low {
+			quarters--
+		}
+	}
+	return float64(quarters) / 4
+}
+
+func (r *roundTripFaker) fakeString(schema map[string]any) string {
+	if choices, ok := schema["choices"].([]any); ok && len(choices) > 0 {
+		return fmt.Sprint(r.pick(choices))
+	}
+	date := fmt.Sprintf("%04d-%02d-%02d", r.between(2000, 2030), r.between(1, 12), r.between(1, 28))
+	clock := fmt.Sprintf("%02d:%02d:%02d", r.between(0, 23), r.between(0, 59), r.between(0, 59))
+	word := r.faker.LoremIpsumWord()
+	switch schema["fmt"] {
+	case "date":
+		return date
+	case "date-time":
+		return fmt.Sprintf("%sT%s.%03dZ", date, clock, r.between(0, 999))
+	case "time":
+		return clock
+	case "duration":
+		return fmt.Sprintf("%ds", r.between(1, 86400))
+	case "uuid":
+		var uuid strings.Builder
+		for index := range 32 {
+			digit := r.between(0, 15)
+			if index == 12 {
+				digit = 4
+			} else if index == 16 {
+				digit = r.between(8, 11)
+			}
+			fmt.Fprintf(&uuid, "%x", digit)
+			if index == 7 || index == 11 || index == 15 || index == 19 {
+				uuid.WriteString("-")
+			}
+		}
+		return uuid.String()
+	case "uri":
+		return "https://example.com/" + word
+	case "uri-reference":
+		return "/" + word
+	case "uri-template":
+		return "https://example.com/" + word + "/{id}"
+	case "email":
+		return word + "@example.com"
+	case "hostname":
+		return word + ".example.com"
+	case "ipv4":
+		return fmt.Sprintf("%d.%d.%d.%d", r.between(1, 254), r.between(0, 255), r.between(0, 255), r.between(1, 254))
+	case "ipv6":
+		return fmt.Sprintf("2001:db8::%x", r.between(1, 65535))
+	case "byte":
+		bytes := make([]byte, r.between(1, 12))
+		for index := range bytes {
+			bytes[index] = byte(r.between(0, 255))
+		}
+		return base64.StdEncoding.EncodeToString(bytes)
+	case "decimal":
+		return fmt.Sprintf("%d.%02d", r.between(0, 99999), r.between(0, 99))
+	default:
+		text := word
+		if _, ok := schema["minLen"]; ok {
+			for len(text) < r.number(schema, "minLen") {
+				text += "a"
+			}
+		}
+		if _, ok := schema["maxLen"]; ok && len(text) > r.number(schema, "maxLen") {
+			text = text[:r.number(schema, "maxLen")]
+		}
+		return text
+	}
+}
+
+func (r *roundTripFaker) fakeArray(schema map[string]any, depth int) []any {
+	low := r.number(schema, "minItems")
+	high := r.number(schema, "maxItems")
+	if depth >= 3 {
+		high = low
+	}
+	count := r.between(low, high)
+	items := []any{}
+	seen := map[string]bool{}
+	itemSchema, _ := schema["items"].(map[string]any)
+	for attempt := 0; len(items) < count && attempt < count*10; attempt++ {
+		item := r.fake(itemSchema, depth+1)
+		key, _ := json.Marshal(item)
+		if schema["unique"] != true || !seen[string(key)] {
+			seen[string(key)] = true
+			items = append(items, item)
+		}
+	}
+	return items
+}
+
+func (r *roundTripFaker) fakeMap(schema map[string]any, depth int) map[string]any {
+	low := r.number(schema, "minProps")
+	high := r.number(schema, "maxProps")
+	if depth >= 3 {
+		high = low
+	}
+	count := r.between(low, high)
+	entries := map[string]any{}
+	valueSchema, _ := schema["values"].(map[string]any)
+	for attempt := 0; len(entries) < count && attempt < count*10; attempt++ {
+		entries[fmt.Sprintf("s%d", r.between(100, 999))] = r.fake(valueSchema, depth+1)
+	}
+	return entries
+}
+
+func (r *roundTripFaker) fakeObject(schema map[string]any, depth int) map[string]any {
+	result := map[string]any{}
+	names := map[string]bool{}
+	props, _ := schema["props"].([]any)
+	for _, entry := range props {
+		prop, _ := entry.(map[string]any)
+		name := fmt.Sprint(prop["name"])
+		names[name] = true
+		if prop["required"] == true || (depth < 3 && r.faker.Bool()) {
+			propSchema, _ := prop["schema"].(map[string]any)
+			result[name] = r.fake(propSchema, depth+1)
+		}
+	}
+	if extra, ok := schema["extra"].(map[string]any); ok && depth < 3 {
+		count := r.between(0, 2)
+		for range count {
+			key := fmt.Sprintf("s%d", r.between(100, 999))
+			if !names[key] {
+				result[key] = r.fake(extra, depth+1)
+			}
+		}
+	}
+	return result
 }

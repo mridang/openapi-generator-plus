@@ -49,9 +49,9 @@ export class Reading {
   static readonly __uuidFields: ReadonlySet<string> = new Set([]);
 
   /**
-   * Fields that are both required and nullable. ObjectSerializer.serialize
-   * drops a null value everywhere else; for these the key is always written,
-   * as null when the value is null. Empty when the model has no such field.
+   * Nullable fields whose null is written as null: the required ones, and
+   * the optional ones with a schema default (D222). ObjectSerializer.serialize
+   * drops a null value everywhere else. Empty when the model has no such field.
    */
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 
@@ -95,7 +95,7 @@ export class Reading {
   )
   readonly inlineLevel?: ReadingInlineLevel;
   @Expose({ name: "nothing" })
-  readonly nothing?: unknown;
+  readonly nothing?: unknown | null;
 
   constructor(data?: Partial<Reading>) {
     Object.assign(

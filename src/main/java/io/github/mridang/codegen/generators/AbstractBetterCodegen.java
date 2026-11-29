@@ -573,6 +573,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void processOpts() {
+        final List<String> mappings = unsupportedMappings();
+        if (!mappings.isEmpty()) {
+            LOGGER.warn(UNSUPPORTED_MAPPINGS_WARNING, String.join(", ", mappings));
+        }
         super.processOpts();
         // The keyword warnings and the $defs hoist must see the document before the stock
         // 3.1 normaliser rebuilds array schemas (D184).
@@ -668,6 +672,48 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The one line logged when typeMappings or importMappings is set (D221). Neither option is
+     * supported: a type the caller substitutes cannot be tested by the generated suites or kept
+     * the same in all twelve SDKs.
+     */
+    static final String UNSUPPORTED_MAPPINGS_WARNING =
+            "typeMappings and importMappings are not supported and the generated SDK may not build"
+                    + " or round-trip with them (D221): {}";
+
+    /**
+     * Names the typeMappings and importMappings entries the caller set, as {@code typeMappings
+     * key=value} in key order: every entry of this generator's maps that a freshly constructed
+     * generator of the same class does not have. A generator that cannot be constructed again
+     * (no public no-argument constructor) reports nothing.
+     *
+     * @return the entries the caller set, empty when neither option is used
+     */
+    List<String> unsupportedMappings() {
+        final AbstractBetterCodegen defaults;
+        try {
+            defaults = getClass().getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return List.of();
+        }
+        final List<String> found = new ArrayList<>();
+        addChangedMappings("typeMappings", defaults.typeMapping(), typeMapping(), found);
+        addChangedMappings("importMappings", defaults.importMapping(), importMapping(), found);
+        return found;
+    }
+
+    private static void addChangedMappings(
+            final String option,
+            final Map<String, String> defaults,
+            final Map<String, String> actual,
+            final List<String> found) {
+        for (final Map.Entry<String, String> entry : new java.util.TreeMap<>(actual).entrySet()) {
+            if (!Objects.equals(defaults.get(entry.getKey()), entry.getValue())) {
+                found.add(option + " " + entry.getKey() + "=" + entry.getValue());
+            }
+        }
+    }
+
+    /**
      * Hands the templates the example operation: the first operation, in the order the
      * documents are generated, that needs no path, query, header, cookie or body parameter and
      * no security, is not a stream operation and is not deprecated (an example must not teach a deprecated call, and the
@@ -710,6 +756,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                 }
             }
+        }
+        final Object models = objs.get("models");
+        if (models instanceof List) {
+            objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
         }
         objs.put("hasExampleOperation", example != null);
         if (example != null) {
@@ -8653,6 +8703,50 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Marks the properties whose null is written as an explicit JSON null (D222): a nullable
+     * property that is required (S5) or has a schema default. An unset optional property of the
+     * second kind holds its default, so a null there was set by the caller, and omitting it would
+     * read back as the default instead of null. A nullable property with no default stays omitted
+     * when null, since null and unset are the same value (D112). The templates read the flag as
+     * {@code vendorExtensions.writesNull}.
+     *
+     * @param models every model of the document
+     */
+    static void markWritesNull(final Map<String, ModelsMap> models) {
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                for (final List<CodegenProperty> vars : Arrays.asList(
+                        model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (vars == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : vars) {
+                        prop.vendorExtensions.put("writesNull", writesNull(prop));
+                    }
+                }
+            }
+        }
+    }
+
+    /** The default literals that mean "no default" in one of the twelve languages. */
+    private static final Set<String> NO_DEFAULT_LITERALS =
+            Set.of("", "null", "None", "nil", "undefined", "NULL");
+
+    /**
+     * Whether a null of this property is written as an explicit JSON null (D222).
+     *
+     * @param prop the property
+     * @return true for a nullable property that is required or has a schema default
+     */
+    public static boolean writesNull(final CodegenProperty prop) {
+        return prop.isNullable
+                && (prop.required
+                        || (prop.defaultValue != null
+                                && !NO_DEFAULT_LITERALS.contains(prop.defaultValue.trim())));
+    }
+
+    /**
      * Wires discriminator-to-subtype parent links (Gap 20), builds
      * fully-qualified model imports (Gap 24), removes the
      * discriminator property from child struct field lists (Gap 25),
@@ -8662,6 +8756,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        markWritesNull(result);
         recordByteArrayExample(result);
         final Map<String, String> typeImportMap = getPropertyTypeImportMap();
         // Decorator pass over model properties — runs BEFORE the

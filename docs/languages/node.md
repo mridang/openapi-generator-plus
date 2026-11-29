@@ -151,8 +151,13 @@ try {
 }
 ```
 
+## Testing
+
+The generated test suite round-trips every model in the specification (D220). Each model is filled with random values that its schema allows: enum members, the formats (`date`, `date-time`, `time`, `duration`, `uuid`, `uri`, `email`, `hostname`, `ipv4`, `ipv6`, `byte` and `decimal`), length and range bounds, a variant of each `oneOf` and `anyOf` with its discriminator value, null where the schema allows it, and additional properties. The value is encoded to JSON, decoded, encoded again and decoded again, and the two decodes must be equal by the model's own equality. The seed is fixed, so a failure is reproducible, and each model is checked with five values. The values come from Faker (`@faker-js/faker` ^9.9.0), a test-only dependency. A `oneOf` without a discriminator is a TypeScript union type with no runtime value of its own, so it is decoded as the first variant the value decodes as. A model whose required property is a file (`format: binary`) is a multipart body, not JSON, and is not round-tripped; the values follow the document as the generator normalises it, so a tuple (`prefixItems`) is left empty and `contains` is not applied.
+
 ## Known limits
 
+- `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - int64 values beyond 2^53 are not preserved. A `Decimal` you build yourself with `new Decimal('12.50')` drops the trailing zero (decimal.js keeps no scale) and is written as `12.5`; only a decoded value keeps the places it was written with.
 - The fetch-only transport cannot do proxies, a custom CA or disabled TLS verification.
 - A JSON, text, form or multipart request body and a JSON, text or form response body are read whole into memory. Only a raw binary request body and a binary, JSON Lines or server-sent events response are streams.

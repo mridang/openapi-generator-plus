@@ -1,3 +1,4 @@
+import base64
 import datetime
 import ipaddress
 import json
@@ -5,6 +6,7 @@ import warnings
 from typing import Any, cast
 from decimal import Decimal
 import pytest
+from faker import Faker
 from pydantic import SecretStr, ValidationError
 from {{packageName}}.errors import {{errorPrefix}}Exception
 from {{packageName}}.errors import SerializationException
@@ -3296,3 +3298,190 @@ class TestModelRequiredCopyAndEquality:
 
         assert isinstance(category, Category)
         assert category.id == 1
+
+
+class TestNullWrittenAsNull:
+    def test_bhv_serialization_851_a_nullable_property_with_a_default_that_is_null_is_written_as_null(self) -> None:
+        decoded = ObjectSerializer().deserialize('{"label":null}', 'Defaults')
+        text = ObjectSerializer().serialize(decoded)
+        wire = json.loads(text)
+        assert 'label' in wire and wire['label'] is None, text
+        assert ObjectSerializer().deserialize(text, 'Defaults').label is None
+
+# D220: every model, filled with random schema-valid values from a seeded faker
+# (Faker), encodes to JSON and decodes back to a value equal to the first
+# decode. The schemas come from the generator as one base64 JSON document.
+_ROUND_TRIP_SEED = 20261129
+_ROUND_TRIP_CASES = 5
+_ROUND_TRIP_SCHEMAS = (
+{{#roundTripSchemaChunks}}
+    '{{{chunk}}}'
+{{/roundTripSchemaChunks}}
+)
+_ROUND_TRIP_MODELS = [
+{{#roundTripModels}}
+    '{{classname}}',
+{{/roundTripModels}}
+]
+
+
+class TestRoundTrip:
+    def test_bhv_serialization_850_every_model_round_trips_random_schema_valid_values_through_json(self) -> None:
+        schemas: dict[str, Any] = json.loads(base64.b64decode(_ROUND_TRIP_SCHEMAS))
+        serializer = ObjectSerializer()
+        for name in _ROUND_TRIP_MODELS:
+            faker = Faker()
+            faker.seed_instance(_ROUND_TRIP_SEED)
+            for _ in range(_ROUND_TRIP_CASES):
+                text = json.dumps(_round_trip_fake(faker, schemas, {'t': 'ref', 'name': name}, 0))
+                first = serializer.deserialize(text, name)
+                second = serializer.deserialize(serializer.serialize(first), name)
+                assert first == second, f'{name} {text}'
+
+
+def _round_trip_fake(faker: Faker, schemas: dict[str, Any], schema: dict[str, Any], depth: int) -> Any:
+    """Draws a JSON value for a round-trip schema from the faker."""
+    if schema.get('nullable') is True and faker.random_int(0, 3) == 0:
+        return None
+    kind = schema['t']
+    if kind == 'ref':
+        return _round_trip_fake(faker, schemas, schemas[schema['name']], depth)
+    if kind == 'null':
+        return None
+    if kind == 'bool':
+        return faker.boolean()
+    if kind == 'enum':
+        return _round_trip_pick(faker, schema['values'])
+    if kind == 'int':
+        return _round_trip_integer(faker, schema)
+    if kind == 'num':
+        return _round_trip_number(faker, schema)
+    if kind == 'str':
+        return _round_trip_string(faker, schema)
+    if kind == 'array':
+        return _round_trip_array(faker, schemas, schema, depth)
+    if kind == 'map':
+        return _round_trip_map(faker, schemas, schema, depth)
+    if kind == 'union':
+        return _round_trip_fake(faker, schemas, _round_trip_pick(faker, schema['variants']), depth)
+    if kind == 'object':
+        return _round_trip_object(faker, schemas, schema, depth)
+    return faker.word()
+
+
+def _round_trip_pick(faker: Faker, values: list[Any]) -> Any:
+    return values[faker.random_int(0, len(values) - 1)]
+
+
+def _round_trip_integer(faker: Faker, schema: dict[str, Any]) -> int:
+    low: int = schema['min']
+    high: int = schema['max']
+    if 'mult' in schema:
+        step: int = schema['mult']
+        return faker.random_int(-(-low // step), high // step) * step
+    return faker.random_int(low, high)
+
+
+def _round_trip_number(faker: Faker, schema: dict[str, Any]) -> float:
+    low: int = schema['min']
+    high: int = schema['max']
+    quarters = faker.random_int(low, high)
+    if quarters % 4 == 0:
+        quarters = quarters + 1 if quarters + 1 <= high else quarters - 1 if quarters - 1 >= low else quarters
+    return quarters / 4.0
+
+
+def _round_trip_string(faker: Faker, schema: dict[str, Any]) -> str:
+    choices = schema.get('choices')
+    if choices:
+        return str(_round_trip_pick(faker, choices))
+    date = (
+        f'{faker.random_int(2000, 2030):04d}-{faker.random_int(1, 12):02d}-{faker.random_int(1, 28):02d}'
+    )
+    time = f'{faker.random_int(0, 23):02d}:{faker.random_int(0, 59):02d}:{faker.random_int(0, 59):02d}'
+    word = faker.word()
+    fmt = schema.get('fmt')
+    if fmt == 'date':
+        return date
+    if fmt == 'date-time':
+        return f'{date}T{time}.{faker.random_int(0, 999):03d}Z'
+    if fmt == 'time':
+        return time
+    if fmt == 'duration':
+        return f'{faker.random_int(1, 86400)}s'
+    if fmt == 'uuid':
+        uuid = ''
+        for i in range(32):
+            digit = 4 if i == 12 else faker.random_int(8, 11) if i == 16 else faker.random_int(0, 15)
+            uuid += format(digit, 'x')
+            if i in (7, 11, 15, 19):
+                uuid += '-'
+        return uuid
+    if fmt == 'uri':
+        return f'https://example.com/{word}'
+    if fmt == 'uri-reference':
+        return f'/{word}'
+    if fmt == 'uri-template':
+        return 'https://example.com/' + word + '/{id}'
+    if fmt == 'email':
+        return f'{word}@example.com'
+    if fmt == 'hostname':
+        return f'{word}.example.com'
+    if fmt == 'ipv4':
+        return (
+            f'{faker.random_int(1, 254)}.{faker.random_int(0, 255)}.'
+            f'{faker.random_int(0, 255)}.{faker.random_int(1, 254)}'
+        )
+    if fmt == 'ipv6':
+        return '2001:db8::' + format(faker.random_int(1, 65535), 'x')
+    if fmt == 'byte':
+        data = bytes(faker.random_int(0, 255) for _ in range(faker.random_int(1, 12)))
+        return base64.b64encode(data).decode('ascii')
+    if fmt == 'decimal':
+        return f'{faker.random_int(0, 99999)}.{faker.random_int(0, 99):02d}'
+    text = word.ljust(schema.get('minLen', 0), 'a')
+    if 'maxLen' in schema:
+        text = text[: schema['maxLen']]
+    return text
+
+
+def _round_trip_array(faker: Faker, schemas: dict[str, Any], schema: dict[str, Any], depth: int) -> list[Any]:
+    low: int = schema['minItems']
+    count = faker.random_int(low, low if depth >= 3 else schema['maxItems'])
+    items: list[Any] = []
+    seen: set[str] = set()
+    attempt = 0
+    while len(items) < count and attempt < count * 10:
+        attempt += 1
+        item = _round_trip_fake(faker, schemas, schema['items'], depth + 1)
+        key = json.dumps(item)
+        if schema.get('unique') is not True or key not in seen:
+            seen.add(key)
+            items.append(item)
+    return items
+
+
+def _round_trip_map(faker: Faker, schemas: dict[str, Any], schema: dict[str, Any], depth: int) -> dict[str, Any]:
+    low: int = schema['minProps']
+    count = faker.random_int(low, low if depth >= 3 else schema['maxProps'])
+    entries: dict[str, Any] = {}
+    attempt = 0
+    while len(entries) < count and attempt < count * 10:
+        attempt += 1
+        entries[f's{faker.random_int(100, 999)}'] = _round_trip_fake(faker, schemas, schema['values'], depth + 1)
+    return entries
+
+
+def _round_trip_object(faker: Faker, schemas: dict[str, Any], schema: dict[str, Any], depth: int) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    names: set[str] = set()
+    for prop in schema['props']:
+        names.add(prop['name'])
+        if prop['required'] is True or (depth < 3 and faker.boolean()):
+            result[prop['name']] = _round_trip_fake(faker, schemas, prop['schema'], depth + 1)
+    if 'extra' in schema and depth < 3:
+        for _ in range(faker.random_int(0, 2)):
+            key = f's{faker.random_int(100, 999)}'
+            if key not in names:
+                result[key] = _round_trip_fake(faker, schemas, schema['extra'], depth + 1)
+    return result

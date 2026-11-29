@@ -590,11 +590,9 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
                     data[key] = value
 {{#vendorExtensions.hasRequiredNullable}}
 {{#vars}}
-{{#required}}
-{{#isNullable}}
+{{#vendorExtensions.writesNull}}
         data.setdefault({{#lambda.quotedLiteral}}{{{baseName}}}{{/lambda.quotedLiteral}} if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
-{{/isNullable}}
-{{/required}}
+{{/vendorExtensions.writesNull}}
 {{/vars}}
 {{/vendorExtensions.hasRequiredNullable}}
         return data
@@ -606,18 +604,17 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
     def _write_required_nullable(
         self, handler: Callable[[Any], Dict[str, Any]], info: SerializationInfo
     ) -> Dict[str, Any]:
-        """Always write the key of a required nullable property.
+        """Write a null as null where the schema needs it.
 
         The serializer drops every None value, but a required property that
-        is nullable must stay on the wire as an explicit null.
+        is nullable, and an optional nullable property with a schema default
+        (D222), must stay on the wire as an explicit null.
         """
         data = handler(self)
 {{#vars}}
-{{#required}}
-{{#isNullable}}
+{{#vendorExtensions.writesNull}}
         data.setdefault({{#lambda.quotedLiteral}}{{{baseName}}}{{/lambda.quotedLiteral}} if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
-{{/isNullable}}
-{{/required}}
+{{/vendorExtensions.writesNull}}
 {{/vars}}
         return data
 {{/vendorExtensions.hasRequiredNullable}}

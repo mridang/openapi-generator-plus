@@ -84,6 +84,8 @@ public class Defaults {
   /** The {@code label} property. */
   @JsonProperty("label")
   @Nullable
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
   public final String label;
 
   /** The {@code greeting} property. */

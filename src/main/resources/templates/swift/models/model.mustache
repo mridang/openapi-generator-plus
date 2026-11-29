@@ -280,7 +280,8 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
     ///
     /// Uses `encodeIfPresent` for every optional property so that unset values
     /// are dropped from the wire payload rather than emitted as `null` — matching
-    /// the cross-language "discard nulls on serialise" expectation.
+    /// the cross-language "discard nulls on serialise" expectation. A nullable
+    /// property with a schema default writes its nil as `null` (D222).
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
 {{#vars}}
@@ -294,7 +295,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent({{name}}.map { $0.description }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}.map { $0.description }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isDecimalString}}
 {{^vendorExtensions.isDecimalString}}
@@ -308,7 +309,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent(try {{name}}.map { try ObjectSerializer.encodeDuration($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try {{name}}.map { try ObjectSerializer.encodeDuration($0) }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isDuration}}
 {{^vendorExtensions.isDuration}}
@@ -317,7 +318,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         try container.encode({{name}}{{#isNullable}}?{{/isNullable}}.uuidString.lowercased(), forKey: .{{name}})
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent({{name}}?.uuidString.lowercased(), forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}?.uuidString.lowercased(), forKey: .{{name}})
 {{/required}}
 {{/isUuid}}
 {{^isUuid}}
@@ -331,7 +332,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent({{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{^vendorExtensions.isUuidCollection}}
@@ -339,7 +340,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         try container.encode(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{/isUuid}}
@@ -511,7 +512,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent({{name}}.map { $0.description }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}.map { $0.description }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isDecimalString}}
 {{^vendorExtensions.isDecimalString}}
@@ -525,7 +526,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent(try {{name}}.map { try ObjectSerializer.encodeDuration($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try {{name}}.map { try ObjectSerializer.encodeDuration($0) }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isDuration}}
 {{^vendorExtensions.isDuration}}
@@ -534,7 +535,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         try container.encode({{name}}{{#isNullable}}?{{/isNullable}}.uuidString.lowercased(), forKey: .{{name}})
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent({{name}}?.uuidString.lowercased(), forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}?.uuidString.lowercased(), forKey: .{{name}})
 {{/required}}
 {{/isUuid}}
 {{^isUuid}}
@@ -548,7 +549,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent({{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{^vendorExtensions.isUuidCollection}}
@@ -556,7 +557,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         try container.encode(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
 {{/required}}
 {{^required}}
-        try container.encodeIfPresent(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{/isUuid}}

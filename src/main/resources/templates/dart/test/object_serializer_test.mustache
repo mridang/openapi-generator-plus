@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:faker/faker.dart' as fake;
 import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
 import 'package:{{packageName}}/src/object_serializer.dart';
@@ -3194,5 +3195,243 @@ void main() {
       expect(request.actualInstance, equals(Uint8List.fromList(<int>[0x68, 0x69])));
     });
   });
+
+  /* D220: every model, filled with random schema-valid values from a seeded
+   * faker (package:faker), encodes to JSON and decodes back to a value equal
+   * to the first decode. The schemas come from the generator as one base64
+   * JSON document. */
+  group('round trip of every model', () {
+    test('bhv serialization 851 a nullable property with a default that is null is written as null and reads back as null', () {
+      final decoded = Defaults.fromJson(jsonDecode('{"label":null}') as Map<String, dynamic>);
+      final json = serialize(decoded);
+      final wire = jsonDecode(json) as Map<String, dynamic>;
+      expect(wire.containsKey('label'), isTrue, reason: json);
+      expect(wire['label'], isNull);
+      expect(Defaults.fromJson(wire).label, isNull);
+    });
+
+    test('bhv serialization 850 every model round-trips random schema-valid values through JSON', () {
+      final schemas = jsonDecode(utf8.decode(base64Decode(_roundTripSchemas.join()))) as Map<String, Object?>;
+      final models = <String, Object? Function(Object?)>{
+{{#roundTripModels}}
+        '{{classname}}': (Object? value) => Function.apply({{classname}}.fromJson, <Object?>[value]),
+{{/roundTripModels}}
+      };
+      for (final entry in models.entries) {
+        final faker = fake.Faker.withGenerator(fake.RandomGenerator(seed: _roundTripSeed));
+        for (var i = 0; i < _roundTripCases; i++) {
+          final json = jsonEncode(_roundTripFake(faker, schemas, <String, Object?>{'t': 'ref', 'name': entry.key}, 0));
+          final first = entry.value(jsonDecode(json));
+          final second = entry.value(jsonDecode(serialize(first)));
+          expect(second, equals(first), reason: '${entry.key} $json');
+        }
+      }
+    });
+  });
+}
+
+const _roundTripSeed = 20261129;
+const _roundTripCases = 5;
+const _roundTripSchemas = <String>[
+{{#roundTripSchemaChunks}}
+  '{{{chunk}}}',
+{{/roundTripSchemaChunks}}
+];
+
+/// Draws a JSON value for a round-trip schema from the faker.
+Object? _roundTripFake(fake.Faker faker, Map<String, Object?> schemas, Map<String, Object?> schema, int depth) {
+  if (schema['nullable'] == true && _roundTripBetween(faker, 0, 3) == 0) {
+    return null;
+  }
+  switch (schema['t']) {
+    case 'ref':
+      return _roundTripFake(faker, schemas, schemas[schema['name']]! as Map<String, Object?>, depth);
+    case 'null':
+      return null;
+    case 'bool':
+      return faker.randomGenerator.boolean();
+    case 'enum':
+      return _roundTripPick(faker, schema['values']! as List<Object?>);
+    case 'int':
+      return _roundTripInteger(faker, schema);
+    case 'num':
+      return _roundTripNumber(faker, schema);
+    case 'str':
+      return _roundTripString(faker, schema);
+    case 'array':
+      return _roundTripArray(faker, schemas, schema, depth);
+    case 'map':
+      return _roundTripMap(faker, schemas, schema, depth);
+    case 'union':
+      return _roundTripFake(
+        faker,
+        schemas,
+        _roundTripPick(faker, schema['variants']! as List<Object?>)! as Map<String, Object?>,
+        depth,
+      );
+    case 'object':
+      return _roundTripObject(faker, schemas, schema, depth);
+    default:
+      return faker.lorem.word();
+  }
+}
+
+int _roundTripBetween(fake.Faker faker, int low, int high) => faker.randomGenerator.integer(high + 1, min: low);
+
+int _roundTripNumberOf(Map<String, Object?> schema, String key) => schema[key]! as int;
+
+Object? _roundTripPick(fake.Faker faker, List<Object?> values) => values[_roundTripBetween(faker, 0, values.length - 1)];
+
+int _roundTripInteger(fake.Faker faker, Map<String, Object?> schema) {
+  final low = _roundTripNumberOf(schema, 'min');
+  final high = _roundTripNumberOf(schema, 'max');
+  if (schema.containsKey('mult')) {
+    final step = _roundTripNumberOf(schema, 'mult');
+    return _roundTripBetween(faker, (low / step).ceil(), (high / step).floor()) * step;
+  }
+  return _roundTripBetween(faker, low, high);
+}
+
+double _roundTripNumber(fake.Faker faker, Map<String, Object?> schema) {
+  final low = _roundTripNumberOf(schema, 'min');
+  final high = _roundTripNumberOf(schema, 'max');
+  var quarters = _roundTripBetween(faker, low, high);
+  if (quarters % 4 == 0) {
+    quarters = quarters + 1 <= high
+        ? quarters + 1
+        : quarters - 1 >= low
+            ? quarters - 1
+            : quarters;
+  }
+  return quarters / 4;
+}
+
+String _roundTripPad(int value, int width) => value.toString().padLeft(width, '0');
+
+String _roundTripString(fake.Faker faker, Map<String, Object?> schema) {
+  final choices = schema['choices'] as List<Object?>?;
+  if (choices != null && choices.isNotEmpty) {
+    return _roundTripPick(faker, choices).toString();
+  }
+  final date = '${_roundTripPad(_roundTripBetween(faker, 2000, 2030), 4)}-'
+      '${_roundTripPad(_roundTripBetween(faker, 1, 12), 2)}-'
+      '${_roundTripPad(_roundTripBetween(faker, 1, 28), 2)}';
+  final time = '${_roundTripPad(_roundTripBetween(faker, 0, 23), 2)}:'
+      '${_roundTripPad(_roundTripBetween(faker, 0, 59), 2)}:'
+      '${_roundTripPad(_roundTripBetween(faker, 0, 59), 2)}';
+  final word = faker.lorem.word();
+  switch (schema['fmt']) {
+    case 'date':
+      return date;
+    case 'date-time':
+      return '${date}T$time.${_roundTripPad(_roundTripBetween(faker, 0, 999), 3)}Z';
+    case 'time':
+      return time;
+    case 'duration':
+      return '${_roundTripBetween(faker, 1, 86400)}s';
+    case 'uuid':
+      final uuid = StringBuffer();
+      for (var i = 0; i < 32; i++) {
+        final digit = i == 12
+            ? 4
+            : i == 16
+                ? _roundTripBetween(faker, 8, 11)
+                : _roundTripBetween(faker, 0, 15);
+        uuid.write(digit.toRadixString(16));
+        if (i == 7 || i == 11 || i == 15 || i == 19) {
+          uuid.write('-');
+        }
+      }
+      return uuid.toString();
+    case 'uri':
+      return 'https://example.com/$word';
+    case 'uri-reference':
+      return '/$word';
+    case 'uri-template':
+      return 'https://example.com/$word/{id}';
+    case 'email':
+      return '$word@example.com';
+    case 'hostname':
+      return '$word.example.com';
+    case 'ipv4':
+      return '${_roundTripBetween(faker, 1, 254)}.${_roundTripBetween(faker, 0, 255)}.'
+          '${_roundTripBetween(faker, 0, 255)}.${_roundTripBetween(faker, 1, 254)}';
+    case 'ipv6':
+      return '2001:db8::${_roundTripBetween(faker, 1, 65535).toRadixString(16)}';
+    case 'byte':
+      final length = _roundTripBetween(faker, 1, 12);
+      return base64Encode(List<int>.generate(length, (_) => _roundTripBetween(faker, 0, 255)));
+    case 'decimal':
+      return '${_roundTripBetween(faker, 0, 99999)}.${_roundTripPad(_roundTripBetween(faker, 0, 99), 2)}';
+    default:
+      var text = word.padRight(schema.containsKey('minLen') ? _roundTripNumberOf(schema, 'minLen') : 0, 'a');
+      if (schema.containsKey('maxLen') && text.length > _roundTripNumberOf(schema, 'maxLen')) {
+        text = text.substring(0, _roundTripNumberOf(schema, 'maxLen'));
+      }
+      return text;
+  }
+}
+
+List<Object?> _roundTripArray(
+  fake.Faker faker,
+  Map<String, Object?> schemas,
+  Map<String, Object?> schema,
+  int depth,
+) {
+  final low = _roundTripNumberOf(schema, 'minItems');
+  final count = _roundTripBetween(faker, low, depth >= 3 ? low : _roundTripNumberOf(schema, 'maxItems'));
+  final items = <Object?>[];
+  final seen = <String>{};
+  for (var attempt = 0; items.length < count && attempt < count * 10; attempt++) {
+    final item = _roundTripFake(faker, schemas, schema['items']! as Map<String, Object?>, depth + 1);
+    if (schema['unique'] != true || seen.add(jsonEncode(item))) {
+      items.add(item);
+    }
+  }
+  return items;
+}
+
+Map<String, Object?> _roundTripMap(
+  fake.Faker faker,
+  Map<String, Object?> schemas,
+  Map<String, Object?> schema,
+  int depth,
+) {
+  final low = _roundTripNumberOf(schema, 'minProps');
+  final count = _roundTripBetween(faker, low, depth >= 3 ? low : _roundTripNumberOf(schema, 'maxProps'));
+  final entries = <String, Object?>{};
+  for (var attempt = 0; entries.length < count && attempt < count * 10; attempt++) {
+    entries['s${_roundTripBetween(faker, 100, 999)}'] =
+        _roundTripFake(faker, schemas, schema['values']! as Map<String, Object?>, depth + 1);
+  }
+  return entries;
+}
+
+Map<String, Object?> _roundTripObject(
+  fake.Faker faker,
+  Map<String, Object?> schemas,
+  Map<String, Object?> schema,
+  int depth,
+) {
+  final result = <String, Object?>{};
+  final names = <String>{};
+  for (final entry in schema['props']! as List<Object?>) {
+    final prop = entry! as Map<String, Object?>;
+    final name = prop['name']! as String;
+    names.add(name);
+    if (prop['required'] == true || (depth < 3 && faker.randomGenerator.boolean())) {
+      result[name] = _roundTripFake(faker, schemas, prop['schema']! as Map<String, Object?>, depth + 1);
+    }
+  }
+  if (schema.containsKey('extra') && depth < 3) {
+    final count = _roundTripBetween(faker, 0, 2);
+    for (var i = 0; i < count; i++) {
+      final key = 's${_roundTripBetween(faker, 100, 999)}';
+      if (!names.contains(key)) {
+        result[key] = _roundTripFake(faker, schemas, schema['extra']! as Map<String, Object?>, depth + 1);
+      }
+    }
+  }
+  return result;
 }
 {{/generateTests}}

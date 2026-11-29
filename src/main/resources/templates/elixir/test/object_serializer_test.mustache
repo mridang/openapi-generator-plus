@@ -3325,5 +3325,276 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     end
   end
 
+  # D220: every model, filled with random schema-valid values from a seeded
+  # property generator (StreamData), encodes to JSON and decodes back to a value
+  # equal to the first decode. The schemas come from the generator as one base64
+  # JSON document.
+  @round_trip_seed 20_261_129
+  @round_trip_cases 5
+  @round_trip_schemas [
+{{#roundTripSchemaChunks}}
+    "{{{chunk}}}",
+{{/roundTripSchemaChunks}}
+  ]
+  @round_trip_models ~w(
+{{#roundTripModels}}
+    {{classname}}
+{{/roundTripModels}}
+  )
+
+  describe "round trip of every model" do
+    test "bhv serialization 851 a nullable property with a default that is null is written as null and reads back as null" do
+      decoded = {{moduleName}}.ObjectSerializer.deserialize(~s({"label":null}), "Defaults")
+      json = {{moduleName}}.ObjectSerializer.serialize(decoded)
+      wire = Jason.decode!(json)
+      assert Map.has_key?(wire, "label")
+      assert wire["label"] == nil
+      assert {{moduleName}}.ObjectSerializer.deserialize(json, "Defaults").label == nil
+    end
+
+    test "bhv serialization 850 every model round-trips random schema-valid values through JSON" do
+      schemas = @round_trip_schemas |> Enum.join() |> Base.decode64!() |> Jason.decode!()
+
+      for name <- @round_trip_models do
+        result =
+          StreamData.check_all(
+            round_trip_generator(schemas, %{"t" => "ref", "name" => name}, 0),
+            [initial_seed: {0, 0, @round_trip_seed}, max_runs: @round_trip_cases],
+            fn value -> round_trip_check(name, value) end
+          )
+
+        assert {:ok, _} = result
+      end
+    end
+  end
+
+  defp round_trip_check(name, value) do
+    json = Jason.encode!(value)
+    first = {{moduleName}}.ObjectSerializer.deserialize(json, name)
+
+    second =
+      {{moduleName}}.ObjectSerializer.deserialize({{moduleName}}.ObjectSerializer.serialize(first), name)
+
+    if first == second, do: {:ok, json}, else: {:error, "#{name} #{json}"}
+  end
+
+  # Draws a JSON value for a round-trip schema from StreamData.
+  defp round_trip_generator(schemas, schema, depth) do
+    generator = round_trip_base(schemas, schema, depth)
+
+    if schema["nullable"] == true do
+      StreamData.frequency([{1, StreamData.constant(nil)}, {3, generator}])
+    else
+      generator
+    end
+  end
+
+  defp round_trip_base(schemas, %{"t" => "ref", "name" => name}, depth),
+    do: round_trip_generator(schemas, Map.fetch!(schemas, name), depth)
+
+  defp round_trip_base(_schemas, %{"t" => "null"}, _depth), do: StreamData.constant(nil)
+  defp round_trip_base(_schemas, %{"t" => "bool"}, _depth), do: StreamData.boolean()
+  defp round_trip_base(_schemas, %{"t" => "enum", "values" => values}, _depth), do: StreamData.member_of(values)
+  defp round_trip_base(_schemas, %{"t" => "int"} = schema, _depth), do: round_trip_integer(schema)
+  defp round_trip_base(_schemas, %{"t" => "num"} = schema, _depth), do: round_trip_number(schema)
+  defp round_trip_base(_schemas, %{"t" => "str"} = schema, _depth), do: round_trip_string(schema)
+  defp round_trip_base(schemas, %{"t" => "array"} = schema, depth), do: round_trip_array(schemas, schema, depth)
+  defp round_trip_base(schemas, %{"t" => "map"} = schema, depth), do: round_trip_map(schemas, schema, depth)
+
+  defp round_trip_base(schemas, %{"t" => "union", "variants" => variants}, depth),
+    do: StreamData.one_of(Enum.map(variants, &round_trip_generator(schemas, &1, depth)))
+
+  defp round_trip_base(schemas, %{"t" => "object"} = schema, depth), do: round_trip_object(schemas, schema, depth)
+  defp round_trip_base(_schemas, _schema, _depth), do: round_trip_word()
+
+  defp round_trip_word, do: StreamData.string(?a..?z, min_length: 3, max_length: 8)
+
+  defp round_trip_pad(value, width), do: value |> Integer.to_string() |> String.pad_leading(width, "0")
+
+  defp round_trip_key, do: StreamData.map(StreamData.integer(100..999), &"s#{&1}")
+
+  defp round_trip_integer(%{"min" => low, "max" => high, "mult" => step}) do
+    first = -Integer.floor_div(-low, step)
+    last = Integer.floor_div(high, step)
+    StreamData.map(StreamData.integer(first..last), &(&1 * step))
+  end
+
+  defp round_trip_integer(%{"min" => low, "max" => high}), do: StreamData.integer(low..high)
+
+  defp round_trip_number(%{"min" => low, "max" => high}) do
+    StreamData.map(StreamData.integer(low..high), fn quarters ->
+      quarters =
+        cond do
+          rem(quarters, 4) != 0 -> quarters
+          quarters + 1 <= high -> quarters + 1
+          quarters - 1 >= low -> quarters - 1
+          true -> quarters
+        end
+
+      quarters / 4
+    end)
+  end
+
+  defp round_trip_date do
+    StreamData.map(
+      StreamData.tuple({StreamData.integer(2000..2030), StreamData.integer(1..12), StreamData.integer(1..28)}),
+      fn {year, month, day} ->
+        "#{round_trip_pad(year, 4)}-#{round_trip_pad(month, 2)}-#{round_trip_pad(day, 2)}"
+      end
+    )
+  end
+
+  defp round_trip_time do
+    StreamData.map(
+      StreamData.tuple({StreamData.integer(0..23), StreamData.integer(0..59), StreamData.integer(0..59)}),
+      fn {hour, minute, second} ->
+        "#{round_trip_pad(hour, 2)}:#{round_trip_pad(minute, 2)}:#{round_trip_pad(second, 2)}"
+      end
+    )
+  end
+
+  defp round_trip_uuid do
+    StreamData.map(StreamData.list_of(StreamData.integer(0..15), length: 32), fn digits ->
+      digits
+      |> Enum.with_index()
+      |> Enum.map_join(fn {digit, index} ->
+        digit =
+          case index do
+            12 -> 4
+            16 -> 8 + rem(digit, 4)
+            _ -> digit
+          end
+
+        text = digit |> Integer.to_string(16) |> String.downcase()
+        if index in [7, 11, 15, 19], do: text <> "-", else: text
+      end)
+    end)
+  end
+
+  defp round_trip_string(%{"choices" => [_ | _] = choices}), do: StreamData.member_of(choices)
+
+  defp round_trip_string(schema) do
+    case schema["fmt"] do
+      "date" ->
+        round_trip_date()
+
+      "date-time" ->
+        StreamData.map(
+          StreamData.tuple({round_trip_date(), round_trip_time(), StreamData.integer(0..999)}),
+          fn {date, time, millis} -> "#{date}T#{time}.#{round_trip_pad(millis, 3)}Z" end
+        )
+
+      "time" ->
+        round_trip_time()
+
+      "duration" ->
+        StreamData.map(StreamData.integer(1..86_400), &"#{&1}s")
+
+      "uuid" ->
+        round_trip_uuid()
+
+      "uri" ->
+        StreamData.map(round_trip_word(), &"https://example.com/#{&1}")
+
+      "uri-reference" ->
+        StreamData.map(round_trip_word(), &"/#{&1}")
+
+      "uri-template" ->
+        StreamData.map(round_trip_word(), &"https://example.com/#{&1}/{id}")
+
+      "email" ->
+        StreamData.map(round_trip_word(), &"#{&1}@example.com")
+
+      "hostname" ->
+        StreamData.map(round_trip_word(), &"#{&1}.example.com")
+
+      "ipv4" ->
+        StreamData.map(
+          StreamData.tuple({
+            StreamData.integer(1..254),
+            StreamData.integer(0..255),
+            StreamData.integer(0..255),
+            StreamData.integer(1..254)
+          }),
+          fn {a, b, c, d} -> "#{a}.#{b}.#{c}.#{d}" end
+        )
+
+      "ipv6" ->
+        StreamData.map(StreamData.integer(1..65_535), &("2001:db8::" <> String.downcase(Integer.to_string(&1, 16))))
+
+      "byte" ->
+        StreamData.map(StreamData.binary(min_length: 1, max_length: 12), &Base.encode64/1)
+
+      "decimal" ->
+        StreamData.map(
+          StreamData.tuple({StreamData.integer(0..99_999), StreamData.integer(0..99)}),
+          fn {whole, fraction} -> "#{whole}.#{round_trip_pad(fraction, 2)}" end
+        )
+
+      _ ->
+        StreamData.map(round_trip_word(), &round_trip_fit(&1, schema))
+    end
+  end
+
+  defp round_trip_fit(word, schema) do
+    text = String.pad_trailing(word, Map.get(schema, "minLen", 0), "a")
+
+    case schema do
+      %{"maxLen" => max} -> String.slice(text, 0, max)
+      _ -> text
+    end
+  end
+
+  defp round_trip_array(schemas, schema, depth) do
+    low = schema["minItems"]
+    high = if depth >= 3, do: low, else: schema["maxItems"]
+    item = round_trip_generator(schemas, schema["items"], depth + 1)
+
+    if schema["unique"] == true do
+      StreamData.uniq_list_of(item, min_length: low, max_length: high)
+    else
+      StreamData.list_of(item, min_length: low, max_length: high)
+    end
+  end
+
+  defp round_trip_map(schemas, schema, depth) do
+    low = schema["minProps"]
+    high = if depth >= 3, do: low, else: schema["maxProps"]
+    value = round_trip_generator(schemas, schema["values"], depth + 1)
+    StreamData.map_of(round_trip_key(), value, min_length: low, max_length: high)
+  end
+
+  defp round_trip_object(schemas, schema, depth) do
+    props = schema["props"]
+    names = Enum.map(props, & &1["name"])
+
+    required =
+      for %{"required" => true} = prop <- props,
+          into: %{},
+          do: {prop["name"], round_trip_generator(schemas, prop["schema"], depth + 1)}
+
+    optional =
+      if depth < 3 do
+        for %{"required" => false} = prop <- props,
+            into: %{},
+            do: {prop["name"], round_trip_generator(schemas, prop["schema"], depth + 1)}
+      else
+        %{}
+      end
+
+    extra =
+      if Map.has_key?(schema, "extra") and depth < 3 do
+        StreamData.map_of(round_trip_key(), round_trip_generator(schemas, schema["extra"], depth + 1),
+          max_length: 2
+        )
+      else
+        StreamData.constant(%{})
+      end
+
+    StreamData.map(
+      StreamData.tuple({StreamData.fixed_map(required), StreamData.optional_map(optional), extra}),
+      fn {fixed, chosen, extras} -> extras |> Map.drop(names) |> Map.merge(chosen) |> Map.merge(fixed) end
+    )
+  end
 end
 {{/generateTests}}
