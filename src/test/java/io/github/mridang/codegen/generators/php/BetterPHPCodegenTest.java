@@ -387,8 +387,8 @@ class BetterPHPCodegenTest {
             "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
         final String api;
         try (var files = Files.walk(out)) {
-            final Path file = files.filter(f -> f.toString().endsWith("Api.php"))
-                .filter(f -> f.toString().contains("/Api/"))
+            final Path file = files
+                .filter(f -> f.getFileName().toString().equals("DefaultApi.php"))
                 .findFirst().orElseThrow();
             api = Files.readString(file);
         }
