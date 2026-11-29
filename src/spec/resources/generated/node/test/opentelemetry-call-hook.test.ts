@@ -36,6 +36,13 @@ import {
 import { createOpenTelemetryCallHook } from "../src/opentelemetry-call-hook.js";
 import { TransportOptions } from "../src/transport-options.js";
 
+/* A client that retries without waiting out the backoff, so a retried call takes no time. */
+class InstantRetryClient extends DefaultApiClient {
+  protected override pause(): Promise<void> {
+    return Promise.resolve();
+  }
+}
+
 /** A reader the test collects from on demand, so no timer or exporter is involved. */
 class CollectingReader extends MetricReader {
   protected onShutdown(): Promise<void> {
@@ -290,27 +297,14 @@ describe("OpenTelemetryCallHook", () => {
         headers: { "content-type": "application/json" },
       });
     }) as unknown as typeof fetch;
-    const timers = jest.spyOn(globalThis, "setTimeout").mockImplementation(((
-      handler: () => void,
-    ) => {
-      handler();
-      return 0 as unknown as NodeJS.Timeout;
-    }) as unknown as typeof setTimeout);
-    const client = new DefaultApiClient(
+    const client = new InstantRetryClient(
       TransportOptions.builder().fetch(stub).build(),
     );
 
-    try {
-      await new TestableApi(
-        client,
-        new Configuration({
-          baseUrl: "https://api.example.com",
-          callHook: hook,
-        }),
-      ).call("/items/7");
-    } finally {
-      timers.mockRestore();
-    }
+    await new TestableApi(
+      client,
+      new Configuration({ baseUrl: "https://api.example.com", callHook: hook }),
+    ).call("/items/7");
 
     expect(sends).toHaveLength(2);
     expect(exporter.getFinishedSpans()).toHaveLength(1);

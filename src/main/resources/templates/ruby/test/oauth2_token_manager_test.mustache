@@ -392,9 +392,10 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
         [200, { 'content-type' => 'application/json' }, { 'access_token' => 'tok' }.to_json]
       end
     end
-    transport = {{moduleName}}::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' }).build
+    connection = Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs }
+    transport = {{moduleName}}::TransportOptions.builder.default_headers({ 'X-Api-Secret' => 'api-only' })
+                                                .connection(connection).build
     client = {{moduleName}}::DefaultApiClient.new(transport)
-    client.define_singleton_method(:build_connection) { Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs } }
     manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
 
@@ -932,25 +933,42 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
 end
 {{#hasOAuth2DeviceAuthorization}}
 
+# The waits between device polls are recorded in +pauses+ and move a fake
+# monotonic clock forward instead of sleeping. A test includes it in a device
+# authenticator class.
+module FakeClockPolls
+  def pauses
+    @pauses ||= []
+  end
+
+  private
+
+  def pause(seconds)
+    pauses << seconds
+    @monotonic_now = monotonic_now + seconds
+  end
+
+  def monotonic_now
+    @monotonic_now ||= 0.0
+  end
+end
+
+class FakeClockDeviceAuthenticator < {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator
+  include FakeClockPolls
+end
+
 describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
   parallelize_me!
 
   # A device authenticator on +client+ whose pauses are recorded and advance a
   # fake monotonic clock instead of sleeping.
   def device_authenticator(client, scopes = %w[read write])
-    auth = {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator.new(
+    auth = FakeClockDeviceAuthenticator.new(
       'https://api.example.com', 'device_client', 'https://auth.example.com/device',
       'https://auth.example.com/token', scopes
     )
     auth.api_client = client
-    clock = [0.0]
-    pauses = []
-    auth.define_singleton_method(:monotonic_now) { clock[0] }
-    auth.define_singleton_method(:pause) do |seconds|
-      pauses << seconds
-      clock[0] = (clock[0] + seconds).to_f
-    end
-    [auth, pauses]
+    [auth, auth.pauses]
   end
 
   def device_authorization(expires_in: 600, interval: 5)
@@ -1073,9 +1091,9 @@ describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
       { status: 200, body: { 'device_code' => 'd', 'user_code' => 'u', 'verification_uri' => 'https://v', 'expires_in' => 600 } },
       { status: 200, body: { 'access_token' => 'device_tok', 'expires_in' => 3600 } }
     ])
-    auth = {{moduleName}}::Auth::OAuth::{{className}}.new('https://api.example.com', 'wrapper_id')
+    wrapper = Class.new({{moduleName}}::Auth::OAuth::{{className}}) { include FakeClockPolls }
+    auth = wrapper.new('https://api.example.com', 'wrapper_id')
     auth.api_client = client
-    auth.define_singleton_method(:pause) { |_seconds| nil }
 
     authorization = auth.request_device_authorization
     _(client.last_url).must_equal '{{{deviceAuthorizationUrl}}}'

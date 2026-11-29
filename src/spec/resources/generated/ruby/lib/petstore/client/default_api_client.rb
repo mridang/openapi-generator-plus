@@ -787,8 +787,14 @@ module Petstore::Client
       asked = response && retry_after(response.headers)
       return asked if asked
 
-      backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min
-      backoff * (1.0 - (RETRY_JITTER * rand))
+      backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min.to_f
+      backoff * (1.0 - (RETRY_JITTER * jitter))
+    end
+
+    # The sample in [0, 1) that the backoff of +retry_delay+ is scaled by. A
+    # test subclass overrides it to fix the delay.
+    def jitter
+      rand
     end
 
     # The wait a +Retry-After+ header asks for (delta-seconds or an HTTP date),
