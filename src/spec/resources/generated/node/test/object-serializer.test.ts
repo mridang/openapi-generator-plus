@@ -1250,6 +1250,15 @@ describe("ObjectSerializer", () => {
       });
     });
 
+    test("bhv serialization 012 map keys are written in ascending order so equal data gives identical output", () => {
+      expect(ObjectSerializer.serialize({ zeta: 1, alpha: 2, mid: 3 })).toBe(
+        '{"alpha":2,"mid":3,"zeta":1}',
+      );
+      expect(ObjectSerializer.serialize({ mid: 3, zeta: 1, alpha: 2 })).toBe(
+        '{"alpha":2,"mid":3,"zeta":1}',
+      );
+    });
+
     test("bhv langnode 116 serializes a Set of numbers in numeric order", () => {
       expect(ObjectSerializer.serialize({ values: new Set([10, 2, 1]) })).toBe(
         '{"values":[1,2,10]}',
