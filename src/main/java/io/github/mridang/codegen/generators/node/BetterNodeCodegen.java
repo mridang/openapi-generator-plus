@@ -738,6 +738,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (resolved.getDefault() == null) {
             return null;
         }
+        final String dateDefault = toDateDefaultValue(resolved);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
         if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
             return toContainerDefaultValue(resolved);
         }
@@ -759,6 +763,43 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             return resolved.getDefault().toString();
         }
         return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatEnumDefault(final String enumType, final String member) {
+        return enumType + "." + member;
+    }
+
+    /** A {@code date} is a plain string in this SDK, so its default is the text. */
+    @Override
+    protected String formatDateDefault(final java.time.LocalDate date) {
+        return toStringLiteral(date.toString());
+    }
+
+    /** A {@code Date} parsed from the RFC 3339 text. */
+    @Override
+    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        return "new Date(" + toStringLiteral(wireDateTime(dateTime)) + ")";
+    }
+
+    /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */
+    private static String wireDateTime(final java.time.OffsetDateTime dateTime) {
+        return dateTime.format(
+                java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"));
+    }
+
+    /** Builds the model through its constructor from the properties the default sets. */
+    @Override
+    protected String formatModelDefault(
+            final String modelType, final List<ModelDefaultField> fields) {
+        final List<String> entries = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            entries.add(field.varName + ": " + field.literal);
+        }
+        return entries.isEmpty()
+                ? "new " + modelType + "()"
+                : "new " + modelType + "({ " + String.join(", ", entries) + " })";
     }
 
     /** {@inheritDoc} */

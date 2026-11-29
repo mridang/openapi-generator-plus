@@ -740,14 +740,21 @@ describe('ObjectSerializer', () => {
     expect(filled!.enabled).toBe(true);
     expect(filled!.tags).toEqual(['alpha', 'beta']);
     expect(filled!.limits).toEqual({ low: 1, high: 9 });
+    expect(filled!.since).toBe('2024-01-02');
+    expect(filled!.swatches).toEqual([Swatch.Red, Swatch.Blue]);
+    expect(filled!.dates).toEqual(['2024-01-02', '2024-03-04']);
+    expect(filled!.stamps).toEqual([new Date(Date.UTC(2024, 0, 2, 3, 4, 5))]);
+    expect(filled!.categories).toEqual([new Category({ id: 1, name: 'first' })]);
 
     const given = ObjectSerializer.deserialize(
-      { enabled: false, tags: ['x'], limits: { mid: 5 } },
+      { enabled: false, tags: ['x'], limits: { mid: 5 }, swatches: ['green'], categories: [] },
       Defaults,
     );
     expect(given!.enabled).toBe(false);
     expect(given!.tags).toEqual(['x']);
     expect(given!.limits).toEqual({ mid: 5 });
+    expect(given!.swatches).toEqual([Swatch.Green]);
+    expect(given!.categories).toEqual([]);
   });
 
   test('bhv serializationobject 068 deserializes a self referential model preserving nesting', () => {
