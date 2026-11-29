@@ -37,6 +37,14 @@ class ClientTest {
     }
 
     @Test
+    @SuppressWarnings("NullAway")
+    void bhvLifecycle026ANullAuthenticatorIsRefusedAtConstruction() {
+        NullPointerException error = assertThrows(NullPointerException.class,
+                () -> new {{clientClassName}}((Authenticator) null));
+        assertEquals("authenticator", error.getMessage());
+    }
+
+    @Test
     void bhvLifecycle008ClosedClientRejectsFurtherRequests() {
         {{clientClassName}} client = new {{clientClassName}}(authenticator);
         client.close();

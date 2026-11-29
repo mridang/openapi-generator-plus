@@ -1158,6 +1158,28 @@ async fn test_bhv_operations_125_a_nil_required_query_parameter_raises_the_langu
     );
 }
 
+#[tokio::test]
+async fn test_bhv_misc_050_per_call_headers_override_the_options_object_and_unset_falls_through() {
+    fn correlation_id(raw: &str) -> Option<String> {
+        raw.lines()
+            .find(|line| line.to_ascii_lowercase().starts_with("x-correlation-id:"))
+            .map(|line| line["x-correlation-id:".len()..].trim().to_string())
+    }
+    let mut per_call = GetPetByNameOptions::new("dog".to_string(), "from-object".to_string());
+    per_call.headers.insert("X-Correlation-Id".to_string(), "per-call".to_string());
+    let unset = GetPetByNameOptions::new("dog".to_string(), "from-object".to_string());
+
+    let (api, rx, _) = new_pet_api_for_capture();
+    api.get_pet_by_name("rex".to_string(), Some(&per_call)).await.expect("the call succeeds");
+    let first = rx.recv_timeout(std::time::Duration::from_secs(5)).expect("a request");
+    let (api, rx, _) = new_pet_api_for_capture();
+    api.get_pet_by_name("rex".to_string(), Some(&unset)).await.expect("the call succeeds");
+    let second = rx.recv_timeout(std::time::Duration::from_secs(5)).expect("a request");
+
+    assert_eq!(Some("per-call".to_string()), correlation_id(&first), "{}", first);
+    assert_eq!(Some("from-object".to_string()), correlation_id(&second), "{}", second);
+}
+
 /// A required string query parameter must not be empty: an empty string is not a
 /// present value, so it is rejected with the same canonical message as a wholly
 /// missing one, matching the other SDKs (never sent to the wire as `category=`).

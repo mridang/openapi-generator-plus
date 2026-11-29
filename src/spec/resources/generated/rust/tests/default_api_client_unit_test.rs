@@ -158,8 +158,8 @@ fn start_redirect_server(status: u16) -> (String, std::sync::mpsc::Receiver<Stri
 }
 
 #[tokio::test]
-async fn test_bhv_redirects_041_a_301_302_or_303_that_turns_a_post_into_a_get_sends_no_content_length_or_content_type(
-) {
+async fn test_bhv_redirects_041_redirect_demoting_a_bodyless_post_to_get_drops_the_entity_headers()
+{
     for status in [301u16, 302, 303] {
         let (base_url, head) = start_redirect_server(status);
         let transport = TransportOptionsBuilder::new()
@@ -202,8 +202,7 @@ async fn test_bhv_redirects_041_a_301_302_or_303_that_turns_a_post_into_a_get_se
 /* F839: on 301 and 302 only POST becomes GET; PUT, PATCH and DELETE keep their
  * method, and 303 turns everything except HEAD into GET. */
 #[tokio::test]
-async fn test_bhv_redirects_029_a_redirect_rewrites_the_method_only_as_rfc_9110_section_15_4_allows(
-) {
+async fn test_bhv_redirects_029_redirect_method_rewriting_follows_rfc_9110() {
     let cases: [(u16, &str, &str); 9] = [
         (301, "PUT", "PUT"),
         (302, "PATCH", "PATCH"),
@@ -247,7 +246,7 @@ async fn test_bhv_redirects_029_a_redirect_rewrites_the_method_only_as_rfc_9110_
 /// RFC 9110 15.4.4: a 303 turns every method except HEAD into GET, whatever the
 /// method of the original request.
 #[tokio::test]
-async fn test_bhv_redirects_036_a_303_redirect_turns_every_method_except_head_into_get() {
+async fn test_bhv_redirects_036_a_303_turns_every_method_except_head_into_get() {
     for (method, expected) in [
         ("POST", "GET"),
         ("PUT", "GET"),
@@ -283,8 +282,8 @@ async fn test_bhv_redirects_036_a_303_redirect_turns_every_method_except_head_in
 }
 
 #[tokio::test]
-async fn test_bhv_redirects_042_a_307_redirect_of_a_bodyless_post_stays_a_post_and_sends_content_length_zero(
-) {
+async fn test_bhv_redirects_042_redirect_preserving_a_bodyless_post_keeps_the_zero_content_length()
+{
     let (base_url, head) = start_redirect_server(307);
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -331,7 +330,7 @@ fn start_fixed_response_server(response: &'static str) -> String {
 /// D70: a 3xx without a usable Location is returned unchanged, even when the
 /// redirect budget is zero; "too many redirects" needs a Location to follow.
 #[tokio::test]
-async fn test_bhv_redirects_031_a_3xx_response_without_a_location_header_is_returned_unchanged_instead_of_failing(
+async fn test_bhv_redirects_031_a_3xx_without_location_is_returned_unchanged_when_max_redirects_is_zero(
 ) {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 302 Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
@@ -354,8 +353,7 @@ async fn test_bhv_redirects_031_a_3xx_response_without_a_location_header_is_retu
 /// A 3xx whose Location cannot be parsed (F1132) is not a redirect to follow:
 /// the 302 comes back as the response, with the redirect budget spent or not.
 #[tokio::test]
-async fn test_bhv_redirects_010_a_3xx_whose_location_is_absent_or_unparseable_comes_back_as_the_redirect_response(
-) {
+async fn test_bhv_redirects_010_a_3xx_with_an_unparseable_location_is_returned_as_the_response() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 302 Found\r\nLocation: http://[bad\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -378,7 +376,7 @@ async fn test_bhv_redirects_010_a_3xx_whose_location_is_absent_or_unparseable_co
 
 /// A 3xx that does carry a Location still fails once the budget is spent.
 #[tokio::test]
-async fn test_bhv_redirects_026_throws_api_exception_when_max_redirects_is_exceeded() {
+async fn test_bhv_redirects_026_a_3xx_with_location_fails_when_max_redirects_is_zero() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 302 Found\r\nLocation: /next\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -404,8 +402,7 @@ async fn test_bhv_redirects_026_throws_api_exception_when_max_redirects_is_excee
 /// F860, F1181: a no-redirect request (the token POST) is sent without the
 /// transport's default headers, while an ordinary request carries them.
 #[tokio::test]
-async fn test_bhv_redirects_016_no_default_headers_leaves_the_transport_default_headers_off_a_request(
-) {
+async fn test_bhv_redirects_016_no_redirect_request_leaves_the_transport_default_headers_out() {
     for (no_redirect, expected) in [(true, None), (false, Some("kept".to_string()))] {
         let (base_url, head) = start_head_capture_server();
         let transport = TransportOptionsBuilder::new()
@@ -443,7 +440,7 @@ async fn test_bhv_redirects_016_no_default_headers_leaves_the_transport_default_
 /// F1044: two spellings of one header are sent once, the later layer winning,
 /// and a caller's lower-case Accept-Encoding suppresses the SDK's own.
 #[tokio::test]
-async fn test_bhv_serializationwire_036_is_case_insensitive_on_the_extension() {
+async fn test_bhv_serializationwire_036_request_headers_merge_case_insensitively() {
     let (base_url, head) = start_head_capture_server();
     let transport = TransportOptionsBuilder::new()
         .default_header("accept", "text/plain")
@@ -482,8 +479,7 @@ async fn test_bhv_serializationwire_036_is_case_insensitive_on_the_extension() {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_052_sends_an_empty_user_agent_header_when_the_option_is_the_empty_string(
-) {
+async fn test_bhv_transport_052_empty_user_agent_is_sent_as_an_empty_header() {
     let (base_url, head) = start_head_capture_server();
     let transport = TransportOptionsBuilder::new()
         .user_agent("")
@@ -521,8 +517,7 @@ async fn test_bhv_transport_042_injects_default_user_agent_when_not_explicitly_s
 }
 
 #[tokio::test]
-async fn test_bhv_misc_043_a_user_agent_that_is_explicitly_cleared_is_omitted_from_the_request_entirely(
-) {
+async fn test_bhv_misc_043_no_user_agent_is_omitted_when_cleared() {
     let (base_url, head) = start_head_capture_server();
     let transport = TransportOptionsBuilder::new()
         .user_agent_opt(None)
@@ -562,8 +557,8 @@ fn start_gzip_body_server(gzip: Vec<u8>) -> String {
 }
 
 #[tokio::test]
-async fn test_bhv_misc_027_a_transport_failure_with_no_response_becomes_a_timeout_or_network_error_with_its_cause(
-) {
+async fn test_bhv_misc_027_a_transport_failure_without_a_response_is_a_network_error_with_a_cause()
+{
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let base_url = format!("http://{}", listener.local_addr().unwrap());
     drop(listener);
@@ -585,8 +580,7 @@ async fn test_bhv_misc_027_a_transport_failure_with_no_response_becomes_a_timeou
 }
 
 #[tokio::test]
-async fn test_bhv_misc_031_a_proxy_credential_is_sent_to_the_proxy_exactly_when_the_proxy_url_has_user_information(
-) {
+async fn test_bhv_misc_031_a_proxy_credential_is_sent_only_with_user_info() {
     let (proxy_url, with_info) = start_head_capture_server();
     let addr = proxy_url.trim_start_matches("http://").to_string();
     let transport = TransportOptionsBuilder::new()
@@ -621,8 +615,7 @@ async fn test_bhv_misc_031_a_proxy_credential_is_sent_to_the_proxy_exactly_when_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_032_the_raw_http_response_exposes_its_status_code_body_and_headers_under_public_names(
-) {
+async fn test_bhv_misc_032_the_raw_response_exposes_status_body_and_headers_publicly() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 201 Created\r\nX-Raw: yes\r\nContent-Length: 8\r\nConnection: close\r\n\r\nraw-body",
     );
@@ -638,7 +631,7 @@ async fn test_bhv_misc_032_the_raw_http_response_exposes_its_status_code_body_an
 }
 
 #[tokio::test]
-async fn test_bhv_misc_037_a_response_body_that_is_not_decoded_keeps_its_content_length_header() {
+async fn test_bhv_misc_037_an_undecoded_body_keeps_its_content_length() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello",
     );
@@ -655,8 +648,7 @@ async fn test_bhv_misc_037_a_response_body_that_is_not_decoded_keeps_its_content
 }
 
 #[tokio::test]
-async fn test_bhv_misc_039_a_well_formed_gzip_or_deflate_stream_of_empty_or_zero_content_is_returned_as_that_content(
-) {
+async fn test_bhv_misc_039_a_gzip_of_an_empty_or_zero_value_is_not_corrupt() {
     for content in ["", "0"] {
         let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
         std::io::Write::write_all(&mut encoder, content.as_bytes()).expect("gzip write");
@@ -713,8 +705,7 @@ fn start_content_encoding_reverse_server() -> String {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_801_a_registered_decoder_is_advertised_in_accept_encoding_after_the_built_in_codecs_and_decodes_it(
-) {
+async fn test_bhv_transport_801_a_registered_decoder_is_advertised_and_decodes_its_encoding() {
     let base_url = start_content_encoding_reverse_server();
     let options = TransportOptions::builder()
         .content_decoder("X-Reverse", |encoded| {
@@ -762,8 +753,7 @@ async fn test_bhv_misc_040_response_header_names_are_returned_in_lower_case() {
 }
 
 #[tokio::test]
-async fn test_bhv_misc_041_a_request_with_an_http_method_outside_the_standard_set_is_sent_with_its_body_intact(
-) {
+async fn test_bhv_misc_041_a_non_standard_method_is_sent_with_its_body_intact() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let mut headers = HashMap::new();
@@ -795,8 +785,8 @@ async fn test_bhv_misc_041_a_request_with_an_http_method_outside_the_standard_se
 /// `%27`. That rewrite is the documented FORCED difference of this SDK, pinned
 /// here so it cannot drift.
 #[tokio::test]
-async fn test_bhv_langrust_036_reserved_characters_in_an_allow_reserved_query_value_stay_literal_on_the_wire(
-) {
+async fn test_bhv_langrust_036_allow_reserved_query_reaches_the_wire_with_the_apostrophe_rewritten()
+{
     let (base_url, head) = start_head_capture_server();
     let client = DefaultApiClient::new(None);
 
@@ -819,7 +809,7 @@ async fn test_bhv_langrust_036_reserved_characters_in_an_allow_reserved_query_va
 }
 
 #[tokio::test]
-async fn test_bhv_transport_041_injects_custom_user_agent() {
+async fn test_bhv_transport_041_default_api_client_injects_custom_user_agent() {
     let base_url = start_echo_server();
 
     let transport = TransportOptionsBuilder::new()
@@ -838,8 +828,7 @@ async fn test_bhv_transport_041_injects_custom_user_agent() {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_082_a_client_built_with_default_configuration_or_only_a_timeout_completes_a_request(
-) {
+async fn test_bhv_transport_082_default_api_client_succeeds_without_transport_options() {
     let base_url = start_echo_server();
 
     let client = DefaultApiClient::new(None);
@@ -854,7 +843,7 @@ async fn test_bhv_transport_082_a_client_built_with_default_configuration_or_onl
 }
 
 #[tokio::test]
-async fn test_bhv_transport_048_nonexistent_ca_cert_path_fails_even_when_verify_ssl_is_false() {
+async fn test_bhv_transport_048_default_api_client_builds_with_verify_ssl_false() {
     /* Gap AM: a client built with verify_ssl(false) must construct without
      * panic (both danger_accept_invalid_certs and
      * danger_accept_invalid_hostnames are disabled) and remain usable against
@@ -877,7 +866,7 @@ async fn test_bhv_transport_048_nonexistent_ca_cert_path_fails_even_when_verify_
 }
 
 #[tokio::test]
-async fn test_bhv_transport_043_injects_request_id() {
+async fn test_bhv_transport_043_default_api_client_injects_request_id() {
     let base_url = start_echo_server();
 
     let transport = TransportOptionsBuilder::new()
@@ -896,7 +885,7 @@ async fn test_bhv_transport_043_injects_request_id() {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_036_does_not_inject_request_id_when_disabled() {
+async fn test_bhv_transport_036_default_api_client_does_not_inject_request_id_when_disabled() {
     let base_url = start_echo_server();
 
     let transport = TransportOptionsBuilder::new()
@@ -915,7 +904,7 @@ async fn test_bhv_transport_036_does_not_inject_request_id_when_disabled() {
 }
 
 #[tokio::test]
-async fn test_bhv_options_006_does_not_override_caller_request_id() {
+async fn test_bhv_options_006_default_api_client_does_not_override_caller_request_id() {
     let base_url = start_echo_server();
 
     let transport = TransportOptionsBuilder::new()
@@ -938,8 +927,7 @@ async fn test_bhv_options_006_does_not_override_caller_request_id() {
 /// A caller header in any letter case suppresses the injected User-Agent and
 /// X-Request-ID: exactly one value of each reaches the wire, the caller's.
 #[tokio::test]
-async fn test_bhv_transport_003_a_caller_header_in_any_letter_case_suppresses_the_injected_user_agent_and_x_request_id(
-) {
+async fn test_bhv_transport_003_default_api_client_caller_headers_win_case_insensitively() {
     let (base_url, rx) = start_head_capture_server();
 
     let transport = TransportOptionsBuilder::new()
@@ -976,7 +964,7 @@ async fn test_bhv_transport_003_a_caller_header_in_any_letter_case_suppresses_th
 /// Ambient proxy variables are ignored: with no explicit proxy the client
 /// connects directly even when HTTP_PROXY points at a dead address.
 #[tokio::test]
-async fn test_bhv_transport_046_leaves_proxy_auth_header_null_when_no_proxy_configured() {
+async fn test_bhv_transport_046_default_api_client_ignores_ambient_proxy_environment() {
     let (base_url, rx) = start_head_capture_server();
     // reqwest reads the proxy variables when the client is built. The other
     // tests in this binary only talk to 127.0.0.1, which a correct client
@@ -1001,7 +989,7 @@ async fn test_bhv_transport_046_leaves_proxy_auth_header_null_when_no_proxy_conf
 }
 
 #[tokio::test]
-async fn test_bhv_transport_039_includes_transport_default_headers() {
+async fn test_bhv_transport_039_default_api_client_includes_transport_default_headers() {
     let base_url = start_echo_server();
 
     let transport = TransportOptionsBuilder::new()
@@ -1020,7 +1008,7 @@ async fn test_bhv_transport_039_includes_transport_default_headers() {
 }
 
 #[tokio::test]
-async fn test_bhv_options_005_caller_headers_override_defaults() {
+async fn test_bhv_options_005_default_api_client_caller_headers_override_defaults() {
     let base_url = start_echo_server();
 
     let transport = TransportOptionsBuilder::new()
@@ -1041,7 +1029,7 @@ async fn test_bhv_options_005_caller_headers_override_defaults() {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_038_generates_unique_request_ids() {
+async fn test_bhv_transport_038_default_api_client_generates_unique_request_ids() {
     let (base_url, captured_ids) = start_request_id_capture_server(2);
 
     let transport = TransportOptionsBuilder::new()
@@ -1263,7 +1251,7 @@ fn start_cross_origin_redirect_servers() -> (String, Arc<Mutex<Vec<String>>>) {
 /// hop so the strip is proven to be selective, not a blanket drop. Mirrors the
 /// Python `test_authorization_stripped_on_cross_origin_redirect`.
 #[tokio::test]
-async fn test_bhv_redirects_012_cross_origin_redirect_strips_sensitive_headers() {
+async fn test_bhv_redirects_012_authorization_stripped_on_cross_origin_redirect() {
     let (origin_url, dest_captured) = start_cross_origin_redirect_servers();
 
     let transport = TransportOptionsBuilder::new()
@@ -1317,8 +1305,7 @@ async fn test_bhv_redirects_012_cross_origin_redirect_strips_sensitive_headers()
 /// F1093 (behavioural): a tenant token set by the caller is stripped on a
 /// cross-origin hop although no spec declares it, while a plain header survives.
 #[tokio::test]
-async fn test_bhv_redirects_025_strips_default_headers_and_credential_named_headers_on_a_cross_origin_redirect(
-) {
+async fn test_bhv_redirects_025_token_named_header_stripped_on_cross_origin_redirect() {
     let (origin_url, dest_captured) = start_cross_origin_redirect_servers();
 
     let transport = TransportOptionsBuilder::new()
@@ -1351,8 +1338,7 @@ async fn test_bhv_redirects_025_strips_default_headers_and_credential_named_head
 /// A redirect to the same host on another port is a different origin, so the
 /// credentials are dropped on that hop.
 #[tokio::test]
-async fn test_bhv_redirects_033_a_redirect_to_a_different_port_is_a_different_origin_and_drops_the_credentials(
-) {
+async fn test_bhv_redirects_033_a_redirect_to_a_different_port_drops_the_credentials() {
     let (origin_url, dest_captured) = start_cross_origin_redirect_servers();
 
     let transport = TransportOptionsBuilder::new()
@@ -1429,7 +1415,7 @@ async fn test_bhv_redirects_011_api_key_header_stripped_on_cross_origin_redirect
 /// keeps the credential headers, so a plain same-host redirect still
 /// authenticates.
 #[tokio::test]
-async fn test_bhv_redirects_013_keeps_authorization_and_cookie_on_a_same_origin_redirect() {
+async fn test_bhv_redirects_013_credentials_forwarded_on_same_origin_redirect() {
     let (base_url, head) = start_redirect_server(302);
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -1467,8 +1453,7 @@ async fn test_bhv_redirects_013_keeps_authorization_and_cookie_on_a_same_origin_
 /// redirect target. The token manager inspects/rejects the 3xx itself, so the
 /// second connection must NOT happen.
 #[tokio::test]
-async fn test_bhv_redirects_021_a_307_is_returned_verbatim_when_redirects_are_turned_off_for_the_call(
-) {
+async fn test_bhv_redirects_021_no_redirect_returns_307_verbatim() {
     let (base_url, captured) = start_307_redirect_server("http://127.0.0.1:1/never".to_string());
 
     let transport = TransportOptionsBuilder::new()
@@ -1515,7 +1500,7 @@ async fn test_bhv_redirects_021_a_307_is_returned_verbatim_when_redirects_are_tu
 /// confirms the guard fires only when explicitly requested. The redirect
 /// server's second connection returns 200, so the chain ultimately succeeds.
 #[tokio::test]
-async fn test_bhv_redirects_014_no_redirect_false_follows_redirects_as_before() {
+async fn test_bhv_redirects_014_no_redirect_false_still_follows_307() {
     // start_307_redirect_server: 1st conn -> 307 + Location; 2nd conn -> 200.
     // We point Location at the same server's /follow path so the SAME server
     // serves both connections.
@@ -1626,7 +1611,7 @@ async fn test_bhv_serializationwire_052_sends_post_with_json_body() {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_051_returns_response_headers() {
+async fn test_bhv_transport_051_response_headers_are_returned_with_the_response() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1660,7 +1645,7 @@ async fn test_bhv_transport_050_returns_non_2xx_status_code() {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_055_sends_put_request() {
+async fn test_bhv_transport_055_a_put_request_is_sent_with_the_put_method() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1678,7 +1663,7 @@ async fn test_bhv_transport_055_sends_put_request() {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_053_sends_delete_request() {
+async fn test_bhv_transport_053_a_delete_request_is_sent_with_the_delete_method() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1818,7 +1803,7 @@ fn start_truncated_body_server() -> String {
 /* F1063: the client keeps no cookie jar, so a Set-Cookie on one response never
  * comes back as a Cookie header on the next request. */
 #[tokio::test]
-async fn test_bhv_retries_015_does_not_replay_a_set_cookie_response_header_on_the_next_request() {
+async fn test_bhv_retries_015_a_response_cookie_is_never_replayed() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let base_url = format!("http://{}", listener.local_addr().unwrap());
     let (tx, rx) = std::sync::mpsc::channel::<String>();
@@ -1895,8 +1880,7 @@ fn start_content_encoding_lie_server() -> String {
 /// silently. The response arrived, so it is an `ApiError` carrying the real
 /// status code — never a `NetworkError`.
 #[tokio::test]
-async fn test_bhv_transport_030_a_gzip_content_encoding_over_a_plaintext_body_surfaces_an_api_error(
-) {
+async fn test_bhv_transport_030_al_content_encoding_lie_surfaces_api_error() {
     let base_url = start_content_encoding_lie_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1926,7 +1910,7 @@ async fn test_bhv_transport_030_a_gzip_content_encoding_over_a_plaintext_body_su
 }
 
 #[tokio::test]
-async fn test_bhv_transport_089_a_response_whose_content_encoding_does_not_match_its_body_raises_the_api_error_not_a_crash(
+async fn test_bhv_transport_089_a_content_encoding_that_does_not_match_the_body_raises_the_api_error(
 ) {
     let base_url = start_content_encoding_lie_server();
     let client = DefaultApiClient::new(None);
@@ -1988,7 +1972,7 @@ fn start_unknown_content_encoding_server() -> String {
 /// real status code — never a `NetworkError`, and never the body passed
 /// through still encoded.
 #[tokio::test]
-async fn test_bhv_errors_042_surfaces_api_error_for_an_unsupported_content_encoding() {
+async fn test_bhv_errors_042_unsupported_content_encoding_surfaces_api_error() {
     let base_url = start_unknown_content_encoding_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -2103,8 +2087,7 @@ fn compress_payload(encoding: &str) -> Vec<u8> {
 /// Every codec the client advertises must be decoded when a server answers
 /// with it: gzip, deflate (zlib-wrapped), brotli and zstd.
 #[tokio::test]
-async fn test_bhv_transport_027_a_decoded_body_drops_the_content_encoding_and_content_length_headers(
-) {
+async fn test_bhv_transport_027_every_advertised_content_encoding_is_decoded() {
     for encoding in ["gzip", "deflate", "br", "zstd"] {
         let (base_url, _) = start_encoded_body_server(encoding, compress_payload(encoding));
         let client = DefaultApiClient::new(None);
@@ -2132,7 +2115,7 @@ async fn test_bhv_transport_027_a_decoded_body_drops_the_content_encoding_and_co
 /// `Content-Encoding: identity` is no transformation: the body is passed
 /// through as it came and the header stays on the returned headers (F1135).
 #[tokio::test]
-async fn test_bhv_transport_033_a_content_encoding_of_identity_passes_the_body_through_undecoded() {
+async fn test_bhv_transport_033_content_encoding_identity_is_passed_through_undecoded() {
     let (base_url, _) = start_encoded_body_server("identity", ENCODED_PAYLOAD.as_bytes().to_vec());
     let client = DefaultApiClient::new(None);
 
@@ -2153,8 +2136,7 @@ async fn test_bhv_transport_033_a_content_encoding_of_identity_passes_the_body_t
 /// name is not decodable and surfaces as an `ApiError` carrying the real
 /// status, never a `NetworkError` and never the raw bytes passed through.
 #[tokio::test]
-async fn test_bhv_transport_049_raw_headerless_deflate_surfaces_api_exception_with_the_real_status()
-{
+async fn test_bhv_transport_049_raw_deflate_response_surfaces_api_error() {
     use std::io::Write as _;
     let mut encoder =
         flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::default());
@@ -2184,8 +2166,7 @@ async fn test_bhv_transport_049_raw_headerless_deflate_surfaces_api_exception_wi
 /// With no `Accept-Encoding` supplied by the caller the client advertises the
 /// codecs it can decode, exactly this set.
 #[tokio::test]
-async fn test_bhv_serializationwire_029_advertises_the_codecs_it_can_decode_in_accept_encoding_by_default(
-) {
+async fn test_bhv_serializationwire_029_default_accept_encoding_advertises_the_decodable_codecs() {
     let (base_url, head) = start_head_capture_server();
     let client = DefaultApiClient::new(None);
 
@@ -2228,8 +2209,7 @@ async fn test_bhv_transport_037_empty_gzip_body_passes_through_as_empty() {
 /// A body truncated after the headers is a NetworkError with status 0, because
 /// no status reached the caller for the failed call to report.
 #[tokio::test]
-async fn test_bhv_errors_038_a_body_truncated_after_the_headers_throws_network_error_with_status_0()
-{
+async fn test_bhv_errors_038_a_truncated_body_throws_network_error_with_status_zero() {
     let base_url = start_truncated_body_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -2253,7 +2233,7 @@ async fn test_bhv_errors_038_a_body_truncated_after_the_headers_throws_network_e
 /// SDK NetworkError (statusCode 0), not surface as a raw reqwest::Error. Callers
 /// downcast the boxed error to `NetworkError` to confirm the wrapping.
 #[tokio::test]
-async fn test_bhv_errors_043_wraps_a_body_read_failure_in_network_exception() {
+async fn test_bhv_errors_043_body_read_failure_wrapped_in_network_error() {
     let base_url = start_truncated_body_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -2277,7 +2257,7 @@ async fn test_bhv_errors_043_wraps_a_body_read_failure_in_network_exception() {
 /// Gap T-D1: exceeding the configured redirect cap must FAIL LOUDLY with a
 /// "too many redirects" error, not silently return the last 3xx response.
 #[tokio::test]
-async fn test_bhv_redirects_018_raises_api_error_when_the_redirect_budget_is_exhausted() {
+async fn test_bhv_redirects_018_redirect_exhaustion_returns_error() {
     let base_url = start_infinite_redirect_server(10);
 
     let transport = TransportOptionsBuilder::new()
@@ -2307,7 +2287,7 @@ async fn test_bhv_redirects_018_raises_api_error_when_the_redirect_budget_is_exh
 /// Gap T-D3: a `Location:` to a non-http(s) scheme (file:, javascript:, ...)
 /// must be refused with an error, not silently returned as the 3xx response.
 #[tokio::test]
-async fn test_bhv_redirects_020_a_redirect_to_a_non_http_or_https_scheme_raises_an_api_exception() {
+async fn test_bhv_redirects_020_redirect_to_non_http_scheme_returns_error() {
     let base_url = start_bad_scheme_redirect_server();
 
     let transport = TransportOptionsBuilder::new()
@@ -2338,8 +2318,7 @@ async fn test_bhv_redirects_020_a_redirect_to_a_non_http_or_https_scheme_raises_
 /// underlying reqwest error as its `source()`, rather than stringifying and
 /// discarding it.
 #[tokio::test]
-async fn test_bhv_misc_282_a_network_failure_after_the_connection_drops_keeps_the_transport_error_as_its_cause(
-) {
+async fn test_bhv_misc_282_transport_error_preserves_underlying_cause() {
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
     // Port 1 on loopback refuses connections.
@@ -2373,7 +2352,7 @@ async fn test_bhv_misc_282_a_network_failure_after_the_connection_drops_keeps_th
 /// network-timeout-error: a request that exceeds the configured timeout
 /// surfaces as NetworkTimeoutError with status 0, keeping the reqwest error.
 #[tokio::test]
-async fn test_bhv_transport_058_timeout_raises_network_timeout_error() {
+async fn test_bhv_transport_058_timeout_returns_network_timeout_error() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let addr = listener.local_addr().expect("local addr");
     /* Accept the connection and never answer, so only the timeout ends it. */
@@ -2418,8 +2397,7 @@ async fn test_bhv_transport_058_timeout_raises_network_timeout_error() {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_086_a_request_that_exceeds_its_timeout_fails_with_the_network_timeout_error_within_the_budget(
-) {
+async fn test_bhv_transport_086_a_request_past_its_timeout_fails_within_its_budget() {
     let started = std::time::Instant::now();
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let addr = listener.local_addr().expect("local addr");
@@ -2472,8 +2450,7 @@ async fn test_bhv_transport_086_a_request_that_exceeds_its_timeout_fails_with_th
 /// in one byte at a time past the budget fails with NetworkTimeoutError within
 /// the budget, not one socket read at a time.
 #[tokio::test]
-async fn test_bhv_transport_094_a_per_call_timeout_bounds_the_whole_call_including_the_body_and_a_trickling_body_fails_in_budget(
-) {
+async fn test_bhv_transport_094_a_per_call_timeout_bounds_the_whole_call_body_included() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(
             200,
@@ -2521,8 +2498,7 @@ async fn test_bhv_transport_094_a_per_call_timeout_bounds_the_whole_call_includi
 /// ResponseTooLargeError carrying the real status and the limit, and the same
 /// body is read in full when no limit is set.
 #[tokio::test]
-async fn test_bhv_transport_095_with_a_response_size_limit_a_larger_buffered_body_fails_with_the_too_large_error(
-) {
+async fn test_bhv_transport_095_a_body_past_max_response_bytes_fails_with_response_too_large() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(
             200,
@@ -2566,7 +2542,7 @@ async fn test_bhv_transport_095_with_a_response_size_limit_a_larger_buffered_bod
 /// A gzip body that is small on the wire but inflates past max_response_bytes
 /// fails with ResponseTooLargeError: the decompressed bytes count too.
 #[tokio::test]
-async fn test_bhv_transport_096_with_a_response_size_limit_a_small_compressed_body_that_inflates_past_it_fails_the_same_way(
+async fn test_bhv_transport_096_a_compressed_body_that_inflates_past_max_response_bytes_fails_with_response_too_large(
 ) {
     use std::io::Write as _;
     let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
@@ -2613,7 +2589,7 @@ async fn test_bhv_transport_096_with_a_response_size_limit_a_small_compressed_bo
 /// 400 ms hops and a 400 ms final answer exceed a 1000 ms budget even though
 /// each single request is well inside it.
 #[tokio::test]
-async fn test_bhv_redirects_009_the_timeout_is_one_budget_for_every_redirect_hop() {
+async fn test_bhv_redirects_009_timeout_is_one_budget_across_redirect_hops() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let addr = listener.local_addr().expect("local addr");
     thread::spawn(move || {
@@ -2659,7 +2635,7 @@ async fn test_bhv_redirects_009_the_timeout_is_one_budget_for_every_redirect_hop
 /// at a different call site (`response.bytes()`), and it must classify as the
 /// same NetworkTimeoutError rather than a bare NetworkError.
 #[tokio::test]
-async fn test_bhv_transport_031_connect_deadline_raises_network_timeout_exception() {
+async fn test_bhv_transport_031_body_read_timeout_returns_network_timeout_error() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let addr = listener.local_addr().expect("local addr");
     /* Headers and one body byte go out immediately, so the client is past the
@@ -2711,7 +2687,7 @@ async fn test_bhv_transport_031_connect_deadline_raises_network_timeout_exceptio
 /// fast with `ConfigurationError::InvalidState` — not an SDK error, not a
 /// silent success, and not a foreign reqwest error.
 #[tokio::test]
-async fn test_bhv_lifecycle_023_calling_send_after_close_throws_the_invalid_state_error() {
+async fn test_bhv_lifecycle_023_request_after_close_returns_invalid_state() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     assert!(!client.is_closed(), "client must start open");
@@ -2736,8 +2712,7 @@ async fn test_bhv_lifecycle_023_calling_send_after_close_throws_the_invalid_stat
 /// A request issued after close fails with the closed-client error and never
 /// reaches the transport: the listener it targets accepts no connection.
 #[tokio::test]
-async fn test_bhv_lifecycle_035_a_request_after_close_fails_with_the_closed_client_error_and_never_reaches_the_transport(
-) {
+async fn test_bhv_lifecycle_035_request_after_close_fails_and_never_reaches_the_transport() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     listener
         .set_nonblocking(true)
@@ -2788,7 +2763,7 @@ fn start_delayed_server(delay_ms: u64) -> String {
 /// F1078: closing is graceful. A request already in flight when `close()` runs
 /// finishes, while a request started afterwards fails with the closed-client error.
 #[tokio::test]
-async fn test_bhv_lifecycle_019_close_lets_an_in_flight_request_finish_and_refuses_a_new_one() {
+async fn test_bhv_lifecycle_019_close_lets_an_in_flight_request_finish() {
     let base_url = start_delayed_server(400);
     let client = Arc::new(DefaultApiClient::new(None));
 
@@ -2842,8 +2817,7 @@ fn start_silent_server() -> String {
 /// at once, without waiting for the server and without reporting a timeout, and
 /// the client stays usable for the next call.
 #[tokio::test]
-async fn test_bhv_transport_060_cancelling_an_in_flight_call_aborts_the_request_without_reporting_a_timeout(
-) {
+async fn test_bhv_transport_060_dropping_an_in_flight_call_cancels_it_without_a_timeout() {
     let base_url = start_silent_server();
     let client = DefaultApiClient::new(None);
 
@@ -2969,7 +2943,7 @@ async fn test_bhv_transport_064_the_intermediate_response_of_a_refused_redirect_
 /// A malformed request URL is a caller mistake: `ConfigurationError::
 /// InvalidArgument`, not a `NetworkError`.
 #[tokio::test]
-async fn test_bhv_errors_040_malformed_request_url_raises_argument_error() {
+async fn test_bhv_errors_040_malformed_url_returns_invalid_argument() {
     let client = DefaultApiClient::new(None);
     let err = client
         .send_request("GET", "http://[::1", &HashMap::new(), None)
@@ -3005,8 +2979,7 @@ fn start_canned_response_server(response: Vec<u8>) -> String {
 /// A redirect to a non-HTTP scheme is refused: the redirect response arrived,
 /// so the error is an `ApiError` with its real status, never a `NetworkError`.
 #[tokio::test]
-async fn test_bhv_langrust_037_a_redirect_to_a_non_http_scheme_is_reported_as_an_error_carrying_the_status(
-) {
+async fn test_bhv_langrust_037_redirect_to_non_http_scheme_is_api_error_with_status() {
     let response = b"HTTP/1.1 302 Found\r\nLocation: ftp://example.com/file\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec();
     let base_url = start_canned_response_server(response);
 
@@ -3036,7 +3009,7 @@ async fn test_bhv_langrust_037_a_redirect_to_a_non_http_scheme_is_reported_as_an
 /// returns `ConfigurationError::InvalidCaCertificate`: a configuration
 /// mistake, not an `ApiError`, and not a panic.
 #[test]
-fn test_bhv_errors_041_non_existent_ca_cert_path_throws_argument_error_at_construction() {
+fn test_bhv_errors_041_nonexistent_ca_cert_path_fails_fast() {
     let result = TransportOptionsBuilder::new()
         .ca_cert_path("/nonexistent/ca.pem")
         .build();
@@ -3088,7 +3061,7 @@ async fn test_bhv_transport_007_generates_unique_request_ids() {
 
 /// Every request of a run carries a fresh X-Request-ID, one distinct value per call.
 #[tokio::test]
-async fn test_bhv_transport_008_generates_unique_x_request_id_per_request() {
+async fn test_bhv_transport_008_generates_a_unique_x_request_id_per_request() {
     let ids = captured_request_ids(3).await;
     let distinct: std::collections::HashSet<&String> = ids.iter().collect();
 
@@ -3098,7 +3071,7 @@ async fn test_bhv_transport_008_generates_unique_x_request_id_per_request() {
 
 /// The injected X-Request-ID is a UUID in its canonical lower-case hyphenated form.
 #[tokio::test]
-async fn test_bhv_transport_014_injects_x_request_id_header_with_uuid_format() {
+async fn test_bhv_transport_014_injects_x_request_id_with_uuid_format() {
     let ids = captured_request_ids(1).await;
 
     assert_eq!(1, ids.len(), "{:?}", ids);
@@ -3109,8 +3082,7 @@ async fn test_bhv_transport_014_injects_x_request_id_header_with_uuid_format() {
 /// With no proxy configured the ambient proxy variables are not used, so the
 /// request reaches the local server directly.
 #[tokio::test]
-async fn test_bhv_transport_009_ignores_ambient_proxy_environment_variables_when_no_proxy_is_configured(
-) {
+async fn test_bhv_transport_009_ignores_ambient_proxy_environment_when_none_is_configured() {
     let (base_url, head) = start_head_capture_server();
     for name in ["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"] {
         std::env::set_var(name, "http://127.0.0.1:1");
@@ -3155,7 +3127,7 @@ async fn test_bhv_transport_011_includes_transport_level_default_headers() {
 /// A caller's lower-case accept-encoding replaces the SDK's own: the request
 /// carries exactly one Accept-Encoding header, the caller's value.
 #[tokio::test]
-async fn test_bhv_transport_026_a_callers_lower_case_accept_encoding_suppresses_the_sdks_own() {
+async fn test_bhv_transport_026_a_lower_case_caller_accept_encoding_suppresses_the_sdk_default() {
     let (base_url, head) = start_head_capture_server();
     let client = DefaultApiClient::new(None);
     let mut headers = HashMap::new();
@@ -3211,7 +3183,7 @@ async fn test_bhv_transport_045_keeps_a_caller_supplied_accept_encoding() {
 /// A caller header whose name differs only in case replaces the transport
 /// default: one value reaches the wire and it is the caller's.
 #[tokio::test]
-async fn test_bhv_transport_047_lets_a_caller_header_replace_a_default_of_another_case() {
+async fn test_bhv_transport_047_a_caller_header_replaces_a_transport_default_of_another_case() {
     let (base_url, head) = start_head_capture_server();
     let transport = TransportOptionsBuilder::new()
         .default_header("X-Default", "transport-value")
@@ -3267,8 +3239,7 @@ async fn test_bhv_transport_032_connection_refused_raises_network_error() {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_087_a_connection_that_cannot_be_established_raises_the_sdks_network_error(
-) {
+async fn test_bhv_transport_087_a_connection_that_cannot_be_established_raises_the_network_error() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let addr = listener.local_addr().expect("local addr");
     drop(listener);
@@ -3294,7 +3265,7 @@ async fn test_bhv_transport_087_a_connection_that_cannot_be_established_raises_t
 
 /// A valid gzip-encoded body is decoded and the caller receives the plain payload.
 #[tokio::test]
-async fn test_bhv_transport_034_decompresses_a_valid_gzip_encoded_response_body() {
+async fn test_bhv_transport_034_decompresses_a_valid_gzip_response_body() {
     let (base_url, _) = start_encoded_body_server("gzip", compress_payload("gzip"));
     let client = DefaultApiClient::new(None);
 
@@ -3308,8 +3279,7 @@ async fn test_bhv_transport_034_decompresses_a_valid_gzip_encoded_response_body(
 }
 
 #[tokio::test]
-async fn test_bhv_transport_088_a_response_body_that_is_validly_gzip_encoded_is_decoded_before_it_is_returned(
-) {
+async fn test_bhv_transport_088_a_gzip_encoded_body_is_decoded_before_it_is_returned() {
     let (base_url, _) = start_encoded_body_server("gzip", compress_payload("gzip"));
     let client = DefaultApiClient::new(None);
 
@@ -3340,8 +3310,7 @@ async fn test_bhv_transport_035_decompresses_a_zlib_wrapped_deflate_response() {
 /// A caller-supplied reqwest client still sends the request with the SDK's
 /// User-Agent and X-Request-ID applied on top of it.
 #[tokio::test]
-async fn test_bhv_transport_040_injected_http_client_receives_the_request_with_sdk_defaults_applied(
-) {
+async fn test_bhv_transport_040_injected_http_client_receives_the_request_with_sdk_defaults() {
     let (base_url, head) = start_head_capture_server();
     let http_client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -3371,8 +3340,7 @@ async fn test_bhv_transport_040_injected_http_client_receives_the_request_with_s
 }
 
 #[tokio::test]
-async fn test_bhv_transport_092_a_caller_supplied_http_client_or_connection_pool_receives_the_sdks_request(
-) {
+async fn test_bhv_transport_092_the_supplied_http_client_receives_the_request() {
     let (base_url, head) = start_head_capture_server();
     let http_client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -3430,8 +3398,8 @@ fn start_stalling_body_server() -> String {
 /// A body that stalls after the headers have arrived ends in a
 /// NetworkTimeoutError with status 0 once the timeout passes.
 #[tokio::test]
-async fn test_bhv_transport_029_a_response_body_that_stalls_after_the_headers_throws_network_timeout_exception(
-) {
+async fn test_bhv_transport_029_a_body_that_stalls_after_the_headers_throws_network_timeout_error()
+{
     let base_url = start_stalling_body_server();
     let transport = TransportOptionsBuilder::new()
         .timeout(Some(300))
@@ -3500,7 +3468,7 @@ async fn test_bhv_redirects_002_a_redirect_chain_inside_the_budget_completes() {
 
 /// With redirects disabled, a 302 is the response and nothing is followed.
 #[tokio::test]
-async fn test_bhv_redirects_007_returns_redirect_response_when_disabled() {
+async fn test_bhv_redirects_007_a_redirect_response_is_returned_when_redirects_are_disabled() {
     let (base_url, _head) = start_redirect_server(302);
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(false)
@@ -3519,7 +3487,7 @@ async fn test_bhv_redirects_007_returns_redirect_response_when_disabled() {
 /// Redirects are followed by default: a plain request to a 302 reaches the
 /// Location target without any option being set.
 #[tokio::test]
-async fn test_bhv_redirects_017_psr18_follows_redirect_when_not_suppressed() {
+async fn test_bhv_redirects_017_a_redirect_is_followed_when_not_suppressed() {
     let (base_url, head) = start_redirect_server(302);
     let client = DefaultApiClient::new(None);
 
@@ -3536,7 +3504,7 @@ async fn test_bhv_redirects_017_psr18_follows_redirect_when_not_suppressed() {
 /// The budget is used up on the second hop, whose 3xx carries no Location: that
 /// response comes back unchanged instead of a too-many-redirects error.
 #[tokio::test]
-async fn test_bhv_redirects_023_returns_the_last_3xx_without_a_location_when_the_redirect_budget_is_used_up(
+async fn test_bhv_redirects_023_the_last_3xx_without_a_location_is_returned_when_the_budget_is_used_up(
 ) {
     let base_url = start_redirect_chain_server(
         1,
@@ -3559,7 +3527,7 @@ async fn test_bhv_redirects_023_returns_the_last_3xx_without_a_location_when_the
 
 /// Gap 3.2 variant: `no_redirect` returns a 307 as the response.
 #[tokio::test]
-async fn test_bhv_redirects_015_no_redirect_returns307_response() {
+async fn test_bhv_redirects_015_no_redirect_returns_the_307_response() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 307 Temporary Redirect\r\nLocation: /next\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -3585,8 +3553,7 @@ async fn test_bhv_redirects_015_no_redirect_returns307_response() {
 
 /// `no_redirect` returns a 308 as the response, with the body untouched.
 #[tokio::test]
-async fn test_bhv_redirects_022_a_308_is_returned_verbatim_when_redirects_are_turned_off_for_the_call(
-) {
+async fn test_bhv_redirects_022_no_redirect_returns_the_308_response_verbatim() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 308 Permanent Redirect\r\nLocation: /next\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -3612,7 +3579,7 @@ async fn test_bhv_redirects_022_a_308_is_returned_verbatim_when_redirects_are_tu
 
 /// A credential-named header survives a redirect that stays on the same origin.
 #[tokio::test]
-async fn test_bhv_redirects_024_same_origin_redirect_keeps_sensitive_headers() {
+async fn test_bhv_redirects_024_a_same_origin_redirect_keeps_the_sensitive_headers() {
     let (base_url, head) = start_redirect_server(302);
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -3708,8 +3675,7 @@ async fn test_bhv_lifecycle_021_closing_the_client_lets_a_running_request_finish
 
 /// An idle client releases its transport at once, and a second close is a no-op.
 #[tokio::test]
-async fn test_bhv_lifecycle_022_closing_releases_the_transport_at_once_when_idle_and_a_second_close_is_a_no_op(
-) {
+async fn test_bhv_lifecycle_022_idle_close_releases_the_transport_and_a_second_close_is_a_no_op() {
     let client = DefaultApiClient::new(None);
 
     client.close();
@@ -3719,8 +3685,7 @@ async fn test_bhv_lifecycle_022_closing_releases_the_transport_at_once_when_idle
 }
 
 #[test]
-fn test_bhv_lifecycle_036_closing_a_client_a_second_time_raises_no_error_and_releases_nothing_further(
-) {
+fn test_bhv_lifecycle_036_closing_a_client_a_second_time_raises_nothing() {
     let client = DefaultApiClient::new(None);
     ApiClient::close(&client);
     ApiClient::close(&client);
@@ -3744,8 +3709,7 @@ fn start_never_answering_server() -> String {
 }
 
 #[tokio::test]
-async fn test_bhv_transport_071_a_single_configured_timeout_applies_to_every_timed_phase_of_a_request_and_the_overall_deadline(
-) {
+async fn test_bhv_transport_071_one_timeout_bounds_the_connection_and_the_response_receipt() {
     let base_url = start_never_answering_server();
     let transport = TransportOptions::builder()
         .timeout(Some(300))
@@ -3775,8 +3739,7 @@ async fn test_bhv_transport_071_a_single_configured_timeout_applies_to_every_tim
 }
 
 #[tokio::test]
-async fn test_bhv_transport_072_a_deadline_that_expires_during_connection_or_body_send_raises_the_timeout_error_not_a_connection_error(
-) {
+async fn test_bhv_transport_072_an_unrelated_connection_failure_is_not_reported_as_a_timeout() {
     let transport = TransportOptions::builder()
         .timeout(Some(5_000))
         .max_retries(0)
@@ -3803,8 +3766,7 @@ async fn test_bhv_transport_072_a_deadline_that_expires_during_connection_or_bod
 }
 
 #[tokio::test]
-async fn test_bhv_transport_073_a_response_claiming_a_compression_encoding_with_a_corrupt_stream_raises_the_api_error(
-) {
+async fn test_bhv_transport_073_a_corrupt_compressed_body_raises_an_error_instead_of_raw_bytes() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: 4\r\nConnection: close\r\n\r\nnot!",
     );
@@ -3826,8 +3788,7 @@ async fn test_bhv_transport_073_a_response_claiming_a_compression_encoding_with_
 }
 
 #[tokio::test]
-async fn test_bhv_transport_081_a_caller_supplied_http_client_is_the_one_every_request_is_sent_through_unchanged(
-) {
+async fn test_bhv_transport_081_the_caller_supplied_client_sends_the_url_and_headers_unchanged() {
     let (base_url, heads) = start_head_capture_server();
     let client = DefaultApiClient::with_client(reqwest::Client::new(), None)
         .expect("a plain client is accepted");
@@ -3938,8 +3899,8 @@ fn start_gated_server() -> (
 /// A 307 or 308 redirect that keeps the method sends the original body and its Content-Type
 /// unchanged to the new location.
 #[tokio::test]
-async fn test_bhv_redirects_038_a_307_or_308_redirect_keeps_the_method_and_resends_the_original_body_with_its_content_type(
-) {
+async fn test_bhv_redirects_038_a_307_or_308_redirect_resends_the_body_and_content_type_unchanged()
+{
     for status in [307, 308] {
         let (base_url, follow_up) = start_recording_redirect_server(status, "/next");
         let transport = TransportOptionsBuilder::new()
@@ -3980,8 +3941,7 @@ async fn test_bhv_redirects_038_a_307_or_308_redirect_keeps_the_method_and_resen
 /// A relative Location is resolved against the URL of the request that received the redirect, as
 /// RFC 3986 section 5.2 defines it: from /a/b/c, "../d/e" names /a/d/e.
 #[tokio::test]
-async fn test_bhv_redirects_043_a_relative_location_is_resolved_against_the_url_of_the_request_that_received_the_redirect(
-) {
+async fn test_bhv_redirects_043_a_relative_location_resolves_against_the_redirecting_request() {
     let (base_url, follow_up) = start_recording_redirect_server(302, "../d/e");
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -4001,7 +3961,7 @@ async fn test_bhv_redirects_043_a_relative_location_is_resolved_against_the_url_
 /// On a cross-origin redirect the SDK keeps its own proxy credential and removes the caller's
 /// Authorization header.
 #[tokio::test]
-async fn test_bhv_redirects_044_on_a_cross_origin_redirect_the_sdk_keeps_its_own_proxy_credential_and_drops_authorization_headers(
+async fn test_bhv_redirects_044_a_cross_origin_redirect_keeps_the_proxy_credential_and_drops_the_callers_authorization(
 ) {
     let (proxy, follow_up) = start_recording_redirect_server(302, "http://origin-b.test/next");
     let proxy_url = proxy.replacen("http://", "http://proxy-user:proxy-pass@", 1);
@@ -4044,8 +4004,7 @@ async fn test_bhv_redirects_044_on_a_cross_origin_redirect_the_sdk_keeps_its_own
 /// Percent-escapes in the user information of a proxy URL are decoded before the proxy credentials
 /// are sent, and a literal plus sign stays a plus sign.
 #[tokio::test]
-async fn test_bhv_transport_076_percent_escapes_in_a_proxy_urls_user_information_are_decoded_before_the_credentials_are_sent(
-) {
+async fn test_bhv_transport_076_proxy_userinfo_is_percent_decoded_and_a_plus_sign_is_kept() {
     let (proxy, head) = start_head_capture_server();
     let proxy_url = proxy.replacen("http://", "http://us%40er:a+b%40c@", 1);
     let transport = TransportOptionsBuilder::new()
@@ -4097,8 +4056,7 @@ async fn test_bhv_transport_075_a_zstd_frame_without_a_declared_size_decodes_com
 /// Closing a client while a request is in flight does not cut that request short: the request is
 /// answered, a later request is refused, and closing again raises nothing.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_lifecycle_037_closing_during_in_flight_requests_releases_resources_only_after_the_last_one_finishes(
-) {
+async fn test_bhv_lifecycle_037_closing_while_a_request_is_in_flight_lets_it_finish() {
     let (base_url, started, release) = start_gated_server();
     let client = Arc::new(DefaultApiClient::new(None));
     let in_flight = {
@@ -4136,8 +4094,7 @@ async fn test_bhv_lifecycle_037_closing_during_in_flight_requests_releases_resou
 
 /// redirects046: a chain within the redirect limit is followed to its target; a chain one past it fails with the canonical message.
 #[tokio::test]
-async fn test_bhv_redirects_046_a_redirect_chain_past_the_configured_limit_raises_a_too_many_redirects_error_with_the_3xx_status(
-) {
+async fn test_bhv_redirects_046_a_chain_within_the_limit_is_followed_and_one_past_it_fails() {
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
         .max_redirects(Some(3))
@@ -4164,8 +4121,7 @@ async fn test_bhv_redirects_046_a_redirect_chain_past_the_configured_limit_raise
 
 /// redirects047: a refused redirect in one request does not change the outcome of a successful request running at the same time.
 #[tokio::test]
-async fn test_bhv_redirects_047_a_redirect_refusal_in_one_request_does_not_change_the_outcome_of_concurrent_requests(
-) {
+async fn test_bhv_redirects_047_a_refusal_does_not_change_a_concurrent_request() {
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
         .max_redirects(Some(1))
@@ -4193,8 +4149,7 @@ async fn test_bhv_redirects_047_a_redirect_refusal_in_one_request_does_not_chang
 
 /// redirects048: a 301 or 302 turns a POST into a bodyless GET, while PUT, PATCH, DELETE, HEAD and GET keep their method.
 #[tokio::test]
-async fn test_bhv_redirects_048_a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_other_methods_keep_theirs(
-) {
+async fn test_bhv_redirects_048_a_301_and_302_turn_a_post_into_a_bodyless_get() {
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
         .build()
@@ -4249,8 +4204,7 @@ async fn test_bhv_redirects_048_a_301_or_302_turns_a_post_follow_up_into_a_get_w
 
 /// redirects049: a 307 or 308 repeats the request with the same method and body, and redirects are followed by default.
 #[tokio::test]
-async fn test_bhv_redirects_049_a_307_or_308_repeats_the_request_with_the_same_method_and_body_and_redirects_are_followed(
-) {
+async fn test_bhv_redirects_049_a_307_and_308_repeat_the_method_and_body_by_default() {
     let client = DefaultApiClient::new(None);
     for status in [307u16, 308] {
         let (base_url, rx) = start_recording_redirect_server(status, "/next");
@@ -4283,8 +4237,7 @@ async fn test_bhv_redirects_049_a_307_or_308_repeats_the_request_with_the_same_m
 
 /// redirects051: a 303 turns a follow-up POST into a bodyless GET, and a HEAD request stays HEAD.
 #[tokio::test]
-async fn test_bhv_redirects_051_a_303_turns_a_follow_up_request_into_a_get_except_that_a_head_request_stays_head(
-) {
+async fn test_bhv_redirects_051_a_303_makes_the_follow_up_a_get_except_for_head() {
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
         .build()
@@ -4321,8 +4274,7 @@ async fn test_bhv_redirects_051_a_303_turns_a_follow_up_request_into_a_get_excep
 
 /// redirects052: a redirect to a different origin removes Authorization, Cookie, Proxy-Authorization and every custom secret-named header.
 #[tokio::test]
-async fn test_bhv_redirects_052_a_redirect_to_a_different_origin_removes_authorization_cookie_and_secret_headers(
-) {
+async fn test_bhv_redirects_052_a_cross_origin_redirect_removes_every_credential_header() {
     let (origin_url, dest_captured) = start_cross_origin_redirect_servers();
 
     let transport = TransportOptionsBuilder::new()
@@ -4373,8 +4325,7 @@ async fn test_bhv_redirects_052_a_redirect_to_a_different_origin_removes_authori
 }
 
 #[tokio::test]
-async fn test_bhv_misc_054_per_call_headers_are_a_read_only_copy_that_later_changes_to_the_callers_map_do_not_reach(
-) {
+async fn test_bhv_misc_054_per_call_headers_are_copied_so_later_changes_do_not_reach_the_request() {
     let (base_url, head) = start_head_capture_server();
     let client = DefaultApiClient::new(None);
     let mut headers = HashMap::new();
@@ -4396,8 +4347,7 @@ async fn test_bhv_misc_054_per_call_headers_are_a_read_only_copy_that_later_chan
 }
 
 #[tokio::test]
-async fn test_bhv_misc_126_a_head_request_redirected_with_a_303_is_followed_as_head_rather_than_converted_to_get(
-) {
+async fn test_bhv_misc_126_a_head_request_redirected_by_303_is_followed_as_head() {
     let (base_url, head) = start_redirect_server(303);
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -4420,8 +4370,7 @@ async fn test_bhv_misc_126_a_head_request_redirected_with_a_303_is_followed_as_h
 }
 
 #[tokio::test]
-async fn test_bhv_misc_133_a_300_or_305_response_is_returned_as_it_is_even_when_it_carries_a_location_header(
-) {
+async fn test_bhv_misc_133_a_300_or_305_response_is_returned_as_it_is_even_with_a_location() {
     for status in [300u16, 305] {
         let (base_url, head) = start_redirect_server(status);
         let transport = TransportOptionsBuilder::new()
@@ -4446,8 +4395,8 @@ async fn test_bhv_misc_133_a_300_or_305_response_is_returned_as_it_is_even_when_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_100_a_multipart_request_keeps_its_declared_subtype_with_a_boundary_or_falls_back_to_form_data(
-) {
+async fn test_bhv_misc_100_a_multipart_body_keeps_its_declared_subtype_and_falls_back_when_unsafe()
+{
     use petstore::api_client::{MultipartValue, RequestBody};
 
     let cases: [(Option<&str>, &str); 4] = [
@@ -4502,8 +4451,7 @@ async fn test_bhv_misc_100_a_multipart_request_keeps_its_declared_subtype_with_a
 }
 
 #[tokio::test]
-async fn test_bhv_misc_127_a_location_holding_only_a_query_keeps_the_redirected_path_and_replaces_its_query(
-) {
+async fn test_bhv_misc_127_a_location_with_only_a_query_keeps_the_path() {
     let (base_url, follow_up) = start_recording_redirect_server(302, "?b=2");
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -4526,8 +4474,7 @@ async fn test_bhv_misc_127_a_location_holding_only_a_query_keeps_the_redirected_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_177_a_default_content_type_header_in_any_letter_case_is_not_sent_when_the_request_has_no_body(
-) {
+async fn test_bhv_misc_177_a_default_content_type_is_not_sent_when_the_request_has_no_body() {
     let (url, rx) = start_redirect_server(302);
     let transport = TransportOptionsBuilder::new()
         .default_header("content-type", "application/xml")
@@ -4545,8 +4492,7 @@ async fn test_bhv_misc_177_a_default_content_type_header_in_any_letter_case_is_n
 }
 
 #[tokio::test]
-async fn test_bhv_misc_181_content_placed_in_a_header_is_sent_exactly_as_serialised_with_no_percent_encoding_applied(
-) {
+async fn test_bhv_misc_181_a_header_value_is_sent_exactly_as_given_without_percent_encoding() {
     let (url, rx) = start_redirect_server(302);
     let client = DefaultApiClient::new(None);
     let mut headers = HashMap::new();
@@ -4562,8 +4508,7 @@ async fn test_bhv_misc_181_content_placed_in_a_header_is_sent_exactly_as_seriali
 }
 
 #[test]
-fn test_bhv_misc_203_calling_close_on_a_client_that_is_already_closed_does_nothing_and_raises_no_error(
-) {
+fn test_bhv_misc_203_closing_an_already_closed_client_does_nothing() {
     let client = DefaultApiClient::new(None);
     client.close();
     client.close();
@@ -4571,8 +4516,7 @@ fn test_bhv_misc_203_calling_close_on_a_client_that_is_already_closed_does_nothi
 }
 
 #[test]
-fn test_bhv_misc_183_closing_a_client_whose_credentials_hold_nothing_that_needs_releasing_succeeds()
-{
+fn test_bhv_misc_183_closing_a_client_with_nothing_to_release_succeeds() {
     let client = DefaultApiClient::new(None);
     client.close();
     assert!(client.is_closed());
@@ -4615,8 +4559,7 @@ fn empty_ok_response() -> String {
 }
 
 #[tokio::test]
-async fn test_bhv_misc_128_a_cross_origin_redirect_never_removes_the_proxy_credential_applied_to_every_request(
-) {
+async fn test_bhv_misc_128_a_cross_origin_redirect_never_removes_the_proxy_credential() {
     let (proxy, proxy_url) = bind_local_server();
     let log = Arc::new(Mutex::new(Vec::new()));
     serve_scripted(
@@ -4656,8 +4599,7 @@ async fn test_bhv_misc_128_a_cross_origin_redirect_never_removes_the_proxy_crede
 }
 
 #[tokio::test]
-async fn test_bhv_misc_130_credentials_removed_by_a_cross_origin_redirect_are_not_restored_on_a_later_return(
-) {
+async fn test_bhv_misc_130_a_credential_removed_by_a_cross_origin_hop_is_not_restored_on_return() {
     let (origin, origin_url) = bind_local_server();
     let (other, other_url) = bind_local_server();
     let log = Arc::new(Mutex::new(Vec::new()));
@@ -4713,8 +4655,56 @@ async fn test_bhv_misc_130_credentials_removed_by_a_cross_origin_redirect_are_no
 }
 
 #[tokio::test]
-async fn test_bhv_misc_131_a_session_the_caller_supplies_still_has_the_sdks_redirect_rules_applied()
+async fn test_bhv_misc_129_a_proxy_credential_the_sdk_adds_is_not_sent_again_on_a_cross_origin_hop()
 {
+    let (origin, origin_url) = bind_local_server();
+    let (other, other_url) = bind_local_server();
+    let log = Arc::new(Mutex::new(Vec::new()));
+    serve_scripted(
+        origin,
+        vec![redirect_response(&format!("{}/landed", other_url))],
+        log.clone(),
+    );
+    serve_scripted(other, vec![empty_ok_response()], log.clone());
+    let transport = TransportOptionsBuilder::new()
+        .follow_redirects(true)
+        .default_header("Proxy-Authorization", "Basic c2VjcmV0")
+        .build()
+        .expect("valid transport options");
+    let client = DefaultApiClient::new(Some(transport));
+
+    client
+        .send_request(
+            "GET",
+            &format!("{}/start", origin_url),
+            &HashMap::new(),
+            None,
+        )
+        .await
+        .expect("unexpected error");
+
+    let calls = log.lock().unwrap();
+    assert_eq!(
+        2,
+        calls.len(),
+        "start and cross-origin hop must each be sent"
+    );
+    assert_eq!(
+        Some("Basic c2VjcmV0".to_string()),
+        head_header(&calls[0], "proxy-authorization"),
+        "{}",
+        calls[0]
+    );
+    assert_eq!(
+        None,
+        head_header(&calls[1], "proxy-authorization"),
+        "{}",
+        calls[1]
+    );
+}
+
+#[tokio::test]
+async fn test_bhv_misc_131_a_supplied_session_still_has_the_sdk_redirect_rules_applied() {
     let (origin, origin_url) = bind_local_server();
     let log = Arc::new(Mutex::new(Vec::new()));
     serve_scripted(
@@ -4755,7 +4745,7 @@ async fn test_bhv_misc_131_a_session_the_caller_supplies_still_has_the_sdks_redi
 }
 
 #[tokio::test]
-async fn test_bhv_misc_132_a_header_set_for_a_single_call_is_treated_as_a_credential_header_when_a_redirect_is_followed(
+async fn test_bhv_misc_132_a_per_call_header_with_a_credential_word_is_dropped_on_cross_origin_redirect(
 ) {
     let (origin, origin_url) = bind_local_server();
     let (other, other_url) = bind_local_server();
@@ -4835,8 +4825,7 @@ async fn test_bhv_misc_160_an_error_that_is_not_a_network_failure_is_never_retri
 }
 
 #[tokio::test]
-async fn test_bhv_misc_165_a_request_body_is_replayed_across_a_redirect_that_keeps_the_same_plain_text_scheme(
-) {
+async fn test_bhv_misc_165_a_request_body_is_replayed_across_a_redirect_that_keeps_plain_text() {
     let (origin, origin_url) = bind_local_server();
     let log = Arc::new(Mutex::new(Vec::new()));
     serve_scripted(origin, vec![
@@ -4894,8 +4883,7 @@ fn start_slow_redirect_server(hop_delay: std::time::Duration) -> String {
 }
 
 #[tokio::test]
-async fn test_bhv_redirects_054_a_redirect_chain_past_the_timeout_budget_fails_with_a_timeout_error_shared_across_all_hops(
-) {
+async fn test_bhv_redirects_054_a_chain_past_the_timeout_budget_fails_with_a_timeout() {
     let base_url = start_slow_redirect_server(std::time::Duration::from_millis(500));
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -4919,8 +4907,7 @@ async fn test_bhv_redirects_054_a_redirect_chain_past_the_timeout_budget_fails_w
 }
 
 #[tokio::test]
-async fn test_bhv_redirects_055_a_redirect_to_a_scheme_other_than_http_or_https_is_refused_with_an_error(
-) {
+async fn test_bhv_redirects_055_a_redirect_to_a_non_http_scheme_is_refused_with_an_error() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 302 Found\r\nLocation: ftp://example.com/file\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -4941,8 +4928,8 @@ async fn test_bhv_redirects_055_a_redirect_to_a_scheme_other_than_http_or_https_
 }
 
 #[tokio::test]
-async fn test_bhv_redirects_056_a_request_opting_out_of_default_headers_sends_none_and_the_next_request_sends_them_again(
-) {
+async fn test_bhv_redirects_056_an_opted_out_request_sends_no_default_header_and_the_next_one_does()
+{
     let (opted_out_url, opted_out_head) = start_head_capture_server();
     let (next_url, next_head) = start_head_capture_server();
     let transport = TransportOptionsBuilder::new()
@@ -4979,8 +4966,7 @@ async fn test_bhv_redirects_056_a_request_opting_out_of_default_headers_sends_no
 
 /* A transport failure while the request is running: close does not wait for it or cancel it. */
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_184_closing_a_client_returns_without_waiting_for_a_running_request_and_does_not_cancel_it(
-) {
+async fn test_bhv_misc_184_close_returns_without_waiting_for_a_running_request() {
     let (listener, url) = bind_local_server();
     let (accepted_tx, accepted_rx) = std::sync::mpsc::channel::<()>();
     thread::spawn(move || {
@@ -5013,8 +4999,7 @@ async fn test_bhv_misc_184_closing_a_client_returns_without_waiting_for_a_runnin
 }
 
 #[test]
-fn test_bhv_misc_186_a_non_connection_http_connection_value_or_one_with_a_ca_bundle_is_refused_when_built(
-) {
+fn test_bhv_misc_186_a_ready_made_connection_combined_with_a_tls_setting_is_refused_when_built() {
     let options = TransportOptions::builder()
         .verify_ssl(false)
         .build()
@@ -5030,8 +5015,7 @@ fn test_bhv_misc_186_a_non_connection_http_connection_value_or_one_with_a_ca_bun
 }
 
 #[tokio::test]
-async fn test_bhv_misc_265_a_redirect_to_a_non_http_scheme_surfaces_as_an_api_error_carrying_the_redirect_status(
-) {
+async fn test_bhv_misc_265_a_non_http_redirect_surfaces_as_an_api_error_with_the_redirect_status() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 302 Found\r\nLocation: file:///etc/passwd\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -5052,8 +5036,7 @@ async fn test_bhv_misc_265_a_redirect_to_a_non_http_scheme_surfaces_as_an_api_er
 }
 
 #[tokio::test]
-async fn test_bhv_misc_273_the_request_id_header_carries_a_uuid_v4_when_enabled_and_is_omitted_when_disabled(
-) {
+async fn test_bhv_misc_273_the_request_id_is_a_uuid_v4_when_enabled_and_omitted_when_disabled() {
     let (base_url, ids) = start_request_id_capture_server(1);
     let enabled = DefaultApiClient::new(Some(
         TransportOptionsBuilder::new()
@@ -5086,8 +5069,7 @@ async fn test_bhv_misc_273_the_request_id_header_carries_a_uuid_v4_when_enabled_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_274_a_non_2xx_response_is_returned_to_the_caller_with_its_status_code_intact(
-) {
+async fn test_bhv_misc_274_a_non_2xx_response_is_returned_to_the_caller_with_its_status() {
     let base_url = start_404_server();
     let client = DefaultApiClient::new(None);
     let resp = client
@@ -5098,8 +5080,8 @@ async fn test_bhv_misc_274_a_non_2xx_response_is_returned_to_the_caller_with_its
 }
 
 #[tokio::test]
-async fn test_bhv_misc_275_the_request_is_sent_with_the_intended_http_method_and_its_response_is_returned(
-) {
+async fn test_bhv_misc_275_the_request_is_sent_with_the_intended_method_and_the_response_returned()
+{
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let resp = client
@@ -5120,8 +5102,7 @@ async fn test_bhv_misc_275_the_request_is_sent_with_the_intended_http_method_and
 }
 
 #[tokio::test]
-async fn test_bhv_misc_285_a_response_with_an_encoding_the_sdk_cannot_decode_is_refused_with_the_unsupported_message(
-) {
+async fn test_bhv_misc_285_an_undecodable_content_encoding_is_refused_with_the_exact_message() {
     let base_url = start_unknown_content_encoding_server();
     let client = DefaultApiClient::new(None);
     let err = client
@@ -5137,8 +5118,7 @@ async fn test_bhv_misc_285_a_response_with_an_encoding_the_sdk_cannot_decode_is_
 }
 
 #[tokio::test]
-async fn test_bhv_misc_223_a_redirect_that_turns_the_follow_up_into_a_get_drops_the_body_and_its_length(
-) {
+async fn test_bhv_misc_223_a_see_other_redirect_drops_the_body_and_its_content_length() {
     let (base_url, head) = start_redirect_server(303);
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -5198,8 +5178,7 @@ async fn test_bhv_misc_224_transport_default_headers_are_not_sent_to_another_ori
 }
 
 #[tokio::test]
-async fn test_bhv_misc_225_a_3xx_response_with_no_location_header_is_returned_to_the_caller_as_the_final_response(
-) {
+async fn test_bhv_misc_225_a_3xx_without_a_location_is_returned_as_the_final_response() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 302 Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -5218,8 +5197,7 @@ async fn test_bhv_misc_225_a_3xx_response_with_no_location_header_is_returned_to
 }
 
 #[tokio::test]
-async fn test_bhv_misc_226_with_redirects_followed_a_302_is_followed_to_its_target_and_the_final_200_is_returned(
-) {
+async fn test_bhv_misc_226_a_302_is_followed_to_its_target_and_the_final_200_is_returned() {
     let (base_url, _head) = start_redirect_server(302);
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -5236,7 +5214,7 @@ async fn test_bhv_misc_226_with_redirects_followed_a_302_is_followed_to_its_targ
 }
 
 #[tokio::test]
-async fn test_bhv_misc_237_an_iso_8859_1_error_response_body_decodes_to_utf_8_text_in_the_error() {
+async fn test_bhv_misc_237_an_iso_8859_1_error_body_decodes_to_utf8_text() {
     let listener = TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let base_url = format!("http://{}", listener.local_addr().unwrap());
     thread::spawn(move || {
@@ -5300,8 +5278,7 @@ fn start_observed_silent_server() -> (
 /// flight: the call fails with `CancelledError`, never a timeout, and the
 /// connection is closed.
 #[tokio::test]
-async fn test_bhv_transport_083_a_cancellation_supplied_at_client_level_aborts_a_request_that_is_already_in_flight(
-) {
+async fn test_bhv_transport_083_the_client_level_token_aborts_a_request_already_in_flight() {
     let (base_url, closed, _) = start_observed_silent_server();
     let token = CancellationToken::new();
     let transport = TransportOptionsBuilder::new()
@@ -5342,8 +5319,7 @@ async fn test_bhv_transport_083_a_cancellation_supplied_at_client_level_aborts_a
 
 /// A cancel signal set on the client or on the call cancels the same in-flight request.
 #[tokio::test]
-async fn test_bhv_misc_153_a_cancel_signal_set_on_the_client_or_on_a_call_cancels_the_same_in_flight_request(
-) {
+async fn test_bhv_misc_153_a_token_on_the_client_or_on_the_call_cancels_the_same_request() {
     for on_client in [true, false] {
         let (base_url, closed, accepted) = start_observed_silent_server();
         let token = CancellationToken::new();
@@ -5389,8 +5365,7 @@ async fn test_bhv_misc_153_a_cancel_signal_set_on_the_client_or_on_a_call_cancel
 
 /// The cancellation reaches the transport request, not only the caller's task.
 #[tokio::test]
-async fn test_bhv_transport_069_cancellation_and_context_values_given_to_a_call_reach_the_transport_and_cancelling_cancels_it(
-) {
+async fn test_bhv_transport_069_cancelling_the_call_cancels_the_transport_request() {
     let (base_url, closed, accepted) = start_observed_silent_server();
     let client = DefaultApiClient::new(None);
     let outcome = tokio::time::timeout(
@@ -5412,8 +5387,7 @@ async fn test_bhv_transport_069_cancellation_and_context_values_given_to_a_call_
 
 /// A cancellation is the caller's own: it is never rewrapped in the SDK's error.
 #[tokio::test]
-async fn test_bhv_misc_029_a_cancellation_or_deadline_set_by_the_caller_surfaces_as_the_callers_own_error(
-) {
+async fn test_bhv_misc_029_a_caller_cancellation_is_never_wrapped_in_the_sdks_error() {
     let (base_url, _closed, _) = start_observed_silent_server();
     let client = DefaultApiClient::new(None);
     let outcome = tokio::time::timeout(
@@ -5428,8 +5402,7 @@ async fn test_bhv_misc_029_a_cancellation_or_deadline_set_by_the_caller_surfaces
 /// A call whose future is dropped before it is first polled never reaches the
 /// transport.
 #[tokio::test]
-async fn test_bhv_misc_035_a_call_whose_signal_is_already_aborted_is_rejected_with_an_abort_error_not_a_timeout(
-) {
+async fn test_bhv_misc_035_a_call_cancelled_before_it_starts_sends_nothing() {
     let (base_url, _closed, accepted) = start_observed_silent_server();
     let client = DefaultApiClient::new(None);
     let pending = client.send_request("GET", &format!("{}/x", base_url), &HashMap::new(), None);
@@ -5440,8 +5413,7 @@ async fn test_bhv_misc_035_a_call_whose_signal_is_already_aborted_is_rejected_wi
 
 /// Same rule through the per-request options path.
 #[tokio::test]
-async fn test_bhv_misc_152_a_call_whose_cancel_signal_is_already_aborted_rejects_at_once_and_sends_nothing(
-) {
+async fn test_bhv_misc_152_a_call_dropped_before_it_starts_is_rejected_without_sending() {
     let (base_url, _closed, accepted) = start_observed_silent_server();
     let client = DefaultApiClient::new(None);
     let options = RequestOptions::new();
@@ -5460,8 +5432,7 @@ async fn test_bhv_misc_152_a_call_whose_cancel_signal_is_already_aborted_rejects
 /// A caller-side cancellation future that never fires does not stop the SDK's
 /// own timeout from raising the network timeout error.
 #[tokio::test]
-async fn test_bhv_transport_085_a_timeout_still_raises_the_network_timeout_error_when_an_unused_cancellation_token_is_supplied(
-) {
+async fn test_bhv_transport_085_a_timeout_still_fires_when_a_cancellation_never_does() {
     let (base_url, _closed, _) = start_observed_silent_server();
     let transport = TransportOptionsBuilder::new()
         .timeout(Some(500))
@@ -5485,8 +5456,7 @@ async fn test_bhv_transport_085_a_timeout_still_raises_the_network_timeout_error
 /// A request whose deadline has already passed raises the timeout error and
 /// never reaches the transport.
 #[tokio::test]
-async fn test_bhv_misc_030_a_request_whose_deadline_has_already_passed_raises_a_timeout_error_and_sends_nothing(
-) {
+async fn test_bhv_misc_030_a_deadline_that_has_already_passed_is_a_timeout_that_sends_nothing() {
     let (base_url, _closed, accepted) = start_observed_silent_server();
     let client = DefaultApiClient::new(None);
     let past = std::time::Instant::now() - std::time::Duration::from_secs(1);
@@ -5500,10 +5470,12 @@ async fn test_bhv_misc_030_a_request_whose_deadline_has_already_passed_raises_a_
         )
         .await
         .expect_err("the budget is spent");
-    assert!(
-        err.downcast_ref::<NetworkTimeoutError>().is_some(),
-        "got: {}",
-        err
+    let timeout = err
+        .downcast_ref::<NetworkTimeoutError>()
+        .expect("a NetworkTimeoutError");
+    assert_eq!(
+        "The call timed out before it was sent",
+        timeout.network_error().api_error().message()
     );
     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     assert_eq!(0, accepted.load(std::sync::atomic::Ordering::SeqCst));
@@ -5512,8 +5484,7 @@ async fn test_bhv_misc_030_a_request_whose_deadline_has_already_passed_raises_a_
 /// Cancelling a pending request reaches the caller as the runtime's own
 /// cancellation, never as an SDK error.
 #[tokio::test]
-async fn test_bhv_misc_262_cancelling_requests_on_the_underlying_http_client_surfaces_the_cancellation_unwrapped(
-) {
+async fn test_bhv_misc_262_cancelling_a_pending_request_surfaces_the_cancellation_unwrapped() {
     let (base_url, _closed, _) = start_observed_silent_server();
     let client = Arc::new(DefaultApiClient::new(None));
     let caller = client.clone();
@@ -5555,7 +5526,7 @@ fn byte_stream_of(response: ApiStreamResponse) -> ByteStream {
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_001_a_binary_stream_call_delivers_the_bytes_in_order_and_returns_before_the_body_has_ended(
+async fn test_bhv_streaming_001_a_binary_stream_delivers_the_bytes_in_order_and_returns_before_the_body_has_ended(
 ) {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(
@@ -5591,8 +5562,8 @@ async fn test_bhv_streaming_001_a_binary_stream_call_delivers_the_bytes_in_order
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_010_the_call_timeout_bounds_only_the_wait_for_the_response_headers_not_the_body(
-) {
+async fn test_bhv_streaming_010_the_call_timeout_bounds_only_the_wait_for_the_headers_not_the_body()
+{
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Transfer-Encoding: chunked"]);
         let _ = conn.chunk("ab");
@@ -5624,7 +5595,7 @@ async fn test_bhv_streaming_010_the_call_timeout_bounds_only_the_wait_for_the_re
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_011_the_idle_timeout_raises_a_network_timeout_error_when_the_server_stalls_mid_body(
+async fn test_bhv_streaming_011_the_idle_timeout_raises_a_network_timeout_error_when_the_server_stalls_in_the_body(
 ) {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Transfer-Encoding: chunked"]);
@@ -5687,7 +5658,7 @@ async fn test_bhv_streaming_011_the_idle_timeout_raises_a_network_timeout_error_
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_013_a_body_shorter_than_its_content_length_raises_a_network_error_never_a_silent_short_success(
+async fn test_bhv_streaming_013_a_body_shorter_than_its_content_length_raises_a_network_error_and_never_a_short_success(
 ) {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Content-Length: 10"]);
@@ -5893,7 +5864,7 @@ async fn test_bhv_streaming_022_the_string_form_of_a_stream_hides_credentials_th
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_029_the_read_all_helper_of_a_byte_stream_returns_every_byte_in_order_and_closes_the_stream(
+async fn test_bhv_streaming_029_the_read_all_helper_of_a_byte_stream_returns_every_byte_in_order_and_leaves_it_closed(
 ) {
     let payload: Vec<u8> = (0..100_000u32).map(|i| (i * 31) as u8).collect();
     let served = payload.clone();
@@ -5919,7 +5890,7 @@ async fn test_bhv_streaming_029_the_read_all_helper_of_a_byte_stream_returns_eve
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_031_closing_a_live_endless_stream_returns_promptly_without_waiting_for_the_server_to_finish(
+async fn test_bhv_streaming_031_closing_a_live_endless_stream_returns_promptly_and_does_not_wait_for_the_server(
 ) {
     let server = RawServer::serve(RawServer::one_chunk_then_hold);
 
@@ -5944,7 +5915,7 @@ async fn test_bhv_streaming_031_closing_a_live_endless_stream_returns_promptly_w
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_800_cancelling_the_client_cancellation_token_mid_stream_aborts_the_next_read_with_the_cancellation_error(
+async fn test_bhv_streaming_800_cancelling_the_client_level_cancellation_token_while_a_streamed_body_is_open_aborts_the_next_read_with_the_cancellation_error_never_a_timeout(
 ) {
     let server = RawServer::serve(RawServer::one_chunk_then_hold);
     let token = CancellationToken::new();
@@ -5986,7 +5957,7 @@ async fn test_bhv_streaming_800_cancelling_the_client_cancellation_token_mid_str
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_032_a_reset_or_truncation_after_the_headers_raises_a_stream_error_which_is_a_network_error(
+async fn test_bhv_streaming_032_a_reset_or_truncation_after_the_headers_raises_a_stream_error_that_is_a_network_error(
 ) {
     let dropped = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Transfer-Encoding: chunked"]);
@@ -6040,8 +6011,8 @@ async fn test_bhv_streaming_033_stopping_a_stream_early_without_reading_it_to_th
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_021_closing_the_client_cancels_open_streams_and_the_next_read_raises_the_closed_client_error(
-) {
+async fn test_bhv_streaming_021_closing_the_client_cancels_the_open_streams_and_refuses_new_calls()
+{
     let server = RawServer::serve(RawServer::one_chunk_then_hold);
     let client: Arc<dyn ApiClient> = Arc::new(streaming_client());
     let url = server.url("/items/events");
@@ -6144,7 +6115,7 @@ fn fast_reconnect() -> StreamOptions {
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_006_a_gzip_encoded_stream_is_decoded_incrementally_so_the_first_item_arrives_early(
+async fn test_bhv_streaming_006_a_gzip_encoded_stream_is_decoded_incrementally_so_the_first_item_arrives_before_the_body_ends(
 ) {
     use std::io::Write as _;
     let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
@@ -6202,7 +6173,7 @@ async fn test_bhv_streaming_006_a_gzip_encoded_stream_is_decoded_incrementally_s
 }
 
 #[tokio::test]
-async fn test_bhv_streaming_007_a_corrupt_compressed_stream_raises_an_api_error_with_the_real_status_and_is_not_retried(
+async fn test_bhv_streaming_007_a_corrupt_compressed_stream_raises_an_api_error_with_the_real_status_and_the_decoder_error_and_is_not_retried(
 ) {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(
@@ -6237,7 +6208,7 @@ async fn test_bhv_streaming_007_a_corrupt_compressed_stream_raises_an_api_error_
 }
 
 #[tokio::test]
-async fn test_bhv_sse_007_an_sse_stream_reconnects_after_the_connection_drops_and_sends_the_last_event_id(
+async fn test_bhv_sse_007_an_sse_stream_reconnects_after_the_connection_drops_and_sends_the_last_event_id_in_last_event_id(
 ) {
     let server = RawServer::serve(|conn| {
         if conn.hit >= 3 {
@@ -6332,7 +6303,7 @@ async fn test_bhv_sse_015_an_idle_timeout_on_an_sse_stream_counts_as_a_lost_conn
 }
 
 #[tokio::test]
-async fn test_bhv_sse_018_an_sse_comment_line_such_as_a_heartbeat_is_skipped_but_counts_as_idle_timeout_activity(
+async fn test_bhv_sse_018_an_sse_comment_line_such_as_a_heartbeat_is_skipped_and_counts_as_activity_for_the_idle_timeout(
 ) {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(
@@ -6373,7 +6344,7 @@ async fn test_bhv_sse_018_an_sse_comment_line_such_as_a_heartbeat_is_skipped_but
 
 /* misc173: a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused. */
 #[tokio::test]
-async fn test_bhv_misc_173_a_body_is_replayed_across_a_307_or_308_from_https_to_http_only_when_it_is_empty(
+async fn test_bhv_misc_173_a_body_is_replayed_across_an_https_to_http_redirect_only_when_it_is_empty(
 ) {
     for body in [Vec::new(), b"payload".to_vec()] {
         let plain = RawServer::serve(|conn| {

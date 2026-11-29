@@ -1,21 +1,18 @@
-rust | misc129 | The HTTPS proxy tunnel is opened by the HTTP client per origin, and its CONNECT credential cannot be observed without a TLS-capable proxy fixture, which the Rust suite does not have.
+# language | behaviour id | specific reason
 rust | misc147 | A Rust value owns its nested Box, so a clone always holds its own copy and never shares the nested object; sharing would need Rc, which the models do not use.
 rust | misc149 | Rust copies use typed with_* setters, so an attribute the model does not declare does not compile and cannot reach a copy at run time.
 dart | transport091 | Dart multipart file parts are in-memory values, so the SDK never takes a caller-owned stream there; the stream of a raw binary upload is covered by streaming025
 dart | serialization129 | Dart Duration stops at microseconds, so a nanosecond-precision duration cannot be constructed
-# language | behaviour id | specific reason
 node | transport049 | Node fetch (undici) decodes a headerless raw DEFLATE body under Content-Encoding: deflate without error, so the SDK never receives a decode failure to wrap as ApiError
 node | serializationobject107 | A JS Date is an absolute instant with no zone, so the input offset (-08:00) is not kept; stringify always writes +00:00 (the UTC pin in ObjectSerializer.stringify)
 node | serializationobject116 | A JS Date is an absolute instant with no zone, so the input offset (+05:30) is not kept; stringify always writes +00:00 (the UTC pin in ObjectSerializer.stringify)
 kotlin | transport009 | The Ktor CIO engine asks the JVM default ProxySelector when no proxy is configured and has no way to say direct, so ambient proxy settings are not ignored; the pinned behaviour is bhv transport 046
-elixir | retries019 | The psr18 client is a PHP transport object with its own timeout budget; the Elixir deadline is fixed once per call and retries never extend it (bhv retries 025)
 rust | authintegration011 | Rust operations take no per-call authenticator and the Options structs are plain data with no authenticator field, a shape the type system enforces at compile time, so no run-time test can observe its absence
 rust | options007 | max_retries takes a u32, so a negative count cannot be passed and the compiler rejects it before the builder runs
 rust | headers002 | selectHeaders takes a &str content type, so a nil Content-Type cannot be passed; the empty-string default is covered by bhv headers 001
 rust | headers005 | selectHeaders takes a slice of accept values, so a null accept cannot be passed; an empty slice is covered by bhv headers 004
 rust | headers015 | isJsonMime takes a &str, so nil cannot be passed; the empty string is covered by bhv headers 014
 dart | serializationobject164 | Dart has no time-of-day type: a format: time property is a String that the SDK passes through unchanged (serializationobject114), so there is no HH:mm:ss or .SSS formatter to test
-node | errors042 | FORCED D-FORCED-1: the fetch layer owns Content-Encoding and node passes an unrecognised coding through untouched rather than raising ApiError (see the node AGENTS.md forced divergences)
 csharp | operations111 | the uuid path parameter is typed System.Guid, so a malformed value cannot be built and the SDK never receives a string to reject
 java | operations111 | The uuid parameter is typed java.util.UUID, so a malformed value cannot reach the method; UUID.fromString rejects it before the call
 kotlin | operations111 | Kotlin types the tracking id as kotlin.uuid.Uuid, so a malformed value cannot be built; Uuid.parse refuses it in the caller before any call is made, and Java (typed UUID) has the same gap
@@ -36,7 +33,6 @@ go | authintegration002 | Go per-call request options carry no authenticator, so
 go | serializationobject002 | Go number is float64 (no stdlib decimal, documented lossy), so the input digits are not kept exactly and strconv writes tiny or huge magnitudes in exponent notation; a BigDecimal-exact bare number is not the go contract
 java | errors047 | java Throwable has no name property, and the base type is named ApiException by the Java naming of exception classes (the normaliser maps that to ApiError), so there is no name value to assert; the type identity is pinned by the hierarchy rows of ApiExceptionTest
 csharp | options046 | the TransportOptions constructor is internal, so csharp callers reach it only through TransportOptions.Builder(), and proxy validation runs in Build() (S16); there is no public direct-construction path to reject
-dart | config024 | Dart has no run-time reflection (dart:mirrors is absent from the AOT and web builds), and a missing static setter on Configuration is a compile-time fact the analyzer enforces, so no test can observe its absence
 dart | options046 | TransportOptions has a private constructor (TransportOptions._), so a caller cannot build one without TransportOptionsBuilder, and build() is the only place a proxy scheme is refused (bhv options 051)
 elixir | authbearer026 | BearerAuthenticator.new/2 takes one token argument that is either a string or a zero-arity function, so a token and a token provider cannot be passed together
 elixir | errors052 | Elixir has no exception subclassing: rescue matches a struct's exact module, so a rescue of ApiError does not catch a NotFoundError; the family is checked with ApiError.api_error?/1 instead (bhv errors 033 and 047)
@@ -47,7 +43,6 @@ kotlin | options046 | TransportOptions has a private constructor, so a caller ca
 node | authbearer026 | the bearer constructor takes one argument that is either the token string or the token provider, so passing both is a compile-time type error and cannot reach a runtime refusal
 node | serializationobject191 | JS numbers are binary doubles and JSON.parse rounds an int64 above 2^53 before the SDK sees it, so the digits are lost on decode; only a Decimal keeps its text, and the exact digits of the largest safe integer are pinned by serializationobject190
 rust | authbearer026 | BearerAuthenticator takes a fixed token in new(host, token) and a token provider in with_token_provider(host, provider), so one call cannot pass both and the refusal is a compile error with no run-time check to test
-rust | config024 | Rust has no process-wide mutable configuration default: Configuration::default() returns a fresh value and no setter is generated, so there is no call to assert on
 rust | options045 | max_redirects takes an Option<usize>, so a negative count cannot be passed and the compiler rejects it before the builder runs
 swift | authbearer026 | BearerAuthenticator has a token initializer and a tokenProvider initializer as separate overloads, so passing both at once does not compile and no run-time test can observe it
 dart | transport061 | Dart uploads take a binary part as an in-memory Uint8List (abstract_api_client multipart), never a caller-owned stream or file handle, so the SDK holds no handle it could leave open
@@ -65,22 +60,19 @@ swift | transport063 | On Linux the SDK refuses a proxy (ConfigurationError.inva
 swift | transport064 | swift-corelibs-foundation reads the whole body of a redirect response before it asks the delegate, and Apple's URLSession releases the refused response itself; neither release is observable through URLSession's public API, and the call returning the refusal promptly is asserted by the redirect refusal tests
 swift | transport065 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
 swift | transport066 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
-java | lifecycle026 | Java builds a client with no credential by design (Client.builder sends an operation with no credential when no scheme holds one, pinned by builderWithNoCredentialsBuildsAClientThatClosesLikeAnyOther); the only refusal left is a null Authenticator in the constructor, and NullAway rejects a null literal passed to that non-null parameter in a generated test
-kotlin | config024 | Kotlin keeps no process-wide default configuration by design: defaultConfiguration() returns a fresh instance on every call (bhv config 014 pins it), so there is no setter whose effect a later lookup could return
 php | authoidc029 | PHP serves one request per process and has no lock around OIDC rediscovery, so no two callers ever share a cold discovery (php AGENTS, concurrency)
-kotlin | lifecycle026 | kotlin builds a credential-less client by design (a host-only client sends no authentication)
 csharp | transport074 | every coding the SDK decodes (gzip, deflate, br) is a .NET runtime decoder, so no codec library can be missing at run time; a coding it cannot decode is refused as bhv errors 042
-dart | auth015 | Dart's synchronous authHeaders throws StateError on every token-based flow rather than returning headers without an Authorization entry (F290); the refusal is pinned by bhv auth 001
+dart | auth015 | Dart's synchronous authHeaders throws StateError on every token-based flow (D12, F290) rather than returning headers without an Authorization entry, so no header call can return without one; the refusal is pinned by bhv auth 001
 dart | serialization051 | Dart has no reflection, so the absence of a public unknown-key method cannot be observed at run time; the strict path is covered through deserialize
 dart | servers026 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; ServerVariable is built by a const constructor, which cannot copy its allowed-values list, so the caller's list stays referenced
-dart | servers025 | ServerConfiguration is built by a const constructor, which cannot copy its variables map, so the caller's map stays referenced; a copy at construction is impossible
+dart | servers025 | A Dart const constructor cannot run code, and ServerConfiguration is built by one, so it cannot copy the variables map it is given and the caller's map stays referenced (D206 keeps it that way)
 go | models014 | Go models expose their fields as plain struct fields that a caller can assign, so the language does not freeze a built model; changes are made on a copy through the With methods
 go | models020 | Go models that hold map or slice fields are not comparable and cannot key a Go map or set, so equality is the Equal method alone and there is no hash to make equal models hash alike
 java | auth001 | The java header accessor is synchronous and performs any token fetch itself, so no asynchronous step exists for a synchronous call to refuse; a failed fetch returns headers without an Authorization entry instead
 java | options059 | The only injectable transport in java is the HttpClient (S9), so there is no separate transport hook that could be left unset or kept on the built options
 kotlin | auth001 | Kotlin has no synchronous header call: getAuthHeaders is a suspend function for every authenticator, so there is no sync path that could return unauthenticated headers
 kotlin | servers026 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; ServerVariable keeps the List the caller passed (as kotlin | servers024), so a later change to that list is seen through the variable
-node | transport074 | every codec the SDK decodes (gzip, deflate, br) is built into zlib and the fetch layer, so no codec library can be missing at run time, and an unknown coding is passed through untouched (FORCED D-FORCED-1, see errors042)
+node | transport074 | every coding the SDK advertises is decoded by node:zlib, which is part of the runtime (zstd is advertised only when the running Node build has zlib.zstdDecompress), so the codec of an advertised coding cannot be missing at run time; any other coding is refused as bhv errors 042
 node | errors079 | the method and path of an ApiError are fixed when it is built (ApiErrorOptions) and the SDK never attaches request details to an error afterwards, so there is no later attachment to keep or ignore
 node | models014 | TypeScript readonly is a compile-time check only: a class field can still be assigned at run time, so only tsc refuses a reassignment and no jest test can observe it
 node | misc001 | Node runs JavaScript on one thread, so a synchronous read of the token never interleaves with its replacement and a partial token cannot be observed; the rotating-provider path is covered by the bearer authenticator tests
@@ -109,7 +101,7 @@ csharp | serialization044 | C# types a date-format parameter as DateOnly, so a d
 dart | redirects045 | The http.Client interface exposes no redirect policy to inspect, and the SDK sets followRedirects to false on every request it sends, which package:http IOClient honours, so a supplied client cannot be refused for redirecting; the per-request redirect behaviour is covered by bhv redirects 038 and 036
 elixir | auth015 | Elixir auth_headers/1 has no error return channel: a failed token request raises (auth001), so a header map without an Authorization entry is never returned
 elixir | unions039 | The union value is the variant struct itself and there is no wrapper object to hold an unchecked value, so each from_<variant>/1 checks its argument is that variant and raises ArgumentError for nil or any other value by design
-go | redirects045 | Go wraps a supplied *http.Client or RoundTripper and applies the SDK redirect policy around its transport (decision S9), so a supplied transport that follows redirects is accepted rather than refused; the policy governs its redirects instead
+go | redirects045 | Go wraps a supplied *http.Client or RoundTripper and applies the SDK redirect policy around its transport (S9), and an http.RoundTripper never follows redirects itself, so there is no redirect-following transport to refuse; the SDK policy governs every hop instead
 go | serialization021 | Go has no hashing protocol, and a model with map or slice fields is not comparable, so it cannot be a map key or a Set member; Equal compares the canonical JSON, pinned by the ModelEqual tests
 java | auth015 | java's getAuthHeaders throws the token endpoint's error instead of returning headers, so no header call can return without an Authorization entry on failure
 java | errors079 | java sets the request method and path once, in the exception constructor, and there is no later attach call to keep or ignore; an incomplete pair renders no request line (anErrorWithoutARequestRendersNoRequestLine)
@@ -117,7 +109,6 @@ kotlin | auth015 | The kotlin token flows have no header call that returns heade
 kotlin | serialization044 | A date parameter is typed LocalDate in the generated signature, so a date-time value cannot reach it: the compiler refuses the call, and the date-only rule is the typed LocalDate form of the same wire value
 go | serialization044 | A date-format parameter is typed civil.Date (D130), so a date-time value cannot be passed to it: the compiler refuses the call; the date writer itself is covered by bhv serialization 042
 node | auth015 | The synchronous getAuthHeaders on a token flow throws rather than returning headers (settled S-decision: it throws and names getAuthHeadersAsync), so no header call can return without an Authorization entry; the throwing accessor is pinned by the oauth2 and openid specs
-node | serialization012 | JavaScript objects keep insertion order and a plain object literal caller body cannot be told from a map, so sorting map keys would also reorder model keys that serialization011 keeps in declaration order
 node | unions041 | A non-discriminated oneOf of a byte scalar and an array of bytes is emitted as the bare TypeScript alias Array<Buffer> | Buffer, which is erased at runtime and has no value to dispatch a JSON shape on; each byte variant is pinned to its own wire form by bhv unions 018, 019, 022 and 023
 php | options058 | TransportOptions holds no HTTP client field: the injected PSR-18 client is a constructor argument of Psr18ApiClient and is not stored on the built options, so there is no value to read back as the same instance or as unset
 php | options059 | TransportOptions holds no transport hook field: the caller's transport is the PSR-18 client constructor argument, so there is no option to read back as unset or kept
@@ -131,7 +122,6 @@ rust | redirects045 | reqwest Client exposes no getter for its redirect policy, 
 swift | auth015 | Swift has no synchronous header accessor on token flows: authHeaders() is async throws (the D12 matrix row), so a failed token request always throws and no call returns headers without the Authorization entry
 swift | redirects045 | URLSession follows redirects by default and exposes no redirect setting, and a delegate cannot be inspected for redirect handling, so a supplied session that follows redirects on its own cannot be told from any other; the SDK attaches its own delegate to every task instead
 java | tracing014 | the call is blocking and builds the headers on the caller's thread, so no suspension or thread change can happen before the span is read; tracing013 covers the path
-go | mocking007 | Go interfaces carry methods and not fields, so there is no client interface; the Client struct holds group-interface fields and mocking008 covers a client built from fakes
 python | serialization129 | python datetime.timedelta stores microseconds at most, so a nanosecond-precision duration cannot be represented; the duration test pins the refusal of a nanosecond argument instead
 node | auth039 | the bearer constructor takes one argument that is either the token string or the token provider, so passing both is a compile-time type error and cannot reach a runtime refusal (the same case as authbearer026)
 go | auth039 | Go's client constructors take a token or a token provider through separate constructors (NewClientWithToken and NewClientWithTokenProvider), so no call can pass both
@@ -148,29 +138,24 @@ rust | misc004 | Rust operations take required parameters as positional argument
 rust | misc007 | Rust operations take required path parameters and the options argument positionally, so omitting either is refused by the compiler and no run-time error naming the parameter exists
 rust | misc010 | Rust operations take an options object with required fields as a positional argument, so omitting it is refused by the compiler and no run-time error exists
 rust | misc012 | Rust has no nil value, so a required argument cannot be absent at run time; omitting it is refused by the compiler and no run-time argument error exists
-python | misc006 | a bare JSON null for a required response is an ApiException naming the operation (operations136), so the with-HTTP-info variant has no data-less result of its own to return
 rust | misc098 | Rust multipart parts hold owned bytes (MultipartValue::Bytes(Vec<u8>)) and take no caller-supplied stream, so there is no stream the SDK could read into the body or leave open
 php | misc283 | PHP has no package root module that could re-export names; each error class is declared once in the Errors namespace.
 elixir | misc098 | Elixir multipart parts take binary content only, so there is no caller-supplied stream for the SDK to read into the body or leave open
 kotlin | misc010 | Kotlin rejects at compile time a call that omits the addPetPhotos options argument, since the parameter has no default value, so no runtime call without it can be made
-swift | misc030 | the SDK takes only a relative timeout per call and has no absolute deadline argument, so a deadline cannot already have passed when a call starts
 swift | misc033 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
 python | misc036 | multipart parts are plain values the caller passes in and are read into the request before it is sent, so no caller-owned readable body part exists after a failure
 python | misc051 | operation Options objects are typed, so an option the operation cannot apply is refused by Python as an unknown keyword at construction
 php | misc034 | PHP has one caller transport, the PSR-18 client, so there is no separate HTTP client option to combine with it
-node | misc030 | Node's per-call timeout is a duration, not an absolute deadline, so there is no past deadline to pass; a timeout of zero or less is refused before any request is sent (bhv options 056).
 node | misc034 | Node's only caller-supplied HTTP hook is the fetch implementation and there is no separate transport object, so there is no client and transport pair to refuse at build.
 elixir | misc034 | Elixir has no separate caller HTTP client beside a caller transport: a Finch pool and a Req adapter are both keys of one req_options list, which is accepted as given, so there is no client and transport pair to refuse
 elixir | misc036 | A file part is an in-memory {:file, name, content} tuple that the SDK never consumes or closes, so the caller holds no handle that a failed request could leave unreadable
 elixir | misc054 | Elixir maps are immutable, so a later change to the caller's variable cannot reach a call and there is no shared map to copy
 elixir | misc056 | Elixir transport options are a keyword list given once to TransportOptions.new/1, so there is no earlier proxy setting for an empty string to remove
 elixir | misc059 | JSON has no NaN or Infinity literal and Jason refuses them, so a non-finite token lifetime cannot reach the token cache
-elixir | misc060 | The bearer authenticator constructor takes one token and has no token provider argument, so both cannot be supplied together
-elixir | misc268 | The fixture certificate names every host the test helpers reach it by (localhost, 127.0.0.1, chasm and the host gateway, see TestCertificates), so no reachable address is missing from its names and a hostname mismatch cannot be produced
+elixir | misc060 | BearerAuthenticator.new/2 takes one credential argument that is either a string or a zero-arity function, and ApiKeyAuthenticator takes no provider, so a credential and a provider cannot be supplied together
 elixir | misc277 | Elixir configuration is an immutable struct value with no object identity, so two calls return equal values rather than distinct objects; bhv config 023 asserts the equal values and bhv config 022 that a change does not leak
 elixir | misc101 | Elixir multipart file and raw parts carry their bytes in memory as given to the call and no source is read later, so there is no unreadable source to fail on
 rust | misc047 | Rust unions are enums, so a value that is not one of the variants cannot be built and the compiler admits only variants when serializing, so no run-time error naming the union exists
-rust | misc050 | RequestOptions is a plain struct whose flags default to false, so an unset per-call flag cannot be told apart from an explicit false and cannot fall through to the transport options
 rust | misc051 | Rust builders expose only typed setters, so an option the builder does not have cannot be passed and the compiler rejects it before any run-time check
 rust | misc060 | Rust has no API key provider: a credential is a typed value passed in one place, so supplying both an API key and a provider cannot be expressed
 rust | misc061 | Rust has no cancellation parameter or context values on a call (S7), so the authenticator receives no caller cancellation or context to pass on, the same limit as misc029
@@ -185,8 +170,6 @@ kotlin | misc051 | Kotlin builders and operation option classes are typed, so an
 kotlin | misc052 | Kotlin named arguments can be passed only once per call, so a repeated per-call option cannot be written and there is no second value to resolve
 node | misc052 | RequestOptions is one object literal per call, and TypeScript rejects a repeated property in an object literal, so one kind of option cannot be given twice
 node | misc060 | the bearer constructor takes one argument that is either the token or its provider, and the API key constructor takes no provider, so supplying both does not compile
-ruby | misc116 | The Ruby client sends int32 query values as given and does no int32 range or fraction check on them, so there is no refusal to test
-ruby | misc129 | the SDK adds no proxy credential header of its own (the proxy userinfo is applied by the connection), so a redirect has no SDK-added proxy header to re-send, and the test adapter never opens a proxy connection to observe one
 php | misc052 | PHP named arguments refuse the same option twice in one call at compile time, so a per-call option given more than once cannot be written
 swift | misc051 | Swift's per-call options are typed structs with fixed fields, so an unknown key or a server setting on an operation without servers cannot be passed to compile at all
 swift | misc052 | Swift's per-call options are struct initializers that take each field once, so a repeated argument label is a compile error and no second value of the same option can be given
@@ -200,7 +183,7 @@ csharp | misc060 | the API key constructor takes one key string and has no provi
 csharp | misc065 | C# takes each scheme credential as its own named constructor parameter and the client builds its own dictionary from them, so the caller holds no map whose later changes could reach the API
 csharp | misc075 | C# takes each scheme credential as a named optional constructor parameter, so a credential keyed to an undeclared scheme is a compile-time error rather than a refusal at build
 go | misc149 | Go's typed With methods exist only for declared fields, so an undeclared attribute cannot be named and the compiler refuses the call before any copy is made
-swift | misc075 | A credential keyed to a scheme name the API does not declare is accepted and never used, because an operation reads only the schemes it names; no check refuses it when the client is built, and adding one is an API decision
+swift | misc075 | Swift's Client takes one optional labelled parameter per declared scheme, so a credential keyed to an undeclared scheme is a compile-time error and no refusal at build can be observed
 java | misc075 | Java's client Builder takes one typed setter per declared scheme, so naming an undeclared scheme is refused by the compiler and no construction-time error exists
 dart | misc085 | the trackingId field is typed UuidValue, which holds only a parsed canonical uuid, so a non-canonical value cannot be built into an Order or passed to the call; a malformed wire value is refused by the decoder (serializationobject048)
 kotlin | misc075 | The scheme constructor takes one optional parameter per declared scheme, so a credential cannot be keyed to an undeclared scheme; the compiler refuses it
@@ -223,7 +206,6 @@ elixir | transport091 | Elixir multipart file content is in-memory bytes given t
 elixir | serialization129 | Elixir Duration holds microseconds at most, so a nanosecond-precision value cannot be built and the nine-digit fraction is never produced from a Duration
 go | misc260 | Go takes server variable overrides as map[string]string, so a nil value for an enum variable cannot be expressed and the type system rules it out
 kotlin | misc101 | Kotlin request bodies and multipart parts are ByteArray or String values read in full before the call (transport061 pins the buffering), so no source can become unreadable during the send and a missing value fails when the caller builds the body
-kotlin | misc105 | Kotlin copy() takes typed arguments, so a value the schema forbids cannot be passed to it, and the generated models never validate on copy (misc051 pins the typed arguments)
 java | misc149 | The Java copy method takes only the generated typed setters, so an attribute the model does not declare cannot be named at compile time and no refusal can occur
 kotlin | misc149 | Kotlin copy() accepts only the declared parameters as named arguments, so an undeclared attribute is a compile error and never reaches a runtime refusal (misc051 pins the typed arguments)
 dart | misc231 | Dart's typed constructor takes an int for quantity, so a fractional number cannot be passed in code and the compiler refuses it before any run-time check
@@ -233,9 +215,6 @@ java | misc283 | Java has no package root that re-exports types, so the error ty
 dart | serialization078 | Dart has no time-of-day type: a format: time property is a String that the SDK passes through unchanged (serializationobject114), so there is no HH:mm:ss or .SSS format
 node | serialization102 | A JS Date is an absolute instant with no zone, so the input offset (+05:30) is not kept; stringify always writes +00:00 (the UTC pin in ObjectSerializer.stringify)
 kotlin | misc283 | Kotlin keeps the error tree only in its errors subpackage: the SDK defines no package-root module that re-exports the error types, so each one is named by its errors import
-
-
-
 php | serialization068 | PHP typed constructor parameters and enum-typed properties reject a wrong-typed or unknown value at construction under strict types, so a model cannot hold one as given
 swift | misc271 | swift-corelibs-foundation ignores connectionProxyDictionary on Linux: libcurl reads http_proxy, https_proxy and all_proxy from the environment itself and the handle exposes no proxy option, so a proxy environment variable does route a request there (D74)
 swift | misc272 | On Linux the SDK refuses a proxy (ConfigurationError.invalidProxy, D74) because the libcurl handle of swift-corelibs-foundation has no proxy option, so no request can be sent through the proxy fixture there; the Apple-only test is in DefaultApiClientAppleTests
@@ -244,29 +223,21 @@ kotlin | transport091 | Kotlin upload parts are byte arrays copied before the re
 rust | serialization068 | Rust model fields are statically typed, so a value of the wrong type cannot be constructed and there is no wrong-typed value to keep as given
 kotlin | misc231 | Kotlin types a model property as its declared type, so a model built in code cannot hold a value of the wrong type; the compiler refuses it before any SDK code runs, and the decode half is pinned by bhv serializationobject 095
 kotlin | misc260 | Kotlin's Map of server variable values is typed Map<String, String>, so a nil value cannot be passed to getUrl; the compiler refuses the call before the enum check runs
-
 php | misc231 | PHP typed properties reject a wrong-typed value at construction, so a model built in code cannot hold one
 java | misc231 | Java builders and setters take the declared property type, so a wrong-typed value cannot be passed to a model built in code and the compiler refuses it; the wrong-type check runs only when decoding
-
 swift | transport093 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
-
 rust | transport091 | Uploads are passed as in-memory bytes (MultipartValue::Bytes) and the SDK never opens a file or stream handle, so there is no caller-owned handle for it to leave open.
 rust | misc231 | A Rust model field has a fixed declared type, so the compiler refuses a wrong-typed value when a model is built in code; there is no constructor that bypasses the type, and the wrong-type check runs only when decoding
 php | misc139 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; a readonly property returns the stored Ds collection, and Ds has no frozen form, so a copy on every read would change what a read returns
 php | misc145 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; the undeclared keys are the stored Ds\Map handle, and Ds has no frozen form, so a copy on every read would change what a read returns
-php | misc128 | the proxy credential is set once as the Symfony HttpClient proxy option and the transport applies it to every request it sends, below the headers the redirect loop controls, and the MockHttpClient test transport never opens a proxy connection, so the credential cannot be observed on a redirected request
 rust | misc214 | A Rust JSON content value is a serde_json::Value tree with string keys and no cycles, so no value can be built that fails to serialize; the error path cannot be reached
 ruby | misc043 | Net::HTTP writes its own User-Agent (Ruby) whenever a request carries none, so the header cannot be omitted from the wire
 node | misc043 | Node fetch (undici) appends its own User-Agent when the request carries none, so an explicitly cleared user agent cannot be omitted from the wire; the SDK sends no header of its own (the default-header and userAgent(null) paths are covered by bhv transport tests)
-python | misc085 | building a model never validates (serialization068), so an invalid UUID is kept as given on construction; the wire decode still refuses it (serializationobject048)
 node | misc139 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; a model constructor assigns its data and never copies or freezes a collection (F868 in the node AGENTS.md); the decode path freezes a copy of decoded collections instead, which the decode tests pin
-java | serialization128 | The Java transport carries a binary response as the base64 text of its bytes (settled: binary bodies as base64 text, bhv serializationwire017 and misc081), so a sendRequest body under image/png is that base64 text and the raw text is returned only through the typed call path
 kotlin | misc145 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; additionalProperties is the model's own MutableMap field, so a read hands back the stored map, and a copy on read would change the model type
 php | misc245 | PHP has no time-of-day type: a time of day is a DateTimeImmutable and serialises as a full date-time
-java | misc128 | Java refuses a caller-supplied HttpClient combined with a proxy by design: the proxy credential is applied to the shared transport, so the SDK cannot keep it on a cross-origin hop without a second client, and the combination is rejected up front
-java | misc129 | Java refuses a caller-supplied HttpClient combined with a proxy by design, so the SDK never adds the proxy credential to a request it sends through a caller client; the redirect case cannot arise and is not tested
 swift | misc269 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
-elixir | misc043 | Elixir sends every request through Req, which hands the request to Mint, and Mint adds its own mint/<version> User-Agent whenever the request carries none and no option turns that off, so an explicitly cleared User-Agent cannot be omitted from the wire; the test is removed
+elixir | misc043 | Elixir sends every request through Req and Mint, and Mint adds its own mint/<version> User-Agent whenever the request carries none, with no option to turn that off, so an explicitly cleared User-Agent cannot be omitted from the wire
 swift | options034 | On Linux the SDK refuses a proxy (ConfigurationError.invalidProxy, D74) because the libcurl handle of swift-corelibs-foundation has no proxy option, so no request can be sent through the proxy fixture there; the Apple-only test is in DefaultApiClientAppleTests
 swift | transport009 | swift-corelibs-foundation ignores connectionProxyDictionary on Linux: libcurl reads http_proxy, https_proxy and all_proxy from the environment itself and the handle exposes no proxy option, so the SDK cannot switch ambient proxies off there (D74); the Apple-only test is testBhvTransport009SessionIgnoresSystemProxyWhenNoProxyConfigured
 swift | transport015 | On Linux the SDK refuses a proxy (ConfigurationError.invalidProxy, D74) because the libcurl handle of swift-corelibs-foundation has no proxy option, so no request can be sent through the proxy fixture there; the Apple-only test is in DefaultApiClientAppleTests
@@ -281,11 +252,9 @@ swift | transport089 | URLSession decodes the body under its Content-Encoding it
 swift | transport074 | URLSession decodes gzip itself on every platform (libcurl on Linux, CFNetwork on Apple), so a gzip body never reaches the SDK still encoded with no codec to decode it
 swift | transport030 | libcurl on Linux decodes the body under its Content-Encoding itself and swift-corelibs-foundation reports the response only with the first decoded bytes, so a body that fails to decode fails the task with no response and the real status cannot be reported; the test runs on the Apple platforms
 swift | misc285 | libcurl on Linux refuses a Content-Encoding it does not know before swift-corelibs-foundation reports the response, so the SDK never sees the header to name the coding in its message; the test runs on the Apple platforms
-swift | transport801 | libcurl on Linux decodes gzip, deflate, br and zstd itself and refuses any other Content-Encoding before swift-corelibs-foundation reports the response, so a registered decoder for a custom encoding is never reached there; the test runs on the Apple platforms
+swift | transport801 | libcurl on Linux decodes gzip, deflate, br and zstd itself and refuses any other Content-Encoding before swift-corelibs-foundation reports the response, so a registered decoder (D205, forced for swift) is never reached there; the test runs on the Apple platforms
 swift | misc043 | URLSession adds its own User-Agent to every request that carries none (CFNetwork on Apple, swift-corelibs-foundation on Linux), so the SDK cannot send a request without one; an empty User-Agent is sent as an empty header (bhv transport 052)
-
 dart | misc241 | Dart has no time-of-day type: a format: time property is a String passed through unchanged (serializationobject114), so the SDK formats no milliseconds
-
 go | operations111 | the trackingId path parameter is typed uuid.UUID, so a non-canonical value cannot be passed to GetOrderByTrackingId; a non-canonical wire value is refused when a model is decoded (misc085)
-go | auth042 | Go constructors take credentials as plain string parameters, so an explicitly passed empty string and an omitted one are the same argument; the environment is read for both (bhv authapikey021), and keeping them apart needs a pointer parameter on every constructor, which would change the public API of the other eleven shapes
+go | auth042 | Go has no optional parameters and the zero value of a string is the empty string, so a credential constructor cannot tell an explicitly passed empty string from an omitted one; the environment is read for both (bhv authapikey021)
 go | misc060 | the API-key authenticator takes a fixed key (NewApiKeyAuthenticator) or a provider (NewApiKeyAuthenticatorWithProvider) through separate constructors, so no call can pass both; the same reason as authbearer026

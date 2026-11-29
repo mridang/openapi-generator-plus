@@ -379,6 +379,52 @@ function validateDecoded<T>(model: T): T {
  */
 let modelClassRegistry: ReadonlySet<unknown> | undefined;
 
+/**
+ * The runtime property names of every generated model (each model's own
+ * `__propertyNames`). A plain object whose keys are all among them is a
+ * request-body literal shaped like a model, and keeps the order the caller
+ * wrote; any other plain object is a map, written with its keys in ascending
+ * order (serialization012).
+ */
+let globalPropertyNames: ReadonlySet<string> | undefined;
+
+function modelPropertyNames(): ReadonlySet<string> {
+  if (globalPropertyNames === undefined) {
+    const names = new Set<string>();
+    for (const exported of Object.values(models as Record<string, unknown>)) {
+      const fields = (exported as { __propertyNames?: unknown } | undefined)
+        ?.__propertyNames;
+      if (fields instanceof Set) {
+        for (const name of fields as Set<string>) {
+          names.add(name);
+        }
+      }
+    }
+    globalPropertyNames = names;
+  }
+  return globalPropertyNames;
+}
+
+/** Whether a value is a plain object (an object literal or a null-prototype map). */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  const proto = Object.getPrototypeOf(value) as unknown;
+  return proto === Object.prototype || proto === null;
+}
+
+/** A copy of a plain object with its keys in ascending order. */
+function withSortedKeys(
+  value: Record<string, unknown>,
+): Record<string, unknown> {
+  const sorted: Record<string, unknown> = {};
+  for (const key of Object.keys(value).sort()) {
+    sorted[key] = value[key];
+  }
+  return sorted;
+}
+
 function isNestedModelClass(
   ctor: unknown,
 ): ctor is new (data: unknown) => object {
@@ -1115,6 +1161,20 @@ export class ObjectSerializer {
           ) {
             underModel.add(value as object);
           }
+        }
+        /**
+         * Map keys are written in ascending order, so equal data always gives
+         * identical output (serialization012). A plain object whose keys are all
+         * model property names is a request-body literal shaped like a model (or
+         * the merged fields of an anyOf) and keeps its order.
+         */
+        if (
+          isPlainObject(value) &&
+          !Object.keys(value).every((key) => modelPropertyNames().has(key))
+        ) {
+          const sorted = withSortedKeys(value);
+          if (underModel.has(value)) underModel.add(sorted);
+          value = sorted;
         }
         if (value instanceof Set) {
           const elements = setElements(value);

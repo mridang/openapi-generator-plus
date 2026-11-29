@@ -311,7 +311,7 @@ impl DefaultApiClient {
             );
             let api_error = ApiError::transport(
                 TransportFailure::Timeout,
-                "request timed out".to_string(),
+                "The call timed out before it was sent".to_string(),
                 Arc::new(cause),
             );
             let failure: Box<dyn std::error::Error + Send + Sync> =

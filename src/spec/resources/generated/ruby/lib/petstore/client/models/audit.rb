@@ -40,7 +40,8 @@ module Petstore::Client
 
       # Per-attribute OpenAPI `format` for properties whose wire form
       # differs from their Ruby surface (`byte` → base64-decoded binary
-      # String, `uuid` → RFC 4122 validated String). The `byte[]` /
+      # String, `uuid` → RFC 4122 validated String, `int32` → an Integer
+      # refused outside the 32-bit range on decode, D210). The `byte[]` /
       # `uuid[]` variants apply the same transform to every item of an
       # array-typed property, and the `byte{}` / `uuid{}` variants to every
       # value of a string-keyed map property. Consumed by
@@ -52,7 +53,11 @@ module Petstore::Client
       # which openapi-generator calls "inner", registering a phantom +inner:+
       # key instead of the real map/array attribute.
       # @type var openapi_formats: Hash[Symbol, String]
-      openapi_formats = {}
+      openapi_formats = {
+
+        score: 'int32'
+
+      }
       OPENAPI_FORMATS = openapi_formats.freeze
 
       # Required properties whose schema also allows null. The key must be

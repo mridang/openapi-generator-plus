@@ -724,6 +724,9 @@ method (*petstore/pkg.ByteStream).ReadAll() ([]byte, error)
 method (*petstore/pkg.ByteStream).StatusCode() int
 method (*petstore/pkg.ByteStream).String() string
 method (*petstore/pkg.Client).Close() error
+method (*petstore/pkg.Client).PetApi() petstore/pkg.PetApiInterface
+method (*petstore/pkg.Client).ProblemsApi() petstore/pkg.ProblemsApiInterface
+method (*petstore/pkg.Client).StoreApi() petstore/pkg.StoreApiInterface
 method (*petstore/pkg.Configuration).BaseURL() string
 method (*petstore/pkg.Configuration).CallHook() petstore/pkg.CallHook
 method (*petstore/pkg.Configuration).DefaultHeaders() map[string]string
@@ -2084,6 +2087,10 @@ method petstore/pkg.Authenticator.Host() string
 method petstore/pkg.Authenticator.QueryParams() map[string]string
 method petstore/pkg.CallHook.Start(context.Context, petstore/pkg.CallInfo, map[string]string) (petstore/pkg.CallObserver, error)
 method petstore/pkg.CallObserver.Finish(petstore/pkg.CallOutcome)
+method petstore/pkg.ClientInterface.Close() error
+method petstore/pkg.ClientInterface.PetApi() petstore/pkg.PetApiInterface
+method petstore/pkg.ClientInterface.ProblemsApi() petstore/pkg.ProblemsApiInterface
+method petstore/pkg.ClientInterface.StoreApi() petstore/pkg.StoreApiInterface
 method petstore/pkg.GetExternalPetInfoServer.GetUrl() string
 method petstore/pkg.GetMemoServer.GetUrl() string
 method petstore/pkg.GetMultiServerPetInfoServer.GetUrl() string
@@ -2270,6 +2277,7 @@ type petstore/pkg.CallObserver interface
 type petstore/pkg.CallOutcome struct
 type petstore/pkg.Client struct
 type petstore/pkg.ClientError = petstore/pkg/errors.ClientError
+type petstore/pkg.ClientInterface interface
 type petstore/pkg.ClientOption func(*petstore/pkg.clientSettings)
 type petstore/pkg.Configuration struct
 type petstore/pkg.ConfigurationBuilder struct

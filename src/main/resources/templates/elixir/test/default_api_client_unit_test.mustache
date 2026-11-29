@@ -2892,9 +2892,12 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(req_options: [adapter: adapter]))
     past = System.monotonic_time(:millisecond) - 1
 
-    assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
-      {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://custom.invalid/echo", %{}, nil, deadline: past)
-    end
+    error =
+      assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+        {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://custom.invalid/echo", %{}, nil, deadline: past)
+      end
+
+    assert error.message == "The call timed out before it was sent"
 
     refute_received :reached_transport
   end

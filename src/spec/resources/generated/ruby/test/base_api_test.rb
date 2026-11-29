@@ -2279,10 +2279,11 @@ describe Petstore::Client::Api::BaseApi do
     end.new(headers: { 'X-Auth' => 'late' })
     test_api = TestableApi.new(client, config, slow)
 
-    _ do
+    error = _ do
       test_api.call_for_result('GET', '/test/echo', {}, {}, nil, ['application/json'], 'application/json', nil,
                                request_options: CallOptions.new(5, nil, nil))
     end.must_raise Petstore::Client::Errors::NetworkTimeoutError
+    _(error.detail_message).must_equal 'The call timed out before it was sent'
     _(client.captured_url).must_be_nil
   end
 

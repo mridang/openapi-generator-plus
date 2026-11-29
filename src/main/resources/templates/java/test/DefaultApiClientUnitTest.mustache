@@ -4301,6 +4301,50 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  void bhvMisc128ACrossOriginRedirectKeepsTheTransportProxyCredential() throws IOException {
+    List<String> credentials = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+    HttpServer proxy = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    proxy.createContext("/", exchange -> {
+      credentials.add(String.valueOf(exchange.getRequestHeaders().getFirst("Proxy-Authorization")));
+      if (exchange.getRequestURI().getPath().equals("/start")) {
+        exchange.getResponseHeaders().add("Location", "http://other.example.invalid/next");
+        exchange.sendResponseHeaders(302, -1);
+      } else {
+        exchange.sendResponseHeaders(200, -1);
+      }
+      exchange.close();
+    });
+    proxy.start();
+    try {
+      DefaultApiClient client = new DefaultApiClient(TransportOptions.builder()
+          .proxy("http://user:pass@127.0.0.1:" + proxy.getAddress().getPort())
+          .followRedirects(true)
+          .maxRetries(0)
+          .build());
+      ApiHttpResponse response = client.sendRequest("GET", "http://origin.example.invalid/start", Map.of(), null);
+      assertEquals(200, response.statusCode());
+      assertEquals(List.of("Basic dXNlcjpwYXNz", "Basic dXNlcjpwYXNz"), credentials);
+    } finally {
+      proxy.stop(0);
+    }
+  }
+
+  @Test
+  void bhvMisc129AProxyCredentialTheSdkAddsIsNotSentAgainOnAnHttpsCrossOriginHop() {
+    RecordingHttpClient transport = redirectingOnceTo(302, "https://other.example.invalid/landed");
+    DefaultApiClient client = new DefaultApiClient(TransportOptions.builder()
+        .httpClient(transport)
+        .followRedirects(true)
+        .defaultHeader("Proxy-Authorization", "Basic c2VjcmV0")
+        .build());
+    client.sendRequest("GET", "https://api.example.invalid/start", Map.of(), null);
+    assertEquals(2, transport.requests.size());
+    assertEquals(java.util.Optional.of("Basic c2VjcmV0"),
+        transport.requests.get(0).headers().firstValue("Proxy-Authorization"));
+    assertTrue(transport.requests.get(1).headers().firstValue("Proxy-Authorization").isEmpty());
+  }
+
+  @Test
   void bhvMisc130CredentialsRemovedByACrossOriginRedirectAreNotRestoredOnALaterReturn() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder =

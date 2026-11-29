@@ -3959,6 +3959,29 @@ describe 'DefaultApiClientUnit' do
     _(queries).must_equal ['x=1', 'y=2']
   end
 
+  it 'bhv_misc_129 a proxy credential the sdk adds is not sent again when a redirect moves an https request to another origin' do
+    seen = []
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/start') do |env|
+        seen << env.request_headers.to_h.transform_keys(&:downcase)['proxy-authorization']
+        [302, { 'location' => 'https://other.example.test/landed' }, '']
+      end
+      stub.get('/landed') do |env|
+        seen << env.request_headers.to_h.transform_keys(&:downcase)['proxy-authorization']
+        [200, {}, 'ok']
+      end
+    end
+    transport = {{moduleName}}::TransportOptions.builder
+      .follow_redirects(true)
+      .default_header('Proxy-Authorization', 'Basic c2VjcmV0')
+      .build
+    client = {{moduleName}}::DefaultApiClient.new(transport)
+    client.stub(:build_connection, stub_connection(stubs)) do
+      client.send_request(:GET, 'https://origin.example.test/start', {}, nil)
+    end
+    _(seen).must_equal ['Basic c2VjcmV0', nil]
+  end
+
   it 'bhv_misc_130 credentials removed by a cross origin redirect are not restored on a later return' do
     seen = :unset
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|

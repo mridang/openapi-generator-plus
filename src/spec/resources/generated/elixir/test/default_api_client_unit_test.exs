@@ -3595,16 +3595,19 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     past = System.monotonic_time(:millisecond) - 1
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
-      PetstoreClient.DefaultApiClient.send_request(
-        client,
-        :get,
-        "http://custom.invalid/echo",
-        %{},
-        nil,
-        deadline: past
-      )
-    end
+    error =
+      assert_raise PetstoreClient.Errors.NetworkTimeoutError, fn ->
+        PetstoreClient.DefaultApiClient.send_request(
+          client,
+          :get,
+          "http://custom.invalid/echo",
+          %{},
+          nil,
+          deadline: past
+        )
+      end
+
+    assert error.message == "The call timed out before it was sent"
 
     refute_received :reached_transport
   end

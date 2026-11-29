@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test
 
 class ConfigurationTest {
     @Test
-    @DisplayName("bhvConfig026 a configuration built through the builder returns the base URL set on the builder")
-    fun bhvConfig026AConfigurationBuiltThroughTheBuilderReturnsTheBaseURLSetOnTheBuilder() {
+    @DisplayName("bhvConfig026 the builder keeps the base URL that was set on it")
+    fun bhvConfig026BuilderKeepsTheBaseUrl() {
         val config =
             Configuration
                 .builder()
@@ -74,7 +74,7 @@ class ConfigurationTest {
         }
 
         @Test
-        @DisplayName("bhvConfig017 configuration is immutable")
+        @DisplayName("bhvConfig017 default headers cannot be changed through the configuration")
         fun defaultHeadersAreUnmodifiable() {
             val config =
                 Configuration
@@ -96,7 +96,7 @@ class ConfigurationTest {
         }
 
         @Test
-        @DisplayName("bhvConfig010 builder sets all fields")
+        @DisplayName("bhvConfig010 builder sets every field")
         fun builderSetsEveryField() {
             val config =
                 Configuration
@@ -114,7 +114,7 @@ class ConfigurationTest {
     @DisplayName("builder factory")
     inner class BuilderFactory {
         @Test
-        @DisplayName("bhvConfig007 builder returns configuration builder instance")
+        @DisplayName("bhvConfig007 builder() returns a Builder instance")
         fun builderReturnsBuilderInstance() {
             val builder = Configuration.builder()
             assertNotNull(builder)
@@ -126,7 +126,7 @@ class ConfigurationTest {
     @DisplayName("baseUrl")
     inner class BaseUrl {
         @Test
-        @DisplayName("bhvConfig011 builder sets base url")
+        @DisplayName("bhvConfig011 builder sets base URL")
         fun builderSetsCustomBaseUrl() {
             val config =
                 Configuration
@@ -155,7 +155,7 @@ class ConfigurationTest {
         }
 
         @Test
-        @DisplayName("bhvConfig002 builder accumulates headers")
+        @DisplayName("bhvConfig002 builder accumulates multiple headers")
         fun builderAccumulatesMultipleHeaders() {
             val config =
                 Configuration
@@ -209,7 +209,7 @@ class ConfigurationTest {
     @DisplayName("server URL resolution")
     inner class ServerUrlResolution {
         @Test
-        @DisplayName("bhvConfig008 builder server resolves url")
+        @DisplayName("bhvConfig008 server configuration resolves URL with defaults")
         fun serverConfigResolvesWithDefaults() {
             val server =
                 ServerConfiguration(
@@ -229,7 +229,7 @@ class ConfigurationTest {
         }
 
         @Test
-        @DisplayName("bhvConfig009 builder server with variable overrides")
+        @DisplayName("bhvConfig009 server configuration resolves URL with overrides")
         fun serverConfigResolvesWithOverrides() {
             val server =
                 ServerConfiguration(
@@ -249,7 +249,7 @@ class ConfigurationTest {
         }
 
         @Test
-        @DisplayName("bhvConfig016 invalid server variable enum value throws")
+        @DisplayName("bhvConfig016 invalid enum value throws IllegalArgumentException")
         fun invalidEnumValueThrows() {
             val server =
                 ServerConfiguration(
@@ -266,7 +266,7 @@ class ConfigurationTest {
         }
 
         @Test
-        @DisplayName("bhvConfig001 base Url overrides server")
+        @DisplayName("bhvConfig001 baseUrl overrides server URL")
         fun baseUrlOverridesServerUrl() {
             val server =
                 ServerConfiguration(
@@ -297,7 +297,7 @@ class ConfigurationTest {
         }
 
         @Test
-        @DisplayName("bhvConfig023 repeated calls to the default configuration factory return the same base URL")
+        @DisplayName("bhvConfig023 repeated calls to the default factory give the same base URL and headers")
         fun repeatedDefaultCallsAgree() {
             val first = Configuration.defaultConfiguration()
             val second = Configuration.defaultConfiguration()
@@ -307,7 +307,14 @@ class ConfigurationTest {
         }
 
         @Test
-        @DisplayName("bhvConfig014 default configuration is stateless")
+        @DisplayName("bhvConfig024 there is no process-wide default configuration to set")
+        fun bhvConfig024ThereIsNoProcessWideDefaultConfigurationToSet() {
+            Configuration.builder().baseUrl("https://elsewhere.example.com").build()
+            assertEquals("/api/v3", Configuration.defaultConfiguration().baseUrl)
+        }
+
+        @Test
+        @DisplayName("bhvConfig014 defaultConfiguration is stateless")
         fun defaultConfigurationIsStateless() {
             // There is no settable process-wide default: every call hands back
             // a fresh instance, so one caller cannot change what another gets.
@@ -358,7 +365,7 @@ class ConfigurationTest {
     @DisplayName("builder chaining")
     inner class BuilderChaining {
         @Test
-        @DisplayName("bhvConfig020 a configuration builder chain sets the base URL and default headers in one configuration")
+        @DisplayName("bhvConfig020 a builder chain sets the base URL and default headers in one configuration")
         fun builderChainSetsBaseUrlAndHeadersTogether() {
             val config =
                 Configuration
@@ -372,7 +379,7 @@ class ConfigurationTest {
         }
 
         @Test
-        @DisplayName("bhvConfig003 builder is fluent")
+        @DisplayName("bhvConfig003 builder methods are fluent")
         fun builderMethodsAreFluent() {
             val builder = Configuration.builder()
             val server = ServerConfiguration("https://example.com", null, emptyMap())
@@ -388,8 +395,8 @@ class ConfigurationTest {
     @DisplayName("call hook")
     inner class CallHookWiring {
         @Test
-        @DisplayName("bhvLangkotlin021 a hook set on the configuration is installed on the client the configuration builds")
-        fun bhvLangkotlin021AHookSetOnTheConfigurationIsInstalledOnTheClientTheConfigurationBuilds() {
+        @DisplayName("bhvLangkotlin021 a hook set on the builder is on the configuration, and the string form never shows it")
+        fun bhvLangkotlin021TheHookIsOnTheConfiguration() {
             val hook = CallHook { _, _ -> null }
             val config = Configuration.builder().callHook(hook).build()
             assertSame(hook, config.callHook)
@@ -407,8 +414,8 @@ class ConfigurationTest {
     }
 
     @Test
-    @DisplayName("bhvMisc136 the configurations debug text shows the base URL and the non sensitive default headers")
-    fun bhvMisc136TheConfigurationsDebugTextShowsTheBaseURLAndTheNonSensitiveDefaultHeaders() {
+    @DisplayName("bhvMisc136 the debug text shows the base URL and the non-sensitive default headers")
+    fun bhvMisc136DebugTextShowsBaseUrlAndPlainHeaders() {
         val text =
             Configuration
                 .builder()
@@ -422,20 +429,20 @@ class ConfigurationTest {
     }
 
     @Test
-    fun bhvMisc276TheDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification() =
+    fun bhvMisc276DefaultConfigurationUsesTheSpecBaseUrl() =
         runBlocking<Unit> {
             assertEquals("/api/v3", Configuration.defaultConfiguration().baseUrl)
             assertEquals("/api/v3", Configuration.builder().build().baseUrl)
         }
 
     @Test
-    fun bhvMisc277EachCallToTheDefaultConfigurationReturnsADistinctConfigurationObject() =
+    fun bhvMisc277EachDefaultConfigurationIsADistinctObject() =
         runBlocking<Unit> {
             assertNotSame(Configuration.defaultConfiguration(), Configuration.defaultConfiguration())
         }
 
     @Test
-    fun bhvMisc279ChangingTheHeadersReturnedFromAConfigurationDoesNotChangeTheHeadersItHolds() =
+    fun bhvMisc279ChangingReturnedHeadersLeavesTheConfigurationUnchanged() =
         runBlocking<Unit> {
             val config = Configuration.builder().defaultHeader("X-Team", "alpha").build()
             assertThrowsExactly(UnsupportedOperationException::class.java) {
@@ -446,7 +453,7 @@ class ConfigurationTest {
 
     @Test
     @DisplayName("bhvMisc180 the inspect form shows the values of default headers whose names are not sensitive")
-    fun bhvMisc180TheInspectFormShowsTheValuesOfDefaultHeadersWhoseNamesAreNotSensitive() {
+    fun bhvMisc180ToStringShowsNonSensitiveDefaultHeaderValues() {
         val config =
             Configuration
                 .builder()

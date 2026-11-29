@@ -190,6 +190,32 @@ test('bhv transport 076 percent escapes in a proxy URLs user information are dec
     expect($pass)->toBe('p+ss+x');
 });
 
+test('bhv misc 128 a cross-origin redirect keeps the proxy credential on every request through the shared transport', function (): void {
+    $proxy = RawServer::serve(<<<'PHP'
+        if ($hit === 1) {
+            reply($socket, 302, 'Location: http://other.example.invalid:81/next', 'Content-Length: 0');
+            return;
+        }
+        reply($socket, 200, 'Content-Length: 2');
+        @fwrite($socket, 'ok');
+        PHP);
+    $transport = TransportOptions::builder()
+        ->proxy(str_replace('http://', 'http://user:pass@', $proxy->url('')))
+        ->followRedirects(true)
+        ->maxRetries(0)
+        ->build();
+
+    $response = (new DefaultApiClient($transport))->sendRequest('GET', 'http://origin.example.invalid/start', [], null);
+
+    expect($response->statusCode)->toBe(200);
+    $credentials = array_map(static function (string $head): string {
+        preg_match('/^proxy-authorization:\s*(.+)$/mi', $head, $match);
+
+        return trim($match[1] ?? '');
+    }, $proxy->heads());
+    expect($credentials)->toBe(['Basic dXNlcjpwYXNz', 'Basic dXNlcjpwYXNz']);
+});
+
 // -- HTTP proxy with TLS --
 
 test('bhv transport 009 ignores ambient proxy environment variables when no proxy is configured', function (): void {

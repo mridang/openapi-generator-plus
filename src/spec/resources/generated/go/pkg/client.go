@@ -103,6 +103,40 @@ func (c *Client) Close() error {
 	return c.apiClient.Close()
 }
 
+// ClientInterface is the top-level client: one accessor per API group,
+// typed as the group's interface, plus Close. *Client implements it,
+// so code that depends on it can be handed a fake.
+type ClientInterface interface {
+	// PetApi returns the API operations for the PetApi group.
+	PetApi() PetApiInterface
+	// ProblemsApi returns the API operations for the ProblemsApi group.
+	ProblemsApi() ProblemsApiInterface
+	// StoreApi returns the API operations for the StoreApi group.
+	StoreApi() StoreApiInterface
+	// Close releases the transport the client built.
+	Close() error
+}
+
+var _ ClientInterface = (*Client)(nil)
+
+// PetApi returns the API operations for the PetApi group, the
+// Pet field.
+func (c *Client) PetApi() PetApiInterface {
+	return c.Pet
+}
+
+// ProblemsApi returns the API operations for the ProblemsApi group, the
+// Problems field.
+func (c *Client) ProblemsApi() ProblemsApiInterface {
+	return c.Problems
+}
+
+// StoreApi returns the API operations for the StoreApi group, the
+// Store field.
+func (c *Client) StoreApi() StoreApiInterface {
+	return c.Store
+}
+
 // NewClient creates a new client with the given authenticator and transport options.
 //
 // The authenticator provides the host URL and auth headers, and is applied to

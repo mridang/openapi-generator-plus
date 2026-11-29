@@ -20,6 +20,16 @@ export class PetCriteria {
   static readonly __decimalFields: ReadonlySet<string> = new Set([]);
 
   /**
+   * The runtime property names of the model. ObjectSerializer.serialize reads
+   * them to tell a plain request-body literal shaped like a model (its keys
+   * keep their order) from a map (its keys are written in ascending order).
+   */
+  static readonly __propertyNames: ReadonlySet<string> = new Set([
+    "breed",
+    "min_age",
+  ]);
+
+  /**
    * The `type: string` decimal fields: a Decimal under one of these names is
    * written as a JSON string holding its plain-notation text.
    */

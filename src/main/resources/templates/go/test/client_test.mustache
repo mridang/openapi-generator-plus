@@ -452,6 +452,27 @@ type fake{{classname}} struct {
 {{/operations}}
 {{/apis}}
 {{/apiInfo}}
+func TestBhvMocking007_Client_ClientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose(t *testing.T) {
+	t.Parallel()
+	client, err := {{packageName}}.New{{clientClassName}}WithToken("http://127.0.0.1:1", "test-token", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var viaInterface {{packageName}}.{{clientClassName}}Interface = client
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+	if viaInterface.{{classname}}() != client.{{baseName}} {
+		t.Errorf("expected {{classname}}() to return the {{baseName}} group")
+	}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+	if err := viaInterface.Close(); err != nil {
+		t.Errorf("expected Close to succeed, got %v", err)
+	}
+}
+
 func TestBhvMocking008_Client_AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail(t *testing.T) {
 	t.Parallel()
 	client := &{{packageName}}.{{clientClassName}}{
@@ -962,7 +983,10 @@ func TestBhvMisc030_Client_ARequestWhoseDeadlineHasAlreadyPassedRaisesATimeoutEr
 	_, err = client.Pet.GetPetById(ctx, int64(1), nil)
 	var timeoutErr *apierrors.NetworkTimeoutError
 	if !errors.As(err, &timeoutErr) {
-		t.Errorf("expected a NetworkTimeoutError for a passed deadline, got %T: %v", err, err)
+		t.Fatalf("expected a NetworkTimeoutError for a passed deadline, got %T: %v", err, err)
+	}
+	if timeoutErr.Msg() != "the call timed out before it was sent" {
+		t.Errorf("unexpected message %q", timeoutErr.Msg())
 	}
 	select {
 	case <-hits:

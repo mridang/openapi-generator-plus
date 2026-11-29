@@ -436,7 +436,7 @@ class BaseApi {
        * timeout, and the request never reaches the transport. */
       if (budgetMs != null && clock.elapsedMilliseconds >= budgetMs) {
         throw NetworkTimeoutException(
-          message: 'Request timed out after $budgetMs ms',
+          message: 'The call timed out before it was sent',
         );
       }
       if (stream) {

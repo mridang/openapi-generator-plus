@@ -837,6 +837,12 @@ module Petstore::Client
     # it lowercased.
     def self.apply_format_on_deserialize(value, fmt)
       case fmt
+      when 'int32'
+        # A Ruby Integer is unbounded, so the 32-bit bound of a decoded int32
+        # property is checked here (D210).
+        raise ArgumentError, "Value #{value} is outside the int32 range" unless value.between?(-2_147_483_648, 2_147_483_647)
+
+        value
       when 'byte'
         decode_byte(value)
       when 'uuid'

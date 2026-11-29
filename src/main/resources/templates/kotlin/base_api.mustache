@@ -388,7 +388,7 @@ abstract class BaseApi {
          * transport is touched. */
         if (callTimeout != null && (System.nanoTime() - callStartedAt) / 1_000_000L >= callTimeout) {
             throw {{invokerPackage}}.errors.NetworkTimeoutException(
-                "Request timed out: the $callTimeout ms end-to-end timeout was spent before the request was sent",
+                "The call timed out before it was sent",
                 java.net.SocketTimeoutException("end-to-end timeout of $callTimeout ms exhausted"),
             )
         }

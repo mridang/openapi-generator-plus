@@ -6,18 +6,18 @@ from petstore_client.value_serializer import AllowReservedValue, ValueSerializer
 
 
 class TestValueSerializerPath:
-    def test_bhv_serialization_109_a_string_path_parameter_is_percent_encoded_exactly_once_in_the_final_request_url(
+    def test_bhv_serialization_109_a_path_value_is_percent_encoded_exactly_once(
         self,
     ) -> None:
         assert ValueSerializer.serialize("a%b", "path", "string") == "a%25b"
 
-    def test_bhv_serialization_110_an_absent_or_nil_value_is_sent_as_null_in_the_query_and_as_an_empty_value_elsewhere(
+    def test_bhv_serialization_110_an_absent_path_value_is_empty_and_an_absent_query_value_is_none(
         self,
     ) -> None:
         assert ValueSerializer.serialize(None, "path", "string") == ""
         assert ValueSerializer.serialize(None, "query", "string") is None
 
-    def test_bhv_serialization_111_only_rfc_3986_unreserved_characters_stay_literal_and_every_other_character_is_encoded(
+    def test_bhv_serialization_111_only_unreserved_characters_stay_literal_and_others_are_utf8_encoded(
         self,
     ) -> None:
         assert (
@@ -25,7 +25,16 @@ class TestValueSerializerPath:
             == "a~b-._z%20%C3%A9"
         )
 
-    def test_bhv_serialization_108_a_parameter_with_no_declared_style_uses_the_default_style_for_its_location(
+    def test_bhv_misc_085_a_uuid_not_in_canonical_form_is_refused_when_written_as_a_parameter(
+        self,
+    ) -> None:
+        for text in ("0123456789abcdef0123456789abcdef", "not-a-uuid"):
+            with pytest.raises(ValueError, match="is not a canonical UUID"):
+                ValueSerializer.serialize_styled(
+                    "id", text, "path", "uuid.UUID", None, "simple", False
+                )
+
+    def test_bhv_serialization_108_a_path_value_without_a_style_matches_the_simple_style(
         self,
     ) -> None:
         assert (
@@ -33,7 +42,7 @@ class TestValueSerializerPath:
             == "hello%20world"
         )
 
-    def test_bhv_serialization_118_a_date_time_query_or_path_parameter_keeps_its_full_time_and_offset_not_just_the_date(
+    def test_bhv_serialization_118_a_date_time_query_value_keeps_its_time_and_offset(
         self,
     ) -> None:
         moment = datetime.datetime(
@@ -59,7 +68,9 @@ class TestValueSerializerPath:
     def test_bhv_serializationparam_101_string_with_slash_is_url_encoded(self) -> None:
         assert ValueSerializer.serialize("a/b", "path", "string") == "a%2Fb"
 
-    def test_bhv_serializationparam_044_integer_returns_string(self) -> None:
+    def test_bhv_serializationparam_044_an_integer_in_a_path_is_written_as_its_digits(
+        self,
+    ) -> None:
         assert ValueSerializer.serialize(42, "path", "integer") == "42"
 
     def test_bhv_serializationparam_021_boolean_true_returns_true(self) -> None:
@@ -78,19 +89,19 @@ class TestValueSerializerPath:
             == ""
         )
 
-    def test_bhv_misc_250_array_items_containing_a_comma_keep_the_literal_comma_across_path_styles(
+    def test_bhv_misc_250_array_items_with_a_comma_keep_the_literal_separator_on_a_path(
         self,
     ) -> None:
         assert (
             ValueSerializer.serialize(["a,b", "c"], "path", "array", "csv") == "a%2Cb,c"
         )
 
-    def test_bhv_misc_232_a_string_path_parameter_in_explicit_simple_style_percent_encodes_slashes(
+    def test_bhv_misc_232_a_string_path_parameter_in_simple_style_percent_encodes_slashes(
         self,
     ) -> None:
         assert ValueSerializer.serialize("a/b", "path", "string") == "a%2Fb"
 
-    def test_bhv_misc_233_a_cookie_parameter_carrying_a_json_model_is_fully_percent_encoded_colons_and_dots_included(
+    def test_bhv_misc_233_a_cookie_parameter_carrying_a_json_model_is_fully_percent_encoded(
         self,
     ) -> None:
         assert (
@@ -98,14 +109,14 @@ class TestValueSerializerPath:
             == "%7B%22a%22%3A1%2E5%7D"
         )
 
-    def test_bhv_misc_211_a_date_time_inside_a_json_query_parameter_keeps_its_wire_date_time_form(
+    def test_bhv_misc_211_a_date_time_inside_a_json_query_parameter_keeps_its_wire_form(
         self,
     ) -> None:
         json_text = '{"recordedAt":"2024-01-02T03:04:05+00:00"}'
 
         assert ValueSerializer.encode_content("filter", json_text, "query") == json_text
 
-    def test_bhv_misc_213_an_optional_array_query_parameter_is_serialized_in_its_declared_style_never_bracketed(
+    def test_bhv_misc_213_an_optional_array_query_parameter_is_joined_in_its_declared_style(
         self,
     ) -> None:
         assert (
@@ -117,13 +128,15 @@ class TestValueSerializerPath:
 
 
 class TestValueSerializerQuery:
-    def test_bhv_serializationparam_067_null_returns_nil(self) -> None:
+    def test_bhv_serializationparam_067_null_returns_none(self) -> None:
         assert ValueSerializer.serialize(None, "query", "string") is None
 
     def test_bhv_serializationparam_096_string_returns_as_is(self) -> None:
         assert ValueSerializer.serialize("hello", "query", "string") == "hello"
 
-    def test_bhv_serializationparam_045_integer_returns_string(self) -> None:
+    def test_bhv_serializationparam_045_an_integer_in_a_query_is_written_as_its_digits(
+        self,
+    ) -> None:
         assert ValueSerializer.serialize(42, "query", "integer") == "42"
 
     def test_bhv_serializationparam_022_boolean_true_returns_true(self) -> None:
@@ -164,19 +177,17 @@ class TestValueSerializerQuery:
             ["a", "b", "c"], "query", "array", "multi"
         ) == ["a", "b", "c"]
 
-    def test_bhv_serializationparam_117_a_set_in_form_style_without_explode_joins_its_elements_with_commas_like_an_array(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_117_set_joins_like_an_array(self) -> None:
         assert ValueSerializer.serialize({"a"}, "query", "array") == "a"
 
-    def test_bhv_serializationparam_011_array_keeps_an_empty_slot_for_a_null_element_with_multi(
+    def test_bhv_serializationparam_011_set_returns_every_element_for_multi(
         self,
     ) -> None:
         assert sorted(
             list(ValueSerializer.serialize({"a", "b"}, "query", "array", "multi") or [])
         ) == ["a", "b"]
 
-    def test_bhv_serializationparam_083_serialize_value_expands_a_set_like_a_list(
+    def test_bhv_serializationparam_083_set_expands_for_an_exploded_form_style(
         self,
     ) -> None:
         result = ValueSerializer.serialize_styled(
@@ -211,9 +222,7 @@ class TestValueSerializerQuery:
             ValueSerializer.serialize([True, False], "query", "array") == "true,false"
         )
 
-    def test_bhv_misc_238_a_number_query_parameter_is_serialized_as_a_plain_number_in_the_request(
-        self,
-    ) -> None:
+    def test_bhv_misc_238_a_number_query_value_is_sent_as_a_plain_number(self) -> None:
         assert ValueSerializer.serialize(2.5, "query", "number") == "2.5"
 
 
@@ -224,7 +233,9 @@ class TestValueSerializerHeader:
     def test_bhv_serializationparam_097_string_returns_as_is(self) -> None:
         assert ValueSerializer.serialize("hello", "header", "string") == "hello"
 
-    def test_bhv_serializationparam_046_integer_returns_string(self) -> None:
+    def test_bhv_serializationparam_046_an_integer_in_a_header_is_written_as_its_digits(
+        self,
+    ) -> None:
         assert ValueSerializer.serialize(42, "header", "integer") == "42"
 
     def test_bhv_serializationparam_023_boolean_true_returns_true(self) -> None:
@@ -262,7 +273,9 @@ class TestValueSerializerForm:
     def test_bhv_serializationparam_098_string_returns_as_is(self) -> None:
         assert ValueSerializer.serialize("hello", "form", "string") == "hello"
 
-    def test_bhv_serializationparam_047_integer_returns_string(self) -> None:
+    def test_bhv_serializationparam_047_an_integer_in_a_form_is_written_as_its_digits(
+        self,
+    ) -> None:
         assert ValueSerializer.serialize(42, "form", "integer") == "42"
 
     def test_bhv_serializationparam_024_boolean_true_returns_true(self) -> None:
@@ -273,7 +286,7 @@ class TestValueSerializerForm:
 
 
 class TestMatrixStyle:
-    def test_bhv_serializationparam_058_matrix_scalar_returns_semicolon_prefixed_name_value(
+    def test_bhv_serializationparam_058_scalar_returns_semicolon_prefixed_name_value(
         self,
     ) -> None:
         assert (
@@ -283,7 +296,7 @@ class TestMatrixStyle:
             == ";color=blue"
         )
 
-    def test_bhv_serializationparam_055_matrix_array_with_explode_false_joins_with_comma(
+    def test_bhv_serializationparam_055_array_with_explode_false_joins_with_comma(
         self,
     ) -> None:
         assert (
@@ -293,7 +306,7 @@ class TestMatrixStyle:
             == ";color=blue,black"
         )
 
-    def test_bhv_serializationparam_056_matrix_array_with_explode_true_repeats_name(
+    def test_bhv_serializationparam_056_array_with_explode_true_repeats_name(
         self,
     ) -> None:
         assert (
@@ -303,7 +316,7 @@ class TestMatrixStyle:
             == ";color=blue;color=black"
         )
 
-    def test_bhv_serializationparam_057_matrix_null_returns_empty_string(self) -> None:
+    def test_bhv_serializationparam_057_null_returns_empty_string(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color", None, "path", "string", None, "matrix", True
@@ -313,9 +326,7 @@ class TestMatrixStyle:
 
 
 class TestLabelStyle:
-    def test_bhv_serializationparam_052_label_scalar_returns_dot_prefixed_value(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_052_scalar_returns_dot_prefixed_value(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color", "blue", "path", "string", None, "label", True
@@ -323,7 +334,7 @@ class TestLabelStyle:
             == ".blue"
         )
 
-    def test_bhv_serializationparam_049_label_array_with_explode_false_joins_with_comma(
+    def test_bhv_serializationparam_049_array_with_explode_false_joins_with_comma(
         self,
     ) -> None:
         assert (
@@ -333,7 +344,7 @@ class TestLabelStyle:
             == ".blue,black"
         )
 
-    def test_bhv_serializationparam_050_label_array_with_explode_true_joins_with_dot_separator(
+    def test_bhv_serializationparam_050_array_with_explode_true_joins_with_dot(
         self,
     ) -> None:
         assert (
@@ -343,7 +354,7 @@ class TestLabelStyle:
             == ".blue.black"
         )
 
-    def test_bhv_serializationparam_051_label_null_returns_empty_string(self) -> None:
+    def test_bhv_serializationparam_051_null_returns_empty_string(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color", None, "path", "string", None, "label", True
@@ -353,9 +364,7 @@ class TestLabelStyle:
 
 
 class TestSpaceDelimitedStyle:
-    def test_bhv_serializationparam_093_space_delimited_array_joins_with_space(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_093_array_joins_with_space(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color",
@@ -369,16 +378,14 @@ class TestSpaceDelimitedStyle:
             == "blue black"
         )
 
-    def test_bhv_serializationparam_094_space_delimited_array_with_explode_true_returns_list(
+    def test_bhv_serializationparam_094_array_with_explode_true_returns_list(
         self,
     ) -> None:
         assert ValueSerializer.serialize_styled(
             "color", ["blue", "black"], "query", "array", None, "spaceDelimited", True
         ) == ["blue", "black"]
 
-    def test_bhv_serializationparam_095_space_delimited_scalar_returns_stringified_value(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_095_scalar_returns_stringified_value(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color", "blue", "query", "string", None, "spaceDelimited", False
@@ -388,9 +395,7 @@ class TestSpaceDelimitedStyle:
 
 
 class TestPipeDelimitedStyle:
-    def test_bhv_serializationparam_074_pipe_delimited_array_joins_with_pipe(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_074_array_joins_with_pipe(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color",
@@ -404,16 +409,14 @@ class TestPipeDelimitedStyle:
             == "blue|black"
         )
 
-    def test_bhv_serializationparam_075_pipe_delimited_array_with_explode_true_returns_list(
+    def test_bhv_serializationparam_075_array_with_explode_true_returns_list(
         self,
     ) -> None:
         assert ValueSerializer.serialize_styled(
             "color", ["blue", "black"], "query", "array", None, "pipeDelimited", True
         ) == ["blue", "black"]
 
-    def test_bhv_serializationparam_076_pipe_delimited_scalar_returns_stringified_value(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_076_scalar_returns_stringified_value(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color", "blue", "query", "string", None, "pipeDelimited", False
@@ -423,7 +426,7 @@ class TestPipeDelimitedStyle:
 
 
 class TestFormStyleWithExplode:
-    def test_bhv_serializationparam_037_form_array_with_explode_false_joins_with_comma(
+    def test_bhv_serializationparam_037_array_with_explode_false_joins_with_comma(
         self,
     ) -> None:
         assert (
@@ -433,14 +436,14 @@ class TestFormStyleWithExplode:
             == "blue,black"
         )
 
-    def test_bhv_serializationparam_038_form_array_with_explode_true_returns_list(
+    def test_bhv_serializationparam_038_array_with_explode_true_returns_list(
         self,
     ) -> None:
         assert ValueSerializer.serialize_styled(
             "color", ["blue", "black"], "query", "array", None, "form", True
         ) == ["blue", "black"]
 
-    def test_bhv_serializationparam_041_form_scalar_with_explode_true_returns_string_not_list(
+    def test_bhv_serializationparam_041_scalar_with_explode_true_returns_string_not_list(
         self,
     ) -> None:
         assert (
@@ -450,16 +453,14 @@ class TestFormStyleWithExplode:
             == "blue"
         )
 
-    def test_bhv_serializationparam_042_form_single_element_array_with_explode_true_returns_list(
+    def test_bhv_serializationparam_042_single_element_array_with_explode_true_returns_list(
         self,
     ) -> None:
         assert ValueSerializer.serialize_styled(
             "color", ["blue"], "query", "array", None, "form", True
         ) == ["blue"]
 
-    def test_bhv_serializationparam_040_form_null_returns_nil_for_query_location(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_040_null_returns_none_for_query(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color", None, "query", "string", None, "form", True
@@ -469,9 +470,7 @@ class TestFormStyleWithExplode:
 
 
 class TestSimpleStyleBackwardCompatibility:
-    def test_bhv_serializationparam_086_simple_scalar_returns_stringified_value(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_086_scalar_returns_stringified_value(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "id", "5", "path", "string", None, "simple", False
@@ -479,7 +478,7 @@ class TestSimpleStyleBackwardCompatibility:
             == "5"
         )
 
-    def test_bhv_serializationparam_084_simple_array_joins_with_comma(self) -> None:
+    def test_bhv_serializationparam_084_array_joins_with_comma(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "id", ["3", "4", "5"], "path", "array", None, "simple", False
@@ -487,7 +486,7 @@ class TestSimpleStyleBackwardCompatibility:
             == "3,4,5"
         )
 
-    def test_bhv_serializationparam_085_simple_null_returns_empty_string(self) -> None:
+    def test_bhv_serializationparam_085_null_returns_empty_string(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "id", None, "path", "string", None, "simple", True
@@ -495,9 +494,7 @@ class TestSimpleStyleBackwardCompatibility:
             == ""
         )
 
-    def test_bhv_serializationparam_087_simple_scalar_url_encodes_path_value(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_087_scalar_url_encodes_for_path(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "id", "hello world", "path", "string", None, "simple", False
@@ -505,7 +502,7 @@ class TestSimpleStyleBackwardCompatibility:
             == "hello%20world"
         )
 
-    def test_bhv_serializationparam_073_a_path_value_is_percent_encoded_exactly_once_never_twice(
+    def test_bhv_serializationparam_073_path_serialization_is_final_and_must_not_be_double_encoded(
         self,
     ) -> None:
         # The api template substitutes ``str(serialize_styled(...))`` directly
@@ -531,9 +528,7 @@ class TestSimpleStyleBackwardCompatibility:
 
 
 class TestNullStyleFallback:
-    def test_bhv_serializationparam_035_empty_style_falls_back_to_location_default(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_035_empty_style_falls_back(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "id", "5", "path", "string", None, "", False
@@ -570,7 +565,7 @@ class TestDeepObjectSerialization:
         )
         assert result == {"filter[id]": "3", "filter[name]": "Dogs"}
 
-    def test_bhv_serialization_018_a_nested_object_or_array_inside_an_object_valued_parameter_is_refused_with_a_serialization_error(
+    def test_bhv_serialization_018_a_nested_object_leaf_in_a_deep_object_is_refused(
         self,
     ) -> None:
         from petstore_client.errors import SerializationException
@@ -578,7 +573,7 @@ class TestDeepObjectSerialization:
         with pytest.raises(SerializationException):
             ValueSerializer.serialize_deep_object("filter", {"a": {"b": 1}})
 
-    def test_bhv_misc_120_an_object_parameter_becomes_name_and_value_pairs_keyed_by_wire_name_sorted(
+    def test_bhv_misc_120_an_object_parameter_is_sorted_by_wire_name_and_omits_absent_values(
         self,
     ) -> None:
         result = ValueSerializer.serialize_deep_object(
@@ -586,7 +581,7 @@ class TestDeepObjectSerialization:
         )
         assert list(result) == ["filter[a]", "filter[b]"]
 
-    def test_bhv_serializationparam_061_null_returns_empty_map(self) -> None:
+    def test_bhv_serializationparam_061_null_returns_empty_dict(self) -> None:
         result = ValueSerializer.serialize_deep_object("filter", None)
         assert result == {}
 
@@ -597,7 +592,7 @@ class TestAllowReserved:
     Cross-language parity with the Java ``AllowReservedTests``.
     """
 
-    def test_bhv_serializationparam_002_allow_reserved_leaves_reserved_chars_literal_but_still_encodes_others(
+    def test_bhv_serializationparam_002_reserved_chars_preserved_other_chars_still_encoded(
         self,
     ) -> None:
         assert (
@@ -608,7 +603,7 @@ class TestAllowReserved:
         # when reserved characters are preserved.
         assert ValueSerializer.encode_query_allowing_reserved("a b:c") == "a%20b:c"
 
-    def test_bhv_serializationparam_068_only_the_rfc_3986_query_legal_reserved_set_stays_literal(
+    def test_bhv_serializationparam_068_only_query_legal_reserved_chars_stay_literal(
         self,
     ) -> None:
         assert (
@@ -619,7 +614,7 @@ class TestAllowReserved:
         )
 
     @pytest.mark.parametrize("value", [".", ".."])
-    def test_bhv_serializationparam_029_dot_segment_path_values_raise_argument_error(
+    def test_bhv_serializationparam_029_path_dot_segment_is_rejected(
         self, value: str
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
@@ -628,7 +623,7 @@ class TestAllowReserved:
             )
         assert str(exc_info.value) == "Path parameter 'name' must not be '.' or '..'"
 
-    def test_bhv_serializationparam_072_path_styled_simple_keeps_dots_inside_a_value(
+    def test_bhv_serializationparam_072_path_value_with_inner_dots_is_kept(
         self,
     ) -> None:
         assert (
@@ -638,7 +633,7 @@ class TestAllowReserved:
             == "a..b"
         )
 
-    def test_bhv_serializationparam_060_maybe_allow_reserved_wraps_only_when_allow_reserved_is_true(
+    def test_bhv_serializationparam_060_maybe_allow_reserved_wraps_only_when_allow_reserved_true(
         self,
     ) -> None:
         assert ValueSerializer.maybe_allow_reserved("plain", False) == "plain"
@@ -647,7 +642,7 @@ class TestAllowReserved:
         assert wrapped.value == "v1/beta"
         assert ValueSerializer.maybe_allow_reserved(None, True) is None
 
-    def test_bhv_misc_253_an_allow_reserved_query_value_still_percent_encodes_hash_and_bracket_characters(
+    def test_bhv_misc_253_an_allow_reserved_value_still_encodes_hash_and_brackets(
         self,
     ) -> None:
         assert (
@@ -655,7 +650,7 @@ class TestAllowReserved:
             == "a/b%23c%5Bd%5D"
         )
 
-    def test_bhv_serializationparam_503_a_path_value_with_allow_reserved_keeps_path_legal_reserved_characters_literal(
+    def test_bhv_serializationparam_503_allow_reserved_in_path_decodes_only_the_reserved_characters(
         self,
     ) -> None:
         assert (
@@ -676,9 +671,7 @@ class TestAllowReserved:
 class TestCookiePairs:
     """OpenAPI 3.2 ``style: cookie`` parameters."""
 
-    def test_bhv_serializationparam_501_a_cookie_style_value_is_written_as_rfc_6265_pairs_and_never_percent_encoded(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_501_cookie_pairs_writes_each_shape(self) -> None:
         assert ValueSerializer.cookie_pairs("region", "eu", True) == "region=eu"
         assert ValueSerializer.cookie_pairs("region", ["a", "b"], False) == "region=a,b"
         assert (
@@ -700,7 +693,7 @@ class TestCookiePairs:
         ("value", "explode"),
         [(["a b"], False), ("a;b", True), (["a,b"], True)],
     )
-    def test_bhv_serializationparam_502_a_cookie_value_holding_a_character_outside_the_cookie_octet_set_is_refused_naming_it(
+    def test_bhv_serializationparam_502_cookie_pairs_refuses_a_value_outside_the_cookie_octets(
         self, value: object, explode: bool
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
@@ -717,29 +710,31 @@ class TestPathEncodingParity:
     def test_bhv_serializationparam_016_ascii_safe_pass_through(self) -> None:
         assert ValueSerializer.serialize("abc123", "path", "string") == "abc123"
 
-    def test_bhv_serializationparam_092_a_space_is_encoded_as_20(self) -> None:
+    def test_bhv_serializationparam_092_a_space_is_written_as_percent_20(self) -> None:
         assert ValueSerializer.serialize("a b", "path", "string") == "a%20b"
 
-    def test_bhv_serializationparam_091_slash_encoded(self) -> None:
+    def test_bhv_serializationparam_091_a_slash_is_percent_encoded(self) -> None:
         assert ValueSerializer.serialize("a/b", "path", "string") == "a%2Fb"
 
-    def test_bhv_serializationparam_079_question_mark_encoded(self) -> None:
+    def test_bhv_serializationparam_079_a_question_mark_is_percent_encoded(
+        self,
+    ) -> None:
         assert ValueSerializer.serialize("a?b", "path", "string") == "a%3Fb"
 
-    def test_bhv_serializationparam_043_hash_encoded(self) -> None:
+    def test_bhv_serializationparam_043_a_hash_sign_is_percent_encoded(self) -> None:
         assert ValueSerializer.serialize("a#b", "path", "string") == "a%23b"
 
-    def test_bhv_serializationparam_026_a_comma_is_preserved_as_a_sub_delimiter(
+    def test_bhv_serializationparam_026_a_comma_is_left_unencoded_as_a_sub_delimiter(
         self,
     ) -> None:
         assert ValueSerializer.serialize("a,b", "path", "string") == "a,b"
 
-    def test_bhv_serializationparam_025_a_colon_is_preserved_as_a_sub_delimiter(
+    def test_bhv_serializationparam_025_a_colon_is_left_unencoded_as_a_sub_delimiter(
         self,
     ) -> None:
         assert ValueSerializer.serialize("a:b", "path", "string") == "a:b"
 
-    def test_bhv_serializationparam_077_a_plus_sign_is_preserved_as_a_sub_delimiter(
+    def test_bhv_serializationparam_077_a_plus_sign_is_left_unencoded_as_a_sub_delimiter(
         self,
     ) -> None:
         assert ValueSerializer.serialize("a+b", "path", "string") == "a+b"
@@ -749,7 +744,9 @@ class TestPathEncodingParity:
             ValueSerializer.serialize("日本", "path", "string") == "%E6%97%A5%E6%9C%AC"
         )
 
-    def test_bhv_serializationparam_034_empty_string_preserved(self) -> None:
+    def test_bhv_serializationparam_034_an_empty_string_is_kept_as_an_empty_value(
+        self,
+    ) -> None:
         assert ValueSerializer.serialize("", "path", "string") == ""
 
     def test_bhv_serializationparam_070_path_encoding_parity_null_returns_empty(
@@ -817,9 +814,7 @@ class TestPathEncodingParity:
             == ".a%20b"
         )
 
-    def test_bhv_serializationparam_078_query_location_is_not_path_encoded(
-        self,
-    ) -> None:
+    def test_bhv_serializationparam_078_query_location_not_path_encoded(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color", "a b", "query", "string", None, "form", False
@@ -827,7 +822,7 @@ class TestPathEncodingParity:
             == "a b"
         )
 
-    def test_bhv_serializationparam_033_empty_string_path_param_throws(self) -> None:
+    def test_bhv_serializationparam_033_empty_string_path_param_raises(self) -> None:
         # Gap W — empty-string path values silently produce malformed
         # URLs like `/resource//details`; reject at serialization time so
         # callers see the real error rather than a downstream 404.
@@ -845,7 +840,7 @@ class TestValueSerializerFormatDatePath:
     """
 
     @pytest.mark.parametrize("location", ["path", "query", "header"])
-    def test_bhv_serialization_044_a_date_time_given_for_a_date_format_parameter_is_written_as_its_calendar_date_only(
+    def test_bhv_serialization_044_a_datetime_for_a_date_parameter_sends_only_the_date(
         self, location: str
     ) -> None:
         moment = datetime.datetime(
@@ -866,7 +861,7 @@ class TestValueSerializerFormatDatePath:
             == ";asOf=2024-01-15"
         )
 
-    def test_bhv_serializationparam_048_the_time_of_a_date_time_parameter_that_is_not_a_date_format_is_kept(
+    def test_bhv_serializationparam_048_a_datetime_for_a_date_time_parameter_keeps_the_time(
         self,
     ) -> None:
         moment = datetime.datetime(
@@ -886,7 +881,7 @@ class TestValueSerializerFormatDatePath:
             == "2024-01-01"
         )
 
-    def test_bhv_serializationparam_120_an_array_of_date_values_is_written_with_each_element_as_yyyy_mm_dd(
+    def test_bhv_serializationparam_120_an_array_of_dates_writes_each_as_yyyy_mm_dd(
         self,
     ) -> None:
         moments = [
@@ -902,7 +897,7 @@ class TestValueSerializerFormatDatePath:
         date = datetime.date(2024, 1, 15)
         assert ValueSerializer.serialize(date, "path", "string") == "2024-01-15"
 
-    def test_bhv_serializationparam_054_local_date_via_serialize_styled_simple_path_returns_yyyy_mm_dd(
+    def test_bhv_serializationparam_054_date_via_serialize_styled_simple_returns_yyyy_mm_dd(
         self,
     ) -> None:
         date = datetime.date(2024, 1, 15)
@@ -913,7 +908,7 @@ class TestValueSerializerFormatDatePath:
             == "2024-01-15"
         )
 
-    def test_bhv_serializationparam_027_a_date_at_a_day_or_year_boundary_still_emits_a_date_only_value(
+    def test_bhv_serializationparam_027_date_at_year_boundary_emits_date_only(
         self,
     ) -> None:
         # UTC/midnight edge: a date on the year boundary must serialize as a
@@ -935,7 +930,7 @@ class TestPathSegmentCharacterSet:
             == "a;=,:@!$&'()*+%20b%2Fc%3Fd%23e"
         )
 
-    def test_bhv_serializationparam_119_a_tilde_is_kept_literal_in_a_path_parameter_value(
+    def test_bhv_serializationparam_119_a_tilde_is_kept_literal_in_a_path_value(
         self,
     ) -> None:
         assert ValueSerializer.serialize("~", "path", "string") == "~"
@@ -947,7 +942,7 @@ class TestPathSegmentCharacterSet:
         )
 
     @pytest.mark.parametrize("char", list(";=,:@!$&'()*+~"))
-    def test_bhv_serializationparam_081_a_semicolon_is_preserved_as_a_sub_delimiter(
+    def test_bhv_serializationparam_081_sub_delimiters_and_tilde_stay_literal(
         self, char: str
     ) -> None:
         assert ValueSerializer.serialize(f"a{char}b", "path", "string") == f"a{char}b"
@@ -971,7 +966,7 @@ class TestPathSegmentCharacterSet:
             ("a{b}", "a%7Bb%7D"),
         ],
     )
-    def test_bhv_serialization_005_a_path_value_keeps_unreserved_and_sub_delimiter_characters_literal_and_encodes_the_rest(
+    def test_bhv_serialization_005_everything_else_is_percent_encoded(
         self, raw: str, encoded: str
     ) -> None:
         assert ValueSerializer.serialize(raw, "path", "string") == encoded
@@ -995,9 +990,7 @@ class TestEncodeContent:
     def test_bhv_lang_python_199_header_value_is_sent_verbatim(self) -> None:
         assert ValueSerializer.encode_content("h", '{"a":1}', "header") == '{"a":1}'
 
-    def test_bhv_headers_031_a_request_header_value_with_a_carriage_return_or_line_feed_is_refused_before_sending(
-        self,
-    ) -> None:
+    def test_bhv_headers_031_header_value_with_a_line_break_is_rejected(self) -> None:
         with pytest.raises(ValueError):
             ValueSerializer.encode_content("h", '{"a":"x\ny"}', "header")
 
@@ -1010,7 +1003,7 @@ class TestEncodeContent:
 class TestObjectValuedParameters:
     _FIELDS = {"breed": "lab", "min_age": 3}
 
-    def test_bhv_serializationparam_036_expands_an_exploded_form_query_value_to_one_entry_per_property(
+    def test_bhv_serializationparam_036_exploded_form_query_is_one_entry_per_property(
         self,
     ) -> None:
         result = ValueSerializer.serialize_styled(
@@ -1018,7 +1011,7 @@ class TestObjectValuedParameters:
         )
         assert result == {"breed": "lab", "min_age": "3"}
 
-    def test_bhv_serializationparam_039_form_not_exploded_is_one_comma_separated_key_and_value_list(
+    def test_bhv_serializationparam_039_unexploded_form_query_is_a_comma_list(
         self,
     ) -> None:
         result = ValueSerializer.serialize_styled(
@@ -1026,7 +1019,7 @@ class TestObjectValuedParameters:
         )
         assert result == "breed,lab,min_age,3"
 
-    def test_bhv_serialization_016_an_object_valued_parameter_in_a_delimited_style_alternates_keys_and_values_joined_by_the_delimiter(
+    def test_bhv_serialization_016_an_object_in_a_delimited_style_is_alternating_keys_and_values(
         self,
     ) -> None:
         space = ValueSerializer.serialize_styled(
@@ -1038,7 +1031,7 @@ class TestObjectValuedParameters:
         assert space == "breed lab min_age 3"
         assert pipe == "breed|lab|min_age|3"
 
-    def test_bhv_serializationparam_082_serialize_styled_writes_a_simple_style_object_as_a_header_list(
+    def test_bhv_serializationparam_082_simple_header_unexploded_is_a_comma_list(
         self,
     ) -> None:
         result = ValueSerializer.serialize_styled(
@@ -1052,9 +1045,7 @@ class TestObjectValuedParameters:
         )
         assert result == "breed=lab,min_age=3"
 
-    def test_bhv_serialization_015_an_object_valued_path_or_query_parameter_is_written_with_the_prefix_separators_and_explode_of_its_style(
-        self,
-    ) -> None:
+    def test_bhv_serialization_015_matrix_and_label_path_styles(self) -> None:
         matrix = ValueSerializer.serialize_styled(
             "c", self._FIELDS, "path", "Obj", None, "matrix", True
         )
@@ -1064,7 +1055,7 @@ class TestObjectValuedParameters:
         assert matrix == ";breed=lab;min_age=3"
         assert label == ".breed,lab,min_age,3"
 
-    def test_bhv_serializationparam_004_an_already_percent_encoded_value_is_encoded_again(
+    def test_bhv_serializationparam_004_path_properties_are_percent_encoded(
         self,
     ) -> None:
         result = ValueSerializer.serialize_styled(
@@ -1072,9 +1063,7 @@ class TestObjectValuedParameters:
         )
         assert result == "a%20b,x%2Fy"
 
-    def test_bhv_serialization_014_a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry_at_all(
-        self,
-    ) -> None:
+    def test_bhv_serialization_014_an_empty_object_query_is_omitted(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "c", {}, "query", "Obj", None, "form", True
@@ -1087,7 +1076,7 @@ class TestObjectValuedParameters:
         assert ValueSerializer.query_entries("c", "v") == {"c": "v"}
         assert ValueSerializer.query_entries("c", None) == {}
 
-    def test_bhv_misc_107_a_scalar_form_query_parameter_is_emitted_under_its_own_name_with_its_string_value(
+    def test_bhv_misc_107_a_scalar_form_query_parameter_keeps_its_own_name_and_value(
         self,
     ) -> None:
         assert ValueSerializer.query_entries("filter", "x") == {"filter": "x"}
@@ -1102,7 +1091,7 @@ class TestObjectValuedParameters:
                 "c", {"a": {"b": 1}}, "query", "Obj", None, "form", True
             )
 
-    def test_bhv_serializationparam_108_a_nested_object_leaf_in_a_styled_parameter_is_rejected_with_a_serialization_error(
+    def test_bhv_serializationparam_108_a_nested_object_leaf_in_a_styled_parameter_is_a_serialization_error(
         self,
     ) -> None:
         from petstore_client.errors import SerializationException
@@ -1112,7 +1101,7 @@ class TestObjectValuedParameters:
                 "criteria", {"a": {"b": 1}}, "query", "object", None, "form", True
             )
 
-    def test_bhv_serializationparam_109_an_unknown_parameter_style_falls_back_to_plain_value_serialization(
+    def test_bhv_serializationparam_109_an_unknown_style_falls_back_to_plain_value_serialization(
         self,
     ) -> None:
         assert (
@@ -1140,12 +1129,12 @@ class TestObjectValuedParameters:
             "filter[type]": "dog",
         }
 
-    def test_bhv_serializationparam_118_a_content_cookie_value_is_encoded_to_the_shared_percent_encoded_bytes(
+    def test_bhv_serializationparam_118_a_content_cookie_value_is_encoded_to_the_shared_bytes(
         self,
     ) -> None:
         assert ValueSerializer.encode_content("c", "a b~c", "cookie") == "a%20b~c"
 
-    def test_bhv_serializationparam_003_allow_reserved_still_percent_encodes_non_ascii(
+    def test_bhv_serializationparam_003_allow_reserved_wraps_each_property_of_an_exploded_object(
         self,
     ) -> None:
         wrapped = ValueSerializer.maybe_allow_reserved({"a": "x/y"}, True)
@@ -1154,22 +1143,20 @@ class TestObjectValuedParameters:
 
 
 class TestValueSerializerBehaviours:
-    def test_bhv_misc_084_a_set_optional_scalar_parameter_sends_its_value_in_every_location_and_style(
-        self,
-    ) -> None:
+    def test_bhv_misc_084_a_set_optional_scalar_is_sent_in_every_location(self) -> None:
         assert str(ValueSerializer.serialize(7, "path", "integer")) == "7"
         assert str(ValueSerializer.serialize(7, "header", "integer")) == "7"
         assert str(ValueSerializer.serialize(7, "cookie", "integer")) == "7"
         assert str(ValueSerializer.serialize(7, "query", "integer")) == "7"
 
-    def test_bhv_misc_086_a_container_element_holding_json_text_is_taken_as_its_own_value_and_never_decoded_twice(
+    def test_bhv_misc_086_an_element_holding_json_text_is_not_decoded_again(
         self,
     ) -> None:
         assert '{"a":1}' in str(
             ValueSerializer.serialize(['{"a":1}'], "query", "array")
         )
 
-    def test_bhv_serialization_008_a_content_typed_parameter_is_json_encoded_once_then_encoded_by_its_location_only_as_needed(
+    def test_bhv_serialization_008_a_content_parameter_is_encoded_once_for_its_location(
         self,
     ) -> None:
         assert (
@@ -1178,14 +1165,14 @@ class TestValueSerializerBehaviours:
         )
         assert ValueSerializer.encode_content("filter", '{"a":1}', "query") == '{"a":1}'
 
-    def test_bhv_serialization_013_a_set_or_array_parameter_in_unstyled_header_or_simple_style_is_written_as_its_items(
+    def test_bhv_serialization_013_an_array_in_a_header_is_written_as_its_items(
         self,
     ) -> None:
         assert ValueSerializer.serialize(["a", "b"], "header", "array") == "a,b"
 
 
 class TestUuidParameterTypedAsString:
-    def test_bhv_operations_111_get_order_by_tracking_id_rejects_a_malformed_uuid_before_sending_a_request(
+    def test_bhv_operations_111_a_malformed_uuid_string_is_rejected_before_any_request(
         self,
     ) -> None:
         with pytest.raises(ValueError):

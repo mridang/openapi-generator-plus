@@ -2368,6 +2368,18 @@ describe {{moduleName}}::ObjectSerializer do
       _(err.message).must_equal('Failed to deserialize JSON: Expected Integer, got Float: 1.5')
     end
 
+    it 'bhv_misc_116 an int32 field accepts its bounds and refuses overflow and fractions' do
+      %w[2147483647 -2147483648].each do |wire|
+        order = {{moduleName}}::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", '{{moduleName}}::Models::Order')
+        _(order.quantity).must_equal(Integer(wire))
+      end
+      %w[2147483648 -2147483649 1.5].each do |wire|
+        assert_raises({{moduleName}}::Errors::SerializationError) do
+          {{moduleName}}::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", '{{moduleName}}::Models::Order')
+        end
+      end
+    end
+
     it 'bhv_serialization_029 a JSON value of the wrong kind for a scalar or enum such as a quoted number is refused' do
       err = assert_raises({{moduleName}}::Errors::SerializationError) do
         {{moduleName}}::ObjectSerializer.deserialize('{"id":"7"}', '{{moduleName}}::Models::Order')

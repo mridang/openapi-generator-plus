@@ -3980,6 +3980,30 @@ async fn test_bhv_misc_130_credentials_removed_by_a_cross_origin_redirect_are_no
 }
 
 #[tokio::test]
+async fn test_bhv_misc_129_a_proxy_credential_the_sdk_adds_is_not_sent_again_on_a_cross_origin_hop() {
+    let (origin, origin_url) = bind_local_server();
+    let (other, other_url) = bind_local_server();
+    let log = Arc::new(Mutex::new(Vec::new()));
+    serve_scripted(origin, vec![redirect_response(&format!("{}/landed", other_url))], log.clone());
+    serve_scripted(other, vec![empty_ok_response()], log.clone());
+    let transport = TransportOptionsBuilder::new()
+        .follow_redirects(true)
+        .default_header("Proxy-Authorization", "Basic c2VjcmV0")
+        .build().expect("valid transport options");
+    let client = DefaultApiClient::new(Some(transport));
+
+    client
+        .send_request("GET", &format!("{}/start", origin_url), &HashMap::new(), None)
+        .await
+        .expect("unexpected error");
+
+    let calls = log.lock().unwrap();
+    assert_eq!(2, calls.len(), "start and cross-origin hop must each be sent");
+    assert_eq!(Some("Basic c2VjcmV0".to_string()), head_header(&calls[0], "proxy-authorization"), "{}", calls[0]);
+    assert_eq!(None, head_header(&calls[1], "proxy-authorization"), "{}", calls[1]);
+}
+
+#[tokio::test]
 async fn test_bhv_misc_131_a_session_the_caller_supplies_still_has_the_sdks_redirect_rules_applied() {
     let (origin, origin_url) = bind_local_server();
     let log = Arc::new(Mutex::new(Vec::new()));
@@ -4565,7 +4589,8 @@ async fn test_bhv_misc_030_a_request_whose_deadline_has_already_passed_raises_a_
         )
         .await
         .expect_err("the budget is spent");
-    assert!(err.downcast_ref::<NetworkTimeoutError>().is_some(), "got: {}", err);
+    let timeout = err.downcast_ref::<NetworkTimeoutError>().expect("a NetworkTimeoutError");
+    assert_eq!("The call timed out before it was sent", timeout.network_error().api_error().message());
     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     assert_eq!(0, accepted.load(std::sync::atomic::Ordering::SeqCst));
 }

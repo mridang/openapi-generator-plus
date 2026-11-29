@@ -1043,10 +1043,11 @@ public class BaseApiTest
         var client = new CapturingApiClient();
         var api = new TestableApi(client, "http://localhost");
 
-        await Assert.ThrowsAsync<NetworkTimeoutException>(() =>
+        var timeout = await Assert.ThrowsAsync<NetworkTimeoutException>(() =>
             api.CallWithTimeoutAsync<JsonNode>(new DelayedAuthenticator(), 5)
         );
 
+        Assert.Equal("The call timed out before it was sent", timeout.Message);
         Assert.Null(client.CapturedUrl);
     }
 

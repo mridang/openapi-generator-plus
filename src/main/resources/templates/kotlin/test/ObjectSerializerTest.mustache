@@ -3599,6 +3599,12 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @DisplayName("bhvMisc105 copying a model never validates the values it is given")
+        fun bhvMisc105CopyingAModelNeverValidatesTheValuesItIsGiven() {
+            assertEquals(500, {{modelPackage}}.Order().copy(quantity = 500).quantity)
+        }
+
+        @Test
         @DisplayName("bhvMisc106 a null element in an array body is kept in its position when the body is serialized")
         fun bhvMisc106ANullElementInAnArrayBodyIsKeptInItsPositionWhenTheBodyIsSerialized() {
             assertEquals("[\"a\",null,\"b\"]", serializer.serialize(listOf("a", null, "b")))

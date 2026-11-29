@@ -132,6 +132,18 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     assert err.status_code == 0
   end
 
+  test "bhv misc 268 a server presenting a certificate from a trusted CA is rejected when the hostname does not match" do
+    uri = URI.parse(System.fetch_env!("CHASM_HTTPS_URL"))
+    {:ok, address} = :inet.getaddr(String.to_charlist(uri.host), :inet)
+    ip_url = "https://#{:inet.ntoa(address)}:#{uri.port}"
+    transport = {{moduleName}}.TransportOptions.new(verify_ssl: true, ca_cert_path: System.fetch_env!("CA_CERT_PATH"))
+    client = {{moduleName}}.DefaultApiClient.new(transport)
+
+    assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{ip_url}/test/echo", %{}, nil)
+    end
+  end
+
   test "bhv misc 269 a self signed endpoint is reached when certificate verification is off and rejected when on" do
     chasm_url = System.fetch_env!("CHASM_HTTPS_URL")
 
@@ -291,6 +303,15 @@ defmodule {{moduleName}}.DefaultApiClientTest do
 
     roomy = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(timeout: 5000))
     assert {{moduleName}}.DefaultApiClient.send_request(roomy, :get, chain, %{}, nil).status_code == 200
+  end
+
+  test "bhv retries 019 each call starts a fresh timeout budget" do
+    chasm_url = System.fetch_env!("CHASM_HTTP_URL")
+    chain = "#{chasm_url}/test/redirect/chain/1"
+    client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(timeout: 2500, max_retries: 0))
+
+    assert {{moduleName}}.DefaultApiClient.send_request(client, :get, chain, %{}, nil).status_code == 200
+    assert {{moduleName}}.DefaultApiClient.send_request(client, :get, chain, %{}, nil).status_code == 200
   end
 
   test "bhv misc 263 a per call timeout longer than the client timeout lets a slow response complete" do

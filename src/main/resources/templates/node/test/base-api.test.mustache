@@ -2685,6 +2685,25 @@ describe('BaseApi per-call credentials and context', () => {
     expect(client.capturedHeaders['X-Context']).toBe('from-context');
   });
 
+  it('bhv misc 030 a deadline spent while the credential is obtained times out before the transport', async () => {
+    class SlowAuth extends TestAuthenticator {
+      override async getAuthHeadersAsync(): Promise<Record<string, string>> {
+        await new Promise((resolve) => setTimeout(resolve, 80));
+        return { Authorization: 'Bearer t' };
+      }
+    }
+    const client = new CapturingApiClient();
+    const api = new TestableApi(client, new Configuration({ baseUrl: 'http://localhost' }), new SlowAuth());
+
+    await expect(
+      api.callForResult(
+        'GET', '/test/echo', {}, {}, null, ['application/json'], 'application/json', null,
+        undefined, { timeout: 20 }
+      )
+    ).rejects.toThrow(new NetworkTimeoutError('The call timed out before it was sent'));
+    expect(client.capturedUrl).toBe('');
+  });
+
   it('bhv misc 054 per call headers are a read only copy that later changes to the callers map do not reach', async () => {
     const client = new CapturingApiClient();
     const api = new TestableApi(client, new Configuration({ baseUrl: 'http://localhost' }));
