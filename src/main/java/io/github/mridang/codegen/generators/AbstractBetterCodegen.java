@@ -2351,7 +2351,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (literal == null) {
                 return null;
             }
-            fields.add(new ModelDefaultField(key, toVarName(key), isRequired, literal));
+            fields.add(new ModelDefaultField(toVarName(key), isRequired, literal));
         }
         return formatModelDefault(toModelName(name), fields);
     }
@@ -2454,8 +2454,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** One property of a model written inside a container default (D225). */
     protected static final class ModelDefaultField {
-        /** The property's name in the JSON object. */
-        public final String name;
         /** The property's name in the language. */
         public final String varName;
         /** Whether the schema requires the property. */
@@ -2463,10 +2461,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         /** The property's value rendered as a literal of its type. */
         public final String literal;
 
-        ModelDefaultField(
-                final String name, final String varName, final boolean required,
-                final String literal) {
-            this.name = name;
+        ModelDefaultField(final String varName, final boolean required, final String literal) {
             this.varName = varName;
             this.required = required;
             this.literal = literal;

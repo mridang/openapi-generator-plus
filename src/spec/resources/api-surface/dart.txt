@@ -350,14 +350,19 @@ DefaultApiClient::Stream<List<int>> decompressStream(Stream<List<int>> body, Str
 DefaultApiClient::Uint8List decompressBytes(Uint8List bytes, String contentEncoding)
 DefaultApiClient::Uint8List decompressBytesWithin(Uint8List bytes, String contentEncoding, int maxBytes)
 DefaultApiClient::bool isNetworkError(Object error)
-Defaults::Defaults copyWith({Object? retries = copyUnset, Object? mode = copyUnset, Object? label = copyUnset, Object? greeting = copyUnset, Object? swatch = copyUnset, Object? ratio = copyUnset, Object? scale = copyUnset, Object? weight = copyUnset, Object? ceiling = copyUnset, Object? enabled = copyUnset, Object? tags = copyUnset, Object? limits = copyUnset})
-Defaults::Defaults({int? retries = 3, DefaultsModeEnum? mode = DefaultsModeEnum.medium, String? label = 'untitled', String? greeting = 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b', Swatch? swatch = Swatch.green, double? ratio = 1.5, double? scale = 0.25, double? weight = 2, int? ceiling = 9000000000, bool? enabled = true, List<String>? tags = const <String>['alpha', 'beta'], Map<String, int>? limits = const <String, int>{'low' : 1, 'high' : 9}})
+Defaults::Defaults copyWith({Object? retries = copyUnset, Object? mode = copyUnset, Object? label = copyUnset, Object? greeting = copyUnset, Object? swatch = copyUnset, Object? ratio = copyUnset, Object? scale = copyUnset, Object? weight = copyUnset, Object? ceiling = copyUnset, Object? enabled = copyUnset, Object? tags = copyUnset, Object? limits = copyUnset, Object? since = copyUnset, Object? swatches = copyUnset, Object? dates = copyUnset, Object? stamps = copyUnset, Object? categories = copyUnset})
+Defaults::Defaults({int? retries = 3, DefaultsModeEnum? mode = DefaultsModeEnum.medium, String? label = 'untitled', String? greeting = 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b', Swatch? swatch = Swatch.green, double? ratio = 1.5, double? scale = 0.25, double? weight = 2, int? ceiling = 9000000000, bool? enabled = true, List<String>? tags = const <String>['alpha', 'beta'], Map<String, int>? limits = const <String, int>{'low' : 1, 'high' : 9}, DateTime? since, List<Swatch>? swatches = const <Swatch>[Swatch.red, Swatch.blue], List<DateTime>? dates, List<DateTime>? stamps, List<Category>? categories = const <Category>[Category(id: 1, name: 'first')]})
 Defaults::Defaults.fromJson(Map<String, dynamic> json)
 Defaults::Map<String, dynamic> toJson()
 Defaults::String toString()
 Defaults::bool ==(Object other)
+Defaults::final DateTime? since
 Defaults::final DefaultsModeEnum? mode
+Defaults::final List<Category>? categories
+Defaults::final List<DateTime>? dates
+Defaults::final List<DateTime>? stamps
 Defaults::final List<String>? tags
+Defaults::final List<Swatch>? swatches
 Defaults::final Map<String, int>? limits
 Defaults::final String? greeting
 Defaults::final String? label
