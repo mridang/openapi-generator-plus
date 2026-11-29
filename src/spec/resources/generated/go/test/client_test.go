@@ -42,7 +42,7 @@ func TestBhvLifecycle012_Client_ConstructWithAuthenticatorOnly(t *testing.T) {
 	}
 }
 
-func TestBhvLifecycle030_Client_TheDefaultAuthenticatorSuppliesTheBaseUrl(t *testing.T) {
+func TestBhvLifecycle030_Client_TheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential(t *testing.T) {
 	t.Parallel()
 	var seenPath string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -92,7 +92,7 @@ func TestBhvLifecycle011_Client_ConstructWithAuthenticatorAndTransportOptions(t 
 // RFC 7230 §3.2.6 and bearer-no-empty-token-guard: NewClientWithToken
 // forwards the Bearer constructor's ErrInvalidBearerToken for an empty,
 // whitespace-only, CRLF-bearing or non-ASCII token instead of panicking.
-func TestBhvLifecycle017_Client_WithTokenRejectsInvalidToken(t *testing.T) {
+func TestBhvLifecycle017_Client_WithTokenTakesATokenProviderInsteadOfAToken(t *testing.T) {
 	t.Parallel()
 	for _, bad := range []string{"", "   ", "\t", "tok\r\nInjected: yes", "ñoño"} {
 		client, err := petstore.NewClientWithToken("/api/v3", bad, nil)
@@ -149,7 +149,7 @@ func TestBhvLifecycle001_Client_ApiGroupsAreAccessible(t *testing.T) {
 // short group name (client.Pet, client.Store) to match the other SDKs, not the
 // type-suffixed name (client.PetApi). Pin the canonical accessors explicitly so
 // a regression in the field naming is caught regardless of the generic loop above.
-func TestBhvLanggo023_Client_SubApiAccessorsUseShortGroupNames(t *testing.T) {
+func TestBhvLanggo023_Client_ClientSubAccessorsUseShortGroupNames(t *testing.T) {
 	t.Parallel()
 	authenticator := mustBearer(t, "/api/v3", "test-token")
 
@@ -165,7 +165,7 @@ func TestBhvLanggo023_Client_SubApiAccessorsUseShortGroupNames(t *testing.T) {
 
 // ── Credentials: the argument wins, then the environment, read once ──
 
-func TestBhvLifecycle014_Client_WithTokenReadsTheEnvironmentWhenTheArgumentsAreEmpty(t *testing.T) {
+func TestBhvLifecycle014_Client_ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed(t *testing.T) {
 	var seen string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
@@ -188,7 +188,7 @@ func TestBhvLifecycle014_Client_WithTokenReadsTheEnvironmentWhenTheArgumentsAreE
 	}
 }
 
-func TestBhvLifecycle032_Client_WithTokenPrefersTheArgumentsToTheEnvironment(t *testing.T) {
+func TestBhvLifecycle032_Client_ATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment(t *testing.T) {
 	var seen string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
@@ -213,7 +213,7 @@ func TestBhvLifecycle032_Client_WithTokenPrefersTheArgumentsToTheEnvironment(t *
 
 // TestBhvLifecycle026 pins that a client built with no credential at all, neither a
 // host nor a scheme credential, is refused with ErrMissingCredential.
-func TestBhvLifecycle026_Client_NoCredentialAtAllIsRefused(t *testing.T) {
+func TestBhvLifecycle026_Client_AClientBuiltWithNoCredentialAtAllIsRefused(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "")
 
 	client, err := petstore.NewClientWithCredentials("", petstore.Credentials{}, nil)
@@ -228,7 +228,7 @@ func TestBhvLifecycle026_Client_NoCredentialAtAllIsRefused(t *testing.T) {
 // TestBhvLifecycle028 pins that an explicit host and token both win over the
 // environment: the request reaches the explicit host with the explicit token, and
 // the host named in the environment receives nothing.
-func TestBhvLifecycle028_Client_ExplicitHostAndTokenWinOverTheEnvironment(t *testing.T) {
+func TestBhvLifecycle028_Client_AnExplicitHostAndTokenWinOverTheEnvironment(t *testing.T) {
 	var envHits int
 	envServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		envHits++
@@ -260,7 +260,7 @@ func TestBhvLifecycle028_Client_ExplicitHostAndTokenWinOverTheEnvironment(t *tes
 	}
 }
 
-func TestBhvLanggo024_Client_WithTokenFailsWhenACredentialCannotBeResolved(t *testing.T) {
+func TestBhvLanggo024_Client_ClientWithTokenFailsWhenAcredentialCannotBeResolved(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "")
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "")
 
@@ -278,7 +278,7 @@ func TestBhvLanggo024_Client_WithTokenFailsWhenACredentialCannotBeResolved(t *te
 	}
 }
 
-func TestBhvAuth037_Client_WithTokenProviderAsksTheProviderForEveryRequestWithTheCallContext(t *testing.T) {
+func TestBhvAuth037_Client_ATokenOrCredentialsProviderIsAskedAgainForEachRequest(t *testing.T) {
 	t.Parallel()
 	var seen []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -311,7 +311,7 @@ func TestBhvAuth037_Client_WithTokenProviderAsksTheProviderForEveryRequestWithTh
 	}
 }
 
-func TestBhvLifecycle016_Client_WithTokenProviderReportsAProviderFailureWithoutSendingARequest(t *testing.T) {
+func TestBhvLifecycle016_Client_WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne(t *testing.T) {
 	t.Parallel()
 	hit := false
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hit = true }))
@@ -333,7 +333,7 @@ func TestBhvLifecycle016_Client_WithTokenProviderReportsAProviderFailureWithoutS
 	}
 }
 
-func TestBhvLifecycle013_Client_WithTokenProviderRejectsANilProviderAndAMissingHost(t *testing.T) {
+func TestBhvLifecycle013_Client_FailsWhenTheClientIsBuiltWithNoTokenAndNoVariable(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "")
 
 	if _, err := petstore.NewClientWithTokenProvider("/api/v3", nil, nil); !errors.Is(err, auth.ErrInvalidBearerToken) {
@@ -377,7 +377,7 @@ func TestBhvLifecycle003_Client_ApiKeyQueryAcceptsNonAscii(t *testing.T) {
 	}
 }
 
-func TestBhvLifecycle004_Client_ApiKeyHeaderRejectsCarriageReturnLineFeedAndNonAscii(t *testing.T) {
+func TestBhvLifecycle004_Client_TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters(t *testing.T) {
 	t.Parallel()
 	for _, bad := range []string{"abc\rInjected", "abc\nInjected", "kéy"} {
 		expectInvalidApiKey(t, bad, auth.ApiKeyLocationHeader)
@@ -395,7 +395,7 @@ func TestBhvLifecycle005_Client_BearerRejectsEmptyToken(t *testing.T) {
 	}
 }
 
-func TestBhvLifecycle006_Client_BearerRejectsCarriageReturnLineFeedAndNonAscii(t *testing.T) {
+func TestBhvLifecycle006_Client_TheBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230(t *testing.T) {
 	t.Parallel()
 	for _, bad := range []string{"tok\r\nInjected: yes", "ñoño"} {
 		if _, err := auth.NewBearerAuthenticator("/api/v3", bad); !errors.Is(err, auth.ErrInvalidBearerToken) {
@@ -404,7 +404,7 @@ func TestBhvLifecycle006_Client_BearerRejectsCarriageReturnLineFeedAndNonAscii(t
 	}
 }
 
-func TestBhvMocking001_Client_EveryGroupHasAnInterfaceTheClassImplements(t *testing.T) {
+func TestBhvMocking001_Client_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants(t *testing.T) {
 	t.Parallel()
 	var _ petstore.PetApiInterface = (*petstore.PetApi)(nil)
 	groupPetApi := reflect.TypeOf((*petstore.PetApiInterface)(nil)).Elem()
@@ -429,7 +429,7 @@ func TestBhvMocking001_Client_EveryGroupHasAnInterfaceTheClassImplements(t *test
 	}
 }
 
-func TestBhvMocking002_Client_GroupInterfaceListsExactlyThePublicOperationsOfTheClass(t *testing.T) {
+func TestBhvMocking002_Client_TheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass(t *testing.T) {
 	t.Parallel()
 	assertSameMethodNames(t, "PetApi", reflect.TypeOf((*petstore.PetApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.PetApi{}))
 	assertSameMethodNames(t, "ProblemsApi", reflect.TypeOf((*petstore.ProblemsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.ProblemsApi{}))
@@ -487,7 +487,7 @@ func TestBhvMocking007_Client_ClientInterfaceExposesEveryGroupTypedAsItsInterfac
 	}
 }
 
-func TestBhvMocking008_Client_ClientBuiltFromFakesClosesWithoutError(t *testing.T) {
+func TestBhvMocking008_Client_AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail(t *testing.T) {
 	t.Parallel()
 	client := &petstore.Client{
 		Pet:      fakePetApi{},
@@ -503,7 +503,7 @@ func TestBhvMocking008_Client_ClientBuiltFromFakesClosesWithoutError(t *testing.
 	}
 }
 
-func TestBhvHooks010_Client_AHookSetOnTheClientStillFiresWhenTheCallerSuppliedTheTransport(t *testing.T) {
+func TestBhvHooks010_Client_AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTransport(t *testing.T) {
 	t.Parallel()
 	var seen atomic.Value
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -532,7 +532,7 @@ func TestBhvHooks010_Client_AHookSetOnTheClientStillFiresWhenTheCallerSuppliedTh
 }
 
 // A token provider takes precedence over the same token read from the environment.
-func TestBhvAuth038_Client_TokenProviderTakesPrecedenceOverTheEnvironmentToken(t *testing.T) {
+func TestBhvAuth038_Client_APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 	var seen string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -555,7 +555,7 @@ func TestBhvAuth038_Client_TokenProviderTakesPrecedenceOverTheEnvironmentToken(t
 }
 
 // An environment variable that is set but empty counts as unset.
-func TestBhvAuth040_Client_EmptyTokenVariableCountsAsUnset(t *testing.T) {
+func TestBhvAuth040_Client_AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "")
 	client, err := petstore.NewClientWithToken("/api/v3", "", nil)
 	if !errors.Is(err, petstore.ErrMissingCredential) || client != nil {
@@ -564,7 +564,7 @@ func TestBhvAuth040_Client_EmptyTokenVariableCountsAsUnset(t *testing.T) {
 }
 
 // A token passed to the constructor takes precedence over the same environment variable.
-func TestBhvAuth041_Client_ExplicitTokenWinsOverTheEnvironmentVariable(t *testing.T) {
+func TestBhvAuth041_Client_AValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 	var seen string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -601,7 +601,7 @@ func (rt *lifecycleRoundTripper) RoundTrip(req *http.Request) (*http.Response, e
 }
 
 // A client built with a caller-supplied transport sends its requests through that transport.
-func TestBhvLifecycle042_Client_ACallerSuppliedTransportCarriesEveryRequest(t *testing.T) {
+func TestBhvLifecycle042_Client_AClientBuiltWithACallerSuppliedHTTPTransportSendsItsRequestsThroughIt(t *testing.T) {
 	t.Parallel()
 	rt := &lifecycleRoundTripper{}
 	opts, err := petstore.NewTransportOptionsBuilder().RoundTripper(rt).Build()
@@ -645,7 +645,7 @@ func (rt *tokenAwareRoundTripper) RoundTrip(req *http.Request) (*http.Response, 
 }
 
 // A client-level credential that needs the HTTP transport receives the client's own transport.
-func TestBhvMisc071_Client_ACredentialThatNeedsTheTransportReceivesTheClientsOwn(t *testing.T) {
+func TestBhvMisc071_Client_AClientLevelCredentialThatNeedsTheHTTPTransportReceivesTheClientsOwnTransport(t *testing.T) {
 	t.Parallel()
 	rt := &tokenAwareRoundTripper{}
 	opts, err := petstore.NewTransportOptionsBuilder().RoundTripper(rt).Build()
@@ -673,7 +673,7 @@ func TestBhvMisc071_Client_ACredentialThatNeedsTheTransportReceivesTheClientsOwn
 }
 
 // Takes one optional credential per security scheme, named after it.
-func TestBhvLifecycle015_Client_OneCredentialFieldPerSchemeNamedAfterIt(t *testing.T) {
+func TestBhvLifecycle015_Client_TakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt(t *testing.T) {
 	t.Parallel()
 	authenticator := reflect.TypeOf((*petstore.Authenticator)(nil)).Elem()
 	typ := reflect.TypeOf(petstore.Credentials{})
@@ -692,7 +692,7 @@ func TestBhvLifecycle015_Client_OneCredentialFieldPerSchemeNamedAfterIt(t *testi
 }
 
 // After Close, a new request fails with the closed-client error and never reaches the network.
-func TestBhvLifecycle043_Client_ARequestAfterCloseFailsWithoutSendingAnything(t *testing.T) {
+func TestBhvLifecycle043_Client_AfterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits.Add(1) }))
@@ -715,7 +715,7 @@ func TestBhvLifecycle043_Client_ARequestAfterCloseFailsWithoutSendingAnything(t 
 }
 
 // A request in flight when the client is closed, retries included, still completes.
-func TestBhvLifecycle044_Client_AnInFlightRequestCompletesAfterClose(t *testing.T) {
+func TestBhvLifecycle044_Client_ARequestInFlightWhenTheClientIsClosedRetriesIncludedStillCompletes(t *testing.T) {
 	t.Parallel()
 	started := make(chan struct{}, 1)
 	release := make(chan struct{})
@@ -763,7 +763,7 @@ func (d *closableDoer) Close() error {
 }
 
 // Closing the SDK client does not close an HTTP client the caller supplied, which keeps sending requests.
-func TestBhvLifecycle045_Client_ClosingTheSdkLeavesACallerSuppliedClientOpen(t *testing.T) {
+func TestBhvLifecycle045_Client_ClosingTheSDKClientDoesNotCloseAnHTTPClientOrSessionTheCallerSupplied(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
@@ -825,7 +825,7 @@ func TestBhvTransport084_Client_CancellingTheCallStopsTheRequestAtOnce(t *testin
 }
 
 // A timeout still raises the network timeout error when the call's context is supplied but never cancelled.
-func TestBhvTransport085_Client_ATimeoutStillFiresWhenTheContextIsNeverCancelled(t *testing.T) {
+func TestBhvTransport085_Client_ATimeoutStillRaisesTheNetworkTimeoutErrorWhenAnUnusedCancellationTokenIsSupplied(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
@@ -850,7 +850,7 @@ func TestBhvTransport085_Client_ATimeoutStillFiresWhenTheContextIsNeverCancelled
 }
 
 // A connection that cannot be established raises the SDK's network error.
-func TestBhvTransport087_Client_AConnectionFailureIsTheNetworkError(t *testing.T) {
+func TestBhvTransport087_Client_AConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	url := server.URL
@@ -869,7 +869,7 @@ func TestBhvTransport087_Client_AConnectionFailureIsTheNetworkError(t *testing.T
 }
 
 // Every error raised for a request, including a network failure, carries that request's method and path.
-func TestBhvErrors092_Client_ANetworkErrorCarriesTheRequestMethodAndPath(t *testing.T) {
+func TestBhvErrors092_Client_EveryRequestErrorIncludingNetworkAndTimeoutFailuresCarriesMethodAndPath(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	url := server.URL
@@ -888,7 +888,7 @@ func TestBhvErrors092_Client_ANetworkErrorCarriesTheRequestMethodAndPath(t *test
 }
 
 // A path prefix on a relative base URL is part of the request path an error reports, and the query is not.
-func TestBhvMisc021_Client_ErrorPathKeepsThePrefixAndDropsTheQuery(t *testing.T) {
+func TestBhvMisc021_Client_TheRequestPathAnErrorReportsKeepsTheBaseURLPathPrefixAndDropsTheQuery(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
@@ -908,7 +908,7 @@ func TestBhvMisc021_Client_ErrorPathKeepsThePrefixAndDropsTheQuery(t *testing.T)
 }
 
 // A transport failure keeps the underlying transport error reachable as its cause, not only its status.
-func TestBhvMisc024_Client_ATransportFailureKeepsItsCause(t *testing.T) {
+func TestBhvMisc024_Client_ATransportFailureKeepsTheUnderlyingTransportErrorReachableAsItsCause(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	url := server.URL
@@ -927,7 +927,7 @@ func TestBhvMisc024_Client_ATransportFailureKeepsItsCause(t *testing.T) {
 }
 
 // A transport failure with no HTTP response becomes a network error that keeps its underlying cause.
-func TestBhvMisc027_Client_ATransportFailureIsANetworkErrorWithACause(t *testing.T) {
+func TestBhvMisc027_Client_ATransportFailureWithNoResponseBecomesATimeoutOrNetworkErrorWithItsCause(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	url := server.URL
@@ -946,7 +946,7 @@ func TestBhvMisc027_Client_ATransportFailureIsANetworkErrorWithACause(t *testing
 }
 
 // A cancellation set by the caller surfaces as the caller's own cancellation error, never wrapped in the SDK's error type.
-func TestBhvMisc029_Client_ACallerCancellationIsNotWrappedInTheSdkError(t *testing.T) {
+func TestBhvMisc029_Client_ACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
@@ -971,7 +971,7 @@ func TestBhvMisc029_Client_ACallerCancellationIsNotWrappedInTheSdkError(t *testi
 }
 
 // A request whose deadline has already passed raises a timeout error and never reaches the transport.
-func TestBhvMisc030_Client_APastDeadlineIsATimeoutAndSendsNothing(t *testing.T) {
+func TestBhvMisc030_Client_ARequestWhoseDeadlineHasAlreadyPassedRaisesATimeoutErrorAndSendsNothing(t *testing.T) {
 	t.Parallel()
 	hits := make(chan struct{}, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1006,7 +1006,7 @@ func TestBhvMisc030_Client_APastDeadlineIsATimeoutAndSendsNothing(t *testing.T) 
 }
 
 // A call whose context is already cancelled before it starts is rejected with a cancellation error, not a timeout error.
-func TestBhvMisc035_Client_AnAlreadyCancelledCallIsACancellationNotATimeout(t *testing.T) {
+func TestBhvMisc035_Client_ACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
@@ -1028,7 +1028,7 @@ func TestBhvMisc035_Client_AnAlreadyCancelledCallIsACancellationNotATimeout(t *t
 }
 
 // An operation that declares no security never sends the client's default credential.
-func TestBhvMisc064_Client_ANoSecurityOperationSendsNoDefaultCredential(t *testing.T) {
+func TestBhvMisc064_Client_AnOperationThatDeclaresNoSecurityNeverSendsTheClientsDefaultCredential(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1052,7 +1052,7 @@ func TestBhvMisc064_Client_ANoSecurityOperationSendsNoDefaultCredential(t *testi
 }
 
 // Scheme credentials are copied when the API is built, so later changes to the caller's value do not affect it.
-func TestBhvMisc065_Client_SchemeCredentialsAreCopiedAtBuild(t *testing.T) {
+func TestBhvMisc065_Client_SchemeCredentialsAreCopiedWhenTheAPIIsBuiltSoLaterMapChangesDoNotReachIt(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1081,7 +1081,7 @@ func TestBhvMisc065_Client_SchemeCredentialsAreCopiedAtBuild(t *testing.T) {
 }
 
 // A token provider's value is sent as the bearer credential on the authenticated request.
-func TestBhvMisc066_Client_ATokenProviderValueIsSentAsTheBearer(t *testing.T) {
+func TestBhvMisc066_Client_ATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest(t *testing.T) {
 	t.Parallel()
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1106,7 +1106,7 @@ func TestBhvMisc066_Client_ATokenProviderValueIsSentAsTheBearer(t *testing.T) {
 }
 
 // When a token provider raises an error, the request fails with that same error.
-func TestBhvMisc067_Client_AProviderErrorIsTheRequestError(t *testing.T) {
+func TestBhvMisc067_Client_WhenATokenProviderRaisesAnErrorTheRequestFailsWithThatSameError(t *testing.T) {
 	t.Parallel()
 	boom := errors.New("vault unavailable")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
@@ -1123,7 +1123,7 @@ func TestBhvMisc067_Client_AProviderErrorIsTheRequestError(t *testing.T) {
 }
 
 // An API key configured for a header is never sent at a query or cookie location.
-func TestBhvMisc057_Client_AnApiKeyIsOnlySentAtItsConfiguredLocation(t *testing.T) {
+func TestBhvMisc057_Client_AnAPIKeyConfiguredForOneLocationIsNeverSentAtAnotherLocation(t *testing.T) {
 	t.Parallel()
 	key, err := auth.NewApiKeyHeaderAuthenticator("https://api.example.com", "header-key")
 	if err != nil {
@@ -1138,7 +1138,7 @@ func TestBhvMisc057_Client_AnApiKeyIsOnlySentAtItsConfiguredLocation(t *testing.
 }
 
 // An empty string passed for a credential counts as not passed, so the value is read from its environment variable.
-func TestBhvMisc068_Client_AnEmptyCredentialReadsTheEnvironment(t *testing.T) {
+func TestBhvMisc068_Client_AnEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused(t *testing.T) {
 	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1162,7 +1162,7 @@ func TestBhvMisc068_Client_AnEmptyCredentialReadsTheEnvironment(t *testing.T) {
 }
 
 // Every generated authenticator wrapper class exists for a security scheme the spec declares.
-func TestBhvMisc073_Client_EveryDeclaredSchemeHasAWrapperClass(t *testing.T) {
+func TestBhvMisc073_Client_TheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares(t *testing.T) {
 	t.Parallel()
 	var _ *auth.PetStoreBasicAuthenticator
 	var _ *auth.AdminBasicAuthenticator
@@ -1174,7 +1174,7 @@ func TestBhvMisc073_Client_EveryDeclaredSchemeHasAWrapperClass(t *testing.T) {
 	var _ *auth.SessionCookieAuthenticator
 }
 
-func TestBhvMisc152_Client_ACallWhoseCancelSignalIsAlreadyAbortedSendsNothing(t *testing.T) {
+func TestBhvMisc152_Client_ACallWhoseCancelSignalIsAlreadyAbortedRejectsAtOnceAndSendsNothing(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1200,7 +1200,7 @@ func TestBhvMisc152_Client_ACallWhoseCancelSignalIsAlreadyAbortedSendsNothing(t 
 }
 
 // A client-level context given to the transport options aborts a request already in flight.
-func TestBhvTransport083_Client_CancellingTheClientContextAbortsTheRequestInFlight(t *testing.T) {
+func TestBhvTransport083_Client_ACancellationSuppliedAtClientLevelAbortsARequestThatIsAlreadyInFlight(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
@@ -1236,7 +1236,7 @@ func TestBhvTransport083_Client_CancellingTheClientContextAbortsTheRequestInFlig
 }
 
 // A cancel signal set on the client or on the call cancels the same in-flight request.
-func TestBhvMisc153_Client_TheClientOrTheCallContextCancelsTheSameRequest(t *testing.T) {
+func TestBhvMisc153_Client_ACancelSignalSetOnTheClientOrOnACallCancelsTheSameInFlightRequest(t *testing.T) {
 	t.Parallel()
 	for _, place := range []string{"client", "call"} {
 		t.Run(place, func(t *testing.T) {
@@ -1280,7 +1280,7 @@ func TestBhvMisc153_Client_TheClientOrTheCallContextCancelsTheSameRequest(t *tes
 	}
 }
 
-func TestBhvStreaming021_Client_ClosingTheClientCancelsTheOpenStreamsAndRefusesNewCalls(t *testing.T) {
+func TestBhvStreaming021_Client_ClosingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedClientError(t *testing.T) {
 	t.Parallel()
 	release := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
