@@ -19,7 +19,12 @@ import { isChallengeAuthenticator } from "../auth/digest-authenticator.js";
 import type { ChallengeAuthenticator } from "../auth/digest-authenticator.js";
 /* Imported through the errors barrel, which loads every status-specific
  * error, so ApiError.fromResponse knows them all. */
-import { ApiError, SerializationError, OpenAPIError } from "../errors/index.js";
+import {
+  ApiError,
+  NetworkTimeoutError,
+  SerializationError,
+  OpenAPIError,
+} from "../errors/index.js";
 import type { ErrorSchemas } from "../errors/index.js";
 import { AbstractApiClient } from "../abstract-api-client.js";
 import type { ApiStreamResponse } from "../api-stream-response.js";
@@ -538,6 +543,7 @@ export abstract class BaseApi {
     ) {
       ConstraintValidator.validate(body, bodyType);
     }
+    const callStart = Date.now();
     const callTimeout = requestOptions?.timeout;
     const callMaxRetries = requestOptions?.maxRetries;
     /* Only a stream call carries an idle timeout, in its StreamOptions. */
@@ -701,6 +707,19 @@ export abstract class BaseApi {
           overlay({ Authorization: answer });
         }
       }
+    }
+    /* A deadline spent while the credential was being obtained is a timeout: the
+     * request never reaches the transport (misc030). */
+    if (
+      typeof callTimeout === "number" &&
+      Date.now() - callStart >= callTimeout
+    ) {
+      throw new NetworkTimeoutError(
+        `The call timed out after ${callTimeout} ms before it was sent`,
+        {
+          requestMethod: method.toUpperCase(),
+        },
+      );
     }
     injectTraceContext(headers);
 

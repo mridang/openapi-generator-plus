@@ -13,7 +13,6 @@ rust | headers002 | selectHeaders takes a &str content type, so a nil Content-Ty
 rust | headers005 | selectHeaders takes a slice of accept values, so a null accept cannot be passed; an empty slice is covered by bhv headers 004
 rust | headers015 | isJsonMime takes a &str, so nil cannot be passed; the empty string is covered by bhv headers 014
 dart | serializationobject164 | Dart has no time-of-day type: a format: time property is a String that the SDK passes through unchanged (serializationobject114), so there is no HH:mm:ss or .SSS formatter to test
-node | errors042 | FORCED D-FORCED-1: the fetch layer owns Content-Encoding and node passes an unrecognised coding through untouched rather than raising ApiError (see the node AGENTS.md forced divergences)
 csharp | operations111 | the uuid path parameter is typed System.Guid, so a malformed value cannot be built and the SDK never receives a string to reject
 java | operations111 | The uuid parameter is typed java.util.UUID, so a malformed value cannot reach the method; UUID.fromString rejects it before the call
 kotlin | operations111 | Kotlin types the tracking id as kotlin.uuid.Uuid, so a malformed value cannot be built; Uuid.parse refuses it in the caller before any call is made, and Java (typed UUID) has the same gap
@@ -77,7 +76,7 @@ java | auth001 | The java header accessor is synchronous and performs any token 
 java | options059 | The only injectable transport in java is the HttpClient (S9), so there is no separate transport hook that could be left unset or kept on the built options
 kotlin | auth001 | Kotlin has no synchronous header call: getAuthHeaders is a suspend function for every authenticator, so there is no sync path that could return unauthenticated headers
 kotlin | servers026 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; ServerVariable keeps the List the caller passed (as kotlin | servers024), so a later change to that list is seen through the variable
-node | transport074 | every codec the SDK decodes (gzip, deflate, br) is built into zlib and the fetch layer, so no codec library can be missing at run time, and an unknown coding is passed through untouched (FORCED D-FORCED-1, see errors042)
+node | transport074 | every coding the SDK advertises is decoded by node:zlib, which is part of the runtime (zstd is advertised only when the running Node build has zlib.zstdDecompress), so the codec of an advertised coding cannot be missing at run time; any other coding is refused as bhv errors 042
 node | errors079 | the method and path of an ApiError are fixed when it is built (ApiErrorOptions) and the SDK never attaches request details to an error afterwards, so there is no later attachment to keep or ignore
 node | models014 | TypeScript readonly is a compile-time check only: a class field can still be assigned at run time, so only tsc refuses a reassignment and no jest test can observe it
 node | misc001 | Node runs JavaScript on one thread, so a synchronous read of the token never interleaves with its replacement and a partial token cannot be observed; the rotating-provider path is covered by the bearer authenticator tests
@@ -153,7 +152,6 @@ swift | misc033 | libcurl on Linux takes its CA bundle from fixed system paths a
 python | misc036 | multipart parts are plain values the caller passes in and are read into the request before it is sent, so no caller-owned readable body part exists after a failure
 python | misc051 | operation Options objects are typed, so an option the operation cannot apply is refused by Python as an unknown keyword at construction
 php | misc034 | PHP has one caller transport, the PSR-18 client, so there is no separate HTTP client option to combine with it
-node | misc030 | Node's per-call timeout is a duration, not an absolute deadline, so there is no past deadline to pass; a timeout of zero or less is refused before any request is sent (bhv options 056).
 node | misc034 | Node's only caller-supplied HTTP hook is the fetch implementation and there is no separate transport object, so there is no client and transport pair to refuse at build.
 elixir | misc034 | Elixir has no separate caller HTTP client beside a caller transport: a Finch pool and a Req adapter are both keys of one req_options list, which is accepted as given, so there is no client and transport pair to refuse
 elixir | misc036 | A file part is an in-memory {:file, name, content} tuple that the SDK never consumes or closes, so the caller holds no handle that a failed request could leave unreadable
