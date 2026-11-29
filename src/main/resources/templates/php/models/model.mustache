@@ -843,16 +843,16 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
     /**
 {{#requiredVars}}
 {{#isArray}}
-     * @param {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}} ${{name}}
+     * @param {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}{{#defaultValue}}|null{{/defaultValue}} ${{name}}
 {{/isArray}}
 {{#isMap}}
-     * @param {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}} ${{name}}
+     * @param {{>phpdoc_type}}{{#isNullable}}|null{{/isNullable}}{{#defaultValue}}|null{{/defaultValue}} ${{name}}
 {{/isMap}}
 {{/requiredVars}}
 {{#optionalVars}}
 {{#isArray}}
 {{#defaultValue}}
-     * @param {{>phpdoc_type}} ${{name}}
+     * @param {{>phpdoc_type}}|null ${{name}}
 {{/defaultValue}}
 {{^defaultValue}}
      * @param {{>phpdoc_type}}|null ${{name}}
@@ -860,7 +860,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{/isArray}}
 {{#isMap}}
 {{#defaultValue}}
-     * @param {{>phpdoc_type}} ${{name}}
+     * @param {{>phpdoc_type}}|null ${{name}}
 {{/defaultValue}}
 {{^defaultValue}}
      * @param {{>phpdoc_type}}|null ${{name}}
@@ -873,17 +873,33 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      */
     public function __construct(
 {{#requiredVars}}
-        {{>model_var_type}} ${{name}}{{#defaultValue}} = {{{.}}}{{/defaultValue}},
+{{#isContainer}}{{#defaultValue}}        ?{{{dataType}}} ${{name}} = null,
+{{/defaultValue}}{{^defaultValue}}        {{>model_var_type}} ${{name}},
+{{/defaultValue}}{{/isContainer}}{{^isContainer}}        {{>model_var_type}} ${{name}}{{#defaultValue}} = {{{.}}}{{/defaultValue}},
+{{/isContainer}}
 {{/requiredVars}}
 {{#optionalVars}}
-        {{>model_var_type}} ${{name}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}} = {{#vendorExtensions.siblingDefaultLiteral}}{{{.}}}{{/vendorExtensions.siblingDefaultLiteral}}{{^vendorExtensions.siblingDefaultLiteral}}null{{/vendorExtensions.siblingDefaultLiteral}}{{/defaultValue}},
+{{#isContainer}}{{#defaultValue}}        ?{{{dataType}}} ${{name}} = null,
+{{/defaultValue}}{{^defaultValue}}        {{>model_var_type}} ${{name}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}} = {{#vendorExtensions.siblingDefaultLiteral}}{{{.}}}{{/vendorExtensions.siblingDefaultLiteral}}{{^vendorExtensions.siblingDefaultLiteral}}null{{/vendorExtensions.siblingDefaultLiteral}}{{/defaultValue}},
+{{/defaultValue}}{{/isContainer}}{{^isContainer}}        {{>model_var_type}} ${{name}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}} = {{#vendorExtensions.siblingDefaultLiteral}}{{{.}}}{{/vendorExtensions.siblingDefaultLiteral}}{{^vendorExtensions.siblingDefaultLiteral}}null{{/vendorExtensions.siblingDefaultLiteral}}{{/defaultValue}},
+{{/isContainer}}
 {{/optionalVars}}
 {{#isAdditionalPropertiesTrue}}
         ?\Ds\Map $additionalProperties = null,
 {{/isAdditionalPropertiesTrue}}
     ) {
 {{#vars}}
+{{#isContainer}}
+{{#defaultValue}}
+        $this->{{name}} = ${{name}} ?? {{{.}}};
+{{/defaultValue}}
+{{^defaultValue}}
         $this->{{name}} = ${{name}};
+{{/defaultValue}}
+{{/isContainer}}
+{{^isContainer}}
+        $this->{{name}} = ${{name}};
+{{/isContainer}}
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
         $this->additionalProperties = $additionalProperties ?? new \Ds\Map();

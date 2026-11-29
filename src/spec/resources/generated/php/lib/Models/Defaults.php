@@ -106,12 +106,12 @@ class Defaults implements \Ds\Hashable, \Stringable
     public readonly \Ds\Vector $categories;
 
     /**
-     * @param \Ds\Vector<string> $tags
-     * @param \Ds\Map<string, int> $limits
-     * @param \Ds\Vector<\PetstoreClient\Models\Swatch> $swatches
-     * @param \Ds\Vector<\DateTime> $dates
-     * @param \Ds\Vector<\DateTime> $stamps
-     * @param \Ds\Vector<\PetstoreClient\Models\Category> $categories
+     * @param \Ds\Vector<string>|null $tags
+     * @param \Ds\Map<string, int>|null $limits
+     * @param \Ds\Vector<\PetstoreClient\Models\Swatch>|null $swatches
+     * @param \Ds\Vector<\DateTime>|null $dates
+     * @param \Ds\Vector<\DateTime>|null $stamps
+     * @param \Ds\Vector<\PetstoreClient\Models\Category>|null $categories
      */
     public function __construct(
         int $retries = 3,
@@ -124,13 +124,13 @@ class Defaults implements \Ds\Hashable, \Stringable
         float $weight = 2,
         int $ceiling = 9000000000,
         bool $enabled = true,
-        \Ds\Vector $tags = new \Ds\Vector(['alpha', 'beta']),
-        \Ds\Map $limits = new \Ds\Map(['low' => 1, 'high' => 9]),
+        ?\Ds\Vector $tags = null,
+        ?\Ds\Map $limits = null,
         \DateTime $since = new \DateTime('2024-01-02T00:00:00+00:00'),
-        \Ds\Vector $swatches = new \Ds\Vector([\PetstoreClient\Models\Swatch::RED, \PetstoreClient\Models\Swatch::BLUE]),
-        \Ds\Vector $dates = new \Ds\Vector([new \DateTime('2024-01-02T00:00:00+00:00'), new \DateTime('2024-03-04T00:00:00+00:00')]),
-        \Ds\Vector $stamps = new \Ds\Vector([new \DateTime('2024-01-02T03:04:05Z')]),
-        \Ds\Vector $categories = new \Ds\Vector([new \PetstoreClient\Models\Category(id: 1, name: 'first')]),
+        ?\Ds\Vector $swatches = null,
+        ?\Ds\Vector $dates = null,
+        ?\Ds\Vector $stamps = null,
+        ?\Ds\Vector $categories = null,
     ) {
         $this->swatch = $swatch;
         $this->retries = $retries;
@@ -142,13 +142,13 @@ class Defaults implements \Ds\Hashable, \Stringable
         $this->weight = $weight;
         $this->ceiling = $ceiling;
         $this->enabled = $enabled;
-        $this->tags = $tags;
-        $this->limits = $limits;
+        $this->tags = $tags ?? new \Ds\Vector(['alpha', 'beta']);
+        $this->limits = $limits ?? new \Ds\Map(['low' => 1, 'high' => 9]);
         $this->since = $since;
-        $this->swatches = $swatches;
-        $this->dates = $dates;
-        $this->stamps = $stamps;
-        $this->categories = $categories;
+        $this->swatches = $swatches ?? new \Ds\Vector([\PetstoreClient\Models\Swatch::RED, \PetstoreClient\Models\Swatch::BLUE]);
+        $this->dates = $dates ?? new \Ds\Vector([new \DateTime('2024-01-02T00:00:00+00:00'), new \DateTime('2024-03-04T00:00:00+00:00')]);
+        $this->stamps = $stamps ?? new \Ds\Vector([new \DateTime('2024-01-02T03:04:05Z')]);
+        $this->categories = $categories ?? new \Ds\Vector([new \PetstoreClient\Models\Category(id: 1, name: 'first')]);
     }
 
     /**

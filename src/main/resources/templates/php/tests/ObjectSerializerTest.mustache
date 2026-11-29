@@ -783,6 +783,7 @@ test('bhv serializationobject 850 a boolean array or object default applies to a
     expect($filled->limits->toArray())->toBe(['low' => 1, 'high' => 9]);
     expect($filled->since->format('Y-m-d'))->toBe('2024-01-02');
     expect($filled->swatches->toArray())->toBe([Swatch::RED, Swatch::BLUE]);
+    expect((new Defaults())->swatches->toArray())->toBe([Swatch::RED, Swatch::BLUE]);
     expect(array_map(static fn (\DateTimeInterface $day): string => $day->format('Y-m-d'), $filled->dates->toArray()))
         ->toBe(['2024-01-02', '2024-03-04']);
     expect(array_map(static fn (\DateTimeInterface $stamp): string => $stamp->format('Y-m-d\TH:i:sP'), $filled->stamps->toArray()))
