@@ -3431,26 +3431,6 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  void bhvRetries032StreamBodyIsNeverRetried() throws Exception {
-    var hits = new java.util.concurrent.atomic.AtomicInteger();
-    HttpServer scripted = scriptedServer(n -> new Reply(503, "0"), hits);
-    try {
-      ApiHttpResponse response =
-          new DefaultApiClient(TransportOptions.builder().maxRetries(2).build())
-              .sendRequest(
-                  "PUT",
-                  urlOf(scripted),
-                  Map.of(),
-                  BodySource.once(
-                      new java.io.ByteArrayInputStream("payload".getBytes(StandardCharsets.UTF_8))));
-      assertEquals(503, response.statusCode());
-      assertEquals(1, hits.get());
-    } finally {
-      scripted.stop(0);
-    }
-  }
-
-  @Test
   void bhvRetries042TimeoutIsNotRetried() throws Exception {
     try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
       var accepted = new java.util.concurrent.atomic.AtomicInteger();

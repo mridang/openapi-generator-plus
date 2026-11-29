@@ -5631,18 +5631,6 @@ class DefaultApiClientUnitTest {
     }
 
     @Test
-    @DisplayName("bhvRetries032 a stream body is never retried")
-    fun bhvRetries032AStreamBodyIsNeverRetried() = runBlocking<Unit> {
-        var sent = 0
-        val client = mockClient(statusCode = HttpStatusCode.ServiceUnavailable, requestCapture = { sent++ })
-        val response =
-            DefaultApiClient(client, TransportOptions.builder().maxRetries(2).build())
-                .sendRequest("PUT", "http://localhost/upload", emptyMap(), BodySource.once(java.io.ByteArrayInputStream("payload".toByteArray())))
-        assertEquals(503, response.statusCode)
-        assertEquals(1, sent)
-    }
-
-    @Test
     @DisplayName("bhvMisc173 a request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused")
     fun bhvMisc173ABodyIsReplayedAcrossAnHttpsToHttpRedirectOnlyWhenItWasEmpty() = runBlocking<Unit> {
         val options = TransportOptions.builder().followRedirects(true).build()

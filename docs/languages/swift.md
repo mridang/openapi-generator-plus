@@ -48,6 +48,8 @@ The library target has no package dependencies. It uses Foundation only. The man
 |---|---|---|
 | `testcontainers-swift` | from 1.0.5 | Test fixtures |
 | `opentelemetry-swift` | from 1.13.0 | Test only: trace-context tests |
+| `swift-nio` | from 2.65.0 | Test only: the HTTPS loopback server of the redirect tests (already built for testcontainers-swift) |
+| `swift-nio-ssl` | from 2.27.0 | Test only: TLS for that loopback server (already built for testcontainers-swift) |
 | `swift-docc-plugin` | from 1.3.0 | Building documentation |
 
 Response bodies are decoded by `URLSession`, with a bundled inflater for gzip and deflate on Linux.

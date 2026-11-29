@@ -3386,7 +3386,12 @@ import FoundationNetworking
     }
 
     /* A request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused. */
-    @Test func testBhvMisc173ABodyIsReplayedAcrossAnHttpsToHttpRedirectOnlyWhenItIsEmpty() throws {
+    @Test func testBhvMisc173ABodyIsReplayedAcrossAnHttpsToHttpRedirectOnlyWhenItIsEmpty() async throws {
+#if os(Linux)
+        /* swift-corelibs-foundation cannot trust the fixture CA (the transport
+         * refuses caCertPath and verifySsl(false) on Linux), so no HTTPS
+         * loopback is reachable: the rule the redirect delegate applies is
+         * checked on its own. */
         var empty = URLRequest(url: try #require(URL(string: "http://api.example.invalid/plain")))
         empty.httpMethod = "POST"
         empty.httpBody = Data()
@@ -3400,6 +3405,30 @@ import FoundationNetworking
         #expect(DefaultApiClient.bodyReplayMessage(
             current: "https://api.example.invalid/start", next: "http://api.example.invalid/plain")
             .hasPrefix("Refusing to replay request body across HTTPS->HTTP redirect"))
+#else
+        let plain = try scriptedServer { _ in (Data(), 200, [:]) }
+        servers.append(plain)
+        let location = plain.origin + "/plain"
+        let origin = try await TLSLoopbackServer.start { _, _ in (307, ["Location": location]) }
+        defer { origin.stop() }
+        let ca = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            .appendingPathComponent("Tests/Fixtures/certs/ca.pem").path
+        let client = try DefaultApiClient(
+            transportOptions: try TransportOptionsBuilder().caCertPath(ca).maxRetries(0).build())
+
+        let response = try await client.sendRequest(
+            method: "POST", url: origin.origin + "/start", headers: [:], body: Data())
+        #expect(response.statusCode == 200)
+        #expect(origin.hits + plain.requests.count == 2)
+
+        let sentBefore = origin.hits + plain.requests.count
+        let error = await #expect(throws: ApiError.self) {
+            _ = try await client.sendRequest(
+                method: "POST", url: origin.origin + "/start", headers: [:], body: Data("payload".utf8))
+        }
+        #expect(error?.message.hasPrefix("Refusing to replay request body across HTTPS->HTTP redirect") == true)
+        #expect(origin.hits + plain.requests.count - sentBefore == 1)
+#endif
     }
 
     /* A header value refused for a line break is never repeated in the error raised for it. */

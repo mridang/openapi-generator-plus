@@ -1648,12 +1648,12 @@ public class PetApiTest
     [Fact]
     public async Task BhvMisc083ARawQueryIsAppendedAfterTheEncodedQueryParametersAsWritten()
     {
-        var client = new QueryCapturingApiClient();
-        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+        using RawServer server = EmptyListServer();
+        var api = new PetApi(new DefaultApiClient(), Configuration.Builder().BaseUrl(server.Url("")).Build());
 
         await api.FindPetsByStatusAsync(new FindPetsByStatusOptions { Status = "sold", RawQuery = "a=1&a=2&b=%20x%2B&c=%7E" });
 
-        Assert.Equal("status=sold&a=1&a=2&b=%20x%2B&c=%7E", SentQuery(client.CapturedUrl!));
+        Assert.Equal("status=sold&a=1&a=2&b=%20x%2B&c=%7E", WireQuery(server.Heads[0]));
     }
 
     [Theory]
@@ -1679,22 +1679,35 @@ public class PetApiTest
     [Fact]
     public async Task BhvOptions801ARawQueryStartsTheQueryAndAnEmptyRawQueryAddsNothing()
     {
-        var client = new QueryCapturingApiClient();
-        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
+        using RawServer server = EmptyListServer();
+        var api = new PetApi(new DefaultApiClient(), Configuration.Builder().BaseUrl(server.Url("")).Build());
 
         await api.FindPetsByStatusAsync(new FindPetsByStatusOptions { RawQuery = "a=1" });
-        Assert.Equal("a=1", SentQuery(client.CapturedUrl!));
-
         await api.FindPetsByStatusAsync(new FindPetsByStatusOptions { Status = "sold", RawQuery = "" });
-        Assert.Equal("status=sold", SentQuery(client.CapturedUrl!));
+
+        Assert.Equal("a=1", WireQuery(server.Heads[0]));
+        Assert.Equal("status=sold", WireQuery(server.Heads[1]));
     }
 
-    /// <summary>The query of a URL as the SDK wrote it: the text after <c>?</c>, not decoded.</summary>
-    private static string SentQuery(Uri url)
+    /// <summary>A loopback server that answers every request with an empty JSON list and records its head.</summary>
+    private static RawServer EmptyListServer()
     {
-        string text = url.OriginalString;
-        int mark = text.IndexOf('?', StringComparison.Ordinal);
-        return mark < 0 ? "" : text[(mark + 1)..];
+        return RawServer.Serve(async (_, socket, _, _) =>
+        {
+            await RawServer.HeadAsync(socket, 200, "Content-Type: application/json", "Content-Length: 2");
+            await RawServer.WriteAsync(socket, "[]");
+        });
+    }
+
+    /// <summary>
+    /// The query of the request target on the request line the server received, as the bytes went
+    /// over the wire: the text after <c>?</c>, not decoded.
+    /// </summary>
+    private static string WireQuery(string head)
+    {
+        string target = head.Split("\r\n", 2)[0].Split(' ')[1];
+        int mark = target.IndexOf('?', StringComparison.Ordinal);
+        return mark < 0 ? "" : target[(mark + 1)..];
     }
 
     [Fact]
