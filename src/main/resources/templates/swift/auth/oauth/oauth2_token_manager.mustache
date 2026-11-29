@@ -381,7 +381,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     static func expiry(for expiresIn: Int, now: TimeInterval) -> TimeInterval {
         if expiresIn > 0 {
             let lifetime = TimeInterval(expiresIn)
-            let margin = min(maxExpirySafetyMargin, lifetime / 2)
+            let margin = min(maxExpirySafetyMargin, (lifetime / 2).rounded(.up))
             return now + (lifetime - margin)
         }
         return now
