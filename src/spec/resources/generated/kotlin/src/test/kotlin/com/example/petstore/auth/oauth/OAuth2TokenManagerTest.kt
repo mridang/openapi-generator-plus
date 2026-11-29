@@ -10,13 +10,13 @@ package com.example.petstore.auth.oauth
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
 import com.example.petstore.DefaultApiClient
+import com.example.petstore.FakeEngine
 import com.example.petstore.TransportOptions
 import com.example.petstore.errors.OAuth2ServerException
 import com.example.petstore.errors.OAuth2TokenException
 import com.example.petstore.errors.OpenAPIException
+import com.example.petstore.respond
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.async
@@ -92,7 +92,7 @@ class OAuth2TokenManagerTest {
     fun bhvMisc185StoppingATokenManagerTwiceIsANoOpAndALaterTokenRequestFailsWithATypedError() {
         var attempts = 0
         val engine =
-            MockEngine { _ ->
+            FakeEngine { _ ->
                 attempts++
                 respond("{\"access_token\":\"tok\",\"expires_in\":3600}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
             }
@@ -123,7 +123,7 @@ class OAuth2TokenManagerTest {
     fun bhvMisc172ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503() {
         var attempts = 0
         val engine =
-            MockEngine { _ ->
+            FakeEngine { _ ->
                 attempts++
                 respond(
                     "{\"error\":\"temporarily_unavailable\"}",

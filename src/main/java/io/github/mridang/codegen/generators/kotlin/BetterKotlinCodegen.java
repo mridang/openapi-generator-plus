@@ -731,6 +731,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             "test/SquidContainer.mustache", testFolder, "SquidContainer.kt"));
             supportingFiles.add(
                     new SupportingFile(
+                            "test/FakeHttpEngine.mustache", testFolder, "FakeHttpEngine.kt"));
+            supportingFiles.add(
+                    new SupportingFile(
                             "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.kt"));
             supportingFiles.add(
                     new SupportingFile(
