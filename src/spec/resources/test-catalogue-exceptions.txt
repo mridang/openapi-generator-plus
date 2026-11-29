@@ -1,8 +1,8 @@
+# language | behaviour id | specific reason
 rust | misc147 | A Rust value owns its nested Box, so a clone always holds its own copy and never shares the nested object; sharing would need Rc, which the models do not use.
 rust | misc149 | Rust copies use typed with_* setters, so an attribute the model does not declare does not compile and cannot reach a copy at run time.
 dart | transport091 | Dart multipart file parts are in-memory values, so the SDK never takes a caller-owned stream there; the stream of a raw binary upload is covered by streaming025
 dart | serialization129 | Dart Duration stops at microseconds, so a nanosecond-precision duration cannot be constructed
-# language | behaviour id | specific reason
 node | transport049 | Node fetch (undici) decodes a headerless raw DEFLATE body under Content-Encoding: deflate without error, so the SDK never receives a decode failure to wrap as ApiError
 node | serializationobject107 | A JS Date is an absolute instant with no zone, so the input offset (-08:00) is not kept; stringify always writes +00:00 (the UTC pin in ObjectSerializer.stringify)
 node | serializationobject116 | A JS Date is an absolute instant with no zone, so the input offset (+05:30) is not kept; stringify always writes +00:00 (the UTC pin in ObjectSerializer.stringify)
@@ -218,9 +218,6 @@ java | misc283 | Java has no package root that re-exports types, so the error ty
 dart | serialization078 | Dart has no time-of-day type: a format: time property is a String that the SDK passes through unchanged (serializationobject114), so there is no HH:mm:ss or .SSS format
 node | serialization102 | A JS Date is an absolute instant with no zone, so the input offset (+05:30) is not kept; stringify always writes +00:00 (the UTC pin in ObjectSerializer.stringify)
 kotlin | misc283 | Kotlin keeps the error tree only in its errors subpackage: the SDK defines no package-root module that re-exports the error types, so each one is named by its errors import
-
-
-
 php | serialization068 | PHP typed constructor parameters and enum-typed properties reject a wrong-typed or unknown value at construction under strict types, so a model cannot hold one as given
 swift | misc271 | swift-corelibs-foundation ignores connectionProxyDictionary on Linux: libcurl reads http_proxy, https_proxy and all_proxy from the environment itself and the handle exposes no proxy option, so a proxy environment variable does route a request there (D74)
 swift | misc272 | On Linux the SDK refuses a proxy (ConfigurationError.invalidProxy, D74) because the libcurl handle of swift-corelibs-foundation has no proxy option, so no request can be sent through the proxy fixture there; the Apple-only test is in DefaultApiClientAppleTests
@@ -229,12 +226,9 @@ kotlin | transport091 | Kotlin upload parts are byte arrays copied before the re
 rust | serialization068 | Rust model fields are statically typed, so a value of the wrong type cannot be constructed and there is no wrong-typed value to keep as given
 kotlin | misc231 | Kotlin types a model property as its declared type, so a model built in code cannot hold a value of the wrong type; the compiler refuses it before any SDK code runs, and the decode half is pinned by bhv serializationobject 095
 kotlin | misc260 | Kotlin's Map of server variable values is typed Map<String, String>, so a nil value cannot be passed to getUrl; the compiler refuses the call before the enum check runs
-
 php | misc231 | PHP typed properties reject a wrong-typed value at construction, so a model built in code cannot hold one
 java | misc231 | Java builders and setters take the declared property type, so a wrong-typed value cannot be passed to a model built in code and the compiler refuses it; the wrong-type check runs only when decoding
-
 swift | transport093 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
-
 rust | transport091 | Uploads are passed as in-memory bytes (MultipartValue::Bytes) and the SDK never opens a file or stream handle, so there is no caller-owned handle for it to leave open.
 rust | misc231 | A Rust model field has a fixed declared type, so the compiler refuses a wrong-typed value when a model is built in code; there is no constructor that bypasses the type, and the wrong-type check runs only when decoding
 php | misc139 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; a readonly property returns the stored Ds collection, and Ds has no frozen form, so a copy on every read would change what a read returns
@@ -263,9 +257,7 @@ swift | transport030 | libcurl on Linux decodes the body under its Content-Encod
 swift | misc285 | libcurl on Linux refuses a Content-Encoding it does not know before swift-corelibs-foundation reports the response, so the SDK never sees the header to name the coding in its message; the test runs on the Apple platforms
 swift | transport801 | libcurl on Linux decodes gzip, deflate, br and zstd itself and refuses any other Content-Encoding before swift-corelibs-foundation reports the response, so a registered decoder (D205, forced for swift) is never reached there; the test runs on the Apple platforms
 swift | misc043 | URLSession adds its own User-Agent to every request that carries none (CFNetwork on Apple, swift-corelibs-foundation on Linux), so the SDK cannot send a request without one; an empty User-Agent is sent as an empty header (bhv transport 052)
-
 dart | misc241 | Dart has no time-of-day type: a format: time property is a String passed through unchanged (serializationobject114), so the SDK formats no milliseconds
-
 go | operations111 | the trackingId path parameter is typed uuid.UUID, so a non-canonical value cannot be passed to GetOrderByTrackingId; a non-canonical wire value is refused when a model is decoded (misc085)
 go | auth042 | Go has no optional parameters and the zero value of a string is the empty string, so a credential constructor cannot tell an explicitly passed empty string from an omitted one; the environment is read for both (bhv authapikey021)
 go | misc060 | the API-key authenticator takes a fixed key (NewApiKeyAuthenticator) or a provider (NewApiKeyAuthenticatorWithProvider) through separate constructors, so no call can pass both; the same reason as authbearer026
