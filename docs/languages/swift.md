@@ -105,7 +105,9 @@ Response bodies are decoded by `URLSession`, with a bundled inflater for gzip an
 
 ## Clock
 
-The SDK reads the time from a clock and waits on it. The wall clock decides token expiry, the `exp` of an id_token and the date of a `Retry-After` header; the uptime measures deadlines and how long a cached token or discovery document lives; a sleep paces retry backoff, the reconnect delay of an event stream and device flow polling. The default is the system clock, `.system`, and nothing needs configuring. A test passes its own clock, a type that implements `SDKClock` (`now()`, `uptime()` and `sleep(for:)`), so it moves time forward without waiting:
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Swift a clock conforms to `SDKClock` (`now()`, `uptime()` and `sleep(for:)`) and is set with `TransportOptions.builder().clock(...)`; the default is `SystemClock`, and `jitter(false)` on the same builder turns jitter off.
 
 ```swift
 let transport = try TransportOptions.builder()
@@ -113,8 +115,6 @@ let transport = try TransportOptions.builder()
     .jitter(false)
     .build()
 ```
-
-`jitter` is a retry setting, not part of the clock: `true` (the default) takes up to 25% off each backoff delay, and `false` makes the backoff exactly the computed delay.
 
 ## Recipes
 

@@ -142,7 +142,9 @@ val us = Client.withToken("https://us.api.example.com", "us-token")
 
 ### Clock
 
-Every time the SDK reads (token and discovery expiry, the HTTP date in `Retry-After`, call deadlines, and the waits of retries, stream reconnects and device-flow polling) it asks a `Clock`. The default is `SystemClock`, which reads the system time and waits with `delay`. Pass another clock to `TransportOptions.builder().clock(...)` to decide time yourself, for example in a test that must not wait in real time. A clock has `now()`, `markNow()` and `suspend fun sleep(duration)`. `TransportOptions.builder().jitter(false)` turns off the up-to-25% jitter on retry and reconnect waits, so each wait is exactly the computed delay.
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Kotlin a clock implements `Clock` (`now()`, `markNow()` and `suspend fun sleep(duration)`, on `kotlin.time`) and is set with `TransportOptions.builder().clock(...)`; the default is `SystemClock`, and `jitter(false)` on the same builder turns jitter off.
 
 ```kotlin
 val clock = object : Clock {

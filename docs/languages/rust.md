@@ -76,7 +76,9 @@ Test-only dependencies are `opentelemetry_sdk` and `testcontainers`. The default
 
 ## Clock
 
-The SDK reads the time from a clock and waits on it. The wall clock decides token expiry, the `exp` of an id_token and the date of a `Retry-After` header; a monotonic instant measures deadlines and how long a cached token or discovery document lives; a sleep paces retry backoff, the reconnect delay of an event stream and device flow polling. The default is the system clock, and nothing needs configuring. A test passes its own clock, a type that implements `Clock` (`now`, `instant` and `sleep`), so it moves time forward without waiting:
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Rust a clock implements the `Clock` trait (`now`, `instant` and `sleep`) and is set with `TransportOptions::builder().clock(Arc::new(...))`; the default is `SystemClock`, and `jitter(false)` on the same builder turns jitter off.
 
 ```rust
 use std::sync::Arc;
@@ -86,8 +88,6 @@ let transport = TransportOptions::builder()
     .jitter(false)
     .build()?;
 ```
-
-`jitter` is a retry setting, not part of the clock: `true` (the default) takes up to 25% off each backoff delay, and `false` makes the backoff exactly the computed delay.
 
 ## Credentials and environment variables
 

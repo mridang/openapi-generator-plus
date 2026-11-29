@@ -93,7 +93,9 @@ Pass options with `--additional-properties` or a config file. Options that apply
 
 ### Clock
 
-Every SDK reads time and waits through one clock, the system clock by default. The clock gives the wall-clock time, the time elapsed since a point, and a wait that a cancellation can end. The SDK uses it for token expiry, OIDC discovery and id_token lifetimes, the per-call deadline, retry backoff, `Retry-After` dates, event stream reconnects and device-flow polling. Pass another clock to make those deterministic in tests: the test moves the clock by hand and nothing waits in real time. Retry jitter is a separate setting on the transport options: turning `jitter` off makes every retry wait exactly the computed delay.
+The SDK reads the time from one clock and waits on it. The wall-clock time decides token expiry, the `exp` of an id_token, the OIDC discovery max-age and the date of a `Retry-After` header; the monotonic time measures call deadlines and the transport budget; and the clock's sleep is the wait of retry backoff, event-stream reconnects and device-flow polling. The default is the system clock, and nothing needs configuring. Pass your own clock to decide time yourself, for example in a test that moves the clock by hand so that nothing waits in real time. Retry jitter is a separate setting on the transport options, not part of the clock: `jitter` is true by default and takes up to 25% off each retry and reconnect wait, and false makes every wait exactly the computed delay.
+
+In Dart a clock extends `Clock` (`now()`, `elapsed()` and `sleep(duration)`) and is passed as the client parameter `clock`; the default is `SystemClock()`, and `jitter(false)` on the transport options builder turns jitter off.
 
 ```dart
 class FixedClock extends Clock {
@@ -114,7 +116,6 @@ final client = Client.withToken(
   clock: FixedClock(),
 );
 ```
-
 
 ## Recipes
 
