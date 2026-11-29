@@ -47,7 +47,7 @@ Runtime dependencies, from the generated `Cargo.toml`:
 
 | Crate | Version | Used for |
 |---|---|---|
-| `reqwest` | 0.12 | HTTP, with `json`, `multipart`, `http2`, `charset` and `rustls-tls-native-roots` |
+| `reqwest` | 0.13 | HTTP, with `json`, `multipart`, `stream`, `http2`, `charset` and `rustls`, which builds rustls on the aws-lc-rs provider and verifies certificates against the platform roots (0.13 renamed `rustls-tls-native-roots`) |
 | `tokio` | 1 | Async runtime |
 | `tokio-util` | 0.7, no default features | `CancellationToken`, the per-call and client-level cancellation (D202) |
 | `serde`, `serde_repr`, `serde_json` | 1, 0.1, 1 | JSON. `serde_json` uses `unbounded_depth`, `preserve_order` and `raw_value` (the source text of a decimal number) |

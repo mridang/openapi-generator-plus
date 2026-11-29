@@ -1493,10 +1493,7 @@ fn build_http_client(opts: &TransportOptions) -> Client {
      * turned off so a certificate from any public or OS-installed CA is refused,
      * matching the SDKs that pin to the given CA. */
     if let Some(pem) = opts.ca_cert_pem() {
-        builder = builder.tls_built_in_root_certs(false);
-        for cert in root_certificates(pem) {
-            builder = builder.add_root_certificate(cert);
-        }
+        builder = builder.tls_certs_only(root_certificates(pem));
     }
 
     if let Some(proxy_url) = opts.proxy() {

@@ -59,7 +59,7 @@ serde_repr = "0.1"
 # `raw_value` lets a `format: decimal` number be read from, and written as, its
 # exact source text instead of passing through an `f64`.
 serde_json = { version = "1", features = ["unbounded_depth", "preserve_order", "raw_value"] }
-reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "stream", "http2", "charset", "rustls-tls-native-roots"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "stream", "http2", "charset", "rustls"] }
 flate2 = "1"
 brotli = "7"
 zstd = "0.13"
@@ -110,6 +110,6 @@ rand = "0.9"
 # each of them starts its own Squid and Chasm; see tests/testcontainers_helper.rs.
 testcontainers = { version = "0.24", features = ["blocking", "reusable-containers"] }
 # The HTTPS origin of the redirect tests in tests/raw_server.rs. reqwest already builds
-# rustls with the ring provider, so this adds no crate to the build.
-rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+# rustls with the aws-lc-rs provider, so this adds no crate to the build.
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std"] }
 {{/generateTests}}
