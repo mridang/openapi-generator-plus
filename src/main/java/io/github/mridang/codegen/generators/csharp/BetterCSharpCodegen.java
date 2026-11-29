@@ -131,7 +131,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                         Arrays.asList(
                                 "int", "long", "float", "double", "decimal", "bool", "string",
                                 "byte[]", "void", "object", "DateOnly", "DateTimeOffset", "Guid",
-                                "TimeOnly", "TimeSpan"));
+                                "TimeOnly", "TimeSpan", "BodySource"));
 
         instantiationTypes.put("array", "List");
         instantiationTypes.put("set", "HashSet");
@@ -1373,6 +1373,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (early != null && early.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) early.get("operation")) {
                 markBinaryUpload(op);
+                markMultipartFiles(op);
             }
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
@@ -1486,6 +1487,43 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             p.put("csRequestParamPascal", NamingConvention.PASCAL_CASE.apply(String.valueOf(p.get("requestParamName"))));
         }
         p.put("csPaginatorType", "Paginator<" + p.get("itemType") + ", " + cursor + "?>");
+    }
+
+    /**
+     * A multipart file parameter of an operation is a {@code BodySource} (a list of them for a
+     * multi-file field), in every signature, so a file is streamed rather than read whole. Only the
+     * operation's parameters change: a model keeps {@code System.IO.Stream} for the same property.
+     *
+     * @param op the operation to mark
+     */
+    static void markMultipartFiles(final CodegenOperation op) {
+        if (!op.isMultipart) {
+            return;
+        }
+        retypeFileParams(op.formParams);
+        retypeFileParams(op.allParams);
+    }
+
+    private static void retypeFileParams(@Nullable final List<CodegenParameter> params) {
+        if (params == null) {
+            return;
+        }
+        for (final CodegenParameter p : params) {
+            final boolean file =
+                    p.isFormParam
+                            && (p.isFile
+                                    || p.isBinary
+                                    || (p.isArray
+                                            && p.items != null
+                                            && (p.items.isFile || p.items.isBinary)));
+            if (!file) {
+                continue;
+            }
+            final String type = p.isArray ? "List<BodySource>" : "BodySource";
+            p.dataType = type;
+            p.baseType = "BodySource";
+            p.datatypeWithEnum = type;
+        }
     }
 
     /**
