@@ -88,7 +88,7 @@ public class BasicAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbasic010ReprShowsTheHostAndTheUsername()
+    public void BhvAuthbasic010TheRedactedReprShowsHostAndUsernameAndMasksThePassword()
     {
         var auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
 
@@ -114,7 +114,7 @@ public class BasicAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbasic020MasksThePasswordInDebugOutput()
+    public void BhvAuthbasic020ABasicAuthenticatorMasksThePasswordInItsDebugOutput()
     {
         var auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
         string repr = auth.ToString();
@@ -123,7 +123,7 @@ public class BasicAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbasic018PasswordMayContainAColon()
+    public void BhvAuthbasic018ABasicPasswordMayContainAColon()
     {
         var auth = new BasicAuthenticator("https://api.example.com", "alice", "p:ss");
 
@@ -131,7 +131,7 @@ public class BasicAuthenticatorTest
     }
 
     [Fact]
-    public void BhvErrors081RefusalNamesTheUsernameOrThePasswordAtFault()
+    public void BhvErrors081ACredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong()
     {
         var user = Assert.Throws<ArgumentException>(() =>
             new BasicAuthenticator("https://api.example.com", "bad:user", "s3cret")
@@ -176,7 +176,7 @@ public class BasicAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthdigest700AnswersTheRfcMd5ChallengeWithTheFieldsInOrder()
+    public void BhvAuthdigest700TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder()
     {
         DigestAuthenticator digest = RfcDigest();
         IChallengeAuthenticator auth = digest;
@@ -190,7 +190,7 @@ public class BasicAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthdigest701AnswersTheRfcSha256ChallengeAndTheSessVariants()
+    public void BhvAuthdigest701TheSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse()
     {
         IChallengeAuthenticator sha256 = RfcDigest();
         Assert.True(sha256.AcceptChallenge(RfcChallenge("SHA-256")));
@@ -219,7 +219,7 @@ public class BasicAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthdigest704AnswersAChallengeWithoutQopInTheRfc2069Form()
+    public void BhvAuthdigest704AChallengeWithoutQopIsAnsweredInTheRFC2069Form()
     {
         IChallengeAuthenticator plain = RfcDigest();
         Assert.True(
@@ -246,7 +246,7 @@ public class BasicAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthdigest705DoesNotAnswerAuthIntOnlyOrAnUnknownAlgorithm()
+    public void BhvAuthdigest705AChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered()
     {
         IChallengeAuthenticator authInt = RfcDigest();
         Assert.False(

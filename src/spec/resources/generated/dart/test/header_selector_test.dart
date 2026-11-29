@@ -26,13 +26,13 @@ void main() {
       },
     );
 
-    test('bhv headers 021 returns true for uppercase APPLICATIONJSON', () {
+    test('bhv headers 021 returns true for APPLICATION JSON in any case', () {
       final hs = HeaderSelector();
 
       expect(hs.isJsonMime('APPLICATION/JSON'), isTrue);
     });
 
-    test('bhv headers 023 selectHeaders with single accept', () {
+    test('bhv headers 023 select Headers with single accept', () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -46,7 +46,7 @@ void main() {
     });
 
     test(
-      'bhv headers 011 selectHeaders joins multiple accepts in declaration order',
+      'bhv headers 011 joins media types in declaration order with a comma',
       () {
         final hs = HeaderSelector();
 
@@ -63,37 +63,31 @@ void main() {
       },
     );
 
-    test(
-      'bhv headers 003 selectHeaders does not reorder or weight JSON types',
-      () {
-        final hs = HeaderSelector();
+    test('bhv headers 003 does not reorder or prioritize JSON types', () {
+      final hs = HeaderSelector();
 
-        final headers = hs.selectHeaders(
-          ['text/html', 'application/vnd.api+json', 'application/json'],
-          'application/json',
-          false,
-        );
+      final headers = hs.selectHeaders(
+        ['text/html', 'application/vnd.api+json', 'application/json'],
+        'application/json',
+        false,
+      );
 
-        expect(
-          headers['Accept'],
-          equals('text/html, application/vnd.api+json, application/json'),
-        );
-      },
-    );
+      expect(
+        headers['Accept'],
+        equals('text/html, application/vnd.api+json, application/json'),
+      );
+    });
 
-    test(
-      'bhv headers 005 selectHeaders does not set an Accept header for a null accept list',
-      () {
-        final hs = HeaderSelector();
+    test('bhv headers 005 does not set Accept header for null accepts', () {
+      final hs = HeaderSelector();
 
-        final headers = hs.selectHeaders(null, 'application/json', false);
+      final headers = hs.selectHeaders(null, 'application/json', false);
 
-        expect(headers.containsKey('Accept'), isFalse);
-      },
-    );
+      expect(headers.containsKey('Accept'), isFalse);
+    });
 
     test(
-      'bhv headers 002 selectHeaders defaults the Content-Type to application/json when it is null',
+      'bhv headers 002 defaults Content Type to application json when nil',
       () {
         final hs = HeaderSelector();
 
@@ -103,7 +97,7 @@ void main() {
       },
     );
 
-    test('bhv headers 004 selectHeaders with empty accepts', () {
+    test('bhv headers 004 does not set Accept header for empty accepts', () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders([], 'application/json', false);
@@ -111,7 +105,7 @@ void main() {
       expect(headers.containsKey('Accept'), isFalse);
     });
 
-    test('bhv headers 027 empty accept array yields an empty Accept value', () {
+    test('bhv headers 027 returns empty string for empty accept array', () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders([], 'application/json', false);
@@ -119,7 +113,7 @@ void main() {
       expect(headers['Accept'] ?? '', isEmpty);
     });
 
-    test('bhv headers 010 selectHeaders filters out empty entries', () {
+    test('bhv headers 010 filters out empty entries', () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -131,7 +125,7 @@ void main() {
       expect(headers['Accept'], equals('application/json'));
     });
 
-    test('bhv headers 008 selectHeaders drops whitespace-only entries', () {
+    test('bhv headers 008 drops whitespace only entries', () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -159,7 +153,7 @@ void main() {
     );
 
     test(
-      'bhv headers 006 selectHeaders returns no Accept when all entries empty',
+      'bhv headers 006 does not set Accept header when all entries are blank',
       () {
         final hs = HeaderSelector();
 
@@ -169,7 +163,7 @@ void main() {
       },
     );
 
-    test('bhv headers 007 selectHeaders multipart omits Content-Type', () {
+    test('bhv headers 007 does not set Content Type header when multipart', () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -182,7 +176,7 @@ void main() {
     });
 
     test(
-      'bhv headers 001 defaults Content-Type to applicationjson when empty',
+      'bhv headers 001 defaults Content Type to application json when empty',
       () {
         final hs = HeaderSelector();
 
@@ -192,7 +186,7 @@ void main() {
       },
     );
 
-    test('bhv headers 018 selectHeaders single non-JSON accept as-is', () {
+    test('bhv headers 018 returns single non JSON accept as is', () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -204,7 +198,7 @@ void main() {
       expect(headers['Accept'], equals('text/html'));
     });
 
-    test('bhv headers 026 selectHeaders joins non-JSON types in order', () {
+    test('bhv headers 026 should join non JSON types in declaration order', () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -216,22 +210,19 @@ void main() {
       expect(headers['Accept'], equals('text/html, text/plain'));
     });
 
-    test(
-      'bhv headers 009 selectHeaders filters out empty and blank entries',
-      () {
-        final hs = HeaderSelector();
+    test('bhv headers 009 filters out empty and blank entries', () {
+      final hs = HeaderSelector();
 
-        final headers = hs.selectHeaders(
-          ['', '  ', 'application/json', '\t', ''],
-          'application/json',
-          false,
-        );
+      final headers = hs.selectHeaders(
+        ['', '  ', 'application/json', '\t', ''],
+        'application/json',
+        false,
+      );
 
-        expect(headers['Accept'], equals('application/json'));
-      },
-    );
+      expect(headers['Accept'], equals('application/json'));
+    });
 
-    test('bhv headers 017 selectHeaders returns a single accept as-is', () {
+    test('bhv headers 017 returns single accept as is', () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -243,77 +234,68 @@ void main() {
       expect(headers['Accept'], equals('application/xml'));
     });
 
-    test(
-      'bhv headers 024 selectHeaders sets the Accept header when accepts are provided',
-      () {
-        final hs = HeaderSelector();
+    test('bhv headers 024 sets Accept header when accepts provided', () {
+      final hs = HeaderSelector();
 
-        final headers = hs.selectHeaders(
-          ['application/json'],
-          'application/json',
-          false,
-        );
+      final headers = hs.selectHeaders(
+        ['application/json'],
+        'application/json',
+        false,
+      );
 
-        expect(headers.containsKey('Accept'), isTrue);
-      },
-    );
+      expect(headers.containsKey('Accept'), isTrue);
+    });
 
-    test(
-      'bhv headers 025 selectHeaders sets Content-Type when not multipart',
-      () {
-        final hs = HeaderSelector();
+    test('bhv headers 025 sets Content Type header when not multipart', () {
+      final hs = HeaderSelector();
 
-        final headers = hs.selectHeaders(
-          ['application/json'],
-          'application/xml',
-          false,
-        );
+      final headers = hs.selectHeaders(
+        ['application/json'],
+        'application/xml',
+        false,
+      );
 
-        expect(headers['Content-Type'], equals('application/xml'));
-      },
-    );
+      expect(headers['Content-Type'], equals('application/xml'));
+    });
 
-    test(
-      'bhv headers 012 isJsonMime returns false for application/octet-stream',
-      () {
-        final hs = HeaderSelector();
+    test('bhv headers 012 returns false for application octet stream', () {
+      final hs = HeaderSelector();
 
-        expect(hs.isJsonMime('application/octet-stream'), isFalse);
-      },
-    );
+      expect(hs.isJsonMime('application/octet-stream'), isFalse);
+    });
 
-    test('bhv headers 013 isJsonMime returns false for application/xml', () {
+    test('bhv headers 013 returns false for application xml', () {
       final hs = HeaderSelector();
 
       expect(hs.isJsonMime('application/xml'), isFalse);
     });
 
-    test('bhv headers 015 isJsonMime returns false for null', () {
+    test('bhv headers 015 returns false for nil', () {
       final hs = HeaderSelector();
 
       expect(hs.isJsonMime(null), isFalse);
     });
 
-    test('bhv headers 014 isJsonMime returns false for an empty string', () {
+    test('bhv headers 014 returns false for empty string', () {
       final hs = HeaderSelector();
 
       expect(hs.isJsonMime(''), isFalse);
     });
 
-    test('bhv headers 016 isJsonMime returns false for text/html', () {
+    test('bhv headers 016 returns false for text html', () {
       final hs = HeaderSelector();
 
       expect(hs.isJsonMime('text/html'), isFalse);
     });
 
-    test('bhv headers 019 isJsonMime returns true for application/json', () {
+    test('bhv headers 019 returns true for application json', () {
       final hs = HeaderSelector();
 
       expect(hs.isJsonMime('application/json'), isTrue);
     });
 
     test(
-      'bhv headers 020 isJsonMime returns true for application/json with a charset',
+      'bhv headers 020 returns true for application json with a charset',
       () {
         final hs = HeaderSelector();
 
@@ -321,7 +303,7 @@ void main() {
       },
     );
 
-    test('bhv headers 022 isJsonMime returns true for vendor JSON types', () {
+    test('bhv headers 022 returns true for vendor JSON types', () {
       final hs = HeaderSelector();
 
       expect(hs.isJsonMime('application/vnd.api+json'), isTrue);

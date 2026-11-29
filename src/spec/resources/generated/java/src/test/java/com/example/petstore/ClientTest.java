@@ -58,7 +58,8 @@ class ClientTest {
   }
 
   @Test
-  void bhvStreaming021ClosingTheClientCancelsTheOpenStreamsAndRefusesNewCalls() throws Exception {
+  void bhvStreaming021ClosingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedClientError()
+      throws Exception {
     try (DefaultApiClientUnitTest.RawServer server =
         DefaultApiClientUnitTest.RawServer.serve(DefaultApiClientUnitTest::oneChunkThenHold)) {
       Client client = new Client(authenticator);
@@ -96,7 +97,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle007ClosingTheClientLeavesASuppliedHttpClientOpen() {
+  void bhvLifecycle007CloseOnAClientWithASuppliedTransportLeavesThatTransportUsable() {
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     Client client =
         new Client(authenticator, TransportOptions.builder().httpClient(supplied).build());
@@ -107,7 +108,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle015BuilderTakesOneSetterPerSecuritySchemeNamedAfterIt() {
+  void bhvLifecycle015TakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt() {
     java.util.List<String> setters =
         java.util.Arrays.stream(Client.Builder.class.getDeclaredMethods())
             .filter(m -> java.lang.reflect.Modifier.isPublic(m.getModifiers()))
@@ -142,7 +143,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle043BuilderWithNoCredentialsBuildsAClientThatClosesLikeAnyOther() {
+  void bhvLifecycle043AfterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork() {
     Client client =
         Client.builder("/api/v3").transportOptions(TransportOptions.builder().build()).build();
 
@@ -156,7 +157,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle009ClosingTheClientLeavesASuppliedHttpClientOpenWhenBuiltFromTheBuilder() {
+  void bhvLifecycle009ClosingAClientNeverClosesATransportTheCallerSupplied() {
     java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
     Client client =
         Client.builder("/api/v3")
@@ -169,7 +170,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle036ClosingTwiceRaisesNoErrorAndReleasesNothingFurther() {
+  void bhvLifecycle036ClosingAClientASecondTimeRaisesNoErrorAndReleasesNothingFurther() {
     Client client = new Client(authenticator);
     org.junit.jupiter.api.Assertions.assertDoesNotThrow(
         () -> {
@@ -179,13 +180,13 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle039ClientWithAnEmptyTokenIsRefusedAndAValidTokenBuilds() {
+  void bhvLifecycle039AClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() {
     assertThrows(IllegalArgumentException.class, () -> Client.withToken("/api/v3", ""));
     assertNotNull(Client.withToken("/api/v3", "valid-token"));
   }
 
   @Test
-  void bhvLifecycle040LeavingATryWithResourcesBlockClosesTheClient() {
+  void bhvLifecycle040LeavingTheLanguagesScopedDisposalConstructClosesTheClientAndItsTransport() {
     Client client;
     try (Client scoped = new Client(authenticator)) {
       client = scoped;
@@ -197,7 +198,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle038CustomTransportWithoutCloseCanBeClosedTwice() {
+  void bhvLifecycle038ACallerTransportWithNoCloseOperationIsValidAndClosingRepeatedlySucceeds() {
     // F1123: close is on the ApiClient contract with a no-op default, so a
     // transport that implements only the send method is still closable.
     ApiClient transport =
@@ -221,7 +222,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvAuthBearer028BearerRejectsCrlfAndNonAscii() {
+  void bhvAuthBearer028ABearerTokenContainingCRLFIsRejectedAtConstruction() {
     // RFC 7230 §3.2.6 — Bearer tokens commonly arrive with trailing
     // newlines from .env / file reads, which would CRLF-inject the
     // Authorization header. Also reject non-ASCII to avoid silent
@@ -311,19 +312,20 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle010ConstructWithAuthenticatorAndNullTransportOptionsUsesDefaults() {
+  void bhvLifecycle010ConstructWithAuthenticatorAndNilTransportOptions() {
     try (Client client = Client.withToken("/api/v3", "test-token", null)) {
       assertNotNull(client);
     }
   }
 
   @Test
-  void bhvMisc204ClientWithoutHostOrTokenFailsAtOnce() {
+  void bhvMisc204AClientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError() {
     assertThrows(IllegalArgumentException.class, () -> Client.withToken("/api/v3", null));
   }
 
   @Test
-  void bhvMisc206ClientWithOnlyAnAuthenticatorTakesItsHost() throws Exception {
+  void bhvMisc206AClientBuiltWithOnlyADefaultAuthenticatorTakesItsHostFromThatAuthenticator()
+      throws Exception {
     java.util.concurrent.atomic.AtomicReference<String> seenPath =
         new java.util.concurrent.atomic.AtomicReference<>();
     HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
@@ -347,25 +349,25 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle013WithTokenRefusesABlankTokenWhenNoVariableGivesOne() {
+  void bhvLifecycle013FailsWhenTheClientIsBuiltWithNoTokenAndNoVariable() {
     IllegalArgumentException ex =
         assertThrows(IllegalArgumentException.class, () -> Client.withToken("/api/v3", "   "));
     assertEquals("Bearer token must not be empty", ex.getMessage());
   }
 
   @Test
-  void bhvLifecycle016WithTokenRefusesAnEmptyTokenInsteadOfSendingNoAuthentication() {
+  void bhvLifecycle016WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne() {
     assertThrows(IllegalArgumentException.class, () -> Client.withToken("/api/v3", ""));
   }
 
   @Test
-  void bhvLifecycle017ATokenProviderIsUsedInPlaceOfAStaticToken() {
+  void bhvLifecycle017WithTokenTakesATokenProviderInsteadOfAToken() {
     BearerAuthenticator provided = new BearerAuthenticator("/api/v3", () -> "provided-token");
     assertEquals("Bearer provided-token", provided.getAuthHeaders().get("Authorization"));
   }
 
   @Test
-  void bhvLifecycle004ApiKeyHeaderRejectsCrLfAndNonAscii() {
+  void bhvLifecycle004TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
     for (String key : new String[] {"abc\r\ndef", "töken"}) {
       assertThrows(
           IllegalArgumentException.class,
@@ -374,7 +376,8 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle030TheDefaultAuthenticatorSuppliesTheBaseUrl() throws Exception {
+  void bhvLifecycle030TheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential()
+      throws Exception {
     java.util.concurrent.atomic.AtomicReference<String> seenPath =
         new java.util.concurrent.atomic.AtomicReference<>();
     HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
@@ -398,14 +401,14 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle006BearerRejectsCrLfAndNonAscii() {
+  void bhvLifecycle006TheBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230() {
     for (String token : new String[] {"abc\r\ndef", "töken"}) {
       assertThrows(IllegalArgumentException.class, () -> new BearerAuthenticator("/api/v3", token));
     }
   }
 
   @Test
-  void bhvAuth025ACredentialThatSendsRequestsIsGivenTheClientsTransport() throws Exception {
+  void bhvAuth025ACredentialThatSendsHTTPRequestsUsesTheClientsTransport() throws Exception {
     // The credential has no transport of its own: the token request it sends must go
     // through the transport the client was built with, which reaches this server.
     HttpServer tokenServer = HttpServer.create(new InetSocketAddress(0), 0);
@@ -437,7 +440,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvMocking001EveryGroupHasAnInterfaceTheClassImplements() {
+  void bhvMocking001EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants() {
     assertTrue(
         com.example.petstore.api.PetApiInterface.class.isAssignableFrom(
             com.example.petstore.api.PetApi.class));
@@ -608,7 +611,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvMocking002GroupInterfaceListsExactlyThePublicOperationsOfTheClass() {
+  void bhvMocking002TheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass() {
     assertEquals(
         publicMethodNames(com.example.petstore.api.PetApi.class.getDeclaredMethods()),
         publicMethodNames(com.example.petstore.api.PetApiInterface.class.getMethods()));
@@ -631,7 +634,8 @@ class ClientTest {
   }
 
   @Test
-  void bhvMocking007ClientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose() throws Exception {
+  void bhvMocking007TheTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose()
+      throws Exception {
     Client client = new Client(authenticator);
     ClientInterface viaInterface = client;
 
@@ -655,7 +659,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvMocking008ClientBuiltFromFakesNeverConnectsAndClosesWithoutError() {
+  void bhvMocking008AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail() {
     int[] closed = {0};
     ClientInterface fake =
         new ClientInterface() {
@@ -701,7 +705,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvHooks010TheClientBuilderHandsTheHookToEveryApiAndItFiresWithASuppliedTransport()
+  void bhvHooks010AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTransport()
       throws Exception {
     com.sun.net.httpserver.HttpServer server =
         com.sun.net.httpserver.HttpServer.create(
@@ -741,7 +745,8 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle042RequestsGoThroughTheSuppliedHttpClient() throws Exception {
+  void bhvLifecycle042AClientBuiltWithACallerSuppliedHTTPTransportSendsItsRequestsThroughIt()
+      throws Exception {
     com.sun.net.httpserver.HttpServer server =
         com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
     java.util.concurrent.atomic.AtomicInteger hits =
@@ -774,7 +779,8 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle044RequestInFlightWhenClosedStillCompletes() throws Exception {
+  void bhvLifecycle044ARequestInFlightWhenTheClientIsClosedRetriesIncludedStillCompletes()
+      throws Exception {
     com.sun.net.httpserver.HttpServer server =
         com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
     server.createContext(
@@ -821,7 +827,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvLifecycle045ClosingTheClientLeavesTheSuppliedHttpClientSendingRequests()
+  void bhvLifecycle045ClosingTheSDKClientDoesNotCloseAnHTTPClientOrSessionTheCallerSupplied()
       throws Exception {
     com.sun.net.httpserver.HttpServer server =
         com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
@@ -853,7 +859,8 @@ class ClientTest {
   }
 
   @Test
-  void bhvMisc071ACredentialThatNeedsHttpReceivesTheClientsTransport() throws Exception {
+  void bhvMisc071AClientLevelCredentialThatNeedsTheHTTPTransportReceivesTheClientsOwnTransport()
+      throws Exception {
     // The credential has no transport of its own: the token request it sends must go
     // through the transport the client was built with, which reaches this server.
     HttpServer tokenServer = HttpServer.create(new InetSocketAddress(0), 0);
@@ -885,7 +892,7 @@ class ClientTest {
   }
 
   @Test
-  void bhvMisc073TheClientHasAWrapperClassForEveryDeclaredScheme() {
+  void bhvMisc073TheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
     java.util.stream.Stream.of(
             com.example.petstore.auth.PetStoreBasicAuthenticator.class,
             com.example.petstore.auth.AdminBasicAuthenticator.class,

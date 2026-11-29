@@ -11,7 +11,7 @@ describe {{moduleName}}::DefaultApiClient do
   parallelize_me!
 
   describe 'TLS verification disabled' do
-    it 'bhv_misc_266 caller default headers replace the SDK user agent and request id on the wire regardless of header name case' do
+    it 'bhv_misc_266 default headers the caller supplies replace the SDK user agent and request id on the wire' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -31,7 +31,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(response.body).wont_include('SdkDefault')
     end
 
-    it 'bhv_misc_271 with no proxy configured the client connects directly even when a proxy environment variable is set' do
+    it 'bhv_misc_271 with no proxy configured the client connects directly even when a proxy variable is set' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       dead = %w[HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy]
       bypass = %w[NO_PROXY no_proxy]
@@ -48,7 +48,7 @@ describe {{moduleName}}::DefaultApiClient do
       saved&.each { |name, value| ENV[name] = value }
     end
 
-    it 'bhv_misc_272 an authenticating proxy accepts the credentials carried in the proxy URL end to end' do
+    it 'bhv_misc_272 credentials in the proxy URL are accepted by an authenticating proxy end to end' do
       chasm_url = ENV.fetch('CHASM_INTERNAL_HTTP_URL')
       transport = {{moduleName}}::TransportOptions.builder
         .proxy("http://user:pass@#{ENV.fetch('PROXY_AUTH_HOST_PORT')}")
@@ -61,7 +61,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(JSON.parse(response.body)['method']).must_equal('GET')
     end
 
-    it 'bhv_misc_269 a self-signed endpoint is reached with verification disabled and rejected with it on' do
+    it 'bhv_misc_269 a self signed endpoint is reached when certificate verification is off and rejected when on' do
       chasm_url = ENV.fetch('CHASM_HTTPS_URL')
       off = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.verify_ssl(false).build)
       _(off.send_request(:GET, "#{chasm_url}/test/echo", {}, nil).status_code).must_equal(200)
@@ -70,7 +70,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(proc { on.send_request(:GET, "#{chasm_url}/test/echo", {}, nil) }).must_raise {{moduleName}}::Errors::NetworkError
     end
 
-    it 'bhv_misc_270 a missing CA certificate file is rejected even with verification disabled' do
+    it 'bhv_misc_270 a missing CA certificate file is rejected even when verification is off naming the file' do
       transport = {{moduleName}}::TransportOptions.builder.verify_ssl(false).ca_cert_path('/nonexistent/missing-ca.pem').build
       err = assert_raises(StandardError) do
         {{moduleName}}::DefaultApiClient.new(transport).send_request(:GET, 'http://localhost/echo', {}, nil)
@@ -78,7 +78,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(err.message).must_include 'missing-ca.pem'
     end
 
-    it 'bhv_transport_018 makes HTTPS request with verify_ssl=false' do
+    it 'bhv_transport_018 an HTTPS request with certificate verification off is made' do
       chasm_url = ENV.fetch('CHASM_HTTPS_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -93,7 +93,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(json['method']).must_equal('GET')
     end
 
-    it 'bhv_transport_062 with verify_ssl false accepts a certificate that fails validation' do
+    it 'bhv_transport_062 with TLS verification disabled a certificate that fails validation is accepted' do
       chasm_url = ENV.fetch('CHASM_HTTPS_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -127,7 +127,7 @@ describe {{moduleName}}::DefaultApiClient do
   end
 
   describe 'TLS verification enabled' do
-    it 'bhv_misc_038 with no CA certificate configured, server certificates are verified against the platform trust store' do
+    it 'bhv_misc_038 with no CA certificate configured certificates are verified against the platform store' do
       client = {{moduleName}}::DefaultApiClient.new
       err = assert_raises({{moduleName}}::Errors::NetworkError) do
         client.send_request(:GET, "#{ENV.fetch('CHASM_HTTPS_URL')}/test/echo", {}, nil)
@@ -137,7 +137,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(err.cause).must_be_kind_of(Faraday::SSLError)
     end
 
-    it 'bhv_transport_025 rejects a server certificate signed by a CA the system does not trust' do
+    it 'bhv_transport_025 with certificate verification on an address the certificate does not name is rejected' do
       client = {{moduleName}}::DefaultApiClient.new
       err = assert_raises({{moduleName}}::Errors::NetworkError) do
         client.send_request(:GET, "#{ENV.fetch('CHASM_HTTPS_URL')}/test/echo", {}, nil)
@@ -147,7 +147,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(err.cause).must_be_kind_of(Faraday::SSLError)
     end
 
-    it 'bhv_transport_093 a server certificate signed by another CA is rejected with a network error' do
+    it 'bhv_transport_093 a server certificate signed by another CA than the configured one is rejected as a network error' do
       key = OpenSSL::PKey::RSA.new(2048)
       other_ca = OpenSSL::X509::Certificate.new
       other_ca.version = 2
@@ -173,7 +173,7 @@ describe {{moduleName}}::DefaultApiClient do
       file&.unlink
     end
 
-    it 'bhv_transport_023 rejects a server certificate the configured CA did not sign' do
+    it 'bhv_transport_023 the default transport rejects a certificate from an untrusted CA' do
       key = OpenSSL::PKey::RSA.new(2048)
       other_ca = OpenSSL::X509::Certificate.new
       other_ca.version = 2
@@ -217,7 +217,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(json['method']).must_equal('GET')
     end
 
-    it 'bhv_transport_009 ignores the ambient proxy environment when no proxy is configured' do
+    it 'bhv_transport_009 ignores ambient proxy environment variables when no proxy is configured' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       dead = %w[HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy]
       bypass = %w[NO_PROXY no_proxy]
@@ -239,7 +239,7 @@ describe {{moduleName}}::DefaultApiClient do
     # The fixture proxy's second port answers 407 unless the request carries
     # Proxy-Authorization, so these two prove the credentials in the proxy URL
     # reach the proxy on the wire.
-    it 'bhv_transport_001 authenticating proxy accepts the credentials from the proxy URL' do
+    it 'bhv_transport_001 proxy URL with embedded basic auth credentials routes through proxy' do
       chasm_url = ENV.fetch('CHASM_INTERNAL_HTTP_URL')
       transport = {{moduleName}}::TransportOptions.builder
         .proxy("http://user:pass@#{ENV.fetch('PROXY_AUTH_HOST_PORT')}")
@@ -264,7 +264,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(response.status_code).must_equal(407)
     end
 
-    it 'bhv_transport_063 authenticating proxy answers 407 when no credentials are sent' do
+    it 'bhv_transport_063 a proxy that requires credentials answers 407 when none are sent' do
       chasm_url = ENV.fetch('CHASM_INTERNAL_HTTP_URL')
       transport = {{moduleName}}::TransportOptions.builder
         .proxy("http://#{ENV.fetch('PROXY_AUTH_HOST_PORT')}")
@@ -281,7 +281,7 @@ describe {{moduleName}}::DefaultApiClient do
     # the tunnel — otherwise the proxy 407s. Faraday reads userinfo
     # natively from the URL; we assert TransportOptions preserves the
     # userinfo end-to-end.
-    it 'bhv_transport_021 proxy_with_credentials_injects_basic_authorization' do
+    it 'bhv_transport_021 proxy with credentials injects basic authorization' do
       require 'base64'
       require 'uri'
 
@@ -305,7 +305,7 @@ describe {{moduleName}}::DefaultApiClient do
     # the userinfo (java.net.http.HttpClient strips it); ruby preserves it —
     # TransportOptions keeps the userinfo verbatim and Faraday parses
     # user/password from the proxy URL. Canonical = creds carried.
-    it 'bhv_misc_031 a proxy credential is sent exactly when the proxy URL includes user information' do
+    it 'bhv_misc_031 a proxy credential is sent to the proxy exactly when the proxy URL has user information' do
       require 'base64'
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -328,7 +328,7 @@ describe {{moduleName}}::DefaultApiClient do
       _("Basic #{encoded}").must_equal('Basic dXNlcjpwYXNz')
     end
 
-    it 'bhv_transport_020 carries user:pass userinfo from the canonical proxy URL' do
+    it 'bhv_transport_020 a proxy URL with user and password in its userinfo carries proxy credentials' do
       require 'base64'
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -353,7 +353,7 @@ describe {{moduleName}}::DefaultApiClient do
   end
 
   describe 'HTTP proxy with TLS' do
-    it 'bhv_transport_016 makes HTTPS request through proxy with verify_ssl=false' do
+    it 'bhv_transport_016 an HTTPS request through a proxy with certificate verification off is made' do
       chasm_url = ENV.fetch('CHASM_INTERNAL_HTTPS_URL')
       proxy_url = ENV.fetch('PROXY_URL')
 
@@ -398,7 +398,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(error.cause).wont_be_nil
     end
 
-    it 'bhv_transport_060 cancelling an in-flight call aborts the request without reporting a timeout' do
+    it 'bhv_transport_060 cancelling an in flight call aborts the request without reporting a timeout' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       client = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.timeout(30_000).build)
       cancelled = Class.new(StandardError)
@@ -412,7 +412,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(worker.alive?).must_equal false
     end
 
-    it 'bhv_redirects_054 a redirect chain past the timeout budget fails and the budget is shared across hops' do
+    it 'bhv_redirects_054 a redirect chain past the timeout budget fails with a timeout error shared across all hops' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -425,7 +425,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(error.status_code).must_equal 0
     end
 
-    it 'bhv_redirects_009 spends one budget across every redirect hop' do
+    it 'bhv_redirects_009 the timeout is one budget for every redirect hop' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -438,7 +438,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(error.status_code).must_equal 0
     end
 
-    it 'bhv_redirects_002 completes the redirect chain within a sufficient budget' do
+    it 'bhv_redirects_002 a redirect chain inside the budget completes' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -504,19 +504,19 @@ describe {{moduleName}}::DefaultApiClient do
       thread&.join(2)
     end
 
-    it 'bhv_transport_068 a call made after the caller was cancelled raises that cancellation and sends no request' do
+    it 'bhv_transport_068 a call whose cancellation has already happened raises the cancellation error and sends nothing' do
       assert_cancelled_before_sending
     end
 
-    it 'bhv_misc_035 a call whose cancellation already happened is rejected with it, not with a timeout error' do
+    it 'bhv_misc_035 a call whose signal is already aborted is rejected with an abort error not a timeout' do
       assert_cancelled_before_sending
     end
 
-    it 'bhv_misc_152 a call whose cancellation already happened rejects immediately without sending the request' do
+    it 'bhv_misc_152 a call whose cancel signal is already aborted rejects at once and sends nothing' do
       assert_cancelled_before_sending
     end
 
-    it 'bhv_transport_083 cancelling the client-level cancellation token aborts a request already in flight' do
+    it 'bhv_transport_083 a cancellation supplied at client level aborts a request that is already in flight' do
       server, accepted, thread, url = hanging_server
       token = {{moduleName}}::CancellationToken.new
       options = {{moduleName}}::TransportOptions.builder.timeout(30_000).cancellation_token(token).build
@@ -550,7 +550,7 @@ describe {{moduleName}}::DefaultApiClient do
       thread&.join(2)
     end
 
-    it 'bhv_transport_069 a cancellation that fires through an outer timeout reaches the request and closes it' do
+    it 'bhv_transport_069 cancellation and context values given to a call reach the transport and cancelling cancels it' do
       server, accepted, thread, url = hanging_server
       cancelled = Class.new(StandardError)
       client = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.timeout(30_000).build)
@@ -566,7 +566,7 @@ describe {{moduleName}}::DefaultApiClient do
       thread&.join(2)
     end
 
-    it 'bhv_misc_153 cancelling one in-flight request of a client leaves the same client usable for the next one' do
+    it 'bhv_misc_153 a cancel signal set on the client or on a call cancels the same in flight request' do
       server, accepted, thread, url = hanging_server
       cancelled = Class.new(StandardError)
       client = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.timeout(30_000).build)
@@ -586,7 +586,7 @@ describe {{moduleName}}::DefaultApiClient do
       thread&.join(2)
     end
 
-    it 'bhv_transport_085 the timeout still raises the network timeout error when an outer cancellation never fires' do
+    it 'bhv_transport_085 a timeout still raises the network timeout error when an unused cancellation token is supplied' do
       server, _accepted, thread, url = hanging_server
       client = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.timeout(500).build)
       error = assert_raises({{moduleName}}::Errors::NetworkTimeoutError) do
@@ -598,7 +598,7 @@ describe {{moduleName}}::DefaultApiClient do
       thread&.join(2)
     end
 
-    it 'bhv_misc_029 a caller timeout that fires surfaces as the caller own error and is never wrapped in the SDK error type' do
+    it 'bhv_misc_029 a cancellation or deadline set by the caller surfaces as the callers own error' do
       server, _accepted, thread, url = hanging_server
       mine = Class.new(StandardError)
       client = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.timeout(30_000).build)
@@ -614,7 +614,7 @@ describe {{moduleName}}::DefaultApiClient do
   end
 
   describe 'proxy credential across a redirect' do
-    it 'bhv_misc_128 a cross-origin redirect keeps the proxy credential on every request through the shared transport' do
+    it 'bhv_misc_128 a cross origin redirect never removes the proxy credential applied to every request' do
       server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
       seen = []
       thread = Thread.new do
@@ -654,7 +654,7 @@ describe {{moduleName}}::DefaultApiClient do
   end
 
   describe 'hostname verification' do
-    it 'bhv_misc_268 a certificate from the trusted CA is rejected when its names do not include the host reached' do
+    it 'bhv_misc_268 a server certificate from a trusted CA is still rejected when the hostname does not match' do
       ca_key = OpenSSL::PKey::RSA.new(2048)
       ca = OpenSSL::X509::Certificate.new
       ca.version = 2
@@ -734,7 +734,7 @@ describe {{moduleName}}::DefaultApiClient do
   end
 
   describe 'User-Agent header' do
-    it 'bhv_transport_012 injects custom User-Agent header' do
+    it 'bhv_transport_012 injects custom User Agent header' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -749,7 +749,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(json['headers']['user-agent']).must_equal('MyApp/1.0')
     end
 
-    it 'bhv_transport_003 keeps a lower-case caller User-Agent and X-Request-ID instead of injecting' do
+    it 'bhv_transport_003 a caller header in any letter case suppresses the injected User Agent and X Request ID' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -771,7 +771,7 @@ describe {{moduleName}}::DefaultApiClient do
   end
 
   describe 'X-Request-ID injection' do
-    it 'bhv_transport_014 injects X-Request-ID header with UUID format' do
+    it 'bhv_transport_014 injects X Request ID header with UUID format' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -788,7 +788,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(request_id).must_match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
     end
 
-    it 'bhv_transport_008 generates unique X-Request-ID per request' do
+    it 'bhv_transport_008 generates unique X Request ID per request' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -808,7 +808,7 @@ describe {{moduleName}}::DefaultApiClient do
   end
 
   describe 'default headers' do
-    it 'bhv_transport_011 includes transport-level default headers' do
+    it 'bhv_transport_011 includes transport level default headers' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -823,7 +823,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(json['headers']['x-custom']).must_equal('custom-value')
     end
 
-    it 'bhv_misc_050 per-call options override the options object and an unset option falls through to it' do
+    it 'bhv_misc_050 per call options override the options object and unset ones fall through to its value' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -841,7 +841,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(json['headers']['accept']).must_equal('application/json')
     end
 
-    it 'bhv_options_004 caller headers override transport default headers' do
+    it 'bhv_options_004 caller headers override transport defaults' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -942,7 +942,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(json['body']).wont_be_empty
     end
 
-    it 'bhv_retries_012 replays multipart body across 307 redirects (T-new-3)' do
+    it 'bhv_retries_012 multipart body replayed on 307 redirect' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -976,7 +976,7 @@ describe {{moduleName}}::DefaultApiClient do
     # threads. Each call sends its own X-Call-Id, and the mock server echoes
     # the request it received, so every response must carry the id of the
     # call that got it.
-    it 'bhv_transport_800 one client shared by 50 concurrent calls returns each call its own response' do
+    it 'bhv_transport_800 one client shared by 50 concurrent calls returns each call the response to its own request' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       client = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.build)
       calls = 50
@@ -1005,7 +1005,7 @@ describe {{moduleName}}::DefaultApiClient do
     # SDK the redirect loop keeps its hop counter (`hops`) as a local
     # variable inside #send_request, so there is no shared state to corrupt
     # — this test confirms that and guards against a regression.
-    it 'bhv_redirects_003 scopes redirect counting per request across concurrent calls' do
+    it 'bhv_redirects_003 concurrent requests do not share their redirect budget' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = {{moduleName}}::TransportOptions.builder
@@ -1052,7 +1052,7 @@ describe {{moduleName}}::DefaultApiClient do
     # once, while a non-redirecting request issued on the same client at the
     # same time must still succeed — proving the refusal error is scoped to
     # the calling request, not stored on the client.
-    it 'bhv_redirects_047 scopes the too-many-redirects refusal per request across concurrent calls' do
+    it 'bhv_redirects_047 a redirect refusal in one request does not change the outcome of concurrent requests' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       # follow_redirects=true but max_redirects=0: the server still answers
@@ -1099,7 +1099,7 @@ describe {{moduleName}}::DefaultApiClient do
   end
 
   describe 'max redirects' do
-    it 'bhv_redirects_006 following stops at the configured maximum number of redirects' do
+    it 'bhv_redirects_006 respects max Redirects limit' do
       transport = {{moduleName}}::TransportOptions.builder
         .follow_redirects(true)
         .max_redirects(5)
@@ -1125,7 +1125,7 @@ describe {{moduleName}}::DefaultApiClient do
     # W-new-2: multipart field-name validation must run on every branch (not
     # just binary). Confirm that even for a plain String value, a CR/LF in
     # the field name is rejected, preventing Content-Disposition smuggling.
-    it 'bhv_serializationwire_026 multipart_field_name_with_crlf_rejected_on_string_value' do
+    it 'bhv_serializationwire_026 multipart field name with crlf rejected on string value' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       client = {{moduleName}}::DefaultApiClient.new
@@ -1156,19 +1156,19 @@ describe {{moduleName}}::DefaultApiClient do
       _(JSON.parse(response.body)['title']).must_equal('compressed fixture body')
     end
 
-    it 'bhv_transport_088 a validly gzip-encoded response body is decoded before it is returned' do
+    it 'bhv_transport_088 a response body that is validly gzip encoded is decoded before it is returned' do
       assert_decodes('gzip')
     end
 
-    it 'bhv_misc_039 a well-formed gzip stream whose decoded content is empty or zero is returned as that content' do
+    it 'bhv_misc_039 a well formed gzip or deflate stream of empty or zero content is returned as that content' do
       assert_decodes('gzip')
     end
 
-    it 'bhv_transport_005 a gzip response body is decompressed' do
+    it 'bhv_transport_005 decompresses gzip response' do
       assert_decodes('gzip')
     end
 
-    it 'bhv_transport_004 a brotli response body is decompressed' do
+    it 'bhv_transport_004 a br response is decoded with the SDK codec where available or a registered br decoder' do
       skip 'brotli gem not installed (optional group)' unless defined?(Brotli)
       assert_decodes('br')
     end
@@ -1184,7 +1184,7 @@ describe {{moduleName}}::DefaultApiClient do
     # Content-Length: 0. Some servers / WAFs reject body-bearing verbs
     # with no Content-Length (411 Length Required). The client sends an
     # empty body and Content-Length: 0 explicitly on body-bearing verbs.
-    it 'bhv_misc_037 a response body that is not decoded keeps its Content-Length header' do
+    it 'bhv_misc_037 a response body that is not decoded keeps its Content Length header' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       client = {{moduleName}}::DefaultApiClient.new
       response = client.send_request(:POST, "#{chasm_url}/test/echo", {}, nil)
@@ -1194,7 +1194,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(json['contentLength']).must_equal(0)
     end
 
-    it 'bhv_transport_019 post_with_null_body_sends_content_length_zero' do
+    it 'bhv_transport_019 post with null body sends content length zero' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       client = {{moduleName}}::DefaultApiClient.new
       response = client.send_request(:POST, "#{chasm_url}/test/echo", {}, nil)
@@ -1217,7 +1217,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(cookies.index('a=1')).must_be :<, cookies.index('b=2')
     end
 
-    it 'bhv_transport_022 keeps every value of a repeated response header, in order' do
+    it 'bhv_transport_022 repeated response headers are joined in order' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       response = {{moduleName}}::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/response-headers", {}, nil)
 
@@ -1228,7 +1228,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(cookies.index('a=1')).must_be :<, cookies.index('b=2')
     end
 
-    it 'bhv_transport_067 returns a 200 without a body as an empty body, not an error' do
+    it 'bhv_transport_067 a successful response with no body is returned as a success with an empty body' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       response = {{moduleName}}::DefaultApiClient.new.send_request(:GET, "#{chasm_url}/test/empty", {}, nil)
 
@@ -1289,7 +1289,7 @@ describe {{moduleName}}::DefaultApiClient do
       [server, thread, accepted, closed, "http://127.0.0.1:#{server.addr[1]}/items"]
     end
 
-    it 'bhv_langruby_098 several calls to one host share one kept-alive socket' do
+    it 'bhv_langruby_098 several calls to one host share one kept alive socket' do
       server, thread, accepted, _closed, url = keep_alive_server
       client = {{moduleName}}::DefaultApiClient.new
       3.times { _(client.send_request(:GET, url, {}, nil).status_code).must_equal 200 }
@@ -1300,7 +1300,7 @@ describe {{moduleName}}::DefaultApiClient do
       thread&.join(2)
     end
 
-    it 'bhv_langruby_099 closing the client closes the kept-alive socket it holds' do
+    it 'bhv_langruby_099 closing the client closes the kept alive socket it holds' do
       server, thread, _accepted, closed, url = keep_alive_server
       client = {{moduleName}}::DefaultApiClient.new
       _(client.send_request(:GET, url, {}, nil).status_code).must_equal 200
@@ -1311,7 +1311,7 @@ describe {{moduleName}}::DefaultApiClient do
       thread&.join(2)
     end
 
-    it 'bhv_langruby_100 a body shorter than its Content-Length is a network error, not a short success' do
+    it 'bhv_langruby_100 a body shorter than its Content Length on a kept alive connection is a network error' do
       server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
       thread = Thread.new do
         conn = server.accept
@@ -1351,7 +1351,7 @@ describe {{moduleName}}::DefaultApiClient do
       Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
     end
 
-    it 'bhv_redirects_001 a 302 https->http with a body is refused (the body is never replayed in plain text and the call fails)' do
+    it 'bhv_redirects_001 a 302 from https to http with a body is refused because the body is never replayed in plain text' do
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.post('/r') do
           [302, { 'location' => 'http://localhost/landing' }, '']
@@ -1369,7 +1369,7 @@ describe {{moduleName}}::DefaultApiClient do
       end
     end
 
-    it 'bhv_retries_051 a request with a body is refused with status 307 when a redirect downgrades https to http' do
+    it 'bhv_retries_051 a request with a body fails with status 307 when a redirect downgrades https to http' do
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.post('/upload') do
           [307, { 'location' => 'http://insecure.example.com/upload' }, '']
@@ -1385,7 +1385,7 @@ describe {{moduleName}}::DefaultApiClient do
       end
     end
 
-    it 'bhv_retries_010 a 307 HTTPS to HTTP redirect with a body raises ApiError (TLS downgrade)' do
+    it 'bhv_retries_010 a 307 from https to http with a body raises an error since the body is never replayed' do
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.post('/upload') do
           [307, { 'location' => 'http://insecure.example.com/upload' }, '']
@@ -1401,7 +1401,7 @@ describe {{moduleName}}::DefaultApiClient do
       end
     end
 
-    it 'bhv_retries_011 a 308 HTTPS to HTTP redirect with a body raises ApiError (TLS downgrade)' do
+    it 'bhv_retries_011 a 308 from https to http with a body raises an error since the body is never replayed' do
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.post('/upload') do
           [308, { 'location' => 'http://insecure.example.com/upload' }, '']
@@ -1433,7 +1433,7 @@ describe {{moduleName}}::DefaultApiClient do
       Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
     end
 
-    it 'bhv_redirects_050 a redirect status sends the method on as the status prescribes' do
+    it 'bhv_redirects_050 for redirects 301 302 303 307 and 308 the follow up method and body match RFC 9110' do
       {
         301 => { 'POST' => 'GET', 'PUT' => 'PUT', 'PATCH' => 'PATCH', 'DELETE' => 'DELETE' },
         302 => { 'POST' => 'GET', 'PUT' => 'PUT', 'PATCH' => 'PATCH', 'DELETE' => 'DELETE' },
@@ -1465,7 +1465,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(-> { client.send_request(:GET, 'http://localhost/start', {}, nil) }).must_raise {{moduleName}}::Errors::ApiError
     end
 
-    it 'bhv_redirects_048 a 301 or 302 turns a POST follow-up into a GET with no body' do
+    it 'bhv_redirects_048 a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs' do
       [301, 302].each do |status|
         seen = [] # : Array[Array[String]]
         transport = {{moduleName}}::TransportOptions.builder
@@ -1476,7 +1476,7 @@ describe {{moduleName}}::DefaultApiClient do
       end
     end
 
-    it 'bhv_redirects_049 a 307 or 308 repeats the request with the same method and body, followed by default' do
+    it 'bhv_redirects_049 a 307 or 308 repeats the request with the same method and body and redirects are followed' do
       [307, 308].each do |status|
         %i[post put patch delete].each do |verb|
           seen = [] # : Array[Array[String]]
@@ -1488,7 +1488,7 @@ describe {{moduleName}}::DefaultApiClient do
       end
     end
 
-    it 'bhv_redirects_046 follows a chain within the redirect limit and refuses one past it with the 3xx status' do
+    it 'bhv_redirects_046 a redirect chain past the configured limit raises a too many redirects error with the 3xx status' do
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.get('/a') { [302, { 'location' => '/b' }, ''] }
         stub.get('/b') { [302, { 'location' => '/c' }, ''] }
@@ -1505,7 +1505,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(err.status_code).must_equal 302
     end
 
-    it 'bhv_redirects_052 a cross-origin redirect removes Authorization, Cookie, Proxy-Authorization and secret headers' do
+    it 'bhv_redirects_052 a redirect to a different origin removes Authorization Cookie and secret headers' do
       seen = [] # : Array[Hash[String, String]]
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.get('http://localhost/start') { [302, { 'location' => 'http://other.example/final' }, ''] }
@@ -1520,7 +1520,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(seen.first.keys.map(&:downcase) & %w[authorization cookie proxy-authorization x-api-secret]).must_be_empty
     end
 
-    it 'bhv_redirects_053 Authorization is kept on a same-origin redirect and dropped when the scheme changes either way' do
+    it 'bhv_redirects_053 authorization is kept on same origin redirects and removed when the scheme changes' do
       kept = []
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
         stub.get('http://localhost/same') { [302, { 'location' => 'http://localhost/final' }, ''] }
@@ -1543,7 +1543,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(kept).must_equal [true, false, false]
     end
 
-    it 'bhv_redirects_029 rewrites the method only as RFC 9110 section 15.4 allows' do
+    it 'bhv_redirects_029 a redirect rewrites the method only as RFC 9110 section 15 4 allows' do
       run = lambda do |status, verb|
         seen = [] # : Array[Array[String]]
         transport = {{moduleName}}::TransportOptions.builder
@@ -1559,7 +1559,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(run.call(308, :post)).must_equal([%w[POST payload]])
     end
 
-    it 'bhv_redirects_051 a 303 turns every follow-up into a GET except that HEAD stays HEAD' do
+    it 'bhv_redirects_051 a 303 turns a follow up request into a GET except that a HEAD request stays HEAD' do
       run = lambda do |verb, body|
         seen = [] # : Array[Array[String]]
         transport = {{moduleName}}::TransportOptions.builder
@@ -1575,7 +1575,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(run.call(:head, nil)).must_equal([['HEAD', '']])
     end
 
-    it 'bhv_redirects_036 turns every method except HEAD into GET on a 303' do
+    it 'bhv_redirects_036 a 303 redirect turns every method except HEAD into GET' do
       run = lambda do |verb, body|
         seen = [] # : Array[Array[String]]
         transport = {{moduleName}}::TransportOptions.builder
@@ -1603,7 +1603,7 @@ describe {{moduleName}}::DefaultApiClient do
       Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
     end
 
-    it 'bhv_lifecycle_042 a caller-supplied connection sends its requests through that transport' do
+    it 'bhv_lifecycle_042 a client built with a caller supplied HTTP transport sends its requests through it' do
       seen = [] # : Array[Hash[String, String]]
       transport = {{moduleName}}::TransportOptions.builder.connection(injected_connection(seen)).user_agent('sdk-ua/1').build
       client = {{moduleName}}::DefaultApiClient.new(transport)
@@ -1614,7 +1614,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(seen.first['User-Agent']).must_equal('sdk-ua/1')
     end
 
-    it 'bhv_transport_092 a caller-supplied HTTP connection receives the SDK request' do
+    it 'bhv_transport_092 a caller supplied HTTP client or connection pool receives the SDKs request' do
       seen = [] # : Array[Hash[String, String]]
       transport = {{moduleName}}::TransportOptions.builder.connection(injected_connection(seen)).user_agent('sdk-ua/1').build
       client = {{moduleName}}::DefaultApiClient.new(transport)
@@ -1625,7 +1625,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(seen.first['User-Agent']).must_equal('sdk-ua/1')
     end
 
-    it 'bhv_transport_040 sends the request through the supplied connection with the SDK user agent applied' do
+    it 'bhv_transport_040 injected http client receives the request with sdk defaults applied' do
       seen = [] # : Array[Hash[String, String]]
       transport = {{moduleName}}::TransportOptions.builder.connection(injected_connection(seen)).user_agent('sdk-ua/1').build
       client = {{moduleName}}::DefaultApiClient.new(transport)
@@ -1636,7 +1636,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(seen.first['User-Agent']).must_equal('sdk-ua/1')
     end
 
-    it 'bhv_lifecycle_045 closing the client leaves a caller-supplied connection open and usable' do
+    it 'bhv_lifecycle_045 closing the SDK client does not close an HTTP client or session the caller supplied' do
       conn = injected_connection([])
       closed = [] # : Array[bool]
       conn.define_singleton_method(:close) { closed << true }
@@ -1646,7 +1646,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(closed).must_be_empty
     end
 
-    it 'bhv_lifecycle_043 a request after close fails with an error and never reaches the network' do
+    it 'bhv_lifecycle_043 after close a new request fails with a closed client error and never reaches the network' do
       seen = []
       client = {{moduleName}}::DefaultApiClient.new({{moduleName}}::TransportOptions.builder.connection(injected_connection(seen)).build)
       client.close
@@ -1654,7 +1654,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(seen).must_be_empty
     end
 
-    it 'bhv_lifecycle_044 a request in flight when the client closes still completes' do
+    it 'bhv_lifecycle_044 a request in flight when the client is closed retries included still completes' do
       started = Queue.new
       release = Queue.new
       stubs = Faraday::Adapter::Test::Stubs.new do |stub|
@@ -1673,7 +1673,7 @@ describe {{moduleName}}::DefaultApiClient do
       _(worker.value.status_code).must_equal 200
     end
 
-    it 'bhv_lifecycle_009 does not close the supplied connection when the client is closed' do
+    it 'bhv_lifecycle_009 closing a client never closes a transport the caller supplied' do
       conn = injected_connection([])
       closed = [] # : Array[bool]
       conn.define_singleton_method(:close) { closed << true }

@@ -12,7 +12,7 @@ import Testing
 
 @Suite final class MetadataTests {
 
-  @Test func testBhvModels008SerializeDeserialize() throws {
+  @Test func testBhvModels008SerializeEmptyMetadata() throws {
     let original = Metadata()
 
     let data = try JSONEncoder().encode(original)
@@ -24,7 +24,9 @@ import Testing
 
   /* The header comment of a source file prints the API description as prose:
      a quote in it is a quote, not a backslash and a quote. */
-  @Test func testBhvModels006FileHeaderDescriptionHasNoEscapedQuotes() throws {
+  @Test func testBhvModels006FileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuotes()
+    throws
+  {
     let file = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
       .appendingPathComponent("Sources/PetstoreClient/DefaultApiClient.swift")
     let source = try String(contentsOf: file, encoding: .utf8)
@@ -34,7 +36,11 @@ import Testing
   }
 
   /* A model's externalDocs description is printed verbatim: the quotes, angle brackets and ampersand stay as written, with no HTML entities. */
-  @Test func testBhvSerializationobject227ModelExternalDocsDescriptionIsVerbatim() throws {
+  @Test
+  func
+    testBhvSerializationobject227AModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities()
+    throws
+  {
     let file = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
       .appendingPathComponent("Sources/PetstoreClient/Models/Account.swift")
     let source = try String(contentsOf: file, encoding: .utf8)
@@ -43,7 +49,10 @@ import Testing
         "/// See https://example.com/docs/account Account <docs> & \"notes\" it's here"))
   }
 
-  @Test func testBhvSerialization085DeserializeFromJSON() throws {
+  @Test
+  func testBhvSerialization085ADateTimeFieldInAModelDecodesFromItsISO8601StringIntoADateTimeValue()
+    throws
+  {
     // Use ObjectSerializer.deserialize which has the correct ISO-8601 date strategy
     let jsonData = Data("{\"createdAt\":\"2024-01-15T10:30:00+00:00\"}".utf8)
 
@@ -51,14 +60,14 @@ import Testing
     #expect(metadata != nil)
   }
 
-  @Test func testBhvModels003AnEmptyObjectDeserializesIntoAModelWithNoValues() throws {
+  @Test func testBhvModels003DeserializeEmptyObject() throws {
     let jsonData = Data("{}".utf8)
 
     let metadata = try ObjectSerializer.deserialize(jsonData, as: Metadata.self)
     #expect(metadata != nil)
   }
 
-  @Test func testBhvModels004DeserializeWithAdditionalProperties() throws {
+  @Test func testBhvModels004DeserializesAdditionalStringProperties() throws {
     // Metadata may contain additional properties beyond the defined schema fields.
     // This test verifies that unknown fields are handled gracefully during
     // deserialization (either ignored or captured depending on schema config).
@@ -79,7 +88,10 @@ import Testing
   }
 
   /* The additional properties are a string-keyed map of the value type: the compiler checks the annotation. */
-  @Test func testBhvModels009AdditionalPropertiesAreAMapOfTheValueType() throws {
+  @Test
+  func testBhvModels009AdditionalPropertiesWithADeclaredValueTypeAreExposedAsAStringKeyedMapOfIt()
+    throws
+  {
     let jsonData = Data("{\"extra\":\"x\"}".utf8)
     let metadata = try #require(try ObjectSerializer.deserialize(jsonData, as: Metadata.self))
     let extras: [String: String] = metadata.additionalProperties
@@ -87,7 +99,11 @@ import Testing
   }
 
   /* The patternProperties schema types the extra properties (#84). */
-  @Test func testBhvModels704PatternPropertiesTypeTheExtraProperties() throws {
+  @Test
+  func
+    testBhvModels704APatternPropertiesValueSchemaTypesTheExtraPropertiesAndAWrongTypeFailsDecoding()
+    throws
+  {
     let sensors = try #require(
       try ObjectSerializer.deserialize(
         Data("{\"site\":\"north\",\"s1\":3,\"s2\":4}".utf8), as: Sensors.self))
@@ -99,7 +115,10 @@ import Testing
   }
 
   /* A value of the wrong JSON type fails the decode with the SDK's serialization error. */
-  @Test func testBhvModels025AdditionalPropertyOfTheWrongJsonTypeFailsTheDecode() {
+  @Test
+  func
+    testBhvModels025AnAdditionalPropertyWithTheWrongJSONTypeFailsTheDecodeAndExtrasAffectEquality()
+  {
     for body in ["{\"a\":2.5}", "{\"a\":\"2\"}"] {
       #expect(throws: SerializationError.self) {
         try ObjectSerializer.deserialize(Data(body.utf8), as: Counters.self)
@@ -111,7 +130,10 @@ import Testing
   }
 
   /* A value whose type is a model decodes to that model. */
-  @Test func testBhvModels026ModelValuedAdditionalPropertyDecodesToTheModel() throws {
+  @Test
+  func testBhvModels026ATypedAdditionalPropertyDecodesToItsModelAndUndeclaredKeysSurviveARoundTrip()
+    throws
+  {
     let jsonData = Data("{\"label\":\"l\",\"a\":{\"id\":1,\"name\":\"x\"}}".utf8)
     let roster = try #require(try ObjectSerializer.deserialize(jsonData, as: Roster.self))
     let category: Category? = roster.additionalProperties["a"]
@@ -123,7 +145,9 @@ import Testing
   }
 
   /* A null extra is rejected unless the value schema is nullable. */
-  @Test func testBhvModels027NullAdditionalPropertyIsRejectedUnlessNullable() throws {
+  @Test func testBhvModels027ANullAdditionalPropertyValueIsRejectedUnlessTheValueSchemaIsNullable()
+    throws
+  {
     #expect(throws: SerializationError.self) {
       try ObjectSerializer.deserialize(Data("{\"a\":null}".utf8), as: Counters.self)
     }
@@ -133,7 +157,11 @@ import Testing
   }
 
   /* A typed extra is written flat in its wire form, after the declared properties. */
-  @Test func testBhvModels028TypedAdditionalPropertyIsWrittenFlatInWireForm() throws {
+  @Test
+  func
+    testBhvModels028ATypedAdditionalPropertyIsWrittenBackAtTheTopLevelAfterTheDeclaredProperties()
+    throws
+  {
     let when = Date(timeIntervalSince1970: 1_704_067_200)
     let moments = Moments(label: "l", additionalProperties: ["at": when])
     let json = try ObjectSerializer.serialize(moments)
@@ -149,7 +177,9 @@ import Testing
   }
 
   /* A free-form additionalProperties keeps every JSON value as it arrives. */
-  @Test func testBhvModels029FreeFormAdditionalPropertiesKeepAnyValue() throws {
+  @Test func testBhvModels029AFreeFormAdditionalPropertiesKeepsAcceptingAndReturningAnyJSONValue()
+    throws
+  {
     let jsonData = Data("{\"a\":1,\"b\":\"x\",\"c\":[true],\"d\":null}".utf8)
     let freeform = try #require(try ObjectSerializer.deserialize(jsonData, as: Freeform.self))
     #expect(freeform.additionalProperties["a"]?.value as? Int == 1)
@@ -159,7 +189,7 @@ import Testing
   }
 
   /* The description dumps the declared fields and the additionalProperties map. */
-  @Test func testBhvModels012ToStringDumpsTheFieldsAndAdditionalProperties() {
+  @Test func testBhvModels012ToStringDumpsTheFieldsAndTheAdditionalPropertiesMap() {
     let metadata = Metadata(additionalProperties: ["customField": "hello"])
     let dump = String(describing: metadata)
     #expect(dump.contains("createdAt: nil"))
@@ -183,7 +213,7 @@ import Testing
 
   /* A colliding additionalProperties key never overrides the declared
    * property: the declared value wins and the key is written once. */
-  @Test func testBhvModels010DeclaredPropertyWinsOverCollidingAdditionalProperty() throws {
+  @Test func testBhvModels010TestDeclaredPropertyWinsOverCollidingAdditionalProperty() throws {
     let when = Date(timeIntervalSince1970: 1_705_315_800)
     let metadata = Metadata(createdAt: when, additionalProperties: ["createdAt": "x"])
     let json = try ObjectSerializer.serialize(metadata)
@@ -201,7 +231,7 @@ import Testing
     #expect(!(data.isEmpty))
   }
 
-  @Test func testBhvModels007NoNullExampleDocLine() throws {
+  @Test func testBhvModels007NoGeneratedModelCarriesALiteralExampleNullDocLine() throws {
     // Cross-SDK parity guard (L1): a property whose schema carries no example
     // must not emit a placeholder example doc line whose body is the literal
     // "null". The codegen supplies the string "null" as the example when the
@@ -231,7 +261,7 @@ import Testing
 
   // MARK: - Immutable models
 
-  @Test func testBhvModels016CopyClearsAnOptionalPropertyOnlyWithSomeNil() {
+  @Test func testBhvModels016ACopyClearsAnOptionalFieldOnlyWhenNullIsPassedExplicitlyElseKeepsIt() {
     let original = Order(id: 1, quantity: 7)
 
     #expect(original.copy(quantity: nil).quantity == 7)
@@ -239,7 +269,10 @@ import Testing
     #expect(original.copy(quantity: .some(nil)).id == 1)
   }
 
-  @Test func testBhvSerialization079CopyOfARequiredPropertyKeepsTheOthers() {
+  @Test
+  func
+    testBhvSerialization079CopyingAModelWithNamedChangesReturnsANewInstanceWithOnlyThoseFieldsChanged()
+  {
     let original = Reservation(reservationId: 31, quantity: 4)
     let changed = original.copy(quantity: 5)
 
@@ -247,7 +280,7 @@ import Testing
     #expect(original.quantity == 4)
   }
 
-  @Test func testBhvModels015CopyOfAModelWithAdditionalPropertiesKeepsThem() {
+  @Test func testBhvModels015AChangedCopyOfAModelKeepsTheAdditionalPropertiesOfTheOriginal() {
     let when = Date(timeIntervalSince1970: 1_705_315_800)
     let original = Metadata(createdAt: when, additionalProperties: ["extra": "x"])
 
@@ -260,7 +293,7 @@ import Testing
     #expect(moved.additionalProperties.keys.sorted() == ["extra"])
   }
 
-  @Test func testBhvLangswift041CopyOfARecursiveModelKeepsTheChild() {
+  @Test func testBhvLangswift041CopyingARecursiveModelKeepsItsChildAndCanClearIt() {
     let original = TreeNode(value: "root", child: TreeNode(value: "leaf"))
 
     #expect(original.copy(value: "renamed").child?.value == "leaf")
@@ -268,14 +301,14 @@ import Testing
   }
 
   /* An enum prints its wire value, not the case name. */
-  @Test func testBhvSerialization001EnumDescriptionIsTheWireValue() {
+  @Test func testBhvSerialization001TheTextFormOfAnEnumMemberIsExactlyItsDeclaredWireValue() {
     #expect("\(OrderStatusEnum.approved)" == "approved")
     #expect("\(Priority.number2)" == "2")
     #expect(String(describing: Priority.number3) == "3")
   }
 
   /* The package declares a non-empty description of itself. */
-  @Test func testBhvModels002TheReadmeDeclaresANonEmptyDescription() throws {
+  @Test func testBhvModels002DeclaresANonEmptyDescription() throws {
     let text = try readme()
     let lines = text.split(separator: "\n").dropFirst().map {
       $0.trimmingCharacters(in: .whitespaces)
@@ -297,7 +330,7 @@ import Testing
   }
 
   /* A model is a value: changing a copy leaves the original as it was. */
-  @Test func testBhvModels014ChangingACopyLeavesTheOriginalModelUnchanged() {
+  @Test func testBhvModels014OnceAModelIsBuiltItsPropertiesCannotBeReassigned() {
     let original = Pet(name: "Rex", photoUrls: [])
     let changed = original.copy(name: "Max")
     #expect(original.name == "Rex")
@@ -305,7 +338,7 @@ import Testing
   }
 
   /* Decoding a model without one of its required properties fails with an error that names the property. */
-  @Test func testBhvMisc140ADecodeWithoutARequiredPropertyNamesIt() {
+  @Test func testBhvMisc140BuildingAModelWithoutARequiredPropertyFailsWithAnErrorNamingIt() {
     let error = #expect(throws: SerializationError.self) {
       _ = try ObjectSerializer.deserialize("{\"photoUrls\":[]}", as: Pet.self)
     }
@@ -314,14 +347,15 @@ import Testing
 
   /* Building a model in code does not validate it: values that are wrong for the schema are kept as given and raise
      nothing (a wrong type or a missing required field cannot be written at all). */
-  @Test func testBhvSerialization068BuildingAModelDoesNotValidateIt() {
+  @Test
+  func testBhvSerialization068BuildingAModelInCodeDoesNotValidateItSoWrongTypesAreKeptAsGiven() {
     let pet = Pet(name: "", photoUrls: [""])
     #expect(pet.name == "")
     #expect(pet.photoUrls == [""])
     #expect(Order(quantity: -5).quantity == -5)
   }
 
-  @Test func testBhvModels021IntegerEnumMembersAreLowerCamelCase() {
+  @Test func testBhvModels021EachMemberOfAnIntegerBackedEnumCarriesItsDeclaredNumberAsItsValue() {
     #expect(Priority.allCases.map { "\($0)" } == ["1", "2", "3"])
     #expect(Priority.number1.rawValue == 1)
   }
@@ -349,13 +383,17 @@ import Testing
     "## Streaming",
     "## Configuration and transport options",
   ])
-  func testBhvLangswift042ReadmeHasTheSection(heading: String) throws {
+  func testBhvLangswift042TheREADMEHasEachSectionTheGeneratedPackagePromises(heading: String) throws
+  {
     #expect(try readme().contains("\n\(heading)\n"))
   }
 
   /* The README has a section "Testing your code" that names the group interface and the top-level interface and
      shows a fake. */
-  @Test func testBhvMocking009TestingYourCodeNamesTheGroupInterfaceAndTheClientInterface() throws {
+  @Test
+  func testBhvMocking009TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake()
+    throws
+  {
     let text = try readme()
     let start = try #require(text.range(of: "\n## Testing your code\n"))
     let rest = text[start.upperBound...]
@@ -365,7 +403,7 @@ import Testing
     #expect(section.contains("A fake conforms to the interface"))
   }
 
-  @Test func testBhvLangswift043ReadmeNamesTheRequestContextOnErrors() throws {
+  @Test func testBhvLangswift043TheREADMENamesTheRequestContextThatErrorsCarry() throws {
     let text = try readme()
     #expect(text.contains("`requestMethod` and `requestPath`"))
     #expect(text.contains("API returned status code 404 for GET /items/7"))
@@ -399,11 +437,13 @@ import Testing
     "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET",
     "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI",
   ])
-  func testBhvLangswift044ReadmeNamesEverySchemeEnvironmentVariable(variable: String) throws {
+  func testBhvLangswift044TheREADMENamesTheEnvironmentVariableOfEveryAuthenticationScheme(
+    variable: String
+  ) throws {
     #expect(try readme().contains("`\(variable)`"))
   }
 
-  @Test func testBhvLangswift045ReadmeSaysEveryOperationTakesAnOptionsStruct() throws {
+  @Test func testBhvLangswift045TheREADMESaysEveryOperationTakesAnOptionsStruct() throws {
     let text = try readme()
     #expect(text.contains("Every operation takes an options struct"))
     #expect(!text.contains("has no options struct yet"))
@@ -417,7 +457,10 @@ import Testing
     return try String(contentsOf: file, encoding: .utf8)
   }
 
-  @Test func testBhvSkills001ErrorHandlingNamesTheRootAndTheSiblingsOfApiError() throws {
+  @Test
+  func testBhvSkills001TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError()
+    throws
+  {
     let text = try skillsGuide()
     #expect(text.contains("- `OpenAPIError` (root)"))
     #expect(text.contains("  - `SerializationError`"))
@@ -425,7 +468,7 @@ import Testing
     #expect(text.contains("  - `OAuth2TokenError`"))
   }
 
-  @Test func testBhvSkills002ConfigurationDocumentsTheRetries() throws {
+  @Test func testBhvSkills002TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection() throws {
     let text = try skillsGuide()
     let configuration = try #require(text.range(of: "## Configuration"))
     let retries = try #require(text.range(of: "### Retries"))
@@ -433,11 +476,11 @@ import Testing
     #expect(text.contains("`0` disables"))
   }
 
-  @Test func testBhvLangswift046ReadmeListsTheLicenseInThePackageSection() throws {
+  @Test func testBhvLangswift046TheREADMEListsTheLicenseInThePackageSection() throws {
     #expect(try readme().contains("- License: Apache-2.0"))
   }
 
-  @Test func testBhvMetadata001ReadmeHasTheApiInformationSection() throws {
+  @Test func testBhvMetadata001TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() throws {
     #expect(try readme().contains("\n## API information\n"))
   }
 
@@ -473,7 +516,9 @@ import Testing
     return fences
   }
 
-  @Test func testBhvLangswift086ShipsAQuickstartThatBuildsAClientCallsAnOperationAndClosesIt()
+  @Test
+  func
+    testBhvLangswift086AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
     throws
   {
     let quickstart = try rootFile("examples/quickstart.swift")
@@ -483,7 +528,11 @@ import Testing
     #expect(quickstart.contains("client.close()"))
   }
 
-  @Test func testBhvLangswift087ReadsTheHostAndTheTokenFromTheVariablesTheReadmeNames() throws {
+  @Test
+  func
+    testBhvLangswift087TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential()
+    throws
+  {
     let quickstart = try rootFile("examples/quickstart.swift")
     let text = try readme()
     for name in ["SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"] {
@@ -493,7 +542,8 @@ import Testing
     #expect(!quickstart.contains("your-token"))
   }
 
-  @Test func testBhvLangswift088HoldsTheStatementsOfTheReadmeUsageFenceInTheQuickstartInOrder()
+  @Test
+  func testBhvLangswift088TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine()
     throws
   {
     let quickstart = try rootFile("examples/quickstart.swift")
@@ -513,7 +563,10 @@ import Testing
     }
   }
 
-  @Test func testBhvLangswift089DeclaresTheKindOfEverySwiftFenceOfReadmeAndSkills() throws {
+  @Test
+  func testBhvLangswift089EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind()
+    throws
+  {
     for name in ["README.md", "SKILLS.md"] {
       for fence in swiftFences(try rootFile(name)) {
         #expect(["swift file", "swift statements"].contains(fence.info), "\(name): \(fence.info)")
@@ -521,9 +574,7 @@ import Testing
     }
   }
 
-  @Test func testBhvLangswift090LeavesNoPlaceholderLineAndNoModelBuiltFromNothingInASwiftFence()
-    throws
-  {
+  @Test func testBhvLangswift090NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() throws {
     let models: [String] = [
       "Account", "Allowance", "AllowanceTier", "ApiResponse", "AttachPetFilesRequest", "Audit",
       "Availability", "BinaryVault", "Blobs", "Car", "Category", "Circle", "Color", "Counters",
@@ -557,7 +608,9 @@ import Testing
     }
   }
 
-  @Test func testBhvLangswift091HasMakefileTargetsThatBuildAndRunTheExamplesDirectory() throws {
+  @Test func testBhvLangswift091TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples()
+    throws
+  {
     let makefile = try rootFile("Makefile")
     #expect(makefile.contains("\nexamples:\n"))
     #expect(makefile.contains("\nexamples-run: examples\n"))
@@ -568,12 +621,13 @@ import Testing
   // MARK: - Behaviour catalogue: model construction, copies and additional properties
 
   /* A newly built model's additional properties start as an empty collection. */
-  @Test func testBhvModels013AdditionalPropertiesStartEmpty() {
+  @Test
+  func testBhvModels013ANewlyBuiltModelsAdditionalPropertiesStartAsAnEmptyCollectionNeverNull() {
     #expect(Metadata(createdAt: nil).additionalProperties.isEmpty)
   }
 
   /* A copy can set an optional field, and clearing it leaves the original as it was. */
-  @Test func testBhvModels017CopySetsOrClearsAnOptionalFieldAndKeepsTheOriginal() {
+  @Test func testBhvModels017ACopyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue() {
     let original = Order(id: 1, quantity: 7)
     #expect(original.copy(quantity: 9).quantity == 9)
     #expect(original.copy(quantity: .some(nil)).quantity == nil)
@@ -581,26 +635,29 @@ import Testing
   }
 
   /* Two models with a different value in any field compare unequal. */
-  @Test func testBhvModels019ModelsDifferingInAnyFieldCompareUnequal() {
+  @Test func testBhvModels019TwoModelsWithADifferentValueInAnyFieldCompareUnequal() {
     #expect(Order(id: 1) != Order(id: 2))
     #expect(Order(id: 1, quantity: 7) != Order(id: 1, quantity: 8))
   }
 
   /* A generated model whose schema allows undeclared properties exposes them. */
-  @Test func testBhvModels022ModelWithAdditionalPropertiesReportsThem() {
+  @Test func testBhvModels022AGeneratedModelWhoseSchemaAllowsUndeclaredPropertiesReportsThatItDoes()
+  {
     let model = Metadata(createdAt: nil, additionalProperties: ["extra": "x"])
     #expect(model.additionalProperties["extra"] != nil)
   }
 
   /* Undeclared keys named like the SDK's own methods are kept as additional properties. */
-  @Test func testBhvModels023UndeclaredKeysNamedLikeMethodsAreKeptAsAdditionalProperties() throws {
+  @Test func testBhvModels023UndeclaredKeysNamedLikeTheSDKsOwnMethodsAreKeptAsAdditionalProperties()
+    throws
+  {
     let json = "{\"copy\":\"1\",\"description\":\"x\"}"
     let model = try #require(try ObjectSerializer.deserialize(Data(json.utf8), as: Metadata.self))
     #expect(model.additionalProperties.keys.sorted() == ["copy", "description"])
   }
 
   /* A newly built model leaves its optional properties unset. */
-  @Test func testBhvModels024NewModelLeavesOptionalPropertiesUnset() {
+  @Test func testBhvModels024ANewlyBuiltModelLeavesItsOptionalPropertiesUnset() {
     let order = Order()
     #expect(order.id == nil)
     #expect(order.quantity == nil)
@@ -609,27 +666,38 @@ import Testing
   // MARK: - Behaviour catalogue: enum members
 
   /* A model's enum member is written as its exact declared wire string, casing included. */
-  @Test func testBhvSerialization002EnumMemberIsWrittenAsItsWireString() throws {
+  @Test func testBhvSerialization002AnEnumMemberHeldByAModelIsWrittenAsItsExactDeclaredWireString()
+    throws
+  {
     let order = Order(status: OrderStatusEnum(rawValue: "approved"))
     #expect(try ObjectSerializer.serialize(order).contains("\"status\":\"approved\""))
   }
 
   /* A wire value an enum declares decodes to the member carrying exactly that value. */
-  @Test func testBhvSerialization003WireValueDecodesToItsMember() throws {
+  @Test
+  func testBhvSerialization003AWireValueAnEnumDeclaresDecodesToTheMemberCarryingExactlyThatValue()
+    throws
+  {
     let order = try #require(
       try ObjectSerializer.deserialize("{\"status\":\"approved\"}", as: Order.self))
     #expect(order.status == OrderStatusEnum(rawValue: "approved"))
   }
 
   /* A generated enum lists its declared members and refuses any value outside them. */
-  @Test func testBhvSerialization004EnumListsItsMembersAndRefusesOthers() {
+  @Test
+  func
+    testBhvSerialization004AGeneratedEnumListsItsMembersMapsEachToItsWireValueAndRefusesOtherValues()
+  {
     #expect(OrderStatusEnum.allCases.map { $0.rawValue }.contains("placed"))
     #expect(OrderStatusEnum.allCases.map { $0.rawValue }.contains("approved"))
     #expect(OrderStatusEnum(rawValue: "not-a-status") == nil)
   }
 
   /* Numeric additional property names are written as members of the JSON object. */
-  @Test func testBhvMisc093NumericAdditionalPropertyNamesAreWrittenAsObjectMembers() throws {
+  @Test
+  func testBhvMisc093AdditionalPropertiesWithNumericNamesAreWrittenAsMembersBesideTheNamedFields()
+    throws
+  {
     let metadata = try #require(
       try ObjectSerializer.deserialize(
         Data("{\"404\":\"missing\",\"7\":\"seven\"}".utf8), as: Metadata.self))
@@ -639,7 +707,7 @@ import Testing
   }
 
   /* A collection passed into a model is copied, so a later change to the source does not reach the model. */
-  @Test func testBhvMisc139ACollectionPassedIntoAModelIsCopied() {
+  @Test func testBhvMisc139ACollectionPassedIntoAModelIsCopiedSoLaterSourceChangesDoNotReachIt() {
     var source: [String: String] = ["a": "1"]
     let model = Metadata(additionalProperties: source)
     source["b"] = "2"
@@ -647,18 +715,21 @@ import Testing
   }
 
   /* A model built without a value for a property that has a schema default holds that default. */
-  @Test func testBhvMisc141AModelBuiltWithoutADefaultedPropertyHoldsTheSchemaDefault() {
+  @Test func testBhvMisc141AModelBuiltWithoutAValueForAPropertyWithASchemaDefaultHoldsThatDefault()
+  {
     #expect(DryFood(weightKg: 2).foodType == "dry")
   }
 
   /* A value stored in the additional properties map is returned unchanged when read back by key. */
-  @Test func testBhvMisc142AStoredAdditionalPropertyIsReturnedUnchangedByKey() {
+  @Test func testBhvMisc142ValuesStoredInAdditionalPropertiesAreReturnedUnchangedWhenReadBackByKey()
+  {
     let model = Metadata(additionalProperties: ["k": "v"])
     #expect(model.additionalProperties["k"] == "v")
   }
 
   /* A model built with an additional-properties map has a copy that keeps those entries and compares equal. */
-  @Test func testBhvMisc143AModelWithAdditionalPropertiesHasAnEqualCopy() {
+  @Test
+  func testBhvMisc143AModelWithAnAdditionalPropertiesMapKeepsThoseEntriesAndItsCopyComparesEqual() {
     let model = Metadata(additionalProperties: ["k": "v"])
     let copy = Metadata(additionalProperties: model.additionalProperties)
     #expect(copy == model)
@@ -666,14 +737,15 @@ import Testing
   }
 
   /* Validating a model refuses a string given for a numeric field. */
-  @Test func testBhvMisc144ValidatingAModelRefusesAStringForANumericField() {
+  @Test func testBhvMisc144ValidatingAModelRefusesAStringGivenForANumericField() {
     #expect(throws: DecodingError.self) {
       _ = try JSONDecoder().decode(StrictTag.self, from: Data("{\"id\":\"7\"}".utf8))
     }
   }
 
   /* Reading the undeclared keys returns a copy, so changing it leaves the model unchanged. */
-  @Test func testBhvMisc145ReadingTheUndeclaredKeysReturnsACopy() {
+  @Test
+  func testBhvMisc145ReadingTheUndeclaredKeysReturnsACopySoChangingItLeavesTheInstanceUnchanged() {
     let model = Metadata(additionalProperties: ["k": "v"])
     var keys = model.additionalProperties
     keys["extra"] = "1"
@@ -681,13 +753,14 @@ import Testing
   }
 
   /* Copying a model with no changes yields a new instance that compares equal to the original. */
-  @Test func testBhvMisc146ACopyWithNoChangesIsEqualToTheOriginal() {
+  @Test
+  func testBhvMisc146CopyingAModelWithNoChangesYieldsANewInstanceThatComparesEqualToTheOriginal() {
     let tag = StrictTag(id: 1, name: "a")
     #expect(tag.copy() == tag)
   }
 
   /* A copy of a model serializes to the same wire form as the original with its changes applied. */
-  @Test func testBhvMisc148ACopySerializesWithItsChangesApplied() throws {
+  @Test func testBhvMisc148ACopyOfAModelSerializesToTheSameWireFormWithItsChangesApplied() throws {
     let copy = StrictTag(id: 1, name: "a").copy(name: .some("b"))
     let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(copy)) as? [String: Any]
     #expect(json?["id"] as? Int == 1)
@@ -695,13 +768,13 @@ import Testing
   }
 
   /* Two models whose fields hold equal values compare equal, and two whose fields differ compare unequal. */
-  @Test func testBhvMisc150ModelsWithEqualFieldsCompareEqualAndDifferingOnesDoNot() {
+  @Test func testBhvMisc150ModelsWithEqualFieldValuesCompareEqualAndModelsWhoseFieldsDifferDoNot() {
     #expect(StrictTag(id: 1, name: "a") == StrictTag(id: 1, name: "a"))
     #expect(StrictTag(id: 1, name: "a") != StrictTag(id: 1, name: "b"))
   }
 
   /* A model holding a map compares equal to another with the same entries, and unequal when an entry differs. */
-  @Test func testBhvMisc151AModelHoldingAMapComparesByItsEntries() {
+  @Test func testBhvMisc151AModelHoldingAMapComparesEqualToAnotherWhenTheMapsHoldTheSameEntries() {
     let model = Metadata(additionalProperties: ["k": "v"])
     #expect(model == Metadata(additionalProperties: ["k": "v"]))
     #expect(model != Metadata(additionalProperties: ["k": "w"]))

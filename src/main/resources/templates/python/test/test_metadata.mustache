@@ -27,17 +27,17 @@ class TestMetadataTypedAdditionalProperties:
         result = ObjectSerializer().serialize(metadata)
         assert result is not None
 
-    def test_bhv_models_003_an_empty_object_deserializes_into_a_model_with_no_values(self) -> None:
+    def test_bhv_models_003_deserialize_empty_object(self) -> None:
         metadata = ObjectSerializer().deserialize('{}', 'Metadata')
         assert metadata is not None
 
-    def test_bhv_models_004_deserializes_known_properties(self) -> None:
+    def test_bhv_models_004_deserializes_additional_string_properties(self) -> None:
         json_str = '{"createdAt":"2024-01-01T00:00:00Z"}'
         metadata = ObjectSerializer().deserialize(json_str, 'Metadata')
         assert metadata is not None
         assert metadata.created_at is not None
 
-    def test_bhv_models_011_round_trip_preserves_known_properties(self) -> None:
+    def test_bhv_models_011_test_round_trip_preserves_additional_properties(self) -> None:
         json_str = '{"createdAt":"2024-01-15T10:30:00Z"}'
         metadata = ObjectSerializer().deserialize(json_str, 'Metadata')
         assert metadata is not None
@@ -45,34 +45,34 @@ class TestMetadataTypedAdditionalProperties:
         data = json.loads(serialized)
         assert data.get('createdAt') is not None
 
-    def test_bhv_misc_093_numeric_additional_property_names_are_written_as_object_members(self) -> None:
+    def test_bhv_misc_093_additional_properties_with_numeric_names_are_written_as_members_beside_the_named_fields(self) -> None:
         metadata = ObjectSerializer().deserialize('{"404":"missing","7":"seven"}', 'Metadata')
         assert metadata is not None
         data = json.loads(ObjectSerializer().serialize(metadata))
         assert data['404'] == 'missing'
         assert data['7'] == 'seven'
 
-    def test_bhv_models_009_additional_properties_are_a_string_keyed_map_of_the_value_type(self) -> None:
+    def test_bhv_models_009_additional_properties_with_a_declared_value_type_are_exposed_as_a_string_keyed_map_of_it(self) -> None:
         metadata = ObjectSerializer().deserialize('{"customField":"hello"}', 'Metadata')
         assert metadata is not None
         assert isinstance(metadata.additional_properties, dict)
         assert isinstance(metadata.additional_properties['customField'], str)
 
-    def test_bhv_models_704_pattern_properties_type_the_extra_properties(self) -> None:
+    def test_bhv_models_704_a_pattern_properties_value_schema_types_the_extra_properties_and_a_wrong_type_fails_decoding(self) -> None:
         sensors = ObjectSerializer().deserialize('{"site":"north","s1":3,"s2":4}', 'Sensors')
         assert sensors is not None
         assert sensors.additional_properties == {'s1': 3, 's2': 4}
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"s1":"three"}', 'Sensors')
 
-    def test_bhv_models_025_an_additional_property_of_the_wrong_json_type_fails_the_decode(self) -> None:
+    def test_bhv_models_025_an_additional_property_with_the_wrong_json_type_fails_the_decode_and_extras_affect_equality(self) -> None:
         for body in ('{"a":2.5}', '{"a":"2"}'):
             with pytest.raises(SerializationException):
                 ObjectSerializer().deserialize(body, 'Counters')
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"a":3}', 'Metadata')
 
-    def test_bhv_models_026_additional_properties_decode_to_their_model_and_undeclared_keys_survive(self) -> None:
+    def test_bhv_models_026_a_typed_additional_property_decodes_to_its_model_and_undeclared_keys_survive_a_round_trip(self) -> None:
         import json
 
         from {{packageName}}.models import Category
@@ -88,14 +88,14 @@ class TestMetadataTypedAdditionalProperties:
         wire = json.loads(ObjectSerializer().serialize(metadata))
         assert wire['region'] == 'eu'
 
-    def test_bhv_models_027_a_null_additional_property_is_rejected_unless_the_value_schema_is_nullable(self) -> None:
+    def test_bhv_models_027_a_null_additional_property_value_is_rejected_unless_the_value_schema_is_nullable(self) -> None:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"a":null}', 'Counters')
         sparse = ObjectSerializer().deserialize('{"a":null}', 'Sparse')
         assert sparse is not None
         assert sparse.additional_properties == {'a': None}
 
-    def test_bhv_models_028_a_typed_additional_property_is_written_flat_in_its_wire_form(self) -> None:
+    def test_bhv_models_028_a_typed_additional_property_is_written_back_at_the_top_level_after_the_declared_properties(self) -> None:
         from {{packageName}}.models import Blobs, Moments
         moments = ObjectSerializer().deserialize('{"label":"l","at":"2024-01-01T00:00:00Z"}', 'Moments')
         assert moments is not None
@@ -109,12 +109,12 @@ class TestMetadataTypedAdditionalProperties:
         assert blobs.additional_properties['b'] == b'hi'
         assert json.loads(ObjectSerializer().serialize(Blobs(additional_properties={'b': b'hi'}))) == {'b': 'aGk='}
 
-    def test_bhv_models_029_a_free_form_additional_properties_keeps_every_json_value_as_it_arrives(self) -> None:
+    def test_bhv_models_029_a_free_form_additional_properties_keeps_accepting_and_returning_any_json_value(self) -> None:
         freeform = ObjectSerializer().deserialize('{"a":1,"b":"x","c":[true],"d":null}', 'Freeform')
         assert freeform is not None
         assert freeform.additional_properties == {'a': 1, 'b': 'x', 'c': [True], 'd': None}
 
-    def test_bhv_models_023_wire_key_named_additional_properties_with_dict_value_preserved(self) -> None:
+    def test_bhv_models_023_undeclared_keys_named_like_the_sdks_own_methods_are_kept_as_additional_properties(self) -> None:
         # M11 — a real wire property literally named `additional_properties`
         # whose value is itself a dict must NOT be mistaken for the internal
         # capture bucket and dropped. The internal bucket is distinguished by
@@ -132,7 +132,7 @@ class TestMetadataTypedAdditionalProperties:
             'additional_properties': 'bar',
         }
 
-    def test_bhv_misc_287_wire_key_named_additional_properties_alongside_other_extras(self) -> None:
+    def test_bhv_misc_287_a_wire_key_named_additional_properties_is_kept_as_an_extra_rather_than_clashing_with_them(self) -> None:
         # The string-valued `additional_properties` wire key coexists with other
         # genuine extras; none are lost.
         from {{packageName}}.models import Metadata
@@ -152,7 +152,7 @@ class TestMetadataTypedAdditionalProperties:
         metadata = Metadata(additional_properties={'k': 'v'})
         assert metadata.additional_properties == {'k': 'v'}
 
-    def test_bhv_misc_290_dict_valued_wire_key_survives_full_round_trip(self) -> None:
+    def test_bhv_misc_290_an_undeclared_key_whose_value_is_a_dictionary_survives_a_serialize_and_deserialize_round_trip(self) -> None:
         # End-to-end: deserialize -> serialize -> deserialize keeps the
         # string-valued `additional_properties` wire property intact. The
         # deserializing convenience method is wrapped so an unexpected
@@ -171,14 +171,14 @@ class TestMetadataTypedAdditionalProperties:
             pytest.fail(f'round-trip raised unexpectedly: {exc}')
         assert restored.additional_properties['additional_properties'] == 'bar'
 
-    def test_bhv_models_001_undeclared_wire_keys_are_captured_into_additional_properties(self) -> None:
+    def test_bhv_models_001_undeclared_keys_are_captured_into_additional_properties(self) -> None:
         from {{packageName}}.models import Metadata
 
         metadata = Metadata.model_validate({'createdAt': '2024-01-01T00:00:00Z', 'region': 'eu'})
 
         assert metadata.additional_properties == {'region': 'eu'}
 
-    def test_bhv_models_010_a_declared_property_wins_over_a_colliding_additional_property(self) -> None:
+    def test_bhv_models_010_test_declared_property_wins_over_colliding_additional_property(self) -> None:
         from datetime import datetime, timezone
 
         from {{packageName}}.models import Metadata
@@ -200,7 +200,7 @@ class TestMetadataTypedAdditionalProperties:
 
 class TestModelDocstringNoExampleNull:
 
-    def test_bhv_models_007_generated_model_has_no_example_null_doc_line(self) -> None:
+    def test_bhv_models_007_no_generated_model_carries_a_literal_example_null_doc_line(self) -> None:
         # L1 parity — a generated model file must not carry a literal
         # "Example: null" / "@example null" documentation line (a JS/Java-style
         # null-example doc artefact). Python is not affected, but assert it so a
@@ -215,7 +215,7 @@ class TestModelDocstringNoExampleNull:
         assert '@example null' not in source
 
 
-    def test_bhv_models_006_the_file_header_prints_the_description_without_backslash_escapes(self) -> None:
+    def test_bhv_models_006_file_header_prints_the_info_description_without_backslash_escaped_quotes(self) -> None:
         import {{packageName}}.models.metadata as metadata_module
 
         source_path = metadata_module.__file__
@@ -228,7 +228,7 @@ class TestModelDocstringNoExampleNull:
 
 class TestPackageManifest:
 
-    def test_bhv_models_002_pyproject_declares_non_empty_description(self) -> None:
+    def test_bhv_models_002_declares_a_non_empty_description(self) -> None:
         # manifest-description-missing: the published pyproject.toml must carry
         # a non-empty description (wired from the spec's appDescription) so the
         # package does not publish with an empty description on PyPI.
@@ -278,13 +278,13 @@ class TestReadmeAndSkillsText:
     def test_bhv_lang_python_089_readme_package_name_is_the_manifest_name(self) -> None:
         assert f'- Name: `{self._manifest_name()}`\n' in self._read('README.md')
 
-    def test_bhv_metadata_001_readme_has_an_api_information_section_for_the_spec_metadata(self) -> None:
+    def test_bhv_metadata_001_the_readme_carries_an_api_information_section_with_the_spec_metadata(self) -> None:
         assert '\n## API information\n' in self._read('README.md')
 
     def test_bhv_lang_python_090_skills_install_command_uses_the_manifest_name(self) -> None:
         assert f'pip install {self._manifest_name()}\n' in self._read('SKILLS.md')
 
-    def test_bhv_mocking_009_readme_testing_section_names_both_interfaces_and_shows_a_fake(self) -> None:
+    def test_bhv_mocking_009_the_readme_has_a_testing_your_code_section_that_names_the_interfaces_and_shows_a_fake(self) -> None:
         readme = self._read('README.md')
         start = readme.index('\n### Testing your code\n')
         end = readme.index('\n### ', start + 5)
@@ -353,7 +353,7 @@ class TestReadmeAndSkillsText:
             assert 'cancels every request' not in text
             assert 'cookie-octet' in text
 
-    def test_bhv_options_044_readme_socks_note_names_the_builder_setter(self) -> None:
+    def test_bhv_options_044_readme_names_the_builder_setter_that_rejects_a_socks_proxy(self) -> None:
         readme = self._read('README.md')
         assert (
             '`TransportOptions.builder().proxy()` accepts only `http://` and `https://` URLs.'
@@ -361,7 +361,7 @@ class TestReadmeAndSkillsText:
         )
         assert '`TransportOptions.proxy()`' not in readme
 
-    def test_bhv_skills_001_the_error_handling_section_names_the_root_and_the_api_error_siblings(self) -> None:
+    def test_bhv_skills_001_the_skills_guide_names_the_root_error_and_the_error_types_that_are_siblings_of_the_api_error(self) -> None:
         section = self._read('SKILLS.md').split('## Error Handling', 1)[1].split('\n## ', 1)[0]
         assert '- `{{errorPrefix}}Exception` (root)' in section
         assert '  - `SerializationException`' in section
@@ -369,7 +369,7 @@ class TestReadmeAndSkillsText:
         assert '  - `OAuth2TokenException`' in section
         assert '  - `ApiException`' in section
 
-    def test_bhv_skills_002_the_configuration_section_documents_the_retries(self) -> None:
+    def test_bhv_skills_002_the_skills_guide_documents_the_retries_in_its_configuration_section(self) -> None:
         section = self._read('SKILLS.md').split('## Configuration', 1)[1].split('\n## ', 1)[0]
         assert '### Automatic retries' in section
         assert 'max_retries(0)' in section
@@ -485,7 +485,7 @@ class TestOptionsPerCallSettings:
 
         return FindPetsByStatusOptions
 
-    def test_bhv_options_055_the_per_call_settings_default_to_the_clients(self) -> None:
+    def test_bhv_options_055_a_call_made_without_per_call_options_keeps_the_client_timeout_retry_limit_and_headers(self) -> None:
         options = self._options()()
 
         assert options.timeout is None
@@ -493,17 +493,17 @@ class TestOptionsPerCallSettings:
         assert options.max_retries is None
 
     @pytest.mark.parametrize('timeout', [0, -5, True, '10'])
-    def test_bhv_options_057_a_timeout_below_one_millisecond_or_not_a_number_is_rejected(self, timeout: Any) -> None:
+    def test_bhv_options_057_a_per_call_timeout_below_one_millisecond_is_refused(self, timeout: Any) -> None:
         with pytest.raises(ValueError, match='timeout'):
             self._options()(timeout=timeout)
 
     @pytest.mark.parametrize('max_retries', [-1, True, 1.5])
-    def test_bhv_misc_053_a_retry_budget_below_zero_or_not_a_whole_number_is_rejected(self, max_retries: Any) -> None:
+    def test_bhv_misc_053_a_per_call_retry_budget_of_zero_is_accepted_and_a_negative_or_fractional_budget_is_refused(self, max_retries: Any) -> None:
         with pytest.raises(ValueError, match='max_retries'):
             self._options()(max_retries=max_retries)
 
     @pytest.mark.parametrize('timeout, max_retries', [(0, None), (None, -1)])
-    def test_bhv_misc_055_a_per_call_timeout_or_retry_count_that_is_not_valid_is_refused(
+    def test_bhv_misc_055_an_invalid_per_call_timeout_retry_count_or_header_set_is_refused_with_an_argument_error(
         self, timeout: Any, max_retries: Any,
     ) -> None:
         with pytest.raises(ValueError):
@@ -512,7 +512,7 @@ class TestOptionsPerCallSettings:
     def test_bhv_lang_python_100_zero_retries_is_allowed(self) -> None:
         assert self._options()(max_retries=0).max_retries == 0
 
-    def test_bhv_misc_054_the_headers_are_a_read_only_copy(self) -> None:
+    def test_bhv_misc_054_per_call_headers_are_a_read_only_copy_that_later_changes_to_the_callers_map_do_not_reach(self) -> None:
         source = {'X-A': '1'}
         options = self._options()(headers=source)
         source['X-A'] = '2'
@@ -545,7 +545,7 @@ class TestEveryOperationTakesOptions:
     ]
 
     @pytest.mark.parametrize('module,api,operation,options_name,call_settings_only', OPERATIONS)
-    def test_bhv_options_054_the_operation_has_an_options_argument(
+    def test_bhv_options_054_an_operation_accepts_per_call_request_options_alongside_its_other_arguments(
         self, module: str, api: str, operation: str, options_name: str, call_settings_only: bool
     ) -> None:
         method = getattr(getattr(importlib.import_module(module), api), operation)
@@ -567,7 +567,7 @@ class TestEveryOperationTakesOptions:
         'module,api,operation,options_name,call_settings_only',
         [entry for entry in OPERATIONS if entry[4]],
     )
-    def test_bhv_misc_011_an_operation_without_parameters_builds_its_options_from_the_call_settings(
+    def test_bhv_misc_011_an_options_object_for_an_operation_with_no_parameters_accepts_timeout_headers_and_retries(
         self, module: str, api: str, operation: str, options_name: str, call_settings_only: bool
     ) -> None:
         options = getattr(importlib.import_module('{{packageName}}.api.options'), options_name)
@@ -593,7 +593,7 @@ class TestMetadataEquality:
     def _decode(raw: str) -> Any:
         return ObjectSerializer().deserialize(raw, "Metadata")
 
-    def test_bhv_models_005_equal_known_and_extra_properties_are_equal(self) -> None:
+    def test_bhv_models_005_equality_includes_additional_properties(self) -> None:
         raw = '{"createdAt":"2024-01-01T00:00:00Z","origin":"a"}'
 
         assert self._decode(raw) == self._decode(raw)
@@ -606,7 +606,7 @@ class TestMetadataEquality:
         assert 'created_at=None' in repr(metadata)
         assert "additional_properties={'customField': 'hello'}" in repr(metadata)
 
-    def test_bhv_models_018_models_whose_decimal_fields_differ_only_in_trailing_zeros_compare_equal(self) -> None:
+    def test_bhv_models_018_models_whose_decimal_fields_are_numerically_equal_compare_equal_whatever_their_trailing_zeros(self) -> None:
         from decimal import Decimal
 
         from {{packageName}}.models.defaults import Defaults
@@ -624,12 +624,12 @@ class TestMetadataEquality:
 
 
 class TestMetadataBehaviours:
-    def test_bhv_models_013_a_newly_built_model_has_an_empty_additional_properties_collection(self) -> None:
+    def test_bhv_models_013_a_newly_built_models_additional_properties_start_as_an_empty_collection_never_null(self) -> None:
         from {{packageName}}.models import Metadata
 
         assert Metadata().additional_properties == {}
 
-    def test_bhv_models_015_a_changed_copy_keeps_the_additional_properties(self) -> None:
+    def test_bhv_models_015_a_changed_copy_of_a_model_keeps_the_additional_properties_of_the_original(self) -> None:
         from {{packageName}}.models import Metadata
 
         original = ObjectSerializer().deserialize('{"origin":"a","extra":"x"}', Metadata)
@@ -639,7 +639,7 @@ class TestMetadataBehaviours:
         assert changed.additional_properties == original.additional_properties
         assert changed.additional_properties != {}
 
-    def test_bhv_models_016_a_copy_clears_an_optional_field_only_when_none_is_passed(self) -> None:
+    def test_bhv_models_016_a_copy_clears_an_optional_field_only_when_null_is_passed_explicitly_else_keeps_it(self) -> None:
         from {{packageName}}.models import Metadata
 
         original = ObjectSerializer().deserialize('{"createdAt":"2024-01-01T00:00:00Z"}', Metadata)
@@ -650,7 +650,7 @@ class TestMetadataBehaviours:
         assert kept.created_at == original.created_at
         assert cleared.created_at is None
 
-    def test_bhv_models_017_a_copy_can_set_or_clear_an_optional_field_and_the_original_keeps_its_value(self) -> None:
+    def test_bhv_models_017_a_copy_can_set_or_clear_an_optional_field_and_the_original_model_keeps_its_value(self) -> None:
         from {{packageName}}.models import Metadata
 
         original = ObjectSerializer().deserialize('{"createdAt":"2024-01-01T00:00:00Z"}', Metadata)
@@ -662,20 +662,20 @@ class TestMetadataBehaviours:
         assert original.created_at is not None
         assert filled.created_at == original.created_at
 
-    def test_bhv_models_021_each_member_of_an_integer_backed_enum_carries_its_declared_number(self) -> None:
+    def test_bhv_models_021_each_member_of_an_integer_backed_enum_carries_its_declared_number_as_its_value(self) -> None:
         from {{packageName}}.models.priority import Priority
 
         assert [member.value for member in Priority] == [1, 2, 3]
         assert Priority.NUMBER_3.value == 3
 
-    def test_bhv_models_022_a_model_whose_schema_allows_undeclared_properties_reports_it(self) -> None:
+    def test_bhv_models_022_a_generated_model_whose_schema_allows_undeclared_properties_reports_that_it_does(self) -> None:
         from {{packageName}}.models import Metadata
         from {{packageName}}.models.category import Category
 
         assert 'additional_properties' in Metadata.model_fields
         assert 'additional_properties' not in Category.model_fields
 
-    def test_bhv_models_019_two_models_with_a_different_field_value_compare_unequal(self) -> None:
+    def test_bhv_models_019_two_models_with_a_different_value_in_any_field_compare_unequal(self) -> None:
         from {{packageName}}.models import Metadata
 
         first = ObjectSerializer().deserialize('{"origin":"a"}', Metadata)
@@ -683,7 +683,7 @@ class TestMetadataBehaviours:
 
         assert first != second
 
-    def test_bhv_models_020_models_with_the_same_fields_compare_equal_and_hash_alike(self) -> None:
+    def test_bhv_models_020_models_with_the_same_field_values_compare_equal_and_hash_alike_so_a_set_stores_them_once(self) -> None:
         from {{packageName}}.models import Metadata
 
         first = ObjectSerializer().deserialize('{"origin":"a"}', Metadata)
@@ -692,7 +692,7 @@ class TestMetadataBehaviours:
         assert first == second
         assert hash(first) == hash(second)
 
-    def test_bhv_options_056_a_per_call_timeout_of_zero_is_refused_before_any_request(self) -> None:
+    def test_bhv_options_056_a_per_call_timeout_of_zero_or_less_or_a_negative_retry_count_is_refused_before_sending(self) -> None:
         from {{packageName}}.api.options.find_pets_by_status_options import (
             FindPetsByStatusOptions,
         )

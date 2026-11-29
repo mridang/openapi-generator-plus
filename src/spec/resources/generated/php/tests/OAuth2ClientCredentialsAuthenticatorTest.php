@@ -65,7 +65,7 @@ test('bhv authoauthtwoclientcred 011 sends client id and secret', function (): v
     expect($request['body'] ?? '')->toContain('client_secret=my-client-secret');
 });
 
-test('bhv authoauthtwoclientcred 013 the configured scopes are sent in the token request', function (): void {
+test('bhv authoauthtwoclientcred 013 sends scopes', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -239,7 +239,7 @@ test('bhv authoauthtwoclientcred 007 redacts secret', function (): void {
     expect($printR)->toContain('***');
 });
 
-test('bhv authoauthtwoclientcred 001 client credentials basic auth keeps only the unreserved characters literal', function (): void {
+test('bhv authoauthtwoclientcred 001 basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation', function (): void {
     /* R8-10: exactly '-._~' stay literal; '*', '!', the quote and the
      * parentheses are percent-encoded in the Basic client credentials. */
     $client = new MockTokenApiClient();
@@ -289,7 +289,7 @@ test('bhv authoauthtwoclientcred 016 the client credentials token request body u
     );
 });
 
-test('bhv authoauthtwoclientcred 006 client credentials token request body keeps only the unreserved characters literal', function (): void {
+test('bhv authoauthtwoclientcred 006 the token request body keeps tilde literal and percent encodes reserved punctuation', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'at',
@@ -313,7 +313,7 @@ test('bhv authoauthtwoclientcred 006 client credentials token request body keeps
     expect($body)->toContain('scope=a%2Ab+c~d');
 });
 
-test('bhv authoauthtwoclientcred 014 debug output keeps the non secret fields and masks the secret', function (): void {
+test('bhv authoauthtwoclientcred 014 the redacted repr shows the non secret fields', function (): void {
     $authenticator = new OAuth2ClientCredentialsAuthenticator(
         'https://api.example.com',
         'my-client-id',
@@ -332,7 +332,7 @@ test('bhv authoauthtwoclientcred 014 debug output keeps the non secret fields an
     expect($printR)->toContain('[clientAuthMethod] => Basic');
 });
 
-test('bhv authoauthtwoclientcred 005 invalidate access token drops the cached token so the next call fetches a new one', function (): void {
+test('bhv authoauthtwoclientcred 005 invalidate Access Token drops the cached token so the next call fetches a new one', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token-1',
@@ -361,7 +361,7 @@ test('bhv authoauthtwoclientcred 005 invalidate access token drops the cached to
     expect($client->capturedRequests)->toHaveCount(2);
 });
 
-test('bhv authscheme 700 a scheme that declares oauth2MetadataUrl exposes that URL as a constant', function (): void {
+test('bhv authscheme 700 a scheme that declares a metadata URL exposes it as a constant on its wrapper', function (): void {
     expect(\PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator::METADATA_URL)->toBe('https://auth.example.com/.well-known/oauth-authorization-server');
 });
 
@@ -382,7 +382,7 @@ test('bhv authoauthtwoclientcred 009 scheme wrapper sends the spec scopes to the
     expect($client->capturedRequests[0]['body'] ?? '')->toContain('scope=' . str_replace('%20', '+', rawurlencode(implode(' ', ['pets:read', 'pets:write']))));
 });
 
-test('bhv authscheme 013 an empty environment variable for the client credentials scheme credential is treated as unset and fails naming the variable', function (): void {
+test('bhv authscheme 013 an empty client credentials environment variable counts as unset and fails naming it', function (): void {
     $wrappers = 0;
     foreach (glob(__DIR__ . '/../lib/Auth/OAuth/*.php') ?: [] as $file) {
         $class = 'PetstoreClient\\Auth\\OAuth\\' . basename($file, '.php');
@@ -416,7 +416,7 @@ test('bhv authscheme 013 an empty environment variable for the client credential
     expect($wrappers)->toBeGreaterThan(0);
 });
 
-test('bhv auth 050 the client credentials grant posts its grant type with scopes joined by a plus to the token url', function (): void {
+test('bhv auth 050 the client credentials grant posts the declared scopes joined by a plus to the token URL', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -440,7 +440,7 @@ test('bhv auth 050 the client credentials grant posts its grant type with scopes
     expect($request['body'])->toContain('scope=read+write');
 });
 
-test('bhv misc 063 a per scheme wrapper sends its token request to the declared token url', function (): void {
+test('bhv misc 063 a per scheme wrapper sends its token request to the token URL its security scheme declares', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'cc-token',
@@ -460,7 +460,7 @@ test('bhv misc 063 a per scheme wrapper sends its token request to the declared 
     expect($client->capturedRequests[0]['url'])->toBe('https://auth.example.com/token');
 });
 
-test('bhv misc 198 a new grant without expires_in clears the expiry of the previous token', function (): void {
+test('bhv misc 198 a new client credentials grant without expires in clears the expiry of the previous token', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
         'access_token' => 'expiring-cc-token',

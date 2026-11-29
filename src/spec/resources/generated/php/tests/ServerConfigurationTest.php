@@ -17,20 +17,20 @@ test('bhv servers 013 the third global server keeps its hostile text unchanged',
     expect($tenant->enumValues)->toBe(['o\'neil', 'a&b']);
 });
 
-test('bhv servers 021 the third global server resolves to the raw characters', function (): void {
+test('bhv servers 021 a server URL with special characters in its defaults and enum values resolves them raw', function (): void {
     $server = Servers::all()[2];
 
     expect($server->getUrl())->toBe('https://o\'neil.example.com/api');
     expect($server->getUrl(['tenant' => 'a&b']))->toBe('https://a&b.example.com/api');
 });
 
-test('bhv servers 011 plain url template resolves unchanged', function (): void {
+test('bhv servers 011 template without variables is returned unchanged', function (): void {
     $server = new ServerConfiguration(urlTemplate: 'https://api.example.com');
 
     expect($server->getUrl())->toBe('https://api.example.com');
 });
 
-test('bhv servers 010 variables resolve to their default values', function (): void {
+test('bhv servers 010 substitutes variables with their default values', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com/api/{version}',
         variables: [
@@ -42,7 +42,7 @@ test('bhv servers 010 variables resolve to their default values', function (): v
     expect($server->getUrl())->toBe('https://api.example.com/api/v3');
 });
 
-test('bhv misc 157 overrides substitute matching variables', function (): void {
+test('bhv misc 157 a server built with explicit variable values resolves those values into its URL', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com/api/{version}',
         variables: [
@@ -55,7 +55,7 @@ test('bhv misc 157 overrides substitute matching variables', function (): void {
         ->toBe('https://staging.example.com/api/v2');
 });
 
-test('bhv servers 001 partial override keeps remaining defaults', function (): void {
+test('bhv servers 001 a partial override keeps the other variables defaults', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com/api/{version}',
         variables: [
@@ -68,7 +68,7 @@ test('bhv servers 001 partial override keeps remaining defaults', function (): v
         ->toBe('https://staging.example.com/api/v3');
 });
 
-test('bhv servers 008 override not in enum is rejected', function (): void {
+test('bhv servers 008 rejects override value outside the variable enum', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: [
@@ -84,7 +84,7 @@ test('bhv servers 008 override not in enum is rejected', function (): void {
         });
 });
 
-test('bhv servers 003 unconstrained variable accepts any override', function (): void {
+test('bhv servers 003 accepts an override value that is in the variable enum', function (): void {
     // An empty enum array means any value is accepted.
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
@@ -109,7 +109,7 @@ test('bhv servers 006 exposes the raw template and description', function (): vo
     expect($server->variables)->toBe($variables);
 });
 
-test('bhv servers 012 rejected override message names the value, the variable and the allowed values', function (): void {
+test('bhv servers 012 the rejection names the value the variable and the allowed values', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: [
@@ -124,7 +124,7 @@ test('bhv servers 012 rejected override message names the value, the variable an
         );
 });
 
-test('bhv servers 501 a server keeps its name and a server built without one has none', function (): void {
+test('bhv servers 501 a server keeps the name it was built with and a server built without a name has none', function (): void {
     $named = new ServerConfiguration(urlTemplate: 'https://api.example.com', name: 'primary');
     $unnamed = new ServerConfiguration(urlTemplate: 'https://api.example.com');
 
@@ -132,7 +132,7 @@ test('bhv servers 501 a server keeps its name and a server built without one has
     expect($unnamed->name)->toBeNull();
 });
 
-test('bhv servers 502 an unknown server name is rejected with the known names', function (): void {
+test('bhv servers 502 looking up a server by a name that no server has fails listing the known names', function (): void {
     expect(fn () => Servers::byName('missing'))
         ->toThrow(\InvalidArgumentException::class, "Unknown server name 'missing'. Known names: []");
 });
@@ -164,7 +164,7 @@ test('bhv servers 002 a variable repeated in the template is replaced everywhere
     expect($server->getUrl(['region' => 'eu']))->toBe('https://eu.example.com/eu/v1');
 });
 
-test('bhv servers 005 a placeholder introduced by a substituted value is not expanded again', function (): void {
+test('bhv servers 005 does not expand a placeholder that a substituted value introduces', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com/{version}',
         variables: [
@@ -193,7 +193,7 @@ test('bhv servers 007 leaves an unknown placeholder in the template untouched', 
     expect($server->getUrl())->toBe('https://api.example.com/{unknown}');
 });
 
-test('bhv servers 009 resolves the url template with default values for variables absent from the overrides', function (): void {
+test('bhv servers 009 resolves url template using default variable values', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.api.example.com/v{version}',
         variables: [
@@ -205,7 +205,7 @@ test('bhv servers 009 resolves the url template with default values for variable
     expect($server->getUrl())->toBe('https://prod.api.example.com/v2');
 });
 
-test('bhv servers 014 a variable without an enum accepts any override', function (): void {
+test('bhv servers 014 variable without an enum accepts any override', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.api.example.com',
         variables: ['env' => new ServerVariable(defaultValue: 'prod')],
@@ -214,7 +214,7 @@ test('bhv servers 014 a variable without an enum accepts any override', function
     expect($server->getUrl(['env' => 'anything-goes']))->toBe('https://anything-goes.api.example.com');
 });
 
-test('bhv servers 025 changing the variables map after building the configuration leaves it unchanged', function (): void {
+test('bhv servers 025 changing the variables map a server configuration was built from does not change it', function (): void {
     $variables = ['env' => new ServerVariable(defaultValue: 'api')];
     $server = new ServerConfiguration(urlTemplate: 'https://{env}.example.com', variables: $variables);
 
@@ -225,7 +225,7 @@ test('bhv servers 025 changing the variables map after building the configuratio
     expect($server->getUrl())->toBe('https://api.example.com');
 });
 
-test('bhv servers 028 a generated server and its variables cannot be changed after creation', function (): void {
+test('bhv servers 028 the generated server list and its variables cannot be changed after creation', function (): void {
     $server = Servers::all()[2];
     expect(function () use ($server): void {
         (new \ReflectionProperty(ServerConfiguration::class, 'urlTemplate'))->setValue($server, 'https://evil.example.com');
@@ -238,7 +238,7 @@ test('bhv servers 028 a generated server and its variables cannot be changed aft
     })->toThrow(\Error::class);
 });
 
-test('bhv misc 297 server URL template variables are replaced with the supplied values when the URL is built, including several', function (): void {
+test('bhv misc 297 server URL template variables are replaced with the supplied values when the URL is built', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{region}.api.example.com:{port}/v{version}',
         variables: [
@@ -252,7 +252,7 @@ test('bhv misc 297 server URL template variables are replaced with the supplied 
         ->toBe('https://us.api.example.com:9443/v2');
 });
 
-test('bhv servers 029 a placeholder introduced by a substituted value is not expanded again', function (): void {
+test('bhv servers 029 a placeholder introduced by a substituted value stays literal and is never expanded again', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com/{version}',
         variables: [
@@ -264,7 +264,7 @@ test('bhv servers 029 a placeholder introduced by a substituted value is not exp
     expect($server->getUrl())->toBe('https://{version}.example.com/v2');
 });
 
-test('bhv servers 030 override not in enum is rejected', function (): void {
+test('bhv servers 030 a value outside a server variables declared enum values is rejected with an error', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: [
@@ -280,7 +280,7 @@ test('bhv servers 030 override not in enum is rejected', function (): void {
         });
 });
 
-test('bhv misc 257 a variable declared with an empty enum accepts any value and the url is built from it', function (): void {
+test('bhv misc 257 a variable declared with an empty enum accepts any value and the URL uses it', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: ['env' => new ServerVariable(defaultValue: 'api', enumValues: [])],
@@ -289,7 +289,7 @@ test('bhv misc 257 a variable declared with an empty enum accepts any value and 
     expect($server->getUrl(['env' => 'anything']))->toBe('https://anything.example.com');
 });
 
-test('bhv misc 258 when no override is supplied for a variable its default value is used in the url', function (): void {
+test('bhv misc 258 when no override is supplied for a variable its default value is used in the URL', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: ['env' => new ServerVariable(defaultValue: 'api', enumValues: ['api', 'staging'])],
@@ -298,7 +298,7 @@ test('bhv misc 258 when no override is supplied for a variable its default value
     expect($server->getUrl())->toBe('https://api.example.com');
 });
 
-test('bhv misc 259 a placeholder in the template with no declared variable stays in the url as written', function (): void {
+test('bhv misc 259 a placeholder with no declared variable stays in the URL exactly as written', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://api.example.com/{unknown}/{env}',
         variables: ['env' => new ServerVariable(defaultValue: 'api')],
@@ -307,7 +307,7 @@ test('bhv misc 259 a placeholder in the template with no declared variable stays
     expect($server->getUrl(['env' => 'v1']))->toBe('https://api.example.com/{unknown}/v1');
 });
 
-test('bhv misc 260 passing null for an enum variable is rejected instead of being substituted', function (): void {
+test('bhv misc 260 passing nil for an enum variable is rejected with an error instead of being substituted', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: ['env' => new ServerVariable(defaultValue: 'api', enumValues: ['api', 'staging'])],
@@ -316,7 +316,7 @@ test('bhv misc 260 passing null for an enum variable is rejected instead of bein
     expect(fn () => callUnchecked($server, 'getUrl', ['env' => null]))->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv misc 261 a value containing backslash sequences is inserted into the url exactly as given', function (): void {
+test('bhv misc 261 a value containing backslash sequences is inserted into the URL exactly as given', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: ['env' => new ServerVariable(defaultValue: 'api')],
@@ -325,7 +325,7 @@ test('bhv misc 261 a value containing backslash sequences is inserted into the u
     expect($server->getUrl(['env' => 'a\\nb']))->toBe('https://a\\nb.example.com');
 });
 
-test('bhv misc 154 editing the variables map returned by the accessor does not change the configuration', function (): void {
+test('bhv misc 154 editing the variables map from a server configuration does not change the configuration', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: ['env' => new ServerVariable(defaultValue: 'api')],
@@ -339,7 +339,7 @@ test('bhv misc 154 editing the variables map returned by the accessor does not c
     expect($server->getUrl())->toBe('https://api.example.com');
 });
 
-test('bhv misc 155 resolving a url with an enum variable left unset is refused, naming the variable and its allowed values', function (): void {
+test('bhv misc 155 a server URL with an unset enum variable is refused naming the variable and its values', function (): void {
     $server = new ServerConfiguration(
         urlTemplate: 'https://{env}.example.com',
         variables: ['env' => new ServerVariable(defaultValue: '', enumValues: ['api', 'staging'])],
@@ -354,7 +354,7 @@ test('bhv misc 156 the list of all generated servers keeps the order in which th
         ->toBe(['/api/v3', 'https://{environment}.example.com/api/{version}', 'https://{tenant}.example.com/api']);
 });
 
-test('bhv misc 158 a server built with a fixed url reports exactly that url', function (): void {
+test('bhv misc 158 a server built with a fixed URL reports exactly that URL unchanged', function (): void {
     $server = new ServerConfiguration(urlTemplate: 'https://api.example.com/v1/fixed');
 
     expect($server->getUrl())->toBe('https://api.example.com/v1/fixed');

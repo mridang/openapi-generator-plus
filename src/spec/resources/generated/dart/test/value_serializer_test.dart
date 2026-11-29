@@ -16,7 +16,7 @@ import 'package:petstore_client/src/object_serializer.dart' show stringify;
 void main() {
   group('ValueSerializer', () {
     test(
-      'bhv misc 250 array items containing a comma keep the literal comma in the path style',
+      'bhv misc 250 array items containing a comma keep the literal comma across path styles',
       () {
         expect(
           serializeValue(['a,b', 'c'], 'path', 'array', 'csv'),
@@ -26,28 +26,28 @@ void main() {
     );
 
     test(
-      'bhv misc 232 a string path parameter in the simple style percent-encodes slashes',
+      'bhv misc 232 a string path parameter in explicit simple style percent encodes slashes',
       () {
         expect(serializeValue('a/b', 'path', 'string', ''), equals('a%2Fb'));
       },
     );
 
     test(
-      'bhv misc 236 a date-only value is written as yyyy-mm-dd with no time',
+      'bhv misc 236 a date only value is written as yyyy mm dd with no time in any location',
       () {
         expect(stringifyDate(DateTime.utc(2024, 1, 15)), equals('2024-01-15'));
       },
     );
 
     test(
-      'bhv misc 107 a scalar form query parameter is sent under its own name with its string value',
+      'bhv misc 107 a scalar form query parameter is emitted under its own name with its string value',
       () {
         expect(serializeValue('x', 'query', 'string', ''), equals('x'));
       },
     );
 
     test(
-      'bhv misc 120 an object parameter becomes name and value pairs sorted by wire name, without absent values',
+      'bhv misc 120 an object parameter becomes name and value pairs keyed by wire name sorted',
       () {
         final result = serializeDeepObject('filter', {
           'b': '2',
@@ -59,7 +59,7 @@ void main() {
     );
 
     test(
-      'bhv misc 084 a set optional scalar sends its value in every location',
+      'bhv misc 084 a set optional scalar parameter sends its value in every location and style',
       () {
         expect(serializeValue(7, 'path', 'integer', ''), equals('7'));
         expect(serializeValue(7, 'header', 'integer', ''), equals('7'));
@@ -69,7 +69,7 @@ void main() {
     );
 
     test(
-      'bhv misc 086 an element that holds JSON text is taken as its own value and not decoded again',
+      'bhv misc 086 a container element holding JSON text is taken as its own value and never decoded twice',
       () {
         final result = encodeQueryAllowingReserved(
           serializeValue(['{"a":1}'], 'query', 'array', 'csv') as String,
@@ -80,25 +80,22 @@ void main() {
 
     // serializeValue by location
 
-    test(
-      'bhv serializationparam 062 a null in a path is written as an empty string',
-      () {
-        final result = serializeValue(null, 'path', 'string', '');
-        expect(result, equals(''));
-      },
-    );
+    test('bhv serializationparam 062 null returns empty string', () {
+      final result = serializeValue(null, 'path', 'string', '');
+      expect(result, equals(''));
+    });
 
-    test('bhv serializationparam 100 serializeValue path string as-is', () {
+    test('bhv serializationparam 100 string returns URL encoded value', () {
       final result = serializeValue('hello', 'path', 'string', '');
       expect(result, equals('hello'));
     });
 
-    test('bhv serializationparam 102 string with spaces is URL-encoded', () {
+    test('bhv serializationparam 102 string with spaces is URL encoded', () {
       final result = serializeValue('hello world', 'path', 'string', '');
       expect(result, equals('hello%20world'));
     });
 
-    test('bhv serializationparam 101 serializeValue path string slash', () {
+    test('bhv serializationparam 101 string with slash is URL encoded', () {
       final result = serializeValue('a/b', 'path', 'string', '');
       expect(result, equals('a%2Fb'));
     });
@@ -109,7 +106,7 @@ void main() {
     // (single-encoded) and never `%2520` (double-encoded), and `a/b` must
     // yield `a%2Fb` and never `a%252Fb`.
     test(
-      'bhv serializationparam 073 serializeStyled simple path scalar is single-encoded',
+      'bhv serializationparam 073 a path value is percent encoded exactly once never twice',
       () {
         final space = serializeStyled(
           'p',
@@ -138,7 +135,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 106 a path parameter with no style behaves like simple',
+      'bhv serializationparam 106 a null style path parameter behaves like the simple style',
       () {
         expect(
           serializeStyled('id', '5', 'path', 'string', '', '', false),
@@ -147,92 +144,80 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationparam 044 an integer in a path is written as its digits',
-      () {
-        final result = serializeValue(42, 'path', 'integer', '');
-        expect(result, equals('42'));
-      },
-    );
+    test('bhv serializationparam 044 integer returns string', () {
+      final result = serializeValue(42, 'path', 'integer', '');
+      expect(result, equals('42'));
+    });
 
-    test('bhv serializationparam 021 serializeValue path boolean true', () {
+    test('bhv serializationparam 021 boolean true returns true', () {
       final result = serializeValue(true, 'path', 'boolean', '');
       expect(result, equals('true'));
     });
 
-    test('bhv serializationparam 018 serializeValue path boolean false', () {
+    test('bhv serializationparam 018 boolean false returns false', () {
       final result = serializeValue(false, 'path', 'boolean', '');
       expect(result, equals('false'));
     });
 
-    test('bhv serializationparam 067 serializeValue query null', () {
+    test('bhv serializationparam 067 null returns nil', () {
       final result = serializeValue(null, 'query', 'string', '');
       expect(result, isNull);
     });
 
-    test(
-      'bhv serializationparam 096 a string in a query is written unchanged',
-      () {
-        final result = serializeValue('hello', 'query', 'string', '');
-        expect(result, equals('hello'));
-      },
-    );
+    test('bhv serializationparam 096 string returns as is', () {
+      final result = serializeValue('hello', 'query', 'string', '');
+      expect(result, equals('hello'));
+    });
 
-    test(
-      'bhv serializationparam 045 an integer in a query is written as its digits',
-      () {
-        final result = serializeValue(42, 'query', 'integer', '');
-        expect(result, equals('42'));
-      },
-    );
+    test('bhv serializationparam 045 integer returns string', () {
+      final result = serializeValue(42, 'query', 'integer', '');
+      expect(result, equals('42'));
+    });
 
-    test('bhv serializationparam 022 serializeValue query boolean true', () {
+    test('bhv serializationparam 022 boolean true returns true', () {
       final result = serializeValue(true, 'query', 'boolean', '');
       expect(result, equals('true'));
     });
 
-    test('bhv serializationparam 019 serializeValue query boolean false', () {
+    test('bhv serializationparam 019 boolean false returns false', () {
       final result = serializeValue(false, 'query', 'boolean', '');
       expect(result, equals('false'));
     });
 
-    test(
-      'bhv serializationparam 006 serializeValue query array joins with comma by default',
-      () {
-        final result = serializeValue(['a', 'b', 'c'], 'query', 'array', 'csv');
-        expect(result, equals('a,b,c'));
-      },
-    );
+    test('bhv serializationparam 006 array joins with comma by default', () {
+      final result = serializeValue(['a', 'b', 'c'], 'query', 'array', 'csv');
+      expect(result, equals('a,b,c'));
+    });
 
-    test('bhv serializationparam 009 serializeValue query array ssv', () {
+    test('bhv serializationparam 009 array joins with space for ssv', () {
       final result = serializeValue(['a', 'b', 'c'], 'query', 'array', 'ssv');
       expect(result, equals('a b c'));
     });
 
-    test('bhv serializationparam 010 serializeValue query array tsv', () {
+    test('bhv serializationparam 010 array joins with tab for tsv', () {
       final result = serializeValue(['a', 'b', 'c'], 'query', 'array', 'tsv');
       expect(result, equals('a\tb\tc'));
     });
 
-    test('bhv serializationparam 008 serializeValue query array pipes', () {
+    test('bhv serializationparam 008 array joins with pipe for pipes', () {
       final result = serializeValue(['a', 'b', 'c'], 'query', 'array', 'pipes');
       expect(result, equals('a|b|c'));
     });
 
-    test('bhv serializationparam 015 serializeValue query array multi', () {
+    test('bhv serializationparam 015 array returns list for multi', () {
       final result = serializeValue(['a', 'b'], 'query', 'array', 'multi');
       expect(result, isA<List<String>>());
       final items = result as List<String>;
       expect(items, equals(['a', 'b']));
     });
 
-    test('bhv serializationparam 007 serializeValue query array empty csv', () {
+    test('bhv serializationparam 007 array joins with comma for csv', () {
       final result = serializeValue([], 'query', 'array', 'csv');
       expect(result, equals(''));
     });
 
     test(
-      'bhv serializationparam 031 serializeValue query array empty multi',
+      'bhv serializationparam 031 empty array returns empty list for multi',
       () {
         final result = serializeValue([], 'query', 'array', 'multi');
         expect(result, isA<List<String>>());
@@ -242,116 +227,98 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 090 serializeValue query array single element',
+      'bhv serializationparam 090 single element array returns single value',
       () {
         final result = serializeValue(['a'], 'query', 'array', 'csv');
         expect(result, equals('a'));
       },
     );
 
-    test('bhv serializationparam 014 serializeValue query array integers', () {
-      final result = serializeValue([1, 2, 3], 'query', 'array', 'csv');
-      expect(result, equals('1,2,3'));
+    test(
+      'bhv serializationparam 014 array of integers stringifies elements',
+      () {
+        final result = serializeValue([1, 2, 3], 'query', 'array', 'csv');
+        expect(result, equals('1,2,3'));
+      },
+    );
+
+    test(
+      'bhv serializationparam 012 array of booleans stringifies elements',
+      () {
+        final result = serializeValue([true, false], 'query', 'array', 'csv');
+        expect(result, equals('true,false'));
+      },
+    );
+
+    test('bhv serializationparam 063 null returns empty string', () {
+      final result = serializeValue(null, 'header', 'string', '');
+      expect(result, equals(''));
     });
 
-    test('bhv serializationparam 012 serializeValue query array booleans', () {
-      final result = serializeValue([true, false], 'query', 'array', 'csv');
-      expect(result, equals('true,false'));
+    test('bhv serializationparam 097 string returns as is', () {
+      final result = serializeValue('hello', 'header', 'string', '');
+      expect(result, equals('hello'));
     });
 
-    test(
-      'bhv serializationparam 063 a null in a header is written as an empty string',
-      () {
-        final result = serializeValue(null, 'header', 'string', '');
-        expect(result, equals(''));
-      },
-    );
+    test('bhv serializationparam 046 integer returns string', () {
+      final result = serializeValue(42, 'header', 'integer', '');
+      expect(result, equals('42'));
+    });
 
-    test(
-      'bhv serializationparam 097 a string in a header is written unchanged',
-      () {
-        final result = serializeValue('hello', 'header', 'string', '');
-        expect(result, equals('hello'));
-      },
-    );
-
-    test(
-      'bhv serializationparam 046 an integer in a header is written as its digits',
-      () {
-        final result = serializeValue(42, 'header', 'integer', '');
-        expect(result, equals('42'));
-      },
-    );
-
-    test('bhv serializationparam 023 serializeValue header boolean true', () {
+    test('bhv serializationparam 023 boolean true returns true', () {
       final result = serializeValue(true, 'header', 'boolean', '');
       expect(result, equals('true'));
     });
 
-    test(
-      'bhv serializationparam 005 an array in a header is joined with commas',
-      () {
-        final result = serializeValue(['a', 'b', 'c'], 'header', 'array', '');
-        expect(result, equals('a,b,c'));
-      },
-    );
+    test('bhv serializationparam 005 array joins with comma', () {
+      final result = serializeValue(['a', 'b', 'c'], 'header', 'array', '');
+      expect(result, equals('a,b,c'));
+    });
 
-    test('bhv serializationparam 030 serializeValue header array empty', () {
+    test('bhv serializationparam 030 empty array joins to empty string', () {
       final result = serializeValue([], 'header', 'array', '');
       expect(result, equals(''));
     });
 
-    test('bhv serializationparam 013 serializeValue header array integers', () {
-      final result = serializeValue([1, 2, 3], 'header', 'array', '');
-      expect(result, equals('1,2,3'));
+    test(
+      'bhv serializationparam 013 array of integers stringifies and joins',
+      () {
+        final result = serializeValue([1, 2, 3], 'header', 'array', '');
+        expect(result, equals('1,2,3'));
+      },
+    );
+
+    test('bhv serializationparam 065 null returns empty string', () {
+      final result = serializeValue(null, 'cookie', 'string', '');
+      expect(result, equals(''));
     });
 
-    test(
-      'bhv serializationparam 065 a null in a cookie is written as an empty string',
-      () {
-        final result = serializeValue(null, 'cookie', 'string', '');
-        expect(result, equals(''));
-      },
-    );
+    test('bhv serializationparam 099 string returns as is', () {
+      final result = serializeValue('hello', 'cookie', 'string', '');
+      expect(result, equals('hello'));
+    });
 
-    test(
-      'bhv serializationparam 099 a string in a cookie is written unchanged',
-      () {
-        final result = serializeValue('hello', 'cookie', 'string', '');
-        expect(result, equals('hello'));
-      },
-    );
+    test('bhv serializationparam 064 null returns empty string', () {
+      final result = serializeValue(null, 'form', 'string', '');
+      expect(result, equals(''));
+    });
 
-    test(
-      'bhv serializationparam 064 a null in a form is written as an empty string',
-      () {
-        final result = serializeValue(null, 'form', 'string', '');
-        expect(result, equals(''));
-      },
-    );
+    test('bhv serializationparam 098 string returns as is', () {
+      final result = serializeValue('hello', 'form', 'string', '');
+      expect(result, equals('hello'));
+    });
 
-    test(
-      'bhv serializationparam 098 a string in a form is written unchanged',
-      () {
-        final result = serializeValue('hello', 'form', 'string', '');
-        expect(result, equals('hello'));
-      },
-    );
+    test('bhv serializationparam 047 integer returns string', () {
+      final result = serializeValue(42, 'form', 'integer', '');
+      expect(result, equals('42'));
+    });
 
-    test(
-      'bhv serializationparam 047 an integer in a form is written as its digits',
-      () {
-        final result = serializeValue(42, 'form', 'integer', '');
-        expect(result, equals('42'));
-      },
-    );
-
-    test('bhv serializationparam 024 serializeValue form boolean true', () {
+    test('bhv serializationparam 024 boolean true returns true', () {
       final result = serializeValue(true, 'form', 'boolean', '');
       expect(result, equals('true'));
     });
 
-    test('bhv serializationparam 020 serializeValue form boolean false', () {
+    test('bhv serializationparam 020 boolean false returns false', () {
       final result = serializeValue(false, 'form', 'boolean', '');
       expect(result, equals('false'));
     });
@@ -375,7 +342,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 056 serializeStyled matrix array no explode',
+      'bhv serializationparam 056 matrix array with explode true repeats name',
       () {
         final result = serializeStyled(
           'color',
@@ -390,18 +357,21 @@ void main() {
       },
     );
 
-    test('bhv serializationparam 055 serializeStyled matrix array explode', () {
-      final result = serializeStyled(
-        'color',
-        ['red', 'green', 'blue'],
-        'path',
-        'array',
-        '',
-        'matrix',
-        true,
-      );
-      expect(result, equals(';color=red;color=green;color=blue'));
-    });
+    test(
+      'bhv serializationparam 055 matrix array with explode false joins with comma',
+      () {
+        final result = serializeStyled(
+          'color',
+          ['red', 'green', 'blue'],
+          'path',
+          'array',
+          '',
+          'matrix',
+          true,
+        );
+        expect(result, equals(';color=red;color=green;color=blue'));
+      },
+    );
 
     test('bhv serializationparam 057 matrix null returns empty string', () {
       final result = serializeStyled(
@@ -435,7 +405,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 050 serializeStyled label array no explode',
+      'bhv serializationparam 050 label array with explode true joins with dot separator',
       () {
         final result = serializeStyled(
           'color',
@@ -450,18 +420,21 @@ void main() {
       },
     );
 
-    test('bhv serializationparam 049 serializeStyled label array explode', () {
-      final result = serializeStyled(
-        'color',
-        ['red', 'green'],
-        'path',
-        'array',
-        '',
-        'label',
-        true,
-      );
-      expect(result, equals('.red.green'));
-    });
+    test(
+      'bhv serializationparam 049 label array with explode false joins with comma',
+      () {
+        final result = serializeStyled(
+          'color',
+          ['red', 'green'],
+          'path',
+          'array',
+          '',
+          'label',
+          true,
+        );
+        expect(result, equals('.red.green'));
+      },
+    );
 
     test('bhv serializationparam 051 label null returns empty string', () {
       final result = serializeStyled(
@@ -523,7 +496,7 @@ void main() {
     // SerializeStyled: form
 
     test(
-      'bhv serializationparam 105 serializeStyled form scalar, and an address parameter is its text unchanged',
+      'bhv serializationparam 105 an ipv4 or ipv6 parameter is written in the same canonical text as a body field',
       () {
         final result = serializeStyled(
           'color',
@@ -540,7 +513,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 107 serializeStyled form Set explode repeats each element',
+      'bhv serialization 107 an exploded array or set query parameter repeats its key once for each element',
       () {
         final result = serializeStyled(
           'color',
@@ -556,7 +529,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 117 serializeStyled form Set no explode joins with commas',
+      'bhv serializationparam 117 a set in form style without explode joins its elements with commas like an array',
       () {
         final result = serializeStyled(
           'color',
@@ -589,7 +562,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 120 an array of date values is written with each element as YYYY-MM-DD',
+      'bhv serializationparam 120 an array of date values is written with each element as YYYY MM DD',
       () {
         expect(
           stringifyDates([DateTime.utc(2024, 1, 15), DateTime.utc(2024, 2, 1)]),
@@ -599,7 +572,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 083 serializeValue expands a Set like a List',
+      'bhv serializationparam 083 serialize Value expands a Set like a List',
       () {
         expect(
           serializeValue(<int>{1, 2}, 'query', 'array', 'csv'),
@@ -608,23 +581,26 @@ void main() {
       },
     );
 
-    test('bhv serializationparam 038 serializeStyled form array explode', () {
-      final result = serializeStyled(
-        'color',
-        ['red', 'green'],
-        'query',
-        'array',
-        '',
-        'form',
-        true,
-      );
-      expect(result, isA<List<String>>());
-      final items = result as List<String>;
-      expect(items, equals(['red', 'green']));
-    });
+    test(
+      'bhv serializationparam 038 form array with explode true returns list',
+      () {
+        final result = serializeStyled(
+          'color',
+          ['red', 'green'],
+          'query',
+          'array',
+          '',
+          'form',
+          true,
+        );
+        expect(result, isA<List<String>>());
+        final items = result as List<String>;
+        expect(items, equals(['red', 'green']));
+      },
+    );
 
     test(
-      'bhv serializationparam 037 serializeStyled form array no explode',
+      'bhv serializationparam 037 form array with explode false joins with comma',
       () {
         final result = serializeStyled(
           'color',
@@ -639,23 +615,26 @@ void main() {
       },
     );
 
-    test('bhv serializationparam 040 serializeStyled form nil query', () {
-      final result = serializeStyled(
-        'color',
-        null,
-        'query',
-        'string',
-        '',
-        'form',
-        true,
-      );
-      expect(result, isNull);
-    });
+    test(
+      'bhv serializationparam 040 form null returns nil for query location',
+      () {
+        final result = serializeStyled(
+          'color',
+          null,
+          'query',
+          'string',
+          '',
+          'form',
+          true,
+        );
+        expect(result, isNull);
+      },
+    );
 
     // SerializeStyled: spaceDelimited
 
     test(
-      'bhv serializationparam 093 spaceDelimited array joins with space',
+      'bhv serializationparam 093 space Delimited array joins with space',
       () {
         final result = serializeStyled(
           'color',
@@ -671,7 +650,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 094 serializeStyled spaceDelimited array explode returns list',
+      'bhv serializationparam 094 space Delimited array with explode true returns list',
       () {
         final result = serializeStyled(
           'color',
@@ -687,7 +666,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 095 spaceDelimited scalar returns stringified value',
+      'bhv serializationparam 095 space Delimited scalar returns stringified value',
       () {
         final result = serializeStyled(
           'color',
@@ -704,7 +683,7 @@ void main() {
 
     // SerializeStyled: pipeDelimited
 
-    test('bhv serializationparam 074 pipeDelimited array joins with pipe', () {
+    test('bhv serializationparam 074 pipe Delimited array joins with pipe', () {
       final result = serializeStyled(
         'color',
         ['red', 'green', 'blue'],
@@ -718,7 +697,7 @@ void main() {
     });
 
     test(
-      'bhv serializationparam 075 serializeStyled pipeDelimited array explode returns list',
+      'bhv serializationparam 075 pipe Delimited array with explode true returns list',
       () {
         final result = serializeStyled(
           'color',
@@ -734,7 +713,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 076 pipeDelimited scalar returns stringified value',
+      'bhv serializationparam 076 pipe Delimited scalar returns stringified value',
       () {
         final result = serializeStyled(
           'color',
@@ -751,33 +730,27 @@ void main() {
 
     // SerializeDeepObject
 
-    test(
-      'bhv serializationparam 017 serializeDeepObject basic map returns bracketed keys',
-      () {
-        final result = serializeDeepObject('filter', {
-          'status': 'active',
-          'type': 'dog',
-        });
+    test('bhv serializationparam 017 basic map returns bracketed keys', () {
+      final result = serializeDeepObject('filter', {
+        'status': 'active',
+        'type': 'dog',
+      });
 
-        expect(result['filter[status]'], equals('active'));
-        expect(result['filter[type]'], equals('dog'));
-      },
-    );
+      expect(result['filter[status]'], equals('active'));
+      expect(result['filter[type]'], equals('dog'));
+    });
 
-    test(
-      'bhv serializationparam 061 a null deep object is written as an empty map',
-      () {
-        final result = serializeDeepObject('filter', null);
-        expect(result, isEmpty);
-      },
-    );
+    test('bhv serializationparam 061 null returns empty map', () {
+      final result = serializeDeepObject('filter', null);
+      expect(result, isEmpty);
+    });
 
     // Object-valued parameters (D47)
 
     final criteria = <String, Object?>{'breed': 'lab', 'min_age': 3};
 
     test(
-      'bhv serializationparam 036 serializeStyled explodes a form-style object into one pair per property',
+      'bhv serializationparam 036 expands an exploded form query value to one entry per property',
       () {
         final result = serializeStyled(
           'criteria',
@@ -797,7 +770,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 039 serializeStyled joins a non-exploded form-style object into one value',
+      'bhv serializationparam 039 form not exploded is one comma separated key and value list',
       () {
         expect(
           serializeStyled(
@@ -815,7 +788,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 082 serializeStyled writes a simple-style object as a header list',
+      'bhv serializationparam 082 serialize Styled writes a simple style object as a header list',
       () {
         expect(
           serializeStyled(
@@ -845,7 +818,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 108 serializeStyled refuses a nested object leaf',
+      'bhv serializationparam 108 a nested object leaf in a styled parameter is rejected with a serialization error',
       () {
         final nested = <String, Object?>{
           'a': {'b': 1},
@@ -870,7 +843,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 111 a deepObject parameter writes each property as name[key]',
+      'bhv serializationparam 111 a deep Object parameter writes each property as name key',
       () {
         expect(
           serializeDeepObject('filter', <String, Object?>{
@@ -886,7 +859,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 048 parameterObject leaves scalars, lists and dates alone',
+      'bhv serializationparam 048 the time of a date time parameter that is not a date format is kept',
       () {
         expect(parameterObject('x'), isNull);
         expect(parameterObject(<String>['a']), isNull);
@@ -899,7 +872,7 @@ void main() {
     // Fallback
 
     test(
-      'bhv serializationparam 109 serializeStyled unknown style fallback',
+      'bhv serializationparam 109 an unknown parameter style falls back to plain value serialization',
       () {
         final result = serializeStyled(
           'id',
@@ -933,7 +906,7 @@ void main() {
     // Regression tests
 
     test(
-      'bhv serializationparam 041 serializeStyled form explode scalar returns single string',
+      'bhv serializationparam 041 form scalar with explode true returns string not list',
       () {
         final result = serializeStyled(
           'color',
@@ -949,26 +922,23 @@ void main() {
       },
     );
 
-    test(
-      'bhv serializationparam 087 serializeStyled simple path URL-encodes value',
-      () {
-        // Gap W1: simple-style path values must be percent-encoded so reserved
-        // characters (space, '/', '?', '#') don't leak into the URL.
-        final result = serializeStyled(
-          'name',
-          'hello world',
-          'path',
-          'string',
-          '',
-          'simple',
-          false,
-        );
-        expect(result, equals('hello%20world'));
-      },
-    );
+    test('bhv serializationparam 087 simple scalar URL encodes path value', () {
+      // Gap W1: simple-style path values must be percent-encoded so reserved
+      // characters (space, '/', '?', '#') don't leak into the URL.
+      final result = serializeStyled(
+        'name',
+        'hello world',
+        'path',
+        'string',
+        '',
+        'simple',
+        false,
+      );
+      expect(result, equals('hello%20world'));
+    });
 
     test(
-      'bhv serializationparam 042 serializeStyled form explode single-element array',
+      'bhv serializationparam 042 form single element array with explode true returns list',
       () {
         final result = serializeStyled(
           'color',
@@ -1012,36 +982,33 @@ void main() {
     // Every SDK must produce identical encoded strings for these inputs.
 
     group('path encoding parity', () {
-      test(
-        'bhv serializationparam 016 ASCII safe text passes through unchanged',
-        () {
-          final result = serializeValue('abc123', 'path', 'string', '');
-          expect(result, equals('abc123'));
-        },
-      );
+      test('bhv serializationparam 016 ASCII safe pass through', () {
+        final result = serializeValue('abc123', 'path', 'string', '');
+        expect(result, equals('abc123'));
+      });
 
-      test('bhv serializationparam 092 space encoded as %20', () {
+      test('bhv serializationparam 092 a space is encoded as 20', () {
         final result = serializeValue('a b', 'path', 'string', '');
         expect(result, equals('a%20b'));
       });
 
-      test('bhv serializationparam 091 a slash is percent-encoded', () {
+      test('bhv serializationparam 091 slash encoded', () {
         final result = serializeValue('a/b', 'path', 'string', '');
         expect(result, equals('a%2Fb'));
       });
 
-      test('bhv serializationparam 079 a question mark is percent-encoded', () {
+      test('bhv serializationparam 079 question mark encoded', () {
         final result = serializeValue('a?b', 'path', 'string', '');
         expect(result, equals('a%3Fb'));
       });
 
-      test('bhv serializationparam 043 a hash sign is percent-encoded', () {
+      test('bhv serializationparam 043 hash encoded', () {
         final result = serializeValue('a#b', 'path', 'string', '');
         expect(result, equals('a%23b'));
       });
 
       test(
-        'bhv serializationparam 026 a comma is left unencoded as a sub-delimiter',
+        'bhv serializationparam 026 a comma is preserved as a sub delimiter',
         () {
           final result = serializeValue('a,b', 'path', 'string', '');
           expect(result, equals('a,b'));
@@ -1049,7 +1016,7 @@ void main() {
       );
 
       test(
-        'bhv serializationparam 025 a colon is left unencoded as a sub-delimiter',
+        'bhv serializationparam 025 a colon is preserved as a sub delimiter',
         () {
           final result = serializeValue('a:b', 'path', 'string', '');
           expect(result, equals('a:b'));
@@ -1057,25 +1024,22 @@ void main() {
       );
 
       test(
-        'bhv serializationparam 077 a plus sign is left unencoded as a sub-delimiter',
+        'bhv serializationparam 077 a plus sign is preserved as a sub delimiter',
         () {
           final result = serializeValue('a+b', 'path', 'string', '');
           expect(result, equals('a+b'));
         },
       );
 
-      test('bhv serializationparam 103 unicode encoded as UTF-8 percent', () {
+      test('bhv serializationparam 103 unicode encoded as UTF 8 percent', () {
         final result = serializeValue('日本', 'path', 'string', '');
         expect(result, equals('%E6%97%A5%E6%9C%AC'));
       });
 
-      test(
-        'bhv serializationparam 034 an empty string is kept as an empty value',
-        () {
-          final result = serializeValue('', 'path', 'string', '');
-          expect(result, equals(''));
-        },
-      );
+      test('bhv serializationparam 034 empty string preserved', () {
+        final result = serializeValue('', 'path', 'string', '');
+        expect(result, equals(''));
+      });
 
       test(
         'bhv serializationparam 066 null returns empty string in path location',
@@ -1140,7 +1104,7 @@ void main() {
         expect(result, equals('.a%20b'));
       });
 
-      test('bhv serializationparam 078 query location is not path-encoded', () {
+      test('bhv serializationparam 078 query location is not path encoded', () {
         final result = serializeStyled(
           'color',
           'a b',
@@ -1163,20 +1127,17 @@ void main() {
     // This guards against accidental DateTime upcasting that would inject
     // a `T00:00:00+00:00` suffix into the URL.
     group('DateOnlyPathParam', () {
-      test(
-        'bhv serializationparam 028 serializeValue path date-only string preserves YYYY-MM-DD',
-        () {
-          final result = serializeValue('2024-01-15', 'path', 'string', '');
-          expect(
-            result,
-            equals('2024-01-15'),
-            reason: 'a format: date value must not gain a time/offset suffix',
-          );
-        },
-      );
+      test('bhv serializationparam 028 date in path returns YYYY MM DD', () {
+        final result = serializeValue('2024-01-15', 'path', 'string', '');
+        expect(
+          result,
+          equals('2024-01-15'),
+          reason: 'a format: date value must not gain a time/offset suffix',
+        );
+      });
 
       test(
-        'bhv serializationparam 054 serializeStyled simple path date-only preserves YYYY-MM-DD',
+        'bhv serializationparam 054 local Date via serialize Styled simple path returns YYYY MM DD',
         () {
           final result = serializeStyled(
             'when',
@@ -1191,31 +1152,24 @@ void main() {
         },
       );
 
-      test(
-        'bhv langdart 080 stringify of date-only string preserves YYYY-MM-DD',
-        () {
-          // Sanity check: stringify must not reformat date-only strings.
-          expect(stringify('2024-01-15'), equals('2024-01-15'));
-        },
+      test('bhv langdart 080 a date only string is preserved as written', () {
+        // Sanity check: stringify must not reformat date-only strings.
+        expect(stringify('2024-01-15'), equals('2024-01-15'));
+      });
+    });
+
+    test('bhv serializationparam 033 empty string path param throws', () {
+      // Gap W — empty-string path values silently produce malformed
+      // URLs like `/resource//details`; reject at serialization time so
+      // callers see the real error rather than a downstream 404.
+      expect(
+        () => serializeStyled('id', '', 'path', 'string', '', 'simple', false),
+        throwsArgumentError,
       );
     });
 
     test(
-      'bhv serializationparam 033 empty string path param throws ArgumentError',
-      () {
-        // Gap W — empty-string path values silently produce malformed
-        // URLs like `/resource//details`; reject at serialization time so
-        // callers see the real error rather than a downstream 404.
-        expect(
-          () =>
-              serializeStyled('id', '', 'path', 'string', '', 'simple', false),
-          throwsArgumentError,
-        );
-      },
-    );
-
-    test(
-      'bhv serializationparam 029 the dot segments "." and ".." as a path param throw ArgumentError',
+      'bhv serializationparam 029 dot segment path values raise Argument Error',
       () {
         for (final dots in ['.', '..']) {
           expect(
@@ -1242,7 +1196,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 072 a value merely containing dots is a normal path segment',
+      'bhv serializationparam 072 path styled simple keeps dots inside a value',
       () {
         expect(
           serializeStyled('id', 'a..b', 'path', 'string', '', 'simple', false),
@@ -1268,13 +1222,16 @@ void main() {
     // `DateTime`, so the codegen routes such params through
     // `stringifyDate` to strip the time component before path-encoding.
     group('format:date stringifyDate helper', () {
-      test('bhv serializationobject 044 UTC DateTime returns YYYY-MM-DD', () {
-        final date = DateTime.utc(2024, 1, 15, 14, 30, 45);
-        expect(stringifyDate(date), equals('2024-01-15'));
-      });
+      test(
+        'bhv serializationobject 044 date only serializes as ISO 8601 date without time component',
+        () {
+          final date = DateTime.utc(2024, 1, 15, 14, 30, 45);
+          expect(stringifyDate(date), equals('2024-01-15'));
+        },
+      );
 
       test(
-        'bhv serializationparam 110 midnight UTC DateTime returns YYYY-MM-DD',
+        'bhv serializationparam 110 a date value is written as YYYY MM DD',
         () {
           final date = DateTime.utc(2024, 1, 15);
           expect(stringifyDate(date), equals('2024-01-15'));
@@ -1282,7 +1239,7 @@ void main() {
       );
 
       test(
-        'bhv serializationparam 027 a date at a day and year boundary still emits date-only',
+        'bhv serializationparam 027 a date at a day or year boundary still emits a date only value',
         () {
           expect(
             stringifyDate(DateTime.utc(2025, 12, 31, 23, 59, 59)),
@@ -1299,7 +1256,7 @@ void main() {
     // yield `%20`, never `+`.
     group('allowReserved query encoding', () {
       test(
-        'bhv serializationparam 002 allowReserved leaves reserved characters literal but still encodes others',
+        'bhv serializationparam 002 allow reserved leaves reserved chars literal but still encodes others',
         () {
           expect(encodeQueryAllowingReserved('k=v&x=1;2'), equals('k=v&x=1;2'));
           expect(encodeQueryAllowingReserved('a b'), equals('a%20b'));
@@ -1307,7 +1264,7 @@ void main() {
       );
 
       test(
-        'bhv serializationparam 080 reserved characters left literal, other characters still encoded',
+        'bhv serializationparam 080 reserved characters left literal other characters still encoded',
         () {
           expect(
             encodeQueryAllowingReserved('v1.0/beta:rc1'),
@@ -1320,7 +1277,7 @@ void main() {
       );
 
       test(
-        'bhv serializationparam 068 only the query-legal reserved set stays literal; # [ ] are encoded',
+        'bhv serializationparam 068 only the RFC 3986 query legal reserved set stays literal',
         () {
           expect(
             encodeQueryAllowingReserved(
@@ -1332,7 +1289,7 @@ void main() {
       );
 
       test(
-        'bhv serializationparam 003 non-ASCII characters are still percent-encoded as UTF-8',
+        'bhv serializationparam 003 allow reserved still percent encodes non ascii',
         () {
           expect(
             encodeQueryAllowingReserved('é/日'),
@@ -1342,7 +1299,7 @@ void main() {
       );
 
       test(
-        'bhv serializationparam 060 maybeAllowReserved wraps only when allowReserved is true',
+        'bhv serializationparam 060 maybe Allow Reserved wraps only when allow Reserved is true',
         () {
           expect(maybeAllowReserved('plain', false), equals('plain'));
           final wrapped = maybeAllowReserved('v1/beta', true);
@@ -1356,7 +1313,7 @@ void main() {
 
   group('encodeRfc3986QueryComponent', () {
     test(
-      'bhv serializationwire 055 a form component encodes a space as plus',
+      'bhv serializationwire 055 a space in a form value encodes as plus',
       () {
         expect(
           encodeRfc3986QueryComponent("a~b*c!d'e(f)g h", spaceToPlus: true),
@@ -1365,13 +1322,16 @@ void main() {
       },
     );
 
-    test('bhv langdart 081 a literal plus is always %2B', () {
-      expect(encodeRfc3986QueryComponent('1+2'), equals('1%2B2'));
-      expect(
-        encodeRfc3986QueryComponent('1+2', spaceToPlus: true),
-        equals('1%2B2'),
-      );
-    });
+    test(
+      'bhv langdart 081 a literal plus sign in a value is percent encoded as 2 B',
+      () {
+        expect(encodeRfc3986QueryComponent('1+2'), equals('1%2B2'));
+        expect(
+          encodeRfc3986QueryComponent('1+2', spaceToPlus: true),
+          equals('1%2B2'),
+        );
+      },
+    );
   });
 
   group('format: byte parameters', () {
@@ -1398,7 +1358,7 @@ void main() {
     final withNull = <Object?>['1', null, '3'];
 
     test(
-      'bhv serializationparam 001 a null array element becomes an empty slot in every collection format',
+      'bhv serializationparam 001 a null array element keeps its empty slot',
       () {
         expect(
           serializeValue(withNull, 'query', 'array', 'csv'),
@@ -1443,21 +1403,18 @@ void main() {
       ',': 'comma',
       ':': 'colon',
     };
-    test(
-      'bhv serializationparam 071 each path sub-delimiter is kept literal in a path segment',
-      () {
-        preserved.forEach((char, name) {
-          expect(
-            serializeValue('a${char}b', 'path', 'string', ''),
-            equals('a${char}b'),
-            reason: 'the $name',
-          );
-        });
-      },
-    );
+    test('bhv serializationparam 071 path is segment encoded once', () {
+      preserved.forEach((char, name) {
+        expect(
+          serializeValue('a${char}b', 'path', 'string', ''),
+          equals('a${char}b'),
+          reason: 'the $name',
+        );
+      });
+    });
 
     test(
-      'bhv serializationparam 011 an array keeps an empty slot for a null element with multi',
+      'bhv serializationparam 011 array keeps an empty slot for a null element with multi',
       () {
         expect(
           serializeValue([null, 'b', null], 'query', 'array', 'multi'),
@@ -1467,28 +1424,28 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 032 an empty array returns an empty string for csv',
+      'bhv serializationparam 032 empty array returns empty string for csv',
       () {
         expect(serializeValue(<String>[], 'query', 'array', 'csv'), equals(''));
       },
     );
 
     test(
-      'bhv serializationparam 081 a semicolon is kept literal in a path segment',
+      'bhv serializationparam 081 a semicolon is preserved as a sub delimiter',
       () {
         expect(serializeValue('a;b', 'path', 'string', ''), equals('a;b'));
       },
     );
 
     test(
-      'bhv serializationparam 070 path encoding parity null returns an empty string',
+      'bhv serializationparam 070 path encoding parity null returns empty',
       () {
         expect(serializeValue(null, 'path', 'string', ''), equals(''));
       },
     );
 
     test(
-      'bhv serializationparam 004 an already percent-encoded value is encoded exactly once',
+      'bhv serializationparam 004 an already percent encoded value is encoded again',
       () {
         expect(
           serializeValue('a%20b', 'path', 'string', ''),
@@ -1498,21 +1455,21 @@ void main() {
     );
 
     test(
-      'bhv serialization 006 a query name or value percent-encodes reserved and space characters so it cannot add a parameter',
+      'bhv serialization 006 query names and values percent encode reserved and space characters so a value cannot add a parameter',
       () {
         expect(encodeRfc3986QueryComponent('a&b=c d'), equals('a%26b%3Dc%20d'));
       },
     );
 
     test(
-      'bhv serialization 007 a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8',
+      'bhv serialization 007 a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes',
       () {
         expect(encodeRfc3986QueryComponent('a+é'), equals('a%2B%C3%A9'));
       },
     );
 
     test(
-      'bhv serialization 005 a path value keeps unreserved and sub-delimiter characters literal and encodes the rest',
+      'bhv serialization 005 a path value keeps unreserved and sub delimiter characters literal and encodes the rest',
       () {
         expect(encodePathSegment('a~b.c-d_e!f'), equals('a~b.c-d_e!f'));
         expect(encodePathSegment('a b/c'), equals('a%20b%2Fc'));
@@ -1520,7 +1477,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 013 a set or array in a simple style is written as its items',
+      'bhv serialization 013 a set or array parameter in unstyled header or simple style is written as its items',
       () {
         expect(
           serializeStyled(
@@ -1538,7 +1495,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 015 an object-valued parameter is written with the prefix and separators of its style',
+      'bhv serialization 015 an object valued path or query parameter is written with the prefix separators and explode of its style',
       () {
         expect(
           serializeStyled(
@@ -1568,7 +1525,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 017 an object-valued parameter built from a model is written under each property wire name in declaration order',
+      'bhv serialization 017 an object valued parameter built from a model is written under each wire name in every style',
       () {
         final map = parameterObject(const Category(id: 1, name: 'dog'));
 
@@ -1578,7 +1535,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 018 a nested object or array inside an object-valued parameter is refused with a serialization error',
+      'bhv serialization 018 a nested object or array inside an object valued parameter is refused with a serialization error',
       () {
         expect(
           () => serializeStyled(
@@ -1612,14 +1569,14 @@ void main() {
     );
 
     test(
-      'bhv serialization 042 a date-only string is passed through exactly as it was given',
+      'bhv serialization 042 a date only or time string is passed through exactly as given without reformatting',
       () {
         expect(stringifyDate(DateTime.utc(2024, 1, 2)), equals('2024-01-02'));
       },
     );
 
     test(
-      'bhv serialization 044 a date-time given for a date-format parameter is written as its calendar date only',
+      'bhv serialization 044 a date time given for a date format parameter is written as its calendar date only',
       () {
         expect(
           stringifyDate(DateTime.utc(2024, 1, 2, 15, 30)),
@@ -1629,7 +1586,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 016 an object-valued parameter in a delimited style is written as alternating keys and values joined by the delimiter',
+      'bhv serialization 016 an object valued parameter in a delimited style alternates keys and values joined by the delimiter',
       () {
         expect(
           serializeStyled(
@@ -1647,7 +1604,7 @@ void main() {
     );
 
     test(
-      'bhv auth 017 a form-encoded value writes a space as a plus sign and percent-encodes reserved punctuation',
+      'bhv auth 017 a form token request writes a space as plus and encodes other reserved punctuation',
       () {
         expect(
           encodeRfc3986QueryComponent('a b+c~d*', spaceToPlus: true),
@@ -1657,7 +1614,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 106 a non-exploded array query parameter joins its values with commas',
+      'bhv serialization 106 a non exploded array or set query parameter joins its values with commas',
       () {
         expect(
           serializeValue(['a', 'b'], 'query', 'array', 'csv'),
@@ -1667,7 +1624,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 108 a path parameter with no declared style uses the simple style',
+      'bhv serialization 108 a parameter with no declared style uses the default style for its location',
       () {
         expect(
           serializeValue('hello world', 'path', 'string', ''),
@@ -1677,14 +1634,14 @@ void main() {
     );
 
     test(
-      'bhv serialization 109 a string path parameter is percent-encoded exactly once',
+      'bhv serialization 109 a string path parameter is percent encoded exactly once in the final request URL',
       () {
         expect(serializeValue('a%b', 'path', 'string', ''), equals('a%25b'));
       },
     );
 
     test(
-      'bhv serialization 110 an absent value is sent as an empty path value and as null in the query',
+      'bhv serialization 110 an absent or nil value is sent as null in the query and as an empty value elsewhere',
       () {
         expect(serializeValue(null, 'path', 'string', ''), equals(''));
         expect(serializeValue(null, 'query', 'string', ''), isNull);
@@ -1692,7 +1649,7 @@ void main() {
     );
 
     test(
-      'bhv serialization 118 a date-time query parameter keeps its full time and offset',
+      'bhv serialization 118 a date time query or path parameter keeps its full time and offset not just the date',
       () {
         expect(
           serializeValue(
@@ -1709,7 +1666,7 @@ void main() {
 
   group('style: cookie and allowReserved in a path', () {
     test(
-      'bhv serializationparam 501 cookiePairs writes the Cookie fragment of each style: cookie shape',
+      'bhv serializationparam 501 a cookie style value is written as RFC 6265 pairs and never percent encoded',
       () {
         expect(cookiePairs('region', 'eu', true), equals('region=eu'));
         expect(cookiePairs('region', ['a', 'b'], false), equals('region=a,b'));
@@ -1734,7 +1691,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 502 cookiePairs refuses a value outside the RFC 6265 cookie-octet set',
+      'bhv serializationparam 502 a cookie value holding a character outside the cookie octet set is refused naming it',
       () {
         final namesRegion = isA<ArgumentError>().having(
           (e) => e.toString(),
@@ -1754,7 +1711,7 @@ void main() {
     );
 
     test(
-      'bhv serializationparam 503 allowReservedInPath keeps the reserved characters literal and the rest encoded',
+      'bhv serializationparam 503 a path value with allow Reserved keeps path legal reserved characters literal',
       () {
         expect(
           allowReservedInPath(encodePathSegment('v1.0/beta:rc1@x')),

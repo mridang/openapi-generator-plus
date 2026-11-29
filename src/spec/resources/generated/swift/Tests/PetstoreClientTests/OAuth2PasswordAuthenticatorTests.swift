@@ -116,7 +116,9 @@ import Testing
   }
 
   /* The password grant posts to the declared token URL with the declared scopes. */
-  @Test func testBhvAuth051PasswordGrantPostsToTheTokenUrlWithDeclaredScopes() async throws {
+  @Test func testBhvAuth051ThePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
 
@@ -140,7 +142,10 @@ import Testing
   }
 
   /* A request that needs a new token uses the refresh grant first when a refresh token is held. */
-  @Test func testBhvAuth058NeedingANewTokenUsesTheRefreshGrantFirst() async throws {
+  @Test
+  func testBhvAuth058ARequestThatNeedsANewTokenUsesTheRefreshGrantFirstWhenARefreshTokenIsHeld()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(
       makeResponse(body: "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}"))
@@ -184,7 +189,9 @@ import Testing
 
   /* Invalidating the access token keeps the refresh token, so the next call
    * renews through the refresh grant instead of running the password grant. */
-  @Test func testBhvAuthoauthtwopassword004InvalidateAccessTokenKeepsTheRefreshToken() async throws
+  @Test
+  func testBhvAuthoauthtwopassword004InvalidateAccessTokenKeepsTheRefreshTokenAndRefreshesWithIt()
+    async throws
   {
     let client = MockApiClient()
     client.responses.append(
@@ -207,7 +214,8 @@ import Testing
 
   /* The first grant goes to tokenURL and the refresh grant to refreshURL,
    * which is only observable when the two differ. */
-  @Test func testBhvAuthoauthtwopassword017RefreshGrantGoesToRefreshUrlAndFirstGrantToTokenUrl()
+  @Test
+  func testBhvAuthoauthtwopassword017TheFirstGrantGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
     async throws
   {
     let client = MockApiClient()
@@ -233,7 +241,9 @@ import Testing
   }
 
   /* Without a refreshURL the refresh grant falls back to tokenURL. */
-  @Test func testBhvAuthoauthtwopassword006RefreshGrantFallsBackToTokenUrlWithoutRefreshUrl()
+  @Test
+  func
+    testBhvAuthoauthtwopassword006ThePasswordRefreshGrantGoesToTheRefreshURLAndFallsBackToTheTokenURL()
     async throws
   {
     let client = MockApiClient()
@@ -251,7 +261,8 @@ import Testing
   }
 
   /* The space between scopes is form-encoded as + in the token body. */
-  @Test func testBhvAuthoauthtwopassword015ScopesAreJoinedWithPlusInTheTokenBody() async throws {
+  @Test func testBhvAuthoauthtwopassword015SendsScopesWithSpacesAsPlusInTheTokenBody() async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
 
@@ -268,7 +279,11 @@ import Testing
    * in the Basic credentials, and * ! ' ( ) are percent-encoded. */
   /* The token request body keeps ~ literal and percent-encodes the sub-delimiters
    * of the client credentials. */
-  @Test func testBhvAuthoauthtwopassword005BodyKeepsTildeAndEncodesTheSubDelimiters() async throws {
+  @Test
+  func
+    testBhvAuthoauthtwopassword005ThePasswordTokenBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"at\",\"expires_in\":3600}"))
 
@@ -289,7 +304,9 @@ import Testing
     #expect(body.contains("client_secret=secret~%2A%21%27%28%29"))
   }
 
-  @Test func testBhvAuthoauthtwopassword001BasicAuthEncodesTildeAndTheSubDelimitersInCredentials()
+  @Test
+  func
+    testBhvAuthoauthtwopassword001BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
     async throws
   {
     let client = MockApiClient()
@@ -372,7 +389,7 @@ import Testing
   }
 
   /* The redacted description names the non-secret fields. */
-  @Test func testBhvAuthoauthtwopassword018ReprShowsTheNonSecretFields() {
+  @Test func testBhvAuthoauthtwopassword018TheRedactedReprShowsTheNonSecretFields() {
     let description = String(describing: createAuthenticator())
     #expect(description.contains("clientID: my-client-id"))
     #expect(description.contains("username: testuser"))
@@ -381,7 +398,10 @@ import Testing
   }
 
   /* The token body is emitted in the fixed cross-SDK parameter order. */
-  @Test func testBhvAuthoauthtwopassword021PasswordGrantBodyUsesFixedParameterOrder() async throws {
+  @Test
+  func testBhvAuthoauthtwopassword021ThePasswordGrantTokenRequestBodyUsesAFixedParameterOrder()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
 
@@ -399,7 +419,8 @@ import Testing
 
   /* RFC 6749 section 6: in body mode the refresh grant carries the client
    * credentials, like the password grant did. */
-  @Test func testBhvAuthoauthtwopassword009RefreshInBodyModeCarriesClientCredentials() async throws
+  @Test func testBhvAuthoauthtwopassword009RefreshInBodyModeCarriesTheClientCredentials()
+    async throws
   {
     let client = MockApiClient()
     client.responses.append(
@@ -432,7 +453,7 @@ import Testing
 
   /* In Basic mode the refresh grant carries the Basic header and no client
    * credentials in the body. */
-  @Test func testBhvAuthoauthtwopassword008RefreshInBasicModeCarriesTheBasicHeaderOnly()
+  @Test func testBhvAuthoauthtwopassword008RefreshInBasicModeCarriesTheBasicHeaderAndNoClientId()
     async throws
   {
     let client = MockApiClient()
@@ -462,7 +483,7 @@ import Testing
 
   /* A rejected refresh re-runs the password grant at the token URL and
    * returns its token. */
-  @Test func testBhvAuthoauthtwopassword010RejectedRefreshRerunsThePasswordGrant() async throws {
+  @Test func testBhvAuthoauthtwopassword010RejectedRefreshReRunsThePasswordGrant() async throws {
     let client = MockApiClient()
     client.responses.append(
       makeResponse(body: "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}"))
@@ -496,7 +517,11 @@ import Testing
   // MARK: - Generated scheme wrapper
 
   /* The scheme wrapper sends the first grant to the spec token URL and the refresh grant to the spec refresh URL. */
-  @Test func testBhvAuthoauthtwopassword022SchemeWrapperSendsGrantsToTheSpecUrls() async throws {
+  @Test
+  func
+    testBhvAuthoauthtwopassword022ThePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(
       makeResponse(body: "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}"))
@@ -517,7 +542,7 @@ import Testing
 
   /* The password securityScheme's wrapper carries the spec's token and
    * refresh URLs and scopes and masks both secrets. */
-  @Test func testBhvAuthoauthtwopassword012SchemeWrapperCarriesTheSpecTokenAndRefreshUrls() throws {
+  @Test func testBhvAuthoauthtwopassword012SchemeWrapperSendsTheSpecScopesAndUrls() throws {
     let auth = try LegacyAuthPasswordAuthenticator(
       host: "https://api.example.com", clientId: "cid", clientSecret: "csecret",
       username: "alice", password: "pw")

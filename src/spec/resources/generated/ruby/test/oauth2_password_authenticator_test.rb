@@ -131,7 +131,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_include 'scope=read+write'
   end
 
-  it 'bhv_authoauthtwopassword_004 invalidating the access token keeps the refresh token and refreshes with it' do
+  it 'bhv_authoauthtwopassword_004 invalidate Access Token keeps the refresh token and refreshes with it' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => 3600 } },
                                       { status: 200, body: { 'access_token' => 'pw_tok_refreshed', 'expires_in' => 3600 } }
@@ -172,7 +172,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_include 'refresh_token=ref_tok'
   end
 
-  it 'bhv_authoauthtwopassword_003 getHost returns configured host' do
+  it 'bhv_authoauthtwopassword_003 get host returns configured host' do
     auth = Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator.new(
       'https://api.example.com',
       'my_client_id',
@@ -185,7 +185,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(auth.host).must_equal 'https://api.example.com'
   end
 
-  it 'bhv_authoauthtwopassword_002 basic auth url-encodes client id and secret' do
+  it 'bhv_authoauthtwopassword_002 basic auth url encodes client id and secret' do
     # Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
     # client_id and client_secret MUST be application/x-www-form-
     # urlencoded BEFORE being joined with ':' and base64-encoded.
@@ -213,7 +213,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(decoded).must_equal 'id%2Bwith%2Fspecial:secret%26with%3Dstuff'
   end
 
-  it 'bhv_authoauthtwopassword_007 masks the client secret and password in inspect' do
+  it 'bhv_authoauthtwopassword_007 redacts secret' do
     # client-secret-leak-in-default-repr: the default Object#inspect dumps
     # every instance variable, leaking @client_secret and @password into
     # logs / error messages. The overridden inspect must mask both.
@@ -256,7 +256,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.urls).must_equal ['https://auth.example.com/token', 'https://auth.example.com/refresh']
   end
 
-  it 'bhv_authoauthtwopassword_017 sends the first grant to the token URL and the refresh grant to the refresh URL' do
+  it 'bhv_authoauthtwopassword_017 the first grant goes to token Url and the refresh grant to refresh Url' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => -1 } },
                                       { status: 200, body: { 'access_token' => 'pw_tok_refreshed', 'expires_in' => 3600 } }
@@ -278,7 +278,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.urls).must_equal ['https://auth.example.com/token', 'https://auth.example.com/refresh']
   end
 
-  it 'bhv_authoauthtwopassword_009 authenticates the client in the body of the refresh grant' do
+  it 'bhv_authoauthtwopassword_009 refresh in body mode carries the client credentials' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => 0 } },
                                       { status: 200, body: { 'access_token' => 'pw_tok_refreshed', 'expires_in' => 3600 } }
@@ -297,7 +297,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_include 'client_secret=my_client_secret'
   end
 
-  it 'bhv_authoauthtwopassword_008 sends the Basic header and no body credentials on the refresh grant in BASIC mode' do
+  it 'bhv_authoauthtwopassword_008 refresh in basic mode carries the basic header and no client id' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => 0 } },
                                       { status: 200, body: { 'access_token' => 'pw_tok_refreshed', 'expires_in' => 3600 } }
@@ -316,7 +316,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_headers['Authorization']).must_match(/\ABasic /)
   end
 
-  it 'bhv_authoauthtwopassword_010 re-runs the password grant when the refresh is rejected' do
+  it 'bhv_authoauthtwopassword_010 rejected refresh re runs the password grant' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => 0 } },
                                       { status: 400, body: { 'error' => 'invalid_grant' } },
@@ -335,7 +335,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_include 'grant_type=password'
   end
 
-  it 'bhv_authoauthtwopassword_020 without a refresh URL the refresh grant also goes to the token URL' do
+  it 'bhv_authoauthtwopassword_020 without a refresh Url the refresh grant also goes to token Url' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => -1 } },
                                       { status: 200, body: { 'access_token' => 'pw_tok_refreshed', 'expires_in' => 3600 } }
@@ -351,7 +351,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.urls).must_equal ['https://auth.example.com/token', 'https://auth.example.com/token']
   end
 
-  it 'bhv_authoauthtwopassword_006 sends the refresh grant to the token URL when no refresh URL is declared' do
+  it 'bhv_authoauthtwopassword_006 the password refresh grant goes to the refresh URL and falls back to the token URL' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => -1 } },
                                       { status: 200, body: { 'access_token' => 'pw_tok_refreshed', 'expires_in' => 3600 } }
@@ -367,7 +367,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.urls).must_equal ['https://auth.example.com/token', 'https://auth.example.com/token']
   end
 
-  it 'bhv_authoauthtwopassword_021 sends the password grant parameters in a fixed order' do
+  it 'bhv_authoauthtwopassword_021 the password grant token request body uses a fixed parameter order' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }
                                     ])
@@ -381,7 +381,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_equal 'grant_type=password&username=user%40example.com&password=secret_password&client_id=my_client_id&client_secret=my_client_secret&scope=read'
   end
 
-  it 'bhv_authoauthtwopassword_001 keeps ~ literal and percent-encodes * ! \' ( ) in the Basic client credentials' do
+  it 'bhv_authoauthtwopassword_001 basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }
                                     ])
@@ -402,7 +402,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(decoded).must_equal 'id~%2A%21%27%28%29:secret~%2A%21%27%28%29'
   end
 
-  it 'bhv_authoauthtwopassword_005 keeps ~ literal and percent-encodes * ! \' ( ) in the token request body' do
+  it 'bhv_authoauthtwopassword_005 the password token body keeps tilde literal and percent encodes reserved punctuation' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }
                                     ])
@@ -422,7 +422,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
     _(client.last_body).must_include 'password=pass~%2A%21%27%28%29'
   end
 
-  it 'bhv_authoauthtwopassword_018 shows the host, client id and username but not the secrets in inspect' do
+  it 'bhv_authoauthtwopassword_018 the redacted repr shows the non secret fields' do
     auth = Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator.new(
       'https://api.example.com', 'my_client_id', 'leaky_client_secret', 'https://auth.example.com/token',
       'user@example.com', 'leaky_user_password', %w[read]

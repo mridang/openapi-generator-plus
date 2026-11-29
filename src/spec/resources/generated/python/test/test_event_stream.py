@@ -122,7 +122,7 @@ class TestJsonLines:
         assert await _lines("a\r\nb\r\nc") == ["a", "b", "c"]
         assert await _lines("a\r\nb\r\nc", chunk=1) == ["a", "b", "c"]
 
-    async def test_bhv_streaming_004_a_json_lines_line_that_does_not_decode_raises_a_serialization_error_naming_the_line_and_ends_the_stream(
+    async def test_bhv_streaming_004_a_json_lines_line_that_does_not_decode_raises_a_serialization_error_naming_its_line(
         self,
     ) -> None:
         def number(line: str) -> int:
@@ -169,7 +169,7 @@ class TestJsonLines:
 
 
 class TestSseParser:
-    async def test_bhv_sse_001_an_sse_stream_yields_the_id_event_data_and_retry_fields_of_each_event_with_message_as_the_default(
+    async def test_bhv_sse_001_an_sse_stream_yields_the_id_event_data_and_retry_of_each_event_with_message_as_default(
         self,
     ) -> None:
         events = await _parse(
@@ -198,7 +198,7 @@ class TestSseParser:
         events = await _parse(": a comment\ndata: one\n: another\ndata: two\n\n")
         assert [event.data for event in events] == ["one\ntwo"]
 
-    async def test_bhv_sse_003_an_sse_stream_drops_a_byte_order_mark_accepts_every_line_end_and_removes_one_space_after_the_colon(
+    async def test_bhv_sse_003_an_sse_stream_drops_a_leading_byte_order_mark_and_accepts_cr_lf_and_crlf_line_ends(
         self,
     ) -> None:
         for end in ("\n", "\r", "\r\n"):
@@ -239,7 +239,7 @@ class TestSseParser:
 
 
 class TestSseStream:
-    async def test_bhv_sse_005_an_sse_data_payload_is_decoded_and_a_payload_that_does_not_decode_raises_a_serialization_error_and_ends_the_stream(
+    async def test_bhv_sse_005_an_sse_data_payload_that_does_not_decode_raises_a_serialization_error_and_ends_the_stream(
         self,
     ) -> None:
         def number(data: str) -> int:
@@ -257,7 +257,7 @@ class TestSseStream:
         with pytest.raises(StopAsyncIteration):
             await stream.__anext__()
 
-    def test_bhv_sse_008_an_sse_reconnect_waits_the_server_retry_value_else_the_reconnect_delay_doubling_to_a_cap(
+    def test_bhv_sse_008_an_sse_reconnect_waits_the_server_retry_value_else_a_delay_that_doubles_up_to_a_cap(
         self,
     ) -> None:
         assert reconnect_wait_millis(3, 1000, 250, None, 0.0) == 250
@@ -292,7 +292,7 @@ class TestSseStream:
                 seen.append(event.data)
         assert seen == ["a", "b", "c"], "three events survived a limit of one reconnect"
 
-    async def test_bhv_sse_011_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_status_or_a_response_that_is_not_an_event_stream(
+    async def test_bhv_sse_011_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_or_a_non_event_stream_response(
         self,
     ) -> None:
         none = _Script(_no_content())
@@ -311,7 +311,7 @@ class TestSseStream:
             await _data_of(await _sse(wrong_type, _fast()))
         assert len(wrong_type.last_ids) == 2, "asked once more, then refused the answer"
 
-    async def test_bhv_sse_016_an_sse_request_with_a_body_is_not_reconnected_unless_the_caller_turns_reconnect_on(
+    async def test_bhv_sse_016_an_sse_request_with_a_body_is_reconnected_only_when_reconnect_is_on_never_a_single_use_body(
         self,
     ) -> None:
         off = _Script("data: a\n\n", "data: b\n\n")
@@ -334,7 +334,7 @@ class TestSseStream:
         ) == ["a"]
         assert len(single_use.last_ids) == 1, "a single use body is never sent again"
 
-    async def test_bhv_sse_017_an_sse_event_with_an_id_and_no_data_is_not_dispatched_but_updates_the_last_event_id_and_a_reconnect_resumes_from_it(
+    async def test_bhv_sse_017_an_sse_event_with_an_id_and_no_data_is_not_dispatched_but_updates_the_last_event_id(
         self,
     ) -> None:
         script = _Script(
@@ -353,7 +353,7 @@ class TestSseStream:
         )
         assert await _data_of(stream) == ["a"]
 
-    async def test_bhv_sse_022_an_sse_event_named_error_raises_the_api_error_with_the_status_and_data_and_any_other_name_is_an_item(
+    async def test_bhv_sse_022_an_sse_error_event_raises_the_api_error_with_the_status_and_data_and_is_not_reconnected(
         self,
     ) -> None:
         script = _Script(

@@ -32,7 +32,7 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava038HasTheSharedSectionsInTheSharedOrder() throws IOException {
+  void bhvLangjava038TheREADMECarriesTheSharedSectionsInTheSharedOrder() throws IOException {
     String readme = readme();
     int position = -1;
     for (String heading :
@@ -65,7 +65,7 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvOptions044SocksNoteNamesTheJavaProxySetter() throws IOException {
+  void bhvOptions044READMENamesTheBuilderSetterThatRejectsASOCKSProxy() throws IOException {
     String readme = flattened();
     assertTrue(
         readme.contains(
@@ -74,9 +74,8 @@ class ReadmeTest {
   }
 
   @Test
-  void
-      bhvLangjava039SchemaConstraintsSectionSaysWhatTheServerValidatesAndThatUniqueItemsAreNotSorted()
-          throws IOException {
+  void bhvLangjava039TheREADMESchemaConstraintsSectionSaysUniqueItemsAreNotSorted()
+      throws IOException {
     String readme = flattened();
     assertTrue(
         readme.contains("`multipleOf`, `minItems` and `maxItems` are validated by the server."));
@@ -85,7 +84,7 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava040RetriesSectionDocumentsTheOptionAndNoLongerSaysRequestsAreNeverRetried()
+  void bhvLangjava040TheREADMERetriesSectionDocumentsTheRetryOptionWithoutSayingRetriesNeverHappen()
       throws IOException {
     String readme = flattened();
     assertTrue(readme.contains("`TransportOptions.builder().maxRetries(n)`"));
@@ -93,8 +92,7 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava041PerCallOptionsSectionSaysEveryOperationTakesAnOptionsObject()
-      throws IOException {
+  void bhvLangjava041TheREADMESaysEveryOperationTakesAnOptionsObject() throws IOException {
     String readme = flattened();
     assertTrue(readme.contains("### Per-call options"));
     assertTrue(readme.contains("Every operation takes an optional trailing options object"));
@@ -102,7 +100,7 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvMocking009TestingYourCodeNamesTheGroupInterfaceAndTheClientInterface()
+  void bhvMocking009TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake()
       throws IOException {
     String readme = readme();
     int start = readme.indexOf("\n### Testing your code\n");
@@ -114,7 +112,7 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava042NamesTheEnvironmentVariableOfEveryCredential() throws IOException {
+  void bhvLangjava042TheREADMENamesTheEnvironmentVariableOfEveryCredential() throws IOException {
     String readme = readme();
     String[] rows = {
       "| `adminBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |",
@@ -175,7 +173,8 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava068TheQuickstartBuildsAClientCallsAnOperationAndClosesIt() throws IOException {
+  void bhvLangjava068AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
+      throws IOException {
     String quickstart = quickstart();
     assertTrue(quickstart.contains("public static void main(String[] args)"));
     assertTrue(quickstart.contains("Client.withToken(host, token)"));
@@ -184,7 +183,9 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava069TheQuickstartReadsTheHostAndTheTokenFromTheEnvironment() throws IOException {
+  void
+      bhvLangjava069TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential()
+          throws IOException {
     String quickstart = quickstart();
     String readme = readme();
     for (String name :
@@ -198,7 +199,8 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava070TheUsageFenceAndTheQuickstartHoldTheSameStatements() throws IOException {
+  void bhvLangjava070TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine()
+      throws IOException {
     String readme = readme();
     String usage = readme.substring(readme.indexOf("\n## Usage\n"));
     usage = usage.substring(0, usage.indexOf("\n### "));
@@ -218,7 +220,8 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava071EveryJavaFenceDeclaresItsKind() throws IOException {
+  void bhvLangjava071EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind()
+      throws IOException {
     for (String name : new String[] {"README.md", "SKILLS.md"}) {
       for (String[] fence : javaFences(read(name))) {
         assertTrue(
@@ -229,7 +232,7 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava072NoJavaFenceHoldsAPlaceholderOrAModelBuiltFromNothing() throws IOException {
+  void bhvLangjava072NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() throws IOException {
     Pattern fromNothing = Pattern.compile("new [A-Z][A-Za-z0-9]*\\(\\)(?! \\{)");
     for (String name : new String[] {"README.md", "SKILLS.md"}) {
       for (String[] fence : javaFences(read(name))) {
@@ -244,7 +247,7 @@ class ReadmeTest {
   }
 
   @Test
-  void bhvLangjava073TheMakefileHasAnExamplesTargetThatBuildsTheExamplesDirectory()
+  void bhvLangjava073TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples()
       throws IOException {
     String makefile = read("Makefile");
     assertTrue(makefile.contains("\nexamples:\n"));

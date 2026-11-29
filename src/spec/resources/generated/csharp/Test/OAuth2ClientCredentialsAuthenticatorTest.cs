@@ -73,7 +73,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuth010TheTokenRequestNeverCarriesTheTransportDefaultHeaders()
+    public async Task BhvAuth010TheTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders()
     {
         using var handler = new HeaderRecordingHandler();
         var transport = TransportOptions
@@ -95,7 +95,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuth017TokenBodyWritesAScopeSpaceAsPlus()
+    public async Task BhvAuth017AFormTokenRequestWritesASpaceAsPlusAndEncodesOtherReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -139,7 +139,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoclientcred005InvalidatingTheAccessTokenFetchesANewOneOnTheNextCall()
+    public async Task BhvAuthoauthtwoclientcred005InvalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -183,7 +183,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoclientcred013TheConfiguredScopesAreSentInTheTokenRequest()
+    public async Task BhvAuthoauthtwoclientcred013SendsScopes()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -323,7 +323,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthoauthtwoclientcred014ReprShowsTheNonSecretFields()
+    public void BhvAuthoauthtwoclientcred014TheRedactedReprShowsTheNonSecretFields()
     {
         string repr = CreateAuthenticator().ToString();
 
@@ -337,7 +337,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoclientcred006TokenBodyPercentEncodesEverythingButTheUnreservedSet()
+    public async Task BhvAuthoauthtwoclientcred006TheTokenRequestBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -359,7 +359,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoclientcred001BasicAuthPercentEncodesEverythingButTheUnreservedSet()
+    public async Task BhvAuthoauthtwoclientcred001BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"at\",\"expires_in\":3600}");
@@ -382,7 +382,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthoauthtwoclientcred016TokenRequestBodyUsesTheFixedParameterOrder()
+    public async Task BhvAuthoauthtwoclientcred016TheClientCredentialsTokenRequestBodyUsesAFixedParameterOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");

@@ -25,7 +25,9 @@ import Testing
 
   /* The token is set from the redirect callback while requests read it from
      other threads; every read sees a complete token, never a torn one. */
-  @Test func testBhvAuth030ConcurrentSetAndReadOfTheAccessToken() async throws {
+  @Test func testBhvAuth030TokenStateSetAndReadFromSeveralThreadsNeverShowsAValueThatWasNotSet()
+    async throws
+  {
     let auth = createAuthenticator()
     try auth.setAccessToken("token-0")
     let headers = await withTaskGroup(of: String?.self) { group in
@@ -77,7 +79,9 @@ import Testing
   }
 
   /* The implicit flow builds an exact authorize URL with response_type token and percent-encoded scopes. */
-  @Test func testBhvAuth049ImplicitAuthorizeUrlHasResponseTypeTokenAndPercentEncodedScopes() throws
+  @Test
+  func testBhvAuth049TheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes()
+    throws
   {
     let auth = createAuthenticator()
 
@@ -98,7 +102,9 @@ import Testing
 
   /* RFC 3986 unreserved set: the tilde stays literal, while * ! ' ( ) are
    * percent-encoded in the client id and the state alike. */
-  @Test func testBhvAuthoauthtwoimplicit001AuthorizationUrlEncodesSubDelimitersAndKeepsTilde()
+  @Test
+  func
+    testBhvAuthoauthtwoimplicit001TheImplicitAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTilde()
     throws
   {
     let auth = OAuth2ImplicitAuthenticator(
@@ -160,7 +166,7 @@ import Testing
   /* F-A5-04: a token that would inject a header is rejected with
    * ConfigurationError.invalidArgument, never a trap, and is not stored. */
   @Test(arguments: ["tok\r\nInjected: yes", "ñoño", "tok\u{0}"])
-  func testBhvAuthoauthtwoimplicit013SetAccessTokenRejectsInvalidToken(token: String) async {
+  func testBhvAuthoauthtwoimplicit013ThrowsWhenAccessTokenSetToEmpty(token: String) async {
     let auth = createAuthenticator()
     let error = #expect(throws: ConfigurationError.self) {
       try auth.setAccessToken(token)
@@ -175,7 +181,7 @@ import Testing
   }
 
   /* A non-ASCII access token is refused with the RFC 7230 message. */
-  @Test func testBhvAuthoauthtwoimplicit014NonAsciiAccessTokenIsRefusedWithTheRfc7230Message() {
+  @Test func testBhvAuthoauthtwoimplicit014RejectsANonASCIIAccessTokenWithTheRFC7230Message() {
     let auth = createAuthenticator()
     let error = #expect(throws: ConfigurationError.self) {
       try auth.setAccessToken("ñoño")
@@ -209,7 +215,9 @@ import Testing
   }
 
   /* The authorize URL parameters are emitted in the fixed cross-SDK order. */
-  @Test func testBhvAuth014AuthorizationUrlUsesFixedParameterOrder() throws {
+  @Test func testBhvAuth014TheAuthorizationURLEncodesSpacesBetweenScopesAs20NeverAsAPlusSign()
+    throws
+  {
     let auth = createAuthenticator()
 
     let url = try auth.buildAuthorizationURL(state: "s")
@@ -224,9 +232,7 @@ import Testing
 
   /* The implicit securityScheme's wrapper carries the spec's authorization
    * URL and scopes. */
-  @Test func testBhvAuthoauthtwoimplicit006SchemeWrapperCarriesTheSpecAuthorizationUrlAndScopes()
-    throws
-  {
+  @Test func testBhvAuthoauthtwoimplicit006GeneratedSchemeWrapperUsesItsSpecUrlAndScopes() throws {
     let auth = try BrowserAuthImplicitAuthenticator(
       host: "https://api.example.com", clientId: "cid")
     #expect(
@@ -240,7 +246,7 @@ import Testing
     #expect(items.first { $0.name == "client_id" }?.value == "cid")
   }
 
-  @Test func testBhvAuthoauthtwoimplicit011ReprShowsNonSecretFields() {
+  @Test func testBhvAuthoauthtwoimplicit011TheRedactedReprShowsTheNonSecretFields() {
     let auth = OAuth2ImplicitAuthenticator(
       host: "https://api.example.com", clientID: "client-1",
       authorizationURL: "https://auth.example.com/authorize")
@@ -250,7 +256,11 @@ import Testing
   // MARK: - Behaviour catalogue: replacing the token under concurrent reads
 
   /* Replacing the token while others read the headers is race-free: each read gets one complete token that was set. */
-  @Test func testBhvMisc001ReplacingTheTokenWhileReadingIsRaceFree() async throws {
+  @Test
+  func
+    testBhvMisc001ReplacingTheAccessTokenWhileOthersReadHeadersIsRaceFreeAndEachReadSeesOneToken()
+    async throws
+  {
     let auth = createAuthenticator()
     try auth.setAccessToken("token-0")
     let seen = await withTaskGroup(of: String?.self) { group in

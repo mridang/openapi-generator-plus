@@ -87,7 +87,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc010TheDiscoveryDocumentIsFetchedFromTheIssuer() {
+  void bhvAuthOidc010FetchesDiscoveryDocument() {
     AtomicReference<String> capturedMethod = new AtomicReference<>();
     AtomicReference<String> capturedUrl = new AtomicReference<>();
     ApiClient client =
@@ -107,7 +107,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc008DiscoveryKeepsTheTransportsDefaultHeadersOffTheIdentityProvider() {
+  void bhvAuthOidc008DoesNotSendTheTransportDefaultHeadersToTheDiscoveryEndpoint() {
     AtomicReference<Boolean> noDefaultHeaders = new AtomicReference<>();
     ApiClient client =
         new ApiClient() {
@@ -142,7 +142,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc033FailedDiscoveryNamesTheRequestInTheError() {
+  void bhvAuthOidc033AFailedDiscoveryRequestReportsItsMethodAndPathInTheError() {
     ApiClient client = (method, url, headers, body) -> new ApiHttpResponse(500, "oops", Map.of());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
@@ -224,7 +224,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc027ThrowsWhenDiscoveryReturnsNon2xxStatus() {
+  void bhvAuthOidc027ThrowsWhenDiscoveryReturnsANon2xxStatus() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(500, "<html>internal server error</html>", Map.of());
@@ -275,7 +275,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc024DiscoveryRejectsAnIssuerThatDoesNotMatchTheDiscoveryUrl() {
+  void bhvAuthOidc024ThrowsWhenDiscoveryIssuerDoesNotMatchTheDiscoveryUrl() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -310,7 +310,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc032DiscoveryRejectsAPlainHttpTokenEndpoint() {
+  void bhvAuthOidc032ADiscoveredEndpointThatIsNotHttpsIsRejected() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -328,7 +328,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc005DiscoveryAllowsALoopbackHttpEndpoint() {
+  void bhvAuthOidc005DiscoveryRejectsAClearTextEndpointUnlessItIsLoopback() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -411,7 +411,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth011DiscoveryWithoutAUsableMaxAgeIsCachedForTheDefaultLifetime() {
+  void bhvAuth011ADiscoveryResponseWithoutAUsableMaxAgeIsCachedForTheDefaultLifetime() {
     // A Cache-Control header with no max-age, or an unparseable one, falls back to the
     // default lifetime, so the second use does not fetch the document again.
     for (String cacheControl : new String[] {"no-cache", "max-age=soon"}) {
@@ -433,7 +433,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc030DiscoveryWithMaxAgeZeroIsFetchedAgainOnEveryUse() {
+  void bhvAuthOidc030ADiscoveryDocumentServedWithMaxAgeOfZeroIsFetchedAgainOnEveryUse() {
     var getCalls = new java.util.concurrent.atomic.AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -451,7 +451,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc031DiscoveryIsFetchedAgainOnceItsMaxAgeHasElapsed()
+  void bhvAuthOidc031ACachedDiscoveryDocumentIsFetchedAgainOnceItsMaxAgeHasElapsed()
       throws ReflectiveOperationException {
     var getCalls = new java.util.concurrent.atomic.AtomicInteger(0);
     ApiClient client =
@@ -477,7 +477,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthScheme008SsoAuthTreatsAnEmptyVariableAsUnsetAndNamesIt() {
+  void bhvAuthScheme008AnEmptyEnvironmentVariableForTheSsoAuthSchemeCountsAsUnset() {
     Map<String, String> environment =
         Map.of(
             "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID", "",
@@ -496,8 +496,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void
-      bhvAuthOidc012SchemeWrapperDiscoversFromTheSpecUrlAndSendsTheOpenIdScopeWhenTheSpecHasNone() {
+  void bhvAuthOidc012GeneratedSchemeWrapperDiscoversFromItsSpecUrlAndSendsTheOpenIdScope() {
     AtomicReference<String> capturedUrl = new AtomicReference<>();
     ApiClient client =
         (method, url, headers, body) -> {
@@ -530,7 +529,7 @@ class OpenIdConnectAuthenticatorTest {
         "Cache-Control|max-age=9223372036854775807|1",
         "X-Other|max-age=0|1"
       })
-  void bhvAuthOidc003DiscoveryIsCachedForTheCacheControlMaxAge(
+  void bhvAuthOidc003CachesTheDiscoveryDocumentForTheCacheControlMaxAge(
       String header, String value, int expectedFetches) {
     // The discovery document is cached for the Cache-Control max-age, and
     // for a day when the response carries no usable max-age.
@@ -551,7 +550,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth029RediscoveryPicksUpChangedEndpoints() {
+  void bhvAuth029AfterTheCachedDiscoveryDocumentExpiresLaterCallsUseTheNewlyFetchedEndpoints() {
     var gets = new java.util.concurrent.atomic.AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -575,7 +574,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc020RediscoveryWithNewEndpointsKeepsTheExchangedSession() {
+  void bhvAuthOidc020RediscoveryAfterMaxAgeExpiryKeepsTheExchangedSession() {
     var gets = new java.util.concurrent.atomic.AtomicInteger(0);
     var posts = new java.util.concurrent.atomic.AtomicInteger(0);
     ApiClient client =
@@ -640,7 +639,8 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc029ConcurrentCallsOnAColdAuthenticatorDiscoverOnce() throws Exception {
+  void bhvAuthOidc029ConcurrentCallersOnAColdAuthenticatorShareOneDiscoveryRequest()
+      throws Exception {
     var gets = new java.util.concurrent.atomic.AtomicInteger(0);
     ApiClient client =
         (method, url, headers, body) -> {
@@ -685,7 +685,7 @@ class OpenIdConnectAuthenticatorTest {
    * absent and a {@code ***} redaction marker present.
    */
   @Test
-  @DisplayName("bhvAuthOidc019 toString() redacts the client secret and shows ***")
+  @DisplayName("bhvAuthOidc019 redacts secret")
   void bhvAuthOidc019RedactsSecret() {
     OpenIdConnectAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
@@ -701,7 +701,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc001MaxAgeBeyondOneYearIsClampedToOneYear() throws ReflectiveOperationException {
+  void bhvAuthOidc001AMaxAgeBeyondOneYearIsClampedToOneYear() throws ReflectiveOperationException {
     // A max-age that fits a long but exceeds one year is capped at one year:
     // the cached discovery expiry must not be pushed further out than that.
     ApiClient client =
@@ -727,7 +727,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc022AuthorizationUrlAlwaysRequestsTheOpenidScopeOnce() {
+  void bhvAuthOidc022TheAuthorizationUrlAlwaysRequestsTheOpenidScopeOnce() {
     ApiClient client =
         (method, url, headers, body) -> new ApiHttpResponse(200, DISCOVERY_RESPONSE, Map.of());
 
@@ -751,8 +751,8 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  @DisplayName("bhvAuthOidc023 the redacted repr shows the non-secret fields")
-  void bhvAuthOidc023ReprShowsTheNonSecretFields() {
+  @DisplayName("bhvAuthOidc023 the redacted repr shows the non secret fields")
+  void bhvAuthOidc023TheRedactedReprShowsTheNonSecretFields() {
     String repr = createAuthenticator().toString();
     assertTrue(repr.contains("host=https://api.example.com"), repr);
     assertTrue(repr.contains("clientId=my-client-id"), repr);
@@ -810,7 +810,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc015InvalidatingTheTokenKeepsTheRefreshTokenAndNeedsNoDiscovery() {
+  void bhvAuthOidc015InvalidateAccessTokenKeepsTheSessionAndTheRefreshToken() {
     java.util.List<String> posts = new java.util.ArrayList<>();
     var gets = new java.util.concurrent.atomic.AtomicInteger(0);
     ApiClient client =
@@ -843,7 +843,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc199DiscoveryRunsAgainWhenMaxAgeIsZero() {
+  void bhvMisc199OIDCDiscoveryRunsAgainWhenTheCachedDocumentExpiresOrItsMaxAgeIsZero() {
     java.util.concurrent.atomic.AtomicInteger gets =
         new java.util.concurrent.atomic.AtomicInteger(0);
     ApiClient client =
@@ -868,7 +868,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc200DiscoveryIssuerOfAnotherServerIsRejected() {
+  void bhvMisc200ADiscoveryDocumentWhoseIssuerNamesAnotherServerIsRejected() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -883,7 +883,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc201FailedDiscoveryReportsPathWithoutQuery() {
+  void bhvMisc201AFailedOIDCDiscoveryRequestReportsItsRequestPathWithoutTheQueryString() {
     ApiClient client = (method, url, headers, body) -> new ApiHttpResponse(500, "down", Map.of());
     OpenIdConnectAuthenticator auth =
         new OpenIdConnectAuthenticator(
@@ -901,7 +901,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc070ADiscoveryDocumentThatIsNotAnObjectKeepsNoCauseAndHidesItsBody() {
+  void bhvMisc070ADiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody() {
     ApiClient client =
         (method, url, headers, body) -> new ApiHttpResponse(200, "[\"leaked-body\"]", Map.of());
 
@@ -916,7 +916,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc078TheAuthorizationUrlCarriesAnS256ChallengeAndANonce() {
+  void bhvMisc078AnOpenIDConnectAuthorizationURLCarriesAnS256PKCEChallengeAndANonce() {
     ApiClient client =
         (method, url, headers, body) ->
             new ApiHttpResponse(
@@ -941,7 +941,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc076ACallDuringTheCodeExchangeReusesTheDiscoveredConfiguration() throws Exception {
+  void bhvMisc076ACallMadeDuringACodeExchangeReusesTheDiscoveredConfiguration() throws Exception {
     var gets = new java.util.concurrent.atomic.AtomicInteger(0);
     var gate = new java.util.concurrent.CountDownLatch(1);
     var entered = new java.util.concurrent.CountDownLatch(1);
@@ -1065,7 +1065,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc035AnIdTokenWithValidClaimsIsAccepted() {
+  void bhvAuthOidc035AnIdTokenWithTheRightNonceIssuerAudienceAndAFutureExpiryIsAccepted() {
     OpenIdConnectAuthenticator auth =
         authenticatorReturning(
             nonce -> idToken(claims(nonce, "aud", "[\"other\",\"my-client-id\"]")));
@@ -1076,7 +1076,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc036AnIdTokenWithAnotherNonceIsRejected() {
+  void bhvAuthOidc036AnIdTokenWithADifferentNonceFromTheAuthorizationURLIsRejected() {
     OpenIdConnectAuthenticator auth =
         authenticatorReturning(nonce -> idToken(claims(nonce, "nonce", "\"replayed\"")));
 
@@ -1088,7 +1088,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc037AnIdTokenFromAnotherIssuerIsRejected() {
+  void bhvAuthOidc037AnIdTokenWithADifferentIssuerFromTheDiscoveredIssuerIsRejected() {
     OpenIdConnectAuthenticator auth =
         authenticatorReturning(
             nonce -> idToken(claims(nonce, "iss", "\"https://evil.example.com\"")));
@@ -1100,7 +1100,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc038AnIdTokenForAnotherAudienceIsRejected() {
+  void bhvAuthOidc038AnIdTokenWhoseAudienceLacksTheClientIdIsRejectedWithTheOAuth2TokenError() {
     OpenIdConnectAuthenticator auth =
         authenticatorReturning(nonce -> idToken(claims(nonce, "aud", "\"other-client\"")));
 
@@ -1111,7 +1111,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc039AnExpiredIdTokenIsRejected() {
+  void bhvAuthOidc039AnIdTokenExpiredBeyondTheClockSkewIsRejectedWithTheOAuth2TokenError() {
     String expired = Long.toString(java.time.Instant.now().getEpochSecond() - 120);
     OpenIdConnectAuthenticator auth =
         authenticatorReturning(nonce -> idToken(claims(nonce, "exp", expired)));
@@ -1123,7 +1123,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc040AMalformedIdTokenIsRejected() {
+  void bhvAuthOidc040AnIdTokenThatIsNotADecodableJWTIsRejectedWithTheOAuth2TokenError() {
     OpenIdConnectAuthenticator auth = authenticatorReturning(nonce -> "not-a-jwt");
 
     OAuth2TokenException thrown =
@@ -1133,7 +1133,7 @@ class OpenIdConnectAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthOidc041ARejectedIdTokenLeavesNoSession() {
+  void bhvAuthOidc041ARejectedIdTokenLeavesNoSessionBehind() {
     OpenIdConnectAuthenticator auth =
         authenticatorReturning(nonce -> idToken(claims(nonce, "nonce", "\"replayed\"")));
     assertThrowsExactly(OAuth2TokenException.class, () -> auth.exchangeCode("oidc-code"));

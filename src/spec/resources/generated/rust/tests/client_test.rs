@@ -36,7 +36,7 @@ use petstore::ConfigurationError;
 use petstore::TransportOptionsBuilder;
 
 #[test]
-fn test_bhv_lifecycle_012_client_construct_with_authenticator_only() {
+fn test_bhv_lifecycle_012_construct_with_authenticator_only() {
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
 
     let client = Client::new(Box::new(authenticator), None);
@@ -46,7 +46,7 @@ fn test_bhv_lifecycle_012_client_construct_with_authenticator_only() {
 }
 
 #[test]
-fn test_bhv_lifecycle_010_client_construct_with_none_transport_options() {
+fn test_bhv_lifecycle_010_construct_with_authenticator_and_nil_transport_options() {
     // A None transport must fall back to the default builder output, so the
     // constructor stays usable when callers do not customise transport.
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
@@ -57,7 +57,7 @@ fn test_bhv_lifecycle_010_client_construct_with_none_transport_options() {
 }
 
 #[test]
-fn test_bhv_lifecycle_011_client_construct_with_authenticator_and_transport_options() {
+fn test_bhv_lifecycle_011_construct_with_authenticator_and_transport_options() {
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
     let transport = TransportOptionsBuilder::new()
         .build()
@@ -72,7 +72,7 @@ fn test_bhv_lifecycle_011_client_construct_with_authenticator_and_transport_opti
 /// constructor's `ConfigurationError::InvalidArgument` for a CR/LF, non-ASCII,
 /// empty or whitespace-only token instead of panicking.
 #[test]
-fn test_bhv_lifecycle_017_client_with_token_rejects_invalid_tokens() {
+fn test_bhv_lifecycle_017_with_token_takes_a_token_provider_instead_of_a_token() {
     for token in ["tok\r\nInjected: yes", "ñoño", "", "   "] {
         match Client::with_token(Some("/api/v3"), Some(token), None) {
             Err(ConfigurationError::InvalidArgument(_)) => {}
@@ -87,7 +87,7 @@ fn test_bhv_lifecycle_017_client_with_token_rejects_invalid_tokens() {
 /// outside printable ASCII + TAB (header injection via CR/LF, silent UTF-8
 /// mangling) with `ConfigurationError::InvalidArgument`.
 #[test]
-fn test_bhv_lifecycle_002_client_api_key_header_rejects_crlf_and_non_ascii() {
+fn test_bhv_lifecycle_002_api_key_header_rejects_crlf_and_non_ascii() {
     for key in ["abc\r\nInjected: yes", "kéy"] {
         let result = ApiKeyAuthenticator::new("/api/v3", "X-Api-Key", key, ApiKeyLocation::Header);
         assert!(
@@ -100,7 +100,7 @@ fn test_bhv_lifecycle_002_client_api_key_header_rejects_crlf_and_non_ascii() {
 }
 
 #[test]
-fn test_bhv_lifecycle_003_client_api_key_query_accepts_non_ascii() {
+fn test_bhv_lifecycle_003_api_key_query_accepts_non_ascii() {
     // Non-header locations accept arbitrary chars.
     let auth =
         ApiKeyAuthenticator::new("/api/v3", "api_key", "kéy", ApiKeyLocation::Query).unwrap();
@@ -108,7 +108,7 @@ fn test_bhv_lifecycle_003_client_api_key_query_accepts_non_ascii() {
 }
 
 #[test]
-fn test_bhv_lifecycle_001_client_api_groups_are_accessible() {
+fn test_bhv_lifecycle_001_api_groups_are_accessible() {
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
 
     let client = Client::new(Box::new(authenticator), None);
@@ -121,7 +121,7 @@ fn test_bhv_lifecycle_001_client_api_groups_are_accessible() {
 /* F824: closing the facade closes the transport it built, and a request made
  * afterwards is rejected with the closed-client error. */
 #[test]
-fn test_bhv_misc_188_client_close_marks_the_client_closed() {
+fn test_bhv_misc_188_a_client_reports_itself_as_closed_only_after_close_has_been_called_on_it() {
     let client =
         Client::with_token(Some("/api/v3"), Some("test-token"), None).expect("valid token");
     assert!(!client.is_closed());
@@ -131,7 +131,8 @@ fn test_bhv_misc_188_client_close_marks_the_client_closed() {
 
 /* F824 / S9: closing the facade never shuts down a caller-supplied transport. */
 #[test]
-fn test_bhv_lifecycle_007_client_close_leaves_a_supplied_http_client_usable() {
+fn test_bhv_lifecycle_007_close_on_a_client_with_a_supplied_transport_leaves_that_transport_usable()
+{
     let supplied = reqwest::Client::new();
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
     let client = Client::with_http_client(Box::new(authenticator), supplied.clone(), None)
@@ -205,7 +206,7 @@ fn test_bhv_lifecycle_028_an_explicit_host_and_token_win_over_the_environment() 
 }
 
 #[test]
-fn test_bhv_lifecycle_014_client_with_token_reads_the_environment_when_nothing_is_passed() {
+fn test_bhv_lifecycle_014_reads_the_token_from_the_environment_when_none_is_passed() {
     with_environment(Some("/api/v3"), Some("env-token"), || {
         assert!(Client::with_token(None, None, None).is_ok());
     });
@@ -219,7 +220,8 @@ fn test_bhv_authbearer_010_reads_the_token_from_the_environment_when_none_is_pas
 }
 
 #[test]
-fn test_bhv_lifecycle_032_client_with_token_prefers_the_argument_to_the_environment() {
+fn test_bhv_lifecycle_032_a_token_passed_to_the_client_is_preferred_to_the_one_in_the_environment()
+{
     /* The environment token is not a usable token, so the call can only
      * succeed when it was never consulted. */
     with_environment(Some("/api/v3"), Some("env\r\ntoken"), || {
@@ -232,7 +234,7 @@ fn test_bhv_lifecycle_032_client_with_token_prefers_the_argument_to_the_environm
 }
 
 #[test]
-fn test_bhv_lifecycle_013_client_with_token_names_the_missing_host_and_token() {
+fn test_bhv_lifecycle_013_fails_when_the_client_is_built_with_no_token_and_no_variable() {
     with_environment(None, Some("env-token"), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
         assert!(
@@ -248,7 +250,8 @@ fn test_bhv_lifecycle_013_client_with_token_names_the_missing_host_and_token() {
 }
 
 #[test]
-fn test_bhv_config_025_client_with_token_treats_an_empty_variable_as_unset() {
+fn test_bhv_config_025_an_empty_base_url_or_token_environment_value_counts_as_unset_and_fails_naming_it(
+) {
     with_environment(Some(""), Some("env-token"), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
         assert!(text.contains("PETSTORE_BASE_URL"), "{}", text);
@@ -260,7 +263,8 @@ fn test_bhv_config_025_client_with_token_treats_an_empty_variable_as_unset() {
 }
 
 #[test]
-fn test_bhv_misc_068_an_empty_variable_is_unset_and_an_explicit_empty_token_is_refused() {
+fn test_bhv_misc_068_an_environment_credential_that_is_set_but_empty_counts_as_unset_and_an_empty_value_is_refused(
+) {
     with_environment(Some("/api/v3"), Some(""), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
         assert!(text.contains("PETSTORE_ACCESS_TOKEN"), "{}", text);
@@ -272,7 +276,8 @@ fn test_bhv_misc_068_an_empty_variable_is_unset_and_an_explicit_empty_token_is_r
 }
 
 #[test]
-fn test_bhv_lifecycle_016_client_with_token_provider_needs_a_host_but_no_token_variable() {
+fn test_bhv_lifecycle_016_with_token_fails_when_no_token_provider_or_environment_variable_gives_one(
+) {
     with_environment(Some("/api/v3"), None, || {
         let provider: TokenProvider = std::sync::Arc::new(|| Ok("provider-token".to_string()));
         assert!(Client::with_token_provider(None, provider, None).is_ok());
@@ -287,7 +292,8 @@ fn test_bhv_lifecycle_016_client_with_token_provider_needs_a_host_but_no_token_v
 /// RFC 7230 §3.2.6: the Header location refuses a bare CR and a non-ASCII key
 /// with `ConfigurationError::InvalidArgument`.
 #[test]
-fn test_bhv_lifecycle_004_api_key_authenticator_header_rejects_cr_and_non_ascii() {
+fn test_bhv_lifecycle_004_the_api_key_authenticator_in_header_mode_rejects_cr_lf_and_non_ascii_characters(
+) {
     for key in ["abc\rdef", "naïve"] {
         let result = ApiKeyAuthenticator::new("/api/v3", "X-Api-Key", key, ApiKeyLocation::Header);
         assert!(
@@ -301,7 +307,8 @@ fn test_bhv_lifecycle_004_api_key_authenticator_header_rejects_cr_and_non_ascii(
 
 /* The default authenticator supplies the base URL: the request lands on its host. */
 #[tokio::test]
-async fn test_bhv_lifecycle_030_the_default_authenticator_supplies_the_base_url() {
+async fn test_bhv_lifecycle_030_the_base_url_comes_from_the_default_authenticator_then_the_first_scheme_credential(
+) {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let base_url = format!("http://{}", listener.local_addr().expect("local address"));
     let (tx, rx) = std::sync::mpsc::channel();
@@ -341,7 +348,7 @@ async fn test_bhv_lifecycle_030_the_default_authenticator_supplies_the_base_url(
 /* F824 / S9: a caller-supplied transport stays usable after the client that
  * wraps it is closed, so a request sent through it still reaches the server. */
 #[tokio::test]
-async fn test_bhv_lifecycle_009_closing_a_client_never_closes_a_supplied_transport() {
+async fn test_bhv_lifecycle_009_closing_a_client_never_closes_a_transport_the_caller_supplied() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("failed to bind");
     let base_url = format!("http://{}", listener.local_addr().expect("local address"));
     std::thread::spawn(move || {
@@ -387,7 +394,8 @@ fn test_bhv_lifecycle_015_takes_one_optional_keyword_credential_per_security_sch
 }
 
 #[test]
-fn test_bhv_misc_073_a_credential_setter_exists_for_every_declared_scheme() {
+fn test_bhv_misc_073_the_client_provides_a_generated_wrapper_class_for_every_security_scheme_the_spec_declares(
+) {
     let host = "/api/v3";
     let _ = petstore::Credentials::new()
         .with_pet_store_basic(BearerAuthenticator::new(host, "test-token").unwrap());
@@ -437,7 +445,7 @@ fn test_bhv_lifecycle_039_a_client_with_no_host_or_an_empty_token_is_refused_at_
 }
 
 #[test]
-fn test_bhv_misc_204_a_client_without_a_host_or_token_fails_at_construction_with_a_missing_credential_error(
+fn test_bhv_misc_204_a_client_built_without_a_required_host_or_token_fails_at_once_with_a_missing_credential_error(
 ) {
     with_environment(None, None, || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
@@ -446,8 +454,8 @@ fn test_bhv_misc_204_a_client_without_a_host_or_token_fails_at_construction_with
 }
 
 #[test]
-fn test_bhv_misc_205_the_missing_credential_error_names_the_variable_that_should_have_supplied_it()
-{
+fn test_bhv_misc_205_when_a_credential_is_found_nowhere_the_error_names_the_variable_that_should_supply_it(
+) {
     with_environment(None, Some("env-token"), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
         assert!(
@@ -463,7 +471,8 @@ fn test_bhv_misc_205_the_missing_credential_error_names_the_variable_that_should
 }
 
 #[test]
-fn test_bhv_misc_206_a_client_built_with_only_a_default_authenticator_takes_its_host_from_it() {
+fn test_bhv_misc_206_a_client_built_with_only_a_default_authenticator_takes_its_host_from_that_authenticator(
+) {
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
 
     let client = Client::new(Box::new(authenticator), None);
@@ -473,15 +482,16 @@ fn test_bhv_misc_206_a_client_built_with_only_a_default_authenticator_takes_its_
 }
 
 #[test]
-fn test_bhv_misc_207_an_unpassed_credential_is_read_from_its_environment_variable() {
+fn test_bhv_misc_207_a_credential_not_passed_to_the_constructor_is_read_from_the_matching_environment_variable(
+) {
     with_environment(Some("/api/v3"), Some("env-token"), || {
         assert!(Client::with_token(None, None, None).is_ok());
     });
 }
 
 #[test]
-fn test_bhv_misc_208_an_empty_environment_variable_is_treated_as_unset_by_the_implicit_credential()
-{
+fn test_bhv_misc_208_an_environment_variable_set_to_an_empty_value_is_treated_as_unset_by_the_implicit_authenticator(
+) {
     with_environment(Some(""), Some("env-token"), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
         assert!(text.contains("PETSTORE_BASE_URL"), "{}", text);
@@ -2605,7 +2615,8 @@ fn read_group(file: &str, trait_name: &str) -> (Vec<String>, Vec<String>) {
 }
 
 #[test]
-fn test_bhv_mocking_001_every_group_has_a_trait_the_class_implements() {
+fn test_bhv_mocking_001_every_api_group_has_an_interface_listing_its_operations_and_the_with_http_info_variants(
+) {
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
     let client = Client::new(Box::new(authenticator), None);
 
@@ -2764,8 +2775,8 @@ fn test_bhv_mocking_001_every_group_has_a_trait_the_class_implements() {
 }
 
 #[test]
-fn test_bhv_mocking_009_the_readme_testing_your_code_section_names_the_group_and_client_interfaces()
-{
+fn test_bhv_mocking_009_the_readme_has_a_testing_your_code_section_that_names_the_interfaces_and_shows_a_fake(
+) {
     let readme = std::fs::read_to_string("README.md").expect("the README");
     let start = readme
         .find("\n### Testing your code\n")
@@ -2786,7 +2797,8 @@ fn test_bhv_mocking_009_the_readme_testing_your_code_section_names_the_group_and
 }
 
 #[test]
-fn test_bhv_mocking_002_group_trait_lists_exactly_the_public_operations_of_the_class() {
+fn test_bhv_mocking_002_the_group_interface_lists_exactly_the_public_operations_of_the_group_class()
+{
     let (listed, declared) = read_group("src/api/pet_api.rs", "PetApiTrait");
     let mut listed = listed;
     let mut declared = declared;
@@ -2816,7 +2828,8 @@ fn exposes_every_group_and_closes<C: ClientTrait>(client: &C) -> bool {
 }
 
 #[test]
-fn test_bhv_mocking_007_client_trait_exposes_every_group_typed_as_its_trait_and_close() {
+fn test_bhv_mocking_007_the_top_level_client_interface_exposes_every_group_as_its_group_interface_plus_close(
+) {
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
     let client = Client::new(Box::new(authenticator), None);
 
@@ -2858,7 +2871,8 @@ impl ClientTrait for FakeClient {
 }
 
 #[test]
-fn test_bhv_mocking_008_client_built_from_fakes_never_connects_and_closes_without_error() {
+fn test_bhv_mocking_008_a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_does_not_fail(
+) {
     let fake = FakeClient {
         closed: std::sync::atomic::AtomicUsize::new(0),
         pet: FakePetApi::new(),
@@ -2874,7 +2888,7 @@ fn test_bhv_mocking_008_client_built_from_fakes_never_connects_and_closes_withou
 
 /* The hook set on the client reaches every API group. */
 #[tokio::test]
-async fn test_bhv_langrust_086_the_call_hook_reaches_every_api_group() {
+async fn test_bhv_langrust_086_the_call_hook_reaches_every_api_group_of_the_client() {
     use petstore::{CallHook, CallInfo, CallObserver};
     use std::collections::HashMap;
     use std::sync::{Arc, Mutex};
@@ -2912,7 +2926,8 @@ async fn test_bhv_langrust_086_the_call_hook_reaches_every_api_group() {
 
 /* F826: a client built without a host or token takes both from the environment. */
 #[test]
-fn test_bhv_misc_187_a_client_built_without_host_or_token_takes_both_from_the_environment() {
+fn test_bhv_misc_187_a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_not_passed(
+) {
     std::env::set_var("PETSTORE_BASE_URL", "https://env.example.com");
     std::env::set_var("PETSTORE_ACCESS_TOKEN", "env-token");
     let built = Client::with_token(None, None, None);

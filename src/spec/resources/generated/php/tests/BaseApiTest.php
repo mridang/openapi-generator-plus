@@ -62,7 +62,7 @@ function makeBaseApiTestableApi(): TestableApi
     return new TestableApi(new DefaultApiClient(TransportOptions::builder()->maxRetries(0)->build()), $config);
 }
 
-test('bhv misc 021 the error path keeps the base url prefix and drops the query string', function (): void {
+test('bhv misc 021 the request path an error reports keeps the base URL path prefix and drops the query', function (): void {
     $client = new ScriptedApiClient([new ApiHttpResponse(404, '{}', ['Content-Type' => 'application/json'])]);
     $api = new TestableApi($client, new Configuration('https://example.test/v1'));
 
@@ -74,7 +74,7 @@ test('bhv misc 021 the error path keeps the base url prefix and drops the query 
     }
 });
 
-test('bhv misc 025 a typed call fails when the server answers with a client error status', function (): void {
+test('bhv misc 025 a typed operation call fails when the server answers with a client error status', function (): void {
     $client = new ScriptedApiClient([new ApiHttpResponse(404, '{}', ['Content-Type' => 'application/json'])]);
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -82,7 +82,7 @@ test('bhv misc 025 a typed call fails when the server answers with a client erro
         ->toThrow(NotFoundException::class);
 });
 
-test('bhv errors 037 an error response throws the exception type matching its status', function (int $status, string $expectedClass): void {
+test('bhv errors 037 throws correct exception', function (int $status, string $expectedClass): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',
@@ -126,7 +126,7 @@ test('bhv errors 071 a 401 response surfaces as an unauthorized error', function
     ))->toThrow(UnauthorizedException::class);
 });
 
-test('bhv errors 029 get typed error body deserializes into given class', function (): void {
+test('bhv errors 029 get Typed Error Body deserializes the raw body into the requested type', function (): void {
     $ex = new ApiException(400, 'boom', [], '{"id":42,"name":"Dogs"}');
     $typed = $ex->getTypedErrorBody(Category::class);
 
@@ -141,12 +141,12 @@ test('bhv errors 028 get typed error body returns null for empty body', function
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
 });
 
-test('bhv errors 030 get typed error body returns null for whitespace body', function (): void {
+test('bhv errors 030 get Typed Error Body returns null when there is no response body', function (): void {
     $ex = new ApiException(400, 'boom', [], "   \n\t");
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
 });
 
-test('bhv errors 034 parses json error body', function (): void {
+test('bhv errors 034 parses JSON error body', function (): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',
@@ -163,7 +163,7 @@ test('bhv errors 034 parses json error body', function (): void {
     }
 });
 
-test('bhv errors 033 notFoundError is ClientError is ApiError', function (): void {
+test('bhv errors 033 not Found Error is Client Error is Api Error', function (): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',
@@ -183,7 +183,7 @@ test('bhv errors 033 notFoundError is ClientError is ApiError', function (): voi
     }
 });
 
-test('bhv errors 031 internal server error hierarchy', function (): void {
+test('bhv errors 031 internal Server Error Exception is a Server Exception', function (): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',
@@ -203,7 +203,7 @@ test('bhv errors 031 internal server error hierarchy', function (): void {
     }
 });
 
-test('bhv serializationwire 004 a JSON response is deserialized into the declared type', function (): void {
+test('bhv serializationwire 004 deserializes JSON response', function (): void {
     $result = makeBaseApiTestableApi()->call(
         'GET',
         '/test/echo',
@@ -219,7 +219,7 @@ test('bhv serializationwire 004 a JSON response is deserialized into the declare
     expect($result['method'])->toBe('GET');
 });
 
-test('bhv serializationwire 019 returns raw string for non json', function (): void {
+test('bhv serializationwire 019 returns raw string for non JSON response', function (): void {
     $result = makeBaseApiTestableApi()->call(
         'GET',
         '/test/text-plain',
@@ -234,7 +234,7 @@ test('bhv serializationwire 019 returns raw string for non json', function (): v
     expect($result)->not->toBeEmpty();
 });
 
-test('bhv operations 015 returns null when return type is null', function (): void {
+test('bhv operations 015 returns nil when the return type is nil', function (): void {
     $result = makeBaseApiTestableApi()->call(
         'GET',
         '/test/echo',
@@ -271,7 +271,7 @@ test('bhv operations 155 an operation sends its query parameters in the order th
     expect($client->capturedUrl)->toBe('http://localhost/pet/;petId=7/tag/.x?colors=red&sizes=m&filter=f');
 });
 
-test('bhv operations 156 an operation sends its form body fields in the order the specification declares them', function (): void {
+test('bhv operations 156 an operation sends its form encoded body fields in the order the specification declares them', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
     try {
@@ -282,7 +282,7 @@ test('bhv operations 156 an operation sends its form body fields in the order th
     expect($client->capturedBody)->toBe('nickname=Rex&tags=a&note=n');
 });
 
-test('bhv options 054 an operation accepts per call options alongside its other arguments', function (): void {
+test('bhv options 054 an operation accepts per call request options alongside its other arguments', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
 
@@ -293,7 +293,7 @@ test('bhv options 054 an operation accepts per call options alongside its other 
     expect($headers['x-trace'] ?? null)->toBe('abc');
 });
 
-test('bhv misc 229 a per call max retries value overrides the client setting so a call can retry when the client has none', function (): void {
+test('bhv misc 229 a per call max retries value overrides the client setting for that call', function (): void {
     /** @var \ArrayObject<int, string> $attempts */
     $attempts = new \ArrayObject();
     $mock = new \Symfony\Component\HttpClient\MockHttpClient(
@@ -315,7 +315,7 @@ test('bhv misc 229 a per call max retries value overrides the client setting so 
     expect(count($attempts))->toBe(3);
 });
 
-test('bhv misc 239 an operation query parameter is serialized when no authenticator is configured', function (): void {
+test('bhv misc 239 an operations query parameter is serialized when no authenticator is configured', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -324,7 +324,7 @@ test('bhv misc 239 an operation query parameter is serialized when no authentica
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?q=a%20b');
 });
 
-test('bhv options 057 a per call timeout below one millisecond is refused before any request is sent', function (): void {
+test('bhv options 057 a per call timeout below one millisecond is refused', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
 
@@ -334,7 +334,7 @@ test('bhv options 057 a per call timeout below one millisecond is refused before
     expect($client->capturedUrl)->toBe('');
 });
 
-test('bhv retries 043 an unauthorized response is returned after one request when no authenticator can supply credentials', function (): void {
+test('bhv retries 043 an unauthorized response is returned after one request when no authenticator can refresh', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = alwaysUnauthorizedApiClient($requests, 2);
@@ -345,7 +345,7 @@ test('bhv retries 043 an unauthorized response is returned after one request whe
     expect($requests->count())->toBe(1);
 });
 
-test('bhv serialization 006 query names and values percent encode reserved and space characters', function (): void {
+test('bhv serialization 006 query names and values percent encode reserved and space characters so a value cannot add a parameter', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -354,7 +354,7 @@ test('bhv serialization 006 query names and values percent encode reserved and s
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?a%26b%3Dc=x%26y%3Dz%20d');
 });
 
-test('bhv serialization 007 a literal plus is sent as percent 2B and non ascii text as percent encoded utf 8', function (): void {
+test('bhv serialization 007 a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -365,7 +365,7 @@ test('bhv serialization 007 a literal plus is sent as percent 2B and non ascii t
     expect($client->capturedBody)->toBe('q=a%2Bb+%C3%A9');
 });
 
-test('bhv serialization 008 a content typed parameter is json encoded once and percent encoded once for its location', function (): void {
+test('bhv serialization 008 a content typed parameter is JSON encoded once then encoded by its location only as needed', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -374,7 +374,7 @@ test('bhv serialization 008 a content typed parameter is json encoded once and p
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?filter=%7B%22a%22%3A%22b%20c%22%7D');
 });
 
-test('bhv serialization 009 a value that cannot be serialized raises before any request or partial output', function (): void {
+test('bhv serialization 009 a value that cannot be serialized raises the serialization error before any output is produced', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -383,7 +383,7 @@ test('bhv serialization 009 a value that cannot be serialized raises before any 
     expect($client->capturedUrl)->toBe('');
 });
 
-test('bhv serialization 010 a body is sent with exactly the content type the caller declared', function (): void {
+test('bhv serialization 010 a body is sent with exactly the content type the caller declared with no charset added', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -393,7 +393,7 @@ test('bhv serialization 010 a body is sent with exactly the content type the cal
     expect($headers['content-type'] ?? null)->toBe('text/plain');
 });
 
-test('bhv authintegration 010 auth headers are forwarded on the request', function (): void {
+test('bhv authintegration 010 forwards auth headers', function (): void {
     $auth = new TestAuthenticator(headers: ['X-Custom' => 'auth-value']);
     $result = makeBaseApiTestableApi()->call(
         'GET',
@@ -411,7 +411,7 @@ test('bhv authintegration 010 auth headers are forwarded on the request', functi
     expect($result['headers']['x-custom'])->toBe('auth-value');
 });
 
-test('bhv authintegration 019 an invalid auth cookie fails before any request is sent', function (): void {
+test('bhv authintegration 019 an invalid auth cookie fails the call before any request is sent', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
     $auth = new TestAuthenticator(cookies: ['session' => 'a;b']);
@@ -421,7 +421,7 @@ test('bhv authintegration 019 an invalid auth cookie fails before any request is
     expect($client->capturedUrl)->toBe('');
 });
 
-test('bhv serializationparam 107 a query value keeps only the unreserved set literal', function (): void {
+test('bhv serializationparam 107 a query value keeps only unreserved characters literal and percent encodes sub delimiters', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -493,7 +493,7 @@ function tokenRotatingApiClient(\ArrayObject $requests): ApiClient
     };
 }
 
-test('bhv errors 205 a decode failure of a response carries the status, the headers and the raw body', function (): void {
+test('bhv errors 205 a decode failure of a response carries the status the headers and the raw body', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -526,7 +526,7 @@ test('bhv errors 205 a decode failure of a response carries the status, the head
     }
 });
 
-test('bhv retries 001 a 401 drops the cached token and replays the request once with a fresh one', function (): void {
+test('bhv retries 001 a 401 drops the token and replays the request once with fresh headers', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = tokenRotatingApiClient($requests);
@@ -552,7 +552,7 @@ test('bhv retries 001 a 401 drops the cached token and replays the request once 
     expect($apiCalls[1]['headers']['Authorization'])->toBe('Bearer t2');
 });
 
-test('bhv authintegration 002 a per-call oauth authenticator is given the transport before it is used', function (): void {
+test('bhv authintegration 002 a per call HTTP aware authenticator is given the APIs client', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = tokenRotatingApiClient($requests);
@@ -571,7 +571,7 @@ test('bhv authintegration 002 a per-call oauth authenticator is given the transp
     expect($first['url'])->toBe('https://auth.example.com/token');
 });
 
-test('bhv authintegration 009 falls back to client-level authenticator when no per-call auth is supplied', function (): void {
+test('bhv authintegration 009 falls back to client level authenticator when no per call auth is supplied', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $clientAuth = new TestAuthenticator(headers: ['X-Client-Auth' => 'client-level-token']);
@@ -588,7 +588,7 @@ test('bhv authintegration 009 falls back to client-level authenticator when no p
     expect($client->capturedHeaders['X-Client-Auth'] ?? '')->toBe('client-level-token');
 });
 
-test('bhv authintegration 013 per-call auth overrides the client-level authenticator', function (): void {
+test('bhv authintegration 013 a per call auth option overrides the client level authenticator', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $clientAuth = new TestAuthenticator(headers: ['X-Client-Auth' => 'client-level-token']);
@@ -623,7 +623,7 @@ function newSchemeApi(array $schemes, ?Authenticator $default = null): array
     return [new TestableApi($client, new Configuration('http://localhost'), $default, $schemes), $client];
 }
 
-test('bhv authintegration 003 an operation uses the credential of the scheme its requirement names', function (): void {
+test('bhv authintegration 003 a scheme credential wins over the client authenticator which is the fallback', function (): void {
     [$api, $client] = newSchemeApi([
         'bearer' => new TestAuthenticator(headers: ['Authorization' => 'Bearer b']),
         'key' => new TestAuthenticator(headers: ['X-Key' => 'k']),
@@ -635,7 +635,7 @@ test('bhv authintegration 003 an operation uses the credential of the scheme its
     expect($client->capturedHeaders)->not->toHaveKey('Authorization');
 });
 
-test('bhv authintegration 014 an operation uses the first alternative whose schemes are all configured', function (): void {
+test('bhv authintegration 014 resolves the credential of the first listed scheme the client holds', function (): void {
     [$api, $client] = newSchemeApi([
         'bearer' => new TestAuthenticator(headers: ['Authorization' => 'Bearer b']),
     ]);
@@ -645,7 +645,7 @@ test('bhv authintegration 014 an operation uses the first alternative whose sche
     expect($client->capturedHeaders['Authorization'] ?? null)->toBe('Bearer b');
 });
 
-test('bhv misc 074 an alternative that needs two schemes applies both credentials', function (): void {
+test('bhv misc 074 an alternative whose requirement names two schemes sends the credentials of both', function (): void {
     [$api, $client] = newSchemeApi([
         'bearer' => new TestAuthenticator(headers: ['Authorization' => 'Bearer b']),
         'key' => new TestAuthenticator(headers: ['X-Key' => 'k']),
@@ -657,7 +657,7 @@ test('bhv misc 074 an alternative that needs two schemes applies both credential
     expect($client->capturedHeaders['Authorization'] ?? null)->toBe('Bearer b');
 });
 
-test('bhv authintegration 007 an alternative with a scheme that has no credential is not used', function (): void {
+test('bhv authintegration 007 each operation sends the credential of its own scheme', function (): void {
     [$api, $client] = newSchemeApi([
         'key' => new TestAuthenticator(headers: ['X-Key' => 'k']),
     ]);
@@ -667,7 +667,7 @@ test('bhv authintegration 007 an alternative with a scheme that has no credentia
     expect($client->capturedHeaders)->not->toHaveKey('X-Key');
 });
 
-test('bhv authintegration 016 an operation sends no credential when none of its schemes is configured', function (): void {
+test('bhv authintegration 016 an operation with empty security sends no scheme credential', function (): void {
     [$api, $client] = newSchemeApi(
         ['key' => new TestAuthenticator(headers: ['X-Key' => 'k'])],
         new TestAuthenticator(headers: ['X-Default' => 'd'])
@@ -679,7 +679,7 @@ test('bhv authintegration 016 an operation sends no credential when none of its 
     expect($client->capturedHeaders)->not->toHaveKey('X-Default');
 });
 
-test('bhv authintegration 008 without scheme credentials the default authenticator applies to a secured operation', function (): void {
+test('bhv authintegration 008 a call with no scheme credential falls back to the client level authenticator', function (): void {
     [$api, $client] = newSchemeApi([], new TestAuthenticator(headers: ['X-Default' => 'd']));
 
     $api->callWithRequirements(['application/json'], [['bearer']]);
@@ -709,7 +709,7 @@ test('bhv authintegration 006 configured bearer authenticator is applied to a se
     expect($client->capturedHeaders['Authorization'] ?? '')->toBe('Bearer secret-jwt-token');
 });
 
-test('bhv authintegration 018 configured api-key header authenticator is applied to a secured operation', function (): void {
+test('bhv authintegration 018 a configured client authenticator is applied to a secured operation', function (): void {
     // apiKeyHeader scheme defined by the spec sends X-API-Key as a header.
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
@@ -734,7 +734,7 @@ test('bhv authintegration 018 configured api-key header authenticator is applied
 // api-key (X-API-Key header) authenticator, then drive getInventory through a
 // CapturingApiClient and assert NONE of the credentials reach the wire.
 
-test('bhv authintegration 005 configured bearer authenticator is suppressed on a security:[] operation', function (): void {
+test('bhv authintegration 005 the client authenticator is suppressed on an operation with empty security', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $auth = new BearerAuthenticator('http://localhost', 'secret-jwt-token');
@@ -748,7 +748,7 @@ test('bhv authintegration 005 configured bearer authenticator is suppressed on a
     expect($client->capturedUrl)->not->toContain('secret-jwt-token');
 });
 
-test('bhv authintegration 015 configured api-key authenticator is suppressed on a security:[] operation', function (): void {
+test('bhv authintegration 015 an operation with empty security suppresses a configured API key authenticator', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $auth = new ApiKeyAuthenticator('http://localhost', 'X-API-Key', 'secret-api-key', ApiKeyLocation::HEADER);
@@ -762,7 +762,7 @@ test('bhv authintegration 015 configured api-key authenticator is suppressed on 
     expect($client->capturedUrl)->not->toContain('secret-api-key');
 });
 
-test('bhv langphp 052 configured api-key query authenticator sends no api-key param on a security:[] operation', function (): void {
+test('bhv langphp 052 an operation with no security sends no API key even when one is configured', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $auth = new ApiKeyAuthenticator('http://localhost', 'api_key', 'secret-api-key', ApiKeyLocation::QUERY);
@@ -776,7 +776,7 @@ test('bhv langphp 052 configured api-key query authenticator sends no api-key pa
     expect($client->capturedUrl)->not->toContain('secret-api-key');
 });
 
-test('bhv auth 044 configured cookie authenticator sets no cookie on a security:[] operation', function (): void {
+test('bhv auth 044 an operation that declares no security requirement sends no credential on the wire', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $auth = new ApiKeyAuthenticator('http://localhost', 'session', 'secret-session', ApiKeyLocation::COOKIE);
@@ -797,7 +797,7 @@ test('bhv auth 044 configured cookie authenticator sets no cookie on a security:
 // BaseApi falls back to the client-level authenticator. A configured client
 // credential MUST reach the wire — the regression that silently dropped auth on
 // every inherited-security operation.
-test('bhv authintegration 012 configured bearer authenticator is applied on an inherited-security operation', function (): void {
+test('bhv authintegration 012 inherited security operation applies the configured client authenticator', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $auth = new BearerAuthenticator('http://localhost', 'secret-jwt-token');
@@ -842,7 +842,7 @@ test('bhv operations 016 sends no body when null', function (): void {
     expect(true)->toBeTrue();
 });
 
-test('bhv operations 041 findPetsByStatus omitting status sends no status key in query', function (): void {
+test('bhv operations 041 find pets by status omitting status sends no status key in query', function (): void {
     // findPetsByStatus has an optional `status` query param declared
     // allowEmptyValue:true. allowEmptyValue means the server tolerates an empty
     // value IF the client chooses to send the key — it does NOT mean the SDK
@@ -860,7 +860,7 @@ test('bhv operations 041 findPetsByStatus omitting status sends no status key in
     expect($client->capturedUrl)->not->toContain('status=');
 });
 
-test('bhv options 002 null options omits allow empty value param from the query', function (): void {
+test('bhv options 002 null options omits allow Empty Value param', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
     try {
@@ -871,7 +871,7 @@ test('bhv options 002 null options omits allow empty value param from the query'
     expect($client->capturedUrl)->not->toContain('status=');
 });
 
-test('bhv serializationwire 001 allowEmptyValue param omitted when value is null in options', function (): void {
+test('bhv serializationwire 001 allow Empty Value param omitted when value is null in options', function (): void {
     // Same wire contract as the serializationwire 010 test below: a null value in the options object
     // is omitted from the query, and the allowEmptyValue flag does not force an empty key.
     $client = new CapturingApiClient();
@@ -884,7 +884,7 @@ test('bhv serializationwire 001 allowEmptyValue param omitted when value is null
     expect($client->capturedUrl)->not->toContain('status=');
 });
 
-test('bhv serializationwire 010 findPetsByStatus omitting status sends no status= in query', function (): void {
+test('bhv serializationwire 010 omitting an optional status array sends no status key in the query', function (): void {
     // findPetsByStatus has an optional `status` query param declared
     // allowEmptyValue:true. allowEmptyValue means the server tolerates an empty
     // value IF the client chooses to send the key — it does NOT mean the SDK
@@ -902,7 +902,7 @@ test('bhv serializationwire 010 findPetsByStatus omitting status sends no status
     expect($client->capturedUrl)->not->toContain('status=');
 });
 
-test('bhv operations 003 allowEmptyValue param included when value is empty string', function (): void {
+test('bhv operations 003 allow Empty Value param included when value is empty string', function (): void {
     // When the caller explicitly supplies an empty value for the
     // allowEmptyValue param, the key IS present with an empty value: `status=`.
     $client = new CapturingApiClient();
@@ -916,7 +916,7 @@ test('bhv operations 003 allowEmptyValue param included when value is empty stri
     expect($client->capturedUrl)->toContain('status=');
 });
 
-test('bhv operations 040 findPetsByStatus with explicit empty status sends status= in query', function (): void {
+test('bhv operations 040 find pets by status explicit empty status sends status key in query', function (): void {
     // When the caller explicitly supplies an empty value for the
     // allowEmptyValue param, the key IS present with an empty value: `status=`.
     $client = new CapturingApiClient();
@@ -930,7 +930,7 @@ test('bhv operations 040 findPetsByStatus with explicit empty status sends statu
     expect($client->capturedUrl)->toContain('status=');
 });
 
-test('bhv serializationwire 016 allow empty value includes param in query string', function (): void {
+test('bhv serializationwire 016 includes empty value param in query string when value is empty string', function (): void {
     $result = makeBaseApiTestableApi()->call(
         'GET',
         '/test/echo',
@@ -1008,7 +1008,7 @@ test('bhv serializationwire 015 handles empty query params', function (): void {
     expect($client->capturedUrl)->not->toContain('?');
 });
 
-test('bhv operations 007 collapses double-slash when base url has trailing slash', function (): void {
+test('bhv operations 007 collapses double slash when base Url has trailing slash', function (): void {
     // baseUrl='http://host/' + path='/v1/thing' must produce
     // 'http://host/v1/thing', not 'http://host//v1/thing' which most
     // servers route to 404.
@@ -1029,27 +1029,27 @@ test('bhv operations 007 collapses double-slash when base url has trailing slash
 
 // -- server variable overrides via Configuration --
 
-test('bhv options 003 server variable overrides resolve in base url', function (): void {
+test('bhv options 003 server variable overrides resolve in base URL', function (): void {
     $config = Configuration::builder()
         ->server(Servers::server1(), ['environment' => 'staging'])
         ->build();
     expect($config->baseUrl)->toBe('https://staging.example.com/api/v3');
 });
 
-test('bhv operations 009 default server variables produce correct base url', function (): void {
+test('bhv operations 009 default server variables produce correct base URL', function (): void {
     $config = Configuration::builder()
         ->server(Servers::server1())
         ->build();
     expect($config->baseUrl)->toBe('https://api.example.com/api/v3');
 });
 
-test('bhv errors 032 invalid enum value throws exception', function (): void {
+test('bhv errors 032 invalid enum value throws error', function (): void {
     expect(fn () => Configuration::builder()
         ->server(Servers::server1(), ['environment' => 'invalid'])
         ->build())->toThrow(\InvalidArgumentException::class);
 });
 
-test('bhv operations 005 api request uses resolved server url', function (): void {
+test('bhv operations 005 API request uses resolved server URL', function (): void {
     $config = Configuration::builder()
         ->server(Servers::server1(), ['environment' => 'staging'])
         ->build();
@@ -1091,7 +1091,7 @@ test('bhv serializationwire 025 skips deserialization for non json content type'
     expect($result)->toBe('hello');
 });
 
-test('bhv errors 035 rejects a text plain body for a model return with a serialization error naming the content type', function (string $returnType): void {
+test('bhv errors 035 a text plain body for a model return is rejected naming the content type', function (string $returnType): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -1190,7 +1190,7 @@ test('bhv serializationwire 060 a binary return type gets the raw bytes of a JSO
     expect($result)->toBe('{"id":7,"name":"photo"}');
 });
 
-test('bhv serializationwire 005 deserializes vendor json mime types', function (): void {
+test('bhv serializationwire 005 vendor JSON media types such as application problem json are parsed as JSON', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -1227,7 +1227,7 @@ test('bhv serializationwire 005 deserializes vendor json mime types', function (
 
 // -- body serialization by content type --
 
-test('bhv serializationwire 024 serializes text plain body', function (): void {
+test('bhv serializationwire 024 a text plain body is serialized as text', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1263,7 +1263,7 @@ test('bhv serializationwire 021 serializes form urlencoded body', function (): v
     expect($client->capturedBody)->toContain('name=alice');
 });
 
-test('bhv serializationwire 012 form urlencoded body encodes space as plus', function (): void {
+test('bhv serializationwire 012 a form urlencoded body encodes a space as plus not 20', function (): void {
     // application/x-www-form-urlencoded bodies encode a space as '+'
     // (WHATWG form-encoding), matching the other 11 SDKs, not '%20'.
     $client = new CapturingApiClient();
@@ -1281,7 +1281,7 @@ test('bhv serializationwire 012 form urlencoded body encodes space as plus', fun
     expect($client->capturedBody)->toBe('q=a+b+c');
 });
 
-test('bhv serializationwire 057 a form-urlencoded body keeps only the unreserved set literal and escapes the rest', function (): void {
+test('bhv serializationwire 057 a form urlencoded body keeps only the unreserved set literal and escapes the rest', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1297,7 +1297,7 @@ test('bhv serializationwire 057 a form-urlencoded body keeps only the unreserved
     expect($client->capturedBody)->toBe('k~%2A=a~b%2Ac%21%27%28%29');
 });
 
-test('bhv serialization 040 form urlencoded body renders date-time, enum and number fields canonically', function (): void {
+test('bhv serialization 040 a form encoded body writes date times durations numbers and booleans in canonical text', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1313,7 +1313,7 @@ test('bhv serialization 040 form urlencoded body renders date-time, enum and num
     );
 });
 
-test('bhv serializationwire 501 an allowReserved form field keeps its reserved characters literal', function (): void {
+test('bhv serializationwire 501 a form field whose encoding sets allow Reserved keeps reserved characters literal', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
     try {
@@ -1324,7 +1324,7 @@ test('bhv serializationwire 501 an allowReserved form field keeps its reserved c
     expect($client->capturedBody)->toBe('nickname=rex&route=v1.0/beta:rc1%20a%23b');
 });
 
-test('bhv serializationwire 502 a form field with an encoding style is written with the query style rules', function (): void {
+test('bhv serializationwire 502 a form field whose encoding declares a style is written with that styles separator', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
     try {
@@ -1335,7 +1335,7 @@ test('bhv serializationwire 502 a form field with an encoding style is written w
     expect($client->capturedBody)->toBe('nickname=rex&aliases=a+b%7Cc');
 });
 
-test('bhv serializationwire 503 a multipart part carries its declared content type and part headers', function (): void {
+test('bhv serializationwire 503 a multipart part whose encoding declares a content type sends it after its disposition', function (): void {
     $sent = '';
     $mock = new MockHttpClient(
         function (string $method, string $url, array $options) use (&$sent): MockResponse {
@@ -1371,7 +1371,7 @@ test('bhv serializationwire 503 a multipart part carries its declared content ty
     expect(substr_count($sent, 'text/markdown'))->toBe(1);
 });
 
-test('bhv serializationwire 014 form urlencoded body rejects a nested map field', function (): void {
+test('bhv serializationwire 014 form urlencoded body rejects a nested object field', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1409,7 +1409,7 @@ test('bhv operations 014 passes binary body as is', function (): void {
 
 // -- header flow-through --
 
-test('bhv serializationwire 007 empty content type defaults to json', function (): void {
+test('bhv serializationwire 007 an empty content type defaults to application json', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1450,7 +1450,7 @@ test('bhv operations 002 all headers from selector flow through', function (): v
 // (matching java putAll, python, elixir). RED in ruby before its merge-order
 // fix; GREEN in PHP (base_api array_merge puts the config defaults last).
 
-test('bhv operations 008 config default Accept wins over operation-negotiated Accept', function (): void {
+test('bhv operations 008 a default Accept header from the configuration wins over the operation negotiated Accept', function (): void {
     $client = new CapturingApiClient();
     $config = Configuration::builder()
         ->baseUrl('http://localhost')
@@ -1469,7 +1469,7 @@ test('bhv operations 008 config default Accept wins over operation-negotiated Ac
     expect($client->capturedHeaders['Accept'] ?? null)->toBe('application/xml');
 });
 
-test('bhv options 001 config default header overrides operation negotiated accept', function (): void {
+test('bhv options 001 config default header overrides operation negotiated Accept', function (): void {
     $client = new CapturingApiClient();
     $config = Configuration::builder()
         ->baseUrl('http://localhost')
@@ -1488,7 +1488,7 @@ test('bhv options 001 config default header overrides operation negotiated accep
     expect($client->capturedHeaders['Accept'] ?? null)->toBe('application/xml');
 });
 
-test('bhv operations 004 an explicit Accept header parameter wins over the configured default and the negotiated one', function (): void {
+test('bhv operations 004 an explicit Accept header parameter beats the config default and the negotiated Accept', function (): void {
     $client = new CapturingApiClient();
     $config = Configuration::builder()
         ->baseUrl('http://localhost')
@@ -1509,7 +1509,7 @@ test('bhv operations 004 an explicit Accept header parameter wins over the confi
         ->toContain('accept');
 });
 
-test('bhv headers 030 a default header in another case replaces the negotiated one instead of being sent beside it', function (): void {
+test('bhv headers 030 a default header in another case replaces the negotiated one instead of joining it', function (): void {
     $client = new CapturingApiClient();
     $config = Configuration::builder()
         ->baseUrl('http://localhost')
@@ -1577,7 +1577,7 @@ test('bhv serializationwire 013 form urlencoded body keeps a well formed surroga
 
 // -- BinaryResponseTests --
 
-test('bhv serializationwire 018 octet stream response decoded as base 64 bytes', function (): void {
+test('bhv serializationwire 018 octet stream response decoded as base64 bytes', function (): void {
     $binaryData = "\x89\x50\x4E\x47\x0D\x0A\x1A\x0A";
     $encoded = base64_encode($binaryData);
     $client = new class implements ApiClient {
@@ -1649,7 +1649,7 @@ test('bhv operations 012 image png response decoded as bytes', function (): void
     expect($result)->toBe($binaryData);
 });
 
-test('bhv serializationwire 017 binary response roundtrips nul and high bytes', function (): void {
+test('bhv serializationwire 017 octet stream binary response roundtrips exactly via base64 decode', function (): void {
     // Use a byte sequence containing NUL (0x00) and a high byte (0xFF)
     // that would be mangled by any naive UTF-8 string conversion.
     $binaryData = "\x00\xFF\x42";
@@ -1720,7 +1720,7 @@ test('bhv serializationwire 006 empty binary body yields null', function (): voi
     expect($result)->toBeNull();
 });
 
-test('bhv serializationwire 003 json response parsed to object', function (): void {
+test('bhv serializationwire 003 an application json response is parsed to an object', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -1752,7 +1752,7 @@ test('bhv serializationwire 003 json response parsed to object', function (): vo
     expect($result)->toBe(['id' => 42, 'name' => 'test']);
 });
 
-test('bhv operations 017 text plain response returns string', function (): void {
+test('bhv operations 017 a text plain response returns a string', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -1818,7 +1818,7 @@ test('bhv operations 010 empty body yields null', function (): void {
 
 // -- NullBodyContentTypeTests --
 
-test('bhv operations 013 null body post does not send content type', function (): void {
+test('bhv operations 013 null body POST does not send Content Type', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1834,7 +1834,7 @@ test('bhv operations 013 null body post does not send content type', function ()
     expect($client->capturedHeaders)->not->toHaveKey('Content-Type');
 });
 
-test('bhv operations 131 a request with no body sends no content type header', function (): void {
+test('bhv operations 131 a request with no body sends no Content Type header', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -1915,7 +1915,7 @@ function flakyTransportApi(int $failures, \ArrayObject $seen, ?Authenticator $au
     return new TestableApi(new StubbedDefaultApiClient($mock), new Configuration('http://localhost'), $auth);
 }
 
-test('bhv retries 005 a transient failure is retried and the retry carries freshly built authentication headers', function (): void {
+test('bhv retries 005 a retry asks the authenticator for the headers again', function (): void {
     $auth = new class implements Authenticator {
         private int $issued = 0;
 
@@ -1951,7 +1951,7 @@ test('bhv retries 005 a transient failure is retried and the retry carries fresh
     expect($seen->getArrayCopy())->toBe(['Bearer t1', 'Bearer t2', 'Bearer t3']);
 });
 
-test('bhv misc 167 an operation that keeps failing with a retryable status is attempted three times, then reported', function (): void {
+test('bhv misc 167 a request still receiving a retryable status is attempted up to the limit then fails', function (): void {
     /** @var \ArrayObject<int, string> $seen */
     $seen = new \ArrayObject();
     $api = flakyTransportApi(99, $seen, null);
@@ -2007,7 +2007,7 @@ function alwaysUnauthorizedApiClient(\ArrayObject $requests, int $tokens): ApiCl
     };
 }
 
-test('bhv authintegration 001 a failed re-authentication leaves the 401 as it is', function (): void {
+test('bhv authintegration 001 a failed re authentication leaves the 401 as it is', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = alwaysUnauthorizedApiClient($requests, 1);
@@ -2030,7 +2030,7 @@ test('bhv authintegration 001 a failed re-authentication leaves the 401 as it is
     expect($apiCalls)->toHaveCount(1);
 });
 
-test('bhv retries 008 reports a second 401 as unauthorized after exactly one replay', function (): void {
+test('bhv retries 008 reports a second 401 as Unauthorized after exactly one replay', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = alwaysUnauthorizedApiClient($requests, 2);
@@ -2053,7 +2053,7 @@ test('bhv retries 008 reports a second 401 as unauthorized after exactly one rep
     expect($apiCalls)->toHaveCount(2);
 });
 
-test('bhv retries 045 a streamed request body is sent only once and not replayed after a 401', function (): void {
+test('bhv retries 045 a streamed request body is sent once so after a 401 that invalidates the token it is not replayed', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = alwaysUnauthorizedApiClient($requests, 2);
@@ -2084,7 +2084,7 @@ test('bhv retries 045 a streamed request body is sent only once and not replayed
     expect($apiCalls)->toHaveCount(1);
 });
 
-test('bhv retries 002 a bearer authenticator is never replayed on a 401', function (): void {
+test('bhv retries 002 a bearer authenticator never replays', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = alwaysUnauthorizedApiClient($requests, 0);
@@ -2133,7 +2133,7 @@ function digestAnswer(string $nc): string
         . 'response="[0-9a-f]{32}", qop=auth, nc=' . $nc . ', cnonce="c"\z/';
 }
 
-test('bhv authdigest 702 a request goes without credentials, the challenge is answered and the request replayed once, and a second 401 stands', function (): void {
+test('bhv authdigest 702 a Digest 401 is answered once and a second 401 is returned as is', function (): void {
     $client = new ScriptedApiClient([digestChallenge()]);
     $api = new TestableApi($client, new Configuration('http://localhost'), digestAuthenticator());
 
@@ -2161,7 +2161,7 @@ test('bhv authdigest 703 a later request answers the remembered challenge up fro
     expect(sentHeader($client->requests[2]['headers'], 'Authorization'))->toMatch(digestAnswer('00000002'));
 });
 
-test('bhv authintegration 004 appends auth cookies to a cookie header the operation already set', function (): void {
+test('bhv authintegration 004 appends auth cookies to a Cookie header the operation already set', function (): void {
     $auth = new TestAuthenticator(cookies: ['session' => 'abc123']);
     $result = makeBaseApiTestableApi()->call(
         'GET',
@@ -2179,7 +2179,7 @@ test('bhv authintegration 004 appends auth cookies to a cookie header the operat
     expect($result['headers']['cookie'])->toBe('theme=dark; session=abc123');
 });
 
-test('bhv authintegration 011 has no per call authenticator on any options object', function (string $class): void {
+test('bhv authintegration 011 has no per call authenticator on any Options object', function (string $class): void {
     expect(property_exists($class, 'authenticator'))->toBeFalse();
     expect(property_exists($class, 'auth'))->toBeFalse();
 })->with([
@@ -2187,7 +2187,7 @@ test('bhv authintegration 011 has no per call authenticator on any options objec
     'find pets by status' => [FindPetsByStatusOptions::class],
 ]);
 
-test('bhv errors 027 an absolute url in the path bypasses the client base url', function (): void {
+test('bhv errors 027 an absolute URL in a path bypasses the client base URL', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -2230,7 +2230,7 @@ function baseApiCapturedHeaders(): array
     return $client->capturedHeaders;
 }
 
-test('bhv tracing 013 an operation sends the traceparent of the span that is active in the caller context', function (): void {
+test('bhv tracing 013 an operation sends the traceparent of the span active in the callers context', function (): void {
     withBaseApiTestTracing(function (\OpenTelemetry\SDK\Trace\TracerProvider $tracerProvider): void {
         $span = $tracerProvider->getTracer('base-api-test')->spanBuilder('caller')->startSpan();
         $scope = $span->activate();
@@ -2250,7 +2250,7 @@ test('bhv tracing 013 an operation sends the traceparent of the span that is act
     });
 });
 
-test('bhv tracing 016 an operation with no active span sends no traceparent even when a propagator is configured', function (): void {
+test('bhv tracing 016 an operation called with no active span sends no traceparent even with a propagator set', function (): void {
     withBaseApiTestTracing(function (\OpenTelemetry\SDK\Trace\TracerProvider $tracerProvider): void {
         $span = $tracerProvider->getTracer('base-api-test')->spanBuilder('earlier')->startSpan();
         $scope = $span->activate();
@@ -2324,7 +2324,7 @@ test('bhv hooks 001 without a hook set a call sends the same headers and returns
     expect($plain->requests[0]['headers']['Authorization'])->toBe('Bearer abc');
 });
 
-test('bhv hooks 002 start is called once per call with the spec operation id, the method, the url template and the url', function (): void {
+test('bhv hooks 002 start is called once per call with the operation id method and URL without its query', function (): void {
     $client = new ScriptedApiClient();
     $hook = new RecordingCallHook();
 
@@ -2339,7 +2339,7 @@ test('bhv hooks 002 start is called once per call with the spec operation id, th
     expect($info->serverAddress)->toBe('localhost');
 });
 
-test('bhv hooks 003 server address is the host without port and without the brackets of an IPv6 literal', function (string $base, string $host): void {
+test('bhv hooks 003 server Address is the host without port and without the brackets of an IPv6 literal', function (string $base, string $host): void {
     $hook = new RecordingCallHook();
     $config = new Configuration($base, [], $hook);
     $api = new TestableApi(new ScriptedApiClient(), $config);
@@ -2363,7 +2363,7 @@ test('bhv hooks 004 a header the hook sets reaches the server', function (): voi
     expect($client->requests[0]['headers']['X-Hook'])->toBe('yes');
 });
 
-test('bhv hooks 005 start sees the final header set and can replace one', function (): void {
+test('bhv hooks 005 start sees the final header set and can replace one of its headers', function (): void {
     $client = new ScriptedApiClient();
     $hook = new RecordingCallHook(edit: static function (array $headers): array {
         $headers['Authorization'] = 'Bearer replaced';
@@ -2385,7 +2385,7 @@ test('bhv hooks 005 start sees the final header set and can replace one', functi
     expect($client->requests[0]['headers']['X-Default'])->toBe('d');
 });
 
-test('bhv hooks 006 a header the hook sets is on every send of the call, retries and the replay after a 401 included', function (): void {
+test('bhv hooks 006 a header set by a hook is sent on every attempt of the call including retries and replays', function (): void {
     $hook = new RecordingCallHook(edit: static fn (array $headers): array => $headers + ['X-Hook' => 'yes']);
     /** @var \ArrayObject<int, array<string, string>> $seen */
     $seen = new \ArrayObject();
@@ -2422,7 +2422,7 @@ test('bhv hooks 006 a header the hook sets is on every send of the call, retries
     expect($apiCalls[1]['headers']['X-Hook'])->toBe('yes');
 });
 
-test('bhv hooks 007 the fresh authentication headers of a replay still replace a hook header of the same name', function (): void {
+test('bhv hooks 007 fresh authentication headers of a replay replace a hook header of the same name', function (): void {
     $hook = new RecordingCallHook(edit: static function (array $headers): array {
         $headers['Authorization'] = 'Bearer from-hook';
 
@@ -2465,7 +2465,7 @@ test('bhv hooks 008 a call that is retried by the transport calls start once and
     expect($hook->outcomes[0]->statusCode)->toBe(200);
 });
 
-test('bhv hooks 009 the plain and the WithHttpInfo variant of an operation call the hook once each', function (): void {
+test('bhv hooks 009 the plain and the With Http Info variant of an operation call the hook once each', function (): void {
     $hook = new RecordingCallHook();
     $api = hookedPetApi(new ScriptedApiClient(), $hook);
 
@@ -2476,7 +2476,7 @@ test('bhv hooks 009 the plain and the WithHttpInfo variant of an operation call 
     expect($hook->events)->toBe(['start:hook', 'finish:hook', 'start:hook', 'finish:hook']);
 });
 
-test('bhv hooks 010 a hook set on the client still fires when the caller supplied the transport', function (): void {
+test('bhv hooks 010 a hook set on the configuration still fires when the caller supplied the transport', function (): void {
     $hook = new RecordingCallHook();
     $transport = new ScriptedApiClient();
     $client = new \PetstoreClient\Client(
@@ -2493,7 +2493,7 @@ test('bhv hooks 010 a hook set on the client still fires when the caller supplie
     expect($hook->infos[0]->operationId)->toBe('deletePet');
 });
 
-test('bhv hooks 011 finish gets the status, the lower-cased response headers and no error on a 2xx', function (): void {
+test('bhv hooks 011 finish gets the status and lower cased response headers with no error on a 2xx', function (): void {
     $hook = new RecordingCallHook();
     $client = new ScriptedApiClient([
         new ApiHttpResponse(200, '', ['Content-Type' => 'application/json', 'X-Request-Id' => 'r1']),
@@ -2507,7 +2507,7 @@ test('bhv hooks 011 finish gets the status, the lower-cased response headers and
     expect($outcome->error)->toBeNull();
 });
 
-test('bhv hooks 012 finish gets the status, the headers and the same typed error the caller receives on a non-2xx', function (): void {
+test('bhv hooks 012 finish gets the status headers and the same typed API error the caller receives', function (): void {
     $hook = new RecordingCallHook();
     $client = new ScriptedApiClient([new ApiHttpResponse(404, '{}', ['X-Request-Id' => 'r2'])]);
     $caught = null;
@@ -2525,7 +2525,7 @@ test('bhv hooks 012 finish gets the status, the headers and the same typed error
     expect($outcome->error)->toBe($caught);
 });
 
-test('bhv hooks 013 finish gets status 0, null headers and the network error when no response arrived', function (): void {
+test('bhv hooks 013 finish gets status 0 null headers and the network error when no response arrived', function (): void {
     $hook = new RecordingCallHook();
     $failure = new NetworkException('connection refused');
     $caught = null;
@@ -2543,7 +2543,7 @@ test('bhv hooks 013 finish gets status 0, null headers and the network error whe
     expect($outcome->error)->toBe($failure);
 });
 
-test('bhv hooks 014 finish gets the timeout error when the end-to-end budget is exhausted', function (): void {
+test('bhv hooks 014 finish gets the timeout error when the end to end budget runs out', function (): void {
     $hook = new RecordingCallHook();
     $timeout = new NetworkTimeoutException('timed out');
 
@@ -2555,7 +2555,7 @@ test('bhv hooks 014 finish gets the timeout error when the end-to-end budget is 
     expect($hook->outcomes[0]->statusCode)->toBe(0);
 });
 
-test('bhv hooks 016 finish gets the decode error with the status that arrived when the response cannot be decoded', function (): void {
+test('bhv hooks 016 finish gets the serialization error with the status that arrived when decoding fails', function (): void {
     $hook = new RecordingCallHook();
     $client = new ScriptedApiClient([
         new ApiHttpResponse(200, '[1, 2', ['Content-Type' => 'application/json', 'x-request-id' => 'r1']),
@@ -2597,7 +2597,7 @@ test('bhv hooks 017 finish is called when the request body cannot be encoded and
     expect($hook->outcomes[0]->error)->toBeInstanceOf(SerializationException::class);
 });
 
-test('bhv hooks 018 an error thrown by start reaches the caller unchanged, nothing is sent and finish is not called', function (): void {
+test('bhv hooks 018 an error thrown by start reaches the caller unchanged with nothing sent', function (): void {
     $refusal = new \DomainException('refused by the hook');
     $hook = new RecordingCallHook(failOnStart: $refusal);
     $client = new ScriptedApiClient();
@@ -2614,7 +2614,7 @@ test('bhv hooks 018 an error thrown by start reaches the caller unchanged, nothi
     expect($hook->outcomes)->toBe([]);
 });
 
-test('bhv hooks 019 an error thrown by finish is swallowed and the caller still gets its result or its own error', function (): void {
+test('bhv hooks 019 an error thrown by finish is swallowed and the caller still gets its own result or error', function (): void {
     $hook = new RecordingCallHook(failOnFinish: new \RuntimeException('observer broke'));
 
     hookedPetApi(new ScriptedApiClient(), $hook)->deletePet(7);
@@ -2653,7 +2653,7 @@ test('bhv telemetry 007 a call retried by the transport records one span and one
     expect($count->value)->toEqual(1);
 });
 
-test('bhv auth 046 an operation that inherits the document level security receives the client authenticator on the wire', function (): void {
+test('bhv auth 046 an operation that inherits document level security sends the clients authenticator', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $auth = new BearerAuthenticator('http://localhost', 'secret-jwt-token');
@@ -2666,7 +2666,7 @@ test('bhv auth 046 an operation that inherits the document level security receiv
     expect($client->capturedHeaders['Authorization'] ?? '')->toBe('Bearer secret-jwt-token');
 });
 
-test('bhv auth 043 each operation sends only the credential of the scheme it names in its security requirement', function (): void {
+test('bhv auth 043 each operation sends only the credential of the scheme it names', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'), null, [
         'apiKeyHeader' => new ApiKeyAuthenticator('http://localhost', 'X-API-Key', 'secret-api-key', ApiKeyLocation::HEADER),
@@ -2681,7 +2681,7 @@ test('bhv auth 043 each operation sends only the credential of the scheme it nam
     expect($client->capturedHeaders)->not->toHaveKey('Authorization');
 });
 
-test('bhv auth 045 a credential supplied for an operation scheme replaces a default authorization header set on the client', function (): void {
+test('bhv auth 045 an operations scheme credential replaces the default Authorization header', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost', ['Authorization' => 'Basic default-credential']);
     $api = new PetApi($client, $config, null, [
@@ -2695,7 +2695,7 @@ test('bhv auth 045 a credential supplied for an operation scheme replaces a defa
     expect($client->capturedHeaders['Authorization'] ?? '')->toBe('Bearer secret-jwt-token');
 });
 
-test('bhv auth 047 an operation with several schemes uses the first one it holds and sends no scheme credential when it holds none', function (): void {
+test('bhv auth 047 with several schemes the client uses the first it holds and sends none when it holds none', function (): void {
     $held = new CapturingApiClient();
     $firstHeld = new PetApi($held, new Configuration('http://localhost'), null, [
         'petStoreBearer' => new BearerAuthenticator('http://localhost', 'secret-jwt-token'),
@@ -2722,7 +2722,7 @@ test('bhv auth 047 an operation with several schemes uses the first one it holds
     expect($none->capturedHeaders)->not->toHaveKey('X-API-Key');
 });
 
-test('bhv operations 163 a request with no body sends no content type header whatever the case of the default', function (): void {
+test('bhv operations 163 a request with no body sends no Content Type header whatever the default headers case', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost', ['content-type' => 'application/json']);
     $api = new PetApi($client, $config);
@@ -2734,7 +2734,7 @@ test('bhv operations 163 a request with no body sends no content type header wha
     expect(array_change_key_case($client->capturedHeaders, CASE_LOWER))->not->toHaveKey('content-type');
 });
 
-test('bhv operations 164 a call with a missing required parameter raises a type error and sends no request', function (): void {
+test('bhv operations 164 a call with a missing or nil required parameter raises an argument error and sends nothing', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
 
@@ -2742,7 +2742,7 @@ test('bhv operations 164 a call with a missing required parameter raises a type 
     expect($client->capturedUrl)->toBe('');
 });
 
-test('bhv operations 161 a text plain response is returned as the raw text even when it looks like base64', function (): void {
+test('bhv operations 161 a text plain response is returned as raw text and never decoded even if it looks like base64', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -2773,7 +2773,7 @@ test('bhv operations 161 a text plain response is returned as the raw text even 
     expect($result)->toBe('aGVsbG8=');
 });
 
-test('bhv misc 053 a per call retry budget of zero is accepted, and a negative or non whole budget is refused', function (): void {
+test('bhv misc 053 a per call retry budget of zero is accepted and a negative or fractional budget is refused', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
 
@@ -2792,7 +2792,7 @@ test('bhv misc 053 a per call retry budget of zero is accepted, and a negative o
     expect(fn () => newUnchecked(DeletePetOptions::class, ['maxRetries' => 1.5]))->toThrow(\TypeError::class);
 });
 
-test('bhv misc 054 per call headers are a copy that later changes to the caller map do not reach', function (): void {
+test('bhv misc 054 per call headers are a read only copy that later changes to the callers map do not reach', function (): void {
     $client = new CapturingApiClient();
     $api = new PetApi($client, new Configuration('http://localhost'));
     $headers = ['X-Trace' => 'before'];
@@ -2805,7 +2805,7 @@ test('bhv misc 054 per call headers are a copy that later changes to the caller 
     expect($captured['x-trace'] ?? null)->toBe('before');
 });
 
-test('bhv misc 064 an operation that declares no security never sends the client default credential', function (): void {
+test('bhv misc 064 an operation that declares no security never sends the clients default credential', function (): void {
     $client = new CapturingApiClient();
     $api = new StoreApi($client, new Configuration('http://localhost'), new TestAuthenticator(headers: ['X-Default' => 'default']));
     try {
@@ -2816,7 +2816,7 @@ test('bhv misc 064 an operation that declares no security never sends the client
     expect($client->capturedHeaders)->not->toHaveKey('X-Default');
 });
 
-test('bhv misc 065 scheme credentials are copied when the api is built', function (): void {
+test('bhv misc 065 scheme credentials are copied when the API is built so later map changes do not reach it', function (): void {
     $schemes = ['bearer' => new TestAuthenticator(headers: ['Authorization' => 'Bearer first'])];
     [$api, $client] = newSchemeApi($schemes);
     $schemes['bearer'] = new TestAuthenticator(headers: ['Authorization' => 'Bearer second']);
@@ -2826,7 +2826,7 @@ test('bhv misc 065 scheme credentials are copied when the api is built', functio
     expect($client->capturedHeaders['Authorization'] ?? null)->toBe('Bearer first');
 });
 
-test('bhv misc 191 an auth cookie with a forbidden character raises an argument error that is not an openapi error', function (): void {
+test('bhv misc 191 an auth cookie with a character RFC 6265 forbids raises an argument error not an API error', function (): void {
     $api = new TestableApi(new CapturingApiClient(), new Configuration('http://localhost'));
     $auth = new TestAuthenticator(cookies: ['session' => 'a"b']);
     try {
@@ -2837,7 +2837,7 @@ test('bhv misc 191 an auth cookie with a forbidden character raises an argument 
     }
 });
 
-test('bhv misc 192 a cookie value made only of legal cookie octets is sent exactly as given', function (): void {
+test('bhv misc 192 an auth cookie made only of legal cookie octets is sent exactly as given', function (): void {
     $value = 'a!#$%&\'()*+-./0123:<=>?@[]^_`{|}~';
     $auth = new TestAuthenticator(cookies: ['session' => $value]);
     $result = makeBaseApiTestableApi()->call('GET', '/test/echo', [], [], null, ['application/json'], 'application/json', 'object', $auth);
@@ -2845,7 +2845,7 @@ test('bhv misc 192 a cookie value made only of legal cookie octets is sent exact
     expect($result['headers']['cookie'])->toBe('session=' . $value);
 });
 
-test('bhv misc 197 the default authenticator serves an operation whose named schemes the client does not hold', function (): void {
+test('bhv misc 197 an operation whose schemes the client does not hold is served by the default authenticator', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
     $auth = new BearerAuthenticator('http://localhost', 'default');
@@ -2853,35 +2853,35 @@ test('bhv misc 197 the default authenticator serves an operation whose named sch
     expect($client->capturedHeaders['Authorization'])->toBe('Bearer default');
 });
 
-test('bhv misc 209 a void operation ignores a success body whether it is text or a non object json value', function (): void {
+test('bhv misc 209 a void operation ignores a success body of any kind and returns no data', function (): void {
     foreach (['text/plain' => 'plain words', 'application/json' => '42'] as $contentType => $body) {
         $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(200, $body, ['Content-Type' => $contentType])]), new Configuration('https://example.test'));
         expect($api->call('GET', '/items', [], [], null, ['application/json'], 'application/json'))->toBeNull();
     }
 });
 
-test('bhv misc 210 a date time form field is encoded in canonical form with its colons and plus sign percent escaped', function (): void {
+test('bhv misc 210 a date time form field is encoded in canonical form with colons and plus sign escaped', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
     $api->call('POST', '/x', [], [], ['renewalDate' => '2024-01-01T13:45:30+02:00'], ['application/json'], 'application/x-www-form-urlencoded');
     expect($client->capturedBody)->toContain('renewalDate=2024-01-01T13%3A45%3A30%2B02%3A00');
 });
 
-test('bhv misc 212 a 404 or 500 response raises its error class through the api layer', function (): void {
+test('bhv misc 212 a 404 or 500 response raises the corresponding error through the API layer', function (): void {
     foreach ([[404, NotFoundException::class], [500, InternalServerErrorException::class]] as [$status, $class]) {
         $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse($status, '{"message":"failed"}', ['Content-Type' => 'application/json'])]), new Configuration('https://example.test'));
         expect(fn () => $api->call('GET', '/items', [], [], null, ['application/json'], 'application/json', 'string'))->toThrow($class);
     }
 });
 
-test('bhv misc 216 a binary response is returned decoded while the raw body keeps the encoded text', function (): void {
+test('bhv misc 216 a binary response is returned as decoded bytes while the raw body keeps the encoded text', function (): void {
     $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(200, 'aGVsbG8=', ['Content-Type' => 'application/octet-stream'])]), new Configuration('https://example.test'));
     $result = $api->callOperation('getBytes', '/x', 'GET', '/x', [], [], null, ['application/octet-stream'], 'application/json', 'bytes');
     expect($result->data)->toBe('hello');
     expect($result->rawBody)->toBe('aGVsbG8=');
 });
 
-test('bhv misc 218 a per call header takes precedence over a configured header of the same name without a duplicate key', function (): void {
+test('bhv misc 218 a per call header is sent and takes precedence over a configured header of the same name', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost', ['X-Trace' => 'configured']));
     $api->call('GET', '/x', [], ['X-Trace' => 'per-call'], null, ['application/json'], 'application/json');
@@ -2889,14 +2889,14 @@ test('bhv misc 218 a per call header takes precedence over a configured header o
     expect(array_filter(array_keys($client->capturedHeaders), fn (string $key): bool => strtolower($key) === 'x-trace'))->toHaveCount(1);
 });
 
-test('bhv misc 220 a full response call keeps the status code and decodes the body', function (): void {
+test('bhv misc 220 a call returning the full response keeps the status code and decodes the bodys union type', function (): void {
     $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(201, '{"drugName":"Amoxicillin","dosage":"250mg"}', ['Content-Type' => 'application/json'])]), new Configuration('https://example.test'));
     $result = $api->callOperation('create', '/x', 'POST', '/x', [], [], null, ['application/json'], 'application/json', 'object');
     expect($result->statusCode)->toBe(201);
     expect($result->data)->toBe(['drugName' => 'Amoxicillin', 'dosage' => '250mg']);
 });
 
-test('bhv misc 221 a credential is sent using the security scheme the operation declares rather than bearer', function (): void {
+test('bhv misc 221 a credential is sent with the security scheme the operation declares such as an API key header', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
     $api->call('GET', '/test/echo', [], [], null, ['application/json'], 'application/json', 'object', new ApiKeyAuthenticator('http://localhost', 'X-Api-Key', 'key', ApiKeyLocation::HEADER));
@@ -2909,13 +2909,13 @@ test('bhv misc 222 a success response with a 201 status and an empty body return
     expect($api->call('POST', '/x', [], [], null, ['application/json'], 'application/json', 'object'))->toBeNull();
 });
 
-test('bhv misc 202 a text body without a declared content type goes out with the bare json media type', function (): void {
+test('bhv misc 202 a text body sent with no declared content type goes out as JSON with no parameters', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
     $api->call('POST', '/test/echo', [], [], 'hello', ['application/json'], '');
     expect($client->capturedHeaders['Content-Type'])->toBe('application/json');
 });
-test('bhv misc 296 a failed request is retried twice by default, so three requests reach the wire', function (): void {
+test('bhv misc 296 by default a failed request is retried twice with backoff so three requests reach the wire', function (): void {
     /** @var \ArrayObject<int, string> $seen */
     $seen = new \ArrayObject();
     $api = flakyTransportApi(99, $seen, null);
@@ -2925,7 +2925,7 @@ test('bhv misc 296 a failed request is retried twice by default, so three reques
     expect(count($seen))->toBe(3);
 });
 
-test('bhv misc 081 a base64 body under a binary content type is decoded before the caller gets it', function (): void {
+test('bhv misc 081 a string result under a binary content type is the decoded body never base64 text', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -2949,7 +2949,7 @@ test('bhv misc 081 a base64 body under a binary content type is decoded before t
     expect($result)->toBe("\x89PNG\r\n");
 });
 
-test('bhv serialization 111 a form-urlencoded body keeps only the unreserved set literal and escapes the rest', function (): void {
+test('bhv serialization 111 only RFC 3986 unreserved characters stay literal and every other character is encoded', function (): void {
     $client = new CapturingApiClient();
     $config = new Configuration('http://localhost');
     $testApi = new TestableApi($client, $config);
@@ -2965,7 +2965,7 @@ test('bhv serialization 111 a form-urlencoded body keeps only the unreserved set
     expect($client->capturedBody)->toBe('k~%2A=a~b%2Ac%21%27%28%29');
 });
 
-test('bhv serialization 125 a literal plus is sent as percent 2B and non ascii text as percent encoded utf 8', function (): void {
+test('bhv serialization 125 form keys and values percent encode reserved characters and a literal plus sign is encoded', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -2976,7 +2976,7 @@ test('bhv serialization 125 a literal plus is sent as percent 2B and non ascii t
     expect($client->capturedBody)->toBe('q=a%2Bb+%C3%A9');
 });
 
-test('bhv serialization 128 a binary return type gets the raw bytes of a JSON body', function (): void {
+test('bhv serialization 128 a response declared as bytes or string is returned unchanged whatever its content type', function (): void {
     $client = new class implements ApiClient {
         public function close(): void
         {
@@ -3018,7 +3018,7 @@ test('bhv misc 254 an unmarked query value percent encodes reserved characters s
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?q=a%2Fb%3Ac');
 });
 
-test('bhv misc 255 separate query parameters encode a space as percent 20', function (): void {
+test('bhv misc 255 separate query parameters encode a space as 20', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -3027,7 +3027,7 @@ test('bhv misc 255 separate query parameters encode a space as percent 20', func
     expect($client->capturedUrl)->toBe('http://localhost/test/echo?a=x%20y&b=z');
 });
 
-test('bhv misc 264 each listed error status from the server raises the api error carrying that code', function (int $status, string $expectedClass): void {
+test('bhv misc 264 each listed error status from the server raises the SDK API error with that status', function (int $status, string $expectedClass): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',
@@ -3055,7 +3055,7 @@ test('bhv misc 264 each listed error status from the server raises the api error
     [502, BadGatewayException::class],
 ]);
 
-test('bhv misc 159 a 401 is replayed once even when transport retries are turned off', function (): void {
+test('bhv misc 159 a 401 is replayed once even with retries off when an authenticator can refresh', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = tokenRotatingApiClient($requests);
@@ -3165,7 +3165,7 @@ function cancelWhileInFlight(callable $call, \Throwable $cancel): ?\Throwable
     return $caught;
 }
 
-test('bhv transport 083 cancelling an in-flight call aborts its request and surfaces the cancellation', function (): void {
+test('bhv transport 083 a cancellation supplied at client level aborts a request that is already in flight', function (): void {
     /** @var \ArrayObject<int, string> $requests */
     $requests = new \ArrayObject();
     $api = new TestableApi(inFlightTransport($requests), new Configuration('http://localhost'));
@@ -3240,7 +3240,7 @@ test('bhv transport 084 an in-flight call that is cancelled through its token or
     expect($server->hits())->toBe(1);
 });
 
-test('bhv transport 060 cancelling an in-flight call is not reported as a timeout', function (): void {
+test('bhv transport 060 cancelling an in flight call aborts the request without reporting a timeout', function (): void {
     $server = cancellationSilentServer();
     $token = new CancellationToken();
     CancellationScope::cancelAfter($token, 300);
@@ -3255,7 +3255,7 @@ test('bhv transport 060 cancelling an in-flight call is not reported as a timeou
     expect($server->awaitClientGone())->toBeTrue();
 });
 
-test('bhv misc 029 a cancellation raised by the caller is never wrapped in the SDK error', function (): void {
+test('bhv misc 029 a cancellation or deadline set by the caller surfaces as the callers own error', function (): void {
     /** @var \ArrayObject<int, string> $requests */
     $requests = new \ArrayObject();
     $api = new TestableApi(inFlightTransport($requests), new Configuration('http://localhost'));
@@ -3271,7 +3271,7 @@ test('bhv misc 029 a cancellation raised by the caller is never wrapped in the S
     expect($caught)->not->toBeInstanceOf(\PetstoreClient\Errors\OpenAPIException::class);
 });
 
-test('bhv misc 262 a cancellation raised by the underlying transport reaches the caller unwrapped', function (): void {
+test('bhv misc 262 cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped', function (): void {
     $cancel = new CancelledException('request cancelled');
     $api = new TestableApi(new ScriptedApiClient([$cancel]), new Configuration('http://localhost'));
 
@@ -3282,7 +3282,7 @@ test('bhv misc 262 a cancellation raised by the underlying transport reaches the
     expect($caught)->toBe($cancel);
 });
 
-test('bhv transport 085 a timeout still raises the network timeout error when a cancellation token is given but never fires', function (): void {
+test('bhv transport 085 a timeout still raises the network timeout error when an unused cancellation token is supplied', function (): void {
     $server = cancellationSilentServer();
     $api = new TestableApi(
         new DefaultApiClient(
@@ -3300,7 +3300,7 @@ test('bhv transport 085 a timeout still raises the network timeout error when a 
     expect($token->isCancelled())->toBeFalse();
 });
 
-test('bhv hooks 015 finish gets the cancellation and the call rethrows it, never as the timeout error', function (): void {
+test('bhv hooks 015 finish gets the cancellation and the call rethrows it never as the timeout error', function (): void {
     $server = cancellationSilentServer();
     $hook = new RecordingCallHook();
     $config = Configuration::builder()->baseUrl($server->url(''))->callHook($hook)->build();
@@ -3317,7 +3317,7 @@ test('bhv hooks 015 finish gets the cancellation and the call rethrows it, never
     expect($hook->outcomes[0]->error)->not->toBeInstanceOf(NetworkTimeoutException::class);
 });
 
-test('bhv transport 068 a call made with a cancellation that already happened raises it and sends no request', function (): void {
+test('bhv transport 068 a call whose cancellation has already happened raises the cancellation error and sends nothing', function (): void {
     $sent = 0;
     $mock = new MockHttpClient(function () use (&$sent): MockResponse {
         $sent++;
@@ -3367,7 +3367,7 @@ test('bhv transport 068 a call made with a cancellation that already happened ra
     expect($asked)->toHaveCount(0);
 });
 
-test('bhv misc 035 a call whose token is cancelled before it starts is refused with the cancellation, not a timeout', function (): void {
+test('bhv misc 035 a call whose signal is already aborted is rejected with an abort error not a timeout', function (): void {
     $sent = 0;
     $mock = new MockHttpClient(function () use (&$sent): MockResponse {
         $sent++;
@@ -3387,7 +3387,7 @@ test('bhv misc 035 a call whose token is cancelled before it starts is refused w
     expect($sent)->toBe(0);
 });
 
-test('bhv misc 152 a call whose client token is already cancelled is refused at once without sending the request', function (): void {
+test('bhv misc 152 a call whose cancel signal is already aborted rejects at once and sends nothing', function (): void {
     $sent = 0;
     $mock = new MockHttpClient(function () use (&$sent): MockResponse {
         $sent++;
@@ -3413,7 +3413,7 @@ test('bhv misc 152 a call whose client token is already cancelled is refused at 
     expect($sent)->toBe(0);
 });
 
-test('bhv misc 153 a token set on the transport or on the call cancels the same in-flight request', function (bool $onClient): void {
+test('bhv misc 153 a cancel signal set on the client or on a call cancels the same in flight request', function (bool $onClient): void {
     $server = cancellationSilentServer();
     $token = new CancellationToken();
     $api = cancellableApi($server, $onClient ? $token : null);
@@ -3477,7 +3477,7 @@ function cancellationAwareTransport(\ArrayObject $tokens, \ArrayObject $values, 
     };
 }
 
-test('bhv transport 069 the cancellation and the context values of a call reach the transport request and cancelling the call cancels it', function (): void {
+test('bhv transport 069 cancellation and context values given to a call reach the transport and cancelling cancels it', function (): void {
     /** @var \ArrayObject<int, CancellationToken|null> $tokens */
     $tokens = new \ArrayObject();
     /** @var \ArrayObject<int, mixed> $values */
@@ -3506,7 +3506,7 @@ test('bhv transport 069 the cancellation and the context values of a call reach 
     expect($fiber->isTerminated())->toBeTrue();
 });
 
-test('bhv misc 061 an authenticator asked during a call receives the caller cancellation and context values, and its headers are sent', function (): void {
+test('bhv misc 061 an authenticator that makes a request receives the callers cancellation and context values', function (): void {
     $key = \OpenTelemetry\Context\Context::createKey('caller');
     $contextValue = static fn (): mixed => \OpenTelemetry\Context\Context::getCurrent()->get($key);
     /** @var \ArrayObject<int, mixed> $seen */
@@ -3561,7 +3561,7 @@ test('bhv misc 061 an authenticator asked during a call receives the caller canc
     expect(CancellationScope::current())->toBeNull();
 });
 
-test('bhv streaming 020 cancelling the call aborts its stream and is never raised as a timeout', function (): void {
+test('bhv streaming 020 cancelling the call aborts the stream and is never raised as a timeout', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Content-Type: application/octet-stream', 'Transfer-Encoding: chunked');
         chunk($socket, 'tick');
@@ -3587,7 +3587,7 @@ test('bhv streaming 020 cancelling the call aborts its stream and is never raise
     expect($server->awaitClientGone())->toBeTrue();
 });
 
-test('bhv streaming 800 cancelling the client level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout', function (): void {
+test('bhv streaming 800 cancelling the client cancellation token mid stream aborts the next read with the cancellation error', function (): void {
     $server = RawServer::serve(<<<'PHP'
         reply($socket, 200, 'Content-Type: application/octet-stream', 'Transfer-Encoding: chunked');
         chunk($socket, 'tick');
@@ -3614,7 +3614,7 @@ test('bhv streaming 800 cancelling the client level cancellation token while a s
     expect($server->awaitClientGone())->toBeTrue();
 });
 
-test('bhv tracing 014 the traceparent still reaches the request when building the headers waits on the credentials', function (): void {
+test('bhv tracing 014 the span still reaches the traceparent when headers are built before credentials are waited on', function (): void {
     withBaseApiTestTracing(function (\OpenTelemetry\SDK\Trace\TracerProvider $tracerProvider): void {
         $client = new CapturingApiClient();
         $api = new TestableApi($client, new Configuration('http://localhost'));
@@ -3666,7 +3666,7 @@ test('bhv tracing 014 the traceparent still reaches the request when building th
     });
 });
 
-test('bhv tracing 015 concurrent operations each send the traceparent of their own caller span', function (): void {
+test('bhv tracing 015 concurrent operations each send the traceparent of their own callers span', function (): void {
     withBaseApiTestTracing(function (\OpenTelemetry\SDK\Trace\TracerProvider $tracerProvider): void {
         /** @var \ArrayObject<int, string> $requests */
         $requests = new \ArrayObject();
@@ -3708,7 +3708,7 @@ test('bhv tracing 015 concurrent operations each send the traceparent of their o
     });
 });
 
-test('bhv streaming 008 a non 2xx streaming call raises the typed error with the status and the error body and never returns a stream', function (int $status, string $expected): void {
+test('bhv streaming 008 a non 2xx streaming call raises the typed error with the status and body never a stream', function (int $status, string $expected): void {
     $client = new ScriptedApiClient([new ApiHttpResponse($status, '{"error":"went wrong"}', ['Content-Type' => 'application/json'])]);
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -3727,7 +3727,7 @@ test('bhv streaming 008 a non 2xx streaming call raises the typed error with the
     'internal error' => [500, InternalServerErrorException::class],
 ]);
 
-test('bhv streaming 017 a streaming call sends the same user agent, request id and authentication headers as a buffered call', function (): void {
+test('bhv streaming 017 a streaming call sends the same User Agent request id trace and auth headers as buffered', function (): void {
     /** @var list<array<string, list<string>>> $seen */
     $seen = [];
     $mock = new MockHttpClient(
@@ -3760,7 +3760,7 @@ test('bhv streaming 017 a streaming call sends the same user agent, request id a
     expect($streamed['x-client-auth'])->toBe(['X-Client-Auth: token-1']);
 });
 
-test('bhv streaming 018 a 401 on a streaming call authenticated by oauth refreshes the token and replays once before the stream is returned', function (): void {
+test('bhv streaming 018 a 401 on a streaming call refreshes the OAuth2 token and replays once before the stream returns', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = new class ($requests) implements ApiClient, StreamingApiClient {
@@ -3840,7 +3840,7 @@ test('bhv streaming 018 a 401 on a streaming call authenticated by oauth refresh
     expect($stream->readAll())->toBe('bytes');
 });
 
-test('bhv streaming 030 a transport that cannot stream fails a stream call naming it and still serves buffered calls', function (): void {
+test('bhv streaming 030 a transport without a streaming method fails a stream call as unsupported buffered calls work', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
 
@@ -3894,7 +3894,7 @@ function sentHeaderCount(array $headers, string $name): int
     return count(array_filter(array_keys($headers), static fn (int|string $key): bool => strcasecmp((string) $key, $name) === 0));
 }
 
-test('bhv streaming 028 an operation with a streaming media type gets a stream method and an sse or json lines only operation gets no buffered method', function (): void {
+test('bhv streaming 028 a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one', function (): void {
     foreach (['exportOrders', 'watchOrders', 'watchNotices'] as $operation) {
         expect(method_exists(StoreApi::class, $operation . 'Stream'))->toBeTrue();
         expect(method_exists(StoreApi::class, $operation))->toBeFalse();
@@ -3907,7 +3907,7 @@ test('bhv streaming 028 an operation with a streaming media type gets a stream m
     expect($watchType->getName())->toBe(SseStream::class);
 });
 
-test('bhv sse 006 an sse request sends accept text event stream, cache control no cache and identity encoding unless the caller set them', function (): void {
+test('bhv sse 006 an SSE request sends the event stream Accept header no cache and identity encoding', function (): void {
     $client = eventStreamTransport(["data: a\n\n", '']);
     foreach ((new TestableApi($client, new Configuration('http://localhost')))->events([], new StreamOptions(reconnectDelay: 1)) as $ignored) {
     }
@@ -3927,7 +3927,7 @@ test('bhv sse 006 an sse request sends accept text event stream, cache control n
     expect(sentHeaderCount($chosen, 'Accept-Encoding'))->toBe(1);
 });
 
-test('bhv sse 012 an sse stream sends the initial last event id of the call on its first request', function (): void {
+test('bhv sse 012 an SSE stream sends the initial last event id of the call on its first request', function (): void {
     $client = eventStreamTransport(["data: a\n\n", '']);
 
     foreach ((new TestableApi($client, new Configuration('http://localhost')))->events([], new StreamOptions(reconnectDelay: 1, lastEventId: '42')) as $ignored) {
@@ -3936,7 +3936,7 @@ test('bhv sse 012 an sse stream sends the initial last event id of the call on i
     expect(sentHeader($client->requests[0]['headers'], 'Last-Event-ID'))->toBe('42');
 });
 
-test('bhv sse 013 an sse reconnect rebuilds the headers so a refreshed token is the one sent', function (): void {
+test('bhv sse 013 an SSE reconnect rebuilds the headers so a refreshed token is the one sent', function (): void {
     $client = eventStreamTransport(["data: a\n\n", '']);
     $rotating = new class implements Authenticator {
         private int $issued = 0;
@@ -3972,7 +3972,7 @@ test('bhv sse 013 an sse reconnect rebuilds the headers so a refreshed token is 
     expect(sentHeader($client->requests[1]['headers'], 'Authorization'))->toBe('Bearer t2');
 });
 
-test('bhv sse 020 an sse reconnect sends last event id only when the last event id is not empty', function (): void {
+test('bhv sse 020 an SSE reconnect sends Last Event ID only when the last event id is not empty', function (): void {
     $client = eventStreamTransport(["data: a\n\n", "id: 5\ndata: b\n\n", '']);
 
     foreach ((new TestableApi($client, new Configuration('http://localhost')))->events([], new StreamOptions(reconnectDelay: 1)) as $ignored) {
@@ -4019,7 +4019,7 @@ function constraintRefusal(Allowance $body): array
     return [$error, count($client->requests)];
 }
 
-test('bhv models 706 constraint validation is off by default and an invalid body is sent unchanged', function (): void {
+test('bhv models 706 constraint validation is off by default so a body breaking a keyword is sent unchanged', function (): void {
     $client = new ScriptedApiClient();
     $api = new StoreApi($client, new Configuration('http://localhost'));
 

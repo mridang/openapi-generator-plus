@@ -15,30 +15,30 @@ describe('OAuth2ImplicitAuthenticator', () => {
     );
   });
 
-  test('bhv auth 049 the implicit authorize URL carries response_type token and percent-encodes scopes as %20', () => {
+  test('bhv auth 049 the implicit flow builds an exact authorize URL with response type token and 20 scopes', () => {
     const url = authenticator.buildAuthorizationUrl();
     expect(url).toContain('response_type=token');
     expect(url).toContain('scope=read%20write');
     expect(url).not.toContain('scope=read+write');
   });
 
-  test('bhv authoauthtwoimplicit 003 builds authorization URL with response type token', () => {
+  test('bhv authoauthtwoimplicit 003 builds authorization url with response type token', () => {
     const url = authenticator.buildAuthorizationUrl();
     expect(url).toContain('https://auth.example.com/authorize?');
     expect(url).toContain('response_type=token');
   });
 
-  test('bhv authoauthtwoimplicit 002 builds authorization URL with client id', () => {
+  test('bhv authoauthtwoimplicit 002 builds authorization url with client id', () => {
     const url = authenticator.buildAuthorizationUrl();
     expect(url).toContain('client_id=my-client-id');
   });
 
-  test('bhv authoauthtwoimplicit 004 builds authorization URL with scopes', () => {
+  test('bhv authoauthtwoimplicit 004 builds authorization url with scopes', () => {
     const url = authenticator.buildAuthorizationUrl();
     expect(url).toContain('scope=read%20write');
   });
 
-  test('bhv authoauthtwoimplicit 005 builds authorization URL with state', () => {
+  test('bhv authoauthtwoimplicit 005 builds authorization url with state', () => {
     const url = authenticator.buildAuthorizationUrl('my-state');
     expect(url).toContain('state=my-state');
   });
@@ -59,7 +59,7 @@ describe('OAuth2ImplicitAuthenticator', () => {
     expect(() => authenticator.getAuthHeaders()).toThrow('Must set the access token before making API requests');
   });
 
-  test('bhv authoauthtwoimplicit 007 getAuthHeaders returns Bearer after setAccessToken', () => {
+  test('bhv authoauthtwoimplicit 007 get auth headers returns bearer after set access token', () => {
     authenticator.setAccessToken('implicit-tok');
 
     const headers = authenticator.getAuthHeaders();
@@ -67,7 +67,7 @@ describe('OAuth2ImplicitAuthenticator', () => {
     expect(headers['Authorization']).toBe('Bearer implicit-tok');
   });
 
-  test('bhv authoauthtwoimplicit 001 the authorize URL keeps the tilde literal and percent-encodes * ! \' ( )', () => {
+  test('bhv authoauthtwoimplicit 001 the implicit authorization URL percent encodes reserved punctuation and keeps tilde', () => {
     const auth = new OAuth2ImplicitAuthenticator(
       'https://api.example.com',
       "a~b*c!d'e(f)",
@@ -78,7 +78,7 @@ describe('OAuth2ImplicitAuthenticator', () => {
     expect(auth.buildAuthorizationUrl()).toContain('client_id=a~b%2Ac%21d%27e%28f%29');
   });
 
-  test('bhv langnode 091 setAccessToken rejects a token containing CR, LF or NUL', () => {
+  test('bhv langnode 091 set Access Token rejects a token containing a forbidden character', () => {
     for (const [, token] of [
     ['CR/LF', 'abc\r\nInjected: yes'],
     ['LF', 'abc\ndef'],
@@ -94,7 +94,7 @@ describe('OAuth2ImplicitAuthenticator', () => {
     }
   });
 
-  test('bhv authoauthtwoimplicit 014 rejects a non-ASCII access token with the RFC 7230 message', () => {
+  test('bhv authoauthtwoimplicit 014 rejects a non ASCII access token with the RFC 7230 message', () => {
     expect(() => authenticator.setAccessToken('tök')).toThrow(
       'Access token must contain only printable ASCII characters (RFC 7230 §3.2.6)'
     );
@@ -111,7 +111,7 @@ describe('OAuth2ImplicitAuthenticator', () => {
     expect((caught as Error).message).toContain('Must set the access token before making API requests');
   });
 
-  test('bhv authoauthtwoimplicit 008 getHost returns configured host', () => {
+  test('bhv authoauthtwoimplicit 008 get host returns configured host', () => {
     expect(authenticator.getHost()).toBe('https://api.example.com');
   });
 
@@ -123,7 +123,7 @@ describe('OAuth2ImplicitAuthenticator', () => {
     expect(JSON.stringify(authenticator)).toContain('***');
   });
 
-  test('bhv authoauthtwoimplicit 011 the redacted representation shows exactly the agreed non-secret fields', () => {
+  test('bhv authoauthtwoimplicit 011 the redacted repr shows the non secret fields', () => {
     expect(util.inspect(authenticator)).toBe(
       'OAuth2ImplicitAuthenticator(host=https://api.example.com, clientId=my-client-id, authorizationUrl=https://auth.example.com/authorize, scopes=[read, write], accessToken=null)'
     );

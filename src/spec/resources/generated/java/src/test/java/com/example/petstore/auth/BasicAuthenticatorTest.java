@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class BasicAuthenticatorTest {
 
   @Test
-  void bhvAuthBasic018PasswordMayContainAColon() {
+  void bhvAuthBasic018ABasicPasswordMayContainAColon() {
     BasicAuthenticator auth = new BasicAuthenticator("https://api.example.com", "alice", "p:ss");
     assertEquals("Basic YWxpY2U6cDpzcw==", auth.getAuthHeaders().get("Authorization"));
   }
@@ -75,7 +75,7 @@ class BasicAuthenticatorTest {
    * and a redaction marker present.
    */
   @Test
-  @DisplayName("bhvAuthBasic006 toString() redacts the password")
+  @DisplayName("bhvAuthBasic006 redacts secret")
   void bhvAuthBasic006RedactsSecret() {
     BasicAuthenticator auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
     String repr = auth.toString();
@@ -86,14 +86,14 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthBasic010ReprShowsHostAndUsernameAndMasksThePassword() {
+  void bhvAuthBasic010TheRedactedReprShowsHostAndUsernameAndMasksThePassword() {
     String repr = new BasicAuthenticator("https://api.example.com", "alice", "s3cret").toString();
     assertEquals(
         "BasicAuthenticator(host=https://api.example.com, username=alice, password=***)", repr);
   }
 
   @Test
-  void bhvErrors081RefusedCredentialNamesWhetherTheUsernameOrThePasswordIsAtFault() {
+  void bhvErrors081ACredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong() {
     IllegalArgumentException badUser =
         assertThrows(
             IllegalArgumentException.class,
@@ -149,7 +149,8 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthDigest700AnswersTheRfcMd5ChallengeWithTheFieldsInOrder() {
+  void
+      bhvAuthDigest700TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder() {
     DigestAuthenticator auth = rfcDigest();
     assertNull(auth.authorization("GET", "/dir/index.html"));
     assertTrue(auth.acceptChallenge(rfcChallenge("MD5")));
@@ -160,7 +161,7 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthDigest701AnswersTheRfcSha256ChallengeAndTheSessVariants() {
+  void bhvAuthDigest701TheSHA256DigestAnswerToTheRFC7616ExampleChallengeHasTheExpectedResponse() {
     DigestAuthenticator sha256 = rfcDigest();
     assertTrue(sha256.acceptChallenge(rfcChallenge("SHA-256")));
     assertEquals(
@@ -180,7 +181,7 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthDigest704AnswersAChallengeWithoutQopInTheRfc2069Form() {
+  void bhvAuthDigest704AChallengeWithoutQopIsAnsweredInTheRFC2069Form() {
     DigestAuthenticator plain = rfcDigest();
     assertTrue(
         plain.acceptChallenge(
@@ -219,7 +220,7 @@ class BasicAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthDigest705DoesNotAnswerAuthIntOnlyOrAnUnknownAlgorithm() {
+  void bhvAuthDigest705AChallengeOfferingOnlyQopAuthIntOrAnUnknownAlgorithmIsNotAnswered() {
     DigestAuthenticator authInt = rfcDigest();
     assertFalse(
         authInt.acceptChallenge(

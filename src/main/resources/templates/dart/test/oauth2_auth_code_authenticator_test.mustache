@@ -56,20 +56,20 @@ OAuth2AuthorizationCodeAuthenticator _createAuthenticator() {
 
 void main() {
   group('OAuth2AuthorizationCodeAuthenticator', () {
-    test('bhv misc 058 the authorization endpoint and redirect URI reach the URL exactly as configured', () {
+    test('bhv misc 058 the configured authorization endpoint and redirect URI reach the URL exactly as configured', () {
       final url = _createAuthenticator().buildAuthorizationUrl();
 
       expect(url, startsWith('https://auth.example.com/authorize?'));
       expect(url, contains('redirect_uri=${Uri.encodeQueryComponent('https://app.example.com/callback')}'));
     });
 
-    test('bhv misc 062 the authorization URL carries the scopes the security scheme declares', () {
+    test('bhv misc 062 the authorization URL from a per scheme wrapper carries that schemes declared scopes', () {
       final url = _createAuthenticator().buildAuthorizationUrl();
 
       expect(url, contains('scope=read%20write'));
     });
 
-    test('bhv authoauthtwoauthcode 006 builds authorization URL with required params', () {
+    test('bhv authoauthtwoauthcode 006 builds authorization url with required params', () {
       final auth = _createAuthenticator();
 
       final url = auth.buildAuthorizationUrl();
@@ -89,7 +89,7 @@ void main() {
       expect(url, isNot(contains('state=')));
     });
 
-    test('bhv authoauthtwoauthcode 007 builds authorization URL with state', () {
+    test('bhv authoauthtwoauthcode 007 builds authorization url with state', () {
       final auth = _createAuthenticator();
 
       final url = auth.buildAuthorizationUrl('csrf-state-123');
@@ -97,7 +97,7 @@ void main() {
       expect(url, contains('state=csrf-state-123'));
     });
 
-    test('bhv langdart 057 the synchronous authHeaders raises after the exchange instead of returning no credentials',
+    test('bhv langdart 057 the synchronous header accessor raises after the exchange instead of returning nothing',
         () async {
       final client = _FakeApiClient();
       client.enqueue(
@@ -113,7 +113,7 @@ void main() {
       );
     });
 
-    test('bhv authoauthtwoauthcode 032 the code exchange body uses a fixed parameter order', () async {
+    test('bhv authoauthtwoauthcode 032 the authorization code exchange body uses a fixed parameter order', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","expires_in":3600}');
 
@@ -149,7 +149,7 @@ void main() {
     // Cross-cutting `oauth-exchangecode-no-empty-code-guard`: an empty or
     // whitespace-only authorization code must be rejected before the token
     // POST is issued.
-    test('bhv authoauthtwoauthcode 010 exchangeCode rejects empty code', () async {
+    test('bhv authoauthtwoauthcode 010 exchange code rejects empty code', () async {
       final auth = _createAuthenticator();
       auth.setApiClient(_FakeApiClient());
 
@@ -164,7 +164,7 @@ void main() {
       );
     });
 
-    test('bhv auth 048 the authorization-code flow calls the token URL with the declared scopes after the exact authorize URL', () async {
+    test('bhv auth 048 the authorization code flow builds the exact authorize URL with the declared scopes', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}');
       final auth = _createAuthenticator();
@@ -177,14 +177,14 @@ void main() {
       expect(client.bodies.single, startsWith('grant_type=authorization_code&'));
     });
 
-    test('bhv auth 052 an OAuth authenticator that holds no token refuses auth headers synchronously and asynchronously', () async {
+    test('bhv auth 052 an OAuth authenticator with no token refuses to produce headers', () async {
       final auth = _createAuthenticator();
 
       expect(() => auth.authHeaders(), throwsA(isA<StateError>()));
       await expectLater(auth.authHeadersAsync(), throwsA(isA<StateError>()));
     });
 
-    test('bhv auth 053 exchanging a code discards the refresh token held before it', () async {
+    test('bhv auth 053 exchanging a code discards any refresh token previously held', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}');
       client.enqueue('{"access_token":"tok2","expires_in":0}');
@@ -202,7 +202,7 @@ void main() {
       expect(client.bodies.where((b) => b.startsWith('grant_type=refresh_token')), isEmpty);
     });
 
-    test('bhv auth 054 a non-success token response surfaces as an OAuth2 server exception with its status and error code', () async {
+    test('bhv auth 054 a non success token response surfaces as an OAuth2 server error with status and body', () async {
       final client = _FakeApiClient();
       client.enqueue('{"error":"invalid_grant"}', statusCode: 400);
       final auth = _createAuthenticator();
@@ -216,7 +216,7 @@ void main() {
       );
     });
 
-    test('bhv misc 076 a call after a dropped code exchange sees the code as not yet exchanged', () async {
+    test('bhv misc 076 a call made during a code exchange reuses the discovered configuration', () async {
       final cause = StateError('connection reset');
       final client = _FakeApiClient();
       client.failure = cause;
@@ -231,7 +231,7 @@ void main() {
       );
     });
 
-    test('bhv misc 077 a generated PKCE verifier is 43 characters from the unreserved set and differs on every call', () {
+    test('bhv misc 077 a generated PKCE verifier is 43 unreserved characters and differs on every call', () {
       final auth = _createAuthenticator();
 
       auth.buildAuthorizationUrl();
@@ -243,7 +243,7 @@ void main() {
       expect(second, isNot(equals(first)));
     });
 
-    test('bhv misc 028 a transport failure during the code exchange reaches the caller unchanged', () async {
+    test('bhv misc 028 a transport failure during the code exchange reaches the caller as the same error', () async {
       final cause = StateError('connection reset');
       final client = _FakeApiClient();
       client.failure = cause;
@@ -253,7 +253,7 @@ void main() {
       await expectLater(auth.exchangeCode('the-code'), throwsA(same(cause)));
     });
 
-    test('bhv authoauthtwoauthcode 030 authHeaders before exchangeCode names the precondition', () {
+    test('bhv authoauthtwoauthcode 030 auth headers before the code exchange fail naming the exchange call to make first', () {
       final auth = _createAuthenticator();
       expect(
         () => auth.authHeaders(),
@@ -262,7 +262,7 @@ void main() {
       );
     });
 
-    test('bhv authoauthtwoauthcode 011 exchangeCode rejects whitespace-only code', () async {
+    test('bhv authoauthtwoauthcode 011 exchange code rejects whitespace only code', () async {
       // oauth-exchangecode-no-empty-code-guard: a whitespace-only code is
       // distinct from the empty-string case and must also be rejected before
       // any token POST is issued (code.trim().isEmpty guard).
@@ -311,7 +311,7 @@ void main() {
       );
     });
 
-    test('bhv authoauthtwoauthcode 002 a rejected refresh surfaces OAuth2ServerException after one POST', () async {
+    test('bhv authoauthtwoauthcode 002 a rejected refresh surfaces OAuth2 Server Exception after one POST', () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"access_token":"tok1","refresh_token":"ref1","expires_in":0}');
@@ -327,7 +327,7 @@ void main() {
       expect(client.bodies, hasLength(2));
     });
 
-    test('bhv authoauthtwoauthcode 021 a second exchangeCode sends the new code', () async {
+    test('bhv authoauthtwoauthcode 021 second exchange code sends the new code', () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}');
@@ -343,7 +343,7 @@ void main() {
       expect((await auth.authHeadersAsync())['Authorization'], equals('Bearer tok2'));
     });
 
-    test('bhv authoauthtwoauthcode 022 a second exchange without refresh_token drops the old refresh token',
+    test('bhv authoauthtwoauthcode 022 second exchange without refresh token drops the old refresh token',
         () async {
       final client = _FakeApiClient();
       client.enqueue(
@@ -361,7 +361,7 @@ void main() {
       expect(client.bodies.any((b) => b.contains('ref1')), isFalse);
     });
 
-    test('bhv authoauthtwoauthcode 013 a failed exchange keeps the previous session', () async {
+    test('bhv authoauthtwoauthcode 013 failed exchange keeps the previous session', () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}');
@@ -389,13 +389,13 @@ void main() {
       );
     });
 
-    test('bhv authoauthtwoauthcode 014 getHost returns configured host', () {
+    test('bhv authoauthtwoauthcode 014 get host returns configured host', () {
       final auth = _createAuthenticator();
 
       expect(auth.host(), equals('https://api.example.com'));
     });
 
-    test('bhv authoauthtwoauthcode 003 auth_headers_before_exchange_returns_recoverable_error', () {
+    test('bhv authoauthtwoauthcode 003 auth headers before exchange returns recoverable error', () {
       final auth = _createAuthenticator();
 
       // Calling authHeaders before exchangeCode is a precondition violation.
@@ -415,7 +415,7 @@ void main() {
       expect(auth.host(), equals('https://api.example.com'));
     });
 
-    test('bhv authoauthtwoauthcode 005 authorize URL with existing query string uses amp separator', () {
+    test('bhv authoauthtwoauthcode 005 authorize url with existing query string uses amp separator', () {
       final auth = OAuth2AuthorizationCodeAuthenticator(
         host: 'https://api.example.com',
         clientId: 'my-client-id',
@@ -433,7 +433,7 @@ void main() {
       expect('?'.allMatches(url).length, equals(1));
     });
 
-    test('bhv auth 008 the PKCE challenge of the RFC 7636 appendix B verifier is the published one', () {
+    test('bhv auth 008 the PKCE S256 challenge matches the RFC 7636 appendix B value', () {
       expect(
         OAuth2AuthorizationCodeAuthenticator.pkceChallenge(
             'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'),
@@ -441,7 +441,7 @@ void main() {
       );
     });
 
-    test('bhv authoauthtwoauthcode 023 the code exchange proves the PKCE challenge of the authorize URL', () async {
+    test('bhv authoauthtwoauthcode 023 the authorization url carries a PKCE S256 challenge that the code exchange proves', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","expires_in":3600}');
       final auth = _createAuthenticator();
@@ -469,7 +469,7 @@ void main() {
       expect(client.bodies.single, isNot(contains('code_verifier')));
     });
 
-    test('bhv authoauthtwoauthcode 008 each authorize URL gets its own verifier and a second exchange sends none', () async {
+    test('bhv authoauthtwoauthcode 008 code exchange proves the challenge of the authorization url', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","expires_in":3600}');
       client.enqueue('{"access_token":"tok2","expires_in":3600}');
@@ -487,7 +487,7 @@ void main() {
       expect(client.bodies[1], isNot(contains('code_verifier')));
     });
 
-    test('bhv authoauthtwoauthcode 009 every authorization URL starts a new verifier and the exchange uses the last', () async {
+    test('bhv authoauthtwoauthcode 009 every authorization URL starts a new verifier', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","expires_in":3600}');
       final auth = _createAuthenticator();
@@ -503,7 +503,7 @@ void main() {
       expect(OAuth2AuthorizationCodeAuthenticator.pkceChallenge(verifier), equals(last));
     });
 
-    test('bhv authoauthtwoauthcode 016 invalidateAccessToken drops the access token and keeps the refresh token', () async {
+    test('bhv authoauthtwoauthcode 016 invalidate Access Token drops the access token and keeps the refresh token', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}');
       client.enqueue('{"access_token":"tok2","expires_in":3600}');
@@ -528,7 +528,7 @@ void main() {
   });
 
   group('OAuth2AuthorizationCodeAuthenticator wire format', () {
-    test('bhv langdart 058 the authorize URL is exact and separates scopes with %20', () {
+    test('bhv langdart 058 the authorize URL is exact and separates scopes with 20', () {
       expect(
         _createAuthenticator().buildAuthorizationUrl(),
         matches(RegExp(
@@ -539,13 +539,13 @@ void main() {
       );
     });
 
-    test('bhv authoauthtwoauthcode 004 the authorize URL keeps ~ literal and percent-encodes * ! \' ( )', () {
+    test('bhv authoauthtwoauthcode 004 the authorization URL percent encodes reserved punctuation and keeps tilde literal', () {
       final url = _createAuthenticator().buildAuthorizationUrl("a~b*c!d'e(f)");
 
       expect(url, contains('&state=a~b%2Ac%21d%27e%28f%29&code_challenge='));
     });
 
-    test('bhv authoauthtwoauthcode 017 the token body keeps ~ literal and percent-encodes * ! \' ( )', () async {
+    test('bhv authoauthtwoauthcode 017 the code exchange body keeps tilde literal and percent encodes reserved punctuation', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","expires_in":3600}');
       final auth = _createAuthenticator();
@@ -561,7 +561,7 @@ void main() {
       );
     });
 
-    test('bhv authoauthtwoauthcode 024 the code exchange goes to tokenUrl and the refresh grant to refreshUrl', () async {
+    test('bhv authoauthtwoauthcode 024 the code exchange goes to token Url and the refresh grant to refresh Url', () async {
       final client = _FakeApiClient();
       client.enqueue(
         '{"access_token":"tok1","refresh_token":"ref1","expires_in":0}',
@@ -590,7 +590,7 @@ void main() {
       );
     });
 
-    test('bhv authoauthtwopassword 020 without a refreshUrl the refresh grant also goes to tokenUrl', () async {
+    test('bhv authoauthtwopassword 020 without a refresh Url the refresh grant also goes to token Url', () async {
       final client = _FakeApiClient();
       client.enqueue(
         '{"access_token":"tok1","refresh_token":"ref1","expires_in":0}',
@@ -611,7 +611,7 @@ void main() {
       );
     });
 
-    test('bhv authoauthtwoauthcode 025 the redacted repr shows the non-secret fields', () {
+    test('bhv authoauthtwoauthcode 025 the redacted repr shows the non secret fields', () {
       expect(
         _createAuthenticator().toString(),
         equals(
@@ -622,7 +622,7 @@ void main() {
   });
 
   group('OAuth2AuthorizationCodeAuthenticator scheme wrapper', () {
-    test('bhv authoauthtwoauthcode 020 UserAuthAuthorizationCodeAuthenticator uses the declared URLs and scopes', () async {
+    test('bhv authoauthtwoauthcode 020 scheme wrapper sends the spec scopes and urls', () async {
       final client = _FakeApiClient();
       client.enqueue(
         '{"access_token":"tok1","refresh_token":"ref1","expires_in":0}',
@@ -657,7 +657,7 @@ void main() {
       );
     });
 
-    test('bhv auth 002 invalidating the access token before any exchange raises nothing and sends no request', () {
+    test('bhv auth 002 invalidating the token before any exchange raises nothing and sends no request', () {
       final client = _FakeApiClient();
       final auth = _createAuthenticator();
       auth.setApiClient(client);
@@ -667,7 +667,7 @@ void main() {
       expect(client.urls, isEmpty);
     });
 
-    test('bhv auth 014 the authorization URL encodes the spaces between scopes as %20 and never as a plus sign', () {
+    test('bhv auth 014 the authorization URL encodes spaces between scopes as 20 never as a plus sign', () {
       final auth = _createAuthenticator();
       final url = auth.buildAuthorizationUrl();
 
@@ -675,7 +675,7 @@ void main() {
       expect(url, isNot(contains('read+write')));
     });
 
-    test('bhv auth 019 the authorization URL lists its parameters in one fixed order on every build', () {
+    test('bhv auth 019 the authorization URL and token request bodies keep one fixed parameter order and encoding', () {
       final auth = _createAuthenticator();
       final first = Uri.parse(auth.buildAuthorizationUrl('s')).queryParameters.keys.toList();
       final second = Uri.parse(auth.buildAuthorizationUrl('s')).queryParameters.keys.toList();
@@ -683,7 +683,7 @@ void main() {
       expect(second, equals(first));
     });
 
-    test('bhv auth 020 the PKCE verifier is sent with the first code exchange and never with a refresh', () async {
+    test('bhv auth 020 a PKCE code verifier is sent only with the first code exchange never with a refresh', () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}');
       client.enqueue('{"access_token":"tok2","expires_in":3600}');
@@ -700,7 +700,7 @@ void main() {
       expect(client.bodies.last, isNot(contains('code_verifier=')));
     });
 
-    test('bhv auth 028 a failed first code exchange records no session and the client still reports it as unexchanged', () async {
+    test('bhv auth 028 when the first code exchange fails no session is recorded', () async {
       final client = _FakeApiClient();
       client.enqueue('{"error":"invalid_grant"}', statusCode: 400);
       final auth = _createAuthenticator();
@@ -710,7 +710,7 @@ void main() {
       expect(() => auth.authHeaders(), throwsStateError);
     });
 
-    test('bhv errors 082 a token endpoint error keeps a valid error code when its description is malformed or not a string', () async {
+    test('bhv errors 082 a token error keeps a valid error code when its optional fields are malformed', () async {
       final client = _FakeApiClient();
       client.enqueue('{"error":"invalid_grant","error_description":42,"error_uri":["x"]}', statusCode: 400);
       final auth = _createAuthenticator();

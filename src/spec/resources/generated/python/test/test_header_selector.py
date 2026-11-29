@@ -24,49 +24,47 @@ class TestIsJsonMime:
     def header_selector(self) -> HeaderSelector:
         return HeaderSelector()
 
-    def test_bhv_headers_019_should_return_true_for_application_json(
+    def test_bhv_headers_019_returns_true_for_application_json(
         self, header_selector: Any
     ) -> None:
         assert header_selector.is_json_mime("application/json") is True
 
-    def test_bhv_headers_020_should_return_true_for_application_json_with_charset(
+    def test_bhv_headers_020_returns_true_for_application_json_with_a_charset(
         self, header_selector: Any
     ) -> None:
         assert header_selector.is_json_mime("application/json; charset=UTF-8") is True
 
-    def test_bhv_headers_021_should_return_true_for_uppercase_application_json(
+    def test_bhv_headers_021_returns_true_for_application_json_in_any_case(
         self, header_selector: Any
     ) -> None:
         assert header_selector.is_json_mime("APPLICATION/JSON") is True
 
-    def test_bhv_headers_022_should_return_true_for_vendor_json_types(
+    def test_bhv_headers_022_returns_true_for_vendor_json_types(
         self, header_selector: Any
     ) -> None:
         assert header_selector.is_json_mime("application/vnd.api+json") is True
         assert header_selector.is_json_mime("application/vnd.company+json") is True
         assert header_selector.is_json_mime("application/hal+json") is True
 
-    def test_bhv_headers_016_should_return_false_for_text_html(
+    def test_bhv_headers_016_returns_false_for_text_html(
         self, header_selector: Any
     ) -> None:
         assert header_selector.is_json_mime("text/html") is False
 
-    def test_bhv_headers_013_should_return_false_for_application_xml(
+    def test_bhv_headers_013_returns_false_for_application_xml(
         self, header_selector: Any
     ) -> None:
         assert header_selector.is_json_mime("application/xml") is False
 
-    def test_bhv_headers_015_a_missing_media_type_is_not_a_json_type(
-        self, header_selector: Any
-    ) -> None:
+    def test_bhv_headers_015_returns_false_for_nil(self, header_selector: Any) -> None:
         assert header_selector.is_json_mime(None) is False
 
-    def test_bhv_headers_014_should_return_false_for_empty_string(
+    def test_bhv_headers_014_returns_false_for_empty_string(
         self, header_selector: Any
     ) -> None:
         assert header_selector.is_json_mime("") is False
 
-    def test_bhv_headers_012_should_return_false_for_octet_stream(
+    def test_bhv_headers_012_returns_false_for_application_octet_stream(
         self, header_selector: Any
     ) -> None:
         assert header_selector.is_json_mime("application/octet-stream") is False
@@ -79,22 +77,22 @@ class TestSelectAcceptHeader:
     def header_selector(self) -> HeaderSelector:
         return HeaderSelector()
 
-    def test_bhv_headers_005_should_return_empty_string_for_none_input(
+    def test_bhv_headers_005_does_not_set_accept_header_for_null_accepts(
         self, header_selector: Any
     ) -> None:
         assert header_selector._select_accept_header(None) == ""
 
-    def test_bhv_headers_027_should_return_empty_string_for_empty_list(
+    def test_bhv_headers_027_returns_empty_string_for_empty_accept_array(
         self, header_selector: Any
     ) -> None:
         assert header_selector._select_accept_header([]) == ""
 
-    def test_bhv_headers_029_should_return_empty_string_when_all_entries_filtered_out(
+    def test_bhv_headers_029_the_accept_header_is_empty_when_every_entry_is_blank(
         self, header_selector: Any
     ) -> None:
         assert header_selector._select_accept_header(["", None]) == ""
 
-    def test_bhv_headers_017_should_return_single_accept_as_is(
+    def test_bhv_headers_017_returns_single_accept_as_is(
         self, header_selector: Any
     ) -> None:
         assert (
@@ -102,12 +100,12 @@ class TestSelectAcceptHeader:
             == "application/json"
         )
 
-    def test_bhv_headers_018_should_return_single_non_json_accept_as_is(
+    def test_bhv_headers_018_returns_single_non_json_accept_as_is(
         self, header_selector: Any
     ) -> None:
         assert header_selector._select_accept_header(["text/html"]) == "text/html"
 
-    def test_bhv_headers_011_joins_media_types_in_declaration_order_with(
+    def test_bhv_headers_011_joins_media_types_in_declaration_order_with_a_comma(
         self, header_selector: Any
     ) -> None:
         result = header_selector._select_accept_header(
@@ -115,7 +113,7 @@ class TestSelectAcceptHeader:
         )
         assert result == "image/jpeg, image/png, application/json"
 
-    def test_bhv_headers_003_should_not_reorder_or_prioritize_json(
+    def test_bhv_headers_003_does_not_reorder_or_prioritize_json_types(
         self, header_selector: Any
     ) -> None:
         result = header_selector._select_accept_header(
@@ -124,19 +122,19 @@ class TestSelectAcceptHeader:
         # No JSON-first reordering, no quality weights.
         assert result == "text/html, application/json"
 
-    def test_bhv_headers_010_should_filter_out_empty_entries_and_join_rest(
+    def test_bhv_headers_010_filters_out_empty_entries(
         self, header_selector: Any
     ) -> None:
         result = header_selector._select_accept_header(["", "application/json", None])
         assert result == "application/json"
 
-    def test_bhv_headers_008_whitespace_only_entries_are_dropped(
+    def test_bhv_headers_008_drops_whitespace_only_entries(
         self, header_selector: Any
     ) -> None:
         result = header_selector._select_accept_header(["   ", "application/json"])
         assert result == "application/json"
 
-    def test_bhv_headers_032_the_accept_header_lists_media_types_without_quality(
+    def test_bhv_headers_032_the_accept_header_lists_media_types_without_quality_weights(
         self, header_selector: Any
     ) -> None:
         result = header_selector._select_accept_header(
@@ -153,7 +151,7 @@ class TestSelectHeaders:
     def header_selector(self) -> HeaderSelector:
         return HeaderSelector()
 
-    def test_bhv_headers_024_should_set_accept_header_when_accepts_provided(
+    def test_bhv_headers_024_sets_accept_header_when_accepts_provided(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(
@@ -161,13 +159,13 @@ class TestSelectHeaders:
         )
         assert headers.get("Accept") == "application/json"
 
-    def test_bhv_headers_004_should_not_set_accept_header_when_accepts_empty(
+    def test_bhv_headers_004_does_not_set_accept_header_for_empty_accepts(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers([], "application/json", False)
         assert headers.get("Accept") is None
 
-    def test_bhv_headers_025_should_set_content_type_header_when_not_multipart(
+    def test_bhv_headers_025_sets_content_type_header_when_not_multipart(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(
@@ -175,7 +173,7 @@ class TestSelectHeaders:
         )
         assert headers.get("Content-Type") == "application/json"
 
-    def test_bhv_headers_007_should_not_set_content_type_header_when_multipart(
+    def test_bhv_headers_007_does_not_set_content_type_header_when_multipart(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(
@@ -190,7 +188,7 @@ class TestSelectHeaders:
         headers = header_selector.select_headers(["application/json"], declared, True)
         assert headers.get("Content-Type") == declared
 
-    def test_bhv_headers_006_should_not_set_accept_header_when_all_entries_are_blank(
+    def test_bhv_headers_006_does_not_set_accept_header_when_all_entries_are_blank(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(
@@ -198,7 +196,7 @@ class TestSelectHeaders:
         )
         assert "Accept" not in headers
 
-    def test_bhv_headers_009_should_filter_out_empty_and_blank_entries_from_the_accept_header(
+    def test_bhv_headers_009_filters_out_empty_and_blank_entries(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(
@@ -206,7 +204,7 @@ class TestSelectHeaders:
         )
         assert headers["Accept"] == "text/plain, text/csv"
 
-    def test_bhv_headers_023_should_send_a_single_accept_as_is(
+    def test_bhv_headers_023_select_headers_with_single_accept(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(
@@ -222,13 +220,13 @@ class TestSelectHeaders:
         )
         assert headers["Accept"] == "text/csv, image/png, text/plain"
 
-    def test_bhv_headers_001_should_default_content_type_to_application_json_when_empty(
+    def test_bhv_headers_001_defaults_content_type_to_application_json_when_empty(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(["application/json"], "", False)
         assert headers.get("Content-Type") == "application/json"
 
-    def test_bhv_headers_002_should_default_content_type_to_application_json_when_none(
+    def test_bhv_headers_002_defaults_content_type_to_application_json_when_nil(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(["application/json"], None, False)

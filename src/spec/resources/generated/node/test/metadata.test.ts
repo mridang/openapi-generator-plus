@@ -28,7 +28,7 @@ import {
 
 describe("Metadata", () => {
   describe("package.json manifest", () => {
-    test("bhv models 002 declares a non-empty description", () => {
+    test("bhv models 002 declares a non empty description", () => {
       // manifest-description-missing: the published manifest must carry a
       // description (wired from the spec's appDescription) so registries do
       // not show an empty description.
@@ -40,7 +40,7 @@ describe("Metadata", () => {
       expect(pkg.description!.length).toBeGreaterThan(0);
     });
 
-    test("bhv metadata 001 the README has an API information section", () => {
+    test("bhv metadata 001 the README carries an API information section with the spec metadata", () => {
       const readme = fs.readFileSync(
         path.resolve(__dirname, "..", "README.md"),
         "utf-8",
@@ -48,7 +48,7 @@ describe("Metadata", () => {
       expect(readme).toContain("\n## API information\n");
     });
 
-    test("bhv mocking 009 the README has a Testing your code section naming the group interface and the client interface", () => {
+    test("bhv mocking 009 the README has a Testing your code section that names the interfaces and shows a fake", () => {
       const readme = fs.readFileSync(
         path.resolve(__dirname, "..", "README.md"),
         "utf-8",
@@ -61,7 +61,7 @@ describe("Metadata", () => {
       expect(section).toContain("ClientInterface");
     });
 
-    test("bhv langnode 082 declares sideEffects so a bundler can drop unused operations", () => {
+    test("bhv langnode 082 side effects are declared so a bundler can drop unused operations", () => {
       // The only module with an import-time side effect is the serializer, which
       // loads reflect-metadata; everything else may be tree-shaken.
       const pkgPath = path.resolve(__dirname, "..", "package.json");
@@ -73,7 +73,7 @@ describe("Metadata", () => {
   });
 
   describe("generated model docblocks (L1 parity)", () => {
-    test("bhv models 006 the file header prints the info description verbatim, without a backslash before a quote", () => {
+    test("bhv models 006 file header prints the info description without backslash escaped quotes", () => {
       const source = fs.readFileSync(
         path.resolve(__dirname, "..", "src", "models", "account.ts"),
         "utf-8",
@@ -84,7 +84,7 @@ describe("Metadata", () => {
       expect(header).not.toContain('\\"');
     });
 
-    test('bhv models 007 no generated model carries a literal "@example null" / "Example: null" doc line', () => {
+    test("bhv models 007 no generated model carries a literal example null doc line", () => {
       // A property whose schema example is the JSON null literal must not leak a
       // useless `@example null` JSDoc line into the generated model. The shared
       // codegen nulls such an example so the template's example section is
@@ -102,7 +102,7 @@ describe("Metadata", () => {
       }
     });
 
-    test("bhv serializationobject 227 a model externalDocs description is rendered raw, without HTML entities", () => {
+    test("bhv serializationobject 227 a model external Docs description is documented verbatim without HTML entities", () => {
       const source = fs.readFileSync(
         path.resolve(__dirname, "..", "src", "models", "account.ts"),
         "utf-8",
@@ -126,7 +126,7 @@ describe("Metadata", () => {
       expect(source).toMatch(/@pattern .*\(\?!admin\)/);
     });
 
-    test("bhv langnode 084 the constraints are not enforced at runtime", () => {
+    test("bhv langnode 084 schema constraints are not enforced at runtime", () => {
       expect(
         () =>
           new Pet({
@@ -139,7 +139,7 @@ describe("Metadata", () => {
   });
 
   describe("FindPetsByStatusOptions deprecated parameter (L3)", () => {
-    test("bhv langnode 085 deprecated param status is marked deprecated in options", () => {
+    test("bhv langnode 085 a deprecated parameter is marked deprecated in options", () => {
       // L3: the spec declares the findPetsByStatus `status` query parameter
       // deprecated:true. The deprecation must propagate onto the per-operation
       // Options field — not just operations and model properties — so callers
@@ -161,18 +161,18 @@ describe("Metadata", () => {
   });
 
   describe("Metadata model (typed additionalProperties)", () => {
-    test("bhv models 008 serializes empty metadata", () => {
+    test("bhv models 008 serialize empty metadata", () => {
       const metadata = new Metadata();
       const json = ObjectSerializer.serialize(metadata);
       expect(json).toBeDefined();
     });
 
-    test("bhv models 003 an empty object deserializes into a model with no values", () => {
+    test("bhv models 003 deserialize empty object", () => {
       const metadata = ObjectSerializer.deserialize({}, Metadata);
       expect(metadata).toBeDefined();
     });
 
-    test("bhv models 012 util.inspect dumps the declared fields and the extra keys", () => {
+    test("bhv models 012 to String dumps the fields and the additional Properties map", () => {
       const metadata = new Metadata({
         createdAt: new Date("2024-01-15T10:30:00Z"),
         customField: "hello",
@@ -195,7 +195,7 @@ describe("Metadata", () => {
       );
     });
 
-    test("bhv models 011 round-trip preserves additional properties", () => {
+    test("bhv models 011 test round trip preserves additional properties", () => {
       const original = new Metadata({
         createdAt: new Date("2024-01-15T10:30:00Z"),
       });
@@ -213,7 +213,7 @@ describe("Metadata", () => {
       );
     });
 
-    test("bhv models 009 additional properties are a string-keyed record of the value type", () => {
+    test("bhv models 009 additional properties with a declared value type are exposed as a string keyed map of it", () => {
       const metadata = ObjectSerializer.deserialize(
         { customField: "hello" },
         Metadata,
@@ -222,7 +222,7 @@ describe("Metadata", () => {
       expect(extras["customField"]).toBe("hello");
     });
 
-    test("bhv models 704 patternProperties type the extra properties", () => {
+    test("bhv models 704 a pattern Properties value schema types the extra properties and a wrong type fails decoding", () => {
       const sensors = ObjectSerializer.deserialize(
         { site: "north", s1: 3, s2: 4 },
         Sensors,
@@ -234,7 +234,7 @@ describe("Metadata", () => {
       ).toThrow(SerializationError);
     });
 
-    test("bhv models 025 an additional property of the wrong JSON type fails the decode", () => {
+    test("bhv models 025 an additional property with the wrong JSON type fails the decode and extras affect equality", () => {
       for (const body of [{ a: 2.5 }, { a: "2" }, { a: 3000000000 }]) {
         expect(() => ObjectSerializer.deserialize(body, Counters)).toThrow(
           SerializationError,
@@ -245,7 +245,7 @@ describe("Metadata", () => {
       );
     });
 
-    test("bhv models 026 an additional property whose value type is a model decodes to that model", () => {
+    test("bhv models 026 a typed additional property decodes to its model and undeclared keys survive a round trip", () => {
       const roster = ObjectSerializer.deserialize(
         { label: "l", a: { id: 1, name: "x" } },
         Roster,
@@ -259,7 +259,7 @@ describe("Metadata", () => {
       ).toThrow(SerializationError);
     });
 
-    test("bhv models 027 a null additional property is rejected unless the value schema is nullable", () => {
+    test("bhv models 027 a null additional property value is rejected unless the value schema is nullable", () => {
       expect(() => ObjectSerializer.deserialize({ a: null }, Counters)).toThrow(
         SerializationError,
       );
@@ -271,7 +271,7 @@ describe("Metadata", () => {
       expect(sparse.additionalProperties["a"]).toBeNull();
     });
 
-    test("bhv models 028 a typed additional property is written flat in its wire form", () => {
+    test("bhv models 028 a typed additional property is written back at the top level after the declared properties", () => {
       const moments = ObjectSerializer.deserialize(
         { label: "l", at: "2024-01-01T00:00:00Z" },
         Moments,
@@ -288,7 +288,7 @@ describe("Metadata", () => {
       expect(ObjectSerializer.serialize(blobs)).toBe('{"b":"aGk="}');
     });
 
-    test("bhv models 029 a free-form additionalProperties keeps every JSON value as it arrives", () => {
+    test("bhv models 029 a free form additional Properties keeps accepting and returning any JSON value", () => {
       const freeform = ObjectSerializer.deserialize(
         { a: 1, b: "x", c: [true], d: null },
         Freeform,
@@ -303,7 +303,7 @@ describe("Metadata", () => {
   });
 
   describe("Metadata additionalProperties round-trip (H11)", () => {
-    test("bhv langnode 086 undeclared wire keys survive deserialize instead of being dropped", () => {
+    test("bhv langnode 086 undeclared wire keys survive deserialization", () => {
       // H11: Metadata declares `additionalProperties: {type: string}`, so keys
       // beyond the declared `createdAt` are free-form data that must SURVIVE a
       // round-trip. plainToInstance(excludeExtraneousValues) drops every key
@@ -334,7 +334,7 @@ describe("Metadata", () => {
   });
 
   describe("Metadata additionalProperties accessor", () => {
-    test("bhv models 010 a declared property wins over a colliding additional property", () => {
+    test("bhv models 010 test declared property wins over colliding additional property", () => {
       const metadata = ObjectSerializer.deserialize(
         { createdAt: "2024-01-01T00:00:00Z" },
         Metadata,
@@ -354,7 +354,7 @@ describe("Metadata", () => {
       ).toEqual(["createdAt"]);
     });
 
-    test("bhv models 001 exposes the undeclared keys of a deserialized instance", () => {
+    test("bhv models 001 undeclared keys are captured into additional properties", () => {
       const metadata = ObjectSerializer.deserialize(
         { createdAt: "2024-01-01T00:00:00Z", customField: "hello" },
         Metadata,
@@ -362,7 +362,7 @@ describe("Metadata", () => {
       expect(metadata.additionalProperties).toEqual({ customField: "hello" });
     });
 
-    test("bhv models 023 undeclared keys named like SDK methods are kept as additional properties, not treated as methods", () => {
+    test("bhv models 023 undeclared keys named like the SDKs own methods are kept as additional properties", () => {
       const metadata = ObjectSerializer.deserialize(
         { createdAt: "2024-01-01T00:00:00Z", equals: "x", toJSON: "y" },
         Metadata,
@@ -380,7 +380,7 @@ describe("Metadata", () => {
       expect(metadata.additionalProperties).toEqual({});
     });
 
-    test("bhv langnode 087 exposes the undeclared keys of a constructed instance", () => {
+    test("bhv langnode 087 a constructed instance exposes its undeclared keys", () => {
       const metadata = new Metadata({
         createdAt: new Date("2024-01-01T00:00:00Z"),
         foo: 1,
@@ -388,7 +388,7 @@ describe("Metadata", () => {
       expect(metadata.additionalProperties).toEqual({ foo: 1 });
     });
 
-    test("bhv models 013 is an empty record, never undefined, when there are no extras", () => {
+    test("bhv models 013 a newly built models additional properties start as an empty collection never null", () => {
       const metadata = new Metadata({
         createdAt: new Date("2024-01-01T00:00:00Z"),
       });
@@ -408,20 +408,20 @@ describe("Metadata", () => {
       ).toBe(false);
     });
 
-    test("bhv langnode 088 is typed like the index signature so typed values read without a cast", () => {
+    test("bhv langnode 088 the undeclared keys map is typed like an index signature", () => {
       const metadata = new Metadata({ foo: "a", bar: "b" });
       const extras: Record<string, Metadata[string]> =
         metadata.additionalProperties;
       expect(extras).toEqual({ foo: "a", bar: "b" });
     });
 
-    test("bhv misc 145 returns a fresh record on every read", () => {
+    test("bhv misc 145 reading the undeclared keys returns a copy so changing it leaves the instance unchanged", () => {
       const metadata = new Metadata({ foo: 1 });
       metadata.additionalProperties["bar"] = "2";
       expect(metadata.additionalProperties).toEqual({ foo: 1 });
     });
 
-    test("bhv langnode 089 is not serialised as a data key", () => {
+    test("bhv langnode 089 the undeclared keys map is not serialised as a data key", () => {
       const metadata = new Metadata({
         createdAt: new Date("2024-01-01T00:00:00Z"),
         foo: 1,
@@ -438,14 +438,14 @@ describe("Metadata", () => {
       expect(empty).not.toHaveProperty("additionalProperties");
     });
 
-    test("bhv models 005 does not affect equality", () => {
+    test("bhv models 005 equality includes additional properties", () => {
       const left = new Metadata({ foo: 1 });
       const right = new Metadata({ foo: 1 });
       expect(left.equals(right)).toBe(true);
       expect(left.equals(new Metadata({ foo: 2 }))).toBe(false);
     });
 
-    test("bhv misc 287 a wire key literally named additionalProperties is kept as data", () => {
+    test("bhv misc 287 a wire key named additional properties is kept as an extra rather than clashing with them", () => {
       const metadata = ObjectSerializer.deserialize(
         { createdAt: "2024-01-01T00:00:00Z", additionalProperties: "x" },
         Metadata,
@@ -466,7 +466,7 @@ describe("Metadata", () => {
 });
 
 describe("Metadata additional properties misc behaviours", () => {
-  it("bhv misc 142 additional properties are returned unchanged by key and the map holds exactly the stored entries", () => {
+  it("bhv misc 142 values stored in additional properties are returned unchanged when read back by key", () => {
     const meta = ObjectSerializer.deserialize(
       JSON.parse('{"note":"x","owner":"ann"}'),
       Metadata,
@@ -475,7 +475,7 @@ describe("Metadata additional properties misc behaviours", () => {
     expect(Object.keys(meta.additionalProperties)).toEqual(["note", "owner"]);
   });
 
-  it("bhv misc 143 a copy keeps the additional properties and compares equal to the original", () => {
+  it("bhv misc 143 a model with an additional properties map keeps those entries and its copy compares equal", () => {
     const original = reattachAdditionalProperties(new Metadata({}), {
       customField: "a",
     });
@@ -489,7 +489,7 @@ describe("Metadata additional properties misc behaviours", () => {
 });
 
 describe("Metadata map equality misc behaviours", () => {
-  it("bhv misc 151 a model holding a map compares equal when the maps hold the same entries and unequal when any entry differs", () => {
+  it("bhv misc 151 a model holding a map compares equal to another when the maps hold the same entries", () => {
     const build = (value: string) =>
       reattachAdditionalProperties(new Metadata({}), { a: "1", b: value });
     expect(build("2")).toEqual(build("2"));
@@ -498,7 +498,7 @@ describe("Metadata map equality misc behaviours", () => {
 });
 
 describe("Metadata undeclared keys (misc)", () => {
-  test("bhv misc 288 a snake_case key at the top level of an object is captured as an undeclared extra", () => {
+  test("bhv misc 288 a snake case input key at the top level of an object is captured as an undeclared extra", () => {
     const metadata = ObjectSerializer.deserialize(
       { region_code: "emea" },
       Metadata,
@@ -506,7 +506,7 @@ describe("Metadata undeclared keys (misc)", () => {
     expect(metadata.additionalProperties).toEqual({ region_code: "emea" });
   });
 
-  test("bhv misc 289 a snake_case key inside a list element is captured as an undeclared extra", () => {
+  test("bhv misc 289 a snake case input key inside a list element is captured as an undeclared extra", () => {
     const items = ObjectSerializer.deserializeArray(
       [{ region_code: "emea" }],
       (x: unknown) => ObjectSerializer.deserialize(x, Metadata),
@@ -514,7 +514,7 @@ describe("Metadata undeclared keys (misc)", () => {
     expect(items[0]!.additionalProperties).toEqual({ region_code: "emea" });
   });
 
-  test("bhv misc 290 an undeclared key whose value is a dictionary survives a full serialize and deserialize round trip", () => {
+  test("bhv misc 290 an undeclared key whose value is a dictionary survives a serialize and deserialize round trip", () => {
     const first = ObjectSerializer.deserialize(
       { labels: { a: "b" } },
       Freeform,
@@ -528,7 +528,7 @@ describe("Metadata undeclared keys (misc)", () => {
 });
 
 describe("Metadata misc free-form behaviours", () => {
-  test("bhv misc 249 a free-form object-valued field keeps its object and integer entries through a JSON round trip", () => {
+  test("bhv misc 249 a free form object field keeps its object and integer entries through a JSON round trip", () => {
     const first = ObjectSerializer.deserialize(
       { labels: { a: 1, b: "x" } },
       Freeform,

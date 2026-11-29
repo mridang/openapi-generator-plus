@@ -32,7 +32,7 @@ defmodule PetstoreClient.TraceContextUtilTest do
   end
 
   describe "inject_trace_context/1" do
-    test "bhv tracing 007 is a no-op without tracer" do
+    test "bhv tracing 007 no op without tracer" do
       headers = %{}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       assert result == %{}
@@ -56,19 +56,19 @@ defmodule PetstoreClient.TraceContextUtilTest do
       refute Map.has_key?(result, "tracestate")
     end
 
-    test "bhv tracing 010 the Authorization header is preserved on the traced request" do
+    test "bhv tracing 010 preserves Authorization header" do
       headers = %{"Authorization" => "Bearer token123"}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       assert result["Authorization"] == "Bearer token123"
     end
 
-    test "bhv tracing 011 the Content-Type header is preserved on the traced request" do
+    test "bhv tracing 011 preserves Content Type header" do
       headers = %{"Content-Type" => "application/json"}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       assert result["Content-Type"] == "application/json"
     end
 
-    test "bhv tracing 012 the X-Request-ID header is preserved on the traced request" do
+    test "bhv tracing 012 preserves X Request ID header" do
       headers = %{"X-Request-ID" => "req-12345"}
       result = PetstoreClient.TraceContextUtil.inject_trace_context(headers)
       assert result["X-Request-ID"] == "req-12345"
@@ -89,7 +89,7 @@ defmodule PetstoreClient.TraceContextUtilTest do
     end
   end
 
-  test "bhv misc 002 a registered trace propagator is used to inject trace context and keeps headers already present" do
+  test "bhv misc 002 a trace propagator the caller registers injects trace context and keeps existing headers" do
     previous = :opentelemetry.get_text_map_injector()
     :opentelemetry.set_text_map_injector(MarkedPropagator)
     on_exit(fn -> :opentelemetry.set_text_map_injector(previous) end)

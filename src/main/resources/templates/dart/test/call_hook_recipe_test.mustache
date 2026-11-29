@@ -23,7 +23,7 @@ void main() {
       expect(span.kind, equals(otel.SpanKind.client));
     });
 
-    test('bhv telemetry 002 a 2xx sets the request attributes and the status and leaves the span status unset', () async {
+    test('bhv telemetry 002 a 2xx response sets the method URL template server address and status code span unset', () async {
       final setup = _Setup();
 
       await setup.call();
@@ -37,7 +37,7 @@ void main() {
       expect(span.status.code, equals(otel.StatusCode.unset));
     });
 
-    test('bhv telemetry 003 a 4xx or 5xx sets error.type to the status code and marks the span as an error', () async {
+    test('bhv telemetry 003 a 4xx or 5xx response sets the error type to the status code and marks the span as an error', () async {
       final setup = _Setup(status: 404);
 
       await expectLater(setup.call(), throwsA(isA<NotFoundException>()));
@@ -48,7 +48,7 @@ void main() {
       expect(span.status.code, equals(otel.StatusCode.error));
     });
 
-    test('bhv telemetry 004 error.type is timeout, network_error, serialization_error or _OTHER by the error', () {
+    test('bhv telemetry 004 the error type is timeout network error serialization error cancelled or OTHER as matched', () {
       final setup = _Setup();
       final errors = <Object, String>{
         const NetworkTimeoutException(message: 'slow'): 'timeout',
@@ -67,7 +67,7 @@ void main() {
       );
     });
 
-    test('bhv telemetry 005 a call with no response sets no status code', () {
+    test('bhv telemetry 005 a call with no response sets no status code on the span', () {
       final setup = _Setup();
 
       setup.finishWith(CallOutcome(
@@ -81,7 +81,7 @@ void main() {
       expect(span.status.code, equals(otel.StatusCode.error));
     });
 
-    test('bhv telemetry 006 the span is a child of the active span and the traceparent sent names the client span', () async {
+    test('bhv telemetry 006 the span is a child of the callers active span and the traceparent names it as parent', () async {
       final setup = _Setup();
       final parent = setup.tracer.startSpan('caller');
       final parentContext = otel.contextWithSpan(otel.Context.root, parent);
@@ -118,7 +118,7 @@ void main() {
       expect(setup.counts, hasLength(1));
     });
 
-    test('bhv telemetry 008 the request count is recorded once per call with the attributes of the span', () async {
+    test('bhv telemetry 008 the request count is incremented once per call with the same attributes as the span', () async {
       final setup = _Setup();
 
       await setup.call();
@@ -144,7 +144,7 @@ void main() {
       expect(span.attributes.get('http.response.status_code'), equals(200));
     });
 
-    test('bhv telemetry 009 the duration is recorded once per call in seconds with the attributes of the span', () async {
+    test('bhv telemetry 009 the duration histogram records one value in seconds per call with the spans attributes', () async {
       final setup = _Setup();
 
       await setup.call();
@@ -156,7 +156,7 @@ void main() {
           equals(setup.counts.single.map((a) => a.key).toSet()));
     });
 
-    test('bhv telemetry 010 the instrumentation scope is named after the package and carries the version', () async {
+    test('bhv telemetry 010 the instrumentation scope is named after the published package and carries the SDK version', () async {
       final setup = _Setup();
 
       await setup.call();
@@ -166,7 +166,7 @@ void main() {
       expect(scope.version, equals('{{packageVersion}}'));
     });
 
-    test('bhv telemetry 011 a provider handed to the recipe is used instead of the global one', () async {
+    test('bhv telemetry 011 a provider handed to the adapter is used instead of the global one', () async {
       final setup = _Setup();
 
       await setup.call();
@@ -177,7 +177,7 @@ void main() {
       expect(setup.exporter.spans, hasLength(1));
     });
 
-    test('bhv telemetry 012 with no provider configured the recipe does nothing and the call is unchanged', () async {
+    test('bhv telemetry 012 with no provider configured the adapter does nothing and the call is unchanged', () async {
       final sent = <Map<String, String>>[];
       final api = _Api(
         MockClient((request) async {
@@ -198,7 +198,7 @@ void main() {
       expect(sent.single.containsKey('traceparent'), isFalse);
     });
 
-    test('bhv telemetry 013 the span ends exactly once, also when the call throws', () async {
+    test('bhv telemetry 013 the span ends exactly once also when the call throws', () async {
       final setup = _Setup(status: 500, maxRetries: 0);
 
       await expectLater(setup.call(), throwsA(isA<InternalServerErrorException>()));
@@ -207,7 +207,7 @@ void main() {
       expect(setup.exporter.spans.single.endTime, isNotNull);
     });
 
-    test('bhv telemetry 014 no attribute carries a query string, a header value or a credential', () async {
+    test('bhv telemetry 014 no attribute carries a query string a header value or a credential', () async {
       final setup = _Setup();
 
       await setup.call(path: '/items/7?token=query-secret');

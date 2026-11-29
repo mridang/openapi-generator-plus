@@ -43,9 +43,7 @@ class TestInjectTraceContext:
         inject_trace_context(headers)
         assert "tracestate" not in headers
 
-    def test_bhv_tracing_010_the_authorization_header_is_preserved_on_the_traced_request(
-        self,
-    ) -> None:
+    def test_bhv_tracing_010_preserves_authorization_header(self) -> None:
         headers: dict[str, str] = {"Authorization": "Bearer token123"}
         inject_trace_context(headers)
         assert headers["Authorization"] == "Bearer token123"
@@ -72,7 +70,7 @@ class TestInjectTraceContext:
         assert headers["Content-Type"] == "application/json"
         assert headers["X-Request-ID"] == "abc-123"
 
-    def test_bhv_tracing_006_injects_traceparent_when_span_active(self) -> None:
+    def test_bhv_tracing_006_injects_traceparent_when_a_span_is_active(self) -> None:
         tracer, exporter = _sdk_tracer()
         headers: dict[str, str] = {}
         with tracer.start_as_current_span("request") as span:
@@ -84,7 +82,9 @@ class TestInjectTraceContext:
         )
         assert [s.name for s in exporter.get_finished_spans()] == ["request"]
 
-    def test_bhv_tracing_005_includes_tracestate_when_present(self) -> None:
+    def test_bhv_tracing_005_includes_tracestate_when_present_on_the_active_span(
+        self,
+    ) -> None:
         tracer, _ = _sdk_tracer()
         parent = _remote_parent(TraceState([("vendor", "value")]))
         headers: dict[str, str] = {}
@@ -92,7 +92,9 @@ class TestInjectTraceContext:
             inject_trace_context(headers)
         assert headers["tracestate"] == "vendor=value"
 
-    def test_bhv_tracing_008_omits_tracestate_when_empty(self) -> None:
+    def test_bhv_tracing_008_omits_tracestate_when_empty_on_the_active_span(
+        self,
+    ) -> None:
         tracer, _ = _sdk_tracer()
         headers: dict[str, str] = {}
         with tracer.start_as_current_span("request"):
@@ -100,7 +102,9 @@ class TestInjectTraceContext:
         assert "traceparent" in headers
         assert "tracestate" not in headers
 
-    def test_bhv_tracing_004_formats_trace_flags_correctly(self) -> None:
+    def test_bhv_tracing_004_formats_trace_flags_correctly_on_the_active_span(
+        self,
+    ) -> None:
         sampled, _ = _sdk_tracer()
         unsampled, _ = _sdk_tracer(ALWAYS_OFF)
         sampled_headers: dict[str, str] = {}
@@ -117,7 +121,7 @@ class TestInjectTraceContext:
         assert int(sampled_flags, 16) & TraceFlags.SAMPLED == TraceFlags.SAMPLED
         assert int(unsampled_flags, 16) & TraceFlags.SAMPLED == 0
 
-    def test_bhv_misc_002_a_registered_propagator_is_the_one_used_and_existing_headers_are_kept(
+    def test_bhv_misc_002_a_trace_propagator_the_caller_registers_injects_trace_context_and_keeps_existing_headers(
         self,
     ) -> None:
         tracer, _ = _sdk_tracer()

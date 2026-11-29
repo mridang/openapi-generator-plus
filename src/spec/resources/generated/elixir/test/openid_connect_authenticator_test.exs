@@ -86,7 +86,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
   end
 
   describe "OpenIdConnectAuthenticator" do
-    test "bhv authoidc 002 builds authorization URL from discovery" do
+    test "bhv authoidc 002 builds authorization url from discovery" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -117,7 +117,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert String.contains?(url, "state=my-state")
     end
 
-    test "bhv authoidc 022 openid is always requested, prepended once and de-duplicated case-sensitively" do
+    test "bhv authoidc 022 the authorization url always requests the openid scope once" do
       for {given, expected} <- [
             {[], "openid"},
             {["profile"], "openid profile"},
@@ -160,7 +160,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       end
     end
 
-    test "bhv authoidc 018 empty state is omitted" do
+    test "bhv authoidc 018 omits an empty state from the authorization url" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -185,7 +185,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       refute String.contains?(url, "state")
     end
 
-    test "bhv authoidc 010 the discovery document is fetched from the issuer" do
+    test "bhv authoidc 010 fetches discovery document" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -242,7 +242,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert String.contains?(last_body, "code=oidc-code")
     end
 
-    test "bhv authoidc 013 get_auth_headers returns Bearer after exchange" do
+    test "bhv authoidc 013 get auth headers returns bearer after exchange" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -278,7 +278,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     # set_api_client returns a copy for the client to hold; the caller's own
     # struct must still reach the injected ApiClient, and an exchange done on it
     # must ready the client's copy.
-    test "bhv langelixir 014 exchange_code on the caller's copy readies the client's copy" do
+    test "bhv langelixir 014 exchanging a code on a copy of the authenticator readies the copy the client holds" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -307,7 +307,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert headers["Authorization"] == "Bearer oidc-tok"
     end
 
-    test "bhv authoidc 028 throws when no ApiClient injected" do
+    test "bhv authoidc 028 throws when no api client injected" do
       auth = create_authenticator()
 
       err =
@@ -322,7 +322,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     # OIDC discovery is an HTTP call like any other: a 404 is a NotFoundError,
     # a transport failure propagates as the NetworkError / NetworkTimeoutError
     # it already is, and an unparseable document is a SerializationError.
-    test "bhv authoidc 006 discovery failures are typed" do
+    test "bhv authoidc 006 discovery transport failure propagates network exception" do
       discover = fn response ->
         auth =
           PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(
@@ -379,7 +379,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert error.request_path == "/.well-known/openid-configuration"
     end
 
-    test "bhv authoidc 027 raises on non-2xx discovery response instead of parsing it as JSON" do
+    test "bhv authoidc 027 throws when discovery returns a non 2xx status" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -404,7 +404,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     # oauth-oidc-missing-endpoint-guard: a discovery document missing the
     # authorization/token endpoint must raise rather than silently building
     # a delegate with empty endpoint URLs.
-    test "bhv authoidc 025 raises when discovery document is missing authorization_endpoint" do
+    test "bhv authoidc 025 throws when discovery missing authorization endpoint" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -428,7 +428,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
                    end
     end
 
-    test "bhv authoidc 026 raises when discovery document is missing token_endpoint" do
+    test "bhv authoidc 026 throws when discovery missing token endpoint" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -475,7 +475,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
                    end
     end
 
-    test "bhv authoidc 005 a plain-http endpoint is refused unless it is loopback" do
+    test "bhv authoidc 005 discovery rejects a clear text endpoint unless it is loopback" do
       refuse = fn doc, pattern ->
         fake_client =
           FakeApiClient.new([
@@ -510,7 +510,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       )
     end
 
-    test "bhv authoidc 024 throws when the discovery issuer does not match the discovery url" do
+    test "bhv authoidc 024 throws when discovery issuer does not match the discovery url" do
       for doc <- [
             %{
               "issuer" => "https://evil.example.com",
@@ -539,7 +539,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       end
     end
 
-    test "bhv authoidc 007 a 404 discovery response raises not found" do
+    test "bhv authoidc 007 discovery404 raises not found exception" do
       fake_client =
         FakeApiClient.new([%PetstoreClient.ApiHttpResponse{status_code: 404, body: "missing"}])
 
@@ -557,7 +557,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert err.status_code == 404
     end
 
-    test "bhv misc 070 a discovery document that is not a JSON object keeps no cause and does not repeat the body" do
+    test "bhv misc 070 a discovery document that is not a JSON object raises a serialization error without the body" do
       fake_client =
         FakeApiClient.new([%PetstoreClient.ApiHttpResponse{status_code: 200, body: "[1, 2]"}])
 
@@ -577,7 +577,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       refute err.message =~ "[1, 2]"
     end
 
-    test "bhv misc 078 an OpenID Connect authorization URL carries an S256 PKCE challenge and a nonce" do
+    test "bhv misc 078 an Open ID Connect authorization URL carries an S256 PKCE challenge and a nonce" do
       discovery =
         Jason.encode!(%{
           "issuer" => "https://auth.example.com",
@@ -600,7 +600,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert url =~ ~r/&nonce=[A-Za-z0-9_-]{43}\z/
     end
 
-    test "bhv authoidc 016 a malformed discovery document raises serialization error" do
+    test "bhv authoidc 016 malformed discovery document raises serialization exception" do
       fake_client =
         FakeApiClient.new([%PetstoreClient.ApiHttpResponse{status_code: 200, body: "[1, 2]"}])
 
@@ -615,7 +615,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       end
     end
 
-    test "bhv authoidc 023 the redacted repr shows the non-secret fields" do
+    test "bhv authoidc 023 the redacted repr shows the non secret fields" do
       repr = inspect(create_authenticator())
 
       assert repr =~ "https://auth.example.com/.well-known/openid-configuration"
@@ -623,7 +623,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       refute repr =~ "my-client-secret"
     end
 
-    test "bhv authoidc 004 a trailing slash on the issuer and a loopback http endpoint are accepted" do
+    test "bhv authoidc 004 discovery accepts a matching issuer with a trailing slash" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -661,14 +661,14 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert opts[:no_default_headers] == true
     end
 
-    test "bhv authoidc 014 get_host returns configured host" do
+    test "bhv authoidc 014 get host returns configured host" do
       auth = create_authenticator()
 
       assert PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.host(auth) ==
                "https://api.example.com"
     end
 
-    test "bhv authoidc 015 invalidate_access_token reaches the discovered flow and is a no-op before a code exchange" do
+    test "bhv authoidc 015 invalidate access token keeps the session and the refresh token" do
       discovery = %PetstoreClient.ApiHttpResponse{
         status_code: 200,
         body:
@@ -732,7 +732,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
 
     # An expired discovery document is fetched again, but the token state lives
     # on across it: a code exchanged before the expiry is still exchanged after.
-    test "bhv authoidc 020 rediscovery after expiry keeps the exchanged tokens" do
+    test "bhv authoidc 020 rediscovery after max age expiry keeps the exchanged session" do
       discovery = %PetstoreClient.ApiHttpResponse{
         status_code: 200,
         headers: %{"Cache-Control" => "max-age=0"},
@@ -769,7 +769,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     # The PKCE verifier lives in the token manager the rediscovery keeps, so a
     # code exchanged after the discovery document expired still proves the
     # challenge of the authorization URL built before it.
-    test "bhv authoidc 021 the PKCE verifier survives a rediscovery and the URL carries a nonce" do
+    test "bhv authoidc 021 rediscovery keeps the pkce verifier of the authorization url" do
       discovery = %PetstoreClient.ApiHttpResponse{
         status_code: 200,
         headers: %{"Cache-Control" => "max-age=0"},
@@ -822,7 +822,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     # The discovery document is cached for the max-age of its Cache-Control
     # header, and for the default when the header is absent or has no usable
     # max-age.
-    test "bhv authoidc 003 discovery is cached when Cache-Control carries a positive max-age or none" do
+    test "bhv authoidc 003 caches the discovery document for the Cache Control max age" do
       for headers <- [
             %{"Cache-Control" => "max-age=3600"},
             %{"cache-control" => "public, MAX-AGE=3600"},
@@ -856,7 +856,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       end
     end
 
-    test "bhv authoidc 009 a failed rediscovery keeps using the previous discovery document" do
+    test "bhv authoidc 009 failed rediscovery keeps the old delegate" do
       discovery = %PetstoreClient.ApiHttpResponse{
         status_code: 200,
         headers: %{"Cache-Control" => "max-age=0"},
@@ -886,7 +886,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert FakeApiClient.get_count(fake_client) == 2
     end
 
-    test "bhv authoidc 031 a cached discovery document is fetched again once its max-age has elapsed" do
+    test "bhv authoidc 031 a cached discovery document is fetched again once its max age has elapsed" do
       discovery = %PetstoreClient.ApiHttpResponse{
         status_code: 200,
         headers: %{"Cache-Control" => "max-age=1"},
@@ -914,7 +914,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert FakeApiClient.get_count(fake_client) == 2
     end
 
-    test "bhv authoidc 001 an oversized max-age is clamped to one year" do
+    test "bhv authoidc 001 a max age beyond one year is clamped to one year" do
       discovery = %PetstoreClient.ApiHttpResponse{
         status_code: 200,
         headers: %{"Cache-Control" => "max-age=99999999999999"},
@@ -942,7 +942,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert expiry > before + 31_536_000 * 1000 - 5_000
     end
 
-    test "bhv misc 199 discovery runs again once the cached document's max-age has elapsed and the rediscovered endpoints are used" do
+    test "bhv misc 199 OIDC discovery runs again when the cached document expires or its max age is zero" do
       discovery = %PetstoreClient.ApiHttpResponse{
         status_code: 200,
         headers: %{"Cache-Control" => "max-age=1"},
@@ -990,7 +990,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       end
     end
 
-    test "bhv misc 201 a failed discovery request reports its request path without the query string" do
+    test "bhv misc 201 a failed OIDC discovery request reports its request path without the query string" do
       fake_client =
         FakeApiClient.new([%PetstoreClient.ApiHttpResponse{status_code: 404, body: "missing"}])
 
@@ -1009,7 +1009,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       refute error.request_path =~ "?"
     end
 
-    test "bhv authoidc 030 max-age=0 makes every use fetch the discovery document again" do
+    test "bhv authoidc 030 a discovery document served with max age of zero is fetched again on every use" do
       discovery = %PetstoreClient.ApiHttpResponse{
         status_code: 200,
         headers: %{"Cache-Control" => "max-age=0"},
@@ -1098,7 +1098,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert FakeApiClient.get_count(fake_client) == 1
     end
 
-    test "bhv auth 011 a discovery response without a usable max-age is cached for the default lifetime" do
+    test "bhv auth 011 a discovery response without a usable max age is cached for the default lifetime" do
       for headers <- [%{}, %{"Cache-Control" => "no-cache"}, %{"Cache-Control" => "max-age=soon"}] do
         discovery = %PetstoreClient.ApiHttpResponse{
           status_code: 200,
@@ -1126,7 +1126,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       end
     end
 
-    test "bhv auth 029 after the cached discovery document expires, later calls use the endpoints of the newly fetched document" do
+    test "bhv auth 029 after the cached discovery document expires later calls use the newly fetched endpoints" do
       discovery = fn max_age, endpoint ->
         %PetstoreClient.ApiHttpResponse{
           status_code: 200,
@@ -1183,7 +1183,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       refute first == second
     end
 
-    test "bhv authoidc 035 an id_token with valid claims is accepted" do
+    test "bhv authoidc 035 an id token with the right nonce issuer audience and a future expiry is accepted" do
       auth = authenticator_returning(&id_token(claims(&1, %{"aud" => ["other", "my-client-id"]})))
 
       auth = PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.exchange_code(auth, "oidc-code")
@@ -1193,7 +1193,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
              ] == "Bearer oidc-tok"
     end
 
-    test "bhv authoidc 036 an id_token with another nonce is rejected" do
+    test "bhv authoidc 036 an id token with a different nonce from the authorization URL is rejected" do
       auth = authenticator_returning(&id_token(claims(&1, %{"nonce" => "replayed"})))
 
       error =
@@ -1205,7 +1205,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
                "The id_token nonce does not match the authorization request"
     end
 
-    test "bhv authoidc 037 an id_token from another issuer is rejected" do
+    test "bhv authoidc 037 an id token with a different issuer from the discovered issuer is rejected" do
       auth =
         authenticator_returning(&id_token(claims(&1, %{"iss" => "https://evil.example.com"})))
 
@@ -1218,7 +1218,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
                "The id_token issuer does not match the discovered issuer"
     end
 
-    test "bhv authoidc 038 an id_token for another audience is rejected" do
+    test "bhv authoidc 038 an id token whose audience lacks the client id is rejected with the OAuth2 token error" do
       auth = authenticator_returning(&id_token(claims(&1, %{"aud" => "other-client"})))
 
       error =
@@ -1229,7 +1229,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert Exception.message(error) == "The id_token audience does not contain the client id"
     end
 
-    test "bhv authoidc 039 an expired id_token is rejected" do
+    test "bhv authoidc 039 an id token expired beyond the clock skew is rejected with the OAuth2 token error" do
       expired = System.os_time(:second) - 120
       auth = authenticator_returning(&id_token(claims(&1, %{"exp" => expired})))
 
@@ -1241,7 +1241,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert Exception.message(error) == "The id_token has expired"
     end
 
-    test "bhv authoidc 040 a malformed id_token is rejected" do
+    test "bhv authoidc 040 an id token that is not a decodable JWT is rejected with the OAuth2 token error" do
       auth = authenticator_returning(fn _nonce -> "not-a-jwt" end)
 
       error =
@@ -1252,7 +1252,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       assert Exception.message(error) == "The id_token is malformed"
     end
 
-    test "bhv authoidc 041 a rejected id_token leaves no session" do
+    test "bhv authoidc 041 a rejected id token leaves no session behind" do
       auth = authenticator_returning(&id_token(claims(&1, %{"nonce" => "replayed"})))
 
       assert_raise PetstoreClient.Errors.OAuth2TokenError, fn ->

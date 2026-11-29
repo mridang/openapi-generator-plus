@@ -204,7 +204,7 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvRetries007 F855: a 401 answer invalidates the cached OAuth2 token, other statuses do not")
+    @DisplayName("bhvRetries007 does not replay other statuses")
     fun unauthorizedAnswerInvalidatesTheCachedToken() {
         val auth = CountingOAuthAuthenticator()
         val api = TestableApiWithClient(UnauthorizedApiClient(), "http://localhost")
@@ -266,7 +266,7 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvRetries001 F855: a 401 drops the cached token and replays the request once with a fresh one")
+    @DisplayName("bhvRetries001 a 401 drops the token and replays the request once with fresh headers")
     fun unauthorizedAnswerReplaysTheRequestOnceWithAFreshToken() {
         val client = ScriptedApiClient(listOf(401, 200))
         val auth = RotatingOAuthAuthenticator()
@@ -287,8 +287,8 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvMisc072 each API group holds the default credential and the scheme credentials the client was built with")
-    fun bhvMisc072EveryGroupHoldsTheDefaultAndTheSchemeCredentials() {
+    @DisplayName("bhvMisc072 each API group of a client holds the default and scheme credentials it was built with")
+    fun bhvMisc072EachAPIGroupOfAClientHoldsTheDefaultAndSchemeCredentialsItWasBuiltWith() {
         val client = CapturingApiClient()
         val fallback = TestAuthenticator(mapOf("X-Credential" to "default-cred"), emptyMap(), emptyMap())
         val scheme = TestAuthenticator(mapOf("X-Credential" to "scheme-cred"), emptyMap(), emptyMap())
@@ -300,8 +300,8 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvMisc159 a 401 is replayed once, even with retries turned off, when the authenticator can supply fresh credentials")
-    fun bhvMisc159A401IsReplayedOnceEvenWithRetriesOff() {
+    @DisplayName("bhvMisc159 a 401 is replayed once even with retries off when an authenticator can refresh")
+    fun bhvMisc159A401IsReplayedOnceEvenWithRetriesOffWhenAnAuthenticatorCanRefresh() {
         val (client, seen) = statusClient(401, 200)
         val auth = RotatingOAuthAuthenticator()
         val api =
@@ -333,7 +333,7 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvRetries008 F855: a second 401 is reported as Unauthorized and the request is not sent a third time")
+    @DisplayName("bhvRetries008 reports a second 401 as Unauthorized after exactly one replay")
     fun aSecondUnauthorizedAnswerIsReported() {
         val client = ScriptedApiClient(listOf(401))
         val auth = RotatingOAuthAuthenticator()
@@ -394,8 +394,8 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvAuthdigest702 a Digest challenge is answered and the request replayed once; a second 401 stands")
-    fun bhvAuthdigest702ChallengeIsAnsweredAndReplayedOnce() {
+    @DisplayName("bhvAuthdigest702 a Digest 401 is answered once and a second 401 is returned as is")
+    fun bhvAuthdigest702ADigest401IsAnsweredOnceAndASecond401IsReturnedAsIs() {
         val client = DigestChallengeApiClient(listOf(401, 200))
         val auth =
             com.example.petstore.auth
@@ -417,8 +417,8 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvAuthdigest703 a later request answers the remembered challenge up front with nc 00000002")
-    fun bhvAuthdigest703LaterRequestAnswersUpFrontWithTheNextNonceCount() {
+    @DisplayName("bhvAuthdigest703 a later request answers the remembered challenge up front with the nonce count incremented")
+    fun bhvAuthdigest703ALaterRequestAnswersTheRememberedChallengeUpFrontWithTheNonceCountIncremented() {
         val client = DigestChallengeApiClient(listOf(401, 200, 200))
         val auth =
             com.example.petstore.auth
@@ -431,7 +431,7 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvRetries003 F855: a multipart body is not replayed after a 401")
+    @DisplayName("bhvRetries003 a multipart body is not retried")
     fun aMultipartBodyIsNotReplayed() {
         val client = ScriptedApiClient(listOf(401, 200))
         val auth = RotatingOAuthAuthenticator()
@@ -457,7 +457,7 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvRetries006 a multipart body is sent once and the 401 is reported, not replayed")
+    @DisplayName("bhvRetries006 does not replay a multipart body")
     fun aMultipartBodyIsSentOnlyOnce() {
         val client = ScriptedApiClient(listOf(401, 200))
         val auth = RotatingOAuthAuthenticator()
@@ -483,10 +483,8 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvRetries045 a streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed",
-    )
-    fun bhvRetries045StreamedBodyIsSentOnceAfterAnUnauthorizedResponse() {
+    @DisplayName("bhvRetries045 a streamed request body is sent once so after a 401 that invalidates the token it is not replayed")
+    fun bhvRetries045AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed() {
         val client = ScriptedApiClient(listOf(401))
         val auth = RotatingOAuthAuthenticator()
         val api =
@@ -515,7 +513,7 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvAuthintegration001 F855: a failed re-authentication leaves the 401 as the answer")
+    @DisplayName("bhvAuthintegration001 a failed re authentication leaves the 401 as it is")
     fun aFailedReauthenticationLeavesTheUnauthorizedAnswer() {
         val client = ScriptedApiClient(listOf(401, 200))
         val auth = RotatingOAuthAuthenticator(failAfterInvalidate = true)
@@ -531,7 +529,7 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvRetries002 F855: static credentials never replay a 401")
+    @DisplayName("bhvRetries002 a bearer authenticator never replays")
     fun staticAuthenticatorsDoNotReplay() {
         val client = ScriptedApiClient(listOf(401, 200))
         val auth = TestAuthenticator(mapOf("Authorization" to "Bearer static"), emptyMap(), emptyMap())
@@ -547,7 +545,7 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvOperations004 F1121: an explicit Accept header parameter beats the configured default and the negotiated Accept")
+    @DisplayName("bhvOperations004 an explicit Accept header parameter beats the config default and the negotiated Accept")
     fun headerParamAcceptWinsOverDefaultAndNegotiated() {
         val client = CapturingApiClient()
         val config =
@@ -571,11 +569,11 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvOperations163 a request with no body sends no Content-Type header")
-    fun bhvOperations163NoBodySendsNoContentType() = nullBodyPostDoesNotSendContentType()
+    @DisplayName("bhvOperations163 a request with no body sends no Content Type header whatever the default headers case")
+    fun bhvOperations163ARequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() = nullBodyPostDoesNotSendContentType()
 
     @Test
-    @DisplayName("bhvOperations013 null body POST does not send Content-Type")
+    @DisplayName("bhvOperations013 null body POST does not send Content Type")
     fun nullBodyPostDoesNotSendContentType() {
         val client = CapturingApiClient()
         val testApi = TestableApiWithClient(client, "http://localhost")
@@ -590,7 +588,7 @@ class BaseApiTest {
 
     @Test
     @DisplayName("bhvMisc176 a required cookie parameter is sent in the Cookie header with its value")
-    fun bhvMisc176RequiredCookieParamIsSentInTheCookieHeaderWithItsValue() =
+    fun bhvMisc176ARequiredCookieParameterIsSentInTheCookieHeaderWithItsValue() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             val auth = TestAuthenticator(emptyMap(), emptyMap(), mapOf("session" to "abc123"))
@@ -599,8 +597,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc177 a default Content-Type header given in any letter case is not sent when the request has no body")
-    fun bhvMisc177DefaultContentTypeInAnyCaseIsNotSentWithoutABody() =
+    @DisplayName("bhvMisc177 a default Content Type header in any letter case is not sent when the request has no body")
+    fun bhvMisc177ADefaultContentTypeHeaderInAnyLetterCaseIsNotSentWhenTheRequestHasNoBody() =
         runBlocking<Unit> {
             var sent: io.ktor.http.Headers? = null
             val engine =
@@ -630,8 +628,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc178 a declared multipart content type other than form-data reaches the transport unchanged")
-    fun bhvMisc178DeclaredMultipartTypeReachesTheTransportUnchanged() =
+    @DisplayName("bhvMisc178 a declared multipart content type other than form data reaches the transport unchanged")
+    fun bhvMisc178ADeclaredMultipartContentTypeOtherThanFormDataReachesTheTransportUnchanged() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             TestableApiWithClient(client, "http://localhost")
@@ -644,8 +642,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc179 an operation whose body is form-urlencoded sends the application/x-www-form-urlencoded Content-Type")
-    fun bhvMisc179FormUrlencodedBodySendsItsContentType() =
+    @DisplayName("bhvMisc179 an operation with a form urlencoded body sends the form urlencoded Content Type")
+    fun bhvMisc179AnOperationWithAFormUrlencodedBodySendsTheFormUrlencodedContentType() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             TestableApiWithClient(client, "http://localhost")
@@ -658,8 +656,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc181 content placed in a header is sent exactly as serialised with no percent-encoding applied")
-    fun bhvMisc181HeaderContentIsSentWithoutPercentEncoding() =
+    @DisplayName("bhvMisc181 content placed in a header is sent exactly as serialised with no percent encoding applied")
+    fun bhvMisc181ContentPlacedInAHeaderIsSentExactlyAsSerialisedWithNoPercentEncodingApplied() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             TestableApiWithClient(client, "http://localhost").call("GET", "/test/echo", headerParams = mutableMapOf("X-Raw" to "a b/c%20d"))
@@ -667,10 +665,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName(
-        "bhvMisc191 an auth cookie with a character RFC 6265 forbids raises an IllegalArgumentException that is not an OpenAPI error",
-    )
-    fun bhvMisc191ForbiddenCookieCharacterIsNotAnOpenApiError() {
+    @DisplayName("bhvMisc191 an auth cookie with a character RFC 6265 forbids raises an argument error not an API error")
+    fun bhvMisc191AnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError() {
         val client = CapturingApiClient()
         val auth = TestAuthenticator(emptyMap(), emptyMap(), mapOf("bad;name" to "value"))
         val ex =
@@ -682,7 +678,7 @@ class BaseApiTest {
 
     @Test
     @DisplayName("bhvMisc192 an auth cookie made only of legal cookie octets is sent exactly as given")
-    fun bhvMisc192LegalAuthCookieIsSentExactlyAsGiven() =
+    fun bhvMisc192AnAuthCookieMadeOnlyOfLegalCookieOctetsIsSentExactlyAsGiven() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             val auth = TestAuthenticator(emptyMap(), emptyMap(), mapOf("session" to "abc-123_XYZ.~"))
@@ -691,8 +687,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc197 an operation whose named schemes the client does not hold is served by the default authenticator")
-    fun bhvMisc197UnheldSchemeFallsBackToTheDefaultAuthenticator() =
+    @DisplayName("bhvMisc197 an operation whose schemes the client does not hold is served by the default authenticator")
+    fun bhvMisc197AnOperationWhoseSchemesTheClientDoesNotHoldIsServedByTheDefaultAuthenticator() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             val defaultAuth = TestAuthenticator(mapOf("Authorization" to "Bearer default-token"), emptyMap(), emptyMap())
@@ -702,8 +698,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc202 a text body sent without a declared content type goes out with the JSON media type and no parameters")
-    fun bhvMisc202TextBodyWithoutContentTypeIsSentAsJson() =
+    @DisplayName("bhvMisc202 a text body sent with no declared content type goes out as JSON with no parameters")
+    fun bhvMisc202ATextBodySentWithNoDeclaredContentTypeGoesOutAsJSONWithNoParameters() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             TestableApiWithClient(client, "http://localhost").call("POST", "/test/echo", body = "hello")
@@ -715,8 +711,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc210 a date-time form field is encoded in canonical form with escaped colons on the wire")
-    fun bhvMisc210DateTimeFormFieldIsEncodedCanonically() =
+    @DisplayName("bhvMisc210 a date time form field is encoded in canonical form with colons and plus sign escaped")
+    fun bhvMisc210ADateTimeFormFieldIsEncodedInCanonicalFormWithColonsAndPlusSignEscaped() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             val reminder = java.time.OffsetDateTime.of(2024, 1, 15, 10, 30, 0, 0, java.time.ZoneOffset.UTC)
@@ -730,8 +726,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc211 a date-time inside a JSON query parameter keeps its wire date-time form")
-    fun bhvMisc211DateTimeInJsonQueryParamKeepsItsWireForm() =
+    @DisplayName("bhvMisc211 a date time inside a JSON query parameter keeps its wire date time form")
+    fun bhvMisc211ADateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             val since = java.time.OffsetDateTime.of(2024, 1, 15, 10, 30, 0, 0, java.time.ZoneOffset.UTC)
@@ -740,8 +736,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc212 a 404 and a 500 response raise their matching error through the API layer")
-    fun bhvMisc212NotFoundAndServerErrorRaiseTheirErrors() {
+    @DisplayName("bhvMisc212 a 404 or 500 response raises the corresponding error through the API layer")
+    fun bhvMisc212A404Or500ResponseRaisesTheCorrespondingErrorThroughTheAPILayer() {
         val (notFound, _) = statusClient(404)
         assertThrows(NotFoundException::class.java) { runBlocking { PerCallApi(notFound).call() } }
         val (serverError, _) = statusClient(500)
@@ -749,10 +745,8 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName(
-        "bhvMisc213 an optional array query parameter is serialized in its declared style with no bracket or comma-joined rendering",
-    )
-    fun bhvMisc213OptionalArrayQueryParamIsNotBracketedOrCommaJoined() =
+    @DisplayName("bhvMisc213 an optional array query parameter is serialized in its declared style never bracketed")
+    fun bhvMisc213AnOptionalArrayQueryParameterIsSerializedInItsDeclaredStyleNeverBracketed() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             TestableApiWithClient(client, "http://localhost")
@@ -764,8 +758,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc214 an unserializable form-urlencoded value raises a serialization error before any request is sent")
-    fun bhvMisc214UnserializableFormValueRaisesBeforeAnySend() {
+    @DisplayName("bhvMisc214 an unserializable query content value raises a serialization error before any request")
+    fun bhvMisc214AnUnserializableQueryContentValueRaisesASerializationErrorBeforeAnyRequest() {
         val client = CapturingApiClient()
         assertThrows(com.example.petstore.errors.SerializationException::class.java) {
             runBlocking {
@@ -815,8 +809,8 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvMisc217 a binary upload accepts in-memory bytes and a stream as input without writing a temporary file")
-    fun bhvMisc217BinaryUploadAcceptsInMemoryBytesAndAStreamWithoutATemporaryFile() =
+    @DisplayName("bhvMisc217 a binary upload accepts in memory bytes and a stream without writing a temporary file")
+    fun bhvMisc217ABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutWritingATemporaryFile() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             val api = PetApi(client, Configuration.builder().baseUrl("http://localhost").build())
@@ -839,10 +833,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName(
-        "bhvMisc218 a per-call header is sent and takes precedence over a configured header of the same name without a duplicate key",
-    )
-    fun bhvMisc218PerCallHeaderTakesPrecedenceWithoutADuplicateKey() =
+    @DisplayName("bhvMisc218 a per call header is sent and takes precedence over a configured header of the same name")
+    fun bhvMisc218APerCallHeaderIsSentAndTakesPrecedenceOverAConfiguredHeaderOfTheSameName() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             val config =
@@ -857,8 +849,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc220 a call returning the full response keeps the status code and the body")
-    fun bhvMisc220FullResponseKeepsTheStatusCodeAndBody() =
+    @DisplayName("bhvMisc220 a call returning the full response keeps the status code and decodes the bodys union type")
+    fun bhvMisc220ACallReturningTheFullResponseKeepsTheStatusCodeAndDecodesTheBodysUnionType() =
         runBlocking<Unit> {
             val client = BodyApiClient(201, "{\"drugName\":\"Amoxicillin\",\"dosage\":\"250mg\"}")
             val response = TestableApiWithClient(client, "http://localhost").call("POST", "/test/echo", body = mapOf("a" to "b"))
@@ -867,8 +859,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc221 a credential is sent in the API key header the operation declares, not as a bearer token")
-    fun bhvMisc221CredentialIsSentInTheDeclaredApiKeyHeader() =
+    @DisplayName("bhvMisc221 a credential is sent with the security scheme the operation declares such as an API key header")
+    fun bhvMisc221ACredentialIsSentWithTheSecuritySchemeTheOperationDeclaresSuchAsAnAPIKeyHeader() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             val auth = TestAuthenticator(mapOf("X-Api-Key" to "key-1"), emptyMap(), emptyMap())
@@ -879,7 +871,7 @@ class BaseApiTest {
 
     @Test
     @DisplayName("bhvMisc222 a success response with a 201 status and an empty body returns no data without an error")
-    fun bhvMisc222CreatedWithAnEmptyBodyReturnsNoData() =
+    fun bhvMisc222ASuccessResponseWithA201StatusAndAnEmptyBodyReturnsNoDataWithoutAnError() =
         runBlocking<Unit> {
             val client = BodyApiClient(201, "")
             val response = TestableApiWithClient(client, "http://localhost").call("POST", "/test/echo", body = mapOf("a" to "b"))
@@ -888,8 +880,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc227 a network error before any response is received is retried so a dropped connection sends a second request")
-    fun bhvMisc227ConnectionDroppedBeforeAnyResponseIsRetried() =
+    @DisplayName("bhvMisc227 a network error before any response is retried so a dropped connection sends again")
+    fun bhvMisc227ANetworkErrorBeforeAnyResponseIsRetriedSoADroppedConnectionSendsAgain() =
         runBlocking<Unit> {
             var hits = 0
             val engine =
@@ -903,8 +895,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc228 an unparseable Retry-After header is ignored and the retry uses the normal backoff delay")
-    fun bhvMisc228UnparseableRetryAfterFallsBackToTheBackoff() =
+    @DisplayName("bhvMisc228 an unparseable Retry After header is ignored and the retry uses the normal backoff delay")
+    fun bhvMisc228AnUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay() =
         runBlocking<Unit> {
             var hits = 0
             val engine =
@@ -921,8 +913,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc229 a per-call max retries value overrides the client setting so a call can retry when the client has none")
-    fun bhvMisc229PerCallMaxRetriesOverridesAClientWithNoRetries() =
+    @DisplayName("bhvMisc229 a per call max retries value overrides the client setting for that call")
+    fun bhvMisc229APerCallMaxRetriesValueOverridesTheClientSettingForThatCall() =
         runBlocking<Unit> {
             val (client, seen) = statusClient(500, 500, 200)
             PerCallApi(client).call(callMaxRetries = 2)
@@ -983,7 +975,7 @@ class BaseApiTest {
     @DisplayName("request context on errors and per-call settings")
     inner class RequestContextAndPerCallSettings {
         @Test
-        @DisplayName("bhvErrors036 F830: an error response carries the method and the path without the query string")
+        @DisplayName("bhvErrors036 the error carries the method and the path without the query string")
         fun errorResponseCarriesTheRequest() {
             val (client, _) = statusClient(404)
             val ex =
@@ -997,7 +989,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors026 the request line is its own line and never carries the query string")
+        @DisplayName("bhvErrors026 the request method and path appear on their own line and never carry the query string")
         fun requestLineIsOwnLineWithoutQuery() {
             val (client, _) = statusClient(404)
             val ex =
@@ -1010,8 +1002,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors079 an error keeps the first complete request context and fills in one that is missing")
-        fun bhvErrors079AFirstCompleteRequestContextIsKept() {
+        @DisplayName("bhvErrors079 attaching request details keeps the first complete request and ignores later ones")
+        fun bhvErrors079AttachingRequestDetailsKeepsTheFirstCompleteRequestAndIgnoresLaterOnes() {
             val complete = ApiException("boom", RuntimeException("reset"), "PATCH", "/first")
             val kept =
                 assertThrows(ApiException::class.java) {
@@ -1043,7 +1035,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors027 an absolute URL in the path bypasses the client base URL")
+        @DisplayName("bhvErrors027 an absolute URL in a path bypasses the client base URL")
         fun absoluteUrlInPathBypassesBaseUrl() {
             val (client, seen) = statusClient(200)
             runBlocking { PerCallApi(client).call(method = "GET", path = "https://other.example/items/3") }
@@ -1051,7 +1043,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors037 each status code throws the matching exception class")
+        @DisplayName("bhvErrors037 throws correct exception")
         fun eachStatusThrowsTheMatchingClass() {
             val expected =
                 mapOf(
@@ -1073,8 +1065,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvLangkotlin005 F830: a failure with no response carries the request too")
-        fun bhvLangkotlin005TransportFailureCarriesTheRequest() {
+        @DisplayName("bhvLangkotlin005 a transport failure raised end to end carries the request method and path that were sent")
+        fun bhvLangkotlin005ATransportFailureRaisedEndToEndCarriesTheRequestMethodAndPathThatWereSent() {
             val client =
                 object : CapturingApiClient() {
                     override suspend fun sendRequest(
@@ -1096,7 +1088,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvErrors057 a network failure error carries the request method and path")
-        fun bhvErrors057NetworkFailureCarriesTheRequestMethodAndPath() {
+        fun bhvErrors057ANetworkFailureErrorCarriesTheRequestMethodAndPath() {
             val client =
                 object : CapturingApiClient() {
                     override suspend fun sendRequest(
@@ -1116,7 +1108,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations001 F827: per-call headers replace a header of the same name, whatever its case")
+        @DisplayName("bhvOperations001 a per call header replaces a default header of the same name")
         fun callHeadersReplaceAnyLayer() {
             val client = CapturingApiClient()
             runBlocking {
@@ -1133,8 +1125,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc030 a deadline already spent before the request is sent raises the timeout and skips the transport")
-        fun bhvMisc030SpentDeadlineNeverReachesTheTransport() {
+        @DisplayName("bhvMisc030 a request whose deadline has already passed raises a timeout error and sends nothing")
+        fun bhvMisc030ARequestWhoseDeadlineHasAlreadyPassedRaisesATimeoutErrorAndSendsNothing() {
             val (client, seen) = statusClient(200)
             val slowAuth =
                 object : Authenticator {
@@ -1152,7 +1144,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvTransport070 F827: a per-call timeout arms the request with what is left of it")
+        @DisplayName("bhvTransport070 a per call timeout is passed to the transport and never exceeded by the request deadline")
         fun callTimeoutArmsTheRequest() {
             val (client, seen) = statusClient(200)
             runBlocking { PerCallApi(client).call(callTimeout = 2000L) }
@@ -1162,7 +1154,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvRetries004 F827: a per-call maxRetries replaces the client's own, and 0 disables the retries")
+        @DisplayName("bhvRetries004 a per call max retries replaces the transport setting for that call only")
         fun callMaxRetriesReplacesTheClientsOwn() {
             val (client, seen) = statusClient(503, 503, 200)
             val ok = runBlocking { PerCallApi(client).call(callMaxRetries = 2) }
@@ -1205,8 +1197,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc171 a per-call maxRetries above the transport limit applies to that call and allows more attempts")
-        fun bhvMisc171APerCallMaxRetriesAboveTheTransportLimitAppliesToThatCall() {
+        @DisplayName("bhvMisc171 a per call retry count above the transport limit applies to that call and allows more")
+        fun bhvMisc171APerCallRetryCountAboveTheTransportLimitAppliesToThatCallAndAllowsMore() {
             val (client, seen) = statusClient(503, 503, 200)
             val ok = runBlocking { PerCallApi(client).call(callMaxRetries = 2) }
             assertEquals(200, ok.statusCode)
@@ -1214,8 +1206,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc053 a per-call retry budget of zero is accepted and a negative retry budget is refused")
-        fun bhvMisc053ZeroRetryBudgetIsAcceptedAndNegativeIsRefused() {
+        @DisplayName("bhvMisc053 a per call retry budget of zero is accepted and a negative or fractional budget is refused")
+        fun bhvMisc053APerCallRetryBudgetOfZeroIsAcceptedAndANegativeOrFractionalBudgetIsRefused() {
             val (client, seen) = statusClient(503, 200)
             assertThrows(ServerException::class.java) {
                 runBlocking { PerCallApi(client).call(callMaxRetries = 0) }
@@ -1229,7 +1221,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOptions053 per-call options take effect on that one call only")
+        @DisplayName("bhvOptions053 per call options such as timeout retry limit and headers take effect on that one call only")
         fun perCallOptionsTakeEffectOnThatOneCallOnly() {
             val client = CapturingApiClient()
             val api = PerCallApi(client)
@@ -1240,8 +1232,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc054 per-call headers are a copy that later changes to the caller's own map do not reach")
-        fun bhvMisc054PerCallHeadersAreACopyOfTheCallersMap() {
+        @DisplayName("bhvMisc054 per call headers are a read only copy that later changes to the callers map do not reach")
+        fun bhvMisc054PerCallHeadersAreAReadOnlyCopyThatLaterChangesToTheCallersMapDoNotReach() {
             val client = CapturingApiClient()
             val headers = mutableMapOf("X-Extra" to "1")
             runBlocking { PerCallApi(client).call(callHeaders = headers) }
@@ -1252,7 +1244,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOptions055 a call without per-call options keeps the client retry limit, timeout and headers in force")
+        @DisplayName("bhvOptions055 a call made without per call options keeps the client timeout retry limit and headers")
         fun callWithoutPerCallOptionsKeepsTheClientSettings() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
@@ -1282,8 +1274,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc050 per-call options override the options object and an unset option falls through to it")
-        fun bhvMisc050PerCallOptionsOverrideTheClientAndUnsetOnesFallThrough() {
+        @DisplayName("bhvMisc050 per call options override the options object and unset ones fall through to its value")
+        fun bhvMisc050PerCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToItsValue() {
             fun retryingClient(): Pair<DefaultApiClient, MutableList<io.ktor.client.request.HttpRequestData>> {
                 val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
                 val engine =
@@ -1318,7 +1310,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOptions056 a per-call negative timeout or negative retry count is refused before any request is sent")
+        @DisplayName("bhvOptions056 a per call timeout of zero or less or a negative retry count is refused before sending")
         fun negativeCallTimeoutOrRetryCountIsRefusedBeforeSend() {
             val (client, seen) = statusClient(200)
             assertThrows(IllegalArgumentException::class.java) {
@@ -1331,7 +1323,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOptions057 a per-call timeout of zero, below one millisecond, is refused before any request is sent")
+        @DisplayName("bhvOptions057 a per call timeout below one millisecond is refused")
         fun zeroCallTimeoutIsRefusedBeforeSend() {
             val (client, seen) = statusClient(200)
             assertThrows(IllegalArgumentException::class.java) {
@@ -1341,7 +1333,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvRetries009 F827: an invalid per-call timeout or maxRetries is refused before anything is sent")
+        @DisplayName("bhvRetries009 timeout and max Retries reach the transport")
         fun invalidCallSettingsAreRefused() {
             val (client, seen) = statusClient(200)
             assertThrows(IllegalArgumentException::class.java) {
@@ -1354,8 +1346,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc055 a per-call timeout or retry count that is not valid is refused with an argument error")
-        fun bhvMisc055InvalidPerCallTimeoutOrRetriesAreRefused() {
+        @DisplayName("bhvMisc055 an invalid per call timeout retry count or header set is refused with an argument error")
+        fun bhvMisc055AnInvalidPerCallTimeoutRetryCountOrHeaderSetIsRefusedWithAnArgumentError() {
             val (client, seen) = statusClient(200)
             assertThrows(IllegalArgumentException::class.java) {
                 runBlocking { PerCallApi(client).call(callTimeout = -5L) }
@@ -1375,7 +1367,7 @@ class BaseApiTest {
     inner class ExceptionDispatch {
         @Test
         @DisplayName("bhvErrors058 a 400 response maps to the bad request error")
-        fun bhvErrors058A400ResponseMapsToBadRequest() {
+        fun bhvErrors058A400ResponseMapsToTheBadRequestError() {
             val ex =
                 assertThrows(BadRequestException::class.java) {
                     runBlocking { api().call("GET", "/test/status/400") }
@@ -1386,7 +1378,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors071 a 401 response throws UnauthorizedException")
+        @DisplayName("bhvErrors071 a 401 response surfaces as an unauthorized error")
         fun throws401() {
             assertThrows(UnauthorizedException::class.java) {
                 runBlocking { api().call("GET", "/test/status/401") }
@@ -1395,7 +1387,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvErrors059 a 403 response maps to the forbidden error")
-        fun bhvErrors059A403ResponseMapsToForbidden() {
+        fun bhvErrors059A403ResponseMapsToTheForbiddenError() {
             assertThrows(ForbiddenException::class.java) {
                 runBlocking { api().call("GET", "/test/status/403") }
             }
@@ -1403,7 +1395,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvErrors060 a 404 response maps to the not found error")
-        fun bhvErrors060A404ResponseMapsToNotFound() {
+        fun bhvErrors060A404ResponseMapsToTheNotFoundError() {
             assertThrows(NotFoundException::class.java) {
                 runBlocking { api().call("GET", "/test/status/404") }
             }
@@ -1411,15 +1403,15 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvErrors067 a 409 response becomes a conflict error")
-        fun bhvErrors067A409ResponseBecomesConflict() {
+        fun bhvErrors067A409ResponseBecomesAConflictError() {
             assertThrows(ConflictException::class.java) {
                 runBlocking { api().call("GET", "/test/status/409") }
             }
         }
 
         @Test
-        @DisplayName("bhvErrors066 a 429 response becomes a too-many-requests error")
-        fun bhvErrors066A429ResponseBecomesTooManyRequests() {
+        @DisplayName("bhvErrors066 a 429 response becomes a too many requests error that is a client error")
+        fun bhvErrors066A429ResponseBecomesATooManyRequestsErrorThatIsAClientError() {
             assertThrows(TooManyRequestsException::class.java) {
                 runBlocking { api().call("GET", "/test/status/429") }
             }
@@ -1427,14 +1419,14 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvErrors068 a 422 response becomes an unprocessable entity error")
-        fun bhvErrors068A422ResponseBecomesUnprocessableEntity() {
+        fun bhvErrors068A422ResponseBecomesAnUnprocessableEntityError() {
             assertThrows(UnprocessableEntityException::class.java) {
                 runBlocking { api().call("GET", "/test/status/422") }
             }
         }
 
         @Test
-        @DisplayName("bhvErrors048 throws ClientException for status 418")
+        @DisplayName("bhvErrors048 418 throws Client Exception")
         fun throws418() {
             assertThrows(ClientException::class.java) {
                 runBlocking { api().call("GET", "/test/status/418") }
@@ -1443,7 +1435,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvErrors069 a 500 response becomes an internal server error")
-        fun bhvErrors069A500ResponseBecomesInternalServerError() {
+        fun bhvErrors069A500ResponseBecomesAnInternalServerError() {
             assertThrows(InternalServerErrorException::class.java) {
                 runBlocking { api().call("GET", "/test/status/500") }
             }
@@ -1451,7 +1443,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvErrors070 a 502 response becomes a server error")
-        fun bhvErrors070A502ResponseBecomesServerError() {
+        fun bhvErrors070A502ResponseBecomesAServerError() {
             assertThrows(ServerException::class.java) {
                 runBlocking { api().call("GET", "/test/status/502") }
             }
@@ -1476,7 +1468,7 @@ class BaseApiTest {
     @DisplayName("exception hierarchy")
     inner class ExceptionHierarchy {
         @Test
-        @DisplayName("bhvErrors033 NotFoundException is a ClientException")
+        @DisplayName("bhvErrors033 not Found Error is Client Error is Api Error")
         fun notFoundIsClientException() {
             val ex =
                 assertThrowsExactly(NotFoundException::class.java) {
@@ -1488,7 +1480,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors031 InternalServerErrorException is a ServerException")
+        @DisplayName("bhvErrors031 internal Server Error Exception is a Server Exception")
         fun internalServerErrorIsServerException() {
             val ex =
                 assertThrowsExactly(InternalServerErrorException::class.java) {
@@ -1519,7 +1511,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire019 returns raw string for non-JSON response")
+        @DisplayName("bhvSerializationwire019 returns raw string for non JSON response")
         fun returnsRawStringForNonJson() {
             val response =
                 runBlocking {
@@ -1534,7 +1526,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations015 returns null when returnType is null")
+        @DisplayName("bhvOperations015 returns nil when the return type is nil")
         fun returnsNullWhenReturnTypeIsNull() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -1553,8 +1545,8 @@ class BaseApiTest {
     @DisplayName("auth injection")
     inner class AuthInjection {
         @Test
-        @DisplayName("bhvAuth021 a request with no credential at any level is sent with no Authorization header and is not refused")
-        fun bhvAuth021ANoCredentialRequestIsSentWithoutAuthorization() {
+        @DisplayName("bhvAuth021 a request with no credential is sent with no Authorization header and is not refused")
+        fun bhvAuth021ARequestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused() {
             val client = CapturingApiClient()
             val api = TestableApiWithClient(client, "http://localhost")
             val response = runBlocking { api.call("GET", "/items") }
@@ -1588,8 +1580,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc061 an authenticator making a request receives caller context and its returned headers are sent")
-        fun bhvMisc061AuthenticatorSeesCallerContextAndItsHeadersAreSent() {
+        @DisplayName("bhvMisc061 an authenticator that makes a request receives the callers cancellation and context values")
+        fun bhvMisc061AnAuthenticatorThatMakesARequestReceivesTheCallersCancellationAndContextValues() {
             var seenName: String? = null
             var seenActive: Boolean? = null
             val auth =
@@ -1636,7 +1628,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuthintegration003 a scheme credential wins over the client-level authenticator")
+        @DisplayName("bhvAuthintegration003 a scheme credential wins over the client authenticator which is the fallback")
         fun schemeCredentialWinsOverTheClientLevelAuthenticator() {
             val client = CapturingApiClient()
             val clientAuth = TestAuthenticator(mapOf("X-Client-Auth" to "client-level-token"), emptyMap(), emptyMap())
@@ -1686,7 +1678,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationparam107 a query value keeps only the unreserved set literal and percent-encodes * ! ' ( )")
+        @DisplayName("bhvSerializationparam107 a query value keeps only unreserved characters literal and percent encodes sub delimiters")
         fun queryValueEncodesEverythingOutsideTheUnreservedSet() {
             val client = CapturingApiClient()
             runBlocking {
@@ -1700,7 +1692,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuthintegration013 a per-call auth overrides the client-level authenticator")
+        @DisplayName("bhvAuthintegration013 a per call auth option overrides the client level authenticator")
         fun perCallAuthOverridesClientLevelAuthenticator() {
             val client = CapturingApiClient()
             val clientAuth = TestAuthenticator(mapOf("X-Client-Auth" to "client-level-token"), emptyMap(), emptyMap())
@@ -1713,15 +1705,17 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuth044 an operation with no security requirement sends no credential on the wire")
-        fun bhvAuth044NoSecurityOperationSendsNoCredential() = securityNoneOperationSuppressesApiKeyHeaderAndQuery()
+        @DisplayName("bhvAuth044 an operation that declares no security requirement sends no credential on the wire")
+        fun bhvAuth044AnOperationThatDeclaresNoSecurityRequirementSendsNoCredentialOnTheWire() =
+            securityNoneOperationSuppressesApiKeyHeaderAndQuery()
 
         @Test
-        @DisplayName("bhvAuth046 an operation that inherits the document-level security receives the client authenticator")
-        fun bhvAuth046InheritedSecurityReceivesClientAuthenticator() = clientAuthenticatorAppliedForInheritedSecurityOperation()
+        @DisplayName("bhvAuth046 an operation that inherits document level security sends the clients authenticator")
+        fun bhvAuth046AnOperationThatInheritsDocumentLevelSecuritySendsTheClientsAuthenticator() =
+            clientAuthenticatorAppliedForInheritedSecurityOperation()
 
         @Test
-        @DisplayName("bhvAuthintegration015 a security-none operation suppresses a configured api-key authenticator (header and query)")
+        @DisplayName("bhvAuthintegration015 an operation with empty security suppresses a configured API key authenticator")
         fun securityNoneOperationSuppressesApiKeyHeaderAndQuery() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
@@ -1743,8 +1737,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuth045 a credential supplied for an operation's scheme replaces a default Authorization header")
-        fun bhvAuth045SchemeCredentialReplacesDefaultAuthorization() {
+        @DisplayName("bhvAuth045 an operations scheme credential replaces the default Authorization header")
+        fun bhvAuth045AnOperationsSchemeCredentialReplacesTheDefaultAuthorizationHeader() {
             val client = CapturingApiClient()
             val clientAuth = TestAuthenticator(mapOf("Authorization" to "Bearer default"), emptyMap(), emptyMap())
             val schemeAuth = TestAuthenticator(mapOf("Authorization" to "Bearer scheme"), emptyMap(), emptyMap())
@@ -1754,7 +1748,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuthintegration009 falls back to client-level authenticator when no per-call auth is supplied")
+        @DisplayName("bhvAuthintegration009 falls back to client level authenticator when no per call auth is supplied")
         fun fallsBackToClientLevelAuthenticator() {
             val client = CapturingApiClient()
             val clientAuth =
@@ -1771,7 +1765,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuthintegration007 a scheme credential is used in place of the client-level authenticator")
+        @DisplayName("bhvAuthintegration007 each operation sends the credential of its own scheme")
         fun schemeCredentialIsUsedInPlaceOfClientLevel() {
             val client = CapturingApiClient()
             val clientAuth =
@@ -1794,7 +1788,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuthintegration014 F857: schemeAuthenticator returns the first listed scheme the client holds")
+        @DisplayName("bhvAuthintegration014 resolves the credential of the first listed scheme the client holds")
         fun schemeAuthenticatorReturnsTheFirstHeldScheme() {
             val first = TestAuthenticator(mapOf("X" to "first"), emptyMap(), emptyMap())
             val second = TestAuthenticator(mapOf("X" to "second"), emptyMap(), emptyMap())
@@ -1812,8 +1806,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc065 F857: the schemes are copied when the API is built")
-        fun bhvMisc065SchemesAreCopiedAtConstruction() {
+        @DisplayName("bhvMisc065 scheme credentials are copied when the API is built so later map changes do not reach it")
+        fun bhvMisc065SchemeCredentialsAreCopiedWhenTheAPIIsBuiltSoLaterMapChangesDoNotReachIt() {
             val held =
                 mutableMapOf<String, Authenticator>(
                     "a" to TestAuthenticator(mapOf("X" to "a"), emptyMap(), emptyMap()),
@@ -1825,7 +1819,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvAuth043 each operation sends only the credential of the scheme it names")
-        fun bhvAuth043EachOperationSendsOnlyItsSchemeCredential() {
+        fun bhvAuth043EachOperationSendsOnlyTheCredentialOfTheSchemeItNames() {
             val client = CapturingApiClient()
             val api =
                 TestableApiWithSchemes(
@@ -1843,8 +1837,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuth047 with several schemes listed, the first one held is used and none is sent when none is held")
-        fun bhvAuth047FirstHeldSchemeIsUsedOrNoneIsSent() {
+        @DisplayName("bhvAuth047 with several schemes the client uses the first it holds and sends none when it holds none")
+        fun bhvAuth047WithSeveralSchemesTheClientUsesTheFirstItHoldsAndSendsNoneWhenItHoldsNone() {
             val second = TestAuthenticator(mapOf("X-B" to "b-secret"), emptyMap(), emptyMap())
             val api = TestableApiWithSchemes(CapturingApiClient(), "http://localhost", null, mapOf("b" to second))
             assertSame(second, api.pick("a", "b"))
@@ -1852,7 +1846,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuthintegration008 F857: a call with no scheme credential falls back to the client-level authenticator")
+        @DisplayName("bhvAuthintegration008 a call with no scheme credential falls back to the client level authenticator")
         fun noSchemeCredentialFallsBackToClientLevel() {
             val client = CapturingApiClient()
             val clientAuth = TestAuthenticator(mapOf("X-Client-Auth" to "client-level"), emptyMap(), emptyMap())
@@ -1862,7 +1856,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuthintegration006 AUTH-APPLIED: configured Bearer authenticator reaches a secured operation's outbound request")
+        @DisplayName("bhvAuthintegration006 configured bearer authenticator is applied to a secured operation")
         fun configuredAuthenticatorAppliedToSecuredOperation() {
             // Regression guard for the Elixir auth-drop bug: a client constructed
             // with a client-level authenticator must actually carry the credential
@@ -1896,8 +1890,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc074 an alternative naming two schemes sends both credentials")
-        fun bhvMisc074AnAlternativeNamingTwoSchemesSendsBothCredentials() {
+        @DisplayName("bhvMisc074 an alternative whose requirement names two schemes sends the credentials of both")
+        fun bhvMisc074AnAlternativeWhoseRequirementNamesTwoSchemesSendsTheCredentialsOfBoth() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
             val bearer = TestAuthenticator(mapOf("X-Bearer" to "bearer-cred"), emptyMap(), emptyMap())
@@ -1913,8 +1907,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc064 an operation that declares no security never sends the client default credential")
-        fun bhvMisc064ANoSecurityOperationNeverSendsTheClientDefaultCredential() {
+        @DisplayName("bhvMisc064 an operation that declares no security never sends the clients default credential")
+        fun bhvMisc064AnOperationThatDeclaresNoSecurityNeverSendsTheClientsDefaultCredential() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
             val clientAuth = TestAuthenticator(mapOf("X-Client-Auth" to "client-level-token"), emptyMap(), emptyMap())
@@ -1928,7 +1922,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuthintegration005 SECURITY-NONE: client authenticator is suppressed for an unauthenticated operation")
+        @DisplayName("bhvAuthintegration005 the client authenticator is suppressed on an operation with empty security")
         fun clientAuthenticatorSuppressedForSecurityNoneOperation() {
             // An operation declared `security: []` is explicitly unauthenticated.
             // Even when the client is constructed WITH an authenticator, invoking
@@ -1976,7 +1970,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvAuthintegration012 INHERITED-SECURITY: the client authenticator reaches an inheriting operation")
+        @DisplayName("bhvAuthintegration012 inherited security operation applies the configured client authenticator")
         fun clientAuthenticatorAppliedForInheritedSecurityOperation() {
             // getPetById declares no security of its own, so it inherits the
             // global requirement. This generator strips the inherited auth
@@ -2012,7 +2006,7 @@ class BaseApiTest {
     @DisplayName("content-type handling")
     inner class ContentTypeHandling {
         @Test
-        @DisplayName("bhvSerializationwire025 skips JSON deserialization for text/plain response")
+        @DisplayName("bhvSerializationwire025 skips deserialization for non json content type")
         fun skipsDeserializationForTextPlain() {
             val client =
                 object : CapturingApiClient() {
@@ -2042,7 +2036,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvResults006 the result headers are a copy of the transport's map")
+        @DisplayName("bhvResults006 the headers of an API result are a read only copy taken when the result is built")
         fun resultHeadersAreACopy() {
             val transportHeaders = mutableMapOf("Content-Type" to "text/plain", "x-a" to "1")
             val client =
@@ -2069,7 +2063,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors054 a non-JSON success body on a model return names the content type and the operation, not the HTTP verb")
+        @DisplayName("bhvErrors054 an unexpected content type error names the operation rather than the HTTP verb")
         fun nonJsonBodyOnAModelReturnNamesTheOperation() {
             val client =
                 object : CapturingApiClient() {
@@ -2095,7 +2089,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors205 a decode failure of a response carries the status, the headers and the raw body")
+        @DisplayName("bhvErrors205 a decode failure of a response carries the status the headers and the raw body")
         fun decodeFailureCarriesTheResponseAndTheRequest() {
             val client =
                 object : CapturingApiClient() {
@@ -2125,7 +2119,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire005 deserializes vendor JSON MIME types like application/problem+json")
+        @DisplayName("bhvSerializationwire005 vendor JSON media types such as application problem json are parsed as JSON")
         fun deserializesVendorJsonMimeType() {
             val client =
                 object : CapturingApiClient() {
@@ -2159,7 +2153,7 @@ class BaseApiTest {
     @DisplayName("per-call authenticators")
     inner class PerCallAuthenticators {
         @Test
-        @DisplayName("bhvAuthintegration002 a per-call OAuth2 authenticator is handed the API's transport for its token request")
+        @DisplayName("bhvAuthintegration002 a per call HTTP aware authenticator is given the APIs client")
         fun perCallOAuth2AuthenticatorUsesTheApiTransport() {
             val urls = mutableListOf<String>()
             var apiAuthorization: String? = null
@@ -2222,7 +2216,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations016 sends no body when body is null")
+        @DisplayName("bhvOperations016 sends no body when null")
         fun sendsNoBodyWhenNull() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2233,7 +2227,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire024 serializes text/plain body")
+        @DisplayName("bhvSerializationwire024 a text plain body is serialized as text")
         fun serializesTextPlainBody() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2245,7 +2239,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerialization122A form body repeats the key for each array element in order")
+        @DisplayName("bhvSerialization122 a form urlencoded body repeats the key for each array element keeping the pairs order")
         fun formBodyRepeatsTheKeyForEachArrayElementInOrder() {
             val client = CapturingApiClient()
             runBlocking {
@@ -2260,7 +2254,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire021 serializes form-urlencoded body")
+        @DisplayName("bhvSerializationwire021 serializes form urlencoded body")
         fun serializesFormUrlencodedBody() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2277,7 +2271,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire012 form-urlencoded body encodes space as + not %20")
+        @DisplayName("bhvSerializationwire012 a form urlencoded body encodes a space as plus not 20")
         fun formUrlencodedBodyEncodesSpaceAsPlus() {
             // form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
             // mandates '+' for a space (WHATWG/HTML form-encoding), not '%20'.
@@ -2299,7 +2293,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire057 a form-urlencoded body keeps only the unreserved set literal and escapes the rest")
+        @DisplayName("bhvSerializationwire057 a form urlencoded body keeps only the unreserved set literal and escapes the rest")
         fun formBodyKeepsOnlyTheUnreservedSetLiteral() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2315,7 +2309,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire055 a space in a form value encodes as plus, never %20")
+        @DisplayName("bhvSerializationwire055 a space in a form value encodes as plus")
         fun formSpaceEncodedAsPlusInEveryValue() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2335,8 +2329,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerialization125 form-urlencoded body percent-encodes reserved characters in keys and values")
-        fun bhvSerialization125FormUrlencodedBodyEncodesReservedCharacters() {
+        @DisplayName("bhvSerialization125 form keys and values percent encode reserved characters and a literal plus sign is encoded")
+        fun bhvSerialization125FormKeysAndValuesPercentEncodeReservedCharactersAndALiteralPlusSignIsEncoded() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
             runBlocking {
@@ -2351,7 +2345,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire053 form array field serializes as repeated keys")
+        @DisplayName("bhvSerializationwire053 an array form field emits repeated keys")
         fun formArrayFieldSerializesAsRepeatedKeys() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2367,7 +2361,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire014 form-urlencoded body rejects a nested object field instead of sending its toString")
+        @DisplayName("bhvSerializationwire014 form urlencoded body rejects a nested object field")
         fun formUrlencodedBodyRejectsNestedObject() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2403,7 +2397,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire013 form-urlencoded body keeps a well-formed surrogate pair")
+        @DisplayName("bhvSerializationwire013 form urlencoded body keeps a well formed surrogate pair")
         fun formUrlencodedBodyKeepsSurrogatePair() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2419,7 +2413,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations014 passes binary body as-is")
+        @DisplayName("bhvOperations014 passes binary body as is")
         fun passesBinaryBody() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2439,7 +2433,7 @@ class BaseApiTest {
     @DisplayName("query parameters")
     inner class QueryParameters {
         @Test
-        @DisplayName("bhvSerialization007 a literal plus is sent as %2B and non-ASCII query text as percent-encoded UTF-8")
+        @DisplayName("bhvSerialization007 a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes")
         fun plusAndNonAsciiQueryTextAreEncoded() {
             val client = CapturingApiClient()
             runBlocking {
@@ -2519,7 +2513,9 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerialization006 percent-encodes reserved characters in query keys and values")
+        @DisplayName(
+            "bhvSerialization006 query names and values percent encode reserved and space characters so a value cannot add a parameter",
+        )
         fun percentEncodesReservedCharactersInQuery() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2541,7 +2537,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations007 collapses double-slash when baseUrl has trailing slash")
+        @DisplayName("bhvOperations007 collapses double slash when base Url has trailing slash")
         fun collapsesDoubleSlashWhenBaseUrlHasTrailingSlash() {
             // baseUrl='http://host/' + path='/v1/thing' must produce
             // 'http://host/v1/thing', not 'http://host//v1/thing' which most
@@ -2559,7 +2555,7 @@ class BaseApiTest {
     @DisplayName("allowEmptyValue query params")
     inner class AllowEmptyValueQueryParams {
         @Test
-        @DisplayName("bhvSerializationwire010 findPetsByStatus omitting status sends no status= in query")
+        @DisplayName("bhvSerializationwire010 omitting an optional status array sends no status key in the query")
         fun allowEmptyValueOmittedWhenStatusUnset() {
             // allowEmptyValue means the server tolerates an empty value IF the
             // client chooses to send the key — it does NOT mean the SDK must
@@ -2580,7 +2576,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire001 AllowEmptyValue param omitted when value is null in options")
+        @DisplayName("bhvSerializationwire001 allow Empty Value param omitted when value is null in options")
         fun allowEmptyValueOmittedWhenOptionIsNull() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
@@ -2597,7 +2593,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOptions002 null options omits the allowEmptyValue status param")
+        @DisplayName("bhvOptions002 null options omits allow Empty Value param")
         fun nullOptionsOmitsAllowEmptyValueParam() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
@@ -2614,7 +2610,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations003 allowEmptyValue param included when value is empty string")
+        @DisplayName("bhvOperations003 allow Empty Value param included when value is empty string")
         fun allowEmptyValueIncludedWhenEmpty() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
@@ -2686,7 +2682,7 @@ class BaseApiTest {
     @DisplayName("header flow-through")
     inner class HeaderFlowThrough {
         @Test
-        @DisplayName("bhvSerializationwire007 empty content-type defaults to application/json")
+        @DisplayName("bhvSerializationwire007 an empty content type defaults to application json")
         fun emptyContentTypeDefaultsToJson() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2697,7 +2693,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations002 all headers from selector flow through to request")
+        @DisplayName("bhvOperations002 all headers from selector flow through")
         fun allHeadersFlowThrough() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2709,7 +2705,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOptions001 R5-1: config default Accept wins over the operation-negotiated Accept")
+        @DisplayName("bhvOptions001 config default header overrides operation negotiated Accept")
         fun configDefaultAcceptWinsOverNegotiated() {
             // The operation negotiates Accept=application/json, but a client
             // config default header of Accept=application/xml must win: the
@@ -2735,7 +2731,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders030 a default header in another case replaces the negotiated one, never sits beside it")
+        @DisplayName("bhvHeaders030 a default header in another case replaces the negotiated one instead of joining it")
         fun defaultHeaderInAnotherCaseReplacesTheNegotiatedOne() {
             val client = CapturingApiClient()
             val config =
@@ -2754,7 +2750,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations008 config default headers Accept wins over every negotiated Accept value")
+        @DisplayName("bhvOperations008 a default Accept header from the configuration wins over the operation negotiated Accept")
         fun configDefaultHeadersAcceptWinsOverAllNegotiatedValues() {
             val client = CapturingApiClient()
             val config =
@@ -2781,7 +2777,7 @@ class BaseApiTest {
     @DisplayName("BinaryResponseTests")
     inner class BinaryResponseTests {
         @Test
-        @DisplayName("bhvSerializationwire018 octet-stream base64 body decodes to correct bytes (strong roundtrip)")
+        @DisplayName("bhvSerializationwire018 octet stream response decoded as base64 bytes")
         fun octetStreamBase64DecodesToCorrectBytes() {
             // Original bytes include 0x00 and 0xFF — values that would mangle under UTF-8 conversion.
             val original = byteArrayOf(0x00, 0xFF.toByte(), 0x42)
@@ -2808,7 +2804,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations012 image/png response body represents bytes not plain text")
+        @DisplayName("bhvOperations012 image png response decoded as bytes")
         fun imagePngResponseRepresentsBytes() {
             val client =
                 object : CapturingApiClient() {
@@ -2830,7 +2826,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire017 octet-stream binary response roundtrips exactly via base64 decode")
+        @DisplayName("bhvSerializationwire017 octet stream binary response roundtrips exactly via base64 decode")
         fun octetStreamResponseRoundtripsThroughCallForResult() {
             val original = byteArrayOf(0x00, 0xFF.toByte(), 0x42, 0x0A, 0x0D)
             val encoded =
@@ -2890,7 +2886,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire003 application/json response parses to object")
+        @DisplayName("bhvSerializationwire003 an application json response is parsed to an object")
         fun jsonResponseParsesToObject() {
             val client =
                 object : CapturingApiClient() {
@@ -2912,8 +2908,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc209 void operation ignores a text/plain success body")
-        fun bhvMisc209VoidOperationIgnoresTextBody() {
+        @DisplayName("bhvMisc209 a void operation ignores a success body of any kind and returns no data")
+        fun bhvMisc209AVoidOperationIgnoresASuccessBodyOfAnyKindAndReturnsNoData() {
             val client =
                 object : CapturingApiClient() {
                     override suspend fun sendRequest(
@@ -2932,8 +2928,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvLangkotlin006 void operation ignores a non-object JSON success body")
-        fun bhvLangkotlin006VoidOperationIgnoresNonObjectJsonBody() {
+        @DisplayName("bhvLangkotlin006 a void operation ignores a success body that is JSON but not an object")
+        fun bhvLangkotlin006AVoidOperationIgnoresASuccessBodyThatIsJSONButNotAnObject() {
             val client =
                 object : CapturingApiClient() {
                     override suspend fun sendRequest(
@@ -2951,11 +2947,11 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations161 a text/plain response is returned as raw text and never decoded")
-        fun bhvOperations161TextPlainIsNeverDecoded() = textPlainResponseReturnsString()
+        @DisplayName("bhvOperations161 a text plain response is returned as raw text and never decoded even if it looks like base64")
+        fun bhvOperations161ATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64() = textPlainResponseReturnsString()
 
         @Test
-        @DisplayName("bhvOperations017 text/plain response returns string")
+        @DisplayName("bhvOperations017 a text plain response returns a string")
         fun textPlainResponseReturnsString() {
             val client =
                 object : CapturingApiClient() {
@@ -2977,7 +2973,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors035 text/plain response for a non-String return type is a serialization error naming the Content-Type")
+        @DisplayName("bhvErrors035 a text plain body for a model return is rejected naming the content type")
         fun textPlainResponseForNonStringTypeIsSerializationError() {
             val client =
                 object : CapturingApiClient() {
@@ -3009,7 +3005,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations010 octet-stream with empty body yields empty raw body")
+        @DisplayName("bhvOperations010 empty body yields null")
         fun octetStreamEmptyBodyYieldsEmpty() {
             val client =
                 object : CapturingApiClient() {
@@ -3032,7 +3028,7 @@ class BaseApiTest {
     @DisplayName("NullBodyContentTypeTests")
     inner class NullBodyContentTypeTests {
         @Test
-        @DisplayName("bhvOperations131 POST with null body does not send Content-Type")
+        @DisplayName("bhvOperations131 a request with no body sends no Content Type header")
         fun postWithNullBodyOmitsContentType() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -3046,7 +3042,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations011 POST with empty string body sends Content-Type")
+        @DisplayName("bhvOperations011 empty string body includes content type")
         fun postWithEmptyStringBodySendsContentType() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -3060,7 +3056,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSerializationwire008 POST with empty JSON object body sends Content-Type and correct body")
+        @DisplayName("bhvSerializationwire008 empty json object body includes content type")
         fun postWithEmptyJsonBodySendsContentTypeAndBody() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -3082,7 +3078,7 @@ class BaseApiTest {
     @DisplayName("ProxyAuthTests")
     inner class ProxyAuthTests {
         @Test
-        @DisplayName("bhvTransport001 proxy URL with embedded basic-auth credentials routes through proxy")
+        @DisplayName("bhvTransport001 proxy URL with embedded basic auth credentials routes through proxy")
         fun proxyUrlWithBasicAuthCredentialsRoutesThroughProxy() {
             val chasmUrl = ChasmContainer.getInternalHttpUrl()
             val proxyHostPort = SquidContainer.getAuthProxyUrl().removePrefix("http://")
@@ -3102,7 +3098,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvTransport059 an authenticating proxy refuses a request without credentials")
+        @DisplayName("bhvTransport059 authenticating proxy refuses a request without credentials")
         fun proxyWithoutCredentialsIsRefused() {
             val chasmUrl = ChasmContainer.getInternalHttpUrl()
             val transport =
@@ -3142,7 +3138,7 @@ class BaseApiTest {
     @DisplayName("TypedErrorBodyTests")
     inner class TypedErrorBodyTests {
         @Test
-        @DisplayName("bhvErrors029 getTypedErrorBody deserializes the raw body into the requested type")
+        @DisplayName("bhvErrors029 get Typed Error Body deserializes the raw body into the requested type")
         fun deserializesRawBody() {
             val ex = BadRequestException("boom", emptyMap(), "{\"id\":42,\"name\":\"Dogs\"}", null)
             val typed = ex.getTypedErrorBody<com.example.petstore.models.Category>()
@@ -3152,7 +3148,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvErrors030 getTypedErrorBody returns null when there is no response body")
+        @DisplayName("bhvErrors030 get Typed Error Body returns null when there is no response body")
         fun returnsNullWhenThereIsNoResponseBody() {
             val ex = BadRequestException("boom", emptyMap(), "", null)
             assertNull(ex.getTypedErrorBody<com.example.petstore.models.Category>())
@@ -3229,8 +3225,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvTracing013 an operation sends the traceparent of the span active in the caller's context")
-        fun bhvTracing013OperationSendsTheTraceparentOfTheCallersSpan() {
+        @DisplayName("bhvTracing013 an operation sends the traceparent of the span active in the callers context")
+        fun bhvTracing013AnOperationSendsTheTraceparentOfTheSpanActiveInTheCallersContext() {
             val span = newSpan()
             try {
                 val headers = runBlocking { callUnder(span) }
@@ -3241,8 +3237,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvTracing014 the span still reaches traceparent when building the headers first waits on the credentials")
-        fun bhvTracing014SpanReachesTraceparentAfterWaitingOnCredentials() {
+        @DisplayName("bhvTracing014 the span still reaches the traceparent when headers are built before credentials are waited on")
+        fun bhvTracing014TheSpanStillReachesTheTraceparentWhenHeadersAreBuiltBeforeCredentialsAreWaitedOn() {
             val span = newSpan()
             try {
                 val headers = runBlocking(Dispatchers.Default) { callUnder(span, HoppingAuthenticator()) }
@@ -3253,8 +3249,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvTracing015 concurrent operations each send the traceparent of their own caller's span")
-        fun bhvTracing015ConcurrentOperationsSendTheirOwnCallersTraceparent() {
+        @DisplayName("bhvTracing015 concurrent operations each send the traceparent of their own callers span")
+        fun bhvTracing015ConcurrentOperationsEachSendTheTraceparentOfTheirOwnCallersSpan() {
             val first = newSpan()
             val second = newSpan()
             try {
@@ -3271,8 +3267,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvTracing016 an operation called with no active span sends no traceparent")
-        fun bhvTracing016OperationWithNoActiveSpanSendsNoTraceparent() {
+        @DisplayName("bhvTracing016 an operation called with no active span sends no traceparent even with a propagator set")
+        fun bhvTracing016AnOperationCalledWithNoActiveSpanSendsNoTraceparentEvenWithAPropagatorSet() {
             val span = newSpan()
             try {
                 assertEquals(expected(span), runBlocking { callUnder(span) }["traceparent"])
@@ -3422,7 +3418,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks002 start is called once per operation call with the operation id, the method, the url template and the url")
+        @DisplayName("bhvHooks002 start is called once per call with the operation id method and URL without its query")
         fun startGetsTheCallInfo() {
             val hook = RecordingHook()
             val api =
@@ -3447,7 +3443,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks003 serverAddress is the host without port, and without the brackets of an IPv6 literal")
+        @DisplayName("bhvHooks003 server Address is the host without port and without the brackets of an IPv6 literal")
         fun serverAddressIsTheBareHost() {
             val named = RecordingHook()
             runBlocking { HookedApi(CapturingApiClient(), named, "http://API.Example.com:8443").call() }
@@ -3466,7 +3462,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks005 start sees the final header set, authentication and default headers included, and can replace one")
+        @DisplayName("bhvHooks005 start sees the final header set and can replace one of its headers")
         fun startSeesTheFinalHeaders() {
             val client = CapturingApiClient()
             val hook = RecordingHook { it["Authorization"] = "Bearer replaced" }
@@ -3503,7 +3499,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks006 a header the hook sets is on every send of the call, retries and the replay after a 401 included")
+        @DisplayName("bhvHooks006 a header set by a hook is sent on every attempt of the call including retries and replays")
         fun aHookHeaderIsOnEverySend() {
             val replayed = ScriptedApiClient(listOf(401, 200))
             val replayApi =
@@ -3537,7 +3533,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks007 the fresh authentication headers of a replay still replace a hook header of the same name")
+        @DisplayName("bhvHooks007 fresh authentication headers of a replay replace a hook header of the same name")
         fun aReplayKeepsItsFreshAuthentication() {
             val client = ScriptedApiClient(listOf(401, 200))
             val api =
@@ -3579,7 +3575,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks009 the plain and the WithHttpInfo variant of an operation call the hook once each")
+        @DisplayName("bhvHooks009 the plain and the With Http Info variant of an operation call the hook once each")
         fun bothVariantsCallTheHookOnce() {
             val hook = RecordingHook()
             val client = BodyApiClient(200, "{\"name\":\"n\",\"photoUrls\":[]}")
@@ -3600,7 +3596,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks011 finish gets the status, the lower-cased response headers and no error on a 2xx")
+        @DisplayName("bhvHooks011 finish gets the status and lower cased response headers with no error on a 2xx")
         fun finishGetsTheSuccess() {
             val hook = RecordingHook()
             runBlocking { HookedApi(BodyApiClient(200, "{}"), hook).call() }
@@ -3611,7 +3607,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks012 finish gets the status, the headers and the same typed ApiException the caller receives on a non-2xx")
+        @DisplayName("bhvHooks012 finish gets the status headers and the same typed API error the caller receives")
         fun finishGetsTheTypedError() {
             val hook = RecordingHook()
             val thrown =
@@ -3625,7 +3621,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks013 finish gets status 0, null headers and the network error when no response arrived")
+        @DisplayName("bhvHooks013 finish gets status 0 null headers and the network error when no response arrived")
         fun finishGetsTheNetworkError() {
             val hook = RecordingHook()
             val failure = NetworkException("down", java.io.IOException("refused"))
@@ -3640,7 +3636,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks014 finish gets the timeout error when the end-to-end budget is exhausted, never the cancellation error")
+        @DisplayName("bhvHooks014 finish gets the timeout error when the end to end budget runs out")
         fun finishGetsTheTimeout() {
             val engine =
                 MockEngine {
@@ -3663,7 +3659,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks015 finish gets the cancellation and the call rethrows it, never as the timeout error")
+        @DisplayName("bhvHooks015 finish gets the cancellation and the call rethrows it never as the timeout error")
         fun finishGetsTheCancellation() {
             val hook = RecordingHook()
             val hung =
@@ -3701,7 +3697,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks016 finish gets the SerializationException and the arrived status when the body cannot be decoded")
+        @DisplayName("bhvHooks016 finish gets the serialization error with the status that arrived when decoding fails")
         fun finishGetsTheDecodeError() {
             val hook = RecordingHook()
             val thrown =
@@ -3737,7 +3733,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks018 an error thrown by start reaches the caller unchanged, nothing is sent and finish is skipped")
+        @DisplayName("bhvHooks018 an error thrown by start reaches the caller unchanged with nothing sent")
         fun aThrowingStartPropagates() {
             val client = CapturingApiClient()
             val failure = IllegalStateException("refused")
@@ -3754,7 +3750,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvHooks019 an error thrown by finish is swallowed and the caller still gets its result or its own error")
+        @DisplayName("bhvHooks019 an error thrown by finish is swallowed and the caller still gets its own result or error")
         fun aThrowingFinishIsSwallowed() {
             val hook = CallHook { _, _ -> CallObserver { throw IllegalStateException("observer") } }
             val response = runBlocking { HookedApi(BodyApiClient(200, "{}"), hook).call() }
@@ -3792,7 +3788,7 @@ class BaseApiTest {
 
     @Test
     @DisplayName("bhvMisc216 a binary response is returned as decoded bytes while the raw body keeps the encoded text")
-    fun bhvMisc216BinaryResponseIsDecodedAndRawBodyKeepsTheText() =
+    fun bhvMisc216ABinaryResponseIsReturnedAsDecodedBytesWhileTheRawBodyKeepsTheEncodedText() =
         runBlocking<Unit> {
             val client =
                 FixedAnswerApiClient(
@@ -3806,8 +3802,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc081 a string result under a binary content type is the decoded body")
-    fun bhvMisc081StringResultUnderBinaryTypeIsDecoded() =
+    @DisplayName("bhvMisc081 a string result under a binary content type is the decoded body never base64 text")
+    fun bhvMisc081AStringResultUnderABinaryContentTypeIsTheDecodedBodyNeverBase64Text() =
         runBlocking<Unit> {
             val client =
                 FixedAnswerApiClient(
@@ -3826,8 +3822,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc236 a date-only query value is written as yyyy-mm-dd with no time")
-    fun bhvMisc236DateOnlyQueryIsWrittenWithNoTime() =
+    @DisplayName("bhvMisc236 a date only value is written as yyyy mm dd with no time in any location")
+    fun bhvMisc236ADateOnlyValueIsWrittenAsYyyyMmDdWithNoTimeInAnyLocation() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             TestableApiWithClient(client, "http://localhost").call(
@@ -3840,8 +3836,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc239 an operation query parameter is serialized when no authenticator is configured")
-    fun bhvMisc239QueryParameterIsSerializedWithoutAuthenticator() =
+    @DisplayName("bhvMisc239 an operations query parameter is serialized when no authenticator is configured")
+    fun bhvMisc239AnOperationsQueryParameterIsSerializedWhenNoAuthenticatorIsConfigured() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             TestableApiWithClient(client, "http://localhost").call("GET", "/test/echo", mutableMapOf<String, Any?>("q" to "a b"))
@@ -3849,8 +3845,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc254 an unmarked query value percent-encodes reserved characters such as slash and colon")
-    fun bhvMisc254UnmarkedQueryValueEncodesSlashAndColon() =
+    @DisplayName("bhvMisc254 an unmarked query value percent encodes reserved characters such as slash and colon")
+    fun bhvMisc254AnUnmarkedQueryValuePercentEncodesReservedCharactersSuchAsSlashAndColon() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             TestableApiWithClient(client, "http://localhost").call("GET", "/test/echo", mutableMapOf<String, Any?>("q" to "a/b:c"))
@@ -3858,8 +3854,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc255 separate query parameters encode a space as %20")
-    fun bhvMisc255QueryParameterEncodesSpaceAsPercent20() =
+    @DisplayName("bhvMisc255 separate query parameters encode a space as 20")
+    fun bhvMisc255SeparateQueryParametersEncodeASpaceAs20() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
             TestableApiWithClient(client, "http://localhost").call("GET", "/test/echo", mutableMapOf<String, Any?>("q" to "a b"))
@@ -3867,8 +3863,8 @@ class BaseApiTest {
         }
 
     @Test
-    @DisplayName("bhvMisc262 cancelling the call surfaces the cancellation to the caller without wrapping it")
-    fun bhvMisc262CancellationIsSurfacedUnwrapped() {
+    @DisplayName("bhvMisc262 cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped")
+    fun bhvMisc262CancellingRequestsOnTheUnderlyingHTTPClientSurfacesTheCancellationUnwrapped() {
         val client =
             object : ApiClient {
                 override suspend fun sendRequest(
@@ -3885,16 +3881,16 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvMisc263 a per-call timeout longer than the client timeout lets a response complete")
-    fun bhvMisc263LongerPerCallTimeoutLetsResponseComplete() {
+    @DisplayName("bhvMisc263 a per call timeout longer than the client timeout lets a slow response complete")
+    fun bhvMisc263APerCallTimeoutLongerThanTheClientTimeoutLetsASlowResponseComplete() {
         val (client, _) = statusClient(200)
         val ok = runBlocking { PerCallApi(client).call(callTimeout = 5000L) }
         assertEquals(200, ok.statusCode)
     }
 
     @Test
-    @DisplayName("bhvMisc264 each listed error status raises the API error carrying that status code")
-    fun bhvMisc264EachListedErrorStatusRaisesItsApiError() {
+    @DisplayName("bhvMisc264 each listed error status from the server raises the SDK API error with that status")
+    fun bhvMisc264EachListedErrorStatusFromTheServerRaisesTheSDKAPIErrorWithThatStatus() {
         for (status in listOf(400, 404, 500)) {
             val (client, _) = statusClient(status)
             val ex =
@@ -3906,8 +3902,8 @@ class BaseApiTest {
     }
 
     @Test
-    @DisplayName("bhvMisc265 a redirect to a non-HTTP scheme surfaces as an API error carrying the redirect status")
-    fun bhvMisc265RedirectToNonHttpSchemeIsAnApiError() {
+    @DisplayName("bhvMisc265 a redirect to a non HTTP scheme surfaces as an API error carrying the redirect status")
+    fun bhvMisc265ARedirectToANonHTTPSchemeSurfacesAsAnAPIErrorCarryingTheRedirectStatus() {
         val ex =
             assertThrows(ApiException::class.java) {
                 runBlocking {
@@ -4049,8 +4045,8 @@ class BaseApiTest {
     @DisplayName("binary streams")
     inner class BinaryStreams {
         @Test
-        @DisplayName("bhvStreaming008 a non-2xx streaming call raises the typed error and never returns a stream")
-        fun bhvStreaming008ANon2xxStreamingCallRaisesTheTypedErrorAndNeverReturnsAStream() {
+        @DisplayName("bhvStreaming008 a non 2xx streaming call raises the typed error with the status and body never a stream")
+        fun bhvStreaming008ANon2xxStreamingCallRaisesTheTypedErrorWithTheStatusAndBodyNeverAStream() {
             val client = ScriptedStreamingClient("application/json", """{"message":"gone"}""".toByteArray(Charsets.UTF_8), 404)
             val failure = assertThrowsExactly(NotFoundException::class.java) { streamCall(client) }
             assertEquals(404, failure.statusCode)
@@ -4064,10 +4060,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName(
-            "bhvStreaming017 a stream call sends the same user agent, request id, trace context and authentication as a buffered call",
-        )
-        fun bhvStreaming017AStreamingCallSendsTheSameHeadersAsABufferedCall() {
+        @DisplayName("bhvStreaming017 a streaming call sends the same User Agent request id trace and auth headers as buffered")
+        fun bhvStreaming017AStreamingCallSendsTheSameUserAgentRequestIdTraceAndAuthHeadersAsBuffered() {
             DefaultApiClientUnitTest.RawServer.serve(DefaultApiClientUnitTest.replyOk).use { server ->
                 val trace = RecordingHook { it["traceparent"] = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01" }
                 val config =
@@ -4117,10 +4111,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName(
-            "bhvStreaming018 a 401 on a stream call authenticated by OAuth2 refreshes the token and replays once before the stream is returned",
-        )
-        fun bhvStreaming018A401OnAStreamingCallRefreshesTheTokenAndReplaysOnce() {
+        @DisplayName("bhvStreaming018 a 401 on a streaming call refreshes the OAuth2 token and replays once before the stream returns")
+        fun bhvStreaming018A401OnAStreamingCallRefreshesTheOAuth2TokenAndReplaysOnceBeforeTheStreamReturns() {
             val client = ScriptedStreamingClient("application/octet-stream", "ok".toByteArray(Charsets.UTF_8), 401, 200)
             val auth = RotatingOAuthAuthenticator()
             val stream = streamCall(client, auth).data!!
@@ -4137,8 +4129,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvStreaming030 a transport that cannot stream fails a stream call naming itself, and buffered calls keep working")
-        fun bhvStreaming030ATransportThatCannotStreamFailsAStreamCallAndStillServesBufferedCalls() {
+        @DisplayName("bhvStreaming030 a transport without a streaming method fails a stream call as unsupported buffered calls work")
+        fun bhvStreaming030ATransportWithoutAStreamingMethodFailsAStreamCallAsUnsupportedBufferedCallsWork() {
             val transport = BufferedOnlyClient()
             val refused = assertThrows(UnsupportedOperationException::class.java) { streamCall(transport) }
             assertTrue(refused.message!!.contains(BufferedOnlyClient::class.java.name))
@@ -4203,10 +4195,8 @@ class BaseApiTest {
     @DisplayName("event streams")
     inner class EventStreams {
         @Test
-        @DisplayName(
-            "bhvStreaming028 an operation with a streaming media type gets a stream method, and an SSE or JSON Lines only operation gets no buffered method",
-        )
-        fun bhvStreaming028AStreamingOperationGetsAStreamMethodAndNoBufferedMethod() {
+        @DisplayName("bhvStreaming028 a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one")
+        fun bhvStreaming028AStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne() {
             val names =
                 com.example.petstore.api.StoreApiInterface::class.java.methods
                     .map { it.name }
@@ -4233,10 +4223,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName(
-            "bhvSse006 an SSE request sends Accept text/event-stream, Cache-Control no-cache and identity encoding unless the caller set them",
-        )
-        fun bhvSse006AnSseRequestSendsTheEventStreamHeadersUnlessTheCallerSetThem() {
+        @DisplayName("bhvSse006 an SSE request sends the event stream Accept header no cache and identity encoding")
+        fun bhvSse006AnSSERequestSendsTheEventStreamAcceptHeaderNoCacheAndIdentityEncoding() {
             val client = EventStreamClient("data: a\n\n", "")
             drain(client)
             val sent = client.sentHeaders[0]
@@ -4264,7 +4252,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvSse012 an SSE stream sends the initial last event id of the call on its first request")
-        fun bhvSse012AnSseStreamSendsTheInitialLastEventIdOnItsFirstRequest() {
+        fun bhvSse012AnSSEStreamSendsTheInitialLastEventIdOfTheCallOnItsFirstRequest() {
             val client = EventStreamClient("data: a\n\n", "")
             drain(client, streamOptions = StreamOptions(lastEventId = "42"))
             assertEquals("42", headerOf(client.sentHeaders[0], "Last-Event-ID"))
@@ -4272,7 +4260,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvSse013 an SSE reconnect rebuilds the headers so a refreshed token is the one sent")
-        fun bhvSse013AnSseReconnectRebuildsTheHeadersSoARefreshedTokenIsTheOneSent() {
+        fun bhvSse013AnSSEReconnectRebuildsTheHeadersSoARefreshedTokenIsTheOneSent() {
             val client = EventStreamClient("data: a\n\n", "")
             val rotating = RotatingOAuthAuthenticator()
             drain(client, streamOptions = StreamOptions(reconnectDelay = 1), auth = rotating)
@@ -4282,8 +4270,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvSse020 an SSE reconnect sends Last-Event-ID only when the last event id is not empty")
-        fun bhvSse020AnSseReconnectSendsLastEventIdOnlyWhenTheLastEventIdIsNotEmpty() {
+        @DisplayName("bhvSse020 an SSE reconnect sends Last Event ID only when the last event id is not empty")
+        fun bhvSse020AnSSEReconnectSendsLastEventIDOnlyWhenTheLastEventIdIsNotEmpty() {
             val client = EventStreamClient("data: a\n\n", "id: 5\ndata: b\n\n", "")
             drain(client, streamOptions = StreamOptions(reconnectDelay = 1))
             assertEquals(3, client.sentHeaders.size)
@@ -4485,7 +4473,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvPagination001 a paged operation reads no page until the first item or page is requested")
-        fun bhvPagination001APagedOperationReadsNoPageUntilTheFirstRead() {
+        fun bhvPagination001APagedOperationReadsNoPageUntilTheFirstItemOrPageIsRequested() {
             catalogServer(2, 2).use { server ->
                 val paginator = petApi(server).listPetCatalogPages()
                 assertEquals(0, server.seen.size, "the method sends nothing")
@@ -4498,8 +4486,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination002 a token-cursor operation yields every item of every page in order and sends the next page's cursor")
-        fun bhvPagination002ATokenCursorOperationYieldsEveryItemInOrder() {
+        @DisplayName("bhvPagination002 a token cursor operation yields every item of every page in order sending each next cursor")
+        fun bhvPagination002ATokenCursorOperationYieldsEveryItemOfEveryPageInOrderSendingEachNextCursor() {
             catalogServer(3, 2).use { server ->
                 assertEquals(
                     listOf("p0-0", "p0-1", "p1-0", "p1-1", "p2-0", "p2-1"),
@@ -4511,7 +4499,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvPagination003 the next request is sent only when the consumer asks for more items")
-        fun bhvPagination003TheNextRequestIsSentOnlyWhenTheConsumerAsksForMore() {
+        fun bhvPagination003TheNextRequestIsSentOnlyWhenTheConsumerAsksForMoreItems() {
             catalogServer(3, 2).use { server ->
                 val sizes = mutableListOf<Int>()
                 runBlocking {
@@ -4526,8 +4514,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination004 an offset-and-limit operation advances the offset by the items received and ends on an empty page")
-        fun bhvPagination004AnOffsetAndLimitOperationAdvancesTheOffsetAndEndsOnAnEmptyPage() {
+        @DisplayName("bhvPagination004 an offset and limit operation advances the offset by the items received and ends on an empty page")
+        fun bhvPagination004AnOffsetAndLimitOperationAdvancesTheOffsetByTheItemsReceivedAndEndsOnAnEmptyPage() {
             offsetServer().use { server ->
                 assertEquals(
                     listOf("p0", "p1", "p2", "p3", "p4"),
@@ -4538,7 +4526,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination005 a page-number operation starts at the supplied page and increments it")
+        @DisplayName("bhvPagination005 a page number operation starts at the supplied page and increments it")
         fun bhvPagination005APageNumberOperationStartsAtTheSuppliedPageAndIncrementsIt() {
             pageNumberServer().use { server ->
                 assertEquals(
@@ -4550,7 +4538,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination006 an id-cursor operation ends when has_more is false")
+        @DisplayName("bhvPagination006 an id cursor operation ends when has more is false")
         fun bhvPagination006AnIdCursorOperationEndsWhenHasMoreIsFalse() {
             afterServer().use { server ->
                 assertEquals(
@@ -4563,7 +4551,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination007 a Link-header operation follows rel=next and ends when it is absent")
+        @DisplayName("bhvPagination007 a Link header operation follows rel next and ends when it is absent")
         fun bhvPagination007ALinkHeaderOperationFollowsRelNextAndEndsWhenItIsAbsent() {
             sameOriginFeed(3).use { server ->
                 assertEquals(listOf("f0", "f1", "f2"), runBlocking { names(petApi(server).listPetFeedPages().items()) })
@@ -4574,7 +4562,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvPagination008 a Link next URL on another origin is refused and no credentials are sent to it")
-        fun bhvPagination008ALinkNextUrlOnAnotherOriginIsRefusedAndNoCredentialsAreSentToIt() {
+        fun bhvPagination008ALinkNextURLOnAnotherOriginIsRefusedAndNoCredentialsAreSentToIt() {
             PagedServer { _, _ -> Reply.ok("[${petJson("stolen")}]") }.use { elsewhere ->
                 PagedServer { _, _ ->
                     Reply.ok("[${petJson("f0")}]", mapOf("Link" to "<${elsewhere.url()}/pet/feed?page=1>; rel=\"next\""))
@@ -4595,8 +4583,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination009 an empty page with a next cursor continues and an absent, null or empty cursor ends")
-        fun bhvPagination009AnEmptyPageWithANextCursorContinuesAndAnAbsentNullOrEmptyCursorEnds() {
+        @DisplayName("bhvPagination009 an empty page with a next cursor continues and an absent null or empty cursor ends iteration")
+        fun bhvPagination009AnEmptyPageWithANextCursorContinuesAndAnAbsentNullOrEmptyCursorEndsIteration() {
             for (end in listOf("", ",\"next_cursor\":null", ",\"next_cursor\":\"\"")) {
                 PagedServer { request, _ ->
                     Reply.ok(
@@ -4614,8 +4602,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination010 pages yields one page per response with its items, status, headers, decoded body and next cursor")
-        fun bhvPagination010PagesYieldsOnePagePerResponseWithItsItemsStatusHeadersBodyAndNextCursor() {
+        @DisplayName("bhvPagination010 pages yield one page per response with its items status headers body and next cursor")
+        fun bhvPagination010PagesYieldOnePagePerResponseWithItsItemsStatusHeadersBodyAndNextCursor() {
             PagedServer { request, _ ->
                 val page = request.param("cursor")?.substring(1)?.toInt() ?: 0
                 Reply.ok(catalogBody(page, 2, 2), mapOf("X-Page" to page.toString()))
@@ -4634,7 +4622,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvPagination011 the cursor passed to the paged method is the starting position and the first request sends it")
-        fun bhvPagination011TheCursorPassedToThePagedMethodIsTheStartingPosition() {
+        fun bhvPagination011TheCursorPassedToThePagedMethodIsTheStartingPositionAndTheFirstRequestSendsIt() {
             catalogServer(3, 1).use { server ->
                 assertEquals(
                     listOf("p1-0", "p2-0"),
@@ -4666,8 +4654,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination013 every other parameter, including the page size, is repeated unchanged on each page request")
-        fun bhvPagination013EveryOtherParameterIsRepeatedUnchangedOnEachPageRequest() {
+        @DisplayName("bhvPagination013 every other parameter including the page size is repeated unchanged on each page request")
+        fun bhvPagination013EveryOtherParameterIncludingThePageSizeIsRepeatedUnchangedOnEachPageRequest() {
             catalogServer(3, 1).use { server ->
                 runBlocking {
                     names(petApi(server).listPetCatalogPages(ListPetCatalogOptions(limit = 1, headers = mapOf("X-Keep" to "yes"))).items())
@@ -4682,10 +4670,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName(
-            "bhvPagination014 a cursor equal to the one just sent, or an offset that did not advance, raises a PaginationError instead of looping",
-        )
-        fun bhvPagination014ACursorEqualToTheOneJustSentRaisesAPaginationErrorInsteadOfLooping() {
+        @DisplayName("bhvPagination014 a repeated cursor or an offset that does not advance raises a pagination error not a loop")
+        fun bhvPagination014ARepeatedCursorOrAnOffsetThatDoesNotAdvanceRaisesAPaginationErrorNotALoop() {
             PagedServer { _, number -> Reply.ok("{\"items\":[${petJson("p$number")}],\"next_cursor\":\"c1\"}") }.use { server ->
                 val delivered = mutableListOf<String>()
                 val failure =
@@ -4699,8 +4685,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination015 an error on a later page is raised after the earlier pages' items were delivered and ends iteration")
-        fun bhvPagination015AnErrorOnALaterPageIsRaisedAfterTheEarlierItemsWereDelivered() {
+        @DisplayName("bhvPagination015 an error on a later page is raised after the earlier items are delivered and ends iteration")
+        fun bhvPagination015AnErrorOnALaterPageIsRaisedAfterTheEarlierItemsAreDeliveredAndEndsIteration() {
             PagedServer { request, _ ->
                 if (request.param("cursor") ==
                     null
@@ -4723,7 +4709,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvPagination016 a 503 on the second page is retried under the retry rules and iteration continues")
-        fun bhvPagination016A503OnTheSecondPageIsRetriedAndIterationContinues() {
+        fun bhvPagination016A503OnTheSecondPageIsRetriedUnderTheRetryRulesAndIterationContinues() {
             PagedServer { _, number ->
                 if (number ==
                     2
@@ -4740,7 +4726,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination017 the per-call timeout, headers and retry count apply to each page request")
+        @DisplayName("bhvPagination017 the per call timeout headers and retry count apply to each page request")
         fun bhvPagination017ThePerCallTimeoutHeadersAndRetryCountApplyToEachPageRequest() {
             PagedServer { _, number ->
                 if (number % 2 ==
@@ -4810,8 +4796,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination019 cancelling mid-iteration aborts the in-flight page request and is not reported as a timeout")
-        fun bhvPagination019CancellingMidIterationAbortsTheInFlightPageRequest() {
+        @DisplayName("bhvPagination019 cancelling mid iteration aborts the in flight page request and is not a timeout")
+        fun bhvPagination019CancellingMidIterationAbortsTheInFlightPageRequestAndIsNotATimeout() {
             PagedServer { request, _ ->
                 if (request.param("cursor") == null) Reply.ok(catalogBody(0, 1, 2)) else Reply.ok(catalogBody(1, 1, 2)).after(8000)
             }.use { server ->
@@ -4862,10 +4848,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName(
-            "bhvPagination021 a page that does not decode on a later page fails with the serialization error after the earlier items were delivered",
-        )
-        fun bhvPagination021APageThatDoesNotDecodeOnALaterPageFailsWithTheSerializationError() {
+        @DisplayName("bhvPagination021 a page that does not decode fails with a serialization error after the earlier items")
+        fun bhvPagination021APageThatDoesNotDecodeFailsWithASerializationErrorAfterTheEarlierItems() {
             PagedServer { _, number ->
                 if (number == 1) {
                     Reply.ok(catalogBody(0, 1, 2))
@@ -4929,7 +4913,7 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination023 an error from a Link-driven page request carries the path without the query")
+        @DisplayName("bhvPagination023 an error from a Link driven page request carries the path without the query")
         fun bhvPagination023AnErrorFromALinkDrivenPageRequestCarriesThePathWithoutTheQuery() {
             PagedServer { request, _ ->
                 if (request.param("page") != null) {
@@ -4957,10 +4941,8 @@ class BaseApiTest {
                 .toSortedSet()
 
         @Test
-        @DisplayName(
-            "bhvPagination024 an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method",
-        )
-        fun bhvPagination024AnOperationThatIsAmbiguousOrNotAGetGetsNoPagedMethod() {
+        @DisplayName("bhvPagination024 an operation with ambiguous cursors several arrays or a non GET method gets no paged method")
+        fun bhvPagination024AnOperationWithAmbiguousCursorsSeveralArraysOrANonGETMethodGetsNoPagedMethod() {
             assertEquals(
                 setOf(
                     "listPetCatalogPages",
@@ -4978,10 +4960,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName(
-            "bhvPagination025 a paged method has the same parameters in the same order as the base method and the base method is unchanged",
-        )
-        fun bhvPagination025APagedMethodHasTheSameParametersAsTheBaseMethod() {
+        @DisplayName("bhvPagination025 a paged method has the same parameters in the same order as the base method")
+        fun bhvPagination025APagedMethodHasTheSameParametersInTheSameOrderAsTheBaseMethod() {
             for (pages in PetApi::class.java.methods.filter { it.name.endsWith("Pages") }) {
                 val base = pages.name.removeSuffix("Pages")
                 val buffered =
@@ -4995,8 +4975,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination026 the generator option overrides inference and can switch an operation or the whole feature off")
-        fun bhvPagination026TheGeneratorOptionOverridesInferenceAndCanSwitchAnOperationOff() {
+        @DisplayName("bhvPagination026 the generator option overrides inference and can switch an operation or the feature off")
+        fun bhvPagination026TheGeneratorOptionOverridesInferenceAndCanSwitchAnOperationOrTheFeatureOff() {
             val names =
                 PetApi::class.java.methods
                     .map { it.name }
@@ -5024,8 +5004,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination028 the cursor for the next page is taken from the accepted response, never from a retried attempt")
-        fun bhvPagination028TheNextCursorIsTakenFromTheAcceptedResponseNeverFromARetriedAttempt() {
+        @DisplayName("bhvPagination028 the next pages cursor comes from the accepted response never from a retried attempt")
+        fun bhvPagination028TheNextPagesCursorComesFromTheAcceptedResponseNeverFromARetriedAttempt() {
             PagedServer { request, number ->
                 if (number == 1) {
                     Reply(503, "{\"items\":[],\"next_cursor\":\"WRONG\"}", mapOf("Retry-After" to "0"))
@@ -5041,7 +5021,7 @@ class BaseApiTest {
 
         @Test
         @DisplayName("bhvPagination029 a next URL in the body is followed and a next URL on another origin is refused")
-        fun bhvPagination029ANextUrlInTheBodyIsFollowedAndANextUrlOnAnotherOriginIsRefused() {
+        fun bhvPagination029ANextURLInTheBodyIsFollowedAndANextURLOnAnotherOriginIsRefused() {
             nextUrlServer(3).use { server ->
                 assertEquals(listOf("f0", "f1", "f2"), runBlocking { names(petApi(server).listPetNextUrlPages().items()) })
                 assertEquals(listOf(null, "1", "2"), paramsSeen(server, "p"))
@@ -5068,8 +5048,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination030 a vendor extension on an operation is read as a hint, and the override option wins over it")
-        fun bhvPagination030AVendorExtensionOnAnOperationIsReadAsAHint() {
+        @DisplayName("bhvPagination030 a vendor extension on an operation is read as a hint and the override option wins over it")
+        fun bhvPagination030AVendorExtensionOnAnOperationIsReadAsAHintAndTheOverrideOptionWinsOverIt() {
             assertTrue(
                 PetApi::class.java.methods.any { it.name == "listPetNotesPages" },
                 "the operation whose names are no known cursor is paged by its hint",
@@ -5077,8 +5057,8 @@ class BaseApiTest {
         }
 
         @Test
-        @DisplayName("bhvPagination031 the repeated-cursor failure is a PaginationError and is not a network error or an API error")
-        fun bhvPagination031TheRepeatedCursorFailureIsAPaginationErrorAndNotANetworkOrApiError() {
+        @DisplayName("bhvPagination031 a repeated cursor failure is a pagination error and is not a network error or an API error")
+        fun bhvPagination031ARepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError() {
             assertEquals(com.example.petstore.errors.OpenAPIException::class.java, PaginationException::class.java.superclass)
             PagedServer { _, _ -> Reply.ok("{\"items\":[],\"next_cursor\":\"c1\"}") }.use { server ->
                 val failure =
@@ -5132,8 +5112,8 @@ class BaseApiTest {
             )
 
         @Test
-        @DisplayName("bhvModels706 constraint validation is off by default and a body that breaks a keyword is sent unchanged")
-        fun bhvModels706ConstraintValidationIsOffByDefault() =
+        @DisplayName("bhvModels706 constraint validation is off by default so a body breaking a keyword is sent unchanged")
+        fun bhvModels706ConstraintValidationIsOffByDefaultSoABodyBreakingAKeywordIsSentUnchanged() =
             runBlocking<Unit> {
                 val client = ScriptedApiClient(listOf(204))
                 val api = StoreApi(client, Configuration.builder().baseUrl("http://localhost").build())

@@ -54,7 +54,7 @@ class StoreApiTest {
         private val api: StoreApi get() = sharedApi
 
         @Test
-        @DisplayName("bhvOperations117 placeOrder")
+        @DisplayName("bhvOperations117 placing an order returns the placed order")
         fun testPlaceOrder() {
             val order =
                 Order(
@@ -73,7 +73,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations119 placeOrder with HttpInfo")
+        @DisplayName("bhvOperations119 place order with http info")
         fun testPlaceOrderWithHttpInfo() {
             val order =
                 Order(
@@ -93,7 +93,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations104 getOrderById")
+        @DisplayName("bhvOperations104 getting an order by id returns that order")
         fun testGetOrderById() {
             val result = runBlocking { api.getOrderById(1L) }
 
@@ -102,7 +102,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations105 getOrderById with HttpInfo")
+        @DisplayName("bhvOperations105 get order by id with http info")
         fun testGetOrderByIdWithHttpInfo() {
             val result = runBlocking { api.getOrderByIdWithHttpInfo(1L) }
 
@@ -112,13 +112,13 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations099 deleteOrder")
+        @DisplayName("bhvOperations099 deleting an order sends the delete request")
         fun testDeleteOrder() {
             assertDoesNotThrow { runBlocking { api.deleteOrder(1L) } }
         }
 
         @Test
-        @DisplayName("bhvOperations110 getOrderById picks the status-specific error class for each typed status route")
+        @DisplayName("bhvOperations110 get Order By Id picks the status specific error class for each typed status route")
         fun testGetOrderByIdPicksTheStatusSpecificErrorClass() {
             val cases =
                 listOf(
@@ -140,7 +140,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations102 getInventory")
+        @DisplayName("bhvOperations102 getting the inventory returns the counts by status")
         fun testGetInventory() {
             val result = runBlocking { api.getInventory() }
 
@@ -148,7 +148,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations103 getInventory with HttpInfo")
+        @DisplayName("bhvOperations103 get inventory with http info")
         fun testGetInventoryWithHttpInfo() {
             val result = runBlocking { api.getInventoryWithHttpInfo() }
 
@@ -162,8 +162,8 @@ class StoreApiTest {
     @DisplayName("Mock tests")
     inner class MockTests {
         @Test
-        @DisplayName("bhvMisc011 an options object for an operation with no parameters accepts its settings and defaults them")
-        fun bhvMisc011OptionsWithNoParametersAcceptSettingsAndDefaultThem() {
+        @DisplayName("bhvMisc011 an options object for an operation with no parameters accepts timeout headers and retries")
+        fun bhvMisc011AnOptionsObjectForAnOperationWithNoParametersAcceptsTimeoutHeadersAndRetries() {
             val built =
                 com.example.petstore.api.options
                     .GetInventoryOptions(timeout = 5L, headers = mapOf("X-A" to "1"), maxRetries = 0)
@@ -179,8 +179,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc013 an operation with no parameters is called with no argument and returns its result")
-        fun bhvMisc013NoParameterOperationReturnsItsResult() =
+        @DisplayName("bhvMisc013 an operation with no parameters can be called with no argument and returns its result")
+        fun bhvMisc013AnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsItsResult() =
             runBlocking<Unit> {
                 val api = capturingStoreApi("""{"available":3}""") { _, _ -> }
 
@@ -188,7 +188,7 @@ class StoreApiTest {
             }
 
         @Test
-        @DisplayName("bhvOperations106 getOrderNotFound")
+        @DisplayName("bhvOperations106 getting an order that is not found raises the not found error")
         fun testGetOrderNotFound() {
             val engine =
                 MockEngine { _ ->
@@ -213,7 +213,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations118 placeOrderServerError")
+        @DisplayName("bhvOperations118 placing an order that fails with a server error raises the server error")
         fun testPlaceOrderServerError() {
             val engine =
                 MockEngine { _ ->
@@ -259,7 +259,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations100 deleteOrderNotFound")
+        @DisplayName("bhvOperations100 deleting an order that is not found raises the not found error")
         fun testDeleteOrderNotFound() {
             val engine =
                 MockEngine { _ ->
@@ -302,7 +302,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations098 createAccount sends the writeOnly password and keeps the readOnly id")
+        @DisplayName("bhvOperations098 create Account sends the write Only password and decodes the read Only id")
         fun testCreateAccountSendsAndReceivesReadOnlyAndWriteOnly() {
             // F1128/D56
             var sent = ""
@@ -317,13 +317,13 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations113 getSwatch decodes a bare enum")
+        @DisplayName("bhvOperations113 get Swatch decodes a bare enum")
         fun bhvOperations113GetSwatchDecodesABareEnum() {
             assertEquals(Swatch.GREEN, runBlocking { capturingStoreApi("\"green\"").getSwatch() })
         }
 
         @Test
-        @DisplayName("bhvOperations114 getSwatchGroups decodes enum leaves into Swatch")
+        @DisplayName("bhvOperations114 get Swatch Groups decodes enum leaves into Swatch")
         fun bhvOperations114GetSwatchGroupsDecodesEnumLeavesIntoSwatch() {
             assertEquals(
                 listOf(mapOf("a" to Swatch.RED), mapOf("b" to Swatch.BLUE)),
@@ -332,8 +332,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations115 getTimestampGroups decodes date-time leaves into Date")
-        fun bhvOperations115GetTimestampGroupsDecodesDateTimeLeaves() {
+        @DisplayName("bhvOperations115 get Timestamp Groups decodes date time leaves into Date")
+        fun bhvOperations115GetTimestampGroupsDecodesDateTimeLeavesIntoDate() {
             val groups =
                 runBlocking {
                     capturingStoreApi("""[{"t":"2024-01-15T10:30:00Z"}]""").getTimestampGroups()
@@ -342,7 +342,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations108 getDepartment decodes the mutually recursive models")
+        @DisplayName("bhvOperations108 get Department decodes the mutually recursive models")
         fun bhvOperations108GetDepartmentDecodesTheMutuallyRecursiveModels() {
             val department =
                 runBlocking {
@@ -352,7 +352,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations109 getMatrix decodes an array of integer arrays")
+        @DisplayName("bhvOperations109 get Matrix decodes an array of integer arrays")
         fun bhvOperations109GetMatrixDecodesAnArrayOfIntegerArrays() {
             assertEquals(
                 listOf(listOf(1, 2), listOf(3, 4)),
@@ -361,7 +361,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations116 getTree decodes the self-recursive model")
+        @DisplayName("bhvOperations116 get Tree decodes the self recursive model")
         fun bhvOperations116GetTreeDecodesTheSelfRecursiveModel() {
             val tree =
                 runBlocking { capturingStoreApi("""{"value":"a","child":{"value":"b","child":{"value":"c"}}}""").getTree() }
@@ -369,8 +369,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations123 getDefaults applies the schema defaults to missing fields")
-        fun bhvOperations123GetDefaultsAppliesTheSchemaDefaultsToMissingFields() {
+        @DisplayName("bhvOperations123 test get defaults applies the schema defaults to missing fields")
+        fun bhvOperations123TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields() {
             val defaults = runBlocking { capturingStoreApi("{}").getDefaults() }
             assertEquals(3, defaults.retries)
             assertEquals(Defaults.ModeEnum.MEDIUM, defaults.mode)
@@ -378,7 +378,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations112 getStockItem decodes the integer enum, the open-valued enum and the nested arrays")
+        @DisplayName("bhvOperations112 get Stock Item decodes the int enum and the nested arrays")
         fun testGetStockItemDecodesEnumsAndNestedArrays() {
             val item =
                 runBlocking {
@@ -390,7 +390,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations129 reserveStock decodes a 200 body as the Reservation")
+        @DisplayName("bhvOperations129 a 200 response from reserve Stock decodes as the existing reservation")
         fun testReserveStockDecodesA200BodyAsTheReservation() {
             val existing =
                 runBlocking {
@@ -402,7 +402,7 @@ class StoreApiTest {
 
         @Test
         @DisplayName("bhvMisc114 a success response is decoded by the decoder for the status code actually received")
-        fun bhvMisc114ASuccessResponseIsDecodedForTheStatusActuallyReceived() {
+        fun bhvMisc114ASuccessResponseIsDecodedByTheDecoderForTheStatusCodeActuallyReceived() {
             val created =
                 runBlocking {
                     capturingStoreApi(
@@ -414,8 +414,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations120 reserveStock decodes a 201 body as the new receipt")
-        fun bhvOperations120ReserveStockDecodesA201BodyAsTheReceipt() {
+        @DisplayName("bhvOperations120 reserve Stock decodes a 201 body as the new receipt")
+        fun bhvOperations120ReserveStockDecodesA201BodyAsTheNewReceipt() {
             val created =
                 runBlocking {
                     capturingStoreApi(
@@ -428,8 +428,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc048 a success status that no declared response row names decodes as the operation's union return type")
-        fun bhvMisc048AnUndeclaredSuccessStatusDecodesAsTheUnionReturnType() {
+        @DisplayName("bhvMisc048 a success status no declared response names decodes as the operations union return type")
+        fun bhvMisc048ASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType() {
             val result =
                 runBlocking {
                     capturingStoreApi("""{"reservationId":7,"quantity":2}""", HttpStatusCode.Accepted).reserveStock()
@@ -438,8 +438,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvMisc079 each operation success status decodes its body as the type declared for the status it arrived with")
-        fun bhvMisc079EachSuccessStatusDecodesItsOwnDeclaredType() {
+        @DisplayName("bhvMisc079 operations declaring different body types per success status decode each by its own status")
+        fun bhvMisc079OperationsDeclaringDifferentBodyTypesPerSuccessStatusDecodeEachByItsOwnStatus() {
             val held =
                 runBlocking {
                     capturingStoreApi("""{"reservationId":31,"quantity":4}""").reserveStock()
@@ -456,10 +456,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName(
-            "bhvMisc080 a response body is decoded with the schema of its own status code, so a body that fits another status is refused",
-        )
-        fun bhvMisc080AResponseBodyIsDecodedWithItsOwnStatusSchema() {
+        @DisplayName("bhvMisc080 a response body is decoded with the schema of its own status code so other bodies are refused")
+        fun bhvMisc080AResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused() {
             assertThrows(com.example.petstore.errors.SerializationException::class.java) {
                 runBlocking {
                     capturingStoreApi(
@@ -471,10 +469,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName(
-            "bhvOperations154 a body is checked only against the schema of its own status, and a body that matches neither is refused",
-        )
-        fun bhvOperations154ABodyIsCheckedOnlyAgainstItsOwnStatus() {
+        @DisplayName("bhvOperations154 a response body is checked only against the schema of its own status code")
+        fun bhvOperations154AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode() {
             assertThrows(com.example.petstore.errors.SerializationException::class.java) {
                 runBlocking {
                     capturingStoreApi("""{"unrelated":1}""", HttpStatusCode.OK).reserveStock()
@@ -488,7 +484,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvUnions036 F1062: the status code, not the shape of the body, picks the variant")
+        @DisplayName("bhvUnions036 the response status selects which declared variant decodes a response and a misfit is refused")
         fun testReserveStockRefusesABodyThatDoesNotFitItsStatus() {
             assertThrows(com.example.petstore.errors.SerializationException::class.java) {
                 runBlocking {
@@ -505,7 +501,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations124 getOrderByTrackingId puts the canonical lowercase uuid in the path")
+        @DisplayName("bhvOperations124 test get order by tracking id puts the lowercase uuid in the path")
         fun testGetOrderByTrackingIdSendsLowercaseUuid() {
             val paths = mutableListOf<String>()
             val engine =
@@ -534,8 +530,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvLangkotlin053 searchStore sends a format time query value as HH:mm:ss with truncated milliseconds")
-        fun bhvLangkotlin053TestSearchStoreSendsPartialTime() {
+        @DisplayName("bhvLangkotlin053 a partial time value is sent in its shortened form")
+        fun bhvLangkotlin053APartialTimeValueIsSentInItsShortenedForm() {
             val captured = mutableListOf<String>()
             val engine =
                 MockEngine { request ->
@@ -563,7 +559,7 @@ class StoreApiTest {
 
         @Test
         @DisplayName("bhvOperations155 an operation sends its query parameters in the order the specification declares them")
-        fun bhvOperations155QueryParametersFollowTheSpecOrder() {
+        fun bhvOperations155AnOperationSendsItsQueryParametersInTheOrderTheSpecificationDeclaresThem() {
             var query = ""
             val api =
                 capturingStoreApi(
@@ -578,9 +574,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName(
-            "bhvOperations128 a content query parameter that cannot be serialized raises a serialization error and sends no request",
-        )
+        @DisplayName("bhvOperations128 a content query parameter that cannot be serialized raises a serialization error sending nothing")
         fun unserializableContentQueryRaisesSerializationExceptionWithoutARequest() {
             var requests = 0
             val engine =
@@ -607,7 +601,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations139 a time query parameter keeps its fractional seconds when non-zero")
+        @DisplayName("bhvOperations139 a time query parameter keeps its fractional seconds when non zero")
         fun timeQueryKeepsItsNonZeroFractionalSeconds() {
             val captured = mutableListOf<String>()
             val engine =
@@ -635,7 +629,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations122 getBySwatch sends the enum wire value in the path, the query and the header")
+        @DisplayName("bhvOperations122 test get by swatch sends the enum wire value in path query and header")
         fun testGetBySwatchSendsEnumWireValues() {
             var capturedPath: String? = null
             var capturedQuery: String? = null
@@ -673,7 +667,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations107 getBySwatch omits the optional query and header when no options are given")
+        @DisplayName("bhvOperations107 get By Swatch omits the optional query parameter and header when they are not set")
         fun testGetBySwatchOmitsAbsentOptions() {
             var capturedQuery: String? = null
             var capturedHeader: String? = null
@@ -701,8 +695,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations006 ApiResult rawBody is a non-null String for an empty body")
-        fun bhvOperations006RawBodyIsANonNullStringForAnEmptyBody() {
+        @DisplayName("bhvOperations006 the raw body is a non nil string even for an empty body")
+        fun bhvOperations006TheRawBodyIsANonNilStringEvenForAnEmptyBody() {
             val result = runBlocking { capturingStoreApi("", HttpStatusCode.NoContent).deleteOrderWithHttpInfo(1L) }
 
             // Assigning to a non-null String compiles only if rawBody is non-null.
@@ -711,8 +705,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations018 the WithHttpInfo variant returns status, data, headers and rawBody")
-        fun bhvOperations018WithHttpInfoReturnsStatusDataHeadersAndRawBody() {
+        @DisplayName("bhvOperations018 the with http info variant returns a result with status data headers and raw body")
+        fun bhvOperations018TheWithHttpInfoVariantReturnsAResultWithStatusDataHeadersAndRawBody() {
             val body = """{"id":7,"petId":1,"quantity":1,"status":"placed","complete":false}"""
 
             val result = runBlocking { capturingStoreApi(body).getOrderByIdWithHttpInfo(7L) }
@@ -724,8 +718,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations097 the content query parameter q is the object serializer output")
-        fun bhvOperations097ContentQueryParameterIsTheObjectSerializerOutput() {
+        @DisplayName("bhvOperations097 content json query param is the object serializer output")
+        fun bhvOperations097ContentJsonQueryParamIsTheObjectSerializerOutput() {
             var query: io.ktor.http.Parameters? = null
             val api = capturingStoreApi("[]", capture = { request, _ -> query = request.url.parameters })
 
@@ -735,8 +729,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations121 the content header X-Filter is the object serializer output")
-        fun bhvOperations121ContentHeaderXFilterIsTheObjectSerializerOutput() {
+        @DisplayName("bhvOperations121 search Store sends the content header X Filter as the Object Serializer JSON")
+        fun bhvOperations121SearchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON() {
             var header: String? = null
             val api = capturingStoreApi("[]", capture = { request, _ -> header = request.headers["X-Filter"] })
 
@@ -746,7 +740,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations101 getGroupedCategories decodes nested array-of-map leaves into typed Category instances")
+        @DisplayName("bhvOperations101 get grouped categories deserializes nested leaves to typed models")
         fun testGetGroupedCategoriesNestedContainer() {
             // The response is Array<Map<String, Category>>. Each leaf value must
             // be deserialized into a typed Category, not left as a raw map, so a
@@ -781,7 +775,7 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations096 F827: an operation with no parameter and no security still takes per-call headers and retries")
+        @DisplayName("bhvOperations096 an operation without parameters or security takes per call headers")
         fun testOperationWithNothingOfItsOwnTakesPerCallOptions() {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
@@ -811,8 +805,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvServers031 an operation under a path item that declares its own servers is sent to the server chosen from them")
-        fun bhvServers031PathItemServersAreUsed() {
+        @DisplayName("bhvServers031 an operation under a path item with its own servers is sent to a server chosen from them")
+        fun bhvServers031AnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem() {
             var capturedUrl: String? = null
             val engine =
                 MockEngine { request ->
@@ -836,8 +830,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvOperations166 a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method")
-        fun bhvOperations166EachMethodIsSentAsItself() {
+        @DisplayName("bhvOperations166 a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method")
+        fun bhvOperations166APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod() {
             val methods = mutableListOf<String>()
             val engine =
                 MockEngine { request ->
@@ -874,8 +868,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders501 the response headers type reads each declared header in its type, in any letter case")
-        fun bhvHeaders501ResponseHeadersAreReadInTheirDeclaredTypes() {
+        @DisplayName("bhvHeaders501 typed response headers read each declared header in its type leaving absent ones empty")
+        fun bhvHeaders501TypedResponseHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
             val headers = GetMemoResponseHeaders.from(mapOf("x-revision" to "7", "X-LABELS" to "a, b"))
 
             assertEquals(7, headers.xRevision)
@@ -884,8 +878,8 @@ class StoreApiTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders502 a declared response header that does not parse raises a serialization error")
-        fun bhvHeaders502UnparseableResponseHeaderRaisesASerializationError() {
+        @DisplayName("bhvHeaders502 a response header that does not parse as its declared type raises a serialization error")
+        fun bhvHeaders502AResponseHeaderThatDoesNotParseAsItsDeclaredTypeRaisesASerializationError() {
             val error =
                 assertThrows(SerializationException::class.java) {
                     GetMemoResponseHeaders.from(mapOf("x-revision" to "seven"))

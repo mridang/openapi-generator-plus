@@ -43,8 +43,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam071 a content-encoded JSON value is segment-encoded once")
-    void bhvSerializationParam071ContentEncodedJsonIsSegmentEncoded() {
+    @DisplayName("bhvSerializationParam071 path is segment encoded once")
+    void bhvSerializationParam071PathIsSegmentEncodedOnce() {
       assertEquals(
           "%7B%22k%22:%22v%22%7D",
           ValueSerializer.encodePathSegment(
@@ -52,8 +52,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam029 a dot segment value is rejected")
-    void bhvSerializationParam029DotSegmentValueIsRejected() {
+    @DisplayName("bhvSerializationParam029 dot segment path values raise Argument Error")
+    void bhvSerializationParam029DotSegmentPathValuesRaiseArgumentError() {
       for (String dots : List.of(".", "..")) {
         IllegalArgumentException ex =
             assertThrows(
@@ -66,8 +66,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam072 a value merely containing dots is kept")
-    void bhvSerializationParam072ValueContainingDotsIsKept() {
+    @DisplayName("bhvSerializationParam072 path styled simple keeps dots inside a value")
+    void bhvSerializationParam072PathStyledSimpleKeepsDotsInsideAValue() {
       assertEquals(
           "a..b",
           ValueSerializer.serializeStyled("name", "a..b", "path", "string", null, "simple", false));
@@ -78,27 +78,27 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam100 string returns URL-encoded value")
-    void bhvSerializationParam100StringReturnsUrlEncodedValue() {
+    @DisplayName("bhvSerializationParam100 string returns URL encoded value")
+    void bhvSerializationParam100StringReturnsURLEncodedValue() {
       assertEquals("hello", ValueSerializer.serialize("hello", "path", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam102 string with spaces is URL-encoded")
-    void bhvSerializationParam102StringWithSpacesIsUrlEncoded() {
+    @DisplayName("bhvSerializationParam102 string with spaces is URL encoded")
+    void bhvSerializationParam102StringWithSpacesIsURLEncoded() {
       assertEquals(
           "hello%20world", ValueSerializer.serialize("hello world", "path", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam101 string with slash is URL-encoded")
-    void bhvSerializationParam101StringWithSlashIsUrlEncoded() {
+    @DisplayName("bhvSerializationParam101 string with slash is URL encoded")
+    void bhvSerializationParam101StringWithSlashIsURLEncoded() {
       assertEquals("a%2Fb", ValueSerializer.serialize("a/b", "path", "string", null));
     }
 
     @Test
     @DisplayName("bhvSerializationParam044 integer returns string")
-    void bhvSerializationParam044AnIntegerInAPathIsWrittenAsItsDigits() {
+    void bhvSerializationParam044IntegerReturnsString() {
       assertEquals("42", ValueSerializer.serialize(42, "path", "integer", null));
     }
 
@@ -125,56 +125,56 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName("bhvSerializationParam034 empty string preserved")
-    void bhvSerializationParam034AnEmptyStringIsKeptAsAnEmptyValue() {
+    void bhvSerializationParam034EmptyStringPreserved() {
       assertEquals("", ValueSerializer.serialize("", "path", "string", null));
       assertEquals("", ValueSerializer.serialize("", "query", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam016 ASCII-safe pass-through")
-    void bhvSerializationParam016AsciiSafePassThrough() {
+    @DisplayName("bhvSerializationParam016 ASCII safe pass through")
+    void bhvSerializationParam016ASCIISafePassThrough() {
       assertEquals("abc123", ValueSerializer.serialize("abc123", "path", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam092 space encoded as %20")
-    void bhvSerializationParam092ASpaceIsWrittenAsPercent20() {
+    @DisplayName("bhvSerializationParam092 a space is encoded as 20")
+    void bhvSerializationParam092ASpaceIsEncodedAs20() {
       assertEquals("a%20b", ValueSerializer.serialize("a b", "path", "string", null));
     }
 
     @Test
     @DisplayName("bhvSerializationParam091 slash encoded")
-    void bhvSerializationParam091ASlashIsPercentEncoded() {
+    void bhvSerializationParam091SlashEncoded() {
       assertEquals("a%2Fb", ValueSerializer.serialize("a/b", "path", "string", null));
     }
 
     @Test
     @DisplayName("bhvSerializationParam079 question mark encoded")
-    void bhvSerializationParam079AQuestionMarkIsPercentEncoded() {
+    void bhvSerializationParam079QuestionMarkEncoded() {
       assertEquals("a%3Fb", ValueSerializer.serialize("a?b", "path", "string", null));
     }
 
     @Test
     @DisplayName("bhvSerializationParam043 hash encoded")
-    void bhvSerializationParam043AHashSignIsPercentEncoded() {
+    void bhvSerializationParam043HashEncoded() {
       assertEquals("a%23b", ValueSerializer.serialize("a#b", "path", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam081 semicolon preserved (sub-delimiter)")
-    void bhvSerializationParam081ASemicolonIsLeftUnencodedAsASubDelimiter() {
+    @DisplayName("bhvSerializationParam081 a semicolon is preserved as a sub delimiter")
+    void bhvSerializationParam081ASemicolonIsPreservedAsASubDelimiter() {
       assertEquals("a;b", ValueSerializer.serialize("a;b", "path", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam026 comma preserved (sub-delimiter)")
-    void bhvSerializationParam026ACommaIsLeftUnencodedAsASubDelimiter() {
+    @DisplayName("bhvSerializationParam026 a comma is preserved as a sub delimiter")
+    void bhvSerializationParam026ACommaIsPreservedAsASubDelimiter() {
       assertEquals("a,b", ValueSerializer.serialize("a,b", "path", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam025 colon preserved (sub-delimiter)")
-    void bhvSerializationParam025AColonIsLeftUnencodedAsASubDelimiter() {
+    @DisplayName("bhvSerializationParam025 a colon is preserved as a sub delimiter")
+    void bhvSerializationParam025AColonIsPreservedAsASubDelimiter() {
       assertEquals("a:b", ValueSerializer.serialize("a:b", "path", "string", null));
     }
 
@@ -185,20 +185,20 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam103 unicode encoded as UTF-8 percent")
+    @DisplayName("bhvSerializationParam103 unicode encoded as UTF 8 percent")
     void bhvSerializationParam103UnicodeEncodedAsUTF8Percent() {
       assertEquals("%E6%97%A5%E6%9C%AC", ValueSerializer.serialize("日本", "path", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam077 plus preserved (sub-delimiter)")
-    void bhvSerializationParam077APlusSignIsLeftUnencodedAsASubDelimiter() {
+    @DisplayName("bhvSerializationParam077 a plus sign is preserved as a sub delimiter")
+    void bhvSerializationParam077APlusSignIsPreservedAsASubDelimiter() {
       assertEquals("a+b", ValueSerializer.serialize("a+b", "path", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam119 tilde preserved (RFC 3986 unreserved)")
-    void bhvSerializationParam119TildeIsKeptLiteralInAPathValue() {
+    @DisplayName("bhvSerializationParam119 a tilde is kept literal in a path parameter value")
+    void bhvSerializationParam119ATildeIsKeptLiteralInAPathParameterValue() {
       // '~' is an RFC 3986 unreserved character and MUST NOT be
       // percent-encoded. URLEncoder emits %7E; the canonical encoding
       // (Node, C#, etc.) keeps a literal '~'.
@@ -208,7 +208,7 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName("tilde preserved in styled path array items")
-    void bhvLangjava056TildePreservedInStyledArray() {
+    void bhvLangjava056ATildeInEachElementOfAStyledArrayValueIsLeftUnencoded() {
       assertEquals(
           "a~b,c~d",
           ValueSerializer.serializeStyled(
@@ -216,14 +216,14 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam004 already-percent-encoded is re-encoded (literal %)")
+    @DisplayName("bhvSerializationParam004 an already percent encoded value is encoded again")
     void bhvSerializationParam004AnAlreadyPercentEncodedValueIsEncodedAgain() {
       // Inputs are treated as raw literals; the '%' is itself encoded.
       assertEquals("a%2520b", ValueSerializer.serialize("a%20b", "path", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam059 matrix style with reserved char in value")
+    @DisplayName("bhvSerializationParam059 matrix style encodes value")
     void bhvSerializationParam059MatrixStyleEncodesValue() {
       assertEquals(
           ";id=a%20b",
@@ -231,7 +231,7 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam088 simple style array with reserved chars")
+    @DisplayName("bhvSerializationParam088 simple style array encodes each item")
     void bhvSerializationParam088SimpleStyleArrayEncodesEachItem() {
       assertEquals(
           "a%20b,c%3Fd",
@@ -240,7 +240,7 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam069 path_array_item_with_reserved_char_is_percent_encoded")
+    @DisplayName("bhvSerializationParam069 path array item with reserved char is percent encoded")
     void bhvSerializationParam069PathArrayItemWithReservedCharIsPercentEncoded() {
       // Gap W1 regression: every per-item path value in a styled array
       // must be percent-encoded BEFORE being joined with the structural
@@ -258,14 +258,14 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam070 empty string returns empty string")
-    void bhvSerializationParam070EmptyStringReturnsEmpty() {
+    @DisplayName("bhvSerializationParam070 path encoding parity null returns empty")
+    void bhvSerializationParam070PathEncodingParityNullReturnsEmpty() {
       assertEquals("", ValueSerializer.serialize("", "path", "string", null));
     }
 
     @Test
     @DisplayName("bhvSerializationParam066 null returns empty string in path location")
-    void bhvSerializationParam066NullReturnsEmptyInPath() {
+    void bhvSerializationParam066NullReturnsEmptyStringInPathLocation() {
       assertEquals("", ValueSerializer.serialize(null, "path", "string", null));
     }
   }
@@ -276,23 +276,23 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName(
-        "bhvSerializationParam048 keeps the time of a date-time parameter that is not a format:"
-            + " date")
-    void bhvSerializationParam048DateTimeWithoutDateFormatKeepsTheTime() {
+        "bhvSerializationParam048 the time of a date time parameter that is not a date format is"
+            + " kept")
+    void bhvSerializationParam048TheTimeOfADateTimeParameterThatIsNotADateFormatIsKept() {
       java.time.OffsetDateTime at = java.time.OffsetDateTime.parse("2024-05-06T07:08:09Z");
       assertEquals(
           "2024-05-06T07:08:09.000+00:00", ValueSerializer.serialize(at, "query", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam078 query location is not path-encoded")
+    @DisplayName("bhvSerializationParam078 query location is not path encoded")
     void bhvSerializationParam078QueryLocationIsNotPathEncoded() {
       assertEquals("a/b c", ValueSerializer.serialize("a/b c", "query", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam083 a set expands like a list")
-    void bhvSerializationParam083SetExpandsLikeAList() {
+    @DisplayName("bhvSerializationParam083 serialize Value expands a Set like a List")
+    void bhvSerializationParam083SerializeValueExpandsASetLikeAList() {
       assertEquals(
           Arrays.asList("red", "green"),
           ValueSerializer.serialize(
@@ -303,20 +303,20 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam067 null returns null")
-    void bhvSerializationParam067NullReturnsNull() {
+    @DisplayName("bhvSerializationParam067 null returns nil")
+    void bhvSerializationParam067NullReturnsNil() {
       assertNull(ValueSerializer.serialize(null, "query", "string", null));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam096 string returns as-is")
+    @DisplayName("bhvSerializationParam096 string returns as is")
     void bhvSerializationParam096StringReturnsAsIs() {
       assertEquals("hello", ValueSerializer.serialize("hello", "query", "string", null));
     }
 
     @Test
     @DisplayName("bhvSerializationParam045 integer returns string")
-    void bhvSerializationParam045AnIntegerInAQueryIsWrittenAsItsDigits() {
+    void bhvSerializationParam045IntegerReturnsString() {
       assertEquals("42", ValueSerializer.serialize(42, "query", "integer", null));
     }
 
@@ -395,7 +395,7 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam090 single-element array returns single value")
+    @DisplayName("bhvSerializationParam090 single element array returns single value")
     void bhvSerializationParam090SingleElementArrayReturnsSingleValue() {
       assertEquals("a", ValueSerializer.serialize(List.of("a"), "query", "array", null));
     }
@@ -420,14 +420,15 @@ class ValueSerializerTest {
         delimiter = '#',
         value = {"csv#1,,3", "ssv#1  3", "pipes#1||3", "tsv#1\t\t3"})
     @DisplayName("bhvSerializationParam001 a null array element keeps its empty slot")
-    void bhvSerializationParam001NullArrayElementKeepsItsEmptySlot(String format, String expected) {
+    void bhvSerializationParam001ANullArrayElementKeepsItsEmptySlot(
+        String format, String expected) {
       assertEquals(
           expected, ValueSerializer.serialize(Arrays.asList(1, null, 3), "query", "array", format));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam011 a null element in a multi array becomes an empty value")
-    void bhvSerializationParam011NullArrayElementInMultiBecomesAnEmptyValue() {
+    @DisplayName("bhvSerializationParam011 array keeps an empty slot for a null element with multi")
+    void bhvSerializationParam011ArrayKeepsAnEmptySlotForANullElementWithMulti() {
       assertEquals(
           Arrays.asList("1", "", "3"),
           ValueSerializer.serialize(Arrays.asList(1, null, 3), "query", "array", "multi"));
@@ -440,8 +441,8 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName(
-        "bhvSerializationParam082 serializeStyled writes a simple-style object as a header list")
-    void bhvSerializationParam082SimpleStyleObjectIsAHeaderList() {
+        "bhvSerializationParam082 serialize Styled writes a simple style object as a header list")
+    void bhvSerializationParam082SerializeStyledWritesASimpleStyleObjectAsAHeaderList() {
       Map<String, Object> user = new java.util.LinkedHashMap<>();
       user.put("role", "admin");
       user.put("firstName", "Alex");
@@ -457,14 +458,14 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam097 string returns as-is")
+    @DisplayName("bhvSerializationParam097 string returns as is")
     void bhvSerializationParam097StringReturnsAsIs() {
       assertEquals("hello", ValueSerializer.serialize("hello", "header", "string", null));
     }
 
     @Test
     @DisplayName("bhvSerializationParam046 integer returns string")
-    void bhvSerializationParam046AnIntegerInAHeaderIsWrittenAsItsDigits() {
+    void bhvSerializationParam046IntegerReturnsString() {
       assertEquals("42", ValueSerializer.serialize(42, "header", "integer", null));
     }
 
@@ -507,14 +508,14 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam098 string returns as-is")
+    @DisplayName("bhvSerializationParam098 string returns as is")
     void bhvSerializationParam098StringReturnsAsIs() {
       assertEquals("hello", ValueSerializer.serialize("hello", "form", "string", null));
     }
 
     @Test
     @DisplayName("bhvSerializationParam047 integer returns string")
-    void bhvSerializationParam047AnIntegerInAFormIsWrittenAsItsDigits() {
+    void bhvSerializationParam047IntegerReturnsString() {
       assertEquals("42", ValueSerializer.serialize(42, "form", "integer", null));
     }
 
@@ -536,7 +537,7 @@ class ValueSerializerTest {
   class CookieTests {
 
     @Test
-    @DisplayName("bhvSerializationParam099 string returns as-is")
+    @DisplayName("bhvSerializationParam099 string returns as is")
     void bhvSerializationParam099StringReturnsAsIs() {
       assertEquals("hello", ValueSerializer.serialize("hello", "cookie", "string", null));
     }
@@ -553,16 +554,16 @@ class ValueSerializerTest {
   class MatrixStyleTests {
 
     @Test
-    @DisplayName("bhvSerializationParam058 scalar returns semicolon-prefixed name=value")
-    void bhvSerializationParam058ScalarReturnsSemicolonPrefixedNameValue() {
+    @DisplayName("bhvSerializationParam058 matrix scalar returns semicolon prefixed name value")
+    void bhvSerializationParam058MatrixScalarReturnsSemicolonPrefixedNameValue() {
       assertEquals(
           ";color=blue",
           ValueSerializer.serializeStyled("color", "blue", "path", "string", null, "matrix", true));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam055 array with explode false joins with comma")
-    void bhvSerializationParam055ArrayExplodeFalseJoinsWithComma() {
+    @DisplayName("bhvSerializationParam055 matrix array with explode false joins with comma")
+    void bhvSerializationParam055MatrixArrayWithExplodeFalseJoinsWithComma() {
       assertEquals(
           ";color=blue,black",
           ValueSerializer.serializeStyled(
@@ -570,8 +571,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam056 array with explode true repeats name")
-    void bhvSerializationParam056ArrayExplodeTrueRepeatsName() {
+    @DisplayName("bhvSerializationParam056 matrix array with explode true repeats name")
+    void bhvSerializationParam056MatrixArrayWithExplodeTrueRepeatsName() {
       assertEquals(
           ";color=blue;color=black",
           ValueSerializer.serializeStyled(
@@ -579,8 +580,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam057 null returns empty string")
-    void bhvSerializationParam057NullReturnsEmptyString() {
+    @DisplayName("bhvSerializationParam057 matrix null returns empty string")
+    void bhvSerializationParam057MatrixNullReturnsEmptyString() {
       assertEquals(
           "",
           ValueSerializer.serializeStyled("color", null, "path", "string", null, "matrix", true));
@@ -600,16 +601,16 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam052 scalar returns dot-prefixed value")
-    void bhvSerializationParam052ScalarReturnsDotPrefixedValue() {
+    @DisplayName("bhvSerializationParam052 label scalar returns dot prefixed value")
+    void bhvSerializationParam052LabelScalarReturnsDotPrefixedValue() {
       assertEquals(
           ".blue",
           ValueSerializer.serializeStyled("color", "blue", "path", "string", null, "label", true));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam049 array with explode false joins with comma")
-    void bhvSerializationParam049ArrayExplodeFalseJoinsWithComma() {
+    @DisplayName("bhvSerializationParam049 label array with explode false joins with comma")
+    void bhvSerializationParam049LabelArrayWithExplodeFalseJoinsWithComma() {
       assertEquals(
           ".blue,black",
           ValueSerializer.serializeStyled(
@@ -617,8 +618,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam050 array with explode true joins with dot separator")
-    void bhvSerializationParam050ArrayExplodeTrueJoinsWithDot() {
+    @DisplayName("bhvSerializationParam050 label array with explode true joins with dot separator")
+    void bhvSerializationParam050LabelArrayWithExplodeTrueJoinsWithDotSeparator() {
       assertEquals(
           ".blue.black",
           ValueSerializer.serializeStyled(
@@ -626,8 +627,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam051 null returns empty string")
-    void bhvSerializationParam051NullReturnsEmptyString() {
+    @DisplayName("bhvSerializationParam051 label null returns empty string")
+    void bhvSerializationParam051LabelNullReturnsEmptyString() {
       assertEquals(
           "",
           ValueSerializer.serializeStyled("color", null, "path", "string", null, "label", true));
@@ -639,8 +640,8 @@ class ValueSerializerTest {
   class SpaceDelimitedStyleTests {
 
     @Test
-    @DisplayName("bhvSerializationParam094 spaceDelimited array with explode true returns list")
-    void bhvSerializationParam094SpaceDelimitedExplodeReturnsList() {
+    @DisplayName("bhvSerializationParam094 space Delimited array with explode true returns list")
+    void bhvSerializationParam094SpaceDelimitedArrayWithExplodeTrueReturnsList() {
       assertEquals(
           Arrays.asList("red", "green", "blue"),
           ValueSerializer.serializeStyled(
@@ -654,8 +655,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam093 array joins with space")
-    void bhvSerializationParam093ArrayJoinsWithSpace() {
+    @DisplayName("bhvSerializationParam093 space Delimited array joins with space")
+    void bhvSerializationParam093SpaceDelimitedArrayJoinsWithSpace() {
       assertEquals(
           "blue black",
           ValueSerializer.serializeStyled(
@@ -679,8 +680,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam095 scalar returns stringified value")
-    void bhvSerializationParam095ScalarReturnsStringifiedValue() {
+    @DisplayName("bhvSerializationParam095 space Delimited scalar returns stringified value")
+    void bhvSerializationParam095SpaceDelimitedScalarReturnsStringifiedValue() {
       assertEquals(
           "blue",
           ValueSerializer.serializeStyled(
@@ -693,8 +694,8 @@ class ValueSerializerTest {
   class PipeDelimitedStyleTests {
 
     @Test
-    @DisplayName("bhvSerializationParam075 pipeDelimited array with explode true returns list")
-    void bhvSerializationParam075PipeDelimitedExplodeReturnsList() {
+    @DisplayName("bhvSerializationParam075 pipe Delimited array with explode true returns list")
+    void bhvSerializationParam075PipeDelimitedArrayWithExplodeTrueReturnsList() {
       assertEquals(
           Arrays.asList("red", "green", "blue"),
           ValueSerializer.serializeStyled(
@@ -708,8 +709,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam074 array joins with pipe")
-    void bhvSerializationParam074ArrayJoinsWithPipe() {
+    @DisplayName("bhvSerializationParam074 pipe Delimited array joins with pipe")
+    void bhvSerializationParam074PipeDelimitedArrayJoinsWithPipe() {
       assertEquals(
           "blue|black",
           ValueSerializer.serializeStyled(
@@ -734,8 +735,10 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName(
-        "bhvSerialization016 an object-valued delimited parameter alternates keys and values")
-    void bhvSerialization016ObjectInDelimitedStyleAlternatesKeysAndValues() {
+        "bhvSerialization016 an object valued parameter in a delimited style alternates keys and"
+            + " values joined by the delimiter")
+    void
+        bhvSerialization016AnObjectValuedParameterInADelimitedStyleAlternatesKeysAndValuesJoinedByTheDelimiter() {
       Map<String, String> fields = new java.util.LinkedHashMap<>();
       fields.put("role", "admin");
       fields.put("firstName", "Alex");
@@ -746,8 +749,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam076 scalar returns stringified value")
-    void bhvSerializationParam076ScalarReturnsStringifiedValue() {
+    @DisplayName("bhvSerializationParam076 pipe Delimited scalar returns stringified value")
+    void bhvSerializationParam076PipeDelimitedScalarReturnsStringifiedValue() {
       assertEquals(
           "blue",
           ValueSerializer.serializeStyled(
@@ -761,9 +764,8 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName(
-        "bhvSerializationParam080 reserved characters are left literal, other characters still"
-            + " encoded")
-    void bhvSerializationParam080ReservedCharsPreserved() {
+        "bhvSerializationParam080 reserved characters left literal other characters still encoded")
+    void bhvSerializationParam080ReservedCharactersLeftLiteralOtherCharactersStillEncoded() {
       assertEquals("v1.0/beta:rc1", ValueSerializer.encodeQueryAllowingReserved("v1.0/beta:rc1"));
       // Space is illegal in a URL and must still be percent-encoded even
       // when reserved characters are preserved.
@@ -774,28 +776,29 @@ class ValueSerializerTest {
     @DisplayName(
         "bhvSerializationParam002 allow reserved leaves reserved chars literal but still encodes"
             + " others")
-    void bhvSerializationParam002AllowReservedKeepsReservedCharsLiteral() {
+    void bhvSerializationParam002AllowReservedLeavesReservedCharsLiteralButStillEncodesOthers() {
       assertEquals("a:b/c%20d%23e", ValueSerializer.encodeQueryAllowingReserved("a:b/c d#e"));
     }
 
     @Test
     @DisplayName(
-        "bhvSerializationParam122 an allowReserved query value keeps its reserved characters"
+        "bhvSerializationParam122 an allow Reserved query value keeps its reserved characters"
             + " literal on the wire")
-    void bhvSerializationParam122AllowReservedQueryValueKeepsReservedCharsLiteral() {
+    void
+        bhvSerializationParam122AnAllowReservedQueryValueKeepsItsReservedCharactersLiteralOnTheWire() {
       assertEquals("a:b/c?d=e&f", ValueSerializer.encodeQueryAllowingReserved("a:b/c?d=e&f"));
     }
 
     @Test
     @DisplayName("bhvSerializationParam003 allow reserved still percent encodes non ascii")
-    void bhvSerializationParam003AllowReservedStillEncodesNonAscii() {
+    void bhvSerializationParam003AllowReservedStillPercentEncodesNonAscii() {
       assertEquals("%C3%A9/%C3%BC", ValueSerializer.encodeQueryAllowingReserved("é/ü"));
     }
 
     @Test
     @DisplayName(
-        "bhvSerializationParam068 only the RFC 3986 query-legal reserved set stays literal")
-    void bhvSerializationParam068OnlyQueryLegalReservedCharsStayLiteral() {
+        "bhvSerializationParam068 only the RFC 3986 query legal reserved set stays literal")
+    void bhvSerializationParam068OnlyTheRFC3986QueryLegalReservedSetStaysLiteral() {
       assertEquals(
           "a:b/c?d%5Be%5Df@g!h$i&j'k(l)m*n+o,p;q=r~s%23t%20u",
           ValueSerializer.encodeQueryAllowingReserved("a:b/c?d[e]f@g!h$i&j'k(l)m*n+o,p;q=r~s#t u"));
@@ -803,8 +806,8 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName(
-        "bhvSerializationParam060 maybeAllowReserved wraps only when allowReserved is true")
-    void bhvSerializationParam060MaybeAllowReservedWraps() {
+        "bhvSerializationParam060 maybe Allow Reserved wraps only when allow Reserved is true")
+    void bhvSerializationParam060MaybeAllowReservedWrapsOnlyWhenAllowReservedIsTrue() {
       assertEquals("plain", ValueSerializer.maybeAllowReserved("plain", false));
       ValueSerializer.AllowReservedValue wrapped =
           assertInstanceOf(
@@ -820,8 +823,8 @@ class ValueSerializerTest {
   class FormStyleExplodeTests {
 
     @Test
-    @DisplayName("bhvSerializationParam037 array with explode false joins with comma")
-    void bhvSerializationParam037ArrayExplodeFalseJoinsWithComma() {
+    @DisplayName("bhvSerializationParam037 form array with explode false joins with comma")
+    void bhvSerializationParam037FormArrayWithExplodeFalseJoinsWithComma() {
       assertEquals(
           "blue,black",
           ValueSerializer.serializeStyled(
@@ -829,8 +832,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam038 array with explode true returns list")
-    void bhvSerializationParam038ArrayExplodeTrueReturnsList() {
+    @DisplayName("bhvSerializationParam038 form array with explode true returns list")
+    void bhvSerializationParam038FormArrayWithExplodeTrueReturnsList() {
       assertEquals(
           Arrays.asList("blue", "black"),
           ValueSerializer.serializeStyled(
@@ -838,16 +841,17 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam041 scalar with explode true returns string not list")
-    void bhvSerializationParam041ScalarExplodeTrueReturnsString() {
+    @DisplayName("bhvSerializationParam041 form scalar with explode true returns string not list")
+    void bhvSerializationParam041FormScalarWithExplodeTrueReturnsStringNotList() {
       assertEquals(
           "blue",
           ValueSerializer.serializeStyled("color", "blue", "query", "string", null, "form", true));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam042 single-element array with explode true returns list")
-    void bhvSerializationParam042SingleElementArrayExplodeTrueReturnsList() {
+    @DisplayName(
+        "bhvSerializationParam042 form single element array with explode true returns list")
+    void bhvSerializationParam042FormSingleElementArrayWithExplodeTrueReturnsList() {
       assertEquals(
           List.of("blue"),
           ValueSerializer.serializeStyled(
@@ -855,8 +859,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam040 null returns null for query location")
-    void bhvSerializationParam040NullReturnsNullForQuery() {
+    @DisplayName("bhvSerializationParam040 form null returns nil for query location")
+    void bhvSerializationParam040FormNullReturnsNilForQueryLocation() {
       assertNull(
           ValueSerializer.serializeStyled("color", null, "query", "string", null, "form", true));
     }
@@ -867,15 +871,15 @@ class ValueSerializerTest {
   class SimpleStyleTests {
 
     @Test
-    @DisplayName("bhvSerializationParam086 scalar returns stringified value")
-    void bhvSerializationParam086ScalarReturnsStringifiedValue() {
+    @DisplayName("bhvSerializationParam086 simple scalar returns stringified value")
+    void bhvSerializationParam086SimpleScalarReturnsStringifiedValue() {
       assertEquals(
           "5", ValueSerializer.serializeStyled("id", "5", "path", "string", null, "simple", false));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam084 array joins with comma")
-    void bhvSerializationParam084ArrayJoinsWithComma() {
+    @DisplayName("bhvSerializationParam084 simple array joins with comma")
+    void bhvSerializationParam084SimpleArrayJoinsWithComma() {
       assertEquals(
           "3,4,5",
           ValueSerializer.serializeStyled(
@@ -883,8 +887,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam085 null returns empty string")
-    void bhvSerializationParam085NullReturnsEmptyString() {
+    @DisplayName("bhvSerializationParam085 simple null returns empty string")
+    void bhvSerializationParam085SimpleNullReturnsEmptyString() {
       assertEquals(
           "", ValueSerializer.serializeStyled("id", null, "path", "string", null, "simple", true));
     }
@@ -899,8 +903,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam087 scalar URL-encodes path value")
-    void bhvSerializationParam087ScalarUrlEncodesPath() {
+    @DisplayName("bhvSerializationParam087 simple scalar URL encodes path value")
+    void bhvSerializationParam087SimpleScalarURLEncodesPathValue() {
       // Path-location values are percent-encoded so reserved chars don't break the URL.
       assertEquals(
           "hello%20world",
@@ -909,7 +913,7 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam033 empty string path param throws IllegalArgumentException")
+    @DisplayName("bhvSerializationParam033 empty string path param throws")
     void bhvSerializationParam033EmptyStringPathParamThrows() {
       // Empty-string path values silently produce malformed URLs like
       // `/resource//details`; reject at serialization time so callers see
@@ -920,8 +924,9 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam073 path value is encoded exactly once (no double-encoding)")
-    void bhvSerializationParam073PathValueEncodedExactlyOnce() {
+    @DisplayName(
+        "bhvSerializationParam073 a path value is percent encoded exactly once never twice")
+    void bhvSerializationParam073APathValueIsPercentEncodedExactlyOnceNeverTwice() {
       // path-double-encoding: serializeStyled already percent-encodes the
       // path segment, so the api template must NOT wrap it again. A space
       // must become %20 (never %2520) and a slash %2F (never %252F).
@@ -945,8 +950,9 @@ class ValueSerializerTest {
   class NullStyleFallbackTests {
 
     @Test
-    @DisplayName("bhvSerializationParam106 path with null style behaves like simple")
-    void bhvSerializationParam106PathWithNullStyleBehavesLikeSimple() {
+    @DisplayName(
+        "bhvSerializationParam106 a null style path parameter behaves like the simple style")
+    void bhvSerializationParam106ANullStylePathParameterBehavesLikeTheSimpleStyle() {
       assertEquals(
           "5", ValueSerializer.serializeStyled("id", "5", "path", "string", null, null, false));
       assertEquals(
@@ -956,8 +962,8 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam035 empty style falls back to location-based serialization")
-    void bhvSerializationParam035EmptyStyleFallsBack() {
+    @DisplayName("bhvSerializationParam035 empty style falls back to location default")
+    void bhvSerializationParam035EmptyStyleFallsBackToLocationDefault() {
       assertEquals(
           "5", ValueSerializer.serializeStyled("id", "5", "path", "string", null, "", false));
     }
@@ -973,16 +979,16 @@ class ValueSerializerTest {
   class FormatDatePathParamTests {
 
     @Test
-    @DisplayName("bhvSerializationParam028 LocalDate in path returns YYYY-MM-DD")
-    void bhvSerializationParam028LocalDateInPathReturnsDateOnly() {
+    @DisplayName("bhvSerializationParam028 date in path returns YYYY MM DD")
+    void bhvSerializationParam028DateInPathReturnsYYYYMMDD() {
       LocalDate date = LocalDate.of(2024, 1, 15);
       assertEquals("2024-01-15", ValueSerializer.serialize(date, "path", "string", null));
     }
 
     @Test
     @DisplayName(
-        "bhvSerializationParam054 LocalDate via serializeStyled simple path returns YYYY-MM-DD")
-    void bhvSerializationParam054LocalDateViaSerializeStyledReturnsDateOnly() {
+        "bhvSerializationParam054 local Date via serialize Styled simple path returns YYYY MM DD")
+    void bhvSerializationParam054LocalDateViaSerializeStyledSimplePathReturnsYYYYMMDD() {
       LocalDate date = LocalDate.of(2024, 1, 15);
       assertEquals(
           "2024-01-15",
@@ -991,9 +997,8 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName(
-        "bhvSerializationParam027 LocalDate at a day/year boundary still emits date-only (no"
-            + " time/offset leak)")
-    void bhvSerializationParam027LocalDateBoundaryEmitsDateOnly() {
+        "bhvSerializationParam027 a date at a day or year boundary still emits a date only value")
+    void bhvSerializationParam027ADateAtADayOrYearBoundaryStillEmitsADateOnlyValue() {
       // UTC/midnight edge: a date sitting on the year boundary must
       // serialise as a bare YYYY-MM-DD with no T00:00:00/offset suffix,
       // matching the stringifyDate UTC behaviour of Go/Node/Swift/Dart.
@@ -1017,9 +1022,8 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName(
-        "bhvSerializationParam111 a deepObject parameter writes each property as name[key] in"
-            + " declaration order")
-    void bhvSerializationParam111DeepObjectWritesEachPropertyAsNameKey() {
+        "bhvSerializationParam111 a deep Object parameter writes each property as name key")
+    void bhvSerializationParam111ADeepObjectParameterWritesEachPropertyAsNameKey() {
       Map<String, Object> fields = new java.util.LinkedHashMap<>();
       fields.put("color", "blue");
       fields.put("size", "large");
@@ -1048,8 +1052,9 @@ class ValueSerializerTest {
     }
 
     @Test
-    @DisplayName("bhvSerializationParam039 form without explode joins keys and values with commas")
-    void bhvSerializationParam039FormWithoutExplodeJoinsKeysAndValues() {
+    @DisplayName(
+        "bhvSerializationParam039 form not exploded is one comma separated key and value list")
+    void bhvSerializationParam039FormNotExplodedIsOneCommaSeparatedKeyAndValueList() {
       assertEquals(
           "breed,lab,min_age,3",
           ValueSerializer.serializeStyled("c", fields(), "query", "object", null, "form", false));
@@ -1057,9 +1062,8 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName(
-        "bhvSerializationParam036 form with explode spreads one query entry per field in"
-            + " declaration order")
-    void bhvSerializationParam036FormWithExplodeSpreadsFields() {
+        "bhvSerializationParam036 expands an exploded form query value to one entry per property")
+    void bhvSerializationParam036ExpandsAnExplodedFormQueryValueToOneEntryPerProperty() {
       Map<String, Object> query = new java.util.LinkedHashMap<>();
       ValueSerializer.putQuery(
           query,
@@ -1072,7 +1076,8 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName("matrix, label and simple styles expand per the explode flag")
-    void bhvSerialization015AnObjectValuedPathOrQueryParameterIsWrittenWithThePrefix() {
+    void
+        bhvSerialization015AnObjectValuedPathOrQueryParameterIsWrittenWithThePrefixSeparatorsAndExplodeOfItsStyle() {
       assertEquals(
           ";c=breed,lab,min_age,3",
           ValueSerializer.serializeStyled("c", fields(), "path", "object", null, "matrix", false));
@@ -1091,7 +1096,8 @@ class ValueSerializerTest {
     @DisplayName(
         "bhvSerializationParam108 a nested object leaf in a styled parameter is rejected with a"
             + " serialization error")
-    void bhvSerializationParam108NestedObjectLeafIsASerializationError() {
+    void
+        bhvSerializationParam108ANestedObjectLeafInAStyledParameterIsRejectedWithASerializationError() {
       Map<String, Object> nested = new java.util.LinkedHashMap<>();
       nested.put("inner", Map.of("a", "b"));
       assertThrows(
@@ -1109,7 +1115,7 @@ class ValueSerializerTest {
     @DisplayName(
         "bhvSerializationParam109 an unknown parameter style falls back to plain value"
             + " serialization")
-    void bhvSerializationParam109UnknownStyleFallsBackToPlainValue() {
+    void bhvSerializationParam109AnUnknownParameterStyleFallsBackToPlainValueSerialization() {
       assertEquals(
           "a,b",
           ValueSerializer.serializeStyled(
@@ -1120,7 +1126,8 @@ class ValueSerializerTest {
     @DisplayName(
         "bhvSerializationParam117 a set in form style without explode joins its elements with"
             + " commas like an array")
-    void bhvSerializationParam117SetInFormStyleWithoutExplodeJoinsLikeAnArray() {
+    void
+        bhvSerializationParam117ASetInFormStyleWithoutExplodeJoinsItsElementsWithCommasLikeAnArray() {
       assertEquals(
           "a,b",
           ValueSerializer.serializeStyled(
@@ -1136,15 +1143,15 @@ class ValueSerializerTest {
     @Test
     @DisplayName(
         "bhvSerializationParam115 a csv query array keeps an empty slot for a null element")
-    void bhvSerializationParam115CsvQueryArrayKeepsAnEmptySlotForANullElement() {
+    void bhvSerializationParam115ACsvQueryArrayKeepsAnEmptySlotForANullElement() {
       assertEquals(
           "a,,c",
           ValueSerializer.serialize(Arrays.asList("a", null, "c"), "query", "array", "csv"));
     }
 
     @Test
-    @DisplayName("bhvSerializationParam110 a date value is written as YYYY-MM-DD")
-    void bhvSerializationParam110DateValueIsWrittenAsYyyyMmDd() {
+    @DisplayName("bhvSerializationParam110 a date value is written as YYYY MM DD")
+    void bhvSerializationParam110ADateValueIsWrittenAsYYYYMMDD() {
       assertEquals(
           "2024-01-15",
           ValueSerializer.serialize(LocalDate.of(2024, 1, 15), "query", "string", null));
@@ -1152,9 +1159,9 @@ class ValueSerializerTest {
 
     @Test
     @DisplayName(
-        "bhvSerializationParam120 an array of date values is written with each element as"
-            + " YYYY-MM-DD")
-    void bhvSerializationParam120ArrayOfDatesWritesEachElementAsYyyyMmDd() {
+        "bhvSerializationParam120 an array of date values is written with each element as YYYY MM"
+            + " DD")
+    void bhvSerializationParam120AnArrayOfDateValuesIsWrittenWithEachElementAsYYYYMMDD() {
       assertEquals(
           "2024-01-15,2024-02-01",
           ValueSerializer.serializeStyled(
@@ -1169,7 +1176,8 @@ class ValueSerializerTest {
   }
 
   @Test
-  void bhvSerialization005PathValueKeepsUnreservedAndSubDelimitersLiteral() {
+  void
+      bhvSerialization005APathValueKeepsUnreservedAndSubDelimiterCharactersLiteralAndEncodesTheRest() {
     assertEquals(
         "a-b.c_d~e!$&'()*,;=:@",
         ValueSerializer.serialize("a-b.c_d~e!$&'()*,;=:@", "path", "string", null));
@@ -1177,20 +1185,20 @@ class ValueSerializerTest {
   }
 
   @Test
-  void bhvSerialization014UnsetQueryParameterProducesNoQueryEntry() {
+  void bhvSerialization014AQueryParameterWhoseValueIsEmptyOrUnsetProducesNoQueryEntryAtAll() {
     java.util.Map<String, Object> query = new java.util.LinkedHashMap<>();
     ValueSerializer.putQuery(query, "absent", null, false);
     assertTrue(query.isEmpty());
   }
 
   @Test
-  void bhvSerialization044DateTimeForADateParameterIsWrittenAsItsCalendarDate() {
+  void bhvSerialization044ADateTimeGivenForADateFormatParameterIsWrittenAsItsCalendarDateOnly() {
     java.time.OffsetDateTime at = java.time.OffsetDateTime.parse("2024-05-06T07:08:09Z");
     assertEquals("2024-05-06", ValueSerializer.serialize(at, "query", "date", null));
   }
 
   @Test
-  void bhvMisc084SetOptionalScalarSendsItsValueInEveryLocationAndStyle() {
+  void bhvMisc084ASetOptionalScalarParameterSendsItsValueInEveryLocationAndStyle() {
     assertEquals(
         "on-hold",
         ValueSerializer.serializeStyled(
@@ -1210,7 +1218,7 @@ class ValueSerializerTest {
   }
 
   @Test
-  void bhvMisc120AnObjectParameterIsSortedByWireNameAndOmitsAbsentValues() {
+  void bhvMisc120AnObjectParameterBecomesNameAndValuePairsKeyedByWireNameSorted() {
     Map<String, Object> filter = new java.util.LinkedHashMap<>();
     filter.put("b", "2");
     filter.put("c", null);
@@ -1221,15 +1229,17 @@ class ValueSerializerTest {
   }
 
   @Test
-  void bhvMisc123AValueTheCallerPercentEncodedIsSentAsGiven() {
+  void bhvMisc123ACookieValueAlreadyPercentEncodedByTheCallerReachesTheWireUnchanged() {
     assertEquals(
         "a%20b",
         ValueSerializer.serializeStyled("sid", "a%20b", "cookie", "string", null, "form", true));
   }
 
   @Test
-  @DisplayName("bhvMisc213 an optional array query parameter is joined in its declared style")
-  void bhvMisc213AnOptionalArrayQueryParameterIsJoinedInItsDeclaredStyle() {
+  @DisplayName(
+      "bhvMisc213 an optional array query parameter is serialized in its declared style never"
+          + " bracketed")
+  void bhvMisc213AnOptionalArrayQueryParameterIsSerializedInItsDeclaredStyleNeverBracketed() {
     assertEquals(
         "blue|black",
         ValueSerializer.serializeStyled(
@@ -1243,37 +1253,44 @@ class ValueSerializerTest {
   }
 
   @Test
-  @DisplayName("bhvSerialization109 a path value is percent-encoded exactly once")
-  void bhvSerialization109APathValueIsPercentEncodedExactlyOnce() {
+  @DisplayName(
+      "bhvSerialization109 a string path parameter is percent encoded exactly once in the final"
+          + " request URL")
+  void bhvSerialization109AStringPathParameterIsPercentEncodedExactlyOnceInTheFinalRequestURL() {
     assertEquals("a%25b", ValueSerializer.serialize("a%b", "path", "string", null));
   }
 
   @Test
   @DisplayName(
-      "bhvSerialization110 an absent path value is empty and an absent query value is null")
-  void bhvSerialization110AnAbsentPathValueIsEmptyAndAnAbsentQueryValueIsNull() {
+      "bhvSerialization110 an absent or nil value is sent as null in the query and as an empty"
+          + " value elsewhere")
+  void bhvSerialization110AnAbsentOrNilValueIsSentAsNullInTheQueryAndAsAnEmptyValueElsewhere() {
     assertEquals("", ValueSerializer.serialize(null, "path", "string", null));
     assertNull(ValueSerializer.serialize(null, "query", "string", null));
   }
 
   @Test
   @DisplayName(
-      "bhvSerialization111 only unreserved characters stay literal and others are UTF-8 encoded")
-  void bhvSerialization111OnlyUnreservedCharactersStayLiteralAndOthersAreUtf8Encoded() {
+      "bhvSerialization111 only RFC 3986 unreserved characters stay literal and every other"
+          + " character is encoded")
+  void
+      bhvSerialization111OnlyRFC3986UnreservedCharactersStayLiteralAndEveryOtherCharacterIsEncoded() {
     assertEquals(
         "a~b-._z%20%C3%A9", ValueSerializer.serialize("a~b-._z é", "path", "string", null));
   }
 
   @Test
-  @DisplayName("bhvSerialization113 a string value passes through without normalising its form")
-  void bhvSerialization113AStringValuePassesThroughWithoutNormalisingItsForm() {
+  @DisplayName(
+      "bhvSerialization113 a string value passes through unchanged without normalising its form")
+  void bhvSerialization113AStringValuePassesThroughUnchangedWithoutNormalisingItsForm() {
     assertEquals("é", ValueSerializer.serialize("é", "query", "string", null));
   }
 
   @Test
   @DisplayName(
-      "bhvSerialization107 an exploded array query parameter repeats its key once per element")
-  void bhvSerialization107ExplodedArrayRepeatsItsKey() {
+      "bhvSerialization107 an exploded array or set query parameter repeats its key once for each"
+          + " element")
+  void bhvSerialization107AnExplodedArrayOrSetQueryParameterRepeatsItsKeyOnceForEachElement() {
     assertEquals(
         List.of("a", "b"),
         ValueSerializer.serializeStyled(
@@ -1281,16 +1298,20 @@ class ValueSerializerTest {
   }
 
   @Test
-  @DisplayName("bhvSerialization108 a path parameter with no style matches the simple style")
-  void bhvSerialization108DefaultStyleMatchesSimpleForPaths() {
+  @DisplayName(
+      "bhvSerialization108 a parameter with no declared style uses the default style for its"
+          + " location")
+  void bhvSerialization108AParameterWithNoDeclaredStyleUsesTheDefaultStyleForItsLocation() {
     assertEquals(
         ValueSerializer.serializeStyled("p", "v", "path", "string", null, "simple", false),
         ValueSerializer.serializeStyled("p", "v", "path", "string", null, null, false));
   }
 
   @Test
-  @DisplayName("bhvSerialization118 a date-time query value keeps its time and offset")
-  void bhvSerialization118DateTimeQueryKeepsItsTime() {
+  @DisplayName(
+      "bhvSerialization118 a date time query or path parameter keeps its full time and offset not"
+          + " just the date")
+  void bhvSerialization118ADateTimeQueryOrPathParameterKeepsItsFullTimeAndOffsetNotJustTheDate() {
     Object value =
         ValueSerializer.serializeStyled(
             "at",
@@ -1304,14 +1325,17 @@ class ValueSerializerTest {
   }
 
   @Test
-  @DisplayName("bhvMisc232 a string path parameter in simple style percent-encodes slashes")
-  void bhvMisc232AStringPathParameterInSimpleStylePercentEncodesSlashes() {
+  @DisplayName(
+      "bhvMisc232 a string path parameter in explicit simple style percent encodes slashes")
+  void bhvMisc232AStringPathParameterInExplicitSimpleStylePercentEncodesSlashes() {
     assertEquals("a%2Fb", ValueSerializer.serialize("a/b", "path", "string", null));
   }
 
   @Test
-  @DisplayName("bhvMisc233 a cookie parameter carrying a JSON model is fully percent-encoded")
-  void bhvMisc233ACookieParameterCarryingAJsonModelIsFullyPercentEncoded() {
+  @DisplayName(
+      "bhvMisc233 a cookie parameter carrying a JSON model is fully percent encoded colons and dots"
+          + " included")
+  void bhvMisc233ACookieParameterCarryingAJSONModelIsFullyPercentEncodedColonsAndDotsIncluded() {
     String rendered = (String) ValueSerializer.serialize("{\"a\":1.5}", "cookie", "string", null);
     assertTrue(rendered.contains("%7B"), rendered);
     assertTrue(rendered.contains("%3A"), rendered);
@@ -1320,14 +1344,15 @@ class ValueSerializerTest {
   }
 
   @Test
-  @DisplayName("bhvMisc238 a number query parameter is sent as a plain number")
-  void bhvMisc238ANumberQueryParameterIsSentAsAPlainNumber() {
+  @DisplayName("bhvMisc238 a number query parameter is serialized as a plain number in the request")
+  void bhvMisc238ANumberQueryParameterIsSerializedAsAPlainNumberInTheRequest() {
     assertEquals("2.5", ValueSerializer.serialize(2.5, "query", "number", null));
   }
 
   @Test
-  @DisplayName("bhvMisc250 array items with a comma keep the literal separator on a path")
-  void bhvMisc250AArrayItemsWithACommaKeepTheLiteralSeparatorOnAPath() {
+  @DisplayName(
+      "bhvMisc250 array items containing a comma keep the literal comma across path styles")
+  void bhvMisc250ArrayItemsContainingACommaKeepTheLiteralCommaAcrossPathStyles() {
     assertEquals(
         "a%2Cb,c", ValueSerializer.serialize(Arrays.asList("a,b", "c"), "path", "array", "csv"));
   }
@@ -1353,25 +1378,30 @@ class ValueSerializerTest {
   }
 
   @Test
-  @DisplayName("bhvMisc253 an allowReserved value still percent-encodes hash and brackets")
-  void bhvMisc253AnAllowReservedValueStillPercentEncodesHashAndBrackets() throws Exception {
+  @DisplayName(
+      "bhvMisc253 an allow Reserved query value still percent encodes hash and bracket characters")
+  void bhvMisc253AnAllowReservedQueryValueStillPercentEncodesHashAndBracketCharacters()
+      throws Exception {
     assertTrue(wireQuery("q", "a/b#c[d]", true).endsWith("?q=a/b%23c%5Bd%5D"));
   }
 
   @Test
-  @DisplayName("bhvMisc254 an unmarked query value percent-encodes slash and colon")
-  void bhvMisc254AnUnmarkedQueryValuePercentEncodesSlashAndColon() throws Exception {
+  @DisplayName(
+      "bhvMisc254 an unmarked query value percent encodes reserved characters such as slash and"
+          + " colon")
+  void bhvMisc254AnUnmarkedQueryValuePercentEncodesReservedCharactersSuchAsSlashAndColon()
+      throws Exception {
     assertTrue(wireQuery("q", "a/b:c", false).endsWith("?q=a%2Fb%3Ac"));
   }
 
   @Test
-  @DisplayName("bhvMisc255 separate query parameters encode a space as %20")
-  void bhvMisc255SeparateQueryParametersEncodeASpaceAsPercent20() throws Exception {
+  @DisplayName("bhvMisc255 separate query parameters encode a space as 20")
+  void bhvMisc255SeparateQueryParametersEncodeASpaceAs20() throws Exception {
     assertTrue(wireQuery("q", "a b", false).endsWith("?q=a%20b"));
   }
 
   @Test
-  void bhvMisc107AScalarFormQueryParameterIsEmittedUnderItsOwnNameAndValue() {
+  void bhvMisc107AScalarFormQueryParameterIsEmittedUnderItsOwnNameWithItsStringValue() {
     Object styled =
         ValueSerializer.serializeStyled("filter", "x", "query", "string", null, "form", true);
     Map<String, Object> query = new java.util.LinkedHashMap<>();
@@ -1380,8 +1410,10 @@ class ValueSerializerTest {
   }
 
   @Test
-  @DisplayName("bhvSerializationParam501 cookiePairs builds the style cookie fragment")
-  void bhvSerializationParam501CookiePairsBuildsTheStyleCookieFragment() {
+  @DisplayName(
+      "bhvSerializationParam501 a cookie style value is written as RFC 6265 pairs and never percent"
+          + " encoded")
+  void bhvSerializationParam501ACookieStyleValueIsWrittenAsRFC6265PairsAndNeverPercentEncoded() {
     Map<String, String> fields = new java.util.LinkedHashMap<>();
     fields.put("k1", "v1");
     fields.put("k2", "v2");
@@ -1396,8 +1428,11 @@ class ValueSerializerTest {
   }
 
   @Test
-  @DisplayName("bhvSerializationParam502 cookiePairs refuses a value outside the cookie-octet set")
-  void bhvSerializationParam502CookiePairsRefusesAValueOutsideTheCookieOctetSet() {
+  @DisplayName(
+      "bhvSerializationParam502 a cookie value holding a character outside the cookie octet set is"
+          + " refused naming it")
+  void
+      bhvSerializationParam502ACookieValueHoldingACharacterOutsideTheCookieOctetSetIsRefusedNamingIt() {
     List<Runnable> calls =
         List.of(
             () -> ValueSerializer.cookiePairs("region", List.of("a b"), false),
@@ -1410,8 +1445,11 @@ class ValueSerializerTest {
   }
 
   @Test
-  @DisplayName("bhvSerializationParam503 allowReservedInPath restores only the reserved characters")
-  void bhvSerializationParam503AllowReservedInPathRestoresOnlyTheReservedCharacters() {
+  @DisplayName(
+      "bhvSerializationParam503 a path value with allow Reserved keeps path legal reserved"
+          + " characters literal")
+  void
+      bhvSerializationParam503APathValueWithAllowReservedKeepsPathLegalReservedCharactersLiteral() {
     assertEquals(
         "v1.0/beta:rc1@x",
         ValueSerializer.allowReservedInPath(ValueSerializer.encodePathSegment("v1.0/beta:rc1@x")));

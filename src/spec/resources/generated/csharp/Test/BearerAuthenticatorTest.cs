@@ -46,7 +46,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer028ABearerTokenWithCrlfIsRejectedAtConstruction()
+    public void BhvAuthbearer028ABearerTokenContainingCRLFIsRejectedAtConstruction()
     {
         Assert.Throws<ArgumentException>(() =>
             new BearerAuthenticator("https://api.example.com", "tok\r\nInjected: yes")
@@ -54,7 +54,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer012RejectsCrlfAndNonAscii()
+    public void BhvAuthbearer012RejectsCRLFAndNonASCIICharactersPerRFC7230()
     {
         // auth-validation-timing: the token is validated eagerly at
         // construction (matching the 10-SDK majority), so a malformed token
@@ -88,7 +88,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer016UnicodeSpaceIsNotBlankItFailsThePrintableAsciiCheckInstead()
+    public void BhvAuthbearer016UnicodeSpaceIsNotBlankSoThePrintableAsciiCheckRejectsIt()
     {
         var ex = Assert.Throws<ArgumentException>(() =>
             new BearerAuthenticator("https://api.example.com", "\u00a0")
@@ -98,14 +98,14 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer015TokenThatMerelyStartsWithTheLettersBearerIsKeptWhole()
+    public void BhvAuthbearer015TokenThatMerelyBeginsWithTheWordBearerIsKeptWhole()
     {
         var auth = new BearerAuthenticator("https://api.example.com", "bearerxyz");
         Assert.Equal("Bearer bearerxyz", auth.GetAuthHeaders()["Authorization"]);
     }
 
     [Fact]
-    public void BhvAuthbearer004DoublePrefixIsStrippedOnlyOnce()
+    public void BhvAuthbearer004DoubledBearerPrefixIsStrippedOnlyOnce()
     {
         var auth = new BearerAuthenticator("https://api.example.com", "Bearer Bearer xyz");
         Assert.Equal("Bearer Bearer xyz", auth.GetAuthHeaders()["Authorization"]);
@@ -125,7 +125,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer013ReprShowsTheHostButMasksTheToken()
+    public void BhvAuthbearer013TheRedactedReprShowsTheHostAndMasksTheToken()
     {
         var auth = new BearerAuthenticator("https://api.example.com", "xyz");
 
@@ -136,7 +136,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthbearer014ATokenProviderIsCalledForEveryRequest()
+    public async Task BhvAuthbearer014TokenProviderIsCalledForEveryRequest()
     {
         int calls = 0;
         var auth = new BearerAuthenticator(
@@ -152,7 +152,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvLifecycle017TheTokenProviderOverloadTakesAProviderInPlaceOfAToken()
+    public async Task BhvLifecycle017WithTokenTakesATokenProviderInsteadOfAToken()
     {
         var auth = new BearerAuthenticator(
             "https://api.example.com",
@@ -165,7 +165,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth009TokenWithALineBreakOrNulIsRefusedWhenBuilt()
+    public void BhvAuth009AnEmptyOrControlCharacterKeyOrTokenIsRefusedHoweverItIsSupplied()
     {
         Assert.Throws<ArgumentException>(() =>
             new BearerAuthenticator("https://api.example.com", "abc\rdef")
@@ -179,7 +179,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth012EachRefusedBearerTokenStatesWhyItWasRefused()
+    public void BhvAuth012EachRejectedCredentialRaisesAMessageThatStatesWhyItWasRefused()
     {
         ArgumentException blank = Assert.Throws<ArgumentException>(() =>
             new BearerAuthenticator("https://api.example.com", "  ")
@@ -193,7 +193,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth016EveryStringFormOfTheBearerAuthenticatorMasksTheToken()
+    public void BhvAuth016EveryDebugOrReprFormOfAnAuthenticatorMasksItsSecretsAndNamesItsOwnType()
     {
         var auth = new BearerAuthenticator("https://api.example.com", "secret-token-value");
 
@@ -205,7 +205,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth018RefusedSecretNeverAppearsInTheExceptionText()
+    public void BhvAuth018ASecretPassedToAnAuthenticatorNeverAppearsInAStackTraceErrorMessageOrDump()
     {
         ArgumentException ex = Assert.Throws<ArgumentException>(() =>
             new BearerAuthenticator("https://api.example.com", "secret-value\r\nX-Injected: yes")
@@ -215,7 +215,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvLangcsharp072ATokenProviderAlsoServesTheSynchronousHeaders()
+    public void BhvLangcsharp072ATokenProviderAlsoServesTheSynchronousHeaderGetter()
     {
         var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult("sync"));
 
@@ -223,7 +223,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvAuthbearer002ATokenProviderResultIsValidatedLikeAStaticToken()
+    public async Task BhvAuthbearer002AProviderResultIsValidatedLikeAFixedToken()
     {
         var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult(" "));
 
@@ -233,7 +233,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer022RejectsANonAsciiTokenAtConstruction()
+    public void BhvAuthbearer022ABearerAuthenticatorRejectsANonASCIITokenAtConstruction()
     {
         Assert.Throws<ArgumentException>(() =>
             new BearerAuthenticator("https://api.example.com", "ñoño")
@@ -241,7 +241,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer027RejectsAWhitespaceOnlyTokenAtConstruction()
+    public void BhvAuthbearer027ABearerAuthenticatorRejectsAWhitespaceOnlyToken()
     {
         Assert.Throws<ArgumentException>(() =>
             new BearerAuthenticator("https://api.example.com", "\t\n")
@@ -249,7 +249,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc194ATokenFromAProviderIsSentUnderTheSameBearerPrefixRule()
+    public async Task BhvMisc194ATokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken()
     {
         var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult("xyz"));
 
@@ -259,7 +259,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc195AWhitespaceOnlyTokenFromAProviderIsRejectedWhenTheRequestIsMade()
+    public async Task BhvMisc195AWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade()
     {
         var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult("   "));
 
@@ -269,7 +269,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthbearer010ANullTokenProviderIsRejected()
+    public void BhvAuthbearer010ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed()
     {
         Assert.Throws<ArgumentNullException>(() =>
             new BearerAuthenticator(
@@ -280,7 +280,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvMisc017ARejectedCredentialIsNeverEchoedInTheConstructionError()
+    public void BhvMisc017AConstructionErrorForRejectedCredentialsNeverIncludesTheRejectedValue()
     {
         var ex = Assert.Throws<ArgumentException>(() =>
             new BearerAuthenticator("https://api.example.com", "tok\u0001secret")
@@ -290,7 +290,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc066ATokenProviderValueIsSentAsTheBearerCredential()
+    public async Task BhvMisc066ATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest()
     {
         var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult("live"));
 
@@ -300,7 +300,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public async Task BhvMisc067AProviderErrorReachesTheCallerUnchanged()
+    public async Task BhvMisc067WhenATokenProviderRaisesAnErrorTheRequestFailsWithThatSameError()
     {
         var failure = new InvalidOperationException("provider boom");
         var auth = new BearerAuthenticator(
@@ -316,7 +316,7 @@ public class BearerAuthenticatorTest
     }
 
     [Fact]
-    public void BhvMisc193BasicAndBearerSendTheirHeaderAndRefuseBadInputTheSameWay()
+    public void BhvMisc193TheBasicAndBearerSchemeAuthenticatorsSendTheSameHeaderAsTheirBaseAuthenticators()
     {
         Assert.Equal(
             "Bearer xyz",

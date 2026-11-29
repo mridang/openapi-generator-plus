@@ -49,7 +49,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc057AnApiKeyConfiguredForOneLocationIsNeverSentAtAnother() {
+  void bhvMisc057AnAPIKeyConfiguredForOneLocationIsNeverSentAtAnotherLocation() {
     ApiKeyAuthenticator header =
         new ApiKeyAuthenticator("https://api.example.com", "k", "v", ApiKeyLocation.HEADER);
     ApiKeyAuthenticator cookie =
@@ -62,7 +62,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey022KeyIsEmittedOnlyAtItsOwnLocation() {
+  void bhvAuthApiKey022AnAPIKeyIsSentOnlyAtItsOwnLocationAndNotAtTheOtherTwo() {
     ApiKeyAuthenticator header =
         new ApiKeyAuthenticator("https://api.example.com", "k", "v", ApiKeyLocation.HEADER);
     ApiKeyAuthenticator query =
@@ -77,7 +77,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey008NonAsciiHeaderKeyIsRejectedWithTheExactMessage() {
+  void bhvAuthApiKey008HEADERLocationRejectsANonASCIIKey() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -91,7 +91,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey009NonAsciiQueryAndCookieKeysAreAccepted() {
+  void bhvAuthApiKey009QUERYLocationAcceptsANonASCIIKey() {
     ApiKeyAuthenticator query =
         new ApiKeyAuthenticator("https://api.example.com", "api_key", "café", ApiKeyLocation.QUERY);
     ApiKeyAuthenticator cookie =
@@ -143,7 +143,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvLangjava065NewlineOnlyKeyReportsEmptyNotControlCharacters() {
+  void bhvLangjava065AKeyMadeOnlyOfControlCharactersReportsAsEmptyNotAsAControlCharacterFailure() {
     for (ApiKeyLocation location : ApiKeyLocation.values()) {
       for (String blank : new String[] {"\n", "\r\n", "\t", "\013", "\f"}) {
         IllegalArgumentException ex =
@@ -158,7 +158,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey001UnicodeSpaceKeyIsNotBlank() {
+  void bhvAuthApiKey001AUnicodeSpaceIsNotBlankAndIsAValidQueryKey() {
     for (String key : new String[] {"\u00a0", "\u2003"}) {
       ApiKeyAuthenticator auth =
           new ApiKeyAuthenticator("https://api.example.com", "api_key", key, ApiKeyLocation.QUERY);
@@ -167,7 +167,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth006ApiKeyIsSentUnderTheDeclaredHeaderName() {
+  void bhvAuth006AnAPIKeyInAHeaderIsSentUnderTheHeaderNameTheSpecDeclares() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
             "https://api.example.com", "X-API-KEY", "key-value", ApiKeyLocation.HEADER);
@@ -175,7 +175,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth016ApiKeyStringFormMasksTheKeyAndNamesItsType() {
+  void bhvAuth016EveryDebugOrReprFormOfAnAuthenticatorMasksItsSecretsAndNamesItsOwnType() {
     String printed =
         new ApiKeyAuthenticator(
                 "https://api.example.com", "X-API-KEY", "s3cr3t-key", ApiKeyLocation.HEADER)
@@ -185,7 +185,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth009NulOnlyKeyReportsControlCharacters() {
+  void bhvAuth009AnEmptyOrControlCharacterKeyOrTokenIsRefusedHoweverItIsSupplied() {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
@@ -220,7 +220,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey018CrlfInHeaderKeyThrowsAtConstruction() {
+  void bhvAuthApiKey018RejectsACRInAHeaderAPIKeyValueAtConstruction() {
     assertThrows(
         IllegalArgumentException.class,
         () ->
@@ -233,7 +233,7 @@ class ApiKeyAuthenticatorTest {
    * and a {@code ***} redaction marker present.
    */
   @Test
-  @DisplayName("bhvAuthApiKey010 toString() redacts the API key and shows ***")
+  @DisplayName("bhvAuthApiKey010 redacts the API key in to String")
   void bhvAuthApiKey010RedactsTheAPIKeyInToString() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
@@ -248,7 +248,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey015ValidQueryKeyIsExposedOnlyInQueryParams() {
+  void bhvAuthApiKey015ValidQueryKeyIsExposedInQueryParams() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
             "https://api.example.com", "api_key", "abc123", ApiKeyLocation.QUERY);
@@ -257,7 +257,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey011RejectsAKeyOfOnlyAsciiWhitespaceSuchAsAVerticalTab() {
+  void bhvAuthApiKey011RejectsAKeyMadeOnlyOfASCIIWhitespaceSuchAsAVerticalTab() {
     assertThrows(
         IllegalArgumentException.class,
         () ->
@@ -266,7 +266,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey023CookieKeyAcceptsANonAsciiValue() {
+  void bhvAuthApiKey023ACookieKeyAcceptsANonASCIIValue() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
             "https://api.example.com", "session", "café", ApiKeyLocation.COOKIE);
@@ -275,7 +275,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey026DefaultDebugOutputDoesNotLeakTheKey() {
+  void bhvAuthApiKey026AnAPIKeyAuthenticatorDoesNotLeakItsKeyInItsDefaultDebugOutput() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
             "https://api.example.com", "X-API-Key", "abc123", ApiKeyLocation.HEADER);
@@ -283,7 +283,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuthApiKey012ReprShowsTheNonSecretFieldsAndMasksTheKey() {
+  void bhvAuthApiKey012TheRedactedReprShowsTheNonSecretFieldsAndMasksTheKey() {
     String repr =
         new ApiKeyAuthenticator(
                 "https://api.example.com", "X-API-Key", "abc123", ApiKeyLocation.HEADER)
@@ -295,7 +295,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth031ApiKeyHeaderHasTheExactNameAndValueOnTheWire() {
+  void bhvAuth031AnAPIKeySenderPutsItsKeyInTheFixedHeaderNameAndValueExactlyOnTheWire() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
             "https://api.example.com", "X-API-KEY", "key-value", ApiKeyLocation.HEADER);
@@ -305,7 +305,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth032SessionCookieIsSentAsTheSessionIdCookie() {
+  void bhvAuth032TheSessionCookieAuthenticatorSendsTheSESSIONIDCookieWithExactNameAndValue() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
             "https://api.example.com", "SESSION_ID", "session-value", ApiKeyLocation.COOKIE);
@@ -314,7 +314,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth033DebugOutputOfTheAuthenticatorNeverShowsTheSecret() {
+  void bhvAuth033PrintingDumpingOrDebuggingAnAuthenticatorNeverRevealsItsSecret() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator(
             "https://api.example.com", "SESSION_ID", "s3cr3t-value", ApiKeyLocation.COOKIE);
@@ -323,7 +323,7 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvAuth034ApiKeyRejectsAnEmptyOrBlankKeyAtConstruction() {
+  void bhvAuth034AnAPIKeyAuthenticatorRejectsAnEmptyOrBlankKeyAtConstruction() {
     for (String blank : new String[] {"", " ", "\t"}) {
       assertThrows(
           IllegalArgumentException.class,
@@ -334,14 +334,14 @@ class ApiKeyAuthenticatorTest {
   }
 
   @Test
-  void bhvMisc189TheApiKeyQueryWrapperSendsTheKeyAsTheApiKeyQueryParameter() {
+  void bhvMisc189TheAPIKeyQueryWrapperSendsItsKeyAsTheApiKeyQueryParameterOnTheWire() {
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator("http://localhost", "api_key", "secret-key", ApiKeyLocation.QUERY);
     assertEquals("secret-key", auth.getQueryParams().get("api_key"));
   }
 
   @Test
-  void bhvMisc192ACookieMadeOnlyOfLegalOctetsIsSentExactlyAsGiven() {
+  void bhvMisc192AnAuthCookieMadeOnlyOfLegalCookieOctetsIsSentExactlyAsGiven() {
     String value = "abc!#$%&'()*+-./:<=>?@[]^_`{|}~";
     ApiKeyAuthenticator auth =
         new ApiKeyAuthenticator("http://localhost", "session", value, ApiKeyLocation.COOKIE);

@@ -3,14 +3,14 @@
 require 'test_helper'
 
 describe Petstore::Client::Configuration do
-  it 'bhv_config_005 the builder produces the default values when nothing is set' do
+  it 'bhv_config_005 builder produces correct defaults' do
     config = Petstore::Client::Configuration.builder.build
 
     _(config.base_url).must_equal('/api/v3')
     _(config.default_headers).must_equal({})
   end
 
-  it 'bhv_config_007 builder returns Builder instance' do
+  it 'bhv_config_007 builder returns configuration builder instance' do
     builder = Petstore::Client::Configuration.builder
 
     _(builder).must_be_instance_of(Petstore::Client::Configuration::Builder)
@@ -24,7 +24,7 @@ describe Petstore::Client::Configuration do
     _(config.base_url).must_equal('https://custom.example.com')
   end
 
-  it 'bhv_config_011 the builder sets the base URL' do
+  it 'bhv_config_011 builder sets base url' do
     config = Petstore::Client::Configuration.builder
       .base_url('https://custom.example.com')
       .build
@@ -54,7 +54,7 @@ describe Petstore::Client::Configuration do
                                          })
   end
 
-  it 'bhv_config_002 the builder accumulates headers across calls' do
+  it 'bhv_config_002 builder accumulates headers' do
     config = Petstore::Client::Configuration.builder
       .default_header('X-First', 'one')
       .default_header('X-Second', 'two')
@@ -81,7 +81,7 @@ describe Petstore::Client::Configuration do
                                          })
   end
 
-  it 'bhv_config_008 server resolves URL with default variables' do
+  it 'bhv_config_008 builder server resolves url' do
     server = Petstore::Client::ServerConfiguration.new(
       url_template: 'https://{env}.example.com/api/{version}',
       description: 'Test server',
@@ -104,7 +104,7 @@ describe Petstore::Client::Configuration do
     _(config.base_url).must_equal('https://api.example.com/api/v3')
   end
 
-  it 'bhv_config_009 server resolves URL with variable overrides' do
+  it 'bhv_config_009 builder server with variable overrides' do
     server = Petstore::Client::ServerConfiguration.new(
       url_template: 'https://{env}.example.com/api/{version}',
       variables: {
@@ -126,7 +126,7 @@ describe Petstore::Client::Configuration do
     _(config.base_url).must_equal('https://staging.example.com/api/v2')
   end
 
-  it 'bhv_config_016 invalid enum value raises' do
+  it 'bhv_config_016 invalid server variable enum value throws' do
     server = Petstore::Client::ServerConfiguration.new(
       url_template: 'https://{env}.example.com',
       variables: {
@@ -144,7 +144,7 @@ describe Petstore::Client::Configuration do
     }).must_raise(ArgumentError)
   end
 
-  it 'bhv_config_001 a base URL overrides the server' do
+  it 'bhv_config_001 base Url overrides server' do
     server = Petstore::Client::ServerConfiguration.new(
       url_template: 'https://api.example.com'
     )
@@ -157,14 +157,14 @@ describe Petstore::Client::Configuration do
     _(config.base_url).must_equal('https://override.example.com')
   end
 
-  it 'bhv_config_014 default_configuration returns an instance' do
+  it 'bhv_config_014 default configuration is stateless' do
     config = Petstore::Client::Configuration.default_configuration
 
     _(config).must_be_instance_of(Petstore::Client::Configuration)
     _(config.base_url).must_equal('/api/v3')
   end
 
-  it 'bhv_config_023 default_configuration returns a fresh instance' do
+  it 'bhv_config_023 repeated calls to the default configuration factory return the same base URL' do
     # There is no settable process-wide default: every call builds a new
     # Configuration, so nothing one caller does can change what another gets.
     first = Petstore::Client::Configuration.default_configuration
@@ -174,12 +174,12 @@ describe Petstore::Client::Configuration do
     _(first.base_url).must_equal(second.base_url)
   end
 
-  it 'bhv_config_024 has no settable process-wide default' do
+  it 'bhv_config_024 no process wide default configuration exists so each lookup returns a fresh configuration' do
     _(Petstore::Client::Configuration).wont_respond_to(:default)
     _(Petstore::Client::Configuration).wont_respond_to(:default=)
   end
 
-  it 'bhv_misc_276 the default configuration and the default builder both use the base URL from the spec' do
+  it 'bhv_misc_276 the default configuration and builder both use the base URL declared in the specification' do
     _(Petstore::Client::Configuration.default_configuration.base_url).must_equal('/api/v3')
     _(Petstore::Client::Configuration.builder.build.base_url).must_equal('/api/v3')
   end
@@ -191,7 +191,7 @@ describe Petstore::Client::Configuration do
     _(first).wont_be_same_as(second)
   end
 
-  it 'bhv_misc_279 changing a copy of the returned headers does not change the configuration' do
+  it 'bhv_misc_279 changing the headers returned from a configuration does not change the headers it holds' do
     config = Petstore::Client::Configuration.builder.default_header('X-Trace', 'trace-1').build
     copy = config.default_headers.dup
     copy['X-New'] = 'x'
@@ -199,19 +199,19 @@ describe Petstore::Client::Configuration do
     _(config.default_headers).must_equal({ 'X-Trace' => 'trace-1' })
   end
 
-  it 'bhv_config_018 a default and a built configuration use the base URL from the spec' do
+  it 'bhv_config_018 a default constructed or built configuration uses the base URL from the spec' do
     _(Petstore::Client::Configuration.default_configuration.base_url).must_equal('/api/v3')
     _(Petstore::Client::Configuration.builder.build.base_url).must_equal('/api/v3')
   end
 
-  it 'bhv_config_019 the default configuration factory returns the spec base URL and no default headers' do
+  it 'bhv_config_019 the default configuration factory returns the spec base URL' do
     config = Petstore::Client::Configuration.default_configuration
 
     _(config.base_url).must_equal('/api/v3')
     _(config.default_headers).must_equal({})
   end
 
-  it 'bhv_config_020 a builder chain sets the base URL and default headers in one configuration' do
+  it 'bhv_config_020 a configuration builder chain sets the base URL and default headers in one configuration' do
     config = Petstore::Client::Configuration.builder
       .base_url('https://example.com')
       .default_header('X-Trace', 'trace-1')
@@ -261,7 +261,7 @@ describe Petstore::Client::Configuration do
     _(first.base_url).must_equal(second.base_url)
   end
 
-  it 'bhv_config_017 a built configuration cannot be changed' do
+  it 'bhv_config_017 configuration is immutable' do
     config = Petstore::Client::Configuration.builder
       .default_header('X-Key', 'value')
       .build
@@ -270,7 +270,7 @@ describe Petstore::Client::Configuration do
     _(config.default_headers).must_be(:frozen?)
   end
 
-  it 'bhv_config_003 every builder setter returns the same builder' do
+  it 'bhv_config_003 builder is fluent' do
     builder = Petstore::Client::Configuration.builder
 
     _(builder.base_url('https://example.com')).must_be_same_as(builder)
@@ -281,7 +281,7 @@ describe Petstore::Client::Configuration do
     _(builder.server(server)).must_be_same_as(builder)
   end
 
-  it 'bhv_config_015 inspect and to_s hide sensitive default header values' do
+  it 'bhv_config_015 inspect masks sensitive default headers' do
     config = Petstore::Client::Configuration.builder
                                           .default_header('Authorization', 'Bearer abc')
                                           .default_header('Cookie', 'sid=1')
@@ -303,12 +303,12 @@ describe Petstore::Client::Configuration do
     _(config.default_headers).must_equal({ 'X-Bulk' => 'bulk', 'X-Single' => 'single' })
   end
 
-  it 'bhv_langruby_028 has no call hook by default' do
+  it 'bhv_langruby_028 a client has no call hook by default' do
     _(Petstore::Client::Configuration.builder.build.call_hook).must_be_nil
     _(Petstore::Client::Configuration.default_configuration.call_hook).must_be_nil
   end
 
-  it 'bhv_langruby_029 builder sets the call hook and is fluent' do
+  it 'bhv_langruby_029 the call hook builder sets the hook and returns the builder' do
     hook = RecordingCallHook.new
     builder = Petstore::Client::Configuration.builder
 
@@ -316,19 +316,19 @@ describe Petstore::Client::Configuration do
     _(builder.build.call_hook).must_be_same_as(hook)
   end
 
-  it 'bhv_langruby_030 builder removes the call hook with nil' do
+  it 'bhv_langruby_030 the call hook builder removes the hook when given nil' do
     config = Petstore::Client::Configuration.builder.call_hook(RecordingCallHook.new).call_hook(nil).build
 
     _(config.call_hook).must_be_nil
   end
 
-  it 'bhv_langruby_031 builder rejects a call hook that cannot start a call' do
+  it 'bhv_langruby_031 the call hook builder rejects a hook that cannot start a call' do
     error = _ { Petstore::Client::Configuration.builder.call_hook(Object.new) }.must_raise ArgumentError
 
     _(error.message).must_equal 'call_hook must respond to start'
   end
 
-  it 'bhv_langruby_032 inspect does not print the call hook' do
+  it 'bhv_langruby_032 inspecting a configuration does not print the call hook' do
     hook = RecordingCallHook.new('secret-hook-name')
     config = Petstore::Client::Configuration.builder.call_hook(hook).build
 
@@ -336,7 +336,7 @@ describe Petstore::Client::Configuration do
     _(config.inspect).wont_include 'RecordingCallHook'
   end
 
-  it 'bhv_misc_136 the configuration text shows the base URL and the non-sensitive default headers only' do
+  it 'bhv_misc_136 the configurations debug text shows the base URL and the non sensitive default headers' do
     config = Petstore::Client::Configuration.builder
       .base_url('http://api.example.com')
       .default_header('X-Public', 'shown')

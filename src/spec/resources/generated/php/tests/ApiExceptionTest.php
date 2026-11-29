@@ -7,20 +7,20 @@ use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\Errors\OpenAPIException;
 use PetstoreClient\Models\Category;
 
-test('bhv misc 015 a typed view of a non object error body is a serialization error', function (): void {
+test('bhv misc 015 a typed error body that is valid JSON but not an object is refused with a serialization error', function (): void {
     $err = new \PetstoreClient\Errors\BadRequestException(message: 'boom', responseHeaders: [], responseBody: '[1,2]');
 
     expect(fn (): mixed => $err->getTypedErrorBody(Category::class))->toThrow(SerializationException::class);
 });
 
-test('bhv misc 016 the rendered body is capped and states the bytes omitted', function (): void {
+test('bhv misc 016 a rendered error body shows a fixed number of characters and states how many were omitted', function (): void {
     $err = new ApiException(502, 'bad gateway', null, str_repeat('a', 3000));
 
     expect((string) $err)->toContain('more bytes');
     expect(strlen((string) $err))->toBeLessThan(1500);
 });
 
-test('bhv misc 018 a token error with a non json body exposes status, no code and the raw text', function (): void {
+test('bhv misc 018 a token endpoint error with a non JSON body keeps its status and the raw body text', function (): void {
     $err = new \PetstoreClient\Errors\OAuth2ServerException(500, null, null, null, 'upstream exploded');
 
     expect($err->statusCode)->toBe(500);
@@ -28,25 +28,25 @@ test('bhv misc 018 a token error with a non json body exposes status, no code an
     expect($err->rawBody)->toBe('upstream exploded');
 });
 
-test('bhv misc 020 the request line needs both the method and the path', function (): void {
+test('bhv misc 020 the rendered error text shows the request line only when the method and path are known', function (): void {
     $err = ApiException::fromResponse(500, [], 'x', null, '/items');
 
     expect((string) $err)->not->toContain('Request:');
 });
 
-test('bhv misc 022 a server error is an instance of the sdk root error type', function (): void {
+test('bhv misc 022 a server error is an SDK root error whose cause is the API error it wraps', function (): void {
     $err = ApiException::fromResponse(503, [], '{}');
 
     expect($err)->toBeInstanceOf(\PetstoreClient\Errors\ServerException::class);
     expect($err)->toBeInstanceOf(OpenAPIException::class);
 });
 
-test('bhv misc 023 an unmapped 5xx is the generic server error and another unmapped status the base error', function (): void {
+test('bhv misc 023 a 5xx status with no specific class is a generic server error other statuses a generic error', function (): void {
     expect(ApiException::fromResponse(520, [], null))->toBeInstanceOf(\PetstoreClient\Errors\ServerException::class);
     expect(ApiException::fromResponse(399, [], null)::class)->toBe(ApiException::class);
 });
 
-test('bhv errors 004 exposes status code, message, body, headers and error body', function (): void {
+test('bhv errors 004 exposes status code message body headers error body', function (): void {
     $ex = new ApiException(
         404,
         'not found',
@@ -61,7 +61,7 @@ test('bhv errors 004 exposes status code, message, body, headers and error body'
     expect($ex->getErrorBody())->toBeNull();
 });
 
-test('bhv errors 021 null headers and body mark transport-no-response', function (): void {
+test('bhv errors 021 null headers and body mark transport no response', function (): void {
     // apierror-responsebody-headers-nullable-split: null is distinct from an
     // empty header map / empty body so a pre-response transport failure can
     // be encoded.
@@ -89,7 +89,7 @@ test('bhv errors 019 is an Exception subclass with status in its string form', f
     );
 });
 
-test('bhv errors 001 the string form caps the body, escapes control characters and redacts secret headers', function (): void {
+test('bhv errors 001 escapes control characters in the rendered body', function (): void {
     $ex = new ApiException(
         502,
         'bad gateway',
@@ -109,20 +109,20 @@ test('bhv errors 001 the string form caps the body, escapes control characters a
     expect($ex->getResponseBody())->toContain("tail\nforged: line");
 });
 
-test('bhv errors 047 an ApiException is a PHP Throwable and the branded SDK root', function (): void {
+test('bhv errors 047 a typed internal server error is an API error a server error and the branded root', function (): void {
     $ex = new ApiException(500, 'boom');
 
     expect($ex)->toBeInstanceOf(\Throwable::class);
     expect($ex)->toBeInstanceOf(OpenAPIException::class);
 });
 
-test('bhv errors 085 a newline in the body is shown escaped, never as a line break', function (): void {
+test('bhv errors 085 a control character in an error body appears escaped in the rendered message', function (): void {
     $ex = new ApiException(500, 'boom', null, "one\r\ntwo");
 
     expect((string) $ex)->toContain('Response body: one\x0D\x0Atwo');
 });
 
-test('bhv errors 018 ApiException extends the SDK root OpenAPIException', function (): void {
+test('bhv errors 018 a typed error is an API error and the branded root of the SDK error family', function (): void {
     /* One SDK root: ApiException extends OpenAPIException, so a single
      * catch on OpenAPIException covers every API/HTTP error. */
     $ex = new ApiException(500, 'boom');
@@ -131,7 +131,7 @@ test('bhv errors 018 ApiException extends the SDK root OpenAPIException', functi
     expect($ex)->toBeInstanceOf(Exception::class);
 });
 
-test('bhv langphp 053 a thrown typed error is caught by a OpenAPIException catch', function (): void {
+test('bhv langphp 053 a typed error is caught by a catch of the SDK base exception class', function (): void {
     /* Full chain: UnauthorizedException → ClientException → ApiException
      * → OpenAPIException → \Exception. Catching the root must catch the
      * 401 typed error. */
@@ -149,7 +149,7 @@ test('bhv langphp 053 a thrown typed error is caught by a OpenAPIException catch
     expect($caught->getStatusCode())->toBe(401);
 });
 
-test('bhv errors 025 SerializationException reaches the SDK root OpenAPIException', function (): void {
+test('bhv errors 025 serialization Exception is a Open APIException', function (): void {
     /* Unified hierarchy: serialization failures must also be catchable via
      * the single OpenAPIException root, not just the native \RuntimeException. */
     $ex = new SerializationException('serialize failed');
@@ -158,7 +158,7 @@ test('bhv errors 025 SerializationException reaches the SDK root OpenAPIExceptio
     expect($ex)->toBeInstanceOf(Exception::class);
 });
 
-test('bhv errors 020 NetworkException and NetworkTimeoutException extend ApiException with status 0', function (): void {
+test('bhv errors 020 network exceptions extend api exception with status zero', function (): void {
     /* No HTTP response arrived, so the status is 0 and the transport failure
      * is kept as the previous exception. Both sit under ApiException so an
      * existing catch on ApiException keeps catching them. */
@@ -175,7 +175,7 @@ test('bhv errors 020 NetworkException and NetworkTimeoutException extend ApiExce
     expect($timeout->getPrevious())->toBe($cause);
 });
 
-test('bhv errors 003 every status-specific error keeps an optional cause', function (string $class): void {
+test('bhv errors 003 every status specific error accepts an optional cause', function (string $class): void {
     $cause = new \RuntimeException('root cause');
 
     $withCause = new $class('failed', null, null, null, $cause);
@@ -207,7 +207,7 @@ test('bhv errors 003 every status-specific error keeps an optional cause', funct
     \PetstoreClient\Errors\InternalServerErrorException::class,
 ]);
 
-test('bhv errors 080 every typed API error extends the base ApiException', function (): void {
+test('bhv errors 080 a typed HTTP error is caught by a handler for the SDK root error and keeps its status code', function (): void {
     /* #5: a caller catching the base ApiException must catch every typed
      * error the SDK throws. ClientException/ServerException extend
      * ApiException directly; the status-specific errors extend those. A
@@ -241,7 +241,7 @@ test('bhv errors 080 every typed API error extends the base ApiException', funct
     }
 });
 
-test('bhv errors 052 a typed error is caught by a base ApiException catch', function (): void {
+test('bhv errors 052 a typed client error is caught by a base API error handler and chains to the root', function (): void {
     $caught = null;
     try {
         throw new \PetstoreClient\Errors\BadRequestException('bad request');
@@ -253,7 +253,7 @@ test('bhv errors 052 a typed error is caught by a base ApiException catch', func
     expect($caught->getStatusCode())->toBe(400);
 });
 
-test('bhv errors 013 getTypedErrorBody deserializes the body into the given class', function (): void {
+test('bhv errors 013 get typed error body deserializes the body into the given class', function (): void {
     // Built through fromResponse, the way a real response reaches a caller:
     // the typed body must come out of the raw body, not out of whatever the
     // generic parse happened to leave behind.
@@ -266,13 +266,13 @@ test('bhv errors 013 getTypedErrorBody deserializes the body into the given clas
     expect($typed->name)->toBe('Dogs');
 });
 
-test('bhv errors 015 getTypedErrorBody returns null when there is no response body', function (): void {
+test('bhv errors 015 get typed error body returns null when there is no response body', function (): void {
     $ex = ApiException::fromResponse(500, [], null);
 
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
 });
 
-test('bhv errors 014 getTypedErrorBody ignores extraneous fields not on the model', function (): void {
+test('bhv errors 014 get typed error body ignores extraneous fields not on the model', function (): void {
     $ex = ApiException::fromResponse(422, [], '{"id":1,"name":"Cat","extra":"drop-me"}');
 
     $typed = $ex->getTypedErrorBody(Category::class);
@@ -282,7 +282,7 @@ test('bhv errors 014 getTypedErrorBody ignores extraneous fields not on the mode
     expect($typed->name)->toBe('Cat');
 });
 
-test('bhv errors 006 fromResponse maps every status to its exception', function (int $status, string $expected): void {
+test('bhv errors 006 from response maps every status to its exception', function (int $status, string $expected): void {
     $ex = ApiException::fromResponse($status, ['x-request-id' => 'abc'], '{"code":"denied"}');
 
     expect($ex::class)->toBe($expected);
@@ -338,7 +338,7 @@ test('bhv errors 201 an error is retryable exactly for the statuses the client r
     [302, false],
 ]);
 
-test('bhv errors 202 an error exposes the x-request-id response header as its request id', /** @param array<string, string>|null $headers */ function (?array $headers, ?string $expected): void {
+test('bhv errors 202 an error exposes the x request id response header as its request id', /** @param array<string, string>|null $headers */ function (?array $headers, ?string $expected): void {
     expect(ApiException::fromResponse(500, $headers, null)->getRequestId())->toBe($expected);
 })->with([
     [['X-Request-ID' => 'abc'], 'abc'],
@@ -348,7 +348,7 @@ test('bhv errors 202 an error exposes the x-request-id response header as its re
     [null, null],
 ]);
 
-test('bhv errors 203 the error factory of an operation is chosen by exact status, then range, then default, and a status without a factory keeps the status exception', function (): void {
+test('bhv errors 203 the error factory of an operation is chosen by exact status then range then default', function (): void {
     $factory = static fn (string $name): \Closure =>
         /** @param array<string, string>|null $h */
         static fn (int $s, ?array $h, ?string $b): ApiException => new ApiException($s, $name, $h, $b);
@@ -367,7 +367,7 @@ test('bhv errors 203 the error factory of an operation is chosen by exact status
         ->toBe(\PetstoreClient\Errors\NotFoundException::class);
 });
 
-test('bhv errors 204 a body that does not match its declared error schema leaves the status error with the raw body and a cause', function (): void {
+test('bhv errors 204 a body that does not match its declared error schema keeps the raw body and a cause', function (): void {
     $ex = \PetstoreClient\Errors\UnexpectedFailureException::fromErrorResponse(400, [], '[1, 2', 'GET', '/x');
 
     expect($ex::class)->toBe(ApiException::fromResponse(400, [], '[1, 2', 'GET', '/x')::class);
@@ -376,7 +376,7 @@ test('bhv errors 204 a body that does not match its declared error schema leaves
     expect($ex->getPrevious())->toBeInstanceOf(SerializationException::class);
 });
 
-test('bhv errors 007 fromResponse carries the request method and the path without its query string', function (int $status, string $expected): void {
+test('bhv errors 007 from response records the request method and path without the query string', function (int $status, string $expected): void {
     $ex = ApiException::fromResponse($status, [], '{}', 'get', 'https://api.example.com/v2/items/7?token=secret#top');
 
     expect($ex::class)->toBe($expected);
@@ -407,14 +407,14 @@ test('bhv errors 007 fromResponse carries the request method and the path withou
     [302, ApiException::class],
 ]);
 
-test('bhv errors 026 the request method and path are rendered on their own line and never carry the query string', function (): void {
+test('bhv errors 026 the request method and path appear on their own line and never carry the query string', function (): void {
     $ex = ApiException::fromResponse(404, [], null, 'DELETE', '/items/7?api_key=secret');
 
     expect((string) $ex)->toBe("API returned status code 404\nHTTP status code: 404\nRequest: DELETE /items/7");
     expect((string) $ex)->not->toContain('secret');
 });
 
-test('bhv errors 050 response headers render in the error text as compact JSON with sorted keys and unescaped slashes', function (): void {
+test('bhv errors 050 response headers render in the error text as compact sorted JSON', function (): void {
     $ex = new ApiException(302, 'moved', [
         'x-b' => '2',
         'location' => 'https://example.com/a',
@@ -429,7 +429,7 @@ test('bhv errors 051 an empty error message falls back to the generic error line
         ->toBe("Error message: the server returns an error\nHTTP status code: 502");
 });
 
-test('bhv errors 053 each named error pins its own status code', function (string $class, int $status): void {
+test('bhv errors 053 each named error pins its own HTTP status code', function (string $class, int $status): void {
     $error = new $class('x');
     \assert($error instanceof \PetstoreClient\Errors\ApiException);
     expect($error->getStatusCode())->toBe($status);
@@ -463,7 +463,7 @@ test('bhv errors 056 a status at or above 600 yields the base error and not a se
     expect($ex->getStatusCode())->toBe(600);
 });
 
-test('bhv errors 012 an error built without a request has no request context', function (): void {
+test('bhv errors 012 from Response without a request keeps the plain message', function (): void {
     $ex = new ApiException(500, 'boom');
 
     expect($ex->getRequestMethod())->toBeNull();
@@ -471,7 +471,7 @@ test('bhv errors 012 an error built without a request has no request context', f
     expect((string) $ex)->not->toContain('Request:');
 });
 
-test('bhv langphp 054 a bare path or a query only target reduces to a path', function (string $target, string $expected): void {
+test('bhv langphp 054 a bare path or query only target reduces to the path', function (string $target, string $expected): void {
     expect(ApiException::fromResponse(500, [], null, 'GET', $target)->getRequestPath())->toBe($expected);
 })->with([
     'absolute path' => ['/items/7?x=1', '/items/7'],
@@ -480,7 +480,7 @@ test('bhv langphp 054 a bare path or a query only target reduces to a path', fun
     'fragment' => ['/a#frag', '/a'],
 ]);
 
-test('bhv errors 005 fromResponse leaves the error body null when the body is not JSON', function (): void {
+test('bhv errors 005 from response leaves the error body null when the body is not json', function (): void {
     $ex = ApiException::fromResponse(599, [], '<html>bad gateway</html>');
 
     expect($ex::class)->toBe(\PetstoreClient\Errors\ServerException::class);
@@ -488,13 +488,13 @@ test('bhv errors 005 fromResponse leaves the error body null when the body is no
     expect($ex->getErrorBody())->toBeNull();
 });
 
-test('bhv errors 008 fromResponse strips a leading byte order mark before decoding the error body', function (): void {
+test('bhv errors 008 a BOM prefixed error body is parsed', function (): void {
     $e = \PetstoreClient\Errors\ApiException::fromResponse(400, [], "\xEF\xBB\xBF{\"code\":7}");
 
     expect($e->getErrorBody())->toBe(['code' => 7]);
 });
 
-test('bhv errors 009 fromResponse decodes an error body nested exactly at the depth cap and drops one past it', function (): void {
+test('bhv errors 009 a deeply nested error body is refused', function (): void {
     $cap = \PetstoreClient\ObjectSerializer::MAX_JSON_DEPTH;
     $atCap = str_repeat('[', $cap) . str_repeat(']', $cap);
     $pastCap = str_repeat('[', $cap + 1) . str_repeat(']', $cap + 1);
@@ -503,7 +503,7 @@ test('bhv errors 009 fromResponse decodes an error body nested exactly at the de
     expect(ApiException::fromResponse(400, [], $pastCap)->getErrorBody())->toBeNull();
 });
 
-test('bhv errors 044 every error type lives in the Errors namespace under the root', function (string $error): void {
+test('bhv errors 044 every error lives in the errors package and the package root exports it', function (string $error): void {
     $namespace = substr($error, 0, (int) strrpos($error, '\\'));
 
     expect($namespace)->toBe('PetstoreClient\\Errors');
@@ -540,7 +540,7 @@ test('bhv errors 044 every error type lives in the Errors namespace under the ro
     \PetstoreClient\Errors\OAuth2TokenException::class,
 ]);
 
-test('bhv errors 010 fromResponse keeps a scalar json body as the error body', function (string $body, string|int $expected): void {
+test('bhv errors 010 from Response keeps a scalar json body as the error body', function (string $body, string|int $expected): void {
     $ex = ApiException::fromResponse(500, [], $body);
 
     expect($ex->getResponseBody())->toBe($body);
@@ -550,14 +550,14 @@ test('bhv errors 010 fromResponse keeps a scalar json body as the error body', f
     'json number' => ['42', 42],
 ]);
 
-test('bhv errors 017 getTypedErrorBody raises SerializationException when the body is not the requested type', function (): void {
+test('bhv errors 017 get Typed Error Body throws Serialization Exception for malformed JSON', function (): void {
     $ex = ApiException::fromResponse(502, [], '<html>bad gateway</html>');
 
     expect(fn () => $ex->getTypedErrorBody(Category::class))
         ->toThrow(SerializationException::class);
 });
 
-test('bhv errors 024 renders the message, status, headers and body', function (): void {
+test('bhv errors 024 renders the message status headers and body', function (): void {
     $ex = new ApiException(404, 'not found', ['x-request-id' => 'abc'], '{"code":7}');
     expect((string) $ex)->toBe("not found\nHTTP status code: 404\nResponse headers: {\"x-request-id\":\"abc\"}\nResponse body: {\"code\":7}");
 });
@@ -595,20 +595,20 @@ test('bhv errors 002 every status exception carries the request context', functi
     '503' => [503],
 ]);
 
-test('bhv errors 048 a 418 response maps to the client exception', function (): void {
+test('bhv errors 048 418 throws Client Exception', function (): void {
     $ex = ApiException::fromResponse(418, [], '{}');
 
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\ClientException::class);
 });
 
-test('bhv errors 011 fromResponse names the request in the message and the fields', function (): void {
+test('bhv errors 011 from Response names the request in the message and the fields', function (): void {
     $ex = ApiException::fromResponse(404, null, null, 'get', '/items?x=1');
     expect($ex->getRequestMethod())->toBe('GET');
     expect($ex->getRequestPath())->toBe('/items');
     expect((string) $ex)->toContain("\nRequest: GET /items");
 });
 
-test('bhv errors 016 getTypedErrorBody returns null for an empty response body', function (): void {
+test('bhv errors 016 get Typed Error Body returns null for an empty response body', function (): void {
     $ex = new ApiException(404, 'not found', null, '');
     expect($ex->getTypedErrorBody(Category::class))->toBeNull();
 });
@@ -619,20 +619,20 @@ test('bhv errors 036 the error carries the method and the path without the query
     expect($ex->getRequestPath())->toBe('/items');
 });
 
-test('bhv errors 049 an oauth2 server error message names the status and the error code', function (): void {
+test('bhv errors 049 an OAuth2 server error message names the status and the error code', function (): void {
     $error = new \PetstoreClient\Errors\OAuth2ServerException(400, 'invalid_grant', null, null, '{}');
 
     expect($error->getMessage())->toBe('Token request failed with status 400: invalid_grant');
 });
 
-test('bhv errors 045 the OAuth2 errors are rooted at the branded base, not at ApiError', function (): void {
+test('bhv errors 045 the OAuth2 errors are rooted at the branded base not at Api Error', function (): void {
     $error = new \PetstoreClient\Errors\OAuth2ServerException(400, 'invalid_grant', null, null, '{}');
 
     expect($error)->toBeInstanceOf(OpenAPIException::class);
     expect($error)->not->toBeInstanceOf(ApiException::class);
 });
 
-test('bhv errors 046 the OAuth2 message has three forms: a raw body, a code, and a code with a description', function (?string $code, ?string $description, string $rawBody, string $expected): void {
+test('bhv errors 046 oauth2 server exception message has three forms', function (?string $code, ?string $description, string $rawBody, string $expected): void {
     $error = new \PetstoreClient\Errors\OAuth2ServerException(400, $code, $description, null, $rawBody);
 
     expect($error->getMessage())->toBe($expected);
@@ -663,7 +663,7 @@ test('bhv errors 060 a 404 response maps to the not found error', function (): v
     expect($ex->getStatusCode())->toBe(404);
 });
 
-test('bhv errors 061 a bad request error is a client error, an api error and the sdk root error', function (): void {
+test('bhv errors 061 a bad request error is a client error an API error and an Open API error', function (): void {
     $ex = new \PetstoreClient\Errors\BadRequestException('bad input');
 
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\ClientException::class);
@@ -671,7 +671,7 @@ test('bhv errors 061 a bad request error is a client error, an api error and the
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\OpenAPIException::class);
 });
 
-test('bhv errors 064 an empty message renders the default text, like a missing one', function (): void {
+test('bhv errors 064 an empty error message renders the default text like a missing one', function (): void {
     $default = 'Error message: the server returns an error';
 
     expect((string) new ApiException(0, ''))->toBe($default);
@@ -679,7 +679,7 @@ test('bhv errors 064 an empty message renders the default text, like a missing o
     expect((string) new ApiException(500, ''))->toBe($default . "\nHTTP status code: 500");
 });
 
-test('bhv errors 065 the error text cuts a long response body at 1 KiB and counts the bytes left out', function (): void {
+test('bhv errors 065 the error text cuts a long response body at 1 Ki B and counts the bytes left out', function (): void {
     $ex = new ApiException(502, 'bad gateway', null, str_repeat('a', 3000));
 
     expect((string) $ex)->toBe(
@@ -688,7 +688,7 @@ test('bhv errors 065 the error text cuts a long response body at 1 KiB and count
     expect($ex->getResponseBody())->toBe(str_repeat('a', 3000));
 });
 
-test('bhv errors 066 a 429 response maps to the too many requests error that is a client error', function (): void {
+test('bhv errors 066 a 429 response becomes a too many requests error that is a client error', function (): void {
     $ex = ApiException::fromResponse(429, [], '{}');
 
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\TooManyRequestsException::class);
@@ -696,35 +696,35 @@ test('bhv errors 066 a 429 response maps to the too many requests error that is 
     expect($ex->getStatusCode())->toBe(429);
 });
 
-test('bhv errors 067 a 409 response maps to the conflict error', function (): void {
+test('bhv errors 067 a 409 response becomes a conflict error', function (): void {
     $ex = ApiException::fromResponse(409, [], '{}');
 
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\ConflictException::class);
     expect($ex->getStatusCode())->toBe(409);
 });
 
-test('bhv errors 068 a 422 response maps to the unprocessable entity error', function (): void {
+test('bhv errors 068 a 422 response becomes an unprocessable entity error', function (): void {
     $ex = ApiException::fromResponse(422, [], '{}');
 
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\UnprocessableEntityException::class);
     expect($ex->getStatusCode())->toBe(422);
 });
 
-test('bhv errors 069 a 500 response maps to the internal server error', function (): void {
+test('bhv errors 069 a 500 response becomes an internal server error', function (): void {
     $ex = ApiException::fromResponse(500, [], '{}');
 
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\InternalServerErrorException::class);
     expect($ex->getStatusCode())->toBe(500);
 });
 
-test('bhv errors 070 a 502 response maps to the server error', function (): void {
+test('bhv errors 070 a 502 response becomes a server error', function (): void {
     $ex = ApiException::fromResponse(502, [], '{}');
 
     expect($ex)->toBeInstanceOf(\PetstoreClient\Errors\ServerException::class);
     expect($ex->getStatusCode())->toBe(502);
 });
 
-test('bhv errors 072 an error body that starts with a byte order mark decodes as the same body without it', function (): void {
+test('bhv errors 072 a typed view of an error body with a byte order mark decodes the same as without it', function (): void {
     $withMark = ApiException::fromResponse(400, null, "\xEF\xBB\xBF" . '{"code":"bad"}');
     $withoutMark = ApiException::fromResponse(400, null, '{"code":"bad"}');
 
@@ -732,20 +732,20 @@ test('bhv errors 072 an error body that starts with a byte order mark decodes as
     expect($withMark->getErrorBody())->toBe($withoutMark->getErrorBody());
 });
 
-test('bhv errors 073 an error body nested beyond common parser defaults is parsed and kept as structured data', function (): void {
+test('bhv errors 073 an error body within the shared depth limit is parsed and kept as structured data', function (): void {
     $depth = 600;
     $error = ApiException::fromResponse(400, null, str_repeat('[', $depth) . str_repeat(']', $depth));
 
     expect($error->getErrorBody())->toBeArray();
 });
 
-test('bhv errors 074 an error that never received a response renders its text as the message alone', function (): void {
+test('bhv errors 074 an error with no HTTP response renders its text as the message alone', function (): void {
     $error = new ApiException(0, 'connection dropped');
 
     expect((string) $error)->toBe('connection dropped');
 });
 
-test('bhv errors 075 a rendered error body cut at its size limit never splits a multi-byte character', function (): void {
+test('bhv errors 075 a rendered error body cut at its size limit never splits a multi byte character', function (): void {
     $body = str_repeat('a', 1023) . str_repeat('é', 4);
     $rendered = (string) new ApiException(500, 'boom', null, $body);
 
@@ -753,7 +753,7 @@ test('bhv errors 075 a rendered error body cut at its size limit never splits a 
     expect($rendered)->toContain('... (' . (strlen($body) - 1023) . ' more bytes)');
 });
 
-test('bhv errors 076 an error the sdk did not raise is not classified as one of its own errors, even when wrapped', function (): void {
+test('bhv errors 076 an error the SDK did not raise is not classified as one of its own even when wrapped', function (): void {
     $wrapped = new \RuntimeException('outer', 0, new \RuntimeException('inner'));
 
     expect($wrapped)->not->toBeInstanceOf(ApiException::class);
@@ -767,11 +767,11 @@ test('bhv errors 077 a url written into diagnostics keeps scheme, host, port and
         ->toBe('https://api.example.com:8443/v1/items');
 });
 
-test('bhv errors 084 an error built without a response reports a status code of zero by default', function (): void {
+test('bhv errors 084 an error built without an HTTP response reports a status code of zero by default', function (): void {
     expect((new ApiException())->getStatusCode())->toBe(0);
 });
 
-test('bhv errors 086 a body of exactly 1 KiB renders whole and a larger body is truncated', function (): void {
+test('bhv errors 086 a message truncates a body only above 1 Ki B and the full body stays on the error', function (): void {
     $exact = new ApiException(500, 'boom', null, str_repeat('a', 1024));
     $over = new ApiException(500, 'boom', null, str_repeat('a', 1025));
 
@@ -781,7 +781,7 @@ test('bhv errors 086 a body of exactly 1 KiB renders whole and a larger body is 
     expect($over->getResponseBody())->toBe(str_repeat('a', 1025));
 });
 
-test('bhv errors 087 credential and challenge headers are masked in the rendered message', function (): void {
+test('bhv errors 087 authorization cookie and challenge headers are masked in the rendered message', function (): void {
     $ex = new ApiException(401, 'denied', [
         'Authorization' => 'Bearer abc',
         'Cookie' => 'sid=1',
@@ -796,27 +796,27 @@ test('bhv errors 087 credential and challenge headers are masked in the rendered
     expect((string) $ex)->not->toContain('realm=y');
 });
 
-test('bhv errors 088 absent sections are left out of the message and present ones are kept', function (): void {
+test('bhv errors 088 the rendered message omits the status header and body sections that are absent or empty', function (): void {
     $ex = new ApiException(500, 'down', [], '');
 
     expect((string) $ex)->toBe("down\nHTTP status code: 500");
 });
 
-test('bhv errors 089 an error with an empty message renders the default message text', function (): void {
+test('bhv errors 089 an error with no message whether null or empty renders a default message text', function (): void {
     /* A PHP string message cannot be null, so an absent message is the empty string. */
     $ex = new ApiException(0, '');
 
     expect((string) $ex)->toStartWith('Error message: the server returns an error');
 });
 
-test('bhv errors 090 an error with no response keeps its body and headers as null', function (): void {
+test('bhv errors 090 an error with no response data keeps its body and headers as null rather than empty values', function (): void {
     $ex = ApiException::fromResponse(0, null, null);
 
     expect($ex->getResponseHeaders())->toBeNull();
     expect($ex->getResponseBody())->toBeNull();
 });
 
-test('bhv errors 091 the rendered message names the method and path of the failed request', function (): void {
+test('bhv errors 091 the rendered error message includes the method and path with path parameters substituted', function (): void {
     $withResponse = ApiException::fromResponse(404, [], 'missing', 'GET', '/items/7');
     $withoutResponse = new ApiException(0, 'connection reset', null, null, null, null, 'get', '/items/7?x=1');
 
@@ -825,7 +825,7 @@ test('bhv errors 091 the rendered message names the method and path of the faile
     expect((string) $withoutResponse)->not->toContain('x=1');
 });
 
-test('bhv errors 092 a network timeout carries the method and path of its request and stays a timeout', function (): void {
+test('bhv errors 092 every request error including network and timeout failures carries method and path', function (): void {
     $timeout = new \PetstoreClient\Errors\NetworkTimeoutException('timed out', null, 'post', '/items/7?x=1');
 
     expect($timeout)->toBeInstanceOf(\PetstoreClient\Errors\NetworkTimeoutException::class);
@@ -833,7 +833,7 @@ test('bhv errors 092 a network timeout carries the method and path of its reques
     expect($timeout->getRequestPath())->toBe('/items/7');
 });
 
-test('bhv errors 093 an error exposes the decoded error body alongside the raw response body', function (): void {
+test('bhv errors 093 an error built from a response exposes the decoded error body alongside the raw body', function (): void {
     $raw = "\xEF\xBB\xBF" . '{"code":"bad"}';
     $ex = ApiException::fromResponse(400, null, $raw);
 
@@ -841,7 +841,7 @@ test('bhv errors 093 an error exposes the decoded error body alongside the raw r
     expect($ex->getResponseBody())->toBe($raw);
 });
 
-test('bhv errors 094 every error the sdk raises is the root sdk exception', function (): void {
+test('bhv errors 094 every SDK error including serialization network and OAuth errors is the root error', function (): void {
     $errors = [
         new ApiException(500, 'boom'),
         new \PetstoreClient\Errors\NetworkException('down'),
@@ -854,12 +854,12 @@ test('bhv errors 094 every error the sdk raises is the root sdk exception', func
     }
 });
 
-test('bhv errors 095 a typed 4xx or 5xx error is found by its status family', function (): void {
+test('bhv errors 095 a typed error for a 4xx or 5xx status is found by its status class family check', function (): void {
     expect(ApiException::fromResponse(404, null, null))->toBeInstanceOf(\PetstoreClient\Errors\ClientException::class);
     expect(ApiException::fromResponse(503, null, null))->toBeInstanceOf(\PetstoreClient\Errors\ServerException::class);
 });
 
-test('bhv errors 096 a status outside every class range falls back to the base error', function (): void {
+test('bhv errors 096 a status outside a class range is not classified into that class', function (): void {
     foreach ([399, 600] as $status) {
         $ex = ApiException::fromResponse($status, null, null);
 
@@ -875,7 +875,7 @@ test('bhv errors 097 an unrecognised 4xx status raises the generic client error'
     expect($ex::class)->toBe(\PetstoreClient\Errors\ClientException::class);
 });
 
-test('bhv misc 284 a status with a typed error raises that typed error', function (): void {
+test('bhv misc 284 a typed error status such as 400 404 409 422 or 500 raises that typed error', function (): void {
     $cases = [
         400 => \PetstoreClient\Errors\BadRequestException::class,
         403 => \PetstoreClient\Errors\ForbiddenException::class,

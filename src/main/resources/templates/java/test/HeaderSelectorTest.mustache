@@ -35,58 +35,58 @@ class HeaderSelectorTest {
     class IsJsonMimeTests {
 
         @Test
-        @DisplayName("bhvHeaders019 should return true for application/json")
-        void bhvHeaders019ShouldReturnTrueForApplicationJson() {
+        @DisplayName("bhvHeaders019 returns true for application json")
+        void bhvHeaders019ReturnsTrueForApplicationJson() {
             assertTrue(headerSelector.isJsonMime("application/json"));
         }
 
         @Test
-        @DisplayName("bhvHeaders020 should return true for application/json with charset")
-        void bhvHeaders020ShouldReturnTrueForApplicationJsonWithCharset() {
+        @DisplayName("bhvHeaders020 returns true for application json with a charset")
+        void bhvHeaders020ReturnsTrueForApplicationJsonWithACharset() {
             assertTrue(headerSelector.isJsonMime("application/json; charset=UTF-8"));
         }
 
         @Test
-        @DisplayName("bhvHeaders021 should return true for APPLICATION/JSON (case insensitive)")
-        void bhvHeaders021ShouldReturnTrueForUppercaseApplicationJson() {
+        @DisplayName("bhvHeaders021 returns true for APPLICATION JSON in any case")
+        void bhvHeaders021ReturnsTrueForAPPLICATIONJSONInAnyCase() {
             assertTrue(headerSelector.isJsonMime("APPLICATION/JSON"));
         }
 
         @Test
-        @DisplayName("bhvHeaders022 should return true for vendor JSON types")
-        void bhvHeaders022ShouldReturnTrueForVendorJsonTypes() {
+        @DisplayName("bhvHeaders022 returns true for vendor JSON types")
+        void bhvHeaders022ReturnsTrueForVendorJSONTypes() {
             assertTrue(headerSelector.isJsonMime("application/vnd.api+json"));
             assertTrue(headerSelector.isJsonMime("application/vnd.company+json"));
             assertTrue(headerSelector.isJsonMime("application/hal+json"));
         }
 
         @Test
-        @DisplayName("bhvHeaders016 should return false for text/html")
-        void bhvHeaders016ShouldReturnFalseForTextHtml() {
+        @DisplayName("bhvHeaders016 returns false for text html")
+        void bhvHeaders016ReturnsFalseForTextHtml() {
             assertFalse(headerSelector.isJsonMime("text/html"));
         }
 
         @Test
-        @DisplayName("bhvHeaders013 should return false for application/xml")
-        void bhvHeaders013ShouldReturnFalseForApplicationXml() {
+        @DisplayName("bhvHeaders013 returns false for application xml")
+        void bhvHeaders013ReturnsFalseForApplicationXml() {
             assertFalse(headerSelector.isJsonMime("application/xml"));
         }
 
         @Test
-        @DisplayName("bhvHeaders012 should return false for application/octet-stream")
-        void bhvHeaders012ShouldReturnFalseForApplicationOctetStream() {
+        @DisplayName("bhvHeaders012 returns false for application octet stream")
+        void bhvHeaders012ReturnsFalseForApplicationOctetStream() {
             assertFalse(headerSelector.isJsonMime("application/octet-stream"));
         }
 
         @Test
-        @DisplayName("bhvHeaders015 should return false for null")
-        void bhvHeaders015AMissingMediaTypeIsNotAJSONType() {
+        @DisplayName("bhvHeaders015 returns false for nil")
+        void bhvHeaders015ReturnsFalseForNil() {
             assertFalse(headerSelector.isJsonMime(null));
         }
 
         @Test
-        @DisplayName("bhvHeaders014 should return false for empty string")
-        void bhvHeaders014ShouldReturnFalseForEmptyString() {
+        @DisplayName("bhvHeaders014 returns false for empty string")
+        void bhvHeaders014ReturnsFalseForEmptyString() {
             assertFalse(headerSelector.isJsonMime(""));
         }
     }
@@ -96,8 +96,8 @@ class HeaderSelectorTest {
     class SelectHeadersTests {
 
         @Test
-        @DisplayName("bhvHeaders010 should filter out empty entries before joining")
-        void bhvHeaders010EmptyEntriesAreFilteredOut() {
+        @DisplayName("bhvHeaders010 filters out empty entries")
+        void bhvHeaders010FiltersOutEmptyEntries() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"", "image/png", ""},
                 "application/json",
@@ -107,8 +107,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders023 should set Accept to the single accept given")
-        void bhvHeaders023ShouldSetAcceptToTheSingleAcceptGiven() {
+        @DisplayName("bhvHeaders023 select Headers with single accept")
+        void bhvHeaders023SelectHeadersWithSingleAccept() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"application/xml"},
                 "application/json",
@@ -118,8 +118,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders024 should set Accept header when accepts provided")
-        void bhvHeaders024ShouldSetAcceptHeaderWhenAcceptsProvided() {
+        @DisplayName("bhvHeaders024 sets Accept header when accepts provided")
+        void bhvHeaders024SetsAcceptHeaderWhenAcceptsProvided() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"application/json"},
                 "application/json",
@@ -129,14 +129,14 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders027 an empty accept array gives the empty string")
-        void bhvHeaders027AnEmptyAcceptArrayGivesTheEmptyString() {
+        @DisplayName("bhvHeaders027 returns empty string for empty accept array")
+        void bhvHeaders027ReturnsEmptyStringForEmptyAcceptArray() {
             assertEquals("", headerSelector.selectAcceptHeader(new String[] {}));
         }
 
         @Test
-        @DisplayName("bhvHeaders004 should not set Accept header when accepts empty")
-        void bhvHeaders004ShouldNotSetAcceptHeaderWhenAcceptsEmpty() {
+        @DisplayName("bhvHeaders004 does not set Accept header for empty accepts")
+        void bhvHeaders004DoesNotSetAcceptHeaderForEmptyAccepts() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{},
                 "application/json",
@@ -146,8 +146,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders025 should set Content-Type header when not multipart")
-        void bhvHeaders025ShouldSetContentTypeHeaderWhenNotMultipart() {
+        @DisplayName("bhvHeaders025 sets Content Type header when not multipart")
+        void bhvHeaders025SetsContentTypeHeaderWhenNotMultipart() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"application/json"},
                 "application/json",
@@ -157,8 +157,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders007 should not set Content-Type header when multipart")
-        void bhvHeaders007ShouldNotSetContentTypeHeaderWhenMultipart() {
+        @DisplayName("bhvHeaders007 does not set Content Type header when multipart")
+        void bhvHeaders007DoesNotSetContentTypeHeaderWhenMultipart() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"application/json"},
                 "application/json",
@@ -168,8 +168,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders001 should default Content-Type to application/json when empty")
-        void bhvHeaders001ShouldDefaultContentTypeToApplicationJsonWhenEmpty() {
+        @DisplayName("bhvHeaders001 defaults Content Type to application json when empty")
+        void bhvHeaders001DefaultsContentTypeToApplicationJsonWhenEmpty() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"application/json"},
                 "",
@@ -179,8 +179,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders002 should default Content-Type to application/json when null")
-        void bhvHeaders002ShouldDefaultContentTypeToApplicationJsonWhenNull() {
+        @DisplayName("bhvHeaders002 defaults Content Type to application json when nil")
+        void bhvHeaders002DefaultsContentTypeToApplicationJsonWhenNil() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"application/json"},
                 null,
@@ -190,8 +190,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders017 should return single accept as-is")
-        void bhvHeaders017ShouldReturnSingleAcceptAsIs() {
+        @DisplayName("bhvHeaders017 returns single accept as is")
+        void bhvHeaders017ReturnsSingleAcceptAsIs() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"application/json"},
                 "application/json",
@@ -201,8 +201,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders018 should return single non-JSON accept as-is")
-        void bhvHeaders018ShouldReturnSingleNonJsonAcceptAsIs() {
+        @DisplayName("bhvHeaders018 returns single non JSON accept as is")
+        void bhvHeaders018ReturnsSingleNonJSONAcceptAsIs() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"text/html"},
                 "application/json",
@@ -212,8 +212,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders011 should join multiple types in declaration order")
-        void bhvHeaders011ShouldJoinMultipleTypesInDeclarationOrder() {
+        @DisplayName("bhvHeaders011 joins media types in declaration order with a comma")
+        void bhvHeaders011JoinsMediaTypesInDeclarationOrderWithAComma() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"image/jpeg", "image/png", "application/json"},
                 "application/json",
@@ -223,8 +223,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders003 should not reorder or weight JSON types")
-        void bhvHeaders003ShouldNotReorderOrWeightJsonTypes() {
+        @DisplayName("bhvHeaders003 does not reorder or prioritize JSON types")
+        void bhvHeaders003DoesNotReorderOrPrioritizeJSONTypes() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"text/html", "application/vnd.api+json", "application/json"},
                 "application/json",
@@ -236,8 +236,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders026 should join non-JSON types in declaration order")
-        void bhvHeaders026ShouldJoinNonJsonTypesInDeclarationOrder() {
+        @DisplayName("bhvHeaders026 should join non JSON types in declaration order")
+        void bhvHeaders026ShouldJoinNonJSONTypesInDeclarationOrder() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"text/html", "text/plain"},
                 "application/json",
@@ -247,8 +247,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders009 should filter out null and blank entries before joining")
-        void bhvHeaders009ShouldFilterOutNullAndBlankEntries() {
+        @DisplayName("bhvHeaders009 filters out empty and blank entries")
+        void bhvHeaders009FiltersOutEmptyAndBlankEntries() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"", "image/png", null, "   ", "application/json"},
                 "application/json",
@@ -258,8 +258,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders008 should drop whitespace-only entries before joining")
-        void bhvHeaders008WhitespaceOnlyEntriesAreDropped() {
+        @DisplayName("bhvHeaders008 drops whitespace only entries")
+        void bhvHeaders008DropsWhitespaceOnlyEntries() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"   ", "application/json"},
                 "application/json",
@@ -269,8 +269,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders006 should not set Accept header when all entries are blank")
-        void bhvHeaders006ShouldNotSetAcceptHeaderWhenAllEntriesBlank() {
+        @DisplayName("bhvHeaders006 does not set Accept header when all entries are blank")
+        void bhvHeaders006DoesNotSetAcceptHeaderWhenAllEntriesAreBlank() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"", null, "   "},
                 "application/json",
@@ -280,8 +280,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders029 the Accept header is omitted when every entry is blank")
-        void bhvHeaders029TheAcceptHeaderIsOmittedWhenEveryEntryIsBlank() {
+        @DisplayName("bhvHeaders029 the Accept header is empty when every entry is blank")
+        void bhvHeaders029TheAcceptHeaderIsEmptyWhenEveryEntryIsBlank() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 new String[]{"", "   ", null},
                 "application/json",
@@ -291,8 +291,8 @@ class HeaderSelectorTest {
         }
 
         @Test
-        @DisplayName("bhvHeaders005 should not set Accept header when accepts null")
-        void bhvHeaders005ShouldNotSetAcceptHeaderWhenAcceptsNull() {
+        @DisplayName("bhvHeaders005 does not set Accept header for null accepts")
+        void bhvHeaders005DoesNotSetAcceptHeaderForNullAccepts() {
             Map<String, String> headers = headerSelector.selectHeaders(
                 null,
                 "application/json",
@@ -303,7 +303,7 @@ class HeaderSelectorTest {
     }
 
     @Test
-    void bhvHeaders032AcceptHeaderListsMediaTypesWithoutQualityWeights() {
+    void bhvHeaders032TheAcceptHeaderListsMediaTypesWithoutQualityWeights() {
         String accept = new HeaderSelector().selectHeaders(new String[] {"application/json", "text/plain"}, null, false).get("Accept");
         assertNotNull(accept);
         assertTrue(accept.contains("application/json"));

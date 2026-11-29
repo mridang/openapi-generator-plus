@@ -94,7 +94,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     { status: 200, body: { 'access_token' => 'oidc_tok', 'refresh_token' => 'oidc_ref', 'expires_in' => 3600 } }
   end
 
-  it 'bhv_authoidc_002 builds authorization URL from discovery' do
+  it 'bhv_authoidc_002 builds authorization url from discovery' do
     client = FakeOidcClient.new([discovery_response])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -143,7 +143,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
   # D05: OpenID Connect Core 3.1.2.1 requires the openid scope, so the
   # authenticator always requests it, first and exactly once.
-  it 'bhv_authoidc_022 always requests the openid scope, first and exactly once' do
+  it 'bhv_authoidc_022 the authorization url always requests the openid scope once' do
     {
       [] => 'scope=openid',
       %w[profile] => 'scope=openid%20profile',
@@ -166,7 +166,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     end
   end
 
-  it 'bhv_authoidc_018 omits an empty state from the authorization URL' do
+  it 'bhv_authoidc_018 omits an empty state from the authorization url' do
     client = FakeOidcClient.new([discovery_response])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -183,7 +183,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(url.sub(/&code_challenge=.*/, '')).must_equal auth.build_authorization_url.sub(/&code_challenge=.*/, '')
   end
 
-  it 'bhv_authoidc_010 the discovery document is fetched from the issuer' do
+  it 'bhv_authoidc_010 fetches discovery document' do
     client = FakeOidcClient.new([discovery_response])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -219,7 +219,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(token_request[:body]).must_include 'code=oidc_code_123'
   end
 
-  it 'bhv_authoidc_013 getAuthHeaders returns Bearer after exchange' do
+  it 'bhv_authoidc_013 get auth headers returns bearer after exchange' do
     client = FakeOidcClient.new([discovery_response, token_response])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -236,7 +236,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(headers['Authorization']).must_equal 'Bearer oidc_tok'
   end
 
-  it 'bhv_authoidc_028 throws when no ApiClient injected' do
+  it 'bhv_authoidc_028 throws when no api client injected' do
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
       'https://auth.example.com/.well-known/openid-configuration',
@@ -252,7 +252,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err).must_be_instance_of RuntimeError
   end
 
-  it 'bhv_authoidc_014 getHost returns configured host' do
+  it 'bhv_authoidc_014 get host returns configured host' do
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
       'https://auth.example.com/.well-known/openid-configuration',
@@ -285,7 +285,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
   # oauth-oidc-discovery-no-status-check: a non-2xx discovery response must
   # surface as a typed ApiError, not as a downstream "invalid JSON" error.
-  it 'bhv_authoidc_027 raises ApiError when discovery returns a non-2xx status' do
+  it 'bhv_authoidc_027 throws when discovery returns a non 2xx status' do
     client = FakeOidcClient.new([{ status: 500, body: '<html>error</html>' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -299,7 +299,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
   # oauth-oidc-missing-endpoint-guard: a discovery document missing the
   # required endpoints must raise a typed ApiError up front, not NPE later.
-  it 'bhv_authoidc_025 raises SerializationError when discovery omits authorization_endpoint' do
+  it 'bhv_authoidc_025 throws when discovery missing authorization endpoint' do
     client = FakeOidcClient.new([{ status: 200, body: { 'token_endpoint' => 'https://auth.example.com/token' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -312,7 +312,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.message).must_include "OIDC discovery document is missing 'authorization_endpoint'"
   end
 
-  it 'bhv_authoidc_024 rejects a discovery document whose issuer is not the discovery URL' do
+  it 'bhv_authoidc_024 throws when discovery issuer does not match the discovery url' do
     client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://evil.example.com',
                                                         'authorization_endpoint' => 'https://auth.example.com/authorize',
                                                         'token_endpoint' => 'https://auth.example.com/token' } }])
@@ -327,7 +327,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.message).must_equal 'OIDC discovery document issuer does not match the discovery URL'
   end
 
-  it 'bhv_authoidc_004 accepts an issuer equal to the discovery URL with a trailing slash' do
+  it 'bhv_authoidc_004 discovery accepts a matching issuer with a trailing slash' do
     client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://auth.example.com/',
                                                         'authorization_endpoint' => 'https://auth.example.com/authorize',
                                                         'token_endpoint' => 'https://auth.example.com/token' } }])
@@ -341,7 +341,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(auth.build_authorization_url).must_include 'https://auth.example.com/authorize'
   end
 
-  it 'bhv_authoidc_032 rejects a discovered authorization endpoint that is not https' do
+  it 'bhv_authoidc_032 a discovered endpoint that is not https is rejected' do
     client = FakeOidcClient.new([{ status: 200, body: { 'authorization_endpoint' => 'http://auth.example.com/authorize',
                                                         'token_endpoint' => 'https://auth.example.com/token' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
@@ -355,7 +355,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.message).must_equal 'OIDC discovery authorization_endpoint must use https'
   end
 
-  it 'bhv_authoidc_005 rejects a plain http discovered endpoint on a non-loopback host' do
+  it 'bhv_authoidc_005 discovery rejects a clear text endpoint unless it is loopback' do
     client = FakeOidcClient.new([{ status: 200, body: { 'authorization_endpoint' => 'https://auth.example.com/authorize',
                                                         'token_endpoint' => 'http://auth.example.com/token' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
@@ -369,7 +369,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.message).must_equal 'OIDC discovery token_endpoint must use https'
   end
 
-  it 'bhv_authoidc_026 raises SerializationError when discovery omits token_endpoint' do
+  it 'bhv_authoidc_026 throws when discovery missing token endpoint' do
     client = FakeOidcClient.new([{ status: 200, body: { 'authorization_endpoint' => 'https://auth.example.com/authorize' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -381,7 +381,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     assert_raises(Petstore::Client::Errors::SerializationError) { auth.build_authorization_url }
   end
 
-  it 'bhv_misc_070 a discovery document that is not a JSON object raises the serialization error and keeps no cause' do
+  it 'bhv_misc_070 a discovery document that is not a JSON object raises a serialization error without the body' do
     client = FakeOidcClient.new([{ status: 200, body: '<html>not json</html>' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -394,7 +394,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err).must_be_instance_of Petstore::Client::Errors::SerializationError
   end
 
-  it 'bhv_authoidc_016 raises SerializationError when the discovery document is not JSON' do
+  it 'bhv_authoidc_016 malformed discovery document raises serialization exception' do
     client = FakeOidcClient.new([{ status: 200, body: '<html>not json</html>' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -409,7 +409,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
   # Discovery is an HTTP call like any other: a non-2xx answer raises the
   # same status-specific error an API call would.
-  it 'bhv_langruby_067 raises the status-specific error when discovery answers a non-2xx status' do
+  it 'bhv_langruby_067 discovery failure with a given status raises the matching error class' do
     { 404 => Petstore::Client::Errors::NotFoundError, 500 => Petstore::Client::Errors::InternalServerError }.each_case do |status, error_class|
       client = FakeOidcClient.new([{ status: status, body: '{}' }])
       auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
@@ -434,7 +434,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.request_path).must_equal '/.well-known/openid-configuration'
   end
 
-  it 'bhv_authoidc_019 masks the client secret in inspect' do
+  it 'bhv_authoidc_019 redacts secret' do
     # client-secret-leak-in-default-repr: the default Object#inspect dumps
     # every instance variable, leaking @client_secret. The overridden
     # inspect must mask it.
@@ -453,7 +453,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(secret_auth.to_s).wont_include 'super_secret_value'
   end
 
-  def test_bhv_auth_018_redacts_secret
+  def test_bhv_auth_018_a_secret_passed_to_an_authenticator_never_appears_in_a_stack_trace_error_message_or_dump
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
       'https://auth.example.com/.well-known/openid-configuration',
@@ -483,7 +483,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     client.requests.select { |r| r[:method] == :get }
   end
 
-  it 'bhv_authoidc_006 a transport failure during discovery reaches the caller unchanged' do
+  it 'bhv_authoidc_006 discovery transport failure propagates network exception' do
     failure = Petstore::Client::Errors::NetworkError.new(message: 'connection refused')
     auth = oidc_authenticator(FailingOidcClient.new(failure))
 
@@ -491,7 +491,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err).must_be_same_as failure
   end
 
-  it 'bhv_misc_028 a transport failure during the code exchange reaches the caller unchanged' do
+  it 'bhv_misc_028 a transport failure during the code exchange reaches the caller as the same error' do
     failure = Petstore::Client::Errors::NetworkError.new(message: 'connection reset')
     auth = oidc_authenticator(FailingOidcClient.new(failure, discovery: discovery_response))
 
@@ -499,7 +499,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err).must_be_same_as failure
   end
 
-  it 'bhv_authoidc_003 caches the discovery document for the Cache-Control max-age' do
+  it 'bhv_authoidc_003 caches the discovery document for the Cache Control max age' do
     client = FakeOidcClient.new([discovery_response.merge(headers: { 'cache-control' => 'public, max-age=3600' })])
     auth = oidc_authenticator(client)
 
@@ -508,7 +508,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(discovery_requests(client).length).must_equal 1
   end
 
-  it 'bhv_authoidc_001 clamps a huge Cache-Control max-age to one year' do
+  it 'bhv_authoidc_001 a max age beyond one year is clamped to one year' do
     huge = discovery_response.merge(headers: { 'cache-control' => "max-age=#{'9' * 400}" })
     client = FakeOidcClient.new([huge])
     auth = oidc_authenticator(client)
@@ -519,7 +519,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(auth.instance_variable_get(:@discovery_expiry)).must_be :<=, Time.now + 31_536_000
   end
 
-  it 'bhv_misc_199 discovery runs again when the cached document expires or its max-age is zero' do
+  it 'bhv_misc_199 OIDC discovery runs again when the cached document expires or its max age is zero' do
     no_cache = discovery_response.merge(headers: { 'cache-control' => 'max-age=0' })
     client = FakeOidcClient.new([no_cache, no_cache])
     auth = oidc_authenticator(client)
@@ -539,7 +539,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.message).must_equal 'OIDC discovery document issuer does not match the discovery URL'
   end
 
-  it 'bhv_misc_201 a failed discovery request reports its path without the query string' do
+  it 'bhv_misc_201 a failed OIDC discovery request reports its request path without the query string' do
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
       'https://auth.example.com/.well-known/openid-configuration?tenant=a',
@@ -552,7 +552,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.request_path).must_equal '/.well-known/openid-configuration'
   end
 
-  it 'bhv_authoidc_030 rediscovers on every call when max-age is zero' do
+  it 'bhv_authoidc_030 a discovery document served with max age of zero is fetched again on every use' do
     no_cache = discovery_response.merge(headers: { 'cache-control' => 'max-age=0' })
     client = FakeOidcClient.new([no_cache, no_cache])
     auth = oidc_authenticator(client)
@@ -562,7 +562,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(discovery_requests(client).length).must_equal 2
   end
 
-  it 'bhv_authoidc_031 rediscovers once the cached document max-age has elapsed' do
+  it 'bhv_authoidc_031 a cached discovery document is fetched again once its max age has elapsed' do
     client = FakeOidcClient.new([discovery_response.merge(headers: { 'cache-control' => 'max-age=3600' }),
                                  discovery_response])
     auth = oidc_authenticator(client)
@@ -573,7 +573,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(discovery_requests(client).length).must_equal 2
   end
 
-  it 'bhv_auth_029 uses the rediscovered endpoints once the cached document has expired' do
+  it 'bhv_auth_029 after the cached discovery document expires later calls use the newly fetched endpoints' do
     moved = { status: 200, body: { 'authorization_endpoint' => 'https://auth.example.com/v2/authorize',
                                    'token_endpoint' => 'https://auth.example.com/v2/token' } }
     client = FakeOidcClient.new([discovery_response.merge(headers: { 'cache-control' => 'max-age=0' }), moved])
@@ -583,7 +583,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(auth.build_authorization_url).must_include 'https://auth.example.com/v2/authorize?'
   end
 
-  it 'bhv_authoidc_020 keeps the exchanged session across a rediscovery after max-age expiry' do
+  it 'bhv_authoidc_020 rediscovery after max age expiry keeps the exchanged session' do
     moved = { status: 200, headers: { 'cache-control' => 'max-age=3600' },
               body: { 'authorization_endpoint' => 'https://auth.example.com/v2/authorize',
                       'token_endpoint' => 'https://auth.example.com/v2/token' } }
@@ -598,7 +598,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(auth.build_authorization_url).must_include 'https://auth.example.com/v2/authorize?'
   end
 
-  it 'bhv_authoidc_021 keeps the PKCE verifier across a rediscovery between the URL and the exchange' do
+  it 'bhv_authoidc_021 rediscovery keeps the pkce verifier of the authorization url' do
     client = FakeOidcClient.new([discovery_response.merge(headers: { 'cache-control' => 'max-age=0' }),
                                  discovery_response, token_response])
     auth = oidc_authenticator(client)
@@ -612,14 +612,14 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(Base64.urlsafe_encode64(Digest::SHA256.digest(verifier), padding: false)).must_equal challenge
   end
 
-  it 'bhv_misc_078 an OpenID Connect authorization URL carries an S256 PKCE challenge and a nonce' do
+  it 'bhv_misc_078 an Open ID Connect authorization URL carries an S256 PKCE challenge and a nonce' do
     params = query_of(oidc_authenticator(FakeOidcClient.new([discovery_response])).build_authorization_url('s'))
     _(params['code_challenge_method']).must_equal 'S256'
     _(params['code_challenge']).must_match(/\A[A-Za-z0-9_-]{43}\z/)
     _(params['nonce']).must_match(/\A[A-Za-z0-9_-]{43}\z/)
   end
 
-  it 'bhv_authoidc_015 drops the cached access token on invalidate_access_token and refreshes' do
+  it 'bhv_authoidc_015 invalidate access token keeps the session and the refresh token' do
     refreshed = { status: 200, body: { 'access_token' => 'oidc_tok2', 'expires_in' => 3600 } }
     client = FakeOidcClient.new([discovery_response, token_response, refreshed])
     auth = oidc_authenticator(client)
@@ -630,13 +630,13 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(client.requests.last[:body]).must_include 'refresh_token=oidc_ref'
   end
 
-  it 'bhv_auth_002 ignores invalidate_access_token before the first discovery' do
+  it 'bhv_auth_002 invalidating the token before any exchange raises nothing and sends no request' do
     client = FakeOidcClient.new([discovery_response])
     oidc_authenticator(client).invalidate_access_token
     _(client.requests).must_be_empty
   end
 
-  it 'bhv_authoidc_009 keeps the old delegate when a rediscovery fails and retries on the next call' do
+  it 'bhv_authoidc_009 failed rediscovery keeps the old delegate' do
     failed = { status: 500, body: { 'error' => 'unavailable' } }
     client = FakeOidcClient.new([discovery_response.merge(headers: { 'cache-control' => 'max-age=0' }),
                                  token_response, failed, discovery_response])
@@ -648,7 +648,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(discovery_requests(client).length).must_equal 3
   end
 
-  it 'bhv_authoidc_029 issues one discovery request for concurrent callers on a cold authenticator' do
+  it 'bhv_authoidc_029 concurrent callers on a cold authenticator share one discovery request' do
     client = SlowDiscoveryClient.new(discovery_response[:body])
     auth = oidc_authenticator(client)
 
@@ -656,7 +656,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(client.discovery_count).must_equal 1
   end
 
-  it 'bhv_authoidc_023 shows the host, discovery URL and client id but not the secret in inspect' do
+  it 'bhv_authoidc_023 the redacted repr shows the non secret fields' do
     auth = oidc_authenticator(FakeOidcClient.new([discovery_response]))
 
     _(auth.inspect).must_equal(
@@ -666,7 +666,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     )
   end
 
-  it 'bhv_authoidc_007 raises NotFoundError when discovery answers 404' do
+  it 'bhv_authoidc_007 discovery404 raises not found exception' do
     client = FakeOidcClient.new([{ status: 404, body: '{}' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -679,7 +679,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err.status_code).must_equal 404
   end
 
-  it 'bhv_auth_011 caches a discovery document with no usable max-age for the default lifetime' do
+  it 'bhv_auth_011 a discovery response without a usable max age is cached for the default lifetime' do
     [{ 'cache-control' => 'no-store' }, { 'cache-control' => 'max-age=soon' }].each do |headers|
       client = FakeOidcClient.new([discovery_response.merge(headers: headers)])
       auth = oidc_authenticator(client)
@@ -718,7 +718,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     auth
   end
 
-  it 'bhv_authoidc_034 each authorization URL carries a fresh nonce' do
+  it 'bhv_authoidc_034 each authorization url carries a fresh nonce' do
     auth = oidc_authenticator(FakeOidcClient.new([discovery_response]))
 
     first = query_of(auth.build_authorization_url('s'))['nonce']
@@ -728,7 +728,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(second).wont_equal first
   end
 
-  it 'bhv_authoidc_035 accepts an id_token with the nonce, the discovered issuer, the client id and a future expiry' do
+  it 'bhv_authoidc_035 an id token with the right nonce issuer audience and a future expiry is accepted' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'aud' => %w[other my_client_id])) }
 
     auth.exchange_code('oidc_code_123')
@@ -736,42 +736,42 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(auth.auth_headers['Authorization']).must_equal 'Bearer oidc_tok'
   end
 
-  it 'bhv_authoidc_036 rejects an id_token whose nonce differs from the authorization URL' do
+  it 'bhv_authoidc_036 an id token with a different nonce from the authorization URL is rejected' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'nonce' => 'replayed')) }
 
     err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token nonce does not match the authorization request'
   end
 
-  it 'bhv_authoidc_037 rejects an id_token whose issuer differs from the discovered issuer' do
+  it 'bhv_authoidc_037 an id token with a different issuer from the discovered issuer is rejected' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'iss' => 'https://evil.example.com')) }
 
     err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token issuer does not match the discovered issuer'
   end
 
-  it 'bhv_authoidc_038 rejects an id_token whose audience does not contain the client id' do
+  it 'bhv_authoidc_038 an id token whose audience lacks the client id is rejected with the OAuth2 token error' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'aud' => 'other_client')) }
 
     err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token audience does not contain the client id'
   end
 
-  it 'bhv_authoidc_039 rejects an id_token that expired beyond the clock skew' do
+  it 'bhv_authoidc_039 an id token expired beyond the clock skew is rejected with the OAuth2 token error' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'exp' => Time.now.to_i - 120)) }
 
     err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token has expired'
   end
 
-  it 'bhv_authoidc_040 rejects an id_token that is not a decodable JWT' do
+  it 'bhv_authoidc_040 an id token that is not a decodable JWT is rejected with the OAuth2 token error' do
     auth = authenticator_returning { |_nonce| 'not-a-jwt' }
 
     err = assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
     _(err.message).must_equal 'The id_token is malformed'
   end
 
-  it 'bhv_authoidc_041 leaves no session behind when the id_token is rejected' do
+  it 'bhv_authoidc_041 a rejected id token leaves no session behind' do
     auth = authenticator_returning { |nonce| id_token(claims(nonce, 'nonce' => 'replayed')) }
     assert_raises(Petstore::Client::Errors::OAuth2TokenError) { auth.exchange_code('oidc_code_123') }
 

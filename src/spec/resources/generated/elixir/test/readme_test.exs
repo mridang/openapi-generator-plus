@@ -1,7 +1,7 @@
 defmodule PetstoreClient.ReadmeTest do
   use ExUnit.Case, async: true
 
-  test "bhv mocking 009 Testing your code names the group interface and the client and shows a fake" do
+  test "bhv mocking 009 the README has a Testing your code section that names the interfaces and shows a fake" do
     readme = File.read!("README.md")
     [_, rest] = String.split(readme, "### Testing your code", parts: 2)
     [section | _] = String.split(rest, "\n### ", parts: 2)
@@ -11,7 +11,7 @@ defmodule PetstoreClient.ReadmeTest do
     assert section =~ "@behaviour"
   end
 
-  test "bhv metadata 001 the README has an API information section" do
+  test "bhv metadata 001 the README carries an API information section with the spec metadata" do
     assert File.read!("README.md") =~ "\n## API information\n"
   end
 
@@ -23,7 +23,7 @@ defmodule PetstoreClient.ReadmeTest do
     |> Enum.map(fn [_, info, body] -> {info, body} end)
   end
 
-  test "bhv langelixir 094 ships a quickstart that builds a client, calls an operation and closes it" do
+  test "bhv langelixir 094 a generated SDK ships a quickstart example that builds a client and calls one operation" do
     quickstart = File.read!("examples/quickstart.ex")
 
     assert quickstart =~ "PetstoreClient.Client.with_token(host, token)"
@@ -31,7 +31,7 @@ defmodule PetstoreClient.ReadmeTest do
     assert quickstart =~ "PetstoreClient.Client.close(client)"
   end
 
-  test "bhv langelixir 095 reads the host and the token from the variables the README names" do
+  test "bhv langelixir 095 the quickstart reads the host and token from the environment and holds no literal credential" do
     quickstart = File.read!("examples/quickstart.ex")
     readme = File.read!("README.md")
 
@@ -43,7 +43,7 @@ defmodule PetstoreClient.ReadmeTest do
     refute quickstart =~ "your-token"
   end
 
-  test "bhv langelixir 096 holds the statements of the README Usage fence in the quickstart, in order" do
+  test "bhv langelixir 096 the README usage fence and the quickstart hold the same statements line for line" do
     quickstart = File.read!("examples/quickstart.ex")
     [_, rest] = String.split(File.read!("README.md"), "\n## Usage\n", parts: 2)
     [section | _] = String.split(rest, "\n## ", parts: 2)
@@ -59,13 +59,13 @@ defmodule PetstoreClient.ReadmeTest do
     end)
   end
 
-  test "bhv langelixir 097 declares the kind of every elixir fence of README.md and SKILLS.md" do
+  test "bhv langelixir 097 every fence in the README and SKILLS tagged with the SDK language declares its kind" do
     for name <- ["README.md", "SKILLS.md"], {info, _} <- elixir_fences(File.read!(name)) do
       assert info in ["elixir file", "elixir statements"], "#{name}: #{info}"
     end
   end
 
-  test "bhv langelixir 098 leaves no placeholder line and no model built from nothing in an elixir fence" do
+  test "bhv langelixir 098 no fence tagged with the SDK language holds a placeholder line" do
     for name <- ["README.md", "SKILLS.md"],
         {_, body} <- elixir_fences(File.read!(name)),
         line <- String.split(body, "\n") do
@@ -80,7 +80,7 @@ defmodule PetstoreClient.ReadmeTest do
     end
   end
 
-  test "bhv langelixir 099 has Makefile targets that build and run the examples directory" do
+  test "bhv langelixir 099 the SDK Makefile has an examples target that builds every file under examples" do
     makefile = File.read!("Makefile")
 
     assert makefile =~ "\nexamples: install\n"

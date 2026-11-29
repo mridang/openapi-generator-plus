@@ -11,7 +11,7 @@ import 'package:petstore_client/petstore_client.dart';
 void main() {
   group('ServerVariable', () {
     test(
-      'bhv servers 017 exposes default value when no override is applied',
+      'bhv servers 017 exposes the default value description and enum values',
       () {
         // The default value is what ServerConfiguration falls back to when a
         // variable is left unset, so it must be carried through verbatim.
@@ -25,17 +25,14 @@ void main() {
       },
     );
 
-    test(
-      'bhv servers 016 omitted enumValues defaults to empty meaning any value allowed',
-      () {
-        const variable = ServerVariable(defaultValue: 'prod');
+    test('bhv servers 016 empty enum values means any value allowed', () {
+      const variable = ServerVariable(defaultValue: 'prod');
 
-        expect(variable.enumValues, isEmpty);
-        expect(variable.description, isEmpty);
-      },
-    );
+      expect(variable.enumValues, isEmpty);
+      expect(variable.description, isEmpty);
+    });
 
-    test('bhv servers 018 enumValues are exposed for validation', () {
+    test('bhv servers 018 enum Values are exposed for validation', () {
       // ServerConfiguration validates overrides against this set, so the
       // enum list must surface exactly the allowed values.
       const variable = ServerVariable(
@@ -77,7 +74,7 @@ void main() {
     );
 
     test(
-      'bhv servers 027 two server variables with the same default, description and allowed values are equal',
+      'bhv servers 027 two server variables built with the same default description and allowed values are equal',
       () {
         const first = ServerVariable(
           defaultValue: 'prod',

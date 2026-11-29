@@ -87,7 +87,7 @@ describe '{{moduleName}}::EventStream' do
     _(lines("a\r\nb\r\nc")).must_equal %w[a b c]
   end
 
-  it 'bhv_streaming_004 a JSON Lines line that does not decode names its line and ends the stream' do
+  it 'bhv_streaming_004 a JSON Lines line that does not decode raises a serialization error naming its line' do
     stream = {{moduleName}}::JsonLinesStream.new(source: bytes("1\n2\nnope\n4\n"), decoder: number, max_line_bytes: 1024,
                                                   method: 'GET', path: '/items')
     items = []
@@ -110,7 +110,7 @@ describe '{{moduleName}}::EventStream' do
     _(events.to_a).must_equal []
   end
 
-  it 'bhv_sse_001 an SSE stream yields the id, event, data and retry fields of each event, with message as the default event' do
+  it 'bhv_sse_001 an SSE stream yields the id event data and retry of each event with message as default' do
     events = parse("id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n")
     _(events.size).must_equal 2
     _(events[0]).must_equal {{moduleName}}::EventStream::RawEvent.new(id: '7', event: 'tick', data: 'one', retry: 250)
@@ -134,7 +134,7 @@ describe '{{moduleName}}::EventStream' do
     _(events[0].data).must_equal "one\ntwo"
   end
 
-  it 'bhv_sse_003 an SSE stream drops a byte order mark, accepts every line end and removes one space after the colon' do
+  it 'bhv_sse_003 an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends' do
     ["\n", "\r", "\r\n"].each_case do |ending|
       events = parse("﻿data: a#{ending}data:  b#{ending}#{ending}")
       _(events.size).must_equal 1
@@ -149,7 +149,7 @@ describe '{{moduleName}}::EventStream' do
     _(parser.last_event_id).must_equal '9'
   end
 
-  it 'bhv_sse_005 an SSE data payload is decoded and a payload that does not decode raises a serialization error and ends the stream' do
+  it 'bhv_sse_005 an SSE data payload that does not decode raises a serialization error and ends the stream' do
     stream = sse(script("data: 1\n\ndata: oops\n\ndata: 3\n\n"), fast, decoder: number)
     seen = []
     assert_raises({{moduleName}}::Errors::SerializationError) { stream.each { |event| seen << event.data } }
@@ -157,7 +157,7 @@ describe '{{moduleName}}::EventStream' do
     _(stream.to_a).must_equal []
   end
 
-  it 'bhv_sse_008 an SSE reconnect waits the server retry value, else the reconnect delay doubling to a cap' do
+  it 'bhv_sse_008 an SSE reconnect waits the server retry value else a delay that doubles up to a cap' do
     wait = {{moduleName}}::SseStream.method(:reconnect_wait_ms)
     _(wait.call(3, 1000, 250, nil, 0.0)).must_equal 250
     _(wait.call(1, 1000, nil, nil, 0.0)).must_equal 1000
@@ -183,7 +183,7 @@ describe '{{moduleName}}::EventStream' do
     _(seen).must_equal %w[a b c]
   end
 
-  it 'bhv_sse_011 an SSE stream does not reconnect after a 204, a 4xx status or a response that is not an event stream' do
+  it 'bhv_sse_011 an SSE stream does not reconnect after a 204 a 4xx or a non event stream response' do
     none = script(no_content)
     _(data_of(sse(none, fast))).must_equal []
     _(none.last_ids.length).must_equal 1
@@ -206,7 +206,7 @@ describe '{{moduleName}}::EventStream' do
     _(parser.server_retry).must_be_nil
   end
 
-  it 'bhv_sse_016 an SSE request with a body is not reconnected unless the caller turns reconnect on' do
+  it 'bhv_sse_016 an SSE request with a body is reconnected only when reconnect is on never a single use body' do
     off = script("data: a\n\n", "data: b\n\n")
     _(data_of(sse(off, fast, has_body: true))).must_equal ['a']
     _(off.last_ids.length).must_equal 1
@@ -221,7 +221,7 @@ describe '{{moduleName}}::EventStream' do
     _(once.last_ids.length).must_equal 1
   end
 
-  it 'bhv_sse_017 an SSE event with an id and no data is not dispatched but updates the last event id and a reconnect resumes from it' do
+  it 'bhv_sse_017 an SSE event with an id and no data is not dispatched but updates the last event id' do
     connections = script("data: a\nid: 1\n\nid: 2\n\n", "data: b\nid: 3\n\n", no_content)
     _(data_of(sse(connections, fast))).must_equal %w[a b]
     _(connections.last_ids.first(2)).must_equal ['', '2']
@@ -239,7 +239,7 @@ describe '{{moduleName}}::EventStream' do
     _(data_of(stream)).must_equal ['a']
   end
 
-  it 'bhv_sse_022 an SSE event named error raises the API error with the status and data and any other name is an item' do
+  it 'bhv_sse_022 an SSE error event raises the API error with the status and data and is not reconnected' do
     connections = script("event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n", "data: again\n\n")
     events = sse(connections, fast).each
     _(events.next.event).must_equal 'update'

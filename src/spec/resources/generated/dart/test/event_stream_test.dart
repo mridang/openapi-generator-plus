@@ -122,7 +122,7 @@ void main() {
     );
 
     test(
-      'bhv streaming 004 a JSON Lines line that does not decode raises a serialization error naming the 1-based line and ends the stream after the items before it',
+      'bhv streaming 004 a JSON Lines line that does not decode raises a serialization error naming its line',
       () async {
         final stream = JsonLinesStream<int>(
           _bytes('1\n2\nnope\n4\n'),
@@ -187,7 +187,7 @@ void main() {
     );
 
     test(
-      'bhv sse 001 an SSE stream yields the id, event, data and retry fields of each event, with message as the default event',
+      'bhv sse 001 an SSE stream yields the id event data and retry of each event with message as default',
       () async {
         final events = await _parse(
           'id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n',
@@ -227,7 +227,7 @@ void main() {
     );
 
     test(
-      'bhv sse 003 an SSE stream drops a leading byte order mark, accepts CR, LF and CRLF line ends and removes one space after the colon',
+      'bhv sse 003 an SSE stream drops a leading byte order mark and accepts CR LF and CRLF line ends',
       () async {
         for (final end in ['\n', '\r', '\r\n']) {
           final events = await _parse('﻿data: a${end}data:  b$end$end');
@@ -255,7 +255,7 @@ void main() {
     );
 
     test(
-      'bhv sse 005 an SSE data payload is decoded as the declared schema, and a payload that does not decode raises a serialization error and ends the stream',
+      'bhv sse 005 an SSE data payload that does not decode raises a serialization error and ends the stream',
       () async {
         final stream = await _sse<int>(
           _Script(['data: 1\n\ndata: oops\n\ndata: 3\n\n']),
@@ -274,7 +274,7 @@ void main() {
     );
 
     test(
-      'bhv sse 008 an SSE reconnect waits the server retry value, else the reconnect delay doubling to a cap',
+      'bhv sse 008 an SSE reconnect waits the server retry value else a delay that doubles up to a cap',
       () {
         expect(
           SseStream.reconnectWaitMillis(3, 1000, 250, null, 0.0),
@@ -310,7 +310,7 @@ void main() {
     );
 
     test(
-      'bhv sse 009 an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure',
+      'bhv sse 009 an SSE GET stream stops after five failed reconnects by default and raises the last failure',
       () async {
         final script = _Script(['']);
         final stream = await _sse<String>(script, _fast);
@@ -350,7 +350,7 @@ void main() {
     );
 
     test(
-      'bhv sse 011 an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream',
+      'bhv sse 011 an SSE stream does not reconnect after a 204 a 4xx or a non event stream response',
       () async {
         final none = _Script([_noContent()]);
         expect(await _dataOf(await _sse<String>(none, _fast)), isEmpty);
@@ -408,7 +408,7 @@ void main() {
     );
 
     test(
-      'bhv sse 016 an SSE request that has a body is not reconnected unless the caller turns reconnect on, and a single use body is never reconnected',
+      'bhv sse 016 an SSE request with a body is reconnected only when reconnect is on never a single use body',
       () async {
         final off = _Script(['data: a\n\n', 'data: b\n\n']);
         final noReconnect = await _sse<String>(
@@ -447,7 +447,7 @@ void main() {
     );
 
     test(
-      'bhv sse 017 an SSE event with an id and no data is not dispatched but updates the last event id, and a reconnect resumes from it',
+      'bhv sse 017 an SSE event with an id and no data is not dispatched but updates the last event id',
       () async {
         final script = _Script([
           'data: a\nid: 1\n\nid: 2\n\n',
@@ -483,7 +483,7 @@ void main() {
     );
 
     test(
-      'bhv sse 022 an SSE event named error raises the SDK API error with the response status and the data as its body and is not reconnected, and an event with any other name is an item',
+      'bhv sse 022 an SSE error event raises the API error with the status and data and is not reconnected',
       () async {
         final script = _Script([
           'event: update\ndata: fine\n\nevent: error\ndata: {"why":"bad"}\n\n',

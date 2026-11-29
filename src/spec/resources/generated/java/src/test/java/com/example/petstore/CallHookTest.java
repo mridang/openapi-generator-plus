@@ -33,7 +33,7 @@ class CallHookTest {
   }
 
   @Test
-  void bhvHooks020ChainStartsInOrderAndFinishesInReverse() {
+  void bhvHooks020ChainedHooksStartInOrderFinishTheirObserversInReverseAndSkipANoOpHook() {
     {
       List<String> events = new ArrayList<>();
       CallHook chained = CallHook.chain(recording("a", events), recording("b", events));

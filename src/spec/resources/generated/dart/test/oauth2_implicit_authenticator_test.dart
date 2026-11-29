@@ -20,7 +20,7 @@ OAuth2ImplicitAuthenticator _createAuthenticator() {
 void main() {
   group('OAuth2ImplicitAuthenticator', () {
     test(
-      'bhv authoauthtwoimplicit 003 builds authorization URL with response type token',
+      'bhv authoauthtwoimplicit 003 builds authorization url with response type token',
       () {
         final auth = _createAuthenticator();
 
@@ -32,7 +32,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoimplicit 002 builds authorization URL with client id',
+      'bhv authoauthtwoimplicit 002 builds authorization url with client id',
       () {
         final auth = _createAuthenticator();
 
@@ -43,7 +43,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoimplicit 004 builds authorization URL with scopes',
+      'bhv authoauthtwoimplicit 004 builds authorization url with scopes',
       () {
         final auth = _createAuthenticator();
 
@@ -65,7 +65,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoimplicit 005 builds authorization URL with state',
+      'bhv authoauthtwoimplicit 005 builds authorization url with state',
       () {
         final auth = _createAuthenticator();
 
@@ -90,7 +90,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoimplicit 007 getAuthHeaders returns Bearer after setAccessToken',
+      'bhv authoauthtwoimplicit 007 get auth headers returns bearer after set access token',
       () {
         final auth = _createAuthenticator();
         auth.setAccessToken('implicit-tok');
@@ -136,7 +136,7 @@ void main() {
     });
 
     test(
-      'bhv langdart 061 a rejected access token never appears in the ArgumentError',
+      'bhv langdart 061 a rejected access token never appears in the construction error',
       () {
         final auth = _createAuthenticator();
         Object? thrown;
@@ -158,7 +158,7 @@ void main() {
       },
     );
 
-    test('bhv authoauthtwoimplicit 008 getHost returns configured host', () {
+    test('bhv authoauthtwoimplicit 008 get host returns configured host', () {
       final auth = _createAuthenticator();
 
       expect(auth.host(), equals('https://api.example.com'));
@@ -175,7 +175,7 @@ void main() {
 
   group('OAuth2ImplicitAuthenticator wire format', () {
     test(
-      'bhv authoauthtwoimplicit 014 rejects a non-ASCII access token with the RFC 7230 message',
+      'bhv authoauthtwoimplicit 014 rejects a non ASCII access token with the RFC 7230 message',
       () {
         final auth = _createAuthenticator();
 
@@ -194,17 +194,20 @@ void main() {
       },
     );
 
-    test('bhv auth 009 rejects CR, LF and NUL in the access token', () {
-      final auth = _createAuthenticator();
+    test(
+      'bhv auth 009 an empty or control character key or token is refused however it is supplied',
+      () {
+        final auth = _createAuthenticator();
 
-      for (final token in ['a\rb', 'a\nb', 'a\x00b']) {
-        expect(() => auth.setAccessToken(token), throwsArgumentError);
-      }
-      expect(() => auth.authHeaders(), throwsStateError);
-    });
+        for (final token in ['a\rb', 'a\nb', 'a\x00b']) {
+          expect(() => auth.setAccessToken(token), throwsArgumentError);
+        }
+        expect(() => auth.authHeaders(), throwsStateError);
+      },
+    );
 
     test(
-      'bhv auth 049 the authorize URL is exact and separates scopes with %20',
+      'bhv auth 049 the implicit flow builds an exact authorize URL with response type token and 20 scopes',
       () {
         expect(
           _createAuthenticator().buildAuthorizationUrl(),
@@ -216,7 +219,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoimplicit 001 the authorize URL keeps ~ literal and percent-encodes * ! \' ( )',
+      'bhv authoauthtwoimplicit 001 the implicit authorization URL percent encodes reserved punctuation and keeps tilde',
       () {
         final url = _createAuthenticator().buildAuthorizationUrl(
           "a~b*c!d'e(f)",
@@ -227,7 +230,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoimplicit 011 the redacted repr shows the non-secret fields',
+      'bhv authoauthtwoimplicit 011 the redacted repr shows the non secret fields',
       () {
         final auth = _createAuthenticator();
         auth.setAccessToken('implicit-tok');
@@ -242,7 +245,7 @@ void main() {
     );
 
     test(
-      'bhv authoauthtwoimplicit 006 BrowserAuthImplicitAuthenticator uses the declared authorize URL and scopes',
+      'bhv authoauthtwoimplicit 006 generated scheme wrapper uses its spec url and scopes',
       () {
         final auth = BrowserAuthImplicitAuthenticator(
           host: 'https://api.example.com',

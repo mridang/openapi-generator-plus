@@ -44,7 +44,7 @@ fn test_bhv_authoauthtwoimplicit_004_builds_authorization_url_with_scopes() {
 /// The authorization URL writes a space as `%20` and encodes every character
 /// outside `-._~` in the scope and the state.
 #[test]
-fn test_bhv_authoauthtwoimplicit_001_authorization_url_encodes_everything_but_the_unreserved_set() {
+fn test_bhv_authoauthtwoimplicit_001_the_implicit_authorization_url_percent_encodes_reserved_punctuation_and_keeps_tilde() {
     let auth = OAuth2ImplicitAuthenticator::new(
         "https://api.example.com",
         "my-client-id",
@@ -109,7 +109,7 @@ async fn test_bhv_authoauthtwoimplicit_012_throws_when_access_token_not_set() {
 /// F-A5-04: a token that would inject a header is rejected with
 /// `ConfigurationError::InvalidArgument`, never a panic, and is not stored.
 #[tokio::test]
-async fn test_bhv_authoauthtwoimplicit_013_set_access_token_rejects_invalid_token() {
+async fn test_bhv_authoauthtwoimplicit_013_throws_when_access_token_set_to_empty() {
     let auth = create_authenticator();
     for token in ["tok\r\nInjected: yes", "ñoño", "tok\0"] {
         assert!(
@@ -141,7 +141,7 @@ async fn test_bhv_authoauthtwoimplicit_014_rejects_a_non_ascii_access_token_with
 
 /// RFC 7230 section 3.2.6 allows a horizontal tab inside a field value, so a token with one is accepted.
 #[tokio::test]
-async fn test_bhv_authoauthtwoimplicit_016_an_access_token_may_contain_a_tab() {
+async fn test_bhv_authoauthtwoimplicit_016_an_implicit_access_token_may_contain_a_tab() {
     let auth = create_authenticator();
     auth.set_access_token("tok\tkey").expect("a tab is allowed inside a token");
     let headers = auth.auth_headers().await;
@@ -164,7 +164,7 @@ fn test_bhv_authoauthtwoimplicit_010_redacts_secret() {
 }
 
 #[test]
-fn test_bhv_authoauthtwoimplicit_006_scheme_wrapper_requests_the_scopes_declared_by_the_spec() {
+fn test_bhv_authoauthtwoimplicit_006_generated_scheme_wrapper_uses_its_spec_url_and_scopes() {
     let auth = BrowserAuthImplicitAuthenticator::new("https://api.example.com", Some("id")).unwrap();
 
     let url = auth.build_authorization_url("");
@@ -179,7 +179,7 @@ fn test_bhv_authoauthtwoimplicit_006_scheme_wrapper_requests_the_scopes_declared
 /// The redacted representation shows every non-secret field and masks the
 /// access token once it is set.
 #[test]
-fn test_bhv_authoauthtwoimplicit_011_redacted_representation_shows_the_non_secret_fields() {
+fn test_bhv_authoauthtwoimplicit_011_the_redacted_repr_shows_the_non_secret_fields() {
     let auth = create_authenticator();
     let before = format!("{:?}", auth);
     assert!(before.starts_with("OAuth2ImplicitAuthenticator { host: \"https://api.example.com\", "), "{}", before);
@@ -196,7 +196,7 @@ fn test_bhv_authoauthtwoimplicit_011_redacted_representation_shows_the_non_secre
 /// Replacing the access token while other callers read the authentication headers is race-free:
 /// every read gets one complete token that was set.
 #[tokio::test(flavor = "multi_thread")]
-async fn test_bhv_misc_001_replacing_the_token_while_headers_are_read_is_race_free() {
+async fn test_bhv_misc_001_replacing_the_access_token_while_others_read_headers_is_race_free_and_each_read_sees_one_token() {
     let auth = std::sync::Arc::new(create_authenticator());
     auth.set_access_token("token-0").unwrap();
 
@@ -235,7 +235,7 @@ async fn test_bhv_misc_001_replacing_the_token_while_headers_are_read_is_race_fr
 
 /// The implicit flow's authorize URL is exact: response_type token, the client id, and the scopes with a space written as %20.
 #[test]
-fn test_bhv_auth_049_the_implicit_flow_builds_an_exact_authorize_url() {
+fn test_bhv_auth_049_the_implicit_flow_builds_an_exact_authorize_url_with_response_type_token_and_20_scopes() {
     let url = create_authenticator().build_authorization_url("");
     assert_eq!(
         url,

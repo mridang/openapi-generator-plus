@@ -67,7 +67,10 @@ import Testing
 
   /* The exchanged flag is written by exchangeCode on the callback thread and
      read on request threads; concurrent readers all see a settled value. */
-  @Test func testBhvLangswift047ConcurrentReadsOfTheExchangedFlagWhileExchanging() async throws {
+  @Test
+  func testBhvLangswift047ReadingTheExchangedFlagDuringACodeExchangeIsSafeUnderConcurrentAccess()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok\",\"expires_in\":3600}"))
     let auth = createAuthenticator()
@@ -94,7 +97,7 @@ import Testing
     #expect(auth.description.contains("tokenExchanged: true"))
   }
 
-  @Test func testBhvAuthoauthtwoauthcode006BuildsAuthorizationURLWithRequiredParams() throws {
+  @Test func testBhvAuthoauthtwoauthcode006BuildsAuthorizationUrlWithRequiredParams() throws {
     let auth = createAuthenticator()
 
     let url = try auth.buildAuthorizationURL()
@@ -107,7 +110,9 @@ import Testing
   }
 
   /* The authorization-code flow builds the authorize URL and exchanges the code at the declared token URL with the declared scopes. */
-  @Test func testBhvAuth048AuthorizationCodeFlowUsesTheDeclaredUrlsAndScopes() async throws {
+  @Test func testBhvAuth048TheAuthorizationCodeFlowBuildsTheExactAuthorizeURLWithTheDeclaredScopes()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(
       ApiHttpResponse(
@@ -137,7 +142,7 @@ import Testing
   }
 
   /* An authorization-code authenticator holding no token refuses to produce headers, synchronously-throwing and async alike. */
-  @Test func testBhvAuth052WithoutATokenAuthHeadersRefuseToProduceThem() async {
+  @Test func testBhvAuth052AnOAuthAuthenticatorWithNoTokenRefusesToProduceHeaders() async {
     let auth = OAuth2AuthorizationCodeAuthenticator(
       host: "https://api.example.com",
       clientID: "my-client-id",
@@ -154,7 +159,7 @@ import Testing
     }
   }
 
-  @Test func testBhvAuthoauthtwoauthcode007BuildsAuthorizationURLWithState() throws {
+  @Test func testBhvAuthoauthtwoauthcode007BuildsAuthorizationUrlWithState() throws {
     let auth = createAuthenticator()
 
     let url = try auth.buildAuthorizationURL(state: "csrf-state-123")
@@ -201,7 +206,8 @@ import Testing
 
   /* The code exchange goes to tokenURL and the refresh grant to refreshURL,
    * which is only observable when the two differ. */
-  @Test func testBhvAuthoauthtwoauthcode024RefreshGrantGoesToRefreshUrlAndCodeExchangeToTokenUrl()
+  @Test
+  func testBhvAuthoauthtwoauthcode024TheCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
     async throws
   {
     let client = MockApiClient()
@@ -226,7 +232,7 @@ import Testing
     #expect(client.urls == ["https://auth.example.com/token", "https://auth.example.com/refresh"])
   }
 
-  @Test func testBhvAuthoauthtwopassword020RefreshGrantFallsBackToTokenUrlWithoutRefreshUrl()
+  @Test func testBhvAuthoauthtwopassword020WithoutARefreshUrlTheRefreshGrantAlsoGoesToTokenUrl()
     async throws
   {
     let client = MockApiClient()
@@ -245,7 +251,9 @@ import Testing
 
   /* The token body form-encodes the redirect URI and the authorization code
    * so reserved characters in either cannot corrupt the request. */
-  @Test func testBhvAuthoauthtwoauthcode017CodeExchangeBodyPercentEncodesTheRedirectUriAndCode()
+  @Test
+  func
+    testBhvAuthoauthtwoauthcode017TheCodeExchangeBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
     async throws
   {
     let client = MockApiClient()
@@ -273,7 +281,11 @@ import Testing
     }
   }
 
-  @Test func testBhvAuthoauthtwoauthcode030AuthHeadersBeforeTheExchangeNameTheExchangeCall() async {
+  @Test
+  func
+    testBhvAuthoauthtwoauthcode030AuthHeadersBeforeTheCodeExchangeFailNamingTheExchangeCallToMakeFirst()
+    async
+  {
     let auth = createAuthenticator()
 
     var message = ""
@@ -333,14 +345,14 @@ import Testing
     #expect(client.lastURL.isEmpty)
   }
 
-  @Test func testBhvLangswift048EmptyCodeErrorCarriesTheCanonicalMessage() {
+  @Test func testBhvLangswift048AnEmptyAuthorizationCodeErrorCarriesTheCanonicalMessage() {
     #expect(
       OAuth2AuthorizationCodeError.emptyCode.localizedDescription
         == "Authorization code must not be empty")
   }
 
   /* D09: the precondition text names the method with its parentheses. */
-  @Test func testBhvLangswift049CodeNotExchangedErrorCarriesTheCanonicalMessage() {
+  @Test func testBhvLangswift049ARequestMadeBeforeTheCodeIsExchangedFailsWithTheCanonicalMessage() {
     #expect(
       OAuth2AuthorizationCodeError.codeNotExchanged.localizedDescription
         == "Must call exchangeCode() before making API requests")
@@ -362,7 +374,7 @@ import Testing
     #expect(auth.host() == "https://api.example.com")
   }
 
-  @Test func testBhvAuthoauthtwoauthcode005AuthorizeURLWithExistingQueryStringUsesAmpSeparator()
+  @Test func testBhvAuthoauthtwoauthcode005AuthorizeUrlWithExistingQueryStringUsesAmpSeparator()
     throws
   {
     let auth = OAuth2AuthorizationCodeAuthenticator(
@@ -401,7 +413,9 @@ import Testing
     #expect(Mirror(reflecting: auth).children.isEmpty)
   }
 
-  @Test func testBhvAuthoauthtwoauthcode004AuthorizationUrlEncodesReservedPunctuationAndKeepsTilde()
+  @Test
+  func
+    testBhvAuthoauthtwoauthcode004TheAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTildeLiteral()
     throws
   {
     let auth = OAuth2AuthorizationCodeAuthenticator(
@@ -420,7 +434,7 @@ import Testing
   }
 
   /* Each authorization URL carries its own verifier, so the challenges differ. */
-  @Test func testBhvAuthoauthtwoauthcode009EveryAuthorizationUrlStartsANewVerifier() throws {
+  @Test func testBhvAuthoauthtwoauthcode009EveryAuthorizationURLStartsANewVerifier() throws {
     let auth = createAuthenticator()
 
     let first = try auth.buildAuthorizationURL()
@@ -434,7 +448,9 @@ import Testing
   }
 
   /* The PKCE challenge of each authorization URL is 43 characters and differs per call. */
-  @Test func testBhvMisc077APkceChallengeIsFortyThreeCharactersAndFreshEachCall() throws {
+  @Test func testBhvMisc077AGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEveryCall()
+    throws
+  {
     let auth = createAuthenticator()
 
     let first = try auth.buildAuthorizationURL()
@@ -448,7 +464,10 @@ import Testing
     #expect(firstChallenge != secondChallenge)
   }
 
-  @Test func testBhvAuthoauthtwoauthcode016InvalidateAccessTokenKeepsTheRefreshToken() async throws
+  @Test
+  func
+    testBhvAuthoauthtwoauthcode016InvalidateAccessTokenDropsTheAccessTokenAndKeepsTheRefreshToken()
+    async throws
   {
     let client = MockApiClient()
     client.responses.append(
@@ -469,7 +488,7 @@ import Testing
     #expect(body.contains("refresh_token=ref1"))
   }
 
-  @Test func testBhvAuthoauthtwoauthcode018EmptyStateIsOmittedFromTheAuthorizationUrl() throws {
+  @Test func testBhvAuthoauthtwoauthcode018OmitsAnEmptyStateFromTheAuthorizationUrl() throws {
     let url = try createAuthenticator().buildAuthorizationURL(state: "")
 
     #expect(!url.contains("state="))
@@ -478,7 +497,11 @@ import Testing
 
   /* The S256 challenge is the unpadded base64url form of a SHA-256 digest:
    * 43 characters drawn from the URL-safe alphabet. */
-  @Test func testBhvAuthoauthtwoauthcode023ChallengeIsAnUnpaddedBase64UrlS256Digest() throws {
+  @Test
+  func
+    testBhvAuthoauthtwoauthcode023TheAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves()
+    throws
+  {
     let url = try createAuthenticator().buildAuthorizationURL()
     let items = URLComponents(string: url)?.queryItems ?? []
 
@@ -489,7 +512,7 @@ import Testing
       challenge.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") })
   }
 
-  @Test func testBhvAuthoauthtwoauthcode025ReprShowsTheNonSecretFields() {
+  @Test func testBhvAuthoauthtwoauthcode025TheRedactedReprShowsTheNonSecretFields() {
     let repr = String(reflecting: createAuthenticator())
 
     #expect(repr.contains("host: https://api.example.com"))
@@ -501,7 +524,10 @@ import Testing
   }
 
   /* The authorize URL parameters are emitted in the fixed cross-SDK order. */
-  @Test func testBhvAuth019AuthorizationUrlUsesFixedParameterOrder() throws {
+  @Test
+  func testBhvAuth019TheAuthorizationURLAndTokenRequestBodiesKeepOneFixedParameterOrderAndEncoding()
+    throws
+  {
     let auth = createAuthenticator()
 
     let url = try auth.buildAuthorizationURL(state: "s")
@@ -516,7 +542,10 @@ import Testing
   }
 
   /* The code exchange body is emitted in the fixed cross-SDK order. */
-  @Test func testBhvAuthoauthtwoauthcode032CodeExchangeBodyUsesFixedParameterOrder() async throws {
+  @Test
+  func testBhvAuthoauthtwoauthcode032TheAuthorizationCodeExchangeBodyUsesAFixedParameterOrder()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"))
 
@@ -541,13 +570,15 @@ import Testing
       "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
     ),
   ])
-  func testBhvLangswift050Sha256MatchesTheKnownAnswers(input: String, hex: String) {
+  func testBhvLangswift050TheSHA256DigestUsedForPKCEMatchesTheKnownAnswers(
+    input: String, hex: String
+  ) {
     let digest = PKCE.sha256(Array(input.utf8))
     #expect(digest.map { String(format: "%02x", $0) }.joined() == hex)
   }
 
   /* RFC 7636 appendix B: the S256 challenge of the specification's verifier. */
-  @Test func testBhvAuth008S256ChallengeMatchesRfc7636AppendixB() {
+  @Test func testBhvAuth008ThePKCES256ChallengeMatchesTheRFC7636AppendixBValue() {
     #expect(
       PKCE.challenge(for: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
         == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
@@ -555,7 +586,7 @@ import Testing
 
   /* The authorization URL carries an S256 challenge and the code exchange
      proves it with the matching verifier. */
-  @Test func testBhvAuthoauthtwoauthcode008AuthorizationUrlChallengeIsProvedByTheCodeExchange()
+  @Test func testBhvAuthoauthtwoauthcode008CodeExchangeProvesTheChallengeOfTheAuthorizationUrl()
     async throws
   {
     let client = MockApiClient()
@@ -578,7 +609,8 @@ import Testing
     #expect(PKCE.challenge(for: verifier) == challenge)
   }
 
-  @Test func testBhvAuthoauthtwoauthcode001CodeExchangeWithoutAnAuthorizationUrlSendsNoVerifier()
+  @Test
+  func testBhvAuthoauthtwoauthcode001ACodeExchangeWithoutABuiltAuthorizationUrlSendsNoCodeVerifier()
     async throws
   {
     let client = MockApiClient()
@@ -594,7 +626,8 @@ import Testing
 
   /* RFC 6749 section 6: the refresh grant authenticates the client the
    * same way the code exchange did. */
-  @Test func testBhvAuthoauthtwoauthcode026RefreshBodyCarriesClientCredentials() async throws {
+  @Test func testBhvAuthoauthtwoauthcode026TheRefreshGrantCarriesTheClientCredentials() async throws
+  {
     let client = MockApiClient()
     client.responses.append(
       makeResponse(body: "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}"))
@@ -615,7 +648,8 @@ import Testing
 
   /* A rejected refresh surfaces once as OAuth2ServerError: exactly one
    * refresh POST, no duplicate fallback. */
-  @Test func testBhvAuthoauthtwoauthcode002RejectedRefreshSurfacesServerErrorAfterOneRefreshPost()
+  @Test
+  func testBhvAuthoauthtwoauthcode002ARejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST()
     async throws
   {
     let client = MockApiClient()
@@ -706,7 +740,9 @@ import Testing
   }
 
   /* The PKCE verifier goes with the first successful exchange and never with a later one; a failed attempt keeps it for the retry. */
-  @Test func testBhvAuth020VerifierIsSentWithTheFirstSuccessfulExchangeOnly() async throws {
+  @Test func testBhvAuth020APKCECodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh()
+    async throws
+  {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"error\":\"invalid_grant\"}", statusCode: 400))
     client.responses.append(
@@ -730,7 +766,7 @@ import Testing
   }
 
   /* A failed first code exchange records no session, and the client still reports it as unexchanged. */
-  @Test func testBhvAuth028FailedFirstExchangeRecordsNoSession() async throws {
+  @Test func testBhvAuth028WhenTheFirstCodeExchangeFailsNoSessionIsRecorded() async throws {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"error\":\"invalid_grant\"}", statusCode: 400))
 
@@ -751,7 +787,7 @@ import Testing
 
   /* The authorization-code securityScheme's wrapper carries the spec's
    * authorization, token and refresh URLs and scopes. */
-  @Test func testBhvAuthoauthtwoauthcode020SchemeWrapperCarriesTheSpecUrlsAndScopes() throws {
+  @Test func testBhvAuthoauthtwoauthcode020SchemeWrapperSendsTheSpecScopesAndUrls() throws {
     let auth = try UserAuthAuthorizationCodeAuthenticator(
       host: "https://api.example.com", clientId: "cid", clientSecret: "csecret",
       redirectUri: "https://app.example.com/cb")
@@ -766,7 +802,11 @@ import Testing
   }
 
   /* The configured authorization endpoint and redirect URI reach the authorization URL as configured, with no changed case or port. */
-  @Test func testBhvMisc058TheEndpointAndRedirectUriReachTheUrlAsConfigured() throws {
+  @Test
+  func
+    testBhvMisc058TheConfiguredAuthorizationEndpointAndRedirectURIReachTheURLExactlyAsConfigured()
+    throws
+  {
     let auth = OAuth2AuthorizationCodeAuthenticator(
       host: "https://api.example.com",
       clientID: "my-client-id",
@@ -783,7 +823,10 @@ import Testing
   }
 
   /* The authorization URL produced by a per-scheme wrapper carries the scopes its security scheme declares. */
-  @Test func testBhvMisc062TheAuthorizationUrlCarriesTheDeclaredScopes() throws {
+  @Test
+  func testBhvMisc062TheAuthorizationURLFromAPerSchemeWrapperCarriesThatSchemesDeclaredScopes()
+    throws
+  {
     let auth = try UserAuthAuthorizationCodeAuthenticator(
       host: "https://api.example.com", clientId: "cid", clientSecret: "csecret",
       redirectUri: "https://app.example.com/cb")
@@ -793,7 +836,9 @@ import Testing
   }
 
   /* A transport failure during the code exchange reaches the caller as the same error. */
-  @Test func testBhvMisc028AnExchangeFailureIsThrownUnchanged() async throws {
+  @Test func testBhvMisc028ATransportFailureDuringTheCodeExchangeReachesTheCallerAsTheSameError()
+    async throws
+  {
     let client = MockApiClient()
     let cause = URLError(.networkConnectionLost)
     client.failure = cause

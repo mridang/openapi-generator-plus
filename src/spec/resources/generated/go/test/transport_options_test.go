@@ -71,7 +71,7 @@ func TestBhvOptions033_TransportOptions_RejectsANonPositiveTimeoutWithTheCanonic
 	}
 }
 
-func TestBhvOptions026_TransportOptions_MaxRetriesDefaultsToTwoAndZeroDisablesThem(t *testing.T) {
+func TestBhvOptions026_TransportOptions_MaxRetriesDefaultsTo2(t *testing.T) {
 	t.Parallel()
 	defaults, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -93,7 +93,7 @@ func TestBhvOptions026_TransportOptions_MaxRetriesDefaultsToTwoAndZeroDisablesTh
 	}
 }
 
-func TestBhvOptions007_TransportOptions_RejectsANegativeMaxRetries(t *testing.T) {
+func TestBhvOptions007_TransportOptions_ANegativeMaxRetriesIsRejected(t *testing.T) {
 	t.Parallel()
 	_, err := petstore.NewTransportOptionsBuilder().MaxRetries(-1).Build()
 	if !errors.Is(err, petstore.ErrInvalidMaxRetries) {
@@ -104,7 +104,7 @@ func TestBhvOptions007_TransportOptions_RejectsANegativeMaxRetries(t *testing.T)
 	}
 }
 
-func TestBhvOptions038_TransportOptions_TimeoutDefaultsToTenSeconds(t *testing.T) {
+func TestBhvOptions038_TransportOptions_TheTimeoutDefaultsTo60Seconds(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -140,7 +140,7 @@ func TestBhvOptions025_TransportOptions_MaxRedirectsDefaultsToNull(t *testing.T)
 	}
 }
 
-func TestBhvOptions042_TransportOptions_UserAgentDefaultsToBrandedValue(t *testing.T) {
+func TestBhvOptions042_TransportOptions_UserAgentDefaultsToThePublishedArtifactNameVersionAndLanguage(t *testing.T) {
 	t.Parallel()
 	// userAgent is a nullable *string (parity with Java @Nullable String, C#
 	// string?). The default builder injects the branded "<pkg>/<ver> (go)"
@@ -168,7 +168,7 @@ func TestBhvOptions041_TransportOptions_UserAgentDefaultsToNonEmptyString(t *tes
 	}
 }
 
-func TestBhvLanggo102_TransportOptions_UserAgentDefaultThenSet(t *testing.T) {
+func TestBhvLanggo102_TransportOptions_TransportOptionsUserAgentDefaultThenSet(t *testing.T) {
 	t.Parallel()
 	// The default carries the branded value; once set via the nullable setter
 	// it is applied and read back through the pointer.
@@ -193,7 +193,7 @@ func TestBhvLanggo102_TransportOptions_UserAgentDefaultThenSet(t *testing.T) {
 	}
 }
 
-func TestBhvOptions019_TransportOptions_DefaultHeadersDefaultsToEmpty(t *testing.T) {
+func TestBhvOptions019_TransportOptions_DefaultHeadersDefaultsToEmptyMap(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -283,7 +283,7 @@ func TestBhvOptions021_TransportOptions_FollowRedirectsDefaultsToTrueWithNullMax
 	}
 }
 
-func TestBhvOptions024_TransportOptions_InvalidProxyUrlThrowsException(t *testing.T) {
+func TestBhvOptions024_TransportOptions_InvalidProxyURLThrowsError(t *testing.T) {
 	t.Parallel()
 	for _, proxy := range []string{"not-a-valid-url", "ftp://proxy.example.com:21", "http://", "socks5://proxy.example.com:1080"} {
 		opts, err := petstore.NewTransportOptionsBuilder().
@@ -302,7 +302,7 @@ func TestBhvOptions024_TransportOptions_InvalidProxyUrlThrowsException(t *testin
 	}
 }
 
-func TestBhvErrors083_TransportOptions_MissingCaCertFileIsRejected(t *testing.T) {
+func TestBhvErrors083_TransportOptions_AnUnreadableCACertificatePathFailsAtConstructionWithAnErrorThatNamesThePath(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
 		CACertPath("/nonexistent/ca.pem").
@@ -456,7 +456,7 @@ func TestBhvOptions016_TransportOptions_BuilderProducesIndependentInstances(t *t
 
 // TimeoutConfigTests
 
-func TestBhvOptions039_TransportOptions_TimeoutDefaultIsTenThousandMilliseconds(t *testing.T) {
+func TestBhvOptions039_TransportOptions_TheTimeoutDefaultsTo60000MsWhichIs60Seconds(t *testing.T) {
 	t.Parallel()
 	// Default TransportOptions ships with a 60-second (60000ms) timeout to
 	// match Java, Python, Node, etc. and prevent runaway requests.
@@ -472,7 +472,7 @@ func TestBhvOptions039_TransportOptions_TimeoutDefaultIsTenThousandMilliseconds(
 	}
 }
 
-func TestBhvOptions036_TransportOptions_SettingTimeoutIsAccessible(t *testing.T) {
+func TestBhvOptions036_TransportOptions_SettingTimeoutTo5000IsAccessible(t *testing.T) {
 	t.Parallel()
 	timeout := 5000
 	opts, err := petstore.NewTransportOptionsBuilder().Timeout(&timeout).Build()
@@ -487,7 +487,7 @@ func TestBhvOptions036_TransportOptions_SettingTimeoutIsAccessible(t *testing.T)
 // TestTransportOptions_NoTimeoutIsExpressible confirms "wait indefinitely" can
 // be asked for: Timeout(nil) clears the 60000ms default rather than being
 // indistinguishable from leaving the timeout unset.
-func TestBhvOptions037_TransportOptions_NoTimeoutIsExpressible(t *testing.T) {
+func TestBhvOptions037_TransportOptions_TimeoutCanBeExplicitlyDisabled(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Timeout(nil).Build()
 	if err != nil {
@@ -498,7 +498,7 @@ func TestBhvOptions037_TransportOptions_NoTimeoutIsExpressible(t *testing.T) {
 	}
 }
 
-func TestBhvOptions040_TransportOptions_TimeoutFieldIsNamedTimeout(t *testing.T) {
+func TestBhvOptions040_TransportOptions_TimeoutFieldIsNamedExactlyTimeout(t *testing.T) {
 	t.Parallel()
 	// Verify via the Timeout() accessor that the field is named 'Timeout'
 	// (not e.g. 'ConnectionTimeout' or 'OpenTimeout').
@@ -517,7 +517,7 @@ func TestBhvOptions040_TransportOptions_TimeoutFieldIsNamedTimeout(t *testing.T)
 
 // A proxy URL that carries credentials is accepted by Build, and the URL keeps its
 // user information on read-back.
-func TestBhvOptions052_TransportOptions_ProxyURLWithCredentialsIsAccepted(t *testing.T) {
+func TestBhvOptions052_TransportOptions_AProxyURLCarryingCredentialsIsAccepted(t *testing.T) {
 	t.Parallel()
 	const proxy = "http://user:pass@proxy.example.com:8080"
 	opts, err := petstore.NewTransportOptionsBuilder().Proxy(proxy).Build()
@@ -531,7 +531,7 @@ func TestBhvOptions052_TransportOptions_ProxyURLWithCredentialsIsAccepted(t *tes
 
 // ProxyConfigTests
 
-func TestBhvOptions035_TransportOptions_ProxyUrlIsPreservedOnReadBack(t *testing.T) {
+func TestBhvOptions035_TransportOptions_SettingProxyURLIsPreservedOnReadBack(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
 		Proxy("http://proxy.example.com:8080").
@@ -566,7 +566,7 @@ func TestBhvOptions034_TransportOptions_SettingProxyIsSupportedOnAllPlatforms(t 
 // A CA file that exists and is readable but holds no PEM certificate is a caller
 // mistake just like a missing one: Build reports it, naming the file, instead of
 // the first request failing or silently falling back to the system trust store.
-func TestBhvErrors039_TransportOptions_GarbagePemCaCertFileIsRejected(t *testing.T) {
+func TestBhvErrors039_TransportOptions_GarbagePEMCaCertPathThrowsArgumentErrorAtConstruction(t *testing.T) {
 	t.Parallel()
 	path := filepath.Join(t.TempDir(), "ca.pem")
 	if err := os.WriteFile(path, []byte("this is not a certificate"), 0o600); err != nil {
@@ -594,7 +594,7 @@ func TestBhvErrors039_TransportOptions_GarbagePemCaCertFileIsRejected(t *testing
 
 // Every rejected proxy value names itself and says why: a scheme other than
 // http or https, and a URL with no host.
-func TestBhvOptions031_TransportOptions_ProxyRejectionMessages(t *testing.T) {
+func TestBhvOptions031_TransportOptions_AProxyURLIsRejectedWithTheCanonicalMessage(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		proxy string
@@ -622,7 +622,7 @@ func TestBhvOptions031_TransportOptions_ProxyRejectionMessages(t *testing.T) {
 
 // An empty file and a directory are told apart: the empty file is readable but
 // holds no certificate, a directory cannot be read.
-func TestBhvTransport077_TransportOptions_EmptyCaCertFileAndDirectoryGetTheirOwnMessages(t *testing.T) {
+func TestBhvTransport077_TransportOptions_AnUnreadableDirectoryOrEmptyCACertificatePathFailsAtBuildNamingTheFile(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	empty := filepath.Join(dir, "empty.pem")
@@ -643,7 +643,7 @@ func TestBhvTransport077_TransportOptions_EmptyCaCertFileAndDirectoryGetTheirOwn
 }
 
 // A proxy URL error never shows the user-info: the password is masked.
-func TestBhvOptions008_TransportOptions_ProxyUrlErrorNeverCarriesTheUserInfo(t *testing.T) {
+func TestBhvOptions008_TransportOptions_AProxyURLErrorNeverCarriesTheUserInfo(t *testing.T) {
 	t.Parallel()
 	for _, proxy := range []string{"socks5://svc:s3cret@proxy.example.com:1080", "http://svc:s3cret@"} {
 		_, err := petstore.NewTransportOptionsBuilder().Proxy(proxy).Build()
@@ -657,7 +657,7 @@ func TestBhvOptions008_TransportOptions_ProxyUrlErrorNeverCarriesTheUserInfo(t *
 }
 
 // A bracketed IPv6 literal proxy host is accepted and read back verbatim.
-func TestBhvOptions009_TransportOptions_ProxyUrlWithAnIpv6LiteralIsAcceptedAndKeptVerbatim(t *testing.T) {
+func TestBhvOptions009_TransportOptions_AProxyURLWithAnIPv6LiteralHostIsAcceptedAndKeptVerbatim(t *testing.T) {
 	t.Parallel()
 	for _, proxy := range []string{"http://[::1]:3128", "http://[2001:db8::1]:8080"} {
 		opts, err := petstore.NewTransportOptionsBuilder().Proxy(proxy).Build()
@@ -671,7 +671,7 @@ func TestBhvOptions009_TransportOptions_ProxyUrlWithAnIpv6LiteralIsAcceptedAndKe
 }
 
 // A proxy URL with no host is rejected as an invalid proxy URL.
-func TestBhvOptions011_TransportOptions_ProxyUrlWithNoHostIsRejected(t *testing.T) {
+func TestBhvOptions011_TransportOptions_AProxyURLWithNoHostIsRejected(t *testing.T) {
 	t.Parallel()
 	for _, proxy := range []string{"http://", "https:///only-a-path"} {
 		_, err := petstore.NewTransportOptionsBuilder().Proxy(proxy).Build()
@@ -686,7 +686,7 @@ func TestBhvOptions011_TransportOptions_ProxyUrlWithNoHostIsRejected(t *testing.
 }
 
 // The proxy setter only records the value; the URL is checked by Build.
-func TestBhvOptions013_TransportOptions_InvalidProxyUrlIsRejectedAtBuildNotInTheSetter(t *testing.T) {
+func TestBhvOptions013_TransportOptions_AnInvalidProxyURLIsRejectedAtBuildNotInTheSetter(t *testing.T) {
 	t.Parallel()
 	builder := petstore.NewTransportOptionsBuilder().Proxy("not-a-valid-url")
 	if builder == nil {
@@ -703,7 +703,7 @@ func TestBhvOptions013_TransportOptions_InvalidProxyUrlIsRejectedAtBuildNotInThe
 
 // A bracketed IPv6 literal host is accepted and read back verbatim, and an
 // unterminated one is refused.
-func TestBhvOptions010_TransportOptions_ProxyUrlWithAnIpv6LiteralIsAcceptedAndAnUnterminatedOneRefused(t *testing.T) {
+func TestBhvOptions010_TransportOptions_AProxyURLWithAnUnterminatedIPv6LiteralIsRejected(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Proxy("http://[::1]:3128").Build()
 	if err != nil {
@@ -722,7 +722,7 @@ func TestBhvOptions010_TransportOptions_ProxyUrlWithAnIpv6LiteralIsAcceptedAndAn
 }
 
 // A URL scheme is case-insensitive, so an upper-case proxy scheme is accepted.
-func TestBhvOptions014_TransportOptions_UpperCaseProxySchemeIsAccepted(t *testing.T) {
+func TestBhvOptions014_TransportOptions_AnUpperCaseProxySchemeIsAccepted(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
 		Proxy("HTTP://proxy.example.com:3128").
@@ -735,7 +735,7 @@ func TestBhvOptions014_TransportOptions_UpperCaseProxySchemeIsAccepted(t *testin
 	}
 }
 
-func TestBhvOptions023_TransportOptions_StringMasksProxyPasswordAndSecretHeaders(t *testing.T) {
+func TestBhvOptions023_TransportOptions_InspectMasksTheProxyPasswordAndSensitiveDefaultHeaders(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
 		Proxy("http://user:p4ssw0rd@proxy.example.com:8080").
@@ -760,7 +760,7 @@ func TestBhvOptions023_TransportOptions_StringMasksProxyPasswordAndSecretHeaders
 	}
 }
 
-func TestBhvOptions045_TransportOptions_RejectsANegativeMaxRedirectsAtBuild(t *testing.T) {
+func TestBhvOptions045_TransportOptions_ANegativeMaxRedirectsIsRejectedAtConfiguration(t *testing.T) {
 	t.Parallel()
 	_, err := petstore.NewTransportOptionsBuilder().MaxRedirects(-1).Build()
 	if !errors.Is(err, petstore.ErrInvalidMaxRedirects) {
@@ -775,7 +775,7 @@ func TestBhvOptions045_TransportOptions_RejectsANegativeMaxRedirectsAtBuild(t *t
 	}
 }
 
-func TestBhvOptions047_TransportOptions_RejectsANegativeTimeoutAtConfiguration(t *testing.T) {
+func TestBhvOptions047_TransportOptions_ANegativeTimeoutIsRejectedAtConfiguration(t *testing.T) {
 	t.Parallel()
 	value := -5
 	_, err := petstore.NewTransportOptionsBuilder().Timeout(&value).Build()
@@ -784,7 +784,7 @@ func TestBhvOptions047_TransportOptions_RejectsANegativeTimeoutAtConfiguration(t
 	}
 }
 
-func TestBhvOptions051_TransportOptions_ProxyWithANonHttpSchemeIsRejected(t *testing.T) {
+func TestBhvOptions051_TransportOptions_AProxyURLWithASchemeOtherThanHttpOrHttpsIsRejected(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Proxy("ftp://proxy.example.com").Build()
 	if !errors.Is(err, petstore.ErrInvalidProxyURL) {
@@ -798,7 +798,7 @@ func TestBhvOptions051_TransportOptions_ProxyWithANonHttpSchemeIsRejected(t *tes
 	}
 }
 
-func TestBhvOptions060_TransportOptions_BuilderEntryPointKeepsSetValuesAndDefaults(t *testing.T) {
+func TestBhvOptions060_TransportOptions_TheTransportOptionsBuilderEntryPointCarriesTheValuesSetOnItAndTheSameDefaults(t *testing.T) {
 	t.Parallel()
 	direct, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -816,7 +816,7 @@ func TestBhvOptions060_TransportOptions_BuilderEntryPointKeepsSetValuesAndDefaul
 	}
 }
 
-func TestBhvOptions061_TransportOptions_UserAgentSetToNoneIsLeftUnset(t *testing.T) {
+func TestBhvOptions061_TransportOptions_AUserAgentSetOnTransportOptionsIsKeptAsGivenAndNoneSendsNoUserAgentHeader(t *testing.T) {
 	t.Parallel()
 	agent := "MyApp/1.0"
 	kept, err := petstore.NewTransportOptionsBuilder().UserAgent(&agent).Build()
@@ -835,7 +835,7 @@ func TestBhvOptions061_TransportOptions_UserAgentSetToNoneIsLeftUnset(t *testing
 	}
 }
 
-func TestBhvOptions062_TransportOptions_UnsetFieldsReadBackAsAbsent(t *testing.T) {
+func TestBhvOptions062_TransportOptions_AnOptionsObjectReportsTheValuesItWasBuiltWithAndUnsetFieldsReadBackAsAbsent(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -855,7 +855,7 @@ func TestBhvOptions062_TransportOptions_UnsetFieldsReadBackAsAbsent(t *testing.T
 	}
 }
 
-func TestBhvOptions063_TransportOptions_BuiltValueIgnoresLaterBuilderChanges(t *testing.T) {
+func TestBhvOptions063_TransportOptions_ABuiltPerCallOptionsObjectCannotHaveItsFieldsChanged(t *testing.T) {
 	t.Parallel()
 	builder := petstore.NewTransportOptionsBuilder().DefaultHeader("X-One", "1")
 	built, err := builder.Build()
@@ -871,7 +871,7 @@ func TestBhvOptions063_TransportOptions_BuiltValueIgnoresLaterBuilderChanges(t *
 	}
 }
 
-func TestBhvOptions064_TransportOptions_StringShowsTheMaxRetries(t *testing.T) {
+func TestBhvOptions064_TransportOptions_ThePrintableFormOfTransportOptionsShowsTheConfiguredMaximumNumberOfRetries(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().MaxRetries(5).Build()
 	if err != nil {
@@ -891,7 +891,7 @@ func (secretHookTripper) RoundTrip(*http.Request) (*http.Response, error) {
 
 func (secretHookTripper) String() string { return "hook-secret-value" }
 
-func TestBhvOptions065_TransportOptions_PrintedFormNeverShowsHookValues(t *testing.T) {
+func TestBhvOptions065_TransportOptions_ThePrintableTransportOptionsNeverShowAProxyPasswordOrCallerSuppliedHookValues(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().RoundTripper(secretHookTripper{}).Build()
 	if err != nil {
@@ -904,7 +904,7 @@ func TestBhvOptions065_TransportOptions_PrintedFormNeverShowsHookValues(t *testi
 	}
 }
 
-func TestBhvOptions066_TransportOptions_PrintedFormShowsAProxyWithoutCredentialsAsConfigured(t *testing.T) {
+func TestBhvOptions066_TransportOptions_ThePrintableTransportOptionsShowAProxyURLWithNoCredentialsExactlyAsConfigured(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Proxy("http://proxy.example.com:8080").Build()
 	if err != nil {
@@ -915,7 +915,7 @@ func TestBhvOptions066_TransportOptions_PrintedFormShowsAProxyWithoutCredentials
 	}
 }
 
-func TestBhvOptions067_TransportOptions_BuildKeepsAValidProxyAndLeavesItUnsetWhenAbsent(t *testing.T) {
+func TestBhvOptions067_TransportOptions_TransportOptionsBuiltWithAValidProxyURLKeepItAndWithNoProxyItIsUnset(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Proxy("http://proxy.example.com:8080").Build()
 	if err != nil {
@@ -933,7 +933,7 @@ func TestBhvOptions067_TransportOptions_BuildKeepsAValidProxyAndLeavesItUnsetWhe
 	}
 }
 
-func TestBhvTransport076_TransportOptions_ProxyUserinfoIsPercentDecoded(t *testing.T) {
+func TestBhvTransport076_TransportOptions_PercentEscapesInAProxyURLsUserInformationAreDecodedBeforeTheCredentialsAreSent(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
 		Proxy("http://us%40er:p%2Bss+x@proxy.example.com:8080").
@@ -949,7 +949,7 @@ func TestBhvTransport076_TransportOptions_ProxyUserinfoIsPercentDecoded(t *testi
 	}
 }
 
-func TestBhvTransport078_TransportOptions_SuppliedClientWithProxyIsRefusedAtConstruction(t *testing.T) {
+func TestBhvTransport078_TransportOptions_ACallerHTTPClientOrConnectionIsRefusedAtConstructionWhenAProxyIsAlsoConfigured(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
 		HttpClient(&http.Client{}).
@@ -963,7 +963,7 @@ func TestBhvTransport078_TransportOptions_SuppliedClientWithProxyIsRefusedAtCons
 	}
 }
 
-func TestBhvTransport079_TransportOptions_DisablingVerificationOnASuppliedClientFailsAtConstruction(t *testing.T) {
+func TestBhvTransport079_TransportOptions_TurningOffCertificateVerificationFailsAtConstructionOnAClientThatCannotHonourIt(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
 		HttpClient(&http.Client{}).
@@ -977,7 +977,7 @@ func TestBhvTransport079_TransportOptions_DisablingVerificationOnASuppliedClient
 	}
 }
 
-func TestBhvTransport080_TransportOptions_AProxyTheClientCannotApplyFailsConstruction(t *testing.T) {
+func TestBhvTransport080_TransportOptions_AProxySettingTheClientCannotApplyFailsConstructionRatherThanBeingDropped(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Proxy("socks5://proxy.example.com:1080").Build()
 	if !errors.Is(err, petstore.ErrInvalidProxyURL) {
@@ -989,7 +989,7 @@ func TestBhvTransport080_TransportOptions_AProxyTheClientCannotApplyFailsConstru
 }
 
 // A caller-supplied transport refuses every SDK proxy and TLS setting, and a second transport, at construction.
-func TestBhvLifecycle041_TransportOptions_ASuppliedTransportRejectsSdkProxyAndTlsSettings(t *testing.T) {
+func TestBhvLifecycle041_TransportOptions_SupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict(t *testing.T) {
 	t.Parallel()
 	builds := map[string]func() error{
 		"proxy": func() error {
@@ -1013,7 +1013,7 @@ func TestBhvLifecycle041_TransportOptions_ASuppliedTransportRejectsSdkProxyAndTl
 }
 
 // Configuring a proxy with a SOCKS scheme fails at construction with the documented error.
-func TestBhvOptions068_TransportOptions_ASocksProxyIsRefusedAtConstruction(t *testing.T) {
+func TestBhvOptions068_TransportOptions_ASOCKSProxySchemeFailsAtConstructionWithTheDocumentedErrorMessage(t *testing.T) {
 	t.Parallel()
 	_, err := petstore.NewTransportOptionsBuilder().Proxy("socks5://proxy.example.com:1080").Build()
 	if !errors.Is(err, petstore.ErrInvalidProxyURL) {
@@ -1022,7 +1022,7 @@ func TestBhvOptions068_TransportOptions_ASocksProxyIsRefusedAtConstruction(t *te
 }
 
 // The response size limit is off by default, a positive value round-trips through the builder, and zero or a negative value is refused with the canonical message.
-func TestBhvOptions069_TransportOptions_MaxResponseBytesDefaultsToNoneRoundTripsAndRefusesANonPositiveValue(t *testing.T) {
+func TestBhvOptions069_TransportOptions_TheMaximumResponseSizeIsOffByDefaultAndRefusesZeroOrANegativeValue(t *testing.T) {
 	t.Parallel()
 	defaults, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -1053,7 +1053,7 @@ func TestBhvOptions069_TransportOptions_MaxResponseBytesDefaultsToNoneRoundTrips
 }
 
 // A content decoder name that is not an HTTP token, or is identity, is refused with the canonical message.
-func TestBhvTransport802_TransportOptions_AContentDecoderNameThatIsNotATokenOrIsIdentityIsRefused(t *testing.T) {
+func TestBhvTransport802_TransportOptions_ADecoderRegisteredUnderANonTokenNameOrUnderIdentityIsRefusedNamingTheName(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"", "x reverse", "x,reverse", "identity", "Identity"} {
 		_, err := petstore.NewTransportOptionsBuilder().
@@ -1070,7 +1070,7 @@ func TestBhvTransport802_TransportOptions_AContentDecoderNameThatIsNotATokenOrIs
 }
 
 // A CA certificate path that does not exist fails with an error that names the certificate and wraps the not-found cause.
-func TestBhvErrors098_TransportOptions_AMissingCaCertificateNamesThePathAndWrapsTheCause(t *testing.T) {
+func TestBhvErrors098_TransportOptions_ACACertificatePathThatDoesNotExistFailsConstructionNamingTheCertificate(t *testing.T) {
 	t.Parallel()
 	path := "/nonexistent/ca-certificate.pem"
 	_, err := petstore.NewTransportOptionsBuilder().CACertPath(path).Build()
@@ -1080,7 +1080,7 @@ func TestBhvErrors098_TransportOptions_AMissingCaCertificateNamesThePathAndWraps
 }
 
 // Supplying both a caller HTTP client and a caller transport is refused when the client is built.
-func TestBhvMisc034_TransportOptions_AClientAndATransportTogetherAreRefused(t *testing.T) {
+func TestBhvMisc034_TransportOptions_SupplyingBothACallerHTTPClientAndACallerTransportIsRefusedAtConstruction(t *testing.T) {
 	t.Parallel()
 	_, err := petstore.NewTransportOptionsBuilder().HttpClient(&http.Client{}).RoundTripper(http.DefaultTransport).Build()
 	if !errors.Is(err, petstore.ErrTransportConflict) {
@@ -1089,7 +1089,7 @@ func TestBhvMisc034_TransportOptions_AClientAndATransportTogetherAreRefused(t *t
 }
 
 // Supplying a custom HTTP connection with disabled TLS verification is refused, and the error names the verification setting.
-func TestBhvMisc042_TransportOptions_DisabledVerificationRefusalNamesTheSetting(t *testing.T) {
+func TestBhvMisc042_TransportOptions_ACustomHTTPConnectionWithTLSVerificationDisabledIsRefusedWhenOptionsAreBuilt(t *testing.T) {
 	t.Parallel()
 	_, err := petstore.NewTransportOptionsBuilder().HttpClient(&http.Client{}).VerifySsl(false).Build()
 	if !errors.Is(err, petstore.ErrTransportConflict) || !strings.Contains(err.Error(), "VerifySsl") {
@@ -1097,7 +1097,7 @@ func TestBhvMisc042_TransportOptions_DisabledVerificationRefusalNamesTheSetting(
 	}
 }
 
-func TestBhvMisc298_TransportOptions_MalformedProxyUrlFailsTheClientWithInvalidProxyURL(t *testing.T) {
+func TestBhvMisc298_TransportOptions_AMalformedProxyURLFailsConstructionWithAnInvalidProxyURLError(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
 		Proxy("http://[::1").
@@ -1110,7 +1110,7 @@ func TestBhvMisc298_TransportOptions_MalformedProxyUrlFailsTheClientWithInvalidP
 	}
 }
 
-func TestBhvMisc026_TransportOptions_ATimeoutMistakeIsNotAnApiError(t *testing.T) {
+func TestBhvMisc026_TransportOptions_ConfigurationMistakesAndWrongCallOrderProduceErrorsThatAreNotAPIErrors(t *testing.T) {
 	t.Parallel()
 	value := -1
 	_, err := petstore.NewTransportOptionsBuilder().Timeout(&value).Build()
@@ -1120,7 +1120,7 @@ func TestBhvMisc026_TransportOptions_ATimeoutMistakeIsNotAnApiError(t *testing.T
 	}
 }
 
-func TestBhvMisc134_TransportOptions_AZeroTimeoutIsRefusedAtBuildAsAnArgumentError(t *testing.T) {
+func TestBhvMisc134_TransportOptions_AZeroTimeoutIsRefusedWhenTheConfigurationIsBuiltWithAnArgumentError(t *testing.T) {
 	t.Parallel()
 	zero := 0
 	_, err := petstore.NewTransportOptionsBuilder().Timeout(&zero).Build()
@@ -1129,7 +1129,7 @@ func TestBhvMisc134_TransportOptions_AZeroTimeoutIsRefusedAtBuildAsAnArgumentErr
 	}
 }
 
-func TestBhvMisc135_TransportOptions_TheBuilderStoresTheClientLevelContext(t *testing.T) {
+func TestBhvMisc135_TransportOptions_ACancellationHandleGivenToTheBuilderIsStoredOnTheBuiltConfiguration(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	opts, err := petstore.NewTransportOptionsBuilder().Context(ctx).Build()

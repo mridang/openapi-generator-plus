@@ -27,26 +27,26 @@ defmodule PetstoreClient.ValueSerializerTest do
                )
     end
 
-    test "bhv serialization 110 an absent value is sent as nil in the query location and as an empty value elsewhere" do
+    test "bhv serialization 110 an absent or nil value is sent as null in the query and as an empty value elsewhere" do
       assert PetstoreClient.ValueSerializer.serialize(nil, :query, "string") == nil
       assert PetstoreClient.ValueSerializer.serialize(nil, :header, "string") == ""
       assert PetstoreClient.ValueSerializer.serialize(nil, :path, "string") == ""
     end
 
-    test "bhv serializationparam 100 string returns URL-encoded value" do
+    test "bhv serializationparam 100 string returns URL encoded value" do
       assert PetstoreClient.ValueSerializer.serialize("hello", :path, "string") == "hello"
     end
 
-    test "bhv serializationparam 102 string with spaces is URL-encoded" do
+    test "bhv serializationparam 102 string with spaces is URL encoded" do
       assert PetstoreClient.ValueSerializer.serialize("hello world", :path, "string") ==
                "hello%20world"
     end
 
-    test "bhv serializationparam 101 string with slash is URL-encoded" do
+    test "bhv serializationparam 101 string with slash is URL encoded" do
       assert PetstoreClient.ValueSerializer.serialize("a/b", :path, "string") == "a%2Fb"
     end
 
-    test "bhv serializationparam 044 an integer in a path is written as its digits" do
+    test "bhv serializationparam 044 integer returns string" do
       assert PetstoreClient.ValueSerializer.serialize(42, :path, "integer") == "42"
     end
 
@@ -64,11 +64,11 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(nil, :query, "string") == nil
     end
 
-    test "bhv serializationparam 096 a string in a query is written unchanged" do
+    test "bhv serializationparam 096 string returns as is" do
       assert PetstoreClient.ValueSerializer.serialize("hello", :query, "string") == "hello"
     end
 
-    test "bhv serializationparam 045 an integer in a query is written as its digits" do
+    test "bhv serializationparam 045 integer returns string" do
       assert PetstoreClient.ValueSerializer.serialize(42, :query, "integer") == "42"
     end
 
@@ -84,7 +84,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(["a", "b", "c"], :query, "array") == "a,b,c"
     end
 
-    test "bhv misc 250 array items containing a comma keep the literal comma across path and query styles" do
+    test "bhv misc 250 array items containing a comma keep the literal comma across path styles" do
       assert PetstoreClient.ValueSerializer.serialize(["a,b", "c"], :path, "array") == "a,b,c"
       assert PetstoreClient.ValueSerializer.serialize(["a,b", "c"], :query, "array") == "a,b,c"
     end
@@ -121,7 +121,7 @@ defmodule PetstoreClient.ValueSerializerTest do
 
     # A nil element is an empty slot: it is neither skipped nor rendered as the
     # word nil.
-    test "bhv serializationparam 001 a nil element keeps its slot in every array style" do
+    test "bhv serializationparam 001 a null array element keeps its empty slot" do
       for {format, expected} <- [
             {:csv, "1,,3"},
             {:ssv, "1  3"},
@@ -135,7 +135,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       end
     end
 
-    test "bhv serializationparam 011 leading and trailing nil elements keep their slots" do
+    test "bhv serializationparam 011 array keeps an empty slot for a null element with multi" do
       assert PetstoreClient.ValueSerializer.serialize([nil, "x", nil], :query, "array",
                collection_format: :csv
              ) == ",x,"
@@ -157,7 +157,7 @@ defmodule PetstoreClient.ValueSerializerTest do
              ) == []
     end
 
-    test "bhv serializationparam 090 single-element array returns single value" do
+    test "bhv serializationparam 090 single element array returns single value" do
       assert PetstoreClient.ValueSerializer.serialize(["a"], :query, "array") == "a"
     end
 
@@ -176,11 +176,11 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(nil, :header, "string") == ""
     end
 
-    test "bhv serializationparam 097 a string in a header is written unchanged" do
+    test "bhv serializationparam 097 string returns as is" do
       assert PetstoreClient.ValueSerializer.serialize("hello", :header, "string") == "hello"
     end
 
-    test "bhv serializationparam 046 an integer in a header is written as its digits" do
+    test "bhv serializationparam 046 integer returns string" do
       assert PetstoreClient.ValueSerializer.serialize(42, :header, "integer") == "42"
     end
 
@@ -203,7 +203,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "cookie location" do
-    test "bhv serializationparam 099 a string in a cookie is written unchanged" do
+    test "bhv serializationparam 099 string returns as is" do
       assert PetstoreClient.ValueSerializer.serialize("hello", :cookie, "string") == "hello"
     end
 
@@ -217,11 +217,11 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(nil, :form, "string") == ""
     end
 
-    test "bhv serializationparam 098 a string in a form is written unchanged" do
+    test "bhv serializationparam 098 string returns as is" do
       assert PetstoreClient.ValueSerializer.serialize("hello", :form, "string") == "hello"
     end
 
-    test "bhv serializationparam 047 an integer in a form is written as its digits" do
+    test "bhv serializationparam 047 integer returns string" do
       assert PetstoreClient.ValueSerializer.serialize(42, :form, "integer") == "42"
     end
 
@@ -235,7 +235,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "serialize_styled/7" do
-    test "bhv serializationparam 058 matrix scalar returns semicolon-prefixed name=value" do
+    test "bhv serializationparam 058 matrix scalar returns semicolon prefixed name value" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -295,7 +295,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == ""
     end
 
-    test "bhv serializationparam 052 label scalar returns dot-prefixed value" do
+    test "bhv serializationparam 052 label scalar returns dot prefixed value" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -355,7 +355,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == ""
     end
 
-    test "bhv serializationparam 093 spaceDelimited array joins with space" do
+    test "bhv serializationparam 093 space Delimited array joins with space" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -370,7 +370,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "blue black"
     end
 
-    test "bhv serializationparam 094 spaceDelimited array with explode true returns list" do
+    test "bhv serializationparam 094 space Delimited array with explode true returns list" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -385,7 +385,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == ["blue", "black"]
     end
 
-    test "bhv serializationparam 095 spaceDelimited scalar returns stringified value" do
+    test "bhv serializationparam 095 space Delimited scalar returns stringified value" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -400,7 +400,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "blue"
     end
 
-    test "bhv serializationparam 074 pipeDelimited array joins with pipe" do
+    test "bhv serializationparam 074 pipe Delimited array joins with pipe" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -415,7 +415,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "blue|black"
     end
 
-    test "bhv serializationparam 075 pipeDelimited array with explode true returns list" do
+    test "bhv serializationparam 075 pipe Delimited array with explode true returns list" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -430,7 +430,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == ["blue", "black"]
     end
 
-    test "bhv serializationparam 076 pipeDelimited scalar returns stringified value" do
+    test "bhv serializationparam 076 pipe Delimited scalar returns stringified value" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -491,7 +491,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "blue"
     end
 
-    test "bhv serializationparam 042 form single-element array with explode true returns list" do
+    test "bhv serializationparam 042 form single element array with explode true returns list" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -567,7 +567,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "3,4,5"
     end
 
-    test "bhv serializationparam 087 simple scalar URL-encodes path value" do
+    test "bhv serializationparam 087 simple scalar URL encodes path value" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "id",
@@ -582,7 +582,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "hello%20world"
     end
 
-    test "bhv serializationparam 105 a form scalar is the bare value, exploded or not, and an address is its canonical text" do
+    test "bhv serializationparam 105 an ipv4 or ipv6 parameter is written in the same canonical text as a body field" do
       for explode <- [true, false] do
         result =
           PetstoreClient.ValueSerializer.serialize_styled(
@@ -604,7 +604,7 @@ defmodule PetstoreClient.ValueSerializerTest do
                "2001:db8::1"
     end
 
-    test "bhv serializationparam 106 path with null style behaves like simple, and a decimal is written in plain notation" do
+    test "bhv serializationparam 106 a null style path parameter behaves like the simple style" do
       null_style =
         PetstoreClient.ValueSerializer.serialize_styled(
           "id",
@@ -647,7 +647,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       end
     end
 
-    test "bhv langelixir 013 null style falls back to location-based serialization" do
+    test "bhv langelixir 013 a parameter with a null style falls back to the default style for its location" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "id",
@@ -662,7 +662,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "5"
     end
 
-    test "bhv serializationparam 109 an unknown style falls back to plain value serialization" do
+    test "bhv serializationparam 109 an unknown parameter style falls back to plain value serialization" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "id",
@@ -677,7 +677,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "5"
     end
 
-    test "bhv serializationparam 035 empty style falls back to location-based serialization" do
+    test "bhv serializationparam 035 empty style falls back to location default" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "id",
@@ -694,7 +694,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "uniqueItems (MapSet) parameters" do
-    test "bhv serializationparam 083 a set expands like an array for form style, exploded and not" do
+    test "bhv serializationparam 083 serialize Value expands a Set like a List" do
       set = MapSet.new(["red", "blue"])
 
       assert PetstoreClient.ValueSerializer.serialize_styled(
@@ -720,7 +720,7 @@ defmodule PetstoreClient.ValueSerializerTest do
                ["blue", "red"]
     end
 
-    test "bhv serializationparam 117 a set in form style without explode joins its elements with commas" do
+    test "bhv serializationparam 117 a set in form style without explode joins its elements with commas like an array" do
       set = MapSet.new(["red", "blue"])
 
       assert PetstoreClient.ValueSerializer.serialize_styled(
@@ -734,7 +734,7 @@ defmodule PetstoreClient.ValueSerializerTest do
              ) == "blue,red"
     end
 
-    test "bhv serialization 013 a set expands like an array for the unstyled and header paths" do
+    test "bhv serialization 013 a set or array parameter in unstyled header or simple style is written as its items" do
       set = MapSet.new(["red", "blue"])
 
       assert PetstoreClient.ValueSerializer.serialize(set, :query, "array",
@@ -746,7 +746,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "object-valued parameters (D47)" do
-    test "bhv serialization 017 a model is written by its wire names in declaration order, in every style" do
+    test "bhv serialization 017 an object valued parameter built from a model is written under each wire name in every style" do
       criteria = %PetstoreClient.Models.PetCriteria{breed: "lab", min_age: 3}
 
       assert PetstoreClient.ValueSerializer.serialize_styled(
@@ -786,7 +786,7 @@ defmodule PetstoreClient.ValueSerializerTest do
                %{"criteria[breed]" => "lab", "criteria[min_age]" => "3"}
     end
 
-    test "bhv serialization 019 an unset property is left out and a map is written in key order" do
+    test "bhv serialization 019 an unset optional property or a null map entry is left out of the serialized output" do
       assert PetstoreClient.ValueSerializer.object_pairs(%PetstoreClient.Models.PetCriteria{
                breed: "lab"
              }) == [{"breed", "lab"}]
@@ -797,7 +797,7 @@ defmodule PetstoreClient.ValueSerializerTest do
              ]
     end
 
-    test "bhv serializationparam 108 a nested object or array leaf is a SerializationError" do
+    test "bhv serializationparam 108 a nested object leaf in a styled parameter is rejected with a serialization error" do
       for leaf <- [%{"x" => 1}, [1, 2]] do
         assert_raise PetstoreClient.Errors.SerializationError, fn ->
           PetstoreClient.ValueSerializer.serialize_styled(
@@ -845,7 +845,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "a,1,b,2"
     end
 
-    test "bhv serializationparam 082 serialize_styled writes a simple-style object as a header list" do
+    test "bhv serializationparam 082 serialize Styled writes a simple style object as a header list" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "X-Filter",
@@ -862,7 +862,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "date-time parameter" do
-    test "bhv serializationparam 048 keeps the time of a date-time parameter that is not a format: date" do
+    test "bhv serializationparam 048 the time of a date time parameter that is not a date format is kept" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "since",
@@ -879,7 +879,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "object-valued parameters refuse nested values" do
-    test "bhv serialization 018 a nested object or array inside an object-valued parameter is refused" do
+    test "bhv serialization 018 a nested object or array inside an object valued parameter is refused with a serialization error" do
       for nested <- [%{"c" => 1}, [1, 2]] do
         assert_raise PetstoreClient.Errors.SerializationError, fn ->
           PetstoreClient.ValueSerializer.object_pairs(%{"a" => nested})
@@ -889,24 +889,24 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "format:date parameter given a date-time" do
-    test "bhv misc 232 a string path parameter in the simple style percent-encodes slashes" do
+    test "bhv misc 232 a string path parameter in explicit simple style percent encodes slashes" do
       assert PetstoreClient.ValueSerializer.serialize("a/b", :path, "string") == "a%2Fb"
     end
 
-    test "bhv misc 233 a cookie parameter carrying a JSON model is fully percent-encoded, colons and dots included" do
+    test "bhv misc 233 a cookie parameter carrying a JSON model is fully percent encoded colons and dots included" do
       result = PetstoreClient.ValueSerializer.encode_content_cookie(~s({"a":1.5}))
 
       assert result == "%7B%22a%22%3A1%2E5%7D"
     end
 
-    test "bhv misc 236 a date-only value is written as yyyy-mm-dd with no time in query, header and cookie locations" do
+    test "bhv misc 236 a date only value is written as yyyy mm dd with no time in any location" do
       date = ~D[2024-01-15]
       assert PetstoreClient.ValueSerializer.serialize(date, :query, "string") == "2024-01-15"
       assert PetstoreClient.ValueSerializer.serialize(date, :header, "string") == "2024-01-15"
       assert PetstoreClient.ValueSerializer.serialize(date, :cookie, "string") == "2024-01-15"
     end
 
-    test "bhv serialization 044 a date-time given for a date parameter is written as its calendar date only" do
+    test "bhv serialization 044 a date time given for a date format parameter is written as its calendar date only" do
       assert PetstoreClient.ValueSerializer.serialize(
                ~U[2024-01-02 23:30:00Z],
                :query,
@@ -919,7 +919,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "serialize_deep_object/2" do
-    test "bhv serializationparam 111 a deepObject parameter writes each property as name[key]" do
+    test "bhv serializationparam 111 a deep Object parameter writes each property as name key" do
       result =
         PetstoreClient.ValueSerializer.serialize_deep_object("filter", %{
           "status" => "active",
@@ -953,48 +953,48 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(nil, :path, "string") == ""
     end
 
-    test "bhv serializationparam 016 ASCII safe text passes through unchanged" do
+    test "bhv serializationparam 016 ASCII safe pass through" do
       assert PetstoreClient.ValueSerializer.serialize("abc123", :path, "string") == "abc123"
     end
 
-    test "bhv serializationparam 092 space encoded as %20" do
+    test "bhv serializationparam 092 a space is encoded as 20" do
       assert PetstoreClient.ValueSerializer.serialize("a b", :path, "string") == "a%20b"
     end
 
-    test "bhv serializationparam 091 a slash is percent-encoded" do
+    test "bhv serializationparam 091 slash encoded" do
       assert PetstoreClient.ValueSerializer.serialize("a/b", :path, "string") == "a%2Fb"
     end
 
-    test "bhv serializationparam 079 a question mark is percent-encoded" do
+    test "bhv serializationparam 079 question mark encoded" do
       assert PetstoreClient.ValueSerializer.serialize("a?b", :path, "string") == "a%3Fb"
     end
 
-    test "bhv serializationparam 043 a hash sign is percent-encoded" do
+    test "bhv serializationparam 043 hash encoded" do
       assert PetstoreClient.ValueSerializer.serialize("a#b", :path, "string") == "a%23b"
     end
 
-    test "bhv serializationparam 026 a comma is left unencoded as a sub-delimiter" do
+    test "bhv serializationparam 026 a comma is preserved as a sub delimiter" do
       assert PetstoreClient.ValueSerializer.serialize("a,b", :path, "string") == "a,b"
     end
 
-    test "bhv serializationparam 025 a colon is left unencoded as a sub-delimiter" do
+    test "bhv serializationparam 025 a colon is preserved as a sub delimiter" do
       assert PetstoreClient.ValueSerializer.serialize("a:b", :path, "string") == "a:b"
     end
 
-    test "bhv serializationparam 077 a plus sign is left unencoded as a sub-delimiter" do
+    test "bhv serializationparam 077 a plus sign is preserved as a sub delimiter" do
       assert PetstoreClient.ValueSerializer.serialize("a+b", :path, "string") == "a+b"
     end
 
     # Every sub-delimiter and unreserved character OAS styles use as a
     # separator stays literal in a path segment.
-    test "bhv serializationparam 081 each sub-delimiter and unreserved character is preserved" do
+    test "bhv serializationparam 081 a semicolon is preserved as a sub delimiter" do
       for char <- String.graphemes(";=,:@!$&'()*+~-._") do
         assert PetstoreClient.ValueSerializer.serialize("a" <> char <> "b", :path, "string") ==
                  "a" <> char <> "b"
       end
     end
 
-    test "bhv serializationparam 071 each remaining reserved or unsafe character is percent-encoded" do
+    test "bhv serializationparam 071 path is segment encoded once" do
       for {char, encoded} <- [
             {" ", "%20"},
             {"/", "%2F"},
@@ -1018,7 +1018,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       end
     end
 
-    test "bhv serialization 005 a path value keeps unreserved and sub-delimiter characters literal and percent-encodes every other character" do
+    test "bhv serialization 005 a path value keeps unreserved and sub delimiter characters literal and encodes the rest" do
       literal = "-._~!$&'()*+,;=:@"
 
       for code <- 0x20..0x7E do
@@ -1036,16 +1036,16 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize("~", :path, "string") == "~"
     end
 
-    test "bhv serializationparam 004 a value that already looks percent-encoded is encoded again" do
+    test "bhv serializationparam 004 an already percent encoded value is encoded again" do
       assert PetstoreClient.ValueSerializer.serialize("a%20b", :path, "string") == "a%2520b"
     end
 
-    test "bhv serializationparam 103 unicode encoded as UTF-8 percent" do
+    test "bhv serializationparam 103 unicode encoded as UTF 8 percent" do
       assert PetstoreClient.ValueSerializer.serialize("日本", :path, "string") ==
                "%E6%97%A5%E6%9C%AC"
     end
 
-    test "bhv serializationparam 034 an empty string is kept as an empty value" do
+    test "bhv serializationparam 034 empty string preserved" do
       assert PetstoreClient.ValueSerializer.serialize("", :path, "string") == ""
     end
 
@@ -1083,7 +1083,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "a%20b,c%3Fd"
     end
 
-    test "bhv serializationparam 069 path_array_item_with_reserved_char_is_percent_encoded" do
+    test "bhv serializationparam 069 path array item with reserved char is percent encoded" do
       # Gap W1 regression: every per-item path value in a styled array
       # must be percent-encoded BEFORE being joined with the structural
       # separator. Otherwise '/', '?', '#', space leak into the URL.
@@ -1150,7 +1150,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == ".a%20b"
     end
 
-    test "bhv serializationparam 078 query location is not path-encoded" do
+    test "bhv serializationparam 078 query location is not path encoded" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -1165,7 +1165,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "a b"
     end
 
-    test "bhv serializationparam 033 empty string path param raises ArgumentError" do
+    test "bhv serializationparam 033 empty string path param throws" do
       # Gap W — empty-string path values silently produce malformed
       # URLs like `/resource//details`; reject at serialization time so
       # callers see the real error rather than a downstream 404.
@@ -1182,7 +1182,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       end
     end
 
-    test "bhv serializationparam 029 dot-segment path values raise ArgumentError" do
+    test "bhv serializationparam 029 dot segment path values raise Argument Error" do
       for value <- [".", ".."], style <- [nil, "", "simple"] do
         error =
           assert_raise ArgumentError, fn ->
@@ -1201,7 +1201,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       end
     end
 
-    test "bhv serializationparam 072 dot-containing path values that are not dot segments are accepted" do
+    test "bhv serializationparam 072 path styled simple keeps dots inside a value" do
       assert PetstoreClient.ValueSerializer.serialize_styled(
                "name",
                "a..b",
@@ -1237,7 +1237,7 @@ defmodule PetstoreClient.ValueSerializerTest do
              "label style prefixes the value so it can never be a dot segment"
     end
 
-    test "bhv serializationparam 073 path value is encoded exactly once (no double-encoding)" do
+    test "bhv serializationparam 073 a path value is percent encoded exactly once never twice" do
       # path-double-encoding: serialize_styled already percent-encodes the path
       # segment, so the api template must NOT wrap it again. A space must become
       # %20 (never %2520) and a slash %2F (never %252F).
@@ -1276,14 +1276,14 @@ defmodule PetstoreClient.ValueSerializerTest do
   # `format: date` as `Date`, whose `Date.to_iso8601/1` already produces
   # YYYY-MM-DD.
   describe "format:date path parameter emits YYYY-MM-DD" do
-    test "bhv serializationparam 110 a date value is written as YYYY-MM-DD in every location" do
+    test "bhv serializationparam 110 a date value is written as YYYY MM DD" do
       date = ~D[2024-01-15]
       assert PetstoreClient.ValueSerializer.serialize(date, :query, "string") == "2024-01-15"
       assert PetstoreClient.ValueSerializer.serialize(date, :header, "string") == "2024-01-15"
       assert PetstoreClient.ValueSerializer.serialize(date, :path, "string") == "2024-01-15"
     end
 
-    test "bhv serializationparam 120 an array of date values is written with each element as YYYY-MM-DD" do
+    test "bhv serializationparam 120 an array of date values is written with each element as YYYY MM DD" do
       dates = [~D[2024-01-15], ~D[2024-02-01]]
 
       assert PetstoreClient.ValueSerializer.serialize(dates, :header, "array") ==
@@ -1293,12 +1293,12 @@ defmodule PetstoreClient.ValueSerializerTest do
                "2024-01-15,2024-02-01"
     end
 
-    test "bhv serializationparam 028 Date in path returns YYYY-MM-DD" do
+    test "bhv serializationparam 028 date in path returns YYYY MM DD" do
       date = ~D[2024-01-15]
       assert PetstoreClient.ValueSerializer.serialize(date, :path, "string") == "2024-01-15"
     end
 
-    test "bhv serializationparam 054 Date via serialize_styled simple returns YYYY-MM-DD" do
+    test "bhv serializationparam 054 local Date via serialize Styled simple path returns YYYY MM DD" do
       date = ~D[2024-01-15]
 
       result =
@@ -1315,7 +1315,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert result == "2024-01-15"
     end
 
-    test "bhv serializationparam 027 Date at a day/year boundary still emits date-only (no time/offset leak)" do
+    test "bhv serializationparam 027 a date at a day or year boundary still emits a date only value" do
       # UTC/midnight edge: a date on the year boundary must serialize as a bare
       # YYYY-MM-DD with no time/offset suffix, matching the stringifyDate UTC
       # behaviour of Go/Node/Swift/Dart.
@@ -1325,19 +1325,19 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "allowReserved query encoding" do
-    test "bhv serializationparam 003 allow reserved still percent encodes non-ASCII" do
+    test "bhv serializationparam 003 allow reserved still percent encodes non ascii" do
       assert PetstoreClient.ValueSerializer.encode_query_allowing_reserved("ñ/é a") ==
                "%C3%B1/%C3%A9%20a"
     end
 
-    test "bhv serializationparam 068 only the RFC 3986 query-legal reserved set stays literal" do
+    test "bhv serializationparam 068 only the RFC 3986 query legal reserved set stays literal" do
       assert PetstoreClient.ValueSerializer.encode_query_allowing_reserved(
                "a:b/c?d[e]f@g!h$i&j'k(l)m*n+o,p;q=r~s#t u"
              ) ==
                "a:b/c?d%5Be%5Df@g!h$i&j'k(l)m*n+o,p;q=r~s%23t%20u"
     end
 
-    test "bhv serializationparam 080 reserved characters are left literal, other characters still encoded" do
+    test "bhv serializationparam 080 reserved characters left literal other characters still encoded" do
       assert PetstoreClient.ValueSerializer.encode_query_allowing_reserved("v1.0/beta:rc1") ==
                "v1.0/beta:rc1"
 
@@ -1346,7 +1346,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.encode_query_allowing_reserved("a b:c") == "a%20b:c"
     end
 
-    test "bhv serializationparam 060 maybe_allow_reserved wraps only when allowReserved is true" do
+    test "bhv serializationparam 060 maybe Allow Reserved wraps only when allow Reserved is true" do
       assert PetstoreClient.ValueSerializer.maybe_allow_reserved("plain", false) == "plain"
 
       assert PetstoreClient.ValueSerializer.maybe_allow_reserved("v1/beta", true) ==
@@ -1356,7 +1356,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
   end
 
-  test "bhv serialization 015 an object-valued parameter is written with the prefix and separators of its style" do
+  test "bhv serialization 015 an object valued path or query parameter is written with the prefix separators and explode of its style" do
     object = %{"role" => "admin", "firstName" => "Alex"}
 
     assert PetstoreClient.ValueSerializer.serialize_styled(
@@ -1415,7 +1415,7 @@ defmodule PetstoreClient.ValueSerializerTest do
              "firstName,Alex,role,admin"
   end
 
-  test "bhv serialization 016 an object-valued parameter in a delimited style is written as alternating keys and values joined by the delimiter" do
+  test "bhv serialization 016 an object valued parameter in a delimited style alternates keys and values joined by the delimiter" do
     object = %{"role" => "admin", "firstName" => "Alex"}
 
     assert PetstoreClient.ValueSerializer.serialize_styled(
@@ -1441,7 +1441,7 @@ defmodule PetstoreClient.ValueSerializerTest do
              "firstName Alex role admin"
   end
 
-  test "bhv serializationparam 002 path array item with reserved char is percent encoded" do
+  test "bhv serializationparam 002 allow reserved leaves reserved chars literal but still encodes others" do
     items = ["a/b", "c"]
 
     assert PetstoreClient.ValueSerializer.serialize_styled(
@@ -1479,7 +1479,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "content cookie bytes" do
-    test "bhv serializationparam 104 JSON is percent-encoded keeping only the unreserved set literal, and a duration is written in the protobuf form" do
+    test "bhv serializationparam 104 a content cookie keeps only unreserved characters literal and encodes the dot too" do
       json = PetstoreClient.ObjectSerializer.serialize(%{"k" => "a b~*é"})
 
       assert PetstoreClient.ValueSerializer.encode_content_cookie(json) ==
@@ -1499,14 +1499,14 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "query and path encoding rules" do
-    test "bhv serialization 107 an exploded array query parameter repeats its key once for each element" do
+    test "bhv serialization 107 an exploded array or set query parameter repeats its key once for each element" do
       assert PetstoreClient.ValueSerializer.serialize(["1", "2"], :query, "array",
                collection_format: :multi
              ) ==
                ["1", "2"]
     end
 
-    test "bhv serialization 111 only RFC 3986 unreserved characters stay literal and every other character is percent-encoded as UTF-8" do
+    test "bhv serialization 111 only RFC 3986 unreserved characters stay literal and every other character is encoded" do
       assert PetstoreClient.ValueSerializer.encode_path_segment("a~b c/é") == "a~b%20c%2F%C3%A9"
     end
 
@@ -1516,19 +1516,19 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert PetstoreClient.ValueSerializer.serialize(decomposed, :path, "string") == "e%CC%81"
     end
 
-    test "bhv serialization 109 a string path parameter is percent-encoded exactly once in the path" do
+    test "bhv serialization 109 a string path parameter is percent encoded exactly once in the final request URL" do
       assert PetstoreClient.ValueSerializer.encode_path_segment("a b/c") == "a%20b%2Fc"
     end
   end
 
   describe "misc wire behaviours" do
-    test "bhv misc 082 an enum value is sent as its wire value in a path, a query and a header" do
+    test "bhv misc 082 an enum value given in a path query or header parameter is sent as its wire value" do
       for location <- [:path, :query, :header] do
         assert PetstoreClient.ValueSerializer.serialize(:pending, location, "string") == "pending"
       end
     end
 
-    test "bhv misc 084 a set optional scalar is sent in every location" do
+    test "bhv misc 084 a set optional scalar parameter sends its value in every location and style" do
       for location <- [:path, :query, :header] do
         assert PetstoreClient.ValueSerializer.serialize(5, location, "integer") == "5"
       end
@@ -1536,7 +1536,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "misc parity deep object" do
-    test "bhv misc 120 an object parameter becomes name and value pairs keyed by wire name, with absent values left out" do
+    test "bhv misc 120 an object parameter becomes name and value pairs keyed by wire name sorted" do
       assert PetstoreClient.ValueSerializer.serialize_deep_object("filter", %{
                "b" => "2",
                "c" => nil,
@@ -1547,7 +1547,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   end
 
   describe "cookie style and allowReserved in a path" do
-    test "bhv serializationparam 501 a style cookie parameter is written as name and value pairs" do
+    test "bhv serializationparam 501 a cookie style value is written as RFC 6265 pairs and never percent encoded" do
       vs = PetstoreClient.ValueSerializer
       assert vs.cookie_pairs("region", "eu", true) == "region=eu"
       assert vs.cookie_pairs("region", ["a", "b"], false) == "region=a,b"
@@ -1561,7 +1561,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       assert vs.cookie_pairs("region", nil, true) == ""
     end
 
-    test "bhv serializationparam 502 a style cookie value outside the cookie octets is refused" do
+    test "bhv serializationparam 502 a cookie value holding a character outside the cookie octet set is refused naming it" do
       vs = PetstoreClient.ValueSerializer
 
       for {value, explode} <- [{["a b"], false}, {"a;b", true}, {["a,b"], true}] do
@@ -1570,7 +1570,7 @@ defmodule PetstoreClient.ValueSerializerTest do
       end
     end
 
-    test "bhv serializationparam 503 allow reserved in a path keeps the reserved characters literal" do
+    test "bhv serializationparam 503 a path value with allow Reserved keeps path legal reserved characters literal" do
       vs = PetstoreClient.ValueSerializer
 
       assert vs.allow_reserved_in_path(vs.encode_path_segment("v1.0/beta:rc1@x")) ==

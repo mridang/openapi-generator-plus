@@ -440,7 +440,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_001_the_span_is_named_with_the_operation_id_and_has_kind_client() {
+    fn test_bhv_telemetry_001_the_span_is_named_with_the_spec_operation_id_and_has_kind_client() {
         let h = harness();
         run(&h, 200, None);
 
@@ -451,7 +451,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_002_a_2xx_sets_the_request_and_response_attributes_and_leaves_the_status_unset(
+    fn test_bhv_telemetry_002_a_2xx_response_sets_the_method_url_template_server_address_and_status_code_span_unset(
     ) {
         let h = harness();
         run(&h, 200, None);
@@ -467,7 +467,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_003_a_4xx_or_5xx_sets_the_status_as_error_type_and_marks_the_span_an_error(
+    fn test_bhv_telemetry_003_a_4xx_or_5xx_response_sets_the_error_type_to_the_status_code_and_marks_the_span_as_an_error(
     ) {
         for status in [404u16, 503] {
             let h = harness();
@@ -487,7 +487,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_004_error_type_names_the_kind_of_error() {
+    fn test_bhv_telemetry_004_the_error_type_is_timeout_network_error_serialization_error_cancelled_or_other_as_matched(
+    ) {
         let timeout = NetworkTimeoutError::from(
             NetworkError::try_from(ApiError::new(0, "timed out".to_string(), None, None))
                 .expect("status 0"),
@@ -521,7 +522,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_005_a_call_with_no_response_sets_no_status_code() {
+    fn test_bhv_telemetry_005_a_call_with_no_response_sets_no_status_code_on_the_span() {
         let h = harness();
         let failure = network_error();
         run(&h, 0, Some(&*failure));
@@ -530,8 +531,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_006_the_span_is_a_child_of_the_active_span_and_the_traceparent_names_it()
-    {
+    fn test_bhv_telemetry_006_the_span_is_a_child_of_the_callers_active_span_and_the_traceparent_names_it_as_parent(
+    ) {
         let h = harness();
         let parent = h.traces.tracer("parent").start("caller");
         let parent_context = parent.span_context().clone();
@@ -587,7 +588,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_008_the_request_count_is_incremented_once_with_the_span_attributes() {
+    fn test_bhv_telemetry_008_the_request_count_is_incremented_once_per_call_with_the_same_attributes_as_the_span(
+    ) {
         let h = harness();
         run(&h, 200, None);
 
@@ -602,7 +604,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_009_the_duration_histogram_records_one_value_in_seconds_with_the_span_attributes(
+    fn test_bhv_telemetry_009_the_duration_histogram_records_one_value_in_seconds_per_call_with_the_spans_attributes(
     ) {
         let h = harness();
         run(&h, 200, None);
@@ -623,7 +625,8 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_010_the_instrumentation_scope_is_the_package_name_and_version() {
+    fn test_bhv_telemetry_010_the_instrumentation_scope_is_named_after_the_published_package_and_carries_the_sdk_version(
+    ) {
         let h = harness();
         run(&h, 200, None);
 
@@ -640,7 +643,7 @@ mod tests {
     }
 
     #[test]
-    fn test_bhv_telemetry_011_a_provider_handed_to_the_hook_is_used_instead_of_the_global_one() {
+    fn test_bhv_telemetry_011_a_provider_handed_to_the_adapter_is_used_instead_of_the_global_one() {
         let h = harness();
         let global = OpenTelemetryCallHook::new();
 
@@ -665,7 +668,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_telemetry_012_with_no_provider_the_hook_does_nothing_and_the_call_is_unchanged(
+    async fn test_bhv_telemetry_012_with_no_provider_configured_the_adapter_does_nothing_and_the_call_is_unchanged(
     ) {
         let h = harness();
         let config = ConfigurationBuilder::new()
@@ -685,8 +688,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_bhv_telemetry_013_the_span_ends_exactly_once_also_when_the_call_fails_or_is_dropped(
-    ) {
+    async fn test_bhv_telemetry_013_the_span_ends_exactly_once_also_when_the_call_throws() {
         let h = harness();
         api(&h, vec![200], false)
             .invoke_api(params())

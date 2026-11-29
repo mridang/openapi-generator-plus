@@ -27,7 +27,7 @@ class TestTransportOptions:
         opts = TransportOptions.builder().build()
         assert opts.proxy is None
 
-    def test_bhv_options_038_timeout_defaults_to_ten_seconds(self) -> None:
+    def test_bhv_options_038_the_timeout_defaults_to_60_seconds(self) -> None:
         opts = TransportOptions.builder().build()
         assert opts.timeout == 60000
 
@@ -44,7 +44,7 @@ class TestTransportOptions:
         assert opts.user_agent is not None
         assert len(opts.user_agent) > 0
 
-    def test_bhv_options_042_user_agent_default_names_the_published_distribution(
+    def test_bhv_options_042_user_agent_defaults_to_the_published_artifact_name_version_and_language(
         self,
     ) -> None:
         with open(os.path.join(os.getcwd(), "pyproject.toml"), "rb") as handle:
@@ -52,7 +52,7 @@ class TestTransportOptions:
         opts = TransportOptions.builder().build()
         assert opts.user_agent == f"{project['name']}/{project['version']} (python)"
 
-    def test_bhv_options_019_default_headers_defaults_to_empty(self) -> None:
+    def test_bhv_options_019_default_headers_defaults_to_empty_map(self) -> None:
         opts = TransportOptions.builder().build()
         assert len(opts.default_headers) == 0
 
@@ -60,18 +60,18 @@ class TestTransportOptions:
         opts = TransportOptions.builder().build()
         assert opts.inject_request_id is False
 
-    def test_bhv_options_026_max_retries_defaults_to_two(self) -> None:
+    def test_bhv_options_026_max_retries_defaults_to_2(self) -> None:
         assert TransportOptions.builder().build().max_retries == 2
         assert TransportOptions().max_retries == 2
 
-    def test_bhv_options_027_max_retries_is_set_by_the_builder_and_zero_disables_retries(
+    def test_bhv_options_027_max_retries_is_set_by_the_builder_and_by_the_constructor_0_disabling_retries(
         self,
     ) -> None:
         assert TransportOptions.builder().max_retries(5).build().max_retries == 5
         assert TransportOptions.builder().max_retries(0).build().max_retries == 0
 
     @pytest.mark.parametrize("value", [-1, True])
-    def test_bhv_options_007_an_invalid_max_retries_is_rejected_with_the_canonical_message(
+    def test_bhv_options_007_a_negative_max_retries_is_rejected(
         self, value: int
     ) -> None:
         message = f"Invalid max_retries: must be an integer of at least 0 (got {value})"
@@ -116,7 +116,7 @@ class TestTransportOptions:
         assert opts.max_redirects is None
 
     @pytest.mark.parametrize("value", [-1, 0])
-    def test_bhv_options_033_a_non_positive_timeout_is_rejected_with_the_canonical_message(
+    def test_bhv_options_033_rejects_a_non_positive_timeout_with_the_canonical_message(
         self, value: int
     ) -> None:
         message = (
@@ -129,7 +129,7 @@ class TestTransportOptions:
             TransportOptions(timeout=value)
         assert str(direct.value) == message
 
-    def test_bhv_misc_134_a_zero_timeout_is_a_value_error_and_not_an_sdk_error(
+    def test_bhv_misc_134_a_zero_timeout_is_refused_when_the_configuration_is_built_with_an_argument_error(
         self,
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
@@ -157,7 +157,7 @@ class TestTransportOptions:
         with pytest.raises(ValueError):
             TransportOptions(timeout=-1)
 
-    def test_bhv_options_068_a_socks_proxy_is_refused_at_construction_with_the_documented_message(
+    def test_bhv_options_068_a_socks_proxy_scheme_fails_at_construction_with_the_documented_error_message(
         self,
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
@@ -166,7 +166,9 @@ class TestTransportOptions:
             "Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080"
         )
 
-    def test_bhv_misc_026_a_configuration_mistake_is_not_an_api_error(self) -> None:
+    def test_bhv_misc_026_configuration_mistakes_and_wrong_call_order_produce_errors_that_are_not_api_errors(
+        self,
+    ) -> None:
         from petstore_client.errors import ApiException
 
         with pytest.raises(ValueError) as exc_info:
@@ -182,13 +184,13 @@ class TestTransportOptions:
             "Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080"
         )
 
-    def test_bhv_options_024_invalid_proxy_url_throws_exception(self) -> None:
+    def test_bhv_options_024_invalid_proxy_url_throws_error(self) -> None:
         with pytest.raises(ValueError) as exc_info:
             TransportOptions.builder().proxy("not-a-url").build()
         assert type(exc_info.value) is ValueError
         assert not isinstance(exc_info.value, OpenAPIException)
 
-    def test_bhv_options_046_constructing_directly_with_a_non_http_proxy_scheme_raises(
+    def test_bhv_options_046_constructing_transport_options_directly_with_a_non_http_proxy_scheme_is_rejected(
         self,
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
@@ -197,21 +199,19 @@ class TestTransportOptions:
             "Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21"
         )
 
-    def test_bhv_options_011_constructing_directly_with_a_proxy_without_host_raises(
-        self,
-    ) -> None:
+    def test_bhv_options_011_a_proxy_url_with_no_host_is_rejected(self) -> None:
         with pytest.raises(ValueError) as exc_info:
             TransportOptions(proxy="http://")
         assert str(exc_info.value) == "Invalid proxy URL (missing host): http://"
 
-    def test_bhv_options_013_replacing_the_proxy_with_an_invalid_url_raises(
+    def test_bhv_options_013_an_invalid_proxy_url_is_rejected_at_build_not_in_the_setter(
         self,
     ) -> None:
         valid = TransportOptions(proxy="http://proxy.example.com:3128")
         with pytest.raises(ValueError):
             dataclasses.replace(valid, proxy="socks5://proxy.example.com:1080")
 
-    def test_bhv_options_067_constructing_directly_with_a_valid_proxy_is_accepted(
+    def test_bhv_options_067_transport_options_built_with_a_valid_proxy_url_keep_it_and_with_no_proxy_it_is_unset(
         self,
     ) -> None:
         assert TransportOptions(proxy="https://proxy.example.com:3128").proxy == (
@@ -219,7 +219,7 @@ class TestTransportOptions:
         )
         assert TransportOptions().proxy is None
 
-    def test_bhv_misc_056_clearing_the_proxy_with_none_removes_a_proxy_set_earlier(
+    def test_bhv_misc_056_clearing_the_proxy_with_no_value_removes_a_proxy_set_earlier_and_an_empty_string_is_refused(
         self,
     ) -> None:
         opts = (
@@ -309,7 +309,7 @@ class TestTransportOptions:
 
     # TimeoutConfigTests
 
-    def test_bhv_options_039_timeout_defaults_to_ten_seconds_in_timeout_group(
+    def test_bhv_options_039_the_timeout_defaults_to_60000_ms_which_is_60_seconds(
         self,
     ) -> None:
         # Default TransportOptions has a 60s end-to-end timeout.
@@ -320,11 +320,11 @@ class TestTransportOptions:
         opts = TransportOptions.builder().timeout(None).build()
         assert opts.timeout is None
 
-    def test_bhv_options_036_setting_timeout_is_accessible(self) -> None:
+    def test_bhv_options_036_setting_timeout_to_5000_is_accessible(self) -> None:
         opts = TransportOptions.builder().timeout(5000).build()
         assert opts.timeout == 5000
 
-    def test_bhv_options_040_timeout_field_is_named_timeout(self) -> None:
+    def test_bhv_options_040_timeout_field_is_named_exactly_timeout(self) -> None:
         # Verify via the attribute that the field is named 'timeout'
         # (not e.g. 'connection_timeout' or 'open_timeout').
         opts = TransportOptions.builder().timeout(1000).build()
@@ -333,7 +333,7 @@ class TestTransportOptions:
 
     # ProxyConfigTests
 
-    def test_bhv_options_035_proxy_url_is_preserved_on_read_back(self) -> None:
+    def test_bhv_options_035_setting_proxy_url_is_preserved_on_read_back(self) -> None:
         opts = TransportOptions.builder().proxy("http://proxy.example.com:8080").build()
         assert opts.proxy == "http://proxy.example.com:8080"
 
@@ -351,7 +351,7 @@ class TestProxyUrlValidation:
             ("http://user@[::1:3128", "http://***@[::1:3128"),
         ],
     )
-    def test_bhv_options_010_an_unterminated_ipv6_literal_is_rejected_with_the_exact_message(
+    def test_bhv_options_010_a_proxy_url_with_an_unterminated_ipv6_literal_is_rejected(
         self, proxy: str, shown: str
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
@@ -372,7 +372,7 @@ class TestProxyUrlValidation:
             "http://proxy:3128/path?q=1",
         ],
     )
-    def test_bhv_options_009_a_proxy_with_user_info_an_ipv6_literal_or_a_path_is_accepted(
+    def test_bhv_options_009_a_proxy_url_with_an_ipv6_literal_host_is_accepted_and_kept_verbatim(
         self, proxy: str
     ) -> None:
         assert TransportOptions.builder().proxy(proxy).build().proxy == proxy
@@ -397,7 +397,7 @@ class TestProxyUrlValidation:
             ("https:///path", "Invalid proxy URL (missing host): https:///path"),
         ],
     )
-    def test_bhv_options_031_builder_rejects_the_proxy_with_the_exact_message(
+    def test_bhv_options_031_a_proxy_url_is_rejected_with_the_canonical_message(
         self, proxy: str, message: str
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
@@ -423,7 +423,7 @@ class TestProxyUrlValidation:
             ),
         ],
     )
-    def test_bhv_options_008_the_message_shows_the_userinfo_as_stars_never_the_password(
+    def test_bhv_options_008_a_proxy_url_error_never_carries_the_user_info(
         self, proxy: str, message: str
     ) -> None:
         with pytest.raises(ValueError) as builder_exc:
@@ -438,12 +438,14 @@ class TestProxyUrlValidation:
     @pytest.mark.parametrize(
         "proxy", ["HTTP://proxy.example.com:3128", "Https://proxy.example.com:3128"]
     )
-    def test_bhv_options_014_an_upper_case_scheme_is_accepted(self, proxy: str) -> None:
+    def test_bhv_options_014_an_upper_case_proxy_scheme_is_accepted(
+        self, proxy: str
+    ) -> None:
         assert TransportOptions.builder().proxy(proxy).build().proxy == proxy
 
 
 class TestTransportOptionsRepr:
-    def test_bhv_misc_180_the_repr_shows_non_sensitive_default_header_values_and_hides_sensitive_ones(
+    def test_bhv_misc_180_the_inspect_form_shows_the_values_of_default_headers_whose_names_are_not_sensitive(
         self,
     ) -> None:
         options = (
@@ -458,7 +460,9 @@ class TestTransportOptionsRepr:
         assert "shown-value" in text
         assert "hidden-secret" not in text
 
-    def test_bhv_options_065_repr_masks_the_proxy_password(self) -> None:
+    def test_bhv_options_065_the_printable_transport_options_never_show_a_proxy_password_or_caller_supplied_hook_values(
+        self,
+    ) -> None:
         opts = (
             TransportOptions.builder()
             .proxy("http://user:s3cret@proxy.example.com:3128")
@@ -469,7 +473,9 @@ class TestTransportOptionsRepr:
         assert "s3cret" not in str(opts)
         assert "proxy='http://user:***@proxy.example.com:3128'" in repr(opts)
 
-    def test_bhv_options_066_repr_keeps_a_proxy_without_userinfo(self) -> None:
+    def test_bhv_options_066_the_printable_transport_options_show_a_proxy_url_with_no_credentials_exactly_as_configured(
+        self,
+    ) -> None:
         opts = TransportOptions.builder().proxy("http://proxy.example.com:3128").build()
 
         assert "proxy='http://proxy.example.com:3128'" in repr(opts)
@@ -485,7 +491,7 @@ class TestTransportOptionsRepr:
             "x-client-SECRET",
         ],
     )
-    def test_bhv_options_023_repr_masks_sensitive_default_header_values(
+    def test_bhv_options_023_inspect_masks_the_proxy_password_and_sensitive_default_headers(
         self, name: str
     ) -> None:
         opts = TransportOptions.builder().default_header(name, "hunter2").build()
@@ -500,10 +506,12 @@ class TestTransportOptionsRepr:
 
 
 class TestTransportOptionsBehaviours:
-    def test_bhv_options_060_the_builder_defaults_match_a_direct_build(self) -> None:
+    def test_bhv_options_060_the_transport_options_builder_entry_point_carries_the_values_set_on_it_and_the_same_defaults(
+        self,
+    ) -> None:
         assert TransportOptions.builder().build() == TransportOptions()
 
-    def test_bhv_options_061_a_user_agent_is_kept_as_given_and_none_leaves_it_unset(
+    def test_bhv_options_061_a_user_agent_set_on_transport_options_is_kept_as_given_and_none_sends_no_user_agent_header(
         self,
     ) -> None:
         assert (
@@ -512,7 +520,7 @@ class TestTransportOptionsBehaviours:
         )
         assert TransportOptions.builder().user_agent(None).build().user_agent is None
 
-    def test_bhv_options_062_an_options_object_reports_the_values_it_was_built_with(
+    def test_bhv_options_062_an_options_object_reports_the_values_it_was_built_with_and_unset_fields_read_back_as_absent(
         self,
     ) -> None:
         opts = TransportOptions.builder().timeout(5000).build()
@@ -521,14 +529,14 @@ class TestTransportOptionsBehaviours:
         assert opts.proxy is None
         assert opts.ca_cert_path is None
 
-    def test_bhv_options_064_the_printable_form_shows_the_configured_retries(
+    def test_bhv_options_064_the_printable_form_of_transport_options_shows_the_configured_maximum_number_of_retries(
         self,
     ) -> None:
         opts = TransportOptions.builder().max_retries(3).build()
 
         assert "max_retries=3" in repr(opts)
 
-    def test_bhv_options_069_max_response_bytes_defaults_to_none_round_trips_and_refuses_a_non_positive_value(
+    def test_bhv_options_069_the_maximum_response_size_is_off_by_default_and_refuses_zero_or_a_negative_value(
         self,
     ) -> None:
         assert TransportOptions.builder().build().max_response_bytes is None
@@ -547,7 +555,7 @@ class TestTransportOptionsBehaviours:
                 TransportOptions(max_response_bytes=value)
             assert str(direct.value) == message
 
-    def test_bhv_transport_802_a_content_decoder_name_that_is_not_a_token_or_is_identity_is_refused(
+    def test_bhv_transport_802_a_decoder_registered_under_a_non_token_name_or_under_identity_is_refused_naming_the_name(
         self,
     ) -> None:
         for name in ("", "x reverse", "x,reverse", "identity", "Identity"):
@@ -560,7 +568,7 @@ class TestTransportOptionsBehaviours:
                 f"Invalid content decoder name: must be an HTTP token other than identity (got '{name}')"
             )
 
-    def test_bhv_transport_080_a_proxy_the_client_cannot_apply_fails_construction(
+    def test_bhv_transport_080_a_proxy_setting_the_client_cannot_apply_fails_construction_rather_than_being_dropped(
         self,
     ) -> None:
         with pytest.raises(ValueError):
@@ -568,7 +576,7 @@ class TestTransportOptionsBehaviours:
 
 
 class TestCredentialHeaderNames:
-    def test_bhv_misc_175_credential_header_names_are_recognised_in_any_letter_case_and_ordinary_names_are_not(
+    def test_bhv_misc_175_credential_bearing_header_names_are_recognised_in_any_letter_case_others_are_not(
         self,
     ) -> None:
         from petstore_client.transport_options import _is_sensitive_header
@@ -580,7 +588,9 @@ class TestCredentialHeaderNames:
         assert _is_sensitive_header("X-Request-Id") is False
 
 
-def test_bhv_misc_135_the_builder_stores_the_client_level_cancellation_token() -> None:
+def test_bhv_misc_135_a_cancellation_handle_given_to_the_builder_is_stored_on_the_built_configuration() -> (
+    None
+):
     from petstore_client.cancellation_token import CancellationToken
 
     token = CancellationToken()

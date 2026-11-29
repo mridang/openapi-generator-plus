@@ -46,7 +46,7 @@ CallInfo _info() => CallInfo.of(
 void main() {
   group('chainCallHooks', () {
     test(
-      'bhv hooks 020 chain starts the hooks in order and finishes their observers in reverse order, and a hook that returns nothing is skipped',
+      'bhv hooks 020 chained hooks start in order finish their observers in reverse and skip a no op hook',
       () {
         final log = <String>[];
         final hook = chainCallHooks([
@@ -98,7 +98,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 026 every observer is finished although one of them throws, and the error is rethrown',
+      'bhv langdart 026 a failing observer does not stop the others and its error is rethrown afterwards',
       () {
         final log = <String>[];
         final hook = chainCallHooks([
@@ -114,7 +114,7 @@ void main() {
     );
 
     test(
-      'bhv langdart 027 hooks start with the same header map, so each sees the edits of the one before',
+      'bhv langdart 027 each observer receives a header map that carries the edits made by the observers before it',
       () {
         final headers = <String, String>{};
         final hook = chainCallHooks([

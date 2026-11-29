@@ -2,7 +2,7 @@ from petstore_client.server_configuration import ServerVariable
 
 
 class TestServerVariable:
-    def test_bhv_servers_017_exposes_default_value_when_no_override_is_applied(
+    def test_bhv_servers_017_exposes_the_default_value_description_and_enum_values(
         self,
     ) -> None:
         # The default value is what ServerConfiguration falls back to when a
@@ -12,9 +12,7 @@ class TestServerVariable:
         assert var.default_value == "v1"
         assert var.description == "API version"
 
-    def test_bhv_servers_016_omitted_enum_values_becomes_empty_tuple_meaning_any_value_allowed(
-        self,
-    ) -> None:
+    def test_bhv_servers_016_empty_enum_values_means_any_value_allowed(self) -> None:
         var = ServerVariable(default_value="prod")
 
         assert var.enum_values == ()
@@ -42,7 +40,7 @@ class TestServerVariable:
 
         assert "dev" not in var.enum_values
 
-    def test_bhv_servers_026_enum_values_cannot_be_changed_through_the_list_they_were_built_from(
+    def test_bhv_servers_026_changing_the_allowed_values_a_server_variable_was_built_from_does_not_change_them(
         self,
     ) -> None:
         allowed = ["prod", "staging"]
@@ -52,7 +50,9 @@ class TestServerVariable:
 
         assert var.enum_values == ("prod", "staging")
 
-    def test_bhv_servers_024_enum_values_are_an_immutable_tuple(self) -> None:
+    def test_bhv_servers_024_a_server_variable_freezes_its_enum_values_so_they_cannot_be_mutated(
+        self,
+    ) -> None:
         var = ServerVariable(default_value="prod", enum_values=["prod", "staging"])
 
         assert isinstance(var.enum_values, tuple)
@@ -60,7 +60,9 @@ class TestServerVariable:
 
 
 class TestServerVariableEquality:
-    def test_bhv_servers_027_two_variables_built_alike_are_equal(self) -> None:
+    def test_bhv_servers_027_two_server_variables_built_with_the_same_default_description_and_allowed_values_are_equal(
+        self,
+    ) -> None:
         first = ServerVariable(default_value="1", enum_values=["1", "2"])
         second = ServerVariable(default_value="1", enum_values=["1", "2"])
 

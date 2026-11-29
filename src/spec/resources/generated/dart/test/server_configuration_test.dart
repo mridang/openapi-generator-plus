@@ -11,7 +11,7 @@ import 'package:petstore_client/petstore_client.dart';
 void main() {
   group('ServerConfiguration', () {
     test(
-      'bhv misc 257 a variable declared with an empty enum accepts any value and the URL is built from it',
+      'bhv misc 257 a variable declared with an empty enum accepts any value and the URL uses it',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.api.example.com',
@@ -28,7 +28,7 @@ void main() {
     );
 
     test(
-      'bhv misc 258 without an override the default value of an enum variable is used in the URL',
+      'bhv misc 258 when no override is supplied for a variable its default value is used in the URL',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.api.example.com',
@@ -73,7 +73,7 @@ void main() {
     );
 
     test(
-      'bhv servers 009 resolves URL template using default variable values',
+      'bhv servers 009 resolves url template using default variable values',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.api.example.com/v{version}',
@@ -92,7 +92,7 @@ void main() {
     );
 
     test(
-      'bhv servers 001 applies overrides and falls back to defaults for unset variables',
+      'bhv servers 001 a partial override keeps the other variables defaults',
       () {
         // "env" is overridden, "version" is left to its default — the resolved
         // URL must mix both.
@@ -115,7 +115,7 @@ void main() {
     );
 
     test(
-      'bhv servers 003 accepts an override that is one of the enum values',
+      'bhv servers 003 accepts an override value that is in the variable enum',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.api.example.com',
@@ -136,34 +136,28 @@ void main() {
       },
     );
 
-    test(
-      'bhv servers 010 substitutes each variable with its default value when none is given',
-      () {
-        const config = ServerConfiguration(
-          urlTemplate: 'https://{host}:{port}/v{version}',
-          variables: {
-            'host': ServerVariable(defaultValue: 'api.example.com'),
-            'port': ServerVariable(defaultValue: '8443'),
-            'version': ServerVariable(defaultValue: '2'),
-          },
-        );
+    test('bhv servers 010 substitutes variables with their default values', () {
+      const config = ServerConfiguration(
+        urlTemplate: 'https://{host}:{port}/v{version}',
+        variables: {
+          'host': ServerVariable(defaultValue: 'api.example.com'),
+          'port': ServerVariable(defaultValue: '8443'),
+          'version': ServerVariable(defaultValue: '2'),
+        },
+      );
 
-        expect(config.url(), equals('https://api.example.com:8443/v2'));
-      },
-    );
+      expect(config.url(), equals('https://api.example.com:8443/v2'));
+    });
 
-    test(
-      'bhv servers 015 allows an omitted description and reports it as empty',
-      () {
-        const config = ServerConfiguration(
-          urlTemplate: 'https://api.example.com',
-        );
+    test('bhv servers 015 allows a null description', () {
+      const config = ServerConfiguration(
+        urlTemplate: 'https://api.example.com',
+      );
 
-        expect(config.description, isEmpty);
-      },
-    );
+      expect(config.description, isEmpty);
+    });
 
-    test('bhv servers 006 exposes raw URL template and description', () {
+    test('bhv servers 006 exposes the raw template and description', () {
       const config = ServerConfiguration(
         urlTemplate: 'https://{env}.api.example.com',
         description: 'primary server',
@@ -205,7 +199,7 @@ void main() {
 
   group('ServerConfiguration variable validation', () {
     test(
-      'bhv servers 501 a server keeps its name and a server built without one has none',
+      'bhv servers 501 a server keeps the name it was built with and a server built without a name has none',
       () {
         const named = ServerConfiguration(
           urlTemplate: 'https://api.example.com',
@@ -221,7 +215,7 @@ void main() {
     );
 
     test(
-      'bhv servers 502 an unknown server name is rejected with the known names',
+      'bhv servers 502 looking up a server by a name that no server has fails listing the known names',
       () {
         expect(
           () => serverByName('missing'),
@@ -237,7 +231,7 @@ void main() {
     );
 
     test(
-      'bhv servers 012 the rejection names the value, the variable and the allowed values',
+      'bhv servers 012 the rejection names the value the variable and the allowed values',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.api.example.com',
@@ -264,7 +258,7 @@ void main() {
       },
     );
 
-    test('bhv servers 004 a default outside the enum is rejected as well', () {
+    test('bhv servers 004 default value outside the enum is rejected', () {
       const config = ServerConfiguration(
         urlTemplate: 'https://{env}.api.example.com',
         variables: {
@@ -287,7 +281,7 @@ void main() {
       );
     });
 
-    test('bhv servers 014 a variable without an enum accepts any override', () {
+    test('bhv servers 014 variable without an enum accepts any override', () {
       const config = ServerConfiguration(
         urlTemplate: 'https://{env}.api.example.com',
         variables: {'env': ServerVariable(defaultValue: 'prod')},
@@ -300,7 +294,7 @@ void main() {
     });
 
     test(
-      'bhv servers 011 a template without variables is returned unchanged',
+      'bhv servers 011 template without variables is returned unchanged',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://api.example.com/v1',
@@ -311,7 +305,7 @@ void main() {
     );
 
     test(
-      'bhv servers 002 a variable that appears twice is substituted everywhere',
+      'bhv servers 002 a variable repeated in the template is replaced everywhere',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{region}.example.com/{region}',
@@ -327,7 +321,7 @@ void main() {
     );
 
     test(
-      'bhv servers 013 the third global server round-trips every text field unchanged',
+      'bhv servers 013 the third global server keeps its hostile text unchanged',
       () {
         final server = allServers[2];
 
@@ -344,7 +338,7 @@ void main() {
     );
 
     test(
-      'bhv servers 021 the third global server resolves to the raw characters',
+      'bhv servers 021 a server URL with special characters in its defaults and enum values resolves them raw',
       () {
         final server = allServers[2];
 
@@ -386,7 +380,7 @@ void main() {
     );
 
     test(
-      'bhv servers 029 does not expand a placeholder an override introduces, in either order',
+      'bhv servers 029 a placeholder introduced by a substituted value stays literal and is never expanded again',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{a}.example.com/{b}',
@@ -402,7 +396,7 @@ void main() {
     );
 
     test(
-      'bhv servers 007 a placeholder without a variable is left in place',
+      'bhv servers 007 leaves an unknown placeholder in the template untouched',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{host}/{unknown}',
@@ -414,7 +408,7 @@ void main() {
     );
 
     test(
-      'bhv misc 154 editing the variables map returned by the accessor does not change the configuration',
+      'bhv misc 154 editing the variables map from a server configuration does not change the configuration',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.example.com',
@@ -437,7 +431,7 @@ void main() {
     );
 
     test(
-      'bhv misc 155 an unset enum variable with a disallowed default is refused, naming the variable and its allowed values',
+      'bhv misc 155 a server URL with an unset enum variable is refused naming the variable and its values',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.api.example.com',
@@ -463,7 +457,7 @@ void main() {
     );
 
     test(
-      'bhv misc 157 a declared server variable value is substituted into the URL',
+      'bhv misc 157 a server built with explicit variable values resolves those values into its URL',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.example.com/v{version}',
@@ -484,7 +478,7 @@ void main() {
     );
 
     test(
-      'bhv misc 158 a server built with a fixed URL reports exactly that URL',
+      'bhv misc 158 a server built with a fixed URL reports exactly that URL unchanged',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://api.example.com/fixed',
@@ -495,19 +489,22 @@ void main() {
       },
     );
 
-    test('bhv misc 156 lists every server in declaration order', () {
-      expect(
-        allServers.map((s) => s.urlTemplate).toList(),
-        equals([
-          '/api/v3',
-          'https://{environment}.example.com/api/{version}',
-          'https://{tenant}.example.com/api',
-        ]),
-      );
-    });
+    test(
+      'bhv misc 156 the list of all generated servers keeps the order in which they are declared',
+      () {
+        expect(
+          allServers.map((s) => s.urlTemplate).toList(),
+          equals([
+            '/api/v3',
+            'https://{environment}.example.com/api/{version}',
+            'https://{tenant}.example.com/api',
+          ]),
+        );
+      },
+    );
 
     test(
-      'bhv langdart 078 a constant configuration cannot be modified through its variables',
+      'bhv langdart 078 a constant configuration rejects changes made through its variables',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.example.com',
@@ -534,7 +531,7 @@ void main() {
     );
 
     test(
-      'bhv misc 278 A templated server URL resolves each default value when no overrides are given',
+      'bhv misc 278 a templated server URL resolves from each variables default when no overrides are given',
       () {
         final config = ServerConfiguration(
           urlTemplate: 'https://{env}.example.com/v{version}',
@@ -548,7 +545,7 @@ void main() {
       },
     );
     test(
-      'bhv misc 297 A templated server URL replaces every variable with the supplied value when several are present',
+      'bhv misc 297 server URL template variables are replaced with the supplied values when the URL is built',
       () {
         final config = ServerConfiguration(
           urlTemplate: 'https://{region}.api.example.com:{port}/v{version}',
@@ -570,7 +567,7 @@ void main() {
     );
 
     test(
-      'bhv servers 030 a value that is not one of a server variable enum values is rejected with an error',
+      'bhv servers 030 a value outside a server variables declared enum values is rejected with an error',
       () {
         const config = ServerConfiguration(
           urlTemplate: 'https://{env}.api.example.com',

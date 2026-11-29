@@ -16,25 +16,25 @@ public static class HeaderSelectorTest
     public class IsJsonMimeTests
     {
         [Fact]
-        public void BhvHeaders019ShouldReturnTrueForApplicationJson()
+        public void BhvHeaders019ReturnsTrueForApplicationJson()
         {
             Assert.True(HeaderSelector.IsJsonMime("application/json"));
         }
 
         [Fact]
-        public void BhvHeaders020ShouldReturnTrueForApplicationJsonWithCharset()
+        public void BhvHeaders020ReturnsTrueForApplicationJsonWithACharset()
         {
             Assert.True(HeaderSelector.IsJsonMime("application/json; charset=UTF-8"));
         }
 
         [Fact]
-        public void BhvHeaders021ShouldReturnTrueForUppercaseApplicationJson()
+        public void BhvHeaders021ReturnsTrueForAPPLICATIONJSONInAnyCase()
         {
             Assert.True(HeaderSelector.IsJsonMime("APPLICATION/JSON"));
         }
 
         [Fact]
-        public void BhvHeaders022ShouldReturnTrueForVendorJsonTypes()
+        public void BhvHeaders022ReturnsTrueForVendorJSONTypes()
         {
             Assert.True(HeaderSelector.IsJsonMime("application/vnd.api+json"));
             Assert.True(HeaderSelector.IsJsonMime("application/vnd.company+json"));
@@ -42,31 +42,31 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders016ShouldReturnFalseForTextHtml()
+        public void BhvHeaders016ReturnsFalseForTextHtml()
         {
             Assert.False(HeaderSelector.IsJsonMime("text/html"));
         }
 
         [Fact]
-        public void BhvHeaders013ShouldReturnFalseForApplicationXml()
+        public void BhvHeaders013ReturnsFalseForApplicationXml()
         {
             Assert.False(HeaderSelector.IsJsonMime("application/xml"));
         }
 
         [Fact]
-        public void BhvHeaders012ShouldReturnFalseForApplicationOctetStream()
+        public void BhvHeaders012ReturnsFalseForApplicationOctetStream()
         {
             Assert.False(HeaderSelector.IsJsonMime("application/octet-stream"));
         }
 
         [Fact]
-        public void BhvHeaders015AMissingMediaTypeIsNotAJSONType()
+        public void BhvHeaders015ReturnsFalseForNil()
         {
             Assert.False(HeaderSelector.IsJsonMime(null));
         }
 
         [Fact]
-        public void BhvHeaders014ShouldReturnFalseForEmptyString()
+        public void BhvHeaders014ReturnsFalseForEmptyString()
         {
             Assert.False(HeaderSelector.IsJsonMime(""));
         }
@@ -75,7 +75,7 @@ public static class HeaderSelectorTest
     public class SelectHeadersTests
     {
         [Fact]
-        public void BhvHeaders024ShouldSetAcceptHeaderWhenAcceptsProvided()
+        public void BhvHeaders024SetsAcceptHeaderWhenAcceptsProvided()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["application/json"],
@@ -86,7 +86,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders004ShouldNotSetAcceptHeaderWhenAcceptsEmpty()
+        public void BhvHeaders004DoesNotSetAcceptHeaderForEmptyAccepts()
         {
             var headers = HeaderSelector.SelectHeaders(
                 Array.Empty<string>(),
@@ -97,7 +97,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders025ShouldSetContentTypeHeaderWhenNotMultipart()
+        public void BhvHeaders025SetsContentTypeHeaderWhenNotMultipart()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["application/json"],
@@ -108,7 +108,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders007ShouldNotSetContentTypeHeaderWhenMultipart()
+        public void BhvHeaders007DoesNotSetContentTypeHeaderWhenMultipart()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["application/json"],
@@ -119,14 +119,14 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders001ShouldDefaultContentTypeToApplicationJsonWhenEmpty()
+        public void BhvHeaders001DefaultsContentTypeToApplicationJsonWhenEmpty()
         {
             var headers = HeaderSelector.SelectHeaders(["application/json"], "", false);
             Assert.Equal("application/json", headers["Content-Type"]);
         }
 
         [Fact]
-        public void BhvHeaders002ShouldDefaultContentTypeToApplicationJsonWhenNull()
+        public void BhvHeaders002DefaultsContentTypeToApplicationJsonWhenNil()
         {
             var headers = HeaderSelector.SelectHeaders(["application/json"], null!, false);
             Assert.Equal("application/json", headers["Content-Type"]);
@@ -144,7 +144,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders026ShouldJoinNonJsonTypesInDeclarationOrder()
+        public void BhvHeaders026ShouldJoinNonJSONTypesInDeclarationOrder()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["image/jpeg", "image/png"],
@@ -155,7 +155,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders017ShouldReturnSingleAcceptAsIs()
+        public void BhvHeaders017ReturnsSingleAcceptAsIs()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["application/json"],
@@ -166,14 +166,14 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders018ShouldReturnSingleNonJsonAcceptAsIs()
+        public void BhvHeaders018ReturnsSingleNonJSONAcceptAsIs()
         {
             var headers = HeaderSelector.SelectHeaders(["text/html"], "application/json", false);
             Assert.Equal("text/html", headers["Accept"]);
         }
 
         [Fact]
-        public void BhvHeaders011ShouldJoinInDeclarationOrderWithCommaSpace()
+        public void BhvHeaders011JoinsMediaTypesInDeclarationOrderWithAComma()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["image/jpeg", "image/png", "application/json"],
@@ -184,7 +184,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders032AcceptHeaderListsMediaTypesWithoutQualityWeights()
+        public void BhvHeaders032TheAcceptHeaderListsMediaTypesWithoutQualityWeights()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["application/json", "application/xml"],
@@ -197,7 +197,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders003ShouldNotReorderOrPrioritizeJson()
+        public void BhvHeaders003DoesNotReorderOrPrioritizeJSONTypes()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["text/html", "application/vnd.api+json", "application/json"],
@@ -211,7 +211,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders010EmptyEntriesAreFilteredOut()
+        public void BhvHeaders010FiltersOutEmptyEntries()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["", "application/json"],
@@ -222,7 +222,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders009EmptyAndBlankEntriesAreFilteredOut()
+        public void BhvHeaders009FiltersOutEmptyAndBlankEntries()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["   ", "text/html", "", "text/plain"],
@@ -233,7 +233,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders008WhitespaceOnlyEntriesAreDropped()
+        public void BhvHeaders008DropsWhitespaceOnlyEntries()
         {
             var headers = HeaderSelector.SelectHeaders(
                 ["   ", "application/json"],
@@ -244,7 +244,7 @@ public static class HeaderSelectorTest
         }
 
         [Fact]
-        public void BhvHeaders006ShouldNotSetAcceptHeaderWhenAllEntriesBlank()
+        public void BhvHeaders006DoesNotSetAcceptHeaderWhenAllEntriesAreBlank()
         {
             var headers = HeaderSelector.SelectHeaders(["", "   "], "application/json", false);
             Assert.False(headers.ContainsKey("Accept"));
@@ -254,19 +254,19 @@ public static class HeaderSelectorTest
     public class SelectAcceptHeaderTests
     {
         [Fact]
-        public void BhvHeaders027ShouldReturnEmptyStringWhenAcceptsEmpty()
+        public void BhvHeaders027ReturnsEmptyStringForEmptyAcceptArray()
         {
             Assert.Equal(string.Empty, HeaderSelector.SelectAcceptHeader(Array.Empty<string>()));
         }
 
         [Fact]
-        public void BhvHeaders005ShouldReturnEmptyStringWhenAcceptsNull()
+        public void BhvHeaders005DoesNotSetAcceptHeaderForNullAccepts()
         {
             Assert.Equal(string.Empty, HeaderSelector.SelectAcceptHeader(null));
         }
 
         [Fact]
-        public void BhvHeaders029ShouldReturnEmptyStringWhenAllEntriesBlank()
+        public void BhvHeaders029TheAcceptHeaderIsEmptyWhenEveryEntryIsBlank()
         {
             Assert.Equal(string.Empty, HeaderSelector.SelectAcceptHeader(["", "   "]));
         }

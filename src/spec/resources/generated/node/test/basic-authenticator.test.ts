@@ -20,7 +20,7 @@ describe("BasicAuthenticator", () => {
     expect(headers["Authorization"]).toBe("Basic YWxpY2U6czNjcmV0");
   });
 
-  it("bhv authbasic 004 non-ASCII credentials are sent as UTF-8", () => {
+  it("bhv authbasic 004 non ascii credentials are encoded as utf8", () => {
     const auth = new BasicAuthenticator(
       "https://api.example.com",
       "ünïcødé",
@@ -31,14 +31,14 @@ describe("BasicAuthenticator", () => {
     });
   });
 
-  it("bhv auth 036 a username containing a colon is rejected with an error", () => {
+  it("bhv auth 036 a Basic authenticator rejects a username containing a colon with an error", () => {
     expect(
       () =>
         new BasicAuthenticator("https://api.example.com", "ali:ce", "s3cret"),
     ).toThrow("Basic auth username must not contain ':' (RFC 7617 §2)");
   });
 
-  it("bhv authbasic 018 a password may contain a colon", () => {
+  it("bhv authbasic 018 a basic password may contain a colon", () => {
     const auth = new BasicAuthenticator(
       "https://api.example.com",
       "alice",
@@ -49,7 +49,7 @@ describe("BasicAuthenticator", () => {
     });
   });
 
-  it("bhv authbasic 020 a scheme-specific subclass masks the password in its debug output", () => {
+  it("bhv authbasic 020 a basic authenticator masks the password in its debug output", () => {
     class PetStoreBasicAuthenticator extends BasicAuthenticator {}
     const auth = new PetStoreBasicAuthenticator(
       "https://api.example.com",
@@ -61,7 +61,7 @@ describe("BasicAuthenticator", () => {
     );
   });
 
-  it("bhv errors 081 a refused username names the username and a refused password names the password", () => {
+  it("bhv errors 081 a credential refused at construction names whether the username or password is wrong", () => {
     expect(
       () =>
         new BasicAuthenticator("https://api.example.com", "ali:ce", "s3cret"),
@@ -110,7 +110,7 @@ describe("BasicAuthenticator", () => {
     expect(util.inspect(auth)).toContain("***");
   });
 
-  it("bhv authbasic 010 the redacted representation shows exactly the host and username", () => {
+  it("bhv authbasic 010 the redacted repr shows host and username and masks the password", () => {
     const auth = new BasicAuthenticator(
       "https://api.example.com",
       "alice",
@@ -126,7 +126,7 @@ describe("BasicAuthenticator", () => {
     });
   });
 
-  it("bhv authbasic 005 the password is not leaked in the default string, inspect or JSON output", () => {
+  it("bhv authbasic 005 password is not leaked in default to string", () => {
     const auth = new BasicAuthenticator(
       "https://api.example.com",
       "alice",
@@ -156,7 +156,7 @@ describe("BasicAuthenticator", () => {
       restore(secretVariable, savedSecret);
     });
 
-    it("bhv authbasic 001 reads both values from the environment when none is passed", () => {
+    it("bhv authbasic 001 basic credentials are read from the environment when none are passed", () => {
       process.env[userVariable] = "alice";
       process.env[secretVariable] = ["pw", "value"].join("-");
       const auth = new BasicAuthenticator(
@@ -170,7 +170,7 @@ describe("BasicAuthenticator", () => {
       });
     });
 
-    it("bhv authbasic 013 each explicit value wins over its own variable", () => {
+    it("bhv authbasic 013 explicit credentials win over the environment", () => {
       process.env[userVariable] = "from-env";
       process.env[secretVariable] = "from-env";
       const auth = new BasicAuthenticator(
@@ -184,7 +184,7 @@ describe("BasicAuthenticator", () => {
       });
     });
 
-    it("bhv authbasic 003 fails when it is built and a value is missing", () => {
+    it("bhv authbasic 003 missing or empty credentials fail at construction", () => {
       delete process.env[userVariable];
       process.env[secretVariable] = "x";
       expect(
@@ -215,7 +215,7 @@ describe("BasicAuthenticator", () => {
       );
     });
 
-    it("bhv misc 068 an empty user or password variable counts as unset", () => {
+    it("bhv misc 068 an environment credential that is set but empty counts as unset and an empty value is refused", () => {
       for (const empty of [userVariable, secretVariable]) {
         process.env[userVariable] = "alice";
         process.env[secretVariable] = "x";
@@ -259,7 +259,7 @@ describe("DigestAuthenticator", () => {
     `Digest username="Mufasa", realm="${realm}", nonce="${nonce}", uri="/dir/index.html", algorithm=${algorithm}, ` +
     `response="${response}", qop=auth, nc=00000001, cnonce="${cnonce}", opaque="${opaque}"`;
 
-  it("bhv authdigest 700 the MD5 answer to the RFC 7616 example challenge has the RFC response and the header fields in the fixed order", () => {
+  it("bhv authdigest 700 the MD5 answer to the RFC 7616 example challenge has the expected response and field order", () => {
     const auth = mufasa();
     expect(auth.authorization("GET", "/dir/index.html")).toBeNull();
     expect(auth.acceptChallenge(challenge("MD5"))).toBe(true);
@@ -269,7 +269,7 @@ describe("DigestAuthenticator", () => {
     expect(auth.getAuthHeaders()).toEqual({});
   });
 
-  it("bhv authdigest 701 the SHA-256 answer has the RFC response and the -sess variants hash the first value with the nonce and cnonce", () => {
+  it("bhv authdigest 701 the SHA 256 digest answer to the RFC 7616 example challenge has the expected response", () => {
     for (const [algorithm, response] of [
       [
         "SHA-256",
@@ -289,7 +289,7 @@ describe("DigestAuthenticator", () => {
     }
   });
 
-  it("bhv authdigest 704 a challenge without qop is answered in the RFC 2069 form, opaque only when sent and algorithm only when named", () => {
+  it("bhv authdigest 704 a challenge without qop is answered in the RFC 2069 form", () => {
     const auth = mufasa();
     expect(
       auth.acceptChallenge(
@@ -302,7 +302,7 @@ describe("DigestAuthenticator", () => {
     );
   });
 
-  it("bhv authdigest 705 a challenge that offers only qop=auth-int or an unknown algorithm is not answered", () => {
+  it("bhv authdigest 705 a challenge offering only qop auth int or an unknown algorithm is not answered", () => {
     const auth = mufasa();
     expect(
       auth.acceptChallenge(

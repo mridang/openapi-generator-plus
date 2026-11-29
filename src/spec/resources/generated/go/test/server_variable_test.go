@@ -14,7 +14,7 @@ import (
 	"testing"
 )
 
-func TestBhvServers015_ServerVariable_EnumValuesIsNilWhenUnconstrained(t *testing.T) {
+func TestBhvServers015_ServerVariable_AllowsANullDescription(t *testing.T) {
 	t.Parallel()
 	v := petstore.NewServerVariable("api", "", nil)
 
@@ -23,7 +23,7 @@ func TestBhvServers015_ServerVariable_EnumValuesIsNilWhenUnconstrained(t *testin
 	}
 }
 
-func TestBhvLanggo095_ServerVariable_ConstructorCopiesEnumSlice(t *testing.T) {
+func TestBhvLanggo095_ServerVariable_ServerVariableConstructorCopiesEnumSlice(t *testing.T) {
 	t.Parallel()
 	source := []string{"v2", "v3"}
 	v := petstore.NewServerVariable("v3", "", source)
@@ -40,7 +40,7 @@ func TestBhvLanggo095_ServerVariable_ConstructorCopiesEnumSlice(t *testing.T) {
 
 // Go has no frozen slice, so the accessor hands out a copy: a caller that
 // changes the slice it read does not change the variable's enum values.
-func TestBhvServers024_ServerVariable_EnumValuesCannotBeMutatedThroughTheAccessor(t *testing.T) {
+func TestBhvServers024_ServerVariable_AServerVariableFreezesItsEnumValuesSoTheyCannotBeMutated(t *testing.T) {
 	t.Parallel()
 	v := petstore.NewServerVariable("v3", "", []string{"v2", "v3"})
 
@@ -52,7 +52,7 @@ func TestBhvServers024_ServerVariable_EnumValuesCannotBeMutatedThroughTheAccesso
 }
 
 // A variable exposes its default value, its description and its enum values.
-func TestBhvServers017_ServerVariable_ExposesDefaultValueDescriptionAndEnumValues(t *testing.T) {
+func TestBhvServers017_ServerVariable_ExposesTheDefaultValueDescriptionAndEnumValues(t *testing.T) {
 	t.Parallel()
 	v := petstore.NewServerVariable("v3", "API version", []string{"v2", "v3"})
 

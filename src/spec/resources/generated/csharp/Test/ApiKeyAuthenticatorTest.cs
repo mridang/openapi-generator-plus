@@ -40,7 +40,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey009QueryAcceptsNonAscii()
+    public void BhvAuthapikey009QUERYLocationAcceptsANonASCIIKey()
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -53,7 +53,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvLangcsharp068HeaderRejectsCrlfAndNonAscii()
+    public void BhvLangcsharp068AHeaderLocatedKeyRejectsControlCharactersAndNonASCIITextAtConstruction()
     {
         // RFC 7230 §3.2.6 — header field-value is HTAB / SP / VCHAR.
         // ApiKeyAuthenticator's Header location must reject anything
@@ -125,7 +125,7 @@ public class ApiKeyAuthenticatorTest
     [InlineData(" \t\n\r\v")]
     [InlineData("\t")]
     [InlineData("\f")]
-    public void BhvAuthapikey011AsciiWhitespaceOnlyQueryKeyThrowsAsEmpty(string key)
+    public void BhvAuthapikey011RejectsAKeyMadeOnlyOfASCIIWhitespaceSuchAsAVerticalTab(string key)
     {
         var ex = Assert.Throws<ArgumentException>(() =>
             new ApiKeyAuthenticator("https://api.example.com", "api_key", key, ApiKeyLocation.Query)
@@ -136,7 +136,7 @@ public class ApiKeyAuthenticatorTest
     [Theory]
     [InlineData("\u00A0")]
     [InlineData("\u2003")]
-    public void BhvAuthapikey001UnicodeSpaceQueryKeyIsAccepted(string key)
+    public void BhvAuthapikey001AUnicodeSpaceIsNotBlankAndIsAValidQueryKey(string key)
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -175,7 +175,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey008HeaderLocationRejectsANonAsciiKey()
+    public void BhvAuthapikey008HEADERLocationRejectsANonASCIIKey()
     {
         Assert.Throws<ArgumentException>(() =>
             new ApiKeyAuthenticator(
@@ -188,7 +188,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey018CrlfInHeaderKeyThrowsAtConstruction()
+    public void BhvAuthapikey018RejectsACRInAHeaderAPIKeyValueAtConstruction()
     {
         Assert.Throws<ArgumentException>(() =>
             new ApiKeyAuthenticator(
@@ -219,7 +219,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey012ReprShowsTheHostTheKeyNameAndTheLocation()
+    public void BhvAuthapikey012TheRedactedReprShowsTheNonSecretFieldsAndMasksTheKey()
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -236,7 +236,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey013ValidCookieKeyIsEmittedAsACookieOnly()
+    public void BhvAuthapikey013ValidCookieKeyPasses()
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -254,7 +254,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey015HeaderKeyIsNotEmittedAsACookieOrQueryParameter()
+    public void BhvAuthapikey015ValidQueryKeyIsExposedInQueryParams()
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -268,7 +268,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuth006ApiKeyHeaderIsSentUnderTheDeclaredHeaderName()
+    public void BhvAuth006AnAPIKeyInAHeaderIsSentUnderTheHeaderNameTheSpecDeclares()
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -281,7 +281,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvLangcsharp069QueryKeyIsNotEmittedAsAHeaderOrCookie()
+    public void BhvLangcsharp069AKeyPlacedInTheQueryIsNotEmittedAsAHeaderOrCookie()
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -295,7 +295,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey022KeyIsEmittedOnlyAtItsOwnLocation()
+    public void BhvAuthapikey022AnAPIKeyIsSentOnlyAtItsOwnLocationAndNotAtTheOtherTwo()
     {
         var header = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -337,7 +337,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey026DefaultDebugOutputDoesNotLeakTheKey()
+    public void BhvAuthapikey026AnAPIKeyAuthenticatorDoesNotLeakItsKeyInItsDefaultDebugOutput()
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -350,7 +350,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvAuthapikey023CookieAcceptsNonAscii()
+    public void BhvAuthapikey023ACookieKeyAcceptsANonASCIIValue()
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
@@ -366,7 +366,7 @@ public class ApiKeyAuthenticatorTest
     }
 
     [Fact]
-    public void BhvMisc057AnApiKeyForAHeaderIsNeverSentAsAQueryParamOrCookie()
+    public void BhvMisc057AnAPIKeyConfiguredForOneLocationIsNeverSentAtAnotherLocation()
     {
         var auth = new ApiKeyAuthenticator(
             "https://api.example.com",
