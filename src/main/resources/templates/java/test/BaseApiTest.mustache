@@ -2470,6 +2470,28 @@ public class BaseApiTest {
         }
 
         @Test
+        @DisplayName("bhvSerialization128 a response declared as bytes is returned unchanged whatever its content type")
+        void bhvSerialization128AResponseDeclaredAsBytesIsReturnedUnchanged() throws ApiException {
+            var client = new CapturingApiClient() {
+                @Override
+                public ApiHttpResponse sendRequest(
+                        String method, String url, Map<String, String> headers, @Nullable Object body) {
+                    return new ApiHttpResponse(200, "{\"a\":1}", Map.of("Content-Type", "application/json"));
+                }
+            };
+            var testApi = new TestableApi(client, "http://localhost");
+            byte[] raw = testApi.call(
+                    "GET", "/items",
+                    new HashMap<>(), new HashMap<>(),
+                    null,
+                    new String[] {"application/json"},
+                    "application/json",
+                    byte[].class,
+                    null);
+            assertArrayEquals("{\"a\":1}".getBytes(java.nio.charset.StandardCharsets.UTF_8), raw);
+        }
+
+        @Test
         @DisplayName("bhvMisc081 a string result under a binary content type is the decoded body")
         void bhvMisc081AStringResultUnderABinaryContentTypeIsTheDecodedBody() throws ApiException {
             String encoded = java.util.Base64.getEncoder().encodeToString("hello".getBytes(java.nio.charset.StandardCharsets.UTF_8));
