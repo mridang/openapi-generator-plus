@@ -3296,6 +3296,7 @@ streaming020 | Cancelling the call aborts the stream and is never raised as a ti
 streaming021 | Closing the client cancels the streams that are open, the next read of each raises the closed-client error, and new calls are refused
 streaming022 | The string form of a stream hides credentials, the query and the data
 streaming029 | The read-all helper of a byte stream returns every byte in order and leaves the stream closed
+streaming800 | Cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout
 streaming030 | A transport that does not implement the streaming method makes a stream call fail with the unsupported error that names the transport, and buffered calls on it keep working
 streaming031 | Closing a live endless stream returns promptly and does not wait for the server to finish
 streaming032 | A reset or truncation after the headers raises a StreamError, and a StreamError is a network error
