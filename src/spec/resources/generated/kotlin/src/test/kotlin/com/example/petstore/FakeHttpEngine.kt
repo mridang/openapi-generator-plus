@@ -10,9 +10,12 @@ package com.example.petstore
 import io.ktor.client.engine.HttpClientEngineBase
 import io.ktor.client.engine.HttpClientEngineCapability
 import io.ktor.client.engine.HttpClientEngineConfig
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeoutCapability
+import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
+import io.ktor.client.request.getCapabilityOrNull
 import io.ktor.http.Headers
 import io.ktor.http.HttpProtocolVersion
 import io.ktor.http.HttpStatusCode
@@ -24,6 +27,7 @@ import io.ktor.utils.io.InternalAPI
 import io.ktor.utils.io.readRemaining
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.readByteArray
 import kotlin.coroutines.CoroutineContext
 
@@ -39,10 +43,22 @@ class FakeEngine(
     override val supportedCapabilities: Set<HttpClientEngineCapability<*>> =
         setOf(HttpTimeoutCapability)
 
+    /**
+     * Answers [data] through [handler]. Like a real engine, the request timeout armed by the
+     * HttpTimeout plugin is enforced here: a handler that is still running when it expires is
+     * cancelled and the request fails with [HttpRequestTimeoutException]. The plugin does not
+     * cancel the handler itself because this engine declares [HttpTimeoutCapability].
+     */
     @OptIn(InternalAPI::class)
     override suspend fun execute(data: HttpRequestData): HttpResponseData {
         val callContext: CoroutineContext = kotlin.coroutines.coroutineContext + data.executionContext
-        return FakeRequestScope(callContext).handler(data)
+        val answer: suspend () -> HttpResponseData = { FakeRequestScope(callContext).handler(data) }
+        val requestTimeout = data.getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis
+        if (requestTimeout == null || requestTimeout >= HttpTimeoutConfig.INFINITE_TIMEOUT_MS) {
+            return answer()
+        }
+        return withTimeoutOrNull(requestTimeout) { answer() }
+            ?: throw HttpRequestTimeoutException(data.url.toString(), requestTimeout)
     }
 }
 
