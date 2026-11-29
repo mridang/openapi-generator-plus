@@ -1,6 +1,6 @@
 {{>api_info}}
 
-from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tuple, Union
 import base64
 import contextlib
 import contextvars
@@ -456,6 +456,22 @@ def _decode_with_charset(data: bytes, content_type: str) -> str:
         return data.decode(charset, errors='replace')
     except LookupError:
         return data.decode('utf-8', errors='replace')
+
+
+def _is_replayable_body(body: Any) -> bool:
+    """A body can be sent again only if no part of it is a single-use stream."""
+    if isinstance(body, BodySource):
+        return body.replayable
+    if isinstance(body, dict):
+        return all(_is_replayable_body(value) for value in body.values())
+    if isinstance(body, (list, tuple)):
+        return all(_is_replayable_body(value) for value in body)
+    # Imported lazily: value_serializer imports the models, which import this module's package.
+    from {{packageName}}.value_serializer import EncodedPart
+
+    if isinstance(body, EncodedPart):
+        return _is_replayable_body(body.value)
+    return True
 
 
 def _sanitize_multipart_filename(filename: str) -> Tuple[str, Optional[str]]:
@@ -1151,17 +1167,20 @@ class DefaultApiClient:
         elif isinstance(body, str):
             encoded_body = body.encode('utf-8')
         elif isinstance(body, BodySource):
-            # Sent as it is read, never buffered: a known length is a Content-Length and an
-            # unknown one is chunked. The framing headers are the source's, not the caller's.
-            _remove_header(merged_headers, 'Content-Length')
-            _remove_header(merged_headers, 'Transfer-Encoding')
-            source_length = body.length
-            if source_length is not None:
-                merged_headers['Content-Length'] = str(source_length)
             encoded_body = body
         else:
             encoded_body = None
             _remove_header(merged_headers, 'Content-Type')
+
+        if isinstance(encoded_body, BodySource):
+            # Sent as it is read, never buffered: a known length is a Content-Length and an
+            # unknown one is chunked. The framing headers are the source's, not the caller's.
+            # A multipart body with a file part streamed from a source is framed the same way.
+            _remove_header(merged_headers, 'Content-Length')
+            _remove_header(merged_headers, 'Transfer-Encoding')
+            source_length = encoded_body.length
+            if source_length is not None:
+                merged_headers['Content-Length'] = str(source_length)
 
         # Some servers / WAFs treat POST/PUT/PATCH with no body and
         # no Content-Length as malformed (411 Length Required) or
@@ -1575,7 +1594,7 @@ class DefaultApiClient:
             else:
                 next_method = current_method
                 next_body = current_body
-                if isinstance(current_body, BodySource) and not current_body.replayable:
+                if not _is_replayable_body(current_body):
                     # The one stream was read to its end by the request that was just sent, so
                     # there is nothing to send again, and it is never buffered to make that
                     # possible.
@@ -1764,17 +1783,21 @@ class DefaultApiClient:
             == cls._effective_port(redirect.scheme, redirect.port)
         )
 
-    def _build_multipart_body(self, form_parts: Dict[str, Any], boundary: str) -> bytes:
+    def _build_multipart_body(self, form_parts: Dict[str, Any], boundary: str) -> Union[bytes, BodySource]:
         """Build a multipart/form-data body from a dict of form parts.
+
+        A body with no file part from a :class:`BodySource` is built in memory and returned as
+        bytes. A file part streamed from a source makes the whole body a :class:`BodySource` that
+        is read as it is sent, so the file is never read whole into memory.
 
         Args:
             form_parts: Dict mapping field names to values.
             boundary: The multipart boundary string.
 
         Returns:
-            Encoded multipart body as bytes.
+            Encoded multipart body as bytes, or a body source that reads it as it is sent.
         """
-        parts: list[bytes] = []
+        pieces: List[Union[bytes, BodySource]] = []
         for name, value in form_parts.items():
             if value is None:
                 continue
@@ -1782,11 +1805,13 @@ class DefaultApiClient:
                 for item in value:
                     if item is None:
                         continue
-                    parts.append(self._multipart_part(name, item, boundary))
+                    pieces.extend(self._multipart_pieces(name, item, boundary))
             else:
-                parts.append(self._multipart_part(name, value, boundary))
-        parts.append(f'--{boundary}--\r\n'.encode('utf-8'))
-        return b''.join(parts)
+                pieces.extend(self._multipart_pieces(name, value, boundary))
+        pieces.append(f'--{boundary}--\r\n'.encode('utf-8'))
+        if any(isinstance(piece, BodySource) for piece in pieces):
+            return BodySource._composed(pieces)
+        return b''.join(piece for piece in pieces if isinstance(piece, bytes))
 
     @staticmethod
     def _build_disposition(name: str, filename: Optional[str]) -> str:
@@ -1831,34 +1856,54 @@ class DefaultApiClient:
         return '\r\n'.join(kept).encode('utf-8') + separator + payload
 
     @classmethod
-    def _multipart_part(cls, name: str, value: Any, boundary: str) -> bytes:
-        """Build a single MIME part for multipart encoding.
+    def _file_pieces(
+        cls, name: str, filename: Optional[str], content: Union[bytes, BodySource], boundary: str
+    ) -> List[Union[bytes, BodySource]]:
+        """The pieces of one file part: its headers, its content and the closing CRLF.
 
-        Accepts strings, bytes, file-like objects, ``(filename, content)`` tuples,
-        and pydantic model instances. The per-part ``Content-Type`` is derived
-        from the filename extension via :mod:`mimetypes`, falling back to
-        ``application/octet-stream``.
+        Bytes stay in memory. A :class:`BodySource` is read as the body is sent.
+        """
+        disposition = cls._build_disposition(name, filename)
+        content_type = _guess_content_type(filename if filename is not None else name)
+        head = (
+            f'--{boundary}\r\n'
+            f'Content-Disposition: {disposition}\r\n'
+            f'Content-Type: {content_type}\r\n\r\n'
+        ).encode('utf-8')
+        if isinstance(content, BodySource):
+            return [head, content, b'\r\n']
+        return [head + content + b'\r\n']
+
+    @classmethod
+    def _multipart_pieces(cls, name: str, value: Any, boundary: str) -> List[Union[bytes, BodySource]]:
+        """Build the pieces of a single MIME part for multipart encoding.
+
+        Accepts strings, bytes, a :class:`BodySource` (a file part, streamed), ``(filename, content)``
+        tuples whose content is bytes or a :class:`BodySource`, and pydantic model instances. The
+        per-part ``Content-Type`` is derived from the filename extension via :mod:`mimetypes`,
+        falling back to ``application/octet-stream``.
 
         Args:
             name: The field name.
-            value: The field value (str, bytes, file-like, tuple, or model object).
+            value: The field value (str, bytes, BodySource, tuple, or model object).
             boundary: The multipart boundary string.
 
         Returns:
-            Encoded MIME part as bytes.
+            The encoded MIME part as bytes pieces, with a body source for a streamed file.
 
         Raises:
             ValueError: If the filename contains CR, LF, or NUL characters.
-            TypeError: If a ``str`` is supplied where binary content is expected.
+            TypeError: If a ``str`` is supplied where binary content is expected, or a file is not
+                bytes or a :class:`BodySource`.
         """
         # A part whose Encoding Object declares a Content-Type or part headers.
         # Imported lazily for the same cycle as the model branch below.
         from {{packageName}}.value_serializer import EncodedPart
 
         if isinstance(value, EncodedPart):
-            return cls._apply_part_encoding(
-                cls._multipart_part(name, value.value, boundary), value.content_type, value.headers
-            )
+            inner = cls._multipart_pieces(name, value.value, boundary)
+            inner[0] = cls._apply_part_encoding(inner[0], value.content_type, value.headers)
+            return inner
         # (filename, content) tuples explicitly carry a filename
         if isinstance(value, tuple) and len(value) == 2:
             filename, content = value
@@ -1867,69 +1912,27 @@ class DefaultApiClient:
                     f'multipart part {name!r}: str content with explicit filename is not supported; '
                     f'pass bytes for binary data'
                 )
-            if hasattr(content, 'read'):
-                # The caller owns the handle: it is read, never closed.
-                read_data = content.read()
-                if isinstance(read_data, str):
-                    raise TypeError(
-                        f'multipart part {name!r}: file opened in text mode; open with mode="rb"'
-                    )
-                if not isinstance(read_data, bytes):
-                    raise TypeError(
-                        f'multipart part {name!r}: file-like object did not return bytes from read()'
-                    )
-                file_data: bytes = read_data
-            elif isinstance(content, bytes):
-                file_data = content
-            else:
+            if not isinstance(content, (bytes, BodySource)):
                 raise TypeError(
-                    f'multipart part {name!r}: tuple content must be bytes or a binary file-like object'
+                    f'multipart part {name!r}: a file must be bytes or a BodySource; '
+                    f'wrap a binary stream with BodySource.once(stream)'
                 )
-            disposition = cls._build_disposition(name, filename)
-            content_type = _guess_content_type(filename)
-            header = (
-                f'--{boundary}\r\n'
-                f'Content-Disposition: {disposition}\r\n'
-                f'Content-Type: {content_type}\r\n\r\n'
-            )
-            return header.encode('utf-8') + file_data + b'\r\n'
+            return cls._file_pieces(name, filename, content, boundary)
 
-        if hasattr(value, 'read'):
-            filename = getattr(value, 'name', None)
-            # The caller owns the handle: it is read, never closed.
-            raw_data = value.read()
-            if isinstance(raw_data, str):
-                # File was opened in text mode; refuse rather than silently
-                # round-tripping arbitrary bytes through UTF-8.
-                raise TypeError(
-                    f'multipart part {name!r}: file opened in text mode; open with mode="rb"'
-                )
-            if not isinstance(raw_data, bytes):
-                raise TypeError(
-                    f'multipart part {name!r}: file-like object did not return bytes from read()'
-                )
-            raw_bytes: bytes = raw_data
-            disposition = cls._build_disposition(name, filename)
-            content_type = _guess_content_type(filename)
-            header = (
-                f'--{boundary}\r\n'
-                f'Content-Disposition: {disposition}\r\n'
-                f'Content-Type: {content_type}\r\n\r\n'
-            )
-            return header.encode('utf-8') + raw_bytes + b'\r\n'
+        if isinstance(value, BodySource):
+            # A file part sent as it is read; its filename is the field name.
+            return cls._file_pieces(name, name, value, boundary)
         elif isinstance(value, bytes):
             # Raw bytes carry no explicit filename, so reuse the field name as
             # the filename and guess the Content-Type from its extension,
             # falling back to application/octet-stream. This matches the
             # cross-language contract shared with go/node/java.
-            disposition = cls._build_disposition(name, name)
-            content_type = _guess_content_type(name)
-            header = (
-                f'--{boundary}\r\n'
-                f'Content-Disposition: {disposition}\r\n'
-                f'Content-Type: {content_type}\r\n\r\n'
+            return cls._file_pieces(name, name, value, boundary)
+        elif hasattr(value, 'read'):
+            raise TypeError(
+                f'multipart part {name!r}: a file object is not accepted; '
+                f'wrap the binary stream with BodySource.once(stream)'
             )
-            return header.encode('utf-8') + value + b'\r\n'
         elif hasattr(value, 'model_dump_json'):
             # Route the model part through the SDK's configured ObjectSerializer
             # rather than pydantic's model_dump_json directly. ObjectSerializer
@@ -1949,14 +1952,14 @@ class DefaultApiClient:
                 f'Content-Disposition: {disposition}\r\n'
                 f'Content-Type: application/json\r\n\r\n'
             )
-            return header.encode('utf-8') + json_str.encode('utf-8') + b'\r\n'
+            return [header.encode('utf-8') + json_str.encode('utf-8') + b'\r\n']
         else:
             disposition = cls._build_disposition(name, None)
             # Imported lazily for the same cycle as the model branch above.
             from {{packageName}}.object_serializer import ObjectSerializer
             text = ObjectSerializer.stringify(value)
             part = f'--{boundary}\r\nContent-Disposition: {disposition}\r\n\r\n{text}\r\n'
-            return part.encode('utf-8')
+            return [part.encode('utf-8')]
 
     @staticmethod
     def _decompress_body(
